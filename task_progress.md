@@ -1,0 +1,6 @@
+- [ ] Provide SQL script for units and content_items tables, and drop old tables
+- [ ] Add Admin Panel components: Add Unit form and Manage Unit Content interface
+- [ ] Update Level Page to list units and link to unit pages
+- [ ] Create Unit Page route and display content items
+- [ ] Implement ResourceViewer component for video, file, quiz
+- [ ] Ensure navigation routes and imports are set up

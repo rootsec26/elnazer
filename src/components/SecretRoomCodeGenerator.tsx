@@ -1,0 +1,471 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '../lib/supabase';
+import { Lock, Unlock, Copy, Check, Users, Search, RefreshCw, Gift, AlertCircle, X, ChevronDown, ChevronUp } from 'lucide-react';
+
+interface Student {
+  id: string;
+  email: string;
+  full_name: string;
+  display_name: string;
+  created_at: string;
+  has_secret_access: boolean;
+}
+
+interface GeneratedCode {
+  code_id: string;
+  code: string;
+  student_email: string;
+  student_name: string;
+}
+
+export function SecretRoomCodeGenerator() {
+  const [students, setStudents] = useState<Student[]>([]);
+  const [filteredStudents, setFilteredStudents] = useState<Student[]>([]);
+  const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedCodes, setGeneratedCodes] = useState<GeneratedCode[]>([]);
+  const [showResults, setShowResults] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  
+  // Settings
+  const [maxUses, setMaxUses] = useState(10);
+  const [expiryDays, setExpiryDays] = useState(30);
+  const [roomTitle, setRoomTitle] = useState('الغرفة السرية');
+  const [roomDescription, setRoomDescription] = useState('محتوى حصري للطلاب المميزين');
+  const [notes, setNotes] = useState('');
+  const [selectAll, setSelectAll] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  // Fetch students
+  useEffect(() => {
+    fetchStudents();
+  }, []);
+
+  const fetchStudents = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const { data, error: rpcError } = await supabase.rpc('get_all_students_for_selection');
+      if (rpcError) throw rpcError;
+      
+      const sortedData = (data || []).sort((a: Student, b: Student) => {
+        // Sort by whether they have access first, then by name
+        if (a.has_secret_access === b.has_secret_access) {
+          return a.display_name.localeCompare(b.display_name);
+        }
+        return a.has_secret_access ? 1 : -1;
+      });
+      
+      setStudents(sortedData);
+      setFilteredStudents(sortedData);
+    } catch (err) {
+      console.error('Error fetching students:', err);
+      setError('فشل في تحميل قائمة الطلاب');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Filter students based on search
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setFilteredStudents(students);
+      return;
+    }
+    
+    const query = searchQuery.toLowerCase();
+    const filtered = students.filter(
+      s => 
+        s.email.toLowerCase().includes(query) ||
+        s.display_name.toLowerCase().includes(query) ||
+        s.full_name.toLowerCase().includes(query)
+    );
+    setFilteredStudents(filtered);
+  }, [searchQuery, students]);
+
+  const toggleStudent = (email: string) => {
+    setSelectedStudents(prev => 
+      prev.includes(email) 
+        ? prev.filter(e => e !== email)
+        : [...prev, email]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectAll) {
+      setSelectedStudents([]);
+    } else {
+      setSelectedStudents(filteredStudents.map(s => s.email));
+    }
+    setSelectAll(!selectAll);
+  };
+
+  const generateCodes = async () => {
+    if (selectedStudents.length === 0) {
+      setError('الرجاء اختيار طالب واحد على الأقل');
+      return;
+    }
+
+    setIsGenerating(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const { data, error: rpcError } = await supabase.rpc('generate_secret_room_codes_batch', {
+        p_student_emails: selectedStudents,
+        p_max_uses: maxUses,
+        p_expiry_days: expiryDays,
+        p_room_title: roomTitle,
+        p_room_description: roomDescription,
+        p_notes: notes
+      });
+
+      if (rpcError) throw rpcError;
+
+      setGeneratedCodes(data || []);
+      setShowResults(true);
+      setSuccess(`تم إنشاء ${data?.length || 0} كود بنجاح!`);
+      
+      // Refresh student list to show updated access status
+      await fetchStudents();
+      
+      // Clear selection
+      setSelectedStudents([]);
+      setSelectAll(false);
+    } catch (err) {
+      console.error('Error generating codes:', err);
+      setError('فشل في إنشاء الأكواد');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setSuccess('تم النسخ!');
+      setTimeout(() => setSuccess(null), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
+  const copyAllCodes = () => {
+    const text = generatedCodes.map(gc => 
+      `${gc.student_name} (${gc.student_email}): ${gc.code}`
+    ).join('\n');
+    copyToClipboard(text);
+  };
+
+  const closeResults = () => {
+    setShowResults(false);
+    setGeneratedCodes([]);
+  };
+
+  // Count students with and without access
+  const withAccess = students.filter(s => s.has_secret_access).length;
+  const withoutAccess = students.filter(s => !s.has_secret_access).length;
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-brand-gold/20 to-brand-gold/5 border border-brand-gold/30 rounded-xl p-6">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-xl bg-brand-gold/20 border border-brand-gold/30 flex items-center justify-center">
+            <Gift className="w-7 h-7 text-brand-gold" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-white">الغرفة السرية</h2>
+            <p className="text-brand-gray mt-1">
+              إنشاء أكواد دخول حصرية للطلاب المميزين • {students.length} طالب • {withAccess} لديهم وصول
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Error/Success Messages */}
+      {error && (
+        <div className="flex items-center gap-2 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400">
+          <AlertCircle className="w-5 h-5" />
+          <span>{error}</span>
+        </div>
+      )}
+      
+      {success && (
+        <div className="flex items-center gap-2 p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400">
+          <Check className="w-5 h-5" />
+          <span>{success}</span>
+        </div>
+      )}
+
+      {/* Settings Panel */}
+      <div className="bg-[#111111] border border-gray-800 rounded-xl overflow-hidden">
+        <button
+          onClick={() => setShowAdvanced(!showAdvanced)}
+          className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors"
+        >
+          <div className="flex items-center gap-2">
+            <SettingsIcon className="w-5 h-5 text-brand-gray" />
+            <span className="font-medium text-white">إعدادات الغرفة السرية</span>
+          </div>
+          {showAdvanced ? <ChevronUp className="w-5 h-5 text-brand-gray" /> : <ChevronDown className="w-5 h-5 text-brand-gray" />}
+        </button>
+        
+        {showAdvanced && (
+          <div className="p-4 border-t border-gray-800 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm text-brand-gray mb-2">عنوان الغرفة</label>
+                <input
+                  type="text"
+                  value={roomTitle}
+                  onChange={(e) => setRoomTitle(e.target.value)}
+                  className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-brand-gray mb-2">عدد مرات الدخول</label>
+                <input
+                  type="number"
+                  value={maxUses}
+                  onChange={(e) => setMaxUses(parseInt(e.target.value) || 1)}
+                  min="1"
+                  max="100"
+                  className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
+                />
+              </div>
+            </div>
+            
+            <div>
+              <label className="block text-sm text-brand-gray mb-2">وصف الغرفة</label>
+              <input
+                type="text"
+                value={roomDescription}
+                onChange={(e) => setRoomDescription(e.target.value)}
+                className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
+              />
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm text-brand-gray mb-2">صلاحية الكود (أيام)</label>
+                <input
+                  type="number"
+                  value={expiryDays}
+                  onChange={(e) => setExpiryDays(parseInt(e.target.value) || 0)}
+                  min="0"
+                  max="365"
+                  className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
+                />
+              </div>
+            </div>
+            
+            <div>
+              <label className="block text-sm text-brand-gray mb-2">ملاحظات (اختياري)</label>
+              <textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={2}
+                className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none resize-none"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Search and Actions */}
+      <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-gray" />
+          <input
+            type="text"
+            placeholder="البحث بالاسم أو البريد..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-3 bg-[#111111] border border-gray-800 rounded-xl text-white placeholder-brand-gray focus:border-brand-gold focus:outline-none"
+          />
+        </div>
+        <button
+          onClick={handleSelectAll}
+          className="px-6 py-3 bg-[#111111] border border-gray-800 rounded-xl text-white hover:border-brand-gold/50 transition-colors whitespace-nowrap"
+        >
+          {selectAll ? 'إلغاء تحديد الكل' : 'تحديد الكل'} ({filteredStudents.length})
+        </button>
+        <button
+          onClick={fetchStudents}
+          disabled={isLoading}
+          className="p-3 bg-[#111111] border border-gray-800 rounded-xl text-brand-gray hover:text-white transition-colors"
+        >
+          <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
+        </button>
+      </div>
+
+      {/* Stats */}
+      <div className="flex flex-wrap gap-4 text-sm">
+        <div className="flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
+          <Unlock className="w-4 h-4 text-emerald-400" />
+          <span className="text-emerald-400">{withAccess} لديهم وصول</span>
+        </div>
+        <div className="flex items-center gap-2 px-4 py-2 bg-gray-500/10 border border-gray-500/30 rounded-lg">
+          <Lock className="w-4 h-4 text-gray-400" />
+          <span className="text-gray-400">{withoutAccess} بدون وصول</span>
+        </div>
+        <div className="flex items-center gap-2 px-4 py-2 bg-brand-gold/10 border border-brand-gold/30 rounded-lg">
+          <Users className="w-4 h-4 text-brand-gold" />
+          <span className="text-brand-gold">{selectedStudents.length} محدد</span>
+        </div>
+      </div>
+
+      {/* Students List */}
+      <div className="bg-[#111111] border border-gray-800 rounded-xl overflow-hidden">
+        <div className="p-4 border-b border-gray-800 bg-[#0a0a0a]">
+          <h3 className="font-semibold text-white">قائمة الطلاب</h3>
+        </div>
+        
+        {isLoading ? (
+          <div className="p-8 text-center text-brand-gray">
+            <RefreshCw className="w-8 h-8 mx-auto animate-spin mb-4" />
+            جاري التحميل...
+          </div>
+        ) : filteredStudents.length === 0 ? (
+          <div className="p-8 text-center text-brand-gray">
+            لا يوجد طلاب مطابقين للبحث
+          </div>
+        ) : (
+          <div className="max-h-96 overflow-y-auto">
+            {filteredStudents.map((student) => (
+              <label
+                key={student.id}
+                className={`flex items-center gap-4 p-4 border-b border-gray-800 cursor-pointer hover:bg-white/5 transition-colors ${
+                  selectedStudents.includes(student.email) ? 'bg-brand-gold/5' : ''
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedStudents.includes(student.email)}
+                  onChange={() => toggleStudent(student.email)}
+                  className="w-5 h-5 rounded border-gray-600 text-brand-gold focus:ring-brand-gold focus:ring-offset-0 bg-[#0a0a0a]"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-white truncate">
+                      {student.display_name}
+                    </span>
+                    {student.has_secret_access && (
+                      <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-xs rounded-full">
+                        لديه وصول
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-brand-gray truncate">{student.email}</p>
+                </div>
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Generate Button */}
+      <button
+        onClick={generateCodes}
+        disabled={isGenerating || selectedStudents.length === 0}
+        className="w-full py-4 bg-brand-gold text-black font-bold rounded-xl hover:bg-brand-gold-bright transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-brand-gold/20"
+      >
+        {isGenerating ? (
+          <span className="flex items-center justify-center gap-2">
+            <RefreshCw className="w-5 h-5 animate-spin" />
+            جاري إنشاء الأكواد...
+          </span>
+        ) : (
+          <span className="flex items-center justify-center gap-2">
+            <Gift className="w-5 h-5" />
+            إنشاء أكواد للغرفة السرية ({selectedStudents.length} طالب)
+          </span>
+        )}
+      </button>
+
+      {/* Results Modal */}
+      {showResults && generatedCodes.length > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+          <div className="bg-[#111111] border border-gray-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
+            <div className="p-6 border-b border-gray-800 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-brand-gold/20 flex items-center justify-center">
+                  <Gift className="w-5 h-5 text-brand-gold" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white">تم إنشاء الأكواد!</h3>
+                  <p className="text-sm text-brand-gray">{generatedCodes.length} كود تم إنشاؤه بنجاح</p>
+                </div>
+              </div>
+              <button
+                onClick={closeResults}
+                className="p-2 hover:bg-white/5 rounded-lg transition-colors"
+              >
+                <X className="w-5 h-5 text-brand-gray" />
+              </button>
+            </div>
+
+            <div className="p-6 max-h-96 overflow-y-auto">
+              <div className="space-y-3">
+                {generatedCodes.map((gc, index) => (
+                  <div
+                    key={gc.code_id}
+                    className="flex items-center gap-4 p-4 bg-[#0a0a0a] border border-gray-800 rounded-xl"
+                  >
+                    <span className="text-brand-gray text-sm w-8">{index + 1}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-white truncate">{gc.student_name}</p>
+                      <p className="text-sm text-brand-gray truncate">{gc.student_email}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <code className="px-3 py-1.5 bg-brand-gold/10 border border-brand-gold/30 rounded-lg text-brand-gold font-mono text-sm">
+                        {gc.code}
+                      </code>
+                      <button
+                        onClick={() => copyToClipboard(gc.code)}
+                        className="p-2 hover:bg-white/5 rounded-lg transition-colors"
+                        title="نسخ الكود"
+                      >
+                        <Copy className="w-4 h-4 text-brand-gray" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-6 border-t border-gray-800 flex gap-3">
+              <button
+                onClick={copyAllCodes}
+                className="flex-1 py-3 bg-[#0a0a0a] border border-gray-700 rounded-xl text-white hover:border-brand-gold/50 transition-colors flex items-center justify-center gap-2"
+              >
+                <Copy className="w-4 h-4" />
+                نسخ جميع الأكواد
+              </button>
+              <button
+                onClick={closeResults}
+                className="flex-1 py-3 bg-brand-gold text-black font-bold rounded-xl hover:bg-brand-gold-bright transition-colors"
+              >
+                تم
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Settings icon component
+function SettingsIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+  );
+}

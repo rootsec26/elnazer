@@ -1,0 +1,160 @@
+// Unit-related queries and data fetching functions
+import { supabase, checkSupabaseConnection } from '../../supabase';
+import { Unit, UnitWithContent } from '../../types/database';
+
+/**
+ * Fetch all units for a specific grade/secondary level
+ * @param secondaryLevel - e.g., '1st Secondary', '2nd Secondary', '3rd Secondary'
+ * @returns Array of units with content counts
+ */
+export async function getUnitsByGrade(secondaryLevel: string): Promise<UnitWithContent[]> {
+  try {
+    // Check connection first
+    const connectionCheck = await checkSupabaseConnection();
+    if (!connectionCheck.ok) {
+      throw new Error(`Database connection failed: ${connectionCheck.error}`);
+    }
+
+    const { data, error } = await supabase
+      .from('units')
+      .select('*')
+      .eq('secondary_level', secondaryLevel)
+      .order('unit_number', { ascending: true });
+
+    if (error) {
+      console.error('Error fetching units:', error);
+      throw error;
+    }
+
+    // Fetch content counts for each unit
+    const unitsWithContent = await Promise.all(
+      (data || []).map(async (unit) => {
+        const counts = await getUnitContentCounts(unit.id);
+        return {
+          ...unit,
+          ...counts,
+        } as UnitWithContent;
+      })
+    );
+
+    return unitsWithContent;
+  } catch (error) {
+    console.error('Error in getUnitsByGrade:', error);
+    throw error;
+  }
+}
+
+/**
+ * Fetch all secondary levels/grades (alias for getAllGrades)
+ * @returns Array of unique secondary levels
+ */
+export async function getGrades(): Promise<string[]> {
+  return getAllGrades();
+}
+
+/**
+ * Fetch all secondary levels/grades
+ * @returns Array of unique secondary levels
+ */
+export async function getAllGrades(): Promise<string[]> {
+  try {
+    const connectionCheck = await checkSupabaseConnection();
+    if (!connectionCheck.ok) {
+      throw new Error(`Database connection failed: ${connectionCheck.error}`);
+    }
+
+    const { data, error } = await supabase
+      .from('units')
+      .select('secondary_level')
+      .order('secondary_level', { ascending: true });
+
+    if (error) {
+      console.error('Error fetching grades:', error);
+      throw error;
+    }
+
+    // Get unique values
+    const uniqueGrades = Array.from(new Set(data?.map(item => item.secondary_level) || [])) as string[];
+    return uniqueGrades;
+  } catch (error) {
+    console.error('Error in getAllGrades:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get content counts for a specific unit
+ * @param unitId - The unit ID
+ * @returns Object with counts for each content type
+ */
+async function getUnitContentCounts(unitId: string): Promise<{
+  videos_count: number;
+  files_count: number;
+  vocabulary_count: number;
+  quizzes_count: number;
+  announcements_count: number;
+}> {
+  try {
+    // Fetch all counts in parallel
+    const [videosCount, filesCount, vocabularyCount, quizzesCount, announcementsCount] = await Promise.all([
+      supabase.from('unit_videos').select('id', { count: 'exact', head: true }).eq('unit_id', unitId),
+      supabase.from('unit_files').select('id', { count: 'exact', head: true }).eq('unit_id', unitId),
+      supabase.from('unit_vocabulary').select('id', { count: 'exact', head: true }).eq('unit_id', unitId),
+      supabase.from('quizzes').select('id', { count: 'exact', head: true }).eq('unit_id', unitId),
+      supabase.from('unit_announcements').select('id', { count: 'exact', head: true }).eq('unit_id', unitId),
+    ]);
+
+    return {
+      videos_count: videosCount.count || 0,
+      files_count: filesCount.count || 0,
+      vocabulary_count: vocabularyCount.count || 0,
+      quizzes_count: quizzesCount.count || 0,
+      announcements_count: announcementsCount.count || 0,
+    };
+  } catch (error) {
+    console.error('Error getting content counts:', error);
+    return {
+      videos_count: 0,
+      files_count: 0,
+      vocabulary_count: 0,
+      quizzes_count: 0,
+      announcements_count: 0,
+    };
+  }
+}
+
+/**
+ * Fetch a single unit by ID
+ * @param unitId - The unit ID
+ * @returns Unit details with content counts
+ */
+export async function getUnitById(unitId: string): Promise<UnitWithContent | null> {
+  try {
+    const connectionCheck = await checkSupabaseConnection();
+    if (!connectionCheck.ok) {
+      throw new Error(`Database connection failed: ${connectionCheck.error}`);
+    }
+
+    const { data, error } = await supabase
+      .from('units')
+      .select('*')
+      .eq('id', unitId)
+      .single();
+
+    if (error) {
+      console.error('Error fetching unit:', error);
+      throw error;
+    }
+
+    if (!data) return null;
+
+    const counts = await getUnitContentCounts(unitId);
+    return {
+      ...data,
+      ...counts,
+    } as UnitWithContent;
+  } catch (error) {
+    console.error('Error in getUnitById:', error);
+    throw error;
+  }
+}

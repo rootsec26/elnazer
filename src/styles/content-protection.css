@@ -1,0 +1,131 @@
+/* ==========================================
+   Content Protection Styles
+   ========================================== */
+
+/* Global - Text selection allowed */
+
+/* Video Container Protection */
+.video-protected-container {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Prevent screen recording (DRM-style) */
+.video-protected-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.01) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.01) 50%,
+    rgba(255, 255, 255, 0.01) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: 3px 3px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Screen capture prevention overlay */
+.screen-protection-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.01),
+    rgba(0, 0, 0, 0.01) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* Image protection - prevent drag */
+img {
+  -webkit-user-drag: none !important;
+  -khtml-user-drag: none !important;
+  -moz-user-drag: none !important;
+  -o-user-drag: none !important;
+  user-drag: none !important;
+}
+
+/* Video element protection */
+video {
+  pointer-events: auto;
+}
+
+/* Prevent copy-paste on protected areas */
+.no-copy {
+}
+
+/* Watermark styling base */
+.dynamic-watermark {
+  position: absolute;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.3);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  z-index: 1000;
+  mix-blend-mode: overlay;
+  transition: all 1s ease-in-out;
+}
+
+/* Screen recording detection hint */
+@media (prefers-reduced-motion: reduce) {
+  .video-protected-container::after {
+    content: "🛡️ Protected Content";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    font-size: 18px;
+    z-index: 10000;
+  }
+}
+
+/* Print prevention */
+@media print {
+  body {
+    display: none !important;
+  }
+  
+  html::before {
+    content: "Printing is not allowed on this platform.";
+    display: block;
+    text-align: center;
+    font-size: 24px;
+    padding: 50px;
+  }
+}
+
+/* Focus outline prevention on protected elements */
+.protected-element:focus {
+  outline: none !important;
+}
+
+/* Additional screen capture barriers */
+.capture-barrier {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(255, 255, 255, 0.001);
+  pointer-events: none;
+  z-index: 9999;
+}

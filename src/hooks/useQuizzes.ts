@@ -1,0 +1,119 @@
+import { useState, useEffect, useCallback } from "react";
+import { supabase } from "../lib/supabase";
+import { QuizWithRatings } from "../types/database";
+import { queryCache, cacheTTL } from "../lib/queryCache";
+
+// Keep track of the inflight request to deduplicate simultaneous calls
+let inflightRequest: Promise<QuizWithRatings[]> | null = null;
+
+export function useQuizzes() {
+    const [quizzes, setQuizzes] = useState<QuizWithRatings[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    const fetchQuizzes = useCallback(async (skipCache = false) => {
+        try {
+            setLoading(true);
+
+            const cacheKey = "admin_quizzes_v2"; // Custom cache key for admin view
+
+            // Check cache first
+            if (!skipCache) {
+                const cached = queryCache.get<QuizWithRatings[]>(cacheKey);
+                if (cached) {
+                    setQuizzes(cached);
+                    setLoading(false);
+                    return;
+                }
+            }
+
+            // If there's an inflight request, wait for it instead of starting a new one
+            if (inflightRequest) {
+                const data = await inflightRequest;
+                setQuizzes(data);
+                setLoading(false);
+                return;
+            }
+
+            // Start a new request
+            inflightRequest = (async () => {
+                const { data, error } = await supabase
+                    .from("quizzes_with_ratings")
+                    .select("*")
+                    .order("created_at", { ascending: false });
+
+                if (error) throw error;
+                return data || [];
+            })();
+
+            const quizData = await inflightRequest;
+            setQuizzes(quizData);
+
+            // Cache the result
+            queryCache.set(cacheKey, quizData, cacheTTL.summaries); // Reuse summaries TTL
+        } catch {
+            // Fetch failed silently
+        } finally {
+            inflightRequest = null;
+            setLoading(false);
+        }
+    }, []);
+
+    const deleteQuiz = async (id: string) => {
+        try {
+            if (!confirm("Are you sure you want to delete this quiz?")) return;
+
+            const { error } = await supabase
+                .from("quizzes")
+                .delete()
+                .eq("id", id);
+
+            if (error) {
+                if (error.code === "42501" || error.message?.includes("violates row-level security")) {
+                    alert("Permission denied. You need admin access to delete quizzes. Run the RLS fix SQL in your Supabase Dashboard.");
+                } else {
+                    alert(`Failed to delete quiz: ${error.message}`);
+                }
+                return;
+            }
+
+            // Update local state directly
+            setQuizzes(prev => prev.filter(q => q.id !== id));
+
+            // Invalidate cache
+            queryCache.delete("admin_quizzes_v2");
+        } catch (error: any) {
+            alert(`Error deleting quiz: ${error?.message || "Unknown error"}`);
+        }
+    };
+
+    const updateStatus = async (id: string, status: "approved" | "rejected") => {
+        try {
+            const { error } = await supabase
+                .from("quizzes")
+                .update({ status })
+                .eq("id", id);
+
+            if (error) throw error;
+
+            // Invalidate cache first
+            queryCache.delete("admin_quizzes_v2");
+            
+            // Refetch quizzes to get fresh data from database
+            await fetchQuizzes(true);
+        } catch (error: any) {
+            alert(`Failed to update quiz status: ${error?.message || "Unknown error"}`);
+        }
+    };
+
+    useEffect(() => {
+        fetchQuizzes();
+    }, [fetchQuizzes]);
+
+    return {
+        quizzes,
+        loading,
+        fetchQuizzes,
+        deleteQuiz,
+        updateStatus,
+    };
+}

@@ -1,0 +1,875 @@
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Eye,
+  Trash2,
+  Search,
+  SortAsc,
+  SortDesc,
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+  Star,
+  Bell,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Sparkles,
+  Settings,
+  Save,
+  HelpCircle,
+  CopyX,
+  Shuffle,
+  Timer,
+  Plus,
+  Play,
+} from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
+import { QuizWithRatings } from "../types/database";
+import { supabase } from "../lib/supabase";
+import { QuizQuestionBuilder } from "./QuizQuestionBuilder";
+import { CreateQuizModal } from "./CreateQuizModal";
+
+interface QuizzesTabProps {
+  quizzes: QuizWithRatings[];
+  onDeleteQuiz: (id: string) => void;
+  onUpdateStatus: (id: string, status: "approved" | "rejected") => void;
+}
+
+interface DisplaySettingsMap {
+  [quizId: string]: {
+    show_score_only: boolean;
+    show_full_answers: boolean;
+    send_notification_on_release: boolean;
+    results_released: boolean;
+    results_visible_at: string | null;
+    results_visibility_mode: string;
+  } | null;
+}
+
+export function QuizzesTab({
+  quizzes,
+  onDeleteQuiz,
+  onUpdateStatus,
+}: QuizzesTabProps) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState<"date" | "title">("date");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [editingControlsId, setEditingControlsId] = useState<string | null>(null);
+  const [showCreateQuiz, setShowCreateQuiz] = useState(false);
+  const [controlsDraft, setControlsDraft] = useState<Record<string, {
+    results_visibility_mode: string;
+    expires_at: string;
+    delete_at: string;
+    duration_seconds: string;
+    show_score_only: boolean;
+    show_full_answers: boolean;
+    send_notification_on_release: boolean;
+    anti_cheat_disable_copy: boolean;
+    anti_cheat_tab_switch_limit: string;
+    shuffle_questions: boolean;
+    max_attempts: string;
+  }>>({});
+  const [savingControlsId, setSavingControlsId] = useState<string | null>(null);
+  const [displaySettings, setDisplaySettings] = useState<DisplaySettingsMap>({});
+  const [loadingSettings, setLoadingSettings] = useState(false);
+  const [activeQuizIdForQuestions, setActiveQuizIdForQuestions] = useState<string | null>(null);
+  const itemsPerPage = 10;
+
+  const quizIds = useMemo(() => quizzes.map((q) => q.id), [quizzes]);
+
+  const fetchDisplaySettings = useCallback(async () => {
+    if (quizIds.length === 0) return;
+    setLoadingSettings(true);
+    try {
+      const { data, error } = await supabase
+        .from("quiz_display_settings")
+        .select("*")
+        .in("quiz_id", quizIds);
+      if (error) {
+        console.warn("quiz_display_settings fetch failed (table may not exist yet):", error.message);
+        // If table doesn't exist, set empty map - button logic falls back to quiz columns
+        setDisplaySettings({});
+        return;
+      }
+      const map: DisplaySettingsMap = {};
+      (data || []).forEach((row: any) => {
+        map[row.quiz_id] = {
+          show_score_only: row.show_score_only,
+          show_full_answers: row.show_full_answers,
+          send_notification_on_release: row.send_notification_on_release,
+          results_released: row.results_released,
+          results_visible_at: row.results_visible_at,
+          results_visibility_mode: row.results_visibility_mode || "immediate",
+        };
+      });
+      setDisplaySettings(map);
+    } catch (err) {
+      console.warn("Error fetching quiz_display_settings (non-fatal):", err);
+      setDisplaySettings({});
+    } finally {
+      setLoadingSettings(false);
+    }
+  }, [quizIds]);
+
+  useEffect(() => {
+    fetchDisplaySettings();
+  }, [fetchDisplaySettings]);
+
+  const filteredQuizzes = useMemo(() => {
+    let filtered = quizzes;
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (quiz) =>
+          quiz.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (quiz.description && quiz.description.toLowerCase().includes(searchTerm.toLowerCase()))
+      );
+    }
+    filtered.sort((a, b) => {
+      let aValue: any, bValue: any;
+      switch (sortBy) {
+        case "title":
+          aValue = a.title.toLowerCase();
+          bValue = b.title.toLowerCase();
+          break;
+        case "date":
+        default:
+          aValue = new Date(a.created_at).getTime();
+          bValue = new Date(b.created_at).getTime();
+          break;
+      }
+      if (sortOrder === "asc") {
+        return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+      } else {
+        return aValue > bValue ? -1 : aValue < bValue ? 1 : 0;
+      }
+    });
+    return filtered;
+  }, [quizzes, searchTerm, sortBy, sortOrder]);
+
+  const totalPages = Math.ceil(filteredQuizzes.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentQuizzes = filteredQuizzes.slice(startIndex, endIndex);
+
+  useMemo(() => {
+    setCurrentPage(1);
+  }, [searchTerm, sortBy, sortOrder]);
+
+  const handleReleaseResults = async (quiz: QuizWithRatings) => {
+    try {
+      const settings = displaySettings[quiz.id];
+      const sendNotifications = settings?.send_notification_on_release !== false;
+
+      // Attempt to upsert display settings — non-fatal if table doesn't exist yet
+      const { error: upsertError } = await supabase
+        .from("quiz_display_settings")
+        .upsert({
+          quiz_id: quiz.id,
+          results_released: true,
+          show_score_only: settings?.show_score_only ?? false,
+          show_full_answers: settings?.show_full_answers ?? true,
+          send_notification_on_release: settings?.send_notification_on_release ?? true,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "quiz_id" });
+
+      if (upsertError) {
+        console.warn("Could not upsert quiz_display_settings (non-fatal):", upsertError.message);
+      }
+
+      // Also update the quiz table column for backward compatibility
+      await supabase
+        .from("quizzes")
+        .update({ results_released: true })
+        .eq("id", quiz.id);
+
+      if (sendNotifications) {
+        const { data: attempts, error: attemptsError } = await supabase
+          .from("quiz_attempts")
+          .select("user_id, score, total_questions")
+          .eq("quiz_id", quiz.id)
+          .not("finished_at", "is", null);
+
+        if (attemptsError) throw attemptsError;
+
+        if (attempts && attempts.length > 0) {
+          const notifications = attempts.map((attempt: any) => ({
+            user_id: attempt.user_id,
+            title: "Quiz Results Released",
+            message: `Your results for "${quiz.title}" are out! You scored ${attempt.score}/${attempt.total_questions}.`,
+            type: "quiz_reminder" as const,
+            related_id: quiz.id,
+            related_type: "quiz",
+          }));
+
+          const { error: notifError } = await supabase
+            .from("notifications")
+            .insert(notifications);
+
+          if (notifError) throw notifError;
+        }
+      }
+
+      await fetchDisplaySettings();
+      alert(`Results released for "${quiz.title}"! Students have been notified.`);
+    } catch (error) {
+      console.error("Error releasing quiz results:", error);
+      alert("Error releasing results. Please try again.");
+    }
+  };
+
+  const toLocalDatetime = (iso: string | null | undefined) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  const toSafeISO = (val: string | null | undefined): string | null => {
+    if (!val) return null;
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return null;
+    return d.toISOString();
+  };
+
+  const startEditingControls = (quiz: QuizWithRatings) => {
+    setEditingControlsId(quiz.id);
+
+    const settings = displaySettings[quiz.id];
+
+    setControlsDraft((prev) => ({
+      ...prev,
+      [quiz.id]: {
+        results_visibility_mode: (quiz as any).results_visibility_mode || "immediate",
+        expires_at: toLocalDatetime((quiz as any).expires_at),
+        delete_at: toLocalDatetime((quiz as any).delete_at),
+        duration_seconds: (quiz as any).duration_seconds?.toString() || "",
+        show_score_only: settings?.show_score_only ?? false,
+        show_full_answers: settings?.show_full_answers ?? true,
+        send_notification_on_release: settings?.send_notification_on_release ?? true,
+        anti_cheat_disable_copy: (quiz as any).anti_cheat_disable_copy ?? false,
+        anti_cheat_tab_switch_limit: (quiz as any).anti_cheat_tab_switch_limit?.toString() ?? "",
+        shuffle_questions: (quiz as any).shuffle_questions ?? false,
+        max_attempts: (quiz as any).max_attempts?.toString() ?? "",
+      },
+    }));
+  };
+
+  const updateControlsDraft = (quizId: string, field: string, value: string) => {
+    setControlsDraft((prev) => ({
+      ...prev,
+      [quizId]: { ...prev[quizId], [field]: value },
+    }));
+  };
+
+  const handleSaveControls = async (quizId: string) => {
+    const draft = controlsDraft[quizId];
+    if (!draft) return;
+
+    setSavingControlsId(quizId);
+
+    try {
+      // Determine results_released based on mode
+      let resultsReleased = false;
+      let resultsVisibleAt: string | null = null;
+      if (draft.results_visibility_mode === "immediate") {
+        resultsReleased = true;
+      } else if (draft.results_visibility_mode === "delayed") {
+        resultsReleased = false;
+      } else {
+        // manual - keep current released state or default false
+        resultsReleased = displaySettings[quizId]?.results_released ?? false;
+      }
+
+      // Attempt upsert into quiz_display_settings — non-fatal if table doesn't exist yet
+      const { error: settingsError } = await supabase
+        .from("quiz_display_settings")
+        .upsert({
+          quiz_id: quizId,
+          show_score_only: draft.show_score_only,
+          show_full_answers: draft.show_full_answers,
+          send_notification_on_release: draft.send_notification_on_release,
+          results_released: resultsReleased,
+          results_visible_at: resultsVisibleAt,
+          anti_cheat_disable_copy: draft.anti_cheat_disable_copy,
+          anti_cheat_tab_switch_limit: draft.anti_cheat_tab_switch_limit ? parseInt(draft.anti_cheat_tab_switch_limit) : null,
+          shuffle_questions: draft.shuffle_questions,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "quiz_id" });
+
+      if (settingsError) {
+        console.warn("Could not upsert quiz_display_settings (non-fatal):", settingsError.message);
+      }
+
+      // Also update visibility mode fields on the quizzes table (for backward compat)
+      const updatePayload: Record<string, any> = {
+        results_visibility_mode: draft.results_visibility_mode,
+        expires_at: toSafeISO(draft.expires_at),
+        delete_at: toSafeISO(draft.delete_at),
+        duration_seconds: draft.duration_seconds ? parseInt(draft.duration_seconds) : null,
+        results_released: resultsReleased,
+        results_visible_at: resultsVisibleAt,
+        anti_cheat_disable_copy: draft.anti_cheat_disable_copy,
+        anti_cheat_tab_switch_limit: draft.anti_cheat_tab_switch_limit ? parseInt(draft.anti_cheat_tab_switch_limit) : null,
+        shuffle_questions: draft.shuffle_questions,
+        max_attempts: draft.max_attempts.trim() !== "" ? parseInt(draft.max_attempts) : null,
+      };
+
+      const { error } = await supabase
+        .from("quizzes")
+        .update(updatePayload)
+        .eq("id", quizId);
+
+      if (error) {
+        console.warn("Could not update quiz columns (non-fatal):", error.message);
+      }
+
+      await fetchDisplaySettings();
+      setEditingControlsId(null);
+      alert("Quiz controls saved successfully!");
+    } catch (error) {
+      console.error("Error saving quiz controls:", error);
+      alert("Error saving controls. Please try again.");
+    } finally {
+      setSavingControlsId(null);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-gold/20 to-gold/5 border border-gold/20 flex items-center justify-center">
+            <BookOpen className="w-4 h-4 text-gold" />
+          </div>
+          <h2 className="text-lg font-semibold text-white">
+            Quiz Management <span className="text-gray-500 font-normal">({filteredQuizzes.length} of {quizzes.length})</span>
+          </h2>
+        </div>
+        <button
+          onClick={() => setShowCreateQuiz(true)}
+          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-gold to-amber-600 text-black hover:from-gold/90 hover:to-amber-600/90 transition-all shadow-lg shadow-gold/20"
+        >
+          <Plus className="w-4 h-4" />
+          Create New Quiz
+        </button>
+      </div>
+
+      {quizzes.length === 0 ? (
+        <div className="glass-premium rounded-2xl p-12 text-center border-white/[0.06]">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
+            <BookOpen className="w-8 h-8 text-gray-600" />
+          </div>
+          <h3 className="text-lg font-medium text-gray-300 mb-2">
+            No Quizzes Yet
+          </h3>
+          <p className="text-gray-500">
+            Click "Create New Quiz" above to add your first quiz
+          </p>
+        </div>
+      ) : (
+        <>
+      {/* Search and Filters */}
+      <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
+        <div className="flex flex-col lg:flex-row gap-4">
+          <div className="flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+              <input
+                type="text"
+                placeholder="Search by title or description..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="gold-input w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"
+              />
+            </div>
+          </div>
+          <div className="w-full lg:w-48">
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="gold-select w-full px-3 py-2.5 rounded-lg text-sm"
+            >
+              <option value="date" className="bg-zinc-900 text-zinc-100">Sort by Date</option>
+              <option value="title" className="bg-zinc-900 text-zinc-100">Sort by Title</option>
+            </select>
+          </div>
+          <button
+            onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
+            className="flex items-center gap-2 px-3 py-2.5 gold-select rounded-lg text-sm text-gray-400 hover:text-gold transition-all duration-300"
+          >
+            {sortOrder === "asc" ? (
+              <SortAsc className="w-4 h-4" />
+            ) : (
+              <SortDesc className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Quizzes List */}
+      <div className="space-y-3">
+        {currentQuizzes.length === 0 ? (
+          <div className="glass-premium rounded-2xl p-12 text-center border-white/[0.06]">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
+              <Eye className="w-8 h-8 text-gray-600" />
+            </div>
+            <h3 className="text-lg font-medium text-gray-300 mb-2">No Results</h3>
+            <p className="text-gray-500">No quizzes match the selected search criteria</p>
+          </div>
+        ) : (
+          currentQuizzes.map((quiz) => {
+            const settings = displaySettings[quiz.id];
+            const quizMode = (quiz as any).results_visibility_mode;
+            const isManualMode = quizMode === "manual";
+            // Check BOTH quiz_display_settings AND the quiz column for release status
+            const isReleased =
+              settings?.results_released === true ||
+              (quiz as any).results_released === true;
+            // Force-render: show button for ANY manual-mode quiz that hasn't been released
+            const showReleaseButton = isManualMode && !isReleased;
+
+            return (
+              <div
+                key={quiz.id}
+                className="glass-premium rounded-xl p-5 border-white/[0.06] hover:border-gold/[0.12] transition-all duration-300 group"
+              >
+                <div className="flex flex-col gap-2 md:flex-row md:justify-between items-start mb-3">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className={`status-dot ${
+                        quiz.status === "approved"
+                          ? "approved"
+                          : quiz.status === "rejected"
+                          ? "rejected"
+                          : "pending"
+                      }`} />
+                      <h3 className="text-base font-semibold text-white">
+                        {quiz.title}
+                      </h3>
+                    </div>
+                    {quiz.description && (() => {
+                      const raw = quiz.description;
+                      if (raw.startsWith('{') || raw.startsWith('[')) {
+                        try {
+                          const parsed = JSON.parse(raw);
+                          if (parsed && typeof parsed === 'object' && parsed.description) {
+                            return <p className="text-gray-400 mb-3 text-sm leading-relaxed">{parsed.description}</p>;
+                          }
+                          return null; // Hide JSON metadata dumps
+                        } catch (e) {
+                          return <p className="text-gray-400 mb-3 text-sm leading-relaxed">{raw}</p>;
+                        }
+                      }
+                      return <p className="text-gray-400 mb-3 text-sm leading-relaxed">{raw}</p>;
+                    })()}
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      {quiz.subject && (
+                        <span className="px-2.5 py-1 bg-gold/[0.08] text-gold rounded-full border border-gold/20">
+                          {quiz.subject}
+                        </span>
+                      )}
+                      {quiz.department && (
+                        <span className="px-2.5 py-1 bg-blue-500/[0.08] text-blue-400 rounded-full border border-blue-500/20">
+                          {quiz.department}
+                        </span>
+                      )}
+                      {(quiz as any).secondary_level && (
+                        <span className="px-2.5 py-1 bg-purple-500/[0.08] text-purple-400 rounded-full border border-purple-500/20">
+                          {(quiz as any).secondary_level}
+                        </span>
+                      )}
+                      {(quiz as any).unit_name && (
+                        <span className="px-2.5 py-1 bg-emerald-500/[0.08] text-emerald-400 rounded-full border border-emerald-500/20">
+                          Unit: {(quiz as any).unit_name}
+                        </span>
+                      )}
+                      <span className="px-2.5 py-1 bg-white/[0.04] text-gray-400 rounded-full border border-white/[0.06]">
+                        Source: {quiz.source_type === 'manual' ? 'Manual' : 'AI Generated'}
+                      </span>
+                      {quiz.avg_rating > 0 && (
+                        <span className="flex items-center gap-1 px-2.5 py-1 bg-amber-500/[0.08] text-amber-400 rounded-full border border-amber-500/20">
+                          <Star className="w-3 h-3 fill-amber-400" />
+                          {quiz.avg_rating} ({quiz.reviews_count})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex gap-2 mt-2 md:mt-0 flex-wrap">
+                    {quiz.status === "approved" && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          if (!user) {
+                            navigate(`/login?redirect=${encodeURIComponent(`/quiz-play/${quiz.id}`)}`);
+                            return;
+                          }
+                          navigate(`/quiz-play/${quiz.id}`);
+                        }}
+                        className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        Start Quiz
+                      </button>
+                    )}
+                    {(quiz.status === "pending" || !quiz.status) && (
+                      <>
+                        <button
+                          onClick={() => onUpdateStatus(quiz.id, "approved")}
+                          className="btn-success-luxury px-3 py-1.5 rounded-lg text-xs font-medium"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 inline mr-1" />
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => onUpdateStatus(quiz.id, "rejected")}
+                          className="btn-danger-luxury px-3 py-1.5 rounded-lg text-xs font-medium"
+                        >
+                          <XCircle className="w-3.5 h-3.5 inline mr-1" />
+                          Reject
+                        </button>
+                      </>
+                    )}
+                    {/* FORCE-RENDER: Release Results & Notify Students button */}
+                    {showReleaseButton && (
+                      <button
+                        onClick={() => handleReleaseResults(quiz)}
+                        className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 hover:from-emerald-600 hover:to-emerald-700 hover:shadow-emerald-500/40 transition-all duration-300 animate-pulse"
+                        title="Release results and notify all students who took this exam"
+                      >
+                        <Bell className="w-3.5 h-3.5" />
+                        Release Results &amp; Notify Students
+                      </button>
+                    )}
+                    {isManualMode && isReleased && (
+                      <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Released
+                      </span>
+                    )}
+                    <button
+                      onClick={() => setActiveQuizIdForQuestions(quiz.id)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-gradient-to-r from-amber-600/20 to-gold/10 border border-amber-500/30 text-gold hover:from-amber-600/30 hover:to-gold/20 transition-all"
+                    >
+                      <HelpCircle className="w-3.5 h-3.5" />
+                      Manage Questions
+                    </button>
+                    <button
+                      onClick={() => editingControlsId === quiz.id ? setEditingControlsId(null) : startEditingControls(quiz)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors ${
+                        editingControlsId === quiz.id
+                          ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                          : "btn-gold-outline"
+                      }`}
+                    >
+                      <Settings className="w-3.5 h-3.5" />
+                      Controls
+                    </button>
+                    <button
+                      onClick={() => onDeleteQuiz(quiz.id)}
+                      className="btn-danger-luxury px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+
+                {/* Quiz Controls Panel */}
+                {editingControlsId === quiz.id && (
+                  <div className="mt-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.08] space-y-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Settings className="w-4 h-4 text-amber-400" />
+                      <span className="text-sm font-semibold text-white">Quiz Controls</span>
+                    </div>
+
+                    {/* Timer & Scheduling */}
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Timer className="w-3.5 h-3.5 text-blue-400" />
+                        <span className="text-xs font-semibold text-gray-300 uppercase tracking-wider">Timer &amp; Scheduling</span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-xs font-medium text-gray-400 mb-1.5">Duration (seconds)</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={controlsDraft[quiz.id]?.duration_seconds ?? ""}
+                            onChange={(e) => updateControlsDraft(quiz.id, "duration_seconds", e.target.value)}
+                            className="gold-input w-full px-3 py-2 rounded-lg text-sm"
+                            placeholder="e.g. 600 (10 min)"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-400 mb-1.5">Expiration Date</label>
+                          <input
+                            type="datetime-local"
+                            lang="en"
+                            value={controlsDraft[quiz.id]?.expires_at || ""}
+                            onChange={(e) => updateControlsDraft(quiz.id, "expires_at", e.target.value)}
+                            className="gold-input w-full px-3 py-2 rounded-lg text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-400 mb-1.5">Auto-Delete Date</label>
+                          <input
+                            type="datetime-local"
+                            lang="en"
+                            value={controlsDraft[quiz.id]?.delete_at || ""}
+                            onChange={(e) => updateControlsDraft(quiz.id, "delete_at", e.target.value)}
+                            className="gold-input w-full px-3 py-2 rounded-lg text-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Anti-Cheat Restrictions */}
+                    <div className="space-y-2 pt-3 border-t border-white/[0.06]">
+                      <div className="flex items-center gap-2 mb-2">
+                        <CopyX className="w-3.5 h-3.5 text-red-400" />
+                        <span className="text-xs font-semibold text-gray-300 uppercase tracking-wider">Anti-Cheat Restrictions</span>
+                      </div>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={controlsDraft[quiz.id]?.anti_cheat_disable_copy || false}
+                          onChange={(e) => setControlsDraft(prev => ({
+                            ...prev,
+                            [quiz.id]: { ...prev[quiz.id], anti_cheat_disable_copy: e.target.checked }
+                          }))}
+                          className="w-3.5 h-3.5 rounded text-amber-500"
+                        />
+                        <span className="text-xs text-gray-300">Disable copy-pasting text</span>
+                      </label>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-400 mb-1 mt-2">
+                          Tab Focus Switcher Limit (0 = unlimited)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={controlsDraft[quiz.id]?.anti_cheat_tab_switch_limit ?? ""}
+                          onChange={(e) => updateControlsDraft(quiz.id, "anti_cheat_tab_switch_limit", e.target.value)}
+                          className="gold-input w-full px-3 py-2 rounded-lg text-sm"
+                          placeholder="e.g. 3 = auto-submit after 3 switches"
+                        />
+                        <p className="text-[10px] text-gray-500 mt-1">When exceeded, quiz auto-submits with current answers.</p>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-400 mb-1 mt-2">
+                          Max Allowed Attempts (empty = unlimited)
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          value={controlsDraft[quiz.id]?.max_attempts ?? ""}
+                          onChange={(e) => updateControlsDraft(quiz.id, "max_attempts", e.target.value)}
+                          className="gold-input w-full px-3 py-2 rounded-lg text-sm"
+                          placeholder="e.g. 3"
+                        />
+                        <p className="text-[10px] text-gray-500 mt-1">Leave empty for unlimited attempts.</p>
+                      </div>
+                    </div>
+
+                    {/* Question Shuffling */}
+                    <div className="space-y-2 pt-3 border-t border-white/[0.06]">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Shuffle className="w-3.5 h-3.5 text-purple-400" />
+                        <span className="text-xs font-semibold text-gray-300 uppercase tracking-wider">Question Shuffling</span>
+                      </div>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={controlsDraft[quiz.id]?.shuffle_questions || false}
+                          onChange={(e) => setControlsDraft(prev => ({
+                            ...prev,
+                            [quiz.id]: { ...prev[quiz.id], shuffle_questions: e.target.checked }
+                          }))}
+                          className="w-3.5 h-3.5 rounded text-amber-500"
+                        />
+                        <span className="text-xs text-gray-300">Randomize question order per student</span>
+                      </label>
+                    </div>
+
+                    {/* Results Visibility */}
+                    <div className="space-y-2 pt-3 border-t border-white/[0.06]">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-xs font-semibold text-gray-300 uppercase tracking-wider">Review &amp; Release Rules</span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-xs font-medium text-zinc-300 mb-1.5">Results Visibility</label>
+                          <select
+                            value={controlsDraft[quiz.id]?.results_visibility_mode || "immediate"}
+                            onChange={(e) => updateControlsDraft(quiz.id, "results_visibility_mode", e.target.value)}
+                            className="gold-select w-full px-3 py-2 rounded-lg text-sm"
+                          >
+                            <option value="immediate" className="bg-zinc-900 text-zinc-100">Immediate Release</option>
+                            <option value="delayed" className="bg-zinc-900 text-zinc-100">Delayed Release</option>
+                            <option value="manual" className="bg-zinc-900 text-zinc-100">Manual Release</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2 mt-2">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={controlsDraft[quiz.id]?.show_score_only || false}
+                            onChange={(e) => setControlsDraft(prev => ({
+                              ...prev,
+                              [quiz.id]: { ...prev[quiz.id], show_score_only: e.target.checked }
+                            }))}
+                            className="w-3.5 h-3.5 rounded text-amber-500"
+                          />
+                          <span className="text-xs text-gray-300">Show Score Only</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={controlsDraft[quiz.id]?.show_full_answers ?? true}
+                            onChange={(e) => setControlsDraft(prev => ({
+                              ...prev,
+                              [quiz.id]: { ...prev[quiz.id], show_full_answers: e.target.checked }
+                            }))}
+                            className="w-3.5 h-3.5 rounded text-amber-500"
+                          />
+                          <span className="text-xs text-gray-300">Show Full Answers &amp; Explanations</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={controlsDraft[quiz.id]?.send_notification_on_release ?? true}
+                            onChange={(e) => setControlsDraft(prev => ({
+                              ...prev,
+                              [quiz.id]: { ...prev[quiz.id], send_notification_on_release: e.target.checked }
+                            }))}
+                            className="w-3.5 h-3.5 rounded text-amber-500"
+                          />
+                          <span className="text-xs text-gray-300">Send Notification on Release</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end mt-3">
+                      <button
+                        onClick={() => handleSaveControls(quiz.id)}
+                        disabled={savingControlsId === quiz.id}
+                        className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors disabled:opacity-50"
+                      >
+                        {savingControlsId === quiz.id ? (
+                          <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                        ) : (
+                          <Save className="w-4 h-4" />
+                        )}
+                        Save Controls
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="divider-gold my-2" />
+                <div className="flex items-center gap-4 text-xs text-gray-500">
+                  <span>
+                    Created:{" "}
+                    {new Date(quiz.created_at).toLocaleDateString("en-US")}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                      quiz.status === "approved"
+                        ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                        : quiz.status === "rejected"
+                        ? "bg-red-500/10 text-red-400 border border-red-500/20"
+                        : "bg-gold/10 text-gold border border-gold/20"
+                    }`}
+                  >
+                    <span className={`status-dot ${
+                      quiz.status === "approved"
+                        ? "approved"
+                        : quiz.status === "rejected"
+                        ? "rejected"
+                        : "pending"
+                    }`} />
+                    {quiz.status === "approved"
+                      ? "Approved"
+                      : quiz.status === "rejected"
+                      ? "Rejected"
+                      : "Pending Review"}
+                  </span>
+                </div>
+              </div>
+            );
+          })
+        )}
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
+            <div className="flex items-center justify-between">
+              <div className="text-sm text-gray-400">
+                Showing {startIndex + 1}-
+                {Math.min(endIndex, filteredQuizzes.length)} of{" "}
+                {filteredQuizzes.length} quizzes
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(prev - 1, 1))
+                  }
+                  disabled={currentPage === 1}
+                  className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 hover:text-gold"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                  }
+                  disabled={currentPage === totalPages}
+                  className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 hover:text-gold"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+        </>
+      )}
+
+      {/* Question Builder Overlay */}
+      {activeQuizIdForQuestions && (() => {
+        const q = quizzes.find((x) => x.id === activeQuizIdForQuestions);
+        if (!q) return null;
+        return (
+          <QuizQuestionBuilder
+            quizId={q.id}
+            quizTitle={q.title}
+            onClose={() => setActiveQuizIdForQuestions(null)}
+          />
+        );
+      })()}
+
+      {/* Create Quiz Overlay */}
+      {showCreateQuiz && user && (
+        <CreateQuizModal
+          userId={user.id}
+          onClose={() => setShowCreateQuiz(false)}
+          onCreated={() => {
+            setShowCreateQuiz(false);
+            window.location.reload();
+          }}
+        />
+      )}
+    </div>
+  );
+}

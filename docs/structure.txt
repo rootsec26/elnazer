@@ -1,0 +1,414 @@
+Project Root: ai-/
+├── api/
+│   └── signup.ts
+├── public/
+│   ├── alnazer_logo.png.jpeg
+│   ├── alnazer_photo.jpg.jpeg
+│   ├── data.txt
+│   ├── logo.png
+│   ├── manifest.json
+│   ├── mido.jpeg
+│   ├── robots.txt
+│   ├── sitemap.xml
+│   └── sw.js
+├── src/
+│   ├── components/
+│   │   ├── access/
+│   │   │   ├── AccessCodeGenerator.tsx
+│   │   │   ├── AccessCodeInput.tsx
+│   │   │   ├── ContentAccessManager.tsx
+│   │   │   └── index.ts
+│   │   ├── ai/
+│   │   │   ├── AIExamMonitor.tsx
+│   │   │   ├── AIMonitoredVideoPlayer.tsx
+│   │   │   ├── EngagementReport.tsx
+│   │   │   └── index.ts
+│   │   ├── course/
+│   │   │   ├── CourseFilesSection.tsx
+│   │   │   ├── CourseReviewsSection.tsx
+│   │   │   ├── CourseSummariesSection.tsx
+│   │   │   ├── CourseVideosSection.tsx
+│   │   │   ├── index.ts
+│   │   │   ├── SubscribeModal.tsx
+│   │   │   └── types.ts
+│   │   ├── teacher/
+│   │   │   ├── AlertCard.tsx
+│   │   │   ├── index.ts
+│   │   │   ├── RecommendationCard.tsx
+│   │   │   ├── RiskIndicator.tsx
+│   │   │   └── StudentCard.tsx
+│   │   ├── ui/
+│   │   │   ├── Avatar.tsx
+│   │   │   ├── Badge.tsx
+│   │   │   ├── Button.tsx
+│   │   │   ├── Card.tsx
+│   │   │   ├── index.ts
+│   │   │   ├── Input.tsx
+│   │   │   ├── Progress.tsx
+│   │   │   ├── ScrollArea.tsx
+│   │   │   ├── Separator.tsx
+│   │   │   ├── Tabs.tsx
+│   │   │   └── Textarea.tsx
+│   │   ├── video/
+│   │   │   ├── index.ts
+│   │   │   └── ProtectedVideoPlayer.tsx
+│   │   ├── AddCourseModal.tsx
+│   │   ├── AddNewsModal.tsx
+│   │   ├── AdminManagementTab.tsx
+│   │   ├── AdminProfileImage.tsx
+│   │   ├── AppealFormModal.tsx
+│   │   ├── AppealsTab.tsx
+│   │   ├── AuthGuard.tsx
+│   │   ├── BanScreen.tsx
+│   │   ├── CoursesTab.tsx
+│   │   ├── DeviceKickoutDialog.tsx
+│   │   ├── DeviceProtectionWrapper.tsx
+│   │   ├── DigitalBadges.tsx
+│   │   ├── DynamicWatermark.tsx
+│   │   ├── EditSummaryModal.tsx
+│   │   ├── EnrollmentsTab.tsx
+│   │   ├── ErrorBoundary.tsx
+│   │   ├── FileDropzone.tsx
+│   │   ├── Footer.tsx
+│   │   ├── GlossarySidePanel.tsx
+│   │   ├── Header.tsx
+│   │   ├── HighlightText.tsx
+│   │   ├── LatexRenderer.tsx
+│   │   ├── Layout.tsx
+│   │   ├── Leaderboard.tsx
+│   │   ├── LectureCodeInput.tsx
+│   │   ├── LectureCodesTab.tsx
+│   │   ├── NewsTab.tsx
+│   │   ├── NoteCard.tsx
+│   │   ├── NotificationBell.tsx
+│   │   ├── NotificationDropdown.tsx
+│   │   ├── NotificationHeader.tsx
+│   │   ├── NotificationItem.tsx
+│   │   ├── NotificationList.tsx
+│   │   ├── NotificationManager.tsx
+│   │   ├── OnboardingModal.tsx
+│   │   ├── PageManagementTab.tsx
+│   │   ├── PWAInstallPrompt.tsx
+│   │   ├── QuizPerformanceReport.tsx
+│   │   ├── QuizPlayer.tsx
+│   │   ├── QuizResultsWithReport.tsx
+│   │   ├── QuizzesTab.tsx
+│   │   ├── ReviewSection.tsx
+│   │   ├── RobotEnglishLab.jsx
+│   │   ├── SecretPasswordModal.tsx
+│   │   ├── SecretRoomAdminPanel.tsx
+│   │   ├── SecretRoomCodeGenerator.tsx
+│   │   ├── SecretRoomEntry.tsx
+│   │   ├── SecretRoomGate.tsx
+│   │   ├── SecretRoomPasswordSetter.tsx
+│   │   ├── SecurityAlertsTab.tsx
+│   │   ├── SecurityNotifications.tsx
+│   │   ├── SecurityShieldUI.tsx
+│   │   ├── SmartWelcomeNotification.tsx
+│   │   ├── SplashScreen.tsx
+│   │   ├── StudentBanBanner.tsx
+│   │   ├── StudentBansTab.tsx
+│   │   ├── StudentRegistrationForm.tsx
+│   │   ├── StudentsManagementTab.tsx
+│   │   ├── StudentTermsModal.tsx
+│   │   ├── SubjectsGrid.tsx
+│   │   ├── SummariesTab.tsx
+│   │   ├── SummaryCard.tsx
+│   │   ├── SuperAdminAnalyticsTab.tsx
+│   │   ├── SuperAdminPanel.tsx
+│   │   ├── TeacherHeroWidget.tsx
+│   │   ├── TrackedLink.tsx
+│   │   ├── UnitsManagementTab.tsx
+│   │   ├── UserManagement.tsx
+│   │   ├── VideoNoteButton.tsx
+│   │   ├── VideoNoteModal.tsx
+│   │   ├── VideoWatermark.tsx
+│   │   └── WeakPointsDashboard.tsx
+│   ├── constants/
+│   │   ├── academic.ts
+│   │   ├── notifications.ts
+│   │   ├── subjects.ts
+│   │   └── units.ts
+│   ├── contexts/
+│   │   ├── AuthContext.tsx
+│   │   ├── GlossaryContext.tsx
+│   │   └── ThemeContext.tsx
+│   ├── hooks/
+│   │   ├── useAccessCodes.ts
+│   │   ├── useAdmins.ts
+│   │   ├── useAIMonitoring.ts
+│   │   ├── useAlias.ts
+│   │   ├── useAnalytics.ts
+│   │   ├── useAppeals.ts
+│   │   ├── useAuthUser.ts
+│   │   ├── useBanCheck.ts
+│   │   ├── useCurrentUser.ts
+│   │   ├── useDeviceProtection.ts
+│   │   ├── useDevToolsProtection.ts
+│   │   ├── useGamification.ts
+│   │   ├── useLargeFileUpload.ts
+│   │   ├── useNews.ts
+│   │   ├── useNotifications.ts
+│   │   ├── useNotificationsNew.ts
+│   │   ├── useOnlineUsers.ts
+│   │   ├── useProgressTracking.ts
+│   │   ├── useQuizAnalytics.ts
+│   │   ├── useQuizzes.ts
+│   │   ├── useReviews.ts
+│   │   ├── useSecretRoom.ts
+│   │   ├── useSecurity.ts
+│   │   ├── useSecurityAlerts.ts
+│   │   ├── useStudentAnalytics.ts
+│   │   ├── useStudentSecurity.ts
+│   │   ├── useSubjects.ts
+│   │   ├── useSummaries.ts
+│   │   ├── useSuperAdminAdmins.ts
+│   │   ├── useTeacherDashboard.ts
+│   │   ├── useToast.ts
+│   │   └── useVideoNotes.ts
+│   ├── lib/
+│   │   ├── analytics.ts
+│   │   ├── cloudinary.ts
+│   │   ├── cloudinaryUpload.ts
+│   │   ├── currentUser.ts
+│   │   ├── gemini.ts
+│   │   ├── performance.ts
+│   │   ├── queryCache.ts
+│   │   ├── quiz.ts
+│   │   ├── rpcGuard.ts
+│   │   ├── secretRoom.ts
+│   │   ├── securityAnalyzer.ts
+│   │   ├── session.ts
+│   │   ├── shardRouter.ts
+│   │   ├── signedURLGenerator.ts
+│   │   └── supabase.ts
+│   ├── pages/
+│   │   ├── teacher/
+│   │   │   └── TeacherDashboard.tsx
+│   │   ├── AddLessonPage.tsx
+│   │   ├── AddSummaryPage.tsx
+│   │   ├── AdminAnalyticsPage.tsx
+│   │   ├── AdminDashboard.tsx
+│   │   ├── AuthCallbackPage.tsx
+│   │   ├── CourseDetailPage.tsx
+│   │   ├── CoursesPage.tsx
+│   │   ├── EditSummaryPage.tsx
+│   │   ├── Gamification.tsx
+│   │   ├── HomePage.tsx
+│   │   ├── InstructorDashboard.tsx
+│   │   ├── LevelPage.tsx
+│   │   ├── LoginPage.tsx
+│   │   ├── NewsPage.tsx
+│   │   ├── NoInternetPage.tsx
+│   │   ├── NotificationsPage.tsx
+│   │   ├── PrivacyDetailsPage.tsx
+│   │   ├── PrivacyPolicyPage.tsx
+│   │   ├── PrivacyPolicyPage_EN.tsx
+│   │   ├── ProfilePage.tsx
+│   │   ├── QuizAttemptsPage.tsx
+│   │   ├── QuizDashboardPage.tsx
+│   │   ├── QuizPlayPage.tsx
+│   │   ├── ResetPasswordPage.tsx
+│   │   ├── SecurityWarningPage.tsx
+│   │   ├── SignUpPage.tsx
+│   │   ├── StudentDashboard.tsx
+│   │   ├── StudentNotebook.tsx
+│   │   ├── SubjectsPage.tsx
+│   │   ├── SubjectSummariesPage.tsx
+│   │   ├── SummaryDetailPage.tsx
+│   │   ├── TodosPage.tsx
+│   │   └── UnitContentPage.tsx
+│   ├── sql/
+│   │   ├── secret_room.sql
+│   │   └── secret_room_password.sql
+│   ├── styles/
+│   │   └── content-protection.css
+│   ├── types/
+│   │   ├── database.ts
+│   │   ├── generated-database.ts
+│   │   └── teacherDashboard.ts
+│   ├── utils/
+│   │   ├── supabase/
+│   │   │   ├── client.ts
+│   │   │   └── server.ts
+│   │   ├── notificationUtils.ts
+│   │   └── sanitize.ts
+│   ├── App.tsx
+│   ├── index.css
+│   ├── main.tsx
+│   └── vite-env.d.ts
+├── supabase/
+│   ├── functions/
+│   │   ├── _shared/
+│   │   │   └── cors.ts
+│   │   ├── auth-hook-email/
+│   │   │   ├── deno.json
+│   │   │   └── index.ts
+│   │   ├── chunk-upload/
+│   │   │   └── index.ts
+│   │   ├── cloudinary-webhook/
+│   │   │   ├── deno.json
+│   │   │   └── index.ts
+│   │   ├── delete-avatar/
+│   │   │   ├── deno.json
+│   │   │   └── index.ts
+│   │   ├── delete-file/
+│   │   │   └── index.ts
+│   │   ├── finalize-upload/
+│   │   │   └── index.ts
+│   │   ├── gemini-chat/
+│   │   │   └── index.ts
+│   │   ├── request-password-reset/
+│   │   │   ├── deno.json
+│   │   │   └── index.ts
+│   │   ├── reset-password/
+│   │   │   └── index.ts
+│   │   ├── security-analyzer/
+│   │   │   └── index.ts
+│   │   ├── signed-url-generator/
+│   │   │   └── index.ts
+│   │   ├── summarize-chat/
+│   │   │   └── index.ts
+│   │   ├── upload-avatar/
+│   │   │   ├── deno.json
+│   │   │   └── index.ts
+│   │   ├── upload-file/
+│   │   │   ├── deno.json
+│   │   │   └── index.ts
+│   │   ├── deno.d.ts
+│   │   └── deno.jsonc
+│   ├── migrations_manual/
+│   │   ├── 01_tables_indexes_views.sql
+│   │   ├── 02_rls_policies.sql
+│   │   ├── 03_functions_triggers_seed.sql
+│   │   ├── 03_teacher_dashboard_tables.sql
+│   │   ├── 04_add_secondary_level_columns.sql
+│   │   ├── 04_teacher_dashboard_alerts.sql
+│   │   ├── 05_add_quiz_question_image_url.sql
+│   │   ├── 05_add_secondary_level_to_courses.sql
+│   │   ├── 05_video_recommendations.sql
+│   │   ├── 05_video_recommendations_FIX.sql
+│   │   ├── 06_student_profiles_and_password_history.sql
+│   │   ├── 07_super_admin_manage_admins.sql
+│   │   ├── 08_content_protection.sql
+│   │   ├── 09_student_analytics.sql
+│   │   ├── 10_lecture_custom_id.sql
+│   │   ├── 11_student_terms_and_bans.sql
+│   │   ├── 12_gamification_system.sql
+│   │   ├── 13_interactive_glossary.sql
+│   │   ├── 14_video_notes_system.sql
+│   │   ├── 15_quiz_performance_analytics.sql
+│   │   ├── 16_advanced_security_system.sql
+│   │   ├── 17_ai_monitoring_system.sql
+│   │   ├── 18_access_codes_system.sql
+│   │   ├── 19_database_sharding.sql
+│   │   ├── 20_cdn_protection_system.sql
+│   │   ├── 21_security_and_cdn_tables.sql
+│   │   ├── 22_two_factor_auth.sql
+│   │   ├── 23_secret_room_system.sql
+│   │   ├── 24_notifications_system.sql
+│   │   ├── 24_secret_room_columns_and_functions.sql
+│   │   ├── 24_secret_tips_table.sql
+│   │   ├── 24b_notifications_fix.sql
+│   │   ├── 25_protected_super_admin_and_user_management.sql
+│   │   ├── 25_secret_room_creator_dashboard.sql
+│   │   └── 26_teacher_profile_widget.sql
+│   ├── supabase/
+│   │   ├── .temp/
+│   │   │   └── cli-latest
+│   │   ├── migrations/
+│   │   │   └── 20260112053338_fix_summaries_subject_index.sql
+│   │   └── supabase/
+│   │       ├── .temp/
+│   │       │   └── cli-latest
+│   │       ├── migrations/
+│   │       │   └── 20260112055817_create_profiles_table.sql
+│   │       └── supabase/
+│   │           └── .temp/
+│   │               ├── cli-latest
+│   │               ├── gotrue-version
+│   │               ├── pooler-url
+│   │               ├── postgres-version
+│   │               ├── project-ref
+│   │               ├── rest-version
+│   │               ├── storage-migration
+│   │               └── storage-version
+│   ├── ADMIN_GUIDE_SIMPLE.md
+│   ├── admin_permissions_and_invitations.sql
+│   ├── admin_permissions_simple.sql
+│   ├── admin_quick_examples.sql
+│   ├── auth_tables_reset.sql
+│   ├── create_admins_table.sql
+│   ├── create_student_full_profiles_view.sql
+│   ├── ensure_all_tables_admin_rls.sql
+│   ├── fix_admin_students_view.sql
+│   ├── fix_all_policies.sql
+│   ├── fix_registration_trigger.sql
+│   ├── fix_students_final.sql
+│   ├── fix_students_simple.sql
+│   ├── HOW_TO_USE_ADMIN_SYSTEM.md
+│   ├── protect_admins.sql
+│   ├── quick_role_change.sql
+│   ├── registration_migration.sql
+│   ├── run_all_critical.sql
+│   ├── schema.sql
+│   ├── simple_add_admin.sql
+│   ├── smart_lecture_codes_system.sql
+│   ├── student_registration_system.sql
+│   ├── super_admin_analytics.sql
+│   ├── super_admin_fix.sql
+│   ├── super_admin_setup.sql
+│   ├── ultimate_security_protection.sql
+│   ├── vercel.json
+│   └── verify_and_manage_admins.sql
+├── .env.production
+├── .gitignore
+├── .npmrc
+├── .stylelintrc.json
+├── ACCESS_CODES_SETUP.md
+├── AI_MONITORING_SETUP.md
+├── DEPLOYMENT_GUIDE.md
+├── eslint.config.js
+├── FEATURES.md
+├── fix_auth_calls.py
+├── fix_database_and_registration.sql
+├── fix_registration.sql
+├── fix_signin_authentication.sql
+├── FIX_SUMMARY.md
+├── HIGH_LEVEL_ARCHITECTURE_SETUP.md
+├── index.html
+├── LICENSE
+├── load-test.yml
+├── middleware.ts
+├── mido.jpeg
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── postcss.config.js
+├── professional_signin_fix.sql
+├── QUICK_FIX_REFERENCE.md
+├── README.md
+├── ROUTES.md
+├── secret_room_setup.sql
+├── SECURITY.md
+├── setup.bat
+├── SETUP.md
+├── setup.sh
+├── SETUP_STUDENT_PROFILES.md
+├── SQL_TO_RUN.md
+├── STUDENT_REGISTRATION_SETUP.md
+├── SYSTEM_ARCHITECTURE.md
+├── tailwind.config.js
+├── TEACHER_DASHBOARD_README.md
+├── test-users.csv
+├── test_signup.js
+├── tsconfig.app.json
+├── tsconfig.json
+├── tsconfig.node.json
+├── tsconfig.node.tsbuildinfo
+├── UPDATE_SUMMARY.md
+├── vercel.json
+├── vite.config.ts
+├── vite.config.ts.timestamp-1768560611815-35ad5dbda868d.mjs
+├── vite.config.ts.timestamp-1778470115317-4e76e611d1cac.mjs
+└── vite.config.ts.timestamp-1780490397231-d43ba593be49e.mjs

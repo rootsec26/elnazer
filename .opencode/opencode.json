@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": {
+      "C:/programming/WEB_Development/projects/ahsraf/ai-/.opencode/get-shit-done/*": "allow"
+    },
+    "external_directory": {
+      "C:/programming/WEB_Development/projects/ahsraf/ai-/.opencode/get-shit-done/*": "allow"
+    }
+  }
+}

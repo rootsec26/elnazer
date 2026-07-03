@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- الصفحات العامة الرئيسية -->
+  <url>
+    <loc>https://elnazer.vercel.app/</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/news</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/courses</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/subjects</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- صفحات المستويات التعليمية -->
+  <url>
+    <loc>https://elnazer.vercel.app/level/1</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/level/2</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/level/3</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- صفحات المصطلحات والمواد -->
+  <url>
+    <loc>https://elnazer.vercel.app/subjects/grammar</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/subjects/vocabulary</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/subjects/literature</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/subjects/writing</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/subjects/reading</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- صفحات الاختبارات -->
+  <url>
+    <loc>https://elnazer.vercel.app/quizzes</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- صفحات المصادقة -->
+  <url>
+    <loc>https://elnazer.vercel.app/login</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/signup</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/reset-password</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <!-- صفحات سياسة الخصوصية والأمان -->
+  <url>
+    <loc>https://elnazer.vercel.app/privacy</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://elnazer.vercel.app/privacy/details</loc>
+    <lastmod>2026-05-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <!-- ملاحظة: الصفحات التالية لا تُضاف للـ Sitemap لأنها محمية أو خاصة بالمستخدم -->
+  <!-- /admin - لوحة تحكم الإدمن -->
+  <!-- /instructor - لوحة تحكم المدرس -->
+  <!-- /student-dashboard - لوحة تحكم الطالب -->
+  <!-- /profile - الصفحة الشخصية -->
+  <!-- /add - إضافة ملخص -->
+  <!-- /edit/:summaryId - تعديل ملخص -->
+  <!-- /summary/:summaryId - تفاصيل ملخص -->
+  <!-- /courses/:courseId - تفاصيل الكورس -->
+  <!-- /unit/:levelId/:unitId - محتوى الوحدة -->
+  <!-- /quiz-play/:quizId - لعب اختبار -->
+  <!-- /quiz-attempts - محاولات الاختبارات -->
+  <!-- /gamification - نظام النقاط -->
+  <!-- /notebook - دفتر الطالب -->
+  <!-- /weak-points - النقاط الضعيفة -->
+  <!-- /no-internet - صفحة عدم الاتصال -->
+  <!-- /security-warning - تحذير الأمان -->
+</urlset>

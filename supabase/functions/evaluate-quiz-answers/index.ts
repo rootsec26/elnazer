@@ -1,0 +1,230 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? Deno.env.get('VITE_SUPABASE_URL');
+const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('VITE_SUPABASE_SERVICE_KEY');
+
+if (!supabaseUrl || !supabaseServiceKey) {
+  console.error('Missing env vars:', { supabaseUrl: !!supabaseUrl, supabaseServiceKey: !!supabaseServiceKey });
+  throw new Error('Missing Supabase environment variables');
+}
+
+const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+/**
+ * Normalize any value to a comparable string for grading.
+ * Handles: number, string number ("0", "1"), "True"/"False", "true"/"false",
+ * index strings ("0", "1", "2", "3"), letter strings ("A", "B", "C", "D").
+ * Returns a lowercase trimmed string.
+ */
+function normalizeAnswer(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  const str = String(value).trim();
+  const lower = str.toLowerCase();
+  // Map boolean-like strings to index strings
+  if (lower === 'true' || lower === 't' || lower === 'a') return '0';
+  if (lower === 'false' || lower === 'f' || lower === 'b') return '1';
+  // If it's a pure number string, return as-is (normalized)
+  const num = Number(lower);
+  if (Number.isFinite(num)) return String(num);
+  // Otherwise return the lowercase trimmed string
+  return lower;
+}
+
+Deno.serve(async (req) => {
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+  };
+
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+
+  try {
+    const { quizId, userId, answers, startedAt, timeTakenSeconds } = await req.json();
+
+    if (!quizId || !userId || !answers || !Array.isArray(answers)) {
+      return new Response(
+        JSON.stringify({ error: 'Missing required fields' }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    // Fetch quiz basic info
+    const { data: quiz, error: quizError } = await supabase
+      .from('quizzes')
+      .select('id, title, results_visibility_mode')
+      .eq('id', quizId)
+      .single();
+
+    if (quizError || !quiz) {
+      return new Response(
+        JSON.stringify({ error: 'Quiz not found', details: quizError?.message }),
+        {
+          status: 404,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    // Fetch display settings from quiz_display_settings (bypassing bugged quizzes cache)
+    const { data: displaySettings } = await supabase
+      .from('quiz_display_settings')
+      .select('send_notification_on_release, results_released')
+      .eq('quiz_id', quizId)
+      .single();
+
+    const { data: questions, error: questionsError } = await supabase
+      .from('quiz_questions')
+      .select('id, question, options, correct_answer')
+      .eq('quiz_id', quizId)
+      .order('order_index');
+
+    if (questionsError) {
+      return new Response(
+        JSON.stringify({ error: 'Failed to fetch questions', details: questionsError.message }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    if (!questions || questions.length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'Quiz has no questions' }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    // Normalize questions - parse options JSON and ensure correct_answer is preserved raw
+    const normalizedQuestions = (questions || []).map(q => ({
+      ...q,
+      options: Array.isArray(q.options) ? q.options : (typeof q.options === 'string' ? JSON.parse(q.options) : []),
+      // Keep raw correct_answer - we normalize it at comparison time
+    }));
+
+    const questionsById = new Map(normalizedQuestions.map(q => [String(q.id), q]));
+
+    // BULLET-PROOF GRADING:
+    // Use normalizeAnswer() for both correct_answer and selected_option.
+    // This handles numeric indices, string numbers, "True"/"False", and letter strings.
+    const evaluatedAnswers = answers.map((answer: any) => {
+      const question = questionsById.get(String(answer.question_id));
+      if (!question) {
+        console.error(`[GRADING] Question not found for question_id=${answer.question_id}`);
+        return {
+          question_id: answer.question_id,
+          selected_option: answer.selected_option,
+          is_correct: false,
+          _debug: `question_not_found`,
+        };
+      }
+
+      const normalizedCorrect = normalizeAnswer(question.correct_answer);
+      const normalizedSelected = normalizeAnswer(answer.selected_option);
+
+      // Primary comparison: normalized strings
+      let isCorrect = normalizedCorrect !== '' && normalizedSelected !== '' && normalizedCorrect === normalizedSelected;
+
+      // Fallback: numeric comparison if both are valid numbers
+      if (!isCorrect) {
+        const numCorrect = Number(question.correct_answer);
+        const numSelected = Number(answer.selected_option);
+        if (Number.isFinite(numCorrect) && Number.isFinite(numSelected)) {
+          isCorrect = numCorrect === numSelected;
+        }
+      }
+
+      return {
+        question_id: question.id,
+        selected_option: answer.selected_option,
+        is_correct: isCorrect,
+        _debug: `correct="${question.correct_answer}"(n="${normalizedCorrect}") selected="${answer.selected_option}"(n="${normalizedSelected}") match=${isCorrect}`,
+      };
+    });
+
+    const score = evaluatedAnswers.filter(a => a.is_correct).length;
+
+    console.log(`[GRADING] quiz=${quizId} user=${userId} score=${score}/${normalizedQuestions.length}`);
+    evaluatedAnswers.forEach((a: any, i: number) => {
+      console.log(`[GRADING] Q${i + 1}: ${a._debug}`);
+    });
+
+    const { data: attempt, error: attemptError } = await supabase
+      .from('quiz_attempts')
+      .insert({
+        quiz_id: quizId,
+        user_id: userId,
+        score: score,
+        total_questions: normalizedQuestions.length,
+        answers: evaluatedAnswers,
+        started_at: startedAt || null,
+        finished_at: new Date().toISOString(),
+        time_taken_seconds: typeof timeTakenSeconds === 'number' ? timeTakenSeconds : null,
+      })
+      .select()
+      .single();
+
+    if (attemptError) {
+      console.error('[GRADING] Failed to save attempt:', attemptError);
+      return new Response(
+        JSON.stringify({ error: 'Failed to save quiz attempt', details: attemptError.message }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    // Send notification on immediate release (read from quiz_display_settings)
+    if (quiz.results_visibility_mode === 'immediate') {
+      const sendNotification = displaySettings?.send_notification_on_release !== false;
+
+      if (sendNotification) {
+        await supabase.from('notifications').insert({
+          user_id: userId,
+          title: 'Quiz Results Available',
+          message: `Your results for "${quiz.title}" are out! You scored ${score}/${normalizedQuestions.length}.`,
+          type: 'quiz_reminder',
+          related_id: quizId,
+          related_type: 'quiz',
+        });
+      }
+    }
+
+    // Strip debug info from response
+    const cleanAnswers = evaluatedAnswers.map(({ _debug, ...rest }: any) => rest);
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        attempt_id: attempt.id,
+        score: score,
+        total_questions: normalizedQuestions.length,
+        answers: cleanAnswers,
+      }),
+      {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
+
+  } catch (error) {
+    console.error('Error evaluating quiz answers:', error);
+    return new Response(
+      JSON.stringify({ error: 'Internal server error' }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
+  }
+});

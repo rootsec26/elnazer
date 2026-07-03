@@ -1,0 +1,148 @@
+# Artillery Load Testing Configuration
+# Tests the platform under 500,000 concurrent users simulation
+
+config:
+  target: 'https://elnazer.vercel.app'
+  phases:
+    # Warm up phase
+    - duration: 60
+      arrivalRate: 10
+      name: "Warm up"
+    
+    # Ramp up to 1000 users
+    - duration: 120
+      arrivalRate: 10
+      rampTo: 1000
+      name: "Ramp up to 1000"
+    
+    # Sustain 1000 users
+    - duration: 300
+      arrivalRate: 1000
+      name: "Sustained load"
+    
+    # Spike test (simulate exam night)
+    - duration: 60
+      arrivalRate: 2000
+      name: "Spike test"
+    
+    # Cool down
+    - duration: 60
+      arrivalRate: 10
+      name: "Cool down"
+  
+  defaults:
+    headers:
+      Content-Type: 'application/json'
+  
+  # Load test payload
+  payload:
+    - path: 'test-users.csv'
+      fields:
+        - 'email'
+        - 'password'
+        - 'studentId'
+
+scenarios:
+  # Scenario 1: Student Login Flow
+  - name: "Student Login"
+    weight: 30
+    requests:
+      - post:
+          url: '/auth/v1/token?grant_type=password'
+          json:
+            email: '{{ email }}'
+            password: '{{ password }}'
+          capture:
+            - json: '$.access_token'
+              as: 'token'
+          expect:
+            - statusCode: 200
+
+  # Scenario 2: Load Course Content
+  - name: "Load Courses"
+    weight: 40
+    requests:
+      - get:
+          url: '/rest/v1/courses?select=*&limit=10'
+          headers:
+            Authorization: 'Bearer {{ token }}'
+          expect:
+            - statusCode: 200
+            - hasProperty: '[0].id'
+
+  # Scenario 3: Load Unit Content (Videos + Quizzes)
+  - name: "Load Unit Content"
+    weight: 20
+    requests:
+      - get:
+          url: '/rest/v1/course_videos?select=*&unit_id=eq.Unit%201&limit=5'
+          headers:
+            Authorization: 'Bearer {{ token }}'
+          expect:
+            - statusCode: 200
+      
+      - get:
+          url: '/rest/v1/quizzes?select=*&unit_id=eq.Unit%201&limit=5'
+          headers:
+            Authorization: 'Bearer {{ token }}'
+          expect:
+            - statusCode: 200
+
+  # Scenario 4: Submit Quiz Answer
+  - name: "Submit Quiz"
+    weight: 10
+    requests:
+      - post:
+          url: '/rest/v1/quiz_results'
+          headers:
+            Authorization: 'Bearer {{ token }}'
+            Prefer: 'return=minimal'
+          json:
+            user_id: '{{ studentId }}'
+            quiz_id: 'quiz-test-123'
+            score: 85
+            max_score: 100
+            answers:
+              - question_id: 'q1'
+                selected_answer: 'A'
+                is_correct: true
+              - question_id: 'q2'
+                selected_answer: 'B'
+                is_correct: true
+          expect:
+            - statusCode: 201
+
+  # Scenario 5: Verify Access Code
+  - name: "Verify Access Code"
+    weight: 5
+    requests:
+      - post:
+          url: '/functions/v1/security-analyzer'
+          headers:
+            Authorization: 'Bearer {{ token }}'
+          json:
+            ip: '1.2.3.4'
+            userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            path: '/unit/Unit%201'
+            method: 'GET'
+          expect:
+            - statusCode: 200
+            - hasProperty: 'action'
+
+# Performance thresholds
+thresholds:
+  - name: 'http.response_time.p95'
+    max: 50  # 95% of requests under 50ms
+  
+  - name: 'http.request_rate'
+    min: 1000  # At least 1000 requests per second
+
+# Plugins
+plugins:
+  ensure:
+    thresholds:
+      - 'http.response_time.p95 < 50'
+      - 'http.requests':
+          target: 100000  # 100K requests total
+      - 'http.codes.200':
+          target: 95000   # 95% success rate

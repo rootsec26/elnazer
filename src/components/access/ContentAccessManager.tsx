@@ -1,0 +1,327 @@
+import React, { useState, useEffect } from 'react';
+import { Key, Plus, ChevronDown, ChevronUp, Lock, Unlock, Users, Download, Trash2, AlertCircle } from 'lucide-react';
+import { Button } from '../ui';
+import { useAccessCodes, AccessCode, ContentAccessSettings } from '../../hooks/useAccessCodes';
+import { AccessCodeGenerator } from './AccessCodeGenerator';
+import toast from 'react-hot-toast';
+
+interface ContentItem {
+  id: string;
+  title: string;
+  type: 'lecture' | 'video' | 'quiz' | 'file' | 'summary';
+}
+
+interface ContentAccessManagerProps {
+  unitId: string;
+  courseId: string;
+  courseName?: string;
+  unitName?: string;
+  lectures: ContentItem[];
+  videos: ContentItem[];
+  quizzes: ContentItem[];
+  files?: ContentItem[];
+  summaries?: ContentItem[];
+}
+
+export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
+  unitId,
+  courseId,
+  courseName,
+  unitName,
+  lectures,
+  videos,
+  quizzes,
+  files = [],
+  summaries = [],
+}) => {
+  const { getContentCodes, removeAccessRequirement, loading, error } = useAccessCodes();
+  const [expandedType, setExpandedType] = useState<string | null>(null);
+  const [contentSettings, setContentSettings] = useState<Record<string, ContentAccessSettings | null>>({});
+  const [contentCodes, setContentCodes] = useState<Record<string, AccessCode[]>>({});
+
+  // Group all content by type
+  const allContent = [
+    ...lectures.map(l => ({ ...l, type: 'lecture' as const })),
+    ...videos.map(v => ({ ...v, type: 'video' as const })),
+    ...quizzes.map(q => ({ ...q, type: 'quiz' as const })),
+    ...files.map(f => ({ ...f, type: 'file' as const })),
+    ...summaries.map(s => ({ ...s, type: 'summary' as const })),
+  ];
+
+  const contentTypeConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
+    lecture: { label: 'Lectures', color: 'blue', icon: () => null },
+    video: { label: 'Videos', color: 'red', icon: () => null },
+    quiz: { label: 'Quizzes', color: 'purple', icon: () => null },
+    file: { label: 'Files', color: 'green', icon: () => null },
+    summary: { label: 'Summaries', color: 'orange', icon: () => null },
+  };
+
+  const loadContentData = async (contentType: string, contentId: string) => {
+    const codes = await getContentCodes(contentType, contentId);
+    setContentCodes(prev => ({ ...prev, [`${contentType}-${contentId}`]: codes }));
+  };
+
+  const handleRemoveCode = async (contentType: string, contentId: string) => {
+    if (!confirm('Are you sure you want to remove the access code? Students will be able to access without a code.')) {
+      return;
+    }
+
+    const success = await removeAccessRequirement(contentType, contentId);
+    if (success) {
+      toast.success('Access code removed successfully');
+      setContentSettings(prev => ({
+        ...prev,
+        [`${contentType}-${contentId}`]: null,
+      }));
+      setContentCodes(prev => ({
+        ...prev,
+        [`${contentType}-${contentId}`]: [],
+      }));
+    } else {
+      toast.error(error || 'An error occurred');
+    }
+  };
+
+  const toggleExpand = (type: string) => {
+    setExpandedType(expandedType === type ? null : type);
+  };
+
+  const downloadAllCodesPDF = (contentType: string, contentId: string, contentTitle: string) => {
+    const codes = contentCodes[`${contentType}-${contentId}`];
+    if (!codes || codes.length === 0) {
+      toast.error('No codes to download');
+      return;
+    }
+
+    const contentTypeArabic = {
+      lecture: 'Lecture',
+      video: 'Video',
+      quiz: 'Quiz',
+      file: 'File',
+      summary: 'Summary',
+    }[contentType];
+
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      toast.error('Popup blocked');
+      return;
+    }
+
+    const html = `
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <title>Access Codes - ${contentTitle}</title>
+        <style>
+          @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { font-family: 'Cairo', sans-serif; padding: 40px; background: #f8fafc; color: #1e293b; }
+          .header { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 3px solid #3b82f6; }
+          .platform-name { font-size: 28px; font-weight: 700; color: #3b82f6; margin-bottom: 10px; }
+          .document-title { font-size: 22px; font-weight: 600; margin-bottom: 15px; }
+          .content-info { background: #eff6ff; padding: 20px; border-radius: 8px; margin-bottom: 30px; }
+          .content-info p { margin: 5px 0; font-size: 16px; }
+          .content-info strong { color: #3b82f6; }
+          .codes-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          .codes-table th { background: #3b82f6; color: white; padding: 15px; text-align: right; font-weight: 600; }
+          .codes-table td { padding: 15px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+          .codes-table tr:nth-child(even) { background: #f1f5f9; }
+          .code-cell { font-family: 'Courier New', monospace; font-size: 18px; font-weight: 700; color: #dc2626; background: #fef2f2; padding: 8px 15px; border-radius: 4px; display: inline-block; letter-spacing: 1px; }
+          .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+          .status-active { background: #dcfce7; color: #166534; }
+          .status-inactive { background: #fee2e2; color: #991b1b; }
+          .footer { margin-top: 40px; text-align: center; font-size: 14px; color: #64748b; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+          .instructions { background: #fef3c7; border-right: 4px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 4px; }
+          .instructions h4 { color: #92400e; margin-bottom: 10px; }
+          .instructions ul { margin-right: 20px; color: #78350f; }
+          .instructions li { margin: 5px 0; }
+          @media print { body { background: white; } .no-print { display: none; } }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div class="platform-name">Masar X Platform</div>
+          <div class="document-title">Access Codes for ${contentTypeArabic}</div>
+          <div style="color: #64748b; margin-top: 5px;">${new Date().toLocaleDateString('ar-EG')}</div>
+        </div>
+        <div class="content-info">
+          <p><strong>${contentTypeArabic} Title:</strong> ${contentTitle}</p>
+          ${courseName ? `<p><strong>Course:</strong> ${courseName}</p>` : ''}
+          ${unitName ? `<p><strong>Unit:</strong> ${unitName}</p>` : ''}
+        </div>
+        <div class="instructions">
+          <h4>Important Instructions for Students:</h4>
+          <ul>
+            <li>Each code is assigned to the student named only</li>
+            <li>Do not share the code with anyone else</li>
+            <li>The code is valid for a limited number of uses</li>
+            <li>Enter the code when opening ${contentTypeArabic} to access the content</li>
+          </ul>
+        </div>
+        <table class="codes-table">
+          <thead>
+            <tr>
+              <th style="width: 8%;">#</th>
+              <th style="width: 35%;">Student Name</th>
+              <th style="width: 35%;">Code</th>
+              <th style="width: 22%;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${codes.map((code, index) => `
+              <tr>
+                <td>${index + 1}</td>
+                <td><strong>${code.studentName || 'Student'}</strong></td>
+                <td><span class="code-cell">${code.code}</span></td>
+                <td><span class="status-badge ${code.isActive ? 'status-active' : 'status-inactive'}">${code.isActive ? 'Active' : 'Inactive'}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="footer">
+          <p>This document is auto-generated from Masar X Platform</p>
+          <p style="margin-top: 5px;">© ${new Date().getFullYear()} Masar X Platform - All rights reserved</p>
+        </div>
+        <div class="no-print" style="margin-top: 30px; text-align: center;">
+          <button onclick="window.print()" style="background: #3b82f6; color: white; border: none; padding: 12px 30px; font-size: 16px; border-radius: 6px; cursor: pointer; font-family: 'Cairo', sans-serif;">Print / Save PDF</button>
+        </div>
+      </body>
+      </html>
+    `;
+
+    printWindow.document.write(html);
+    printWindow.document.close();
+  };
+
+  return (
+    <div className="bg-gray-50 rounded-xl p-4 space-y-4">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+          <Key className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <h3 className="font-bold text-gray-900">Access Code Management</h3>
+          <p className="text-sm text-gray-500">Create codes for lectures, videos, and quizzes</p>
+        </div>
+      </div>
+
+      {allContent.length === 0 ? (
+        <div className="text-center py-8 text-gray-500">
+          <AlertCircle className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+          <p>No content in this unit</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {allContent.map((content) => {
+            const typeConfig = contentTypeConfig[content.type];
+            const hasCodes = (contentCodes[`${content.type}-${content.id}`] || []).length > 0;
+            const isExpanded = expandedType === `${content.type}-${content.id}`;
+
+            return (
+              <div key={`${content.type}-${content.id}`} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div
+                  className="p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50"
+                  onClick={() => toggleExpand(`${content.type}-${content.id}`)}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`w-8 h-8 bg-${typeConfig.color}-100 rounded-lg flex items-center justify-center`}>
+                      {hasCodes ? (
+                        <Lock className={`w-4 h-4 text-${typeConfig.color}-600`} />
+                      ) : (
+                        <Unlock className="w-4 h-4 text-gray-400" />
+                      )}
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{content.title}</p>
+                      <p className="text-xs text-gray-500">{typeConfig.label}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {hasCodes && (
+                      <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full">
+                        {contentCodes[`${content.type}-${content.id}`].length} code(s)
+                      </span>
+                    )}
+                    {isExpanded ? <ChevronUp className="w-5 h-5 text-gray-400" /> : <ChevronDown className="w-5 h-5 text-gray-400" />}
+                  </div>
+                </div>
+
+                {isExpanded && (
+                  <div className="p-4 border-t border-gray-100 bg-gray-50">
+                    {!hasCodes ? (
+                      <AccessCodeGenerator
+                        contentType={content.type}
+                        contentId={content.id}
+                        contentTitle={content.title}
+                        courseId={courseId}
+                        unitId={unitId}
+                        courseName={courseName}
+                        unitName={unitName}
+                        onGenerated={() => loadContentData(content.type, content.id)}
+                      />
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => downloadAllCodesPDF(content.type, content.id, content.title)}
+                            variant="outline"
+                            className="flex-1"
+                          >
+                            <Download className="w-4 h-4 mr-2" />
+                            Download All Codes PDF
+                          </Button>
+                          <Button
+                            onClick={() => handleRemoveCode(content.type, content.id)}
+                            variant="outline"
+                            className="text-red-600 hover:bg-red-50"
+                            disabled={loading}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+
+                        <AccessCodeGenerator
+                          contentType={content.type}
+                          contentId={content.id}
+                          contentTitle={content.title}
+                          courseId={courseId}
+                          unitId={unitId}
+                          courseName={courseName}
+                          unitName={unitName}
+                          onGenerated={() => loadContentData(content.type, content.id)}
+                        />
+
+                        {/* Existing Codes List */}
+                        <div className="bg-white rounded-lg p-4">
+                          <h5 className="font-medium text-gray-900 mb-3">Current Codes</h5>
+                          <div className="max-h-40 overflow-y-auto space-y-2">
+                            {contentCodes[`${content.type}-${content.id}`].map((code) => (
+                              <div key={code.id} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm">
+                                <div>
+                                  <p className="font-medium">{code.studentName || code.studentEmail}</p>
+                                  <p className="text-xs text-gray-500">
+                                    {code.currentUses} / {code.maxUses} use(s)
+                                  </p>
+                                </div>
+                                <code className={`px-2 py-1 rounded font-mono ${code.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>
+                                  {code.code}
+                                </code>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ContentAccessManager;

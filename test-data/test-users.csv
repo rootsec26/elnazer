@@ -1,0 +1,11 @@
+email,password,studentId
+student1@test.com,test123,user-uuid-1
+student2@test.com,test123,user-uuid-2
+student3@test.com,test123,user-uuid-3
+student4@test.com,test123,user-uuid-4
+student5@test.com,test123,user-uuid-5
+student6@test.com,test123,user-uuid-6
+student7@test.com,test123,user-uuid-7
+student8@test.com,test123,user-uuid-8
+student9@test.com,test123,user-uuid-9
+student10@test.com,test123,user-uuid-10

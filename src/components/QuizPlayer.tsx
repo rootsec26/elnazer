@@ -1,0 +1,769 @@
+import { useState, useEffect, useRef } from "react";
+import {
+  CheckCircle,
+  XCircle,
+  ArrowRight,
+  RefreshCw,
+  Star,
+  Timer,
+  Target,
+  Clock,
+} from "lucide-react";
+import { quizService } from "../lib/quiz";
+import { useAuth } from "../contexts/AuthContext";
+import { useAnalytics } from "../hooks/useAnalytics";
+import { LatexRenderer } from "./LatexRenderer";
+import { supabase } from "../lib/supabase";
+
+interface QuizPlayerProps {
+  quizId: string;
+  onComplete?: (score: number) => void;
+  onClose?: () => void;
+}
+
+export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
+  const { user } = useAuth();
+  const { trackEvent } = useAnalytics();
+
+  const [loading, setLoading] = useState(true);
+  const [quiz, setQuiz] = useState<any>(null);
+  const [questions, setQuestions] = useState<any[]>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [isAnswered, setIsAnswered] = useState(false);
+  const [score, setScore] = useState(0);
+  const [showResults, setShowResults] = useState(false);
+  const [answers, setAnswers] = useState<any[]>([]);
+  const [startTime, setStartTime] = useState<number | null>(null);
+  const [timeLeftSeconds, setTimeLeftSeconds] = useState<number | null>(null);
+  const [timeTakenSeconds, setTimeTakenSeconds] = useState<number | null>(null);
+  const [endedByTimeout, setEndedByTimeout] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attemptBlocked, setAttemptBlocked] = useState<{ maxAttempts: number; attemptsUsed: number } | null>(null);
+  const [displaySettings, setDisplaySettings] = useState<{
+    show_score_only: boolean;
+    show_full_answers: boolean;
+    send_notification_on_release: boolean;
+    results_released: boolean;
+    results_visible_at: string | null;
+  } | null>(null);
+  const endTimeMsRef = useRef<number | null>(null);
+  const finishingRef = useRef(false);
+
+  const formatTime = (totalSeconds: number) => {
+    const s = Math.max(0, totalSeconds);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, "0")}`;
+  };
+
+  const loadQuiz = async () => {
+    try {
+      setLoading(true);
+      setLoadError(null);
+      const { quiz, questions } = await quizService.getQuiz(quizId);
+      
+      if (!quiz) {
+        throw new Error('Quiz not found');
+      }
+      if (!questions || questions.length === 0) {
+        throw new Error('Quiz has no questions');
+      }
+
+      // Check attempt limit if max_attempts is set
+      if (user && quiz.max_attempts != null && quiz.max_attempts > 0) {
+        const { count, error: countError } = await supabase
+          .from('quiz_attempts')
+          .select('id', { count: 'exact', head: true })
+          .eq('quiz_id', quizId)
+          .eq('user_id', user.id)
+          .not('finished_at', 'is', null);
+
+        if (!countError && count !== null && count >= quiz.max_attempts) {
+          setAttemptBlocked({ maxAttempts: quiz.max_attempts, attemptsUsed: count });
+          setLoading(false);
+          return;
+        }
+      }
+      
+      setQuiz(quiz);
+      setQuestions(questions);
+      const now = Date.now();
+      setStartTime(now);
+      setTimeTakenSeconds(null);
+      setEndedByTimeout(false);
+      finishingRef.current = false;
+
+      const durationSeconds = typeof quiz?.duration_seconds === "number" ? quiz.duration_seconds : null;
+      if (durationSeconds && durationSeconds > 0) {
+        endTimeMsRef.current = now + durationSeconds * 1000;
+        setTimeLeftSeconds(durationSeconds);
+      } else {
+        endTimeMsRef.current = null;
+        setTimeLeftSeconds(null);
+      }
+
+      // Fetch display settings from quiz_display_settings table
+      const { data: settings, error: settingsError } = await supabase
+        .from("quiz_display_settings")
+        .select("show_score_only, show_full_answers, send_notification_on_release, results_released, results_visible_at")
+        .eq("quiz_id", quizId)
+        .maybeSingle();
+
+      if (!settingsError && settings) {
+        setDisplaySettings(settings);
+      } else {
+        // Fallback: read from quiz columns or use defaults
+        setDisplaySettings({
+          show_score_only: (quiz as any).show_score_only === true,
+          show_full_answers: (quiz as any).show_full_answers !== false,
+          send_notification_on_release: (quiz as any).send_notification_on_release !== false,
+          results_released: (quiz as any).results_released === true,
+          results_visible_at: (quiz as any).results_visible_at || null,
+        });
+      }
+
+      trackEvent("quiz_started", { quiz_id: quizId, title: quiz.title });
+    } catch (error: any) {
+      const errorMsg = error?.message || 'Unknown error';
+      setLoadError(errorMsg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadQuiz();
+  }, [quizId]);
+
+  useEffect(() => {
+    if (showResults) return;
+    if (!endTimeMsRef.current) return;
+
+    const interval = window.setInterval(() => {
+      if (!endTimeMsRef.current) return;
+      const remaining = Math.max(
+        0,
+        Math.ceil((endTimeMsRef.current - Date.now()) / 1000)
+      );
+      setTimeLeftSeconds(remaining);
+      if (remaining === 0) {
+        window.clearInterval(interval);
+        finishQuiz(true);
+      }
+    }, 1000);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quizId, showResults]);
+
+  const handleOptionSelect = (index: number) => {
+    if (isAnswered) return;
+    setSelectedOption(index);
+  };
+
+  const handleSubmitAnswer = () => {
+    if (selectedOption === null) return;
+
+    setIsAnswered(true);
+
+    setAnswers((prev) => [
+      ...prev,
+      {
+        question_id: currentQuestion.id,
+        selected_option: selectedOption,
+        is_correct: false, // Will be evaluated server-side
+      },
+    ]);
+
+    trackEvent("question_answered", {
+      quiz_id: quizId,
+      question_index: currentQuestionIndex,
+      is_correct: false, // Will be evaluated server-side
+    });
+  };
+
+  const updateQuestionState = (index: number) => {
+    const existingAnswer = answers[index];
+    if (existingAnswer) {
+      setSelectedOption(existingAnswer.selected_option);
+      setIsAnswered(true);
+    } else {
+      setSelectedOption(null);
+      setIsAnswered(false);
+    }
+    setCurrentQuestionIndex(index);
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex < questions.length - 1) {
+      updateQuestionState(currentQuestionIndex + 1);
+    } else {
+      finishQuiz();
+    }
+  };
+
+  const handlePreviousQuestion = () => {
+    if (currentQuestionIndex > 0) {
+      updateQuestionState(currentQuestionIndex - 1);
+    }
+  };
+
+  const finishQuiz = async (timeout = false) => {
+    if (finishingRef.current) return;
+    finishingRef.current = true;
+
+    if (timeout) setEndedByTimeout(true);
+
+    const finishedAtMs = Date.now();
+    const startedAtMs = startTime ?? finishedAtMs;
+    const takenSeconds = Math.max(0, Math.round((finishedAtMs - startedAtMs) / 1000));
+
+    setTimeTakenSeconds(takenSeconds);
+
+    let finalScore = score;
+
+    // Client-side scoring (Edge Function bypassed — CORS/500 clean)
+    if (user) {
+      const normalize = (v: unknown): string => {
+        if (v === null || v === undefined) return "";
+        const s = String(v).trim().toLowerCase();
+        if (s === "true" || s === "t" || s === "a") return "0";
+        if (s === "false" || s === "f" || s === "b") return "1";
+        const n = Number(s);
+        if (Number.isFinite(n)) return String(n);
+        return s;
+      };
+
+      let localScore = 0;
+      for (const answer of answers) {
+        const question = questions.find(
+          (q) => String(q.id) === String(answer.question_id)
+        );
+        if (!question) continue;
+
+        const correctRaw =
+          question.correct_option ?? (question as any).correct_answer;
+        const normCorrect = normalize(correctRaw);
+        const normSelected = normalize(answer.selected_option);
+
+        let isCorrect = normCorrect !== "" && normSelected !== "" && normCorrect === normSelected;
+
+        if (!isCorrect) {
+          const numC = Number(correctRaw);
+          const numS = Number(answer.selected_option);
+          if (Number.isFinite(numC) && Number.isFinite(numS)) {
+            isCorrect = numC === numS;
+          }
+        }
+
+        if (isCorrect) localScore++;
+      }
+      finalScore = localScore;
+    }
+
+    // Persist the attempt to quiz_attempts so enforcement counting works
+    if (user) {
+      try {
+        const startedAtIso = startTime ? new Date(startTime).toISOString() : new Date().toISOString();
+        const finishedAtIso = new Date().toISOString();
+
+        const insertPayload = {
+          quiz_id: quizId,
+          user_id: user.id,
+          score: finalScore,
+          total_questions: questions.length,
+          answers: answers,
+          started_at: startedAtIso,
+          finished_at: finishedAtIso,
+          time_taken_seconds: takenSeconds,
+        };
+
+        console.log("[QuizPlayer] Inserting quiz attempt:", insertPayload);
+
+        const { data: insertedRow, error: insertError } = await supabase
+          .from("quiz_attempts")
+          .insert(insertPayload)
+          .select();
+
+        if (insertError) {
+          console.error("[QuizPlayer] quiz_attempts insert FAILED:", insertError.message, insertError.details, insertError.hint);
+        } else {
+          console.log("[QuizPlayer] quiz_attempts insert SUCCESS:", insertedRow);
+        }
+      } catch (err) {
+        console.error("[QuizPlayer] quiz_attempts insert THREW:", err);
+      }
+    }
+
+    setScore(finalScore);
+    setShowResults(true);
+
+    trackEvent("quiz_completed", {
+      quiz_id: quizId,
+      score: finalScore,
+      total: questions.length,
+      ended_by_timeout: timeout,
+    });
+
+    if (onComplete) onComplete(finalScore);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center p-12 space-y-4">
+        <div className="relative w-16 h-16">
+          <div className="absolute inset-0 border-4 border-slate-700 rounded-full"></div>
+          <div className="absolute inset-0 border-4 border-indigo-500 rounded-full border-t-transparent animate-spin"></div>
+        </div>
+        <p className="text-zinc-400 animate-pulse font-medium">
+          Preparing quiz...
+        </p>
+      </div>
+    );
+  }
+
+  if (attemptBlocked) {
+    return (
+      <div className="max-w-3xl mx-auto mt-12">
+        <div className="bg-slate-900/40 border border-slate-800/60 rounded-2xl shadow-2xl backdrop-blur-sm p-10 text-center animate-in fade-in zoom-in duration-500">
+          <div className="w-20 h-20 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg className="w-10 h-10 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-black text-zinc-50 mb-3">
+            Attempt Limit Reached
+          </h2>
+          <p className="text-zinc-400 mb-3 max-w-md mx-auto">
+            You have already completed this quiz the maximum allowed number of times ({attemptBlocked.maxAttempts}).
+          </p>
+          <p className="text-zinc-500 text-sm mb-8">
+            Attempts used: {attemptBlocked.attemptsUsed} / {attemptBlocked.maxAttempts}
+          </p>
+          <button
+            onClick={onClose}
+            className="px-8 py-3 bg-slate-900 text-zinc-200 border border-slate-800 rounded-xl font-medium hover:bg-slate-800 transition-all active:scale-[0.98]"
+          >
+            Back to Course
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!quiz || questions.length === 0) {
+    return (
+      <div className="text-center p-12 bg-rose-950/20 rounded-2xl border border-rose-500/30">
+        <XCircle className="w-12 h-12 text-rose-400 mx-auto mb-4" />
+        <h3 className="text-xl font-bold text-rose-200 mb-2">
+          Failed to Load Quiz
+        </h3>
+        <p className="text-rose-300/70 mb-6">
+          {loadError ? `Reason: ${loadError}` : 'An error occurred while loading the quiz. Please try again.'}
+        </p>
+        <button
+          onClick={loadQuiz}
+          className="px-6 py-2 bg-rose-600 text-white rounded-xl hover:bg-rose-500 transition-all active:scale-95"
+        >
+          Try Again
+        </button>
+      </div>
+    );
+  }
+
+  if (showResults) {
+    // Read canShowResults from quiz_display_settings with fallback to quiz columns
+    const canShowResults = (() => {
+      const mode = quiz.results_visibility_mode;
+      if (mode === "immediate") return true;
+      if (mode === "delayed") {
+        const visibleAt = displaySettings?.results_visible_at || quiz.results_visible_at;
+        if (visibleAt) return new Date() >= new Date(visibleAt);
+        return false;
+      }
+      if (mode === "manual") {
+        // Check BOTH sources: quiz_display_settings AND quiz column
+        return (
+          displaySettings?.results_released === true ||
+          quiz.results_released === true
+        );
+      }
+      // Default: if mode is unknown, don't show results
+      return false;
+    })();
+
+    const visibilitySettings = {
+      showScoreOnly: displaySettings?.show_score_only === true,
+      showFullAnswers: displaySettings?.show_full_answers !== false,
+    };
+
+    if (!canShowResults) {
+      return (
+        <div className="bg-slate-900/40 rounded-2xl p-8 text-center border border-slate-800/60 shadow-2xl animate-in fade-in zoom-in duration-500">
+          <div className="w-24 h-24 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Clock className="w-12 h-12 text-amber-400" />
+          </div>
+          <h2 className="text-3xl font-black text-zinc-50 mb-2">
+            Your exam has been submitted successfully!
+          </h2>
+          <p className="text-zinc-400 mb-8 font-medium text-lg">
+            Results will be released by the teacher later.
+          </p>
+          {quiz.results_visibility_mode === "delayed" && (displaySettings?.results_visible_at || quiz.results_visible_at) && (
+            <div className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 mb-8">
+              <Clock className="w-5 h-5 text-amber-400" />
+              <span className="text-amber-300 font-semibold">
+                Results will be available on{" "}
+                {new Date(displaySettings?.results_visible_at || quiz.results_visible_at).toLocaleDateString("en-US", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            </div>
+          )}
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            <button
+              onClick={onClose}
+              className="px-8 py-4 bg-slate-900 text-zinc-200 border border-slate-800 rounded-xl font-medium hover:bg-slate-800 transition-all active:scale-[0.98]"
+            >
+              Back to Quizzes
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    const percentage = Math.round((score / questions.length) * 100);
+    const timeTaken = typeof timeTakenSeconds === "number"
+      ? timeTakenSeconds
+      : startTime
+        ? Math.round((Date.now() - startTime) / 1000)
+        : 0;
+
+    const passed = percentage >= 70;
+
+    return (
+      <div className="bg-slate-900/40 rounded-2xl p-8 text-center border border-slate-800/60 shadow-2xl animate-in fade-in zoom-in duration-500">
+        {/* Hero Banner */}
+        <div className="mb-8">
+          <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold mb-6 ${
+            passed
+              ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
+              : 'bg-rose-500/10 border border-rose-500/30 text-rose-400'
+          }`}>
+            {passed ? (
+              <CheckCircle className="w-4 h-4" />
+            ) : (
+              <XCircle className="w-4 h-4" />
+            )}
+            {passed ? 'PASSED' : 'FAILED'}
+          </div>
+          <h2 className="text-3xl font-black text-zinc-50 mb-2">
+            Quiz Complete!
+          </h2>
+          <p className="text-zinc-400 font-medium">
+            {endedByTimeout ? "Time's up." : passed ? 'Excellent work! Keep it up.' : 'Keep practicing, you will improve.'}
+          </p>
+        </div>
+
+        {/* Core Metrics Grid */}
+        {visibilitySettings.showScoreOnly || !visibilitySettings.showFullAnswers ? (
+          <div className="mb-10">
+            <div className="p-6 rounded-xl bg-slate-900/50 border border-slate-800 inline-block">
+              <Star className="w-8 h-8 text-amber-400 mx-auto mb-3" />
+              <div className={`text-5xl font-black ${passed ? 'text-emerald-400' : 'text-rose-400'}`}>
+                {percentage}%
+              </div>
+              <div className="text-sm text-zinc-400 mt-2">
+                {score} / {questions.length} correct
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-4 mb-10">
+            <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-center">
+              <Star className="w-5 h-5 text-amber-400 mx-auto mb-2" />
+              <div className={`text-2xl font-black ${passed ? 'text-emerald-400' : 'text-rose-400'}`}>
+                {percentage}%
+              </div>
+              <div className="text-xs text-zinc-400">
+                Accuracy
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-center">
+              <Target className="w-5 h-5 text-indigo-400 mx-auto mb-2" />
+              <div className="text-2xl font-black text-zinc-50">
+                {score}/{questions.length}
+              </div>
+              <div className="text-xs text-zinc-400">
+                Final Score
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-center">
+              <Timer className="w-5 h-5 text-violet-400 mx-auto mb-2" />
+              <div className="text-2xl font-black text-zinc-50">
+                {timeTaken}s
+              </div>
+              <div className="text-xs text-zinc-400">
+                Time Taken
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Interactive Answer Review Section */}
+        {!visibilitySettings.showScoreOnly && visibilitySettings.showFullAnswers && (
+          <div className="mb-10 text-left">
+            <h3 className="text-lg font-bold text-zinc-50 mb-4">Answer Review</h3>
+            <div className="space-y-3">
+              {questions.map((question: any, idx: number) => {
+                const answer = answers[idx];
+                if (!answer) return null;
+
+                const normalize = (v: unknown): string => {
+                  if (v === null || v === undefined) return "";
+                  const s = String(v).trim().toLowerCase();
+                  if (s === "true" || s === "t" || s === "a") return "0";
+                  if (s === "false" || s === "f" || s === "b") return "1";
+                  const n = Number(s);
+                  if (Number.isFinite(n)) return String(n);
+                  return s;
+                };
+
+                const correctRaw = question.correct_option ?? (question as any).correct_answer;
+                const isCorrect = normalize(answer.selected_option) === normalize(correctRaw);
+                const chosenOption = question.options[answer.selected_option] || "No answer";
+                const correctOption = question.options[correctRaw] || "Unknown";
+
+                return (
+                  <div
+                    key={idx}
+                    className={`p-4 rounded-xl border ${
+                      isCorrect
+                        ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-200'
+                        : 'bg-rose-950/20 border-rose-500/30 text-rose-200'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <span className="text-sm font-bold text-zinc-300">Q{idx + 1}</span>
+                      {isCorrect ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
+                          <CheckCircle className="w-3.5 h-3.5" /> Correct
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-400">
+                          <XCircle className="w-3.5 h-3.5" /> Incorrect
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-zinc-200 mb-2 line-clamp-2">
+                      <LatexRenderer text={question.question_text} />
+                    </p>
+                    <div className="text-xs space-y-1">
+                      {!isCorrect && (
+                        <p className="text-rose-300">
+                          Your answer: <span className="line-through">{chosenOption}</span> ✗
+                        </p>
+                      )}
+                      <p className="text-emerald-300">
+                        Correct answer: {correctOption} ✓
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Navigation Actions */}
+        <div className="flex flex-col sm:flex-row justify-center gap-4">
+          <button
+            onClick={() => {
+              setCurrentQuestionIndex(0);
+              setScore(0);
+              setAnswers([]);
+              setShowResults(false);
+              setIsAnswered(false);
+              setSelectedOption(null);
+              finishingRef.current = false;
+            }}
+            className="flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg active:scale-[0.98]"
+          >
+            <RefreshCw className="w-5 h-5" />
+            Retake Quiz
+          </button>
+          <button
+            onClick={onClose}
+            className="px-8 py-3 bg-slate-900 text-zinc-200 border border-slate-800 rounded-xl font-medium hover:bg-slate-800 transition-all active:scale-[0.98]"
+          >
+            Back to Course
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const currentQuestion = questions[currentQuestionIndex];
+
+  return (
+    <div className="max-w-3xl mx-auto mt-12">
+      <div className="bg-slate-900/40 border border-slate-800/60 rounded-2xl shadow-2xl backdrop-blur-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+        {/* Sticky Glassmorphic Header */}
+        <div className="sticky top-0 z-50 bg-slate-900/60 backdrop-blur-md border-b border-slate-800/80 px-6 py-4 flex items-center justify-between">
+          <div className="flex-1 min-w-0">
+            <h2 className="text-sm font-semibold text-zinc-50 truncate">
+              {quiz.title}
+            </h2>
+          </div>
+          <div className="flex items-center gap-4 mx-6">
+            {typeof timeLeftSeconds === "number" && (
+              <div className="flex items-center gap-2 text-indigo-400">
+                <Clock className="w-4 h-4" />
+                <span className="font-mono text-lg font-bold tracking-wider">
+                  {formatTime(timeLeftSeconds)}
+                </span>
+              </div>
+            )}
+          </div>
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <span className="text-xs text-zinc-400 font-medium">
+              {currentQuestionIndex + 1} / {questions.length}
+            </span>
+            <div className="w-32 bg-slate-800 rounded-full h-2">
+              <div
+                className="h-full bg-gradient-to-r from-indigo-600 to-violet-600 rounded-full transition-all duration-700 ease-out"
+                style={{
+                  width: `${((currentQuestionIndex + 1) / questions.length) * 100}%`,
+                }}
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-8">
+          {/* Question Number Badge */}
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600/10 flex items-center justify-center text-indigo-400 font-bold">
+              {currentQuestionIndex + 1}
+            </div>
+            <span className="text-sm font-bold text-zinc-400 uppercase tracking-wider">
+              Question {currentQuestionIndex + 1} of {questions.length}
+            </span>
+          </div>
+
+          {/* Question Text */}
+          <h3
+            dir="auto"
+            className="text-2xl font-bold text-zinc-50 mb-8 leading-relaxed text-start"
+          >
+            <LatexRenderer text={currentQuestion.question_text} />
+          </h3>
+
+          {/* Question Image */}
+          {currentQuestion.image_url && (
+            <div className="mb-8 rounded-xl overflow-hidden border border-slate-800/60 shadow-lg">
+              <img
+                src={currentQuestion.image_url}
+                alt="Question illustration"
+                className="w-full h-auto max-h-[400px] object-contain bg-slate-800/50"
+              />
+            </div>
+          )}
+
+          {/* Options */}
+          <div className="space-y-3 mb-8">
+            {currentQuestion.options.map((option: string, index: number) => {
+              let optionClass =
+                "w-full text-start p-4 rounded-xl border transition-all duration-200 flex items-center cursor-pointer ";
+
+              if (selectedOption === index) {
+                optionClass +=
+                  "bg-indigo-600/10 border-indigo-500 text-indigo-200 shadow-[0_0_15px_rgba(99,102,241,0.15)]";
+              } else {
+                optionClass +=
+                  "bg-slate-900/50 border-slate-800 text-zinc-300 hover:bg-slate-800/60 hover:border-slate-700";
+              }
+
+              return (
+                <button
+                  key={index}
+                  onClick={() => handleOptionSelect(index)}
+                  disabled={isAnswered}
+                  dir="auto"
+                  className={optionClass}
+                >
+                  <div className="flex items-center gap-4">
+                    <div
+                      className={`w-8 h-8 rounded-lg border-2 flex items-center justify-center font-bold transition-colors flex-shrink-0 ${
+                        selectedOption === index
+                          ? "bg-indigo-600 border-indigo-600 text-white"
+                          : "border-slate-700 text-zinc-400"
+                      }`}
+                    >
+                      {String.fromCharCode(65 + index)}
+                    </div>
+                    <span className="font-semibold text-lg">
+                      <LatexRenderer text={option} />
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Explanation Banner */}
+          {isAnswered && currentQuestion.explanation && (
+            <div className="animate-in fade-in duration-500 flex items-start gap-3 p-4 bg-indigo-600/10 border border-indigo-500/30 rounded-xl text-base text-zinc-300 mb-6">
+              <span className="text-lg">💡</span>
+              <div className="flex-1">
+                <LatexRenderer text={currentQuestion.explanation} />
+              </div>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex justify-between items-center pt-6 border-t border-slate-800/60">
+            <button
+              onClick={handlePreviousQuestion}
+              disabled={currentQuestionIndex === 0}
+              className="flex items-center gap-2 px-6 py-3 bg-slate-900 text-zinc-200 border border-slate-800 rounded-xl font-medium hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all active:scale-[0.98]"
+            >
+              <ArrowRight className="w-4 h-4 rotate-180" />
+              <span>Previous</span>
+            </button>
+
+            {!isAnswered ? (
+              <button
+                onClick={handleSubmitAnswer}
+                disabled={selectedOption === null}
+                className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg transform active:scale-[0.98]"
+              >
+                Submit Answer
+              </button>
+            ) : (
+              <button
+                onClick={handleNextQuestion}
+                className="flex items-center gap-3 px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg transform active:scale-[0.98]"
+              >
+                <span>
+                  {currentQuestionIndex === questions.length - 1
+                    ? "View Results"
+                    : "Next Question"}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

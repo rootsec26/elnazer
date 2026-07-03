@@ -1,0 +1,40 @@
+User-agent: *
+Allow: /
+
+# Block access to admin areas
+Disallow: /admin
+Disallow: /admin/*
+
+# Block access to instructor dashboard
+Disallow: /instructor
+
+# Block access to student protected pages
+Disallow: /student-dashboard
+Disallow: /profile
+Disallow: /add
+Disallow: /edit/*
+Disallow: /quiz-play/*
+Disallow: /quiz-attempts
+Disallow: /gamification
+Disallow: /notebook
+Disallow: /weak-points
+
+# Block access to API endpoints
+Disallow: /api/
+
+# Block access to development and system files
+Disallow: /src/
+Disallow: /node_modules/
+Disallow: /.git/
+Disallow: /supabase/
+
+# Block utility pages
+Disallow: /no-internet
+Disallow: /security-warning
+Disallow: /reset-password
+
+# Crawl-delay to prevent server overload
+Crawl-delay: 1
+
+# Sitemap
+Sitemap: https://elnazer.vercel.app/sitemap.xml

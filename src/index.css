@@ -1,0 +1,1037 @@
+/* Content Protection Styles - MUST be first before @tailwind */
+@import "./styles/content-protection.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base font family */
+@layer base {
+  body {
+    font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+}
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+
+  --primary: 38 92% 50%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+
+  --accent: 217 91% 60%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 38 92% 50%;
+
+  --radius:root --radius: 0.5rem;
+
+  /* Brand Colors - Light Mode */
+  --brand-black: 5, 5, 5;
+  --brand-dark: 2, 2, 2;
+  --brand-navy: 17, 17, 17;
+  --brand-charcoal: 21, 27, 43;
+  --brand-blue: 59, 130, 246;
+  --brand-blue-bright: 96, 165, 250;
+  --brand-gold: 245, 158, 11;
+  --brand-gold-bright: 251, 191, 36;
+  --brand-gray: 156, 163, 175;
+
+  /* Light Mode Gradients */
+  --primary-gradient: linear-gradient(
+    135deg,
+    #FFFFFF 0%,
+    #F8F8F8 100%
+  );
+  --secondary-gradient: linear-gradient(
+    135deg,
+    #F8F8F8 0%,
+    #F0F0F0 100%
+  );
+  --accent-gradient: linear-gradient(
+    135deg,
+    #B4860A 0%,
+    #DAA520 50%,
+    #B4860A 100%
+  );
+  --luxury-glow: linear-gradient(
+    135deg,
+    rgba(180, 134, 10, 0.3) 0%,
+    rgba(37, 99, 235, 0.3) 100%
+  );
+  --blue-glow: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.4) 0%,
+    rgba(59, 130, 246, 0.2) 100%
+  );
+  --gold-glow: linear-gradient(
+    135deg,
+    rgba(180, 134, 10, 0.4) 0%,
+    rgba(218, 165, 32, 0.2) 100%
+  );
+  --success-gradient: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+
+  /* Light Mode Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(180, 134, 10, 0.3);
+  --glass-highlight: rgba(37, 99, 235, 0.05);
+  --card-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.15);
+  --luxury-shadow: 0 0 50px rgba(180, 134, 10, 0.2);
+  --blue-shadow: 0 0 50px rgba(37, 99, 235, 0.2);
+}
+
+.dark {
+  --background: 0 0% 2%;
+  --foreground: 0 0% 100%;
+
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 100%;
+
+  --primary: 38 92% 50%;
+  --primary-foreground: 0 0% 0%;
+
+  --secondary: 0 0% 7%;
+  --secondary-foreground: 0 0% 100%;
+
+  --muted: 0 0% 15%;
+  --muted-foreground: 220 9% 64%;
+
+  --accent: 217 91% 60%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 0 0% 12%;
+  --input: 0 0% 7%;
+  --ring: 38 92% 50%;
+
+  /* Dark Mode Brand Colors - UI Specification */
+  --brand-black: 5, 5, 5;
+  --brand-dark: 2, 2, 2;
+  --brand-navy: 17, 17, 17;
+  --brand-charcoal: 21, 27, 43;
+  --brand-blue: 59, 130, 246;
+  --brand-blue-bright: 96, 165, 250;
+  --brand-gold: 245, 158, 11;
+  --brand-gold-bright: 251, 191, 36;
+  --brand-gray: 156, 163, 175;
+
+  /* Dark Mode Gradients - UI Specification */
+  --primary-gradient: linear-gradient(
+    135deg,
+    #050505 0%,
+    #111111 100%
+  );
+  --secondary-gradient: linear-gradient(
+    135deg,
+    #111111 0%,
+    #1a1a1a 100%
+  );
+  --accent-gradient: linear-gradient(
+    135deg,
+    #F59E0B 0%,
+    #FBBF24 50%,
+    #F59E0B 100%
+  );
+  --luxury-glow: linear-gradient(
+    135deg,
+    rgba(245, 158, 11, 0.4) 0%,
+    rgba(59, 130, 246, 0.4) 100%
+  );
+  --blue-glow: linear-gradient(
+    135deg,
+    rgba(59, 130, 246, 0.5) 0%,
+    rgba(96, 165, 250, 0.3) 100%
+  );
+  --gold-glow: linear-gradient(
+    135deg,
+    rgba(245, 158, 11, 0.5) 0%,
+    rgba(251, 191, 36, 0.3) 100%
+  );
+  --success-gradient: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+
+  /* Enhanced Glassmorphism */
+  --glass-bg: rgba(17, 17, 17, 0.9);
+  --glass-border: rgba(245, 158, 11, 0.15);
+  --glass-highlight: rgba(59, 130, 246, 0.1);
+  --card-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.6);
+  --luxury-shadow: 0 0 50px rgba(245, 158, 11, 0.25);
+  --blue-shadow: 0 0 50px rgba(59, 130, 246, 0.25);
+}
+
+/* Glass morphism effect */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+}
+
+/* ===== ULTRA LUXURY ANIMATED GOLDEN CARDS ===== */
+@keyframes rotate {
+  0% { --angle: 0deg; }
+  100% { --angle: 360deg; }
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.golden-card {
+  position: relative;
+  background: #0A0F1C;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.golden-card::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  background: conic-gradient(from var(--angle), #FBBF24, #FCD34D, #60A5FA, #FCD34D, #FBBF24);
+  border-radius: inherit;
+  animation: rotate 4s linear infinite;
+  z-index: -1;
+}
+
+.golden-card::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: linear-gradient(135deg, #0A0F1C 0%, #050505 100%);
+  border-radius: inherit;
+  z-index: -1;
+}
+
+/* Premium luxury card with animated gold accent */
+.luxury-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-shadow);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.luxury-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.1), transparent);
+  transition: left 0.5s ease;
+}
+
+.luxury-card:hover::before {
+  left: 100%;
+}
+
+.luxury-card:hover {
+  border-color: rgba(251, 191, 36, 0.4);
+  box-shadow: var(--luxury-shadow), var(--card-shadow);
+  transform: translateY(-4px) scale(1.01);
+}
+
+/* Shimmer effect for special elements */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.3), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Gold accent border for special elements */
+.gold-border {
+  border: 2px solid rgba(251, 191, 36, 0.5);
+  box-shadow: 0 0 30px rgba(251, 191, 36, 0.2), inset 0 0 20px rgba(251, 191, 36, 0.05);
+}
+
+/* Animated gold border */
+.gold-border-animated {
+  position: relative;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.gold-border-animated::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #FBBF24, #60A5FA, #FBBF24);
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+  z-index: -1;
+  opacity: 0.5;
+}
+
+/* Super Admin badge glow */
+.superadmin-glow {
+  box-shadow: 0 0 30px rgba(251, 191, 36, 0.4), 0 0 60px rgba(251, 191, 36, 0.2);
+  animation: pulse-gold 2s ease-in-out infinite;
+}
+
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 30px rgba(251, 191, 36, 0.4), 0 0 60px rgba(251, 191, 36, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(251, 191, 36, 0.6), 0 0 80px rgba(251, 191, 36, 0.3); }
+}
+
+/* Text gradient for luxury headings */
+.text-gradient-luxury {
+  background: linear-gradient(135deg, #FFFFFF 0%, #FBBF24 50%, #60A5FA 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientShift 3s ease infinite;
+}
+
+/* Blue text gradient */
+.text-gradient-blue {
+  background: linear-gradient(135deg, #60A5FA 0%, #93C5FD 50%, #60A5FA 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientShift 3s ease infinite;
+}
+
+/* Electric Blue glow for primary actions */
+.electric-glow {
+  box-shadow: 0 0 40px rgba(96, 165, 250, 0.4);
+  animation: pulse-blue 2s ease-in-out infinite;
+}
+
+@keyframes pulse-blue {
+  0%, 100% { box-shadow: 0 0 40px rgba(96, 165, 250, 0.4); }
+  50% { box-shadow: 0 0 60px rgba(96, 165, 250, 0.6); }
+}
+
+/* Float animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Glow text animation */
+@keyframes glow {
+  0%, 100% { text-shadow: 0 0 10px rgba(251, 191, 36, 0.5), 0 0 20px rgba(251, 191, 36, 0.3); }
+  50% { text-shadow: 0 0 20px rgba(251, 191, 36, 0.8), 0 0 40px rgba(251, 191, 36, 0.5), 0 0 60px rgba(96, 165, 250, 0.3); }
+}
+
+.glow-text {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* Button shine effect */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.btn-shine:hover::before {
+  left: 100%;
+}
+
+/* Neon border effect */
+.neon-border {
+  border: 1px solid rgba(96, 165, 250, 0.5);
+  box-shadow: 0 0 10px rgba(96, 165, 250, 0.3), inset 0 0 10px rgba(96, 165, 250, 0.1);
+  animation: neon-pulse 2s ease-in-out infinite;
+}
+
+@keyframes neon-pulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(96, 165, 250, 0.3), inset 0 0 10px rgba(96, 165, 250, 0.1); }
+  50% { box-shadow: 0 0 20px rgba(96, 165, 250, 0.5), inset 0 0 20px rgba(96, 165, 250, 0.2); }
+}
+
+/* Pulse glow for buttons */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(96, 165, 250, 0.4); }
+  50% { box-shadow: 0 0 40px rgba(96, 165, 250, 0.6), 0 0 60px rgba(96, 165, 250, 0.3); }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Pulse gold for admin buttons */
+@keyframes pulse-gold-anim {
+  0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.4); }
+  50% { box-shadow: 0 0 40px rgba(251, 191, 36, 0.6), 0 0 60px rgba(251, 191, 36, 0.3); }
+}
+
+.animate-pulse-gold {
+  animation: pulse-gold-anim 2s ease-in-out infinite;
+}
+
+/* Spin animation for loading */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Modern button styles */
+.btn-primary {
+  background: var(--primary-gradient);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.3);
+}
+
+.btn-secondary {
+  background: var(--secondary-gradient);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+}
+
+/* Enhanced card hover effects */
+.modern-card {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 24px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-shadow);
+}
+
+.modern-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.2);
+  border-color: var(--brand-blue);
+}
+
+/* Animated gradient backgrounds */
+.animated-bg {
+  background-size: 400% 400%;
+  animation: gradientShift 8s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--secondary-gradient);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-gradient);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(var(--brand-blue), 0.2);
+  border-radius: 20px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--brand-blue), 0.4);
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  /* Ensure minimum touch targets */
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    min-height: 44px;
+  }
+
+  /* Better text readability on mobile */
+  body {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  /* Prevent zoom on input focus on iOS */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Better spacing for mobile */
+  .mobile-spacing {
+    margin: 0.5rem 0;
+  }
+
+  /* Horizontal scroll for tabs/filters on mobile */
+  .scroll-x-mobile {
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+
+  .scroll-x-mobile::-webkit-scrollbar {
+    display: none; /* Chrome/Safari/Webkit */
+  }
+}
+
+/* Text gradients */
+.text-gradient-primary {
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-secondary {
+  background: var(--secondary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Enhanced mobile responsive improvements */
+@media (max-width: 1023px) {
+  /* Better spacing for mobile header */
+  .mobile-nav-spacing {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  /* Ensure theme button is always accessible */
+  .theme-toggle-mobile {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  /* Better touch targets for mobile */
+  .mobile-touch-target {
+    min-height: 48px;
+    min-width: 48px;
+  }
+
+  /* Improved mobile menu scrolling */
+  .mobile-menu-scroll {
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Tablet optimizations */
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Tablet-specific adjustments */
+  .tablet-nav-item {
+    padding: 0.75rem 1rem;
+  }
+
+  .tablet-text-size {
+    font-size: 0.95rem;
+  }
+}
+
+/* Large screen header improvements */
+@media (min-width: 1024px) {
+  /* Desktop header enhancements */
+  .desktop-header-spacing {
+    max-width: 7xl;
+    margin: 0 auto;
+  }
+}
+
+/* ===== LUXURY CYBER-DARK ADMIN DESIGN SYSTEM ===== */
+
+/* Glass morphism premium base - supports both light and dark mode */
+.glass-premium {
+  @apply bg-white/80 dark:bg-white/[0.03] backdrop-blur-2xl;
+  @apply border border-slate-200/60 dark:border-white/[0.06];
+}
+
+.glass-premium:hover {
+  @apply border-gold/30 dark:border-gold/15;
+}
+
+/* Premium gold glow effects */
+.gold-glow {
+  box-shadow: 0 0 20px rgba(226, 183, 85, 0.15), 0 0 40px rgba(226, 183, 85, 0.05);
+}
+
+.gold-glow-soft {
+  box-shadow: 0 0 15px rgba(226, 183, 85, 0.08);
+}
+
+/* Luxury table styles */
+.luxury-table th {
+  background: linear-gradient(135deg, rgba(226, 183, 85, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.luxury-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.luxury-table tbody tr:nth-child(odd) {
+  background: transparent;
+}
+
+.luxury-table tbody tr:hover {
+  background: rgba(226, 183, 85, 0.04) !important;
+}
+
+/* Glowing status dots */
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  position: relative;
+}
+
+.status-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  animation: status-pulse 2s ease-in-out infinite;
+}
+
+.status-dot.approved {
+  background: #10B981;
+}
+.status-dot.approved::after {
+  background: rgba(16, 185, 129, 0.3);
+}
+
+.status-dot.pending {
+  background: #E2B755;
+}
+.status-dot.pending::after {
+  background: rgba(226, 183, 85, 0.3);
+}
+
+.status-dot.rejected {
+  background: #EF4444;
+}
+.status-dot.rejected::after {
+  background: rgba(239, 68, 68, 0.3);
+}
+
+.status-dot.inactive {
+  background: #6B7280;
+}
+.status-dot.inactive::after {
+  background: rgba(107, 114, 128, 0.3);
+}
+
+@keyframes status-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.5); }
+}
+
+/* Gold neon input focus - supports both light and dark mode */
+.gold-input {
+  @apply bg-white dark:bg-zinc-950/50 dark:backdrop-blur-sm border border-slate-300 dark:border-zinc-800 text-slate-900 dark:text-zinc-100;
+  @apply transition-all duration-300;
+}
+
+.gold-input:focus {
+  @apply outline-none border-gold/50 dark:border-indigo-500;
+  @apply ring-1 ring-gold/20 dark:ring-indigo-500;
+  @apply bg-slate-50/50 dark:bg-zinc-950/50;
+}
+
+.gold-input::placeholder {
+  @apply text-slate-400 dark:text-zinc-500;
+}
+
+/* Global native select dark mode fix - ensures options are visible */
+select {
+  @apply transition-all duration-300;
+}
+
+select option,
+select optgroup {
+  @apply bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100;
+}
+
+select option:hover,
+select option:focus,
+select option:active,
+select option:checked {
+  @apply bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100;
+}
+
+/* Gold select styling - supports both light and dark mode */
+.gold-select {
+  @apply bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-800 text-slate-900 dark:text-zinc-100;
+  @apply transition-all duration-300;
+}
+
+.gold-select:focus {
+  @apply outline-none border-gold/50 dark:border-indigo-500;
+  @apply ring-1 ring-gold/20 dark:ring-indigo-500;
+  @apply bg-slate-50/50 dark:bg-zinc-900;
+}
+
+.gold-select option {
+  @apply bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100;
+}
+
+.gold-select option:hover,
+.gold-select option:focus,
+.gold-select option:active,
+.gold-select option:checked {
+  @apply bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100;
+}
+
+/* Gold button primary - supports both light and dark mode */
+.btn-gold-primary {
+  @apply bg-gradient-to-br from-gold to-gold-light text-brand-navy dark:text-brand-black font-semibold;
+  @apply transition-all duration-300 border-0;
+}
+
+.btn-gold-primary:hover {
+  @apply from-gold-light to-gold;
+  @apply shadow-[0_0_25px_rgba(226,183,85,0.4)] dark:shadow-[0_0_25px_rgba(226,183,85,0.3)];
+  @apply -translate-y-0.5;
+}
+
+.btn-gold-primary:disabled {
+  @apply opacity-50 cursor-not-allowed transform-none;
+}
+
+/* Gold button outline - supports both light and dark mode */
+.btn-gold-outline {
+  @apply bg-transparent border border-gold/30 text-gold dark:text-gold-light;
+  @apply transition-all duration-300;
+}
+
+.btn-gold-outline:hover {
+  @apply bg-gold/10 dark:bg-gold/5 border-gold/50;
+  @apply shadow-[0_0_15px_rgba(226,183,85,0.15)] dark:shadow-[0_0_15px_rgba(226,183,85,0.1)];
+}
+
+/* Danger button for luxury theme - supports both light and dark mode */
+.btn-danger-luxury {
+  @apply bg-red-500/10 dark:bg-red-500/10 border border-red-500/30 dark:border-red-500/30 text-red-500 dark:text-red-400;
+  @apply transition-all duration-300;
+}
+
+.btn-danger-luxury:hover {
+  @apply bg-red-500/20 dark:bg-red-500/20 border-red-500/50 dark:border-red-500/50;
+  @apply shadow-[0_0_15px_rgba(239,68,68,0.15)] dark:shadow-[0_0_15px_rgba(239,68,68,0.15)];
+}
+
+/* Success button for luxury theme - supports both light and dark mode */
+.btn-success-luxury {
+  @apply bg-emerald-500/10 dark:bg-emerald-500/10 border border-emerald-500/30 dark:border-emerald-500/30 text-emerald-500 dark:text-emerald-400;
+  @apply transition-all duration-300;
+}
+
+.btn-success-luxury:hover {
+  @apply bg-emerald-500/20 dark:bg-emerald-500/20 border-emerald-500/50 dark:border-emerald-500/50;
+  @apply shadow-[0_0_15px_rgba(16,185,129,0.15)] dark:shadow-[0_0_15px_rgba(16,185,129,0.15)];
+}
+
+/* Luxury scrollbar for admin - supports both light and dark mode */
+.admin-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.admin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-gold/20 dark:bg-gold/20 rounded-full;
+}
+
+.admin-scrollbar::-webkit-scrollbar-thumb:hover {
+  @apply bg-gold/40 dark:bg-gold/40;
+}
+
+/* Shimmer loading for luxury skeletons - supports both light and dark mode */
+@keyframes luxury-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.luxury-skeleton {
+  @apply bg-gradient-to-r from-white/[0.02] dark:from-white/[0.02] via-white/[0.06] dark:via-white/[0.06] to-white/[0.02] dark:to-white/[0.02];
+  background-size: 200% 100%;
+  animation: luxury-shimmer 2s infinite;
+  border-radius: 8px;
+}
+
+/* Luxury modal backdrop - supports both light and dark mode */
+.modal-luxury-backdrop {
+  @apply bg-brand-navy/80 dark:bg-brand-navy/85 backdrop-blur-sm;
+}
+
+/* Glassmorphism tab toggle - supports both light and dark mode */
+.tab-toggle-luxury {
+  @apply bg-white/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] rounded-xl p-1;
+}
+
+.tab-toggle-luxury .tab-active {
+  @apply bg-gold/15 dark:bg-gold/10 border-gold/30 dark:border-gold/30 text-gold dark:text-gold-light;
+  @apply shadow-[0_0_12px_rgba(226,183,85,0.1)] dark:shadow-[0_0_12px_rgba(226,183,85,0.08)];
+}
+
+.tab-toggle-luxury button {
+  @apply rounded-lg transition-all duration-300 border border-transparent;
+}
+
+.tab-toggle-luxury button:not(.tab-active):hover {
+  @apply bg-slate-100/50 dark:bg-white/[0.05] text-slate-900 dark:text-slate-50;
+}
+
+/* Divider gold - supports both light and dark mode */
+.divider-gold {
+  @apply h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent dark:via-gold/20;
+}
+
+/* Gold accent text */
+.text-gold {
+  color: #E2B755;
+}
+
+.text-gold-light {
+  color: #F5C453;
+}
+
+.text-gold-dark {
+  color: #C49A3C;
+}
+
+/* Prevent Cumulative Layout Shift (CLS) */
+.cls-prevent {
+  /* Reserve space for dynamic content */
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  contain: layout;
+}
+
+/* Accessibility improvements */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Better contrast for text - WCAG AA compliant */
+.text-high-contrast {
+  color: #0f172a; /* slate-900 */
+}
+
+.dark .text-high-contrast {
+  color: #f8fafc; /* slate-50 */
+}
+
+.text-medium-contrast {
+  color: #334155; /* slate-700 */
+}
+
+.dark .text-medium-contrast {
+  color: #cbd5e1; /* slate-300 */
+}
+
+/* Improve contrast for specific elements */
+.select-contrast {
+  color: #1f2937; /* gray-800 */
+}
+
+.dark .select-contrast {
+  color: #ffffff; /* white */
+}
+
+.placeholder-contrast::placeholder {
+  color: #6b7280; /* gray-500 */
+}
+
+.dark .placeholder-contrast::placeholder {
+  color: #9ca3af; /* gray-400 */
+}
+
+/* Stable filter layout */
+.filter-container {
+  min-height: 160px; /* Increased space for filter section */
+  contain: layout;
+  position: relative;
+}
+
+/* Stable grid layout */
+.summary-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  contain: layout;
+}
+
+/* Reserve space for loading states */
+.loading-placeholder {
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  contain: layout;
+}
+
+/* Stable card heights */
+.summary-card {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Additional mobile optimizations */
+@media (max-width: 640px) {
+  /* Improve touch targets */
+  .mobile-touch-target {
+    min-height: 48px;
+    min-width: 48px;
+  }
+
+  /* Better spacing for mobile cards */
+  .mobile-card-spacing {
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Optimize text sizes for small screens */
+  .mobile-text-optimize {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  /* Better button spacing on mobile */
+  .mobile-button-spacing {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  /* Prevent horizontal scroll on mobile */
+  .mobile-no-overflow {
+    overflow-x: hidden;
+  }
+
+  /* Better modal sizing on mobile */
+  .mobile-modal {
+    margin: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+
+  /* Improve form inputs on mobile */
+  .mobile-input {
+    font-size: 16px; /* Prevents zoom on iOS */
+    padding: 0.75rem;
+  }
+}
+
+/* Chat page specific mobile improvements */
+@media (max-width: 768px) {
+  /* Hide chat list on mobile when chatting */
+  .chat-list-mobile-hidden {
+    display: none;
+  }
+
+  /* Full width chat window on mobile */
+  .chat-window-mobile {
+    width: 100%;
+    height: calc(100vh - 64px); /* Adjust based on header height */
+  }
+}
