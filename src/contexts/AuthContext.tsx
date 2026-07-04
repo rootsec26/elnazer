@@ -132,66 +132,74 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // cascade and crash the entire admin check or trigger a page reload.
         setIsAdminLoading(true);
 
-        let adminData: { role: string } | null = null;
-        let adminError: any = null;
-        let profileData: { role: string } | null = null;
-        let profileError: any = null;
-        let userRoleData: { role: string } | null = null;
-        let userRoleError: any = null;
-
         try {
-          const result = await supabase
-            .from("admins")
-            .select("role")
-            .eq("user_id", u.id)
-            .maybeSingle();
-          adminData = result.data;
-          adminError = result.error;
-        } catch {
-          // Silently skip
+          let adminData: { role: string } | null = null;
+          let adminError: any = null;
+          let profileData: { role: string } | null = null;
+          let profileError: any = null;
+          let userRoleData: { role: string } | null = null;
+          let userRoleError: any = null;
+
+          try {
+            const result = await supabase
+              .from("admins")
+              .select("role")
+              .eq("user_id", u.id)
+              .maybeSingle();
+            adminData = result.data;
+            adminError = result.error;
+          } catch {
+            // Silently skip
+          }
+
+          try {
+            const result = await supabase
+              .from("profiles")
+              .select("role")
+              .eq("id", u.id)
+              .maybeSingle();
+            profileData = result.data;
+            profileError = result.error;
+          } catch {
+            // Silently skip
+          }
+
+          try {
+            const result = await supabase
+              .from("user_roles")
+              .select("role")
+              .eq("user_id", u.id)
+              .maybeSingle();
+            userRoleData = result.data;
+            userRoleError = result.error;
+          } catch (err) {
+            console.error("AuthContext: Failed to fetch user_roles, defaulting to 'user' role:", err);
+            userRoleData = null;
+            userRoleError = null;
+          }
+
+          // Priority: user_roles > admins > profiles
+          const roleFromUserRoles = userRoleData?.role as "super_admin" | "admin" | "doctor" | "viewer" | null || null;
+          const isInUserRoles = !!userRoleData && !userRoleError;
+          const isInAdminsTable = !!adminData && !adminError;
+          const isAdminInProfile = profileData?.role === "admin" && !profileError;
+          const isDbAdmin = isInUserRoles || isInAdminsTable || isAdminInProfile;
+          const role = roleFromUserRoles || adminData?.role as "super_admin" | "admin" | "doctor" | "viewer" | null || null;
+
+          setIsAdmin(isDbAdmin);
+          setAdminRole(role);
+
+          setAdminCache((prev) => ({ ...prev, [u.id]: { isAdmin: isDbAdmin, role } }));
+
+          return isDbAdmin;
+        } catch (err) {
+          console.error("AuthContext: Database admin check failed, defaulting to non-admin:", err);
+          setIsAdmin(false);
+          setAdminRole(null);
+          return false;
+        } finally {
+          setIsAdminLoading(false);
         }
-
-        try {
-          const result = await supabase
-            .from("profiles")
-            .select("role")
-            .eq("id", u.id)
-            .maybeSingle();
-          profileData = result.data;
-          profileError = result.error;
-        } catch {
-          // Silently skip
-        }
-
-        try {
-          const result = await supabase
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", u.id)
-            .maybeSingle();
-          userRoleData = result.data;
-          userRoleError = result.error;
-        } catch {
-          // Silently fallback: treat as student
-          userRoleData = null;
-          userRoleError = null;
-        }
-
-        // Priority: user_roles > admins > profiles
-        const roleFromUserRoles = userRoleData?.role as "super_admin" | "admin" | "doctor" | "viewer" | null || null;
-        const isInUserRoles = !!userRoleData && !userRoleError;
-        const isInAdminsTable = !!adminData && !adminError;
-        const isAdminInProfile = profileData?.role === "admin" && !profileError;
-        const isDbAdmin = isInUserRoles || isInAdminsTable || isAdminInProfile;
-        const role = roleFromUserRoles || adminData?.role as "super_admin" | "admin" | "doctor" | "viewer" | null || null;
-        
-        setIsAdmin(isDbAdmin);
-        setAdminRole(role);
-
-        setAdminCache((prev) => ({ ...prev, [u.id]: { isAdmin: isDbAdmin, role } }));
-
-        setIsAdminLoading(false);
-        return isDbAdmin;
       })();
 
       verifyAdminStatus.currentPromise = promise;
