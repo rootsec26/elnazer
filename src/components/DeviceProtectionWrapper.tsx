@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useDeviceProtection } from "../hooks/useDeviceProtection";
-import { useDevToolsProtection } from "../hooks/useDevToolsProtection";
 import { DeviceKickoutDialog } from "./DeviceKickoutDialog";
 
 interface DeviceProtectionWrapperProps {
@@ -16,33 +15,12 @@ export function DeviceProtectionWrapper({ children }: DeviceProtectionWrapperPro
     registerSession,
   } = useDeviceProtection();
 
-  const [showSecurityWarning, setShowSecurityWarning] = useState(false);
-
   // Register session on login
   useEffect(() => {
     if (user?.id) {
       registerSession(user.id);
     }
   }, [user?.id, registerSession]);
-
-  // DevTools protection - Hook automatically handles process.env.NODE_ENV checks
-  // and will run only when the application is built for production.
-  useDevToolsProtection(
-    () => {
-      // On DevTools open - add delay to prevent immediate kickout during development
-      console.log("DeviceProtection: DevTools detected, redirecting in 2 seconds...");
-      setTimeout(() => {
-        setShowSecurityWarning(true);
-      }, 2000);
-      // Pause any playing videos
-      const videos = document.querySelectorAll("video");
-      videos.forEach((video) => video.pause());
-    },
-    (e) => {
-      // On right click - can show custom menu or just block
-      e.preventDefault();
-    }
-  );
 
   // Disable selection globally for non-admins
   useEffect(() => {
@@ -54,12 +32,6 @@ export function DeviceProtectionWrapper({ children }: DeviceProtectionWrapperPro
       };
     }
   }, [user]);
-
-  // Security warning redirect
-  if (showSecurityWarning) {
-    window.location.href = "/security-warning";
-    return null;
-  }
 
   return (
     <>
