@@ -2,7 +2,9 @@ import { ReactNode, useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useSecurity } from "../hooks/useSecurity";
-import { Shield, Loader2, Lock } from "lucide-react";
+import { supabase } from "../lib/supabase";
+import { Shield, Loader2, Lock, Ban } from "lucide-react";
+import toast from "react-hot-toast";
 
 interface AuthGuardProps {
   children: ReactNode;
@@ -50,6 +52,8 @@ export function AuthGuard({
     useSecurity();
   const location = useLocation();
   const [accessChecked, setAccessChecked] = useState(false);
+  const [isBanned, setIsBanned] = useState(false);
+  const [banMessage, setBanMessage] = useState("");
 
   useEffect(() => {
     const checkAccess = async () => {
@@ -90,6 +94,30 @@ export function AuthGuard({
     hasAnyPermission,
   ]);
 
+  // Check ban status for authenticated users
+  useEffect(() => {
+    const checkBan = async () => {
+      if (!user || authLoading) return;
+
+      try {
+        const { data, error } = await supabase.rpc("check_student_ban_status", {
+          p_student_id: user.id,
+        });
+
+        if (!error && data && data.length > 0 && data[0].is_banned) {
+          setIsBanned(true);
+          setBanMessage(data[0].ban_reason || "Your account has been banned. Please contact administration.");
+          // Force sign out
+          await supabase.auth.signOut({ scope: "local" });
+        }
+      } catch (err) {
+        console.error("Ban check failed:", err);
+      }
+    };
+
+    checkBan();
+  }, [user, authLoading]);
+
   // Show loading state
   if (authLoading || isAdminLoading || securityLoading || !accessChecked) {
     return (
@@ -115,32 +143,33 @@ export function AuthGuard({
     );
   }
 
-  // Check admin requirement
-  if (requireAdmin && !isAdmin) {
-    if (fallback) {
-      return <>{fallback}</>;
-    }
-
+  // Check if user is banned
+  if (isBanned) {
     return (
       <div className="min-h-screen bg-brand-black flex items-center justify-center p-4">
         <div className="rounded-xl border border-white/[0.08] bg-brand-navy/80 backdrop-blur-xl p-8 max-w-md w-full text-center shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
-          <Shield className="w-16 h-16 text-red-500 mx-auto mb-4" />
+          <Ban className="w-16 h-16 text-red-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-white mb-2">
-            Access Denied
+            Account Banned
           </h2>
           <p className="text-brand-gray mb-6">
-            You do not have the required permissions to access this page. Please contact
-            an administrator if you believe this is an error.
+            {banMessage || "Your account has been banned. Please contact administration."}
           </p>
           <button
-            onClick={() => window.history.back()}
+            onClick={() => window.location.href = "/login"}
             className="w-full py-3 px-4 bg-brand-charcoal text-white rounded-lg hover:bg-brand-charcoal/80 transition-colors border border-white/10"
           >
-            Go Back
+            Return to Login
           </button>
         </div>
       </div>
     );
+  }
+
+  // Check admin requirement
+  if (requireAdmin && !isAdmin) {
+    toast.error("Access denied. You don't have permission to access the admin dashboard.", { duration: 4000 });
+    return <Navigate to="/" replace />;
   }
 
   // Check instructor requirement

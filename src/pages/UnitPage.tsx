@@ -427,7 +427,7 @@ export default function UnitPage() {
                           const urlParts = q.url?.split("/");
                           const quizId = urlParts?.[urlParts.length - 1];
                           if (quizId) {
-                            navigate(`/quiz-play/${quizId}`);
+                            navigate(`/quiz-exam/${quizId}`);
                           }
                         }}
                         className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl transition font-semibold text-sm shadow-lg shadow-amber-500/20 hover:from-amber-400 hover:to-orange-400"

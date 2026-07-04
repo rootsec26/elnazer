@@ -509,10 +509,10 @@ export function QuizzesTab({
                           e.preventDefault();
                           e.stopPropagation();
                           if (!user) {
-                            navigate(`/login?redirect=${encodeURIComponent(`/quiz-play/${quiz.id}`)}`);
+                            navigate(`/login?redirect=${encodeURIComponent(`/quiz-exam/${quiz.id}`)}`);
                             return;
                           }
-                          navigate(`/quiz-play/${quiz.id}`);
+                          navigate(`/quiz-exam/${quiz.id}`);
                         }}
                         className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300"
                       >

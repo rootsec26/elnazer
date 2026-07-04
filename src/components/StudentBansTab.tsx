@@ -75,33 +75,40 @@ export const StudentBansTab: React.FC = () => {
 
       const { data, error } = await query;
 
-      if (error) throw error;
+      if (error) {
+        console.error('[StudentBansTab] Query error:', error.message, error.details, error.hint);
+        throw error;
+      }
+
+      console.log('[StudentBansTab] Raw ban records:', data?.length ?? 0, data);
 
       // Get student info for each ban
       if (data && data.length > 0) {
         const studentIds = [...new Set(data.map(b => b.student_id))];
         
-        const { data: profilesData } = await supabase
-          .from('profiles')
-          .select('id, full_name, display_name')
-          .in('id', studentIds);
+        // Use student_full_profiles view which has email, first_name, last_name, full_name
+        const { data: profilesData, error: profilesError } = await supabase
+          .from('student_full_profiles')
+          .select('user_id, email, first_name, last_name, full_name')
+          .in('user_id', studentIds);
 
-        const { data: usersData } = await supabase
-          .from('auth.users')
-          .select('id, email')
-          .in('id', studentIds);
+        console.log('[StudentBansTab] Profiles data:', profilesData);
+
+        if (profilesError) {
+          console.error('[StudentBansTab] Profiles error:', profilesError);
+        }
 
         const processedBans = data.map(ban => {
-          const profile = profilesData?.find(p => p.id === ban.student_id);
-          const userData = usersData?.find(u => u.id === ban.student_id);
+          const profile = profilesData?.find(p => p.user_id === ban.student_id);
           
           return {
             ...ban,
-            student_name: profile?.full_name || profile?.display_name || 'Unknown',
-            student_email: userData?.email || 'N/A',
+            student_name: profile?.full_name || (profile?.first_name && profile?.last_name ? `${profile.first_name} ${profile.last_name}` : profile?.first_name || 'Unknown'),
+            student_email: profile?.email || 'N/A',
           };
         });
 
+        console.log('[StudentBansTab] Processed bans:', processedBans);
         setBans(processedBans);
       } else {
         setBans([]);
@@ -151,7 +158,7 @@ export const StudentBansTab: React.FC = () => {
     try {
       const { data, error } = await supabase
         .from('student_full_profiles')
-        .select('user_id, email, full_name, student_phone')
+        .select('user_id, email, first_name, last_name, student_phone')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -159,7 +166,7 @@ export const StudentBansTab: React.FC = () => {
       setStudents(data?.map(s => ({
         id: s.user_id,
         email: s.email,
-        full_name: s.full_name,
+        full_name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || s.email,
         student_phone: s.student_phone
       })) || []);
     } catch (err) {
@@ -500,22 +507,23 @@ export const StudentBansTab: React.FC = () => {
                   value={searchStudentTerm}
                   onChange={(e) => setSearchStudentTerm(e.target.value)}
                   placeholder="Search by name or email..."
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg mb-2"
+                  className="w-full px-3 py-2 border border-zinc-700 rounded-lg bg-zinc-800 text-white placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 mb-2"
                 />
                 <select
                   value={selectedStudentId}
                   onChange={(e) => setSelectedStudentId(e.target.value)}
-                  className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                  className="w-full px-3 py-2 border border-zinc-700 bg-zinc-800 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                  style={{ colorScheme: "dark" }}
                   size={5}
                 >
-                  <option value="" className="bg-zinc-900 text-zinc-100">Select a student...</option>
+                  <option value="" className="bg-zinc-800 text-gray-400">Select a student...</option>
                   {students
                     .filter(s => 
                       s.full_name?.toLowerCase().includes(searchStudentTerm.toLowerCase()) ||
                       s.email?.toLowerCase().includes(searchStudentTerm.toLowerCase())
                     )
                     .map(s => (
-                      <option key={s.id} value={s.id} className="bg-zinc-900 text-zinc-100">
+                      <option key={s.id} value={s.id} className="bg-zinc-800 text-white hover:bg-indigo-600">
                         {s.full_name || s.email} ({s.email}) - {s.student_phone || 'No phone'}
                       </option>
                     ))}
@@ -529,7 +537,7 @@ export const StudentBansTab: React.FC = () => {
                   value={banReason}
                   onChange={(e) => setBanReason(e.target.value)}
                   placeholder="Enter reason for ban..."
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
+                  className="w-full px-3 py-2 border border-zinc-700 rounded-lg bg-zinc-800 text-white placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   rows={3}
                   required
                 />
@@ -562,9 +570,9 @@ export const StudentBansTab: React.FC = () => {
                       onChange={(e) => setBanDuration(e.target.value ? parseInt(e.target.value) : '')}
                       placeholder="Number of days"
                       min={1}
-                      className="w-32 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg"
+                      className="w-32 px-3 py-2 border border-zinc-700 rounded-lg bg-zinc-800 text-white placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                     />
-                    <span className="text-gray-600">days</span>
+                    <span className="text-gray-400">days</span>
                   </div>
                 )}
               </div>

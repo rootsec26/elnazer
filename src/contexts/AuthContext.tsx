@@ -72,12 +72,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   // Centralized function to verify admin status with caching
+  // Uses a single batched RPC call instead of 4+ separate queries
   const verifyAdminStatus = useCallback(
-    async (u: User | null, forceRefresh = false) => {
+    async (u: User | null, forceRefresh = false): Promise<{ isAdmin: boolean; banStatus: BanStatus | null }> => {
       if (!u) {
         setIsAdmin(false);
         setIsAdminLoading(false);
-        return false;
+        return { isAdmin: false, banStatus: null };
       }
 
       // Guard against concurrent verifications
@@ -86,10 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       
       const promise = (async () => {
-        const cacheKey = `admin_status_${u.id}`;
-        const cacheExpiry = 1000 * 60 * 50; // 50 minutes
-
-        // 1. Immediate check from metadata (Fastest)
+        // 1. Immediate check from metadata (Fastest - no network)
         const userMetadataRole = u.user_metadata?.admin_role || u.user_metadata?.role;
         const appMetadataRole = u.app_metadata?.admin_role || u.app_metadata?.role;
         
@@ -104,19 +102,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const isAdminInMetadata = checkRole(userMetadataRole) || checkRole(appMetadataRole);
 
         // Check memory cache first for instant response
+        // Only use cache for non-admin users (admin role may change, always verify from DB)
         if (!forceRefresh && adminCache[u.id] !== undefined) {
           const cached = adminCache[u.id];
-          if (isAdminInMetadata && !cached.isAdmin) {
-            // Metadata says admin but cache says no, proceeding to verify
-          } else {
-            setIsAdmin(cached.isAdmin);
-            setAdminRole(cached.role);
+          // If cached as non-admin and metadata doesn't contradict, trust the cache
+          if (!cached.isAdmin && !isAdminInMetadata) {
+            setIsAdmin(false);
+            setAdminRole(null);
             setIsAdminLoading(false);
-            return cached.isAdmin;
+            return { isAdmin: false, banStatus: null };
           }
+          // If cached as admin, still proceed to RPC to get the LATEST role
+          // (role may have been upgraded, e.g., admin -> super_admin)
         }
-
-
 
         if (isAdminInMetadata) {
           setIsAdmin(true);
@@ -127,76 +125,69 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           else if (roles.includes("viewer")) setAdminRole("viewer");
         }
 
-        // 2. Background check from database (Reliable)
-        // Each query is isolated so a failure (e.g. 500 on user_roles) doesn't
-        // cascade and crash the entire admin check or trigger a page reload.
+        // 2. Single batched RPC call (replaces 4+ separate queries)
+        // Fetches profile, role, and ban status in ONE database trip
         setIsAdminLoading(true);
 
         try {
-          let adminData: { role: string } | null = null;
-          let adminError: any = null;
-          let profileData: { role: string } | null = null;
-          let profileError: any = null;
-          let userRoleData: { role: string } | null = null;
-          let userRoleError: any = null;
+          const { data: initialData, error: rpcError } = await supabase.rpc(
+            "get_user_initial_data",
+            { p_user_id: u.id }
+          );
 
-          try {
-            const result = await supabase
-              .from("admins")
-              .select("role")
-              .eq("user_id", u.id)
-              .maybeSingle();
-            adminData = result.data;
-            adminError = result.error;
-          } catch {
-            // Silently skip
+          if (rpcError) {
+            console.error("AuthContext: RPC call failed, falling back to metadata-only:", rpcError);
+            // Graceful fallback: rely on metadata if RPC fails
+            setIsAdmin(isAdminInMetadata);
+            setAdminRole(isAdminInMetadata ? (userMetadataRole as any) : null);
+            return { isAdmin: isAdminInMetadata, banStatus: null };
           }
 
-          try {
-            const result = await supabase
-              .from("profiles")
-              .select("role")
-              .eq("id", u.id)
-              .maybeSingle();
-            profileData = result.data;
-            profileError = result.error;
-          } catch {
-            // Silently skip
+          // Parse the batched response
+          const role = initialData?.role as "super_admin" | "admin" | "doctor" | "viewer" | null || null;
+          const isDbAdmin = !!role && ["super_admin", "admin", "doctor", "viewer"].includes(role);
+          const banStatusData = initialData?.ban_status;
+          const profile = initialData?.profile;
+
+          // Build ban status object
+          let detectedBanStatus: BanStatus | null = null;
+          if (banStatusData?.is_banned) {
+            detectedBanStatus = {
+              is_banned: banStatusData.is_banned,
+              ban_type: banStatusData.ban_type,
+              ban_reason: banStatusData.ban_reason,
+              ban_expires_at: banStatusData.ban_expires_at,
+              days_remaining: banStatusData.days_remaining,
+              requires_admin: banStatusData.requires_admin,
+            };
+            setBanStatus(detectedBanStatus);
           }
 
-          try {
-            const result = await supabase
-              .from("user_roles")
-              .select("role")
-              .eq("user_id", u.id)
-              .maybeSingle();
-            userRoleData = result.data;
-            userRoleError = result.error;
-          } catch (err) {
-            console.error("AuthContext: Failed to fetch user_roles, defaulting to 'user' role:", err);
-            userRoleData = null;
-            userRoleError = null;
+          // Update admin state
+          setIsAdmin(isDbAdmin || isAdminInMetadata);
+          if (role) setAdminRole(role);
+          else if (isAdminInMetadata) {
+            const roles = Array.isArray(userMetadataRole) ? userMetadataRole : [userMetadataRole];
+            if (roles.includes("super_admin")) setAdminRole("super_admin");
+            else if (roles.includes("admin")) setAdminRole("admin");
+            else if (roles.includes("doctor")) setAdminRole("doctor");
+            else if (roles.includes("viewer")) setAdminRole("viewer");
           }
 
-          // Priority: user_roles > admins > profiles
-          const roleFromUserRoles = userRoleData?.role as "super_admin" | "admin" | "doctor" | "viewer" | null || null;
-          const isInUserRoles = !!userRoleData && !userRoleError;
-          const isInAdminsTable = !!adminData && !adminError;
-          const isAdminInProfile = profileData?.role === "admin" && !profileError;
-          const isDbAdmin = isInUserRoles || isInAdminsTable || isAdminInProfile;
-          const role = roleFromUserRoles || adminData?.role as "super_admin" | "admin" | "doctor" | "viewer" | null || null;
+          // Update profile-derived state
+          if (profile?.display_name) setDisplayName(profile.display_name);
+          if (profile?.avatar_url) setAvatarUrl(profile.avatar_url);
 
-          setIsAdmin(isDbAdmin);
-          setAdminRole(role);
+          // Cache the result
+          const finalIsAdmin = isDbAdmin || isAdminInMetadata;
+          setAdminCache((prev) => ({ ...prev, [u.id]: { isAdmin: finalIsAdmin, role } }));
 
-          setAdminCache((prev) => ({ ...prev, [u.id]: { isAdmin: isDbAdmin, role } }));
-
-          return isDbAdmin;
+          return { isAdmin: finalIsAdmin, banStatus: detectedBanStatus };
         } catch (err) {
-          console.error("AuthContext: Database admin check failed, defaulting to non-admin:", err);
-          setIsAdmin(false);
-          setAdminRole(null);
-          return false;
+          console.error("AuthContext: Database check failed, defaulting to metadata:", err);
+          setIsAdmin(isAdminInMetadata);
+          setAdminRole(isAdminInMetadata ? (userMetadataRole as any) : null);
+          return { isAdmin: isAdminInMetadata, banStatus: null };
         } finally {
           setIsAdminLoading(false);
         }
@@ -215,7 +206,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshAdminStatus = async () => {
     const freshUser = await getCurrentUser();
     if (freshUser) setUser(freshUser);
-    return await verifyAdminStatus(freshUser, true); // Force refresh
+    // Clear memory cache to force fresh DB lookup
+    setAdminCache((prev) => {
+      const next = { ...prev };
+      if (freshUser?.id) delete next[freshUser.id];
+      return next;
+    });
+    const result = await verifyAdminStatus(freshUser, true); // Force refresh
+    return result.isAdmin;
   };
 
   // Refs to avoid unnecessary effect re-runs when functions or state change
@@ -278,33 +276,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Set loading to false immediately - don't block on avatar loading
         setLoading(false);
 
-        // Load avatar URL in background (non-blocking)
+        // Load avatar URL from metadata first (instant, no network)
+        // The batched RPC in verifyAdminStatus will update from DB if needed
         if (currentUser) {
-          // Set initial avatar from metadata first (instant)
           setAvatarUrl(currentUser.user_metadata?.avatar_url ?? null);
-
-          // Then try to get from database in background
-          supabase
-            .from("profiles")
-            .select("avatar_url")
-            .eq("id", currentUser.id)
-            .maybeSingle()
-            .then(
-              ({
-                data: profileData,
-                error,
-              }: {
-                data: { avatar_url: string | null } | null;
-                error: unknown;
-              }) => {
-                if (!error && profileData?.avatar_url) {
-                  setAvatarUrl(profileData.avatar_url);
-                }
-              }
-            )
-            .catch((err: unknown) => {
-              console.warn("Failed to load avatar from database:", err);
-            });
         } else {
           setAvatarUrl(null);
         }
@@ -320,7 +295,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             event === "INITIAL_SESSION" ||
             event === "TOKEN_REFRESHED"
           ) {
-            verifyAdminStatusRef.current(currentUser);
+            // verifyAdminStatus now includes ban check via batched RPC
+            const result = await verifyAdminStatusRef.current(currentUser);
+            
+            // If user is banned (detected by verifyAdminStatus), force sign out
+            if (result.banStatus?.is_banned) {
+              await supabase.auth.signOut({ scope: "local" });
+              setUser(null);
+              setDisplayName(null);
+              setAvatarUrl(null);
+              setIsAdmin(false);
+              setIsAdminLoading(false);
+              setAdminRole(null);
+              return;
+            }
           }
 
           // Redirect to home on SIGNED_IN, unless already on the auth callback page

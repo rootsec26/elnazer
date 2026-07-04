@@ -274,7 +274,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
                     window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
                     return;
                   }
-                  onNavigate("quiz-play", linkedQuiz.id);
+                  onNavigate("quiz-exam", linkedQuiz.id);
                 }}
                 className="w-full sm:w-auto flex items-center justify-center gap-2 bg-green-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-green-700 shadow-lg shadow-green-600/25 transition-all duration-300"
               >

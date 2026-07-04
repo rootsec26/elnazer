@@ -13,8 +13,18 @@ export function Footer() {
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
 
   return (
-    <footer className="bg-[#050505] border-t border-white/[0.05] pt-8 pb-6 mt-auto">
+    <footer className="relative bg-[#050505] border-t border-white/[0.05] pt-8 pb-6 mt-auto">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Developer Signature - Top Right */}
+        <div className="absolute top-6 right-8 hidden md:block text-right">
+          <span className="font-['Caveat',_cursive] text-lg text-gray-400 tracking-wider -rotate-2 opacity-80 select-none block">
+            Developed by Ashraf Omar
+          </span>
+          <span className="font-['Caveat',_cursive] text-sm text-gray-500 tracking-wider -rotate-2 opacity-60 select-none block mt-0.5">
+            AI Student
+          </span>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {/* Brand Section */}
           <div className="space-y-4">
@@ -161,33 +171,12 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Developer Section */}
-          <div>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-gold/20 to-brand-blue/20 flex items-center justify-center border border-brand-gold/30 shadow-lg shadow-brand-gold/10">
-                  <span className="text-brand-gold font-bold text-sm">AO</span>
-                </div>
-                <div>
-                  <h4 className="text-white font-bold text-sm">
-                    Ashraf Omar
-                  </h4>
-                  <p className="text-brand-gold/80 text-xs font-medium">
-                    AI Student
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="pt-6 border-t border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-gray-400 text-xs font-medium">
             © {new Date().getFullYear()} Al-Nazer English Platform - All Rights Reserved
-          </p>
-          <p className="text-xs font-medium text-gray-400">
-            Made with 💛 by Ashraf Omar
           </p>
         </div>
       </div>

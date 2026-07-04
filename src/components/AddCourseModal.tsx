@@ -22,6 +22,7 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
+  const [courseImage, setCourseImage] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -29,10 +30,12 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
       setTitle(editingCourse.title || "");
       setDescription(editingCourse.description || "");
       setPrice(editingCourse.price?.toString() || "");
+      setCourseImage(editingCourse.course_image || "");
     } else {
       setTitle("");
       setDescription("");
       setPrice("");
+      setCourseImage("");
     }
   }, [editingCourse, showAddCourse]);
 
@@ -55,6 +58,7 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
         title: title.trim(),
         description: description.trim(),
         price: price ? parseFloat(price) : 0,
+        course_image: courseImage.trim() || null,
         is_published: false, // New courses start as unpublished
       };
 
@@ -170,6 +174,22 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
               />
               <p className="text-xs text-gray-500 mt-1.5">
                 Leave empty or 0 to make the course free
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Course Image URL
+              </label>
+              <input
+                type="text"
+                value={courseImage}
+                onChange={(e) => setCourseImage(e.target.value)}
+                className="gold-input w-full px-4 py-2.5 rounded-lg text-sm"
+                placeholder="https://example.com/image.jpg"
+              />
+              <p className="text-xs text-gray-500 mt-1.5">
+                Paste a URL for the course thumbnail (optional)
               </p>
             </div>
           </div>

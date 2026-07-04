@@ -105,44 +105,52 @@ export function useStudentAnalytics() {
   }, [authUser]);
 
   const fetchCourseProgress = useCallback(async () => {
-    if (!authUser?.id) return;
-    const { data, error: fetchError } = await supabase
-      .from('course_enrollment_progress')
-      .select('*')
-      .eq('student_id', authUser.id)
-      .order('enrolled_at', { ascending: false });
+    try {
+      if (!authUser?.id) return;
+      const { data, error: fetchError } = await supabase
+        .from('course_enrollment_progress')
+        .select('*')
+        .eq('student_id', authUser.id)
+        .order('enrolled_at', { ascending: false });
 
-    if (fetchError) throw fetchError;
-    setCourseProgress(data || []);
+      if (fetchError) throw fetchError;
+      setCourseProgress(data || []);
+    } catch (err) {
+      console.error('Error fetching course progress:', err);
+    }
   }, [authUser]);
 
   const fetchAchievements = useCallback(async () => {
-    if (!authUser?.id) return;
+    try {
+      if (!authUser?.id) return;
 
-    const { data: allAchievements, error: achievementsError } = await supabase
-      .from('achievements')
-      .select('*')
-      .order('points_reward', { ascending: true });
+      const { data: allAchievements, error: achievementsError } = await supabase
+        .from('achievements')
+        .select('*')
+        .order('points_reward', { ascending: true });
 
-    if (achievementsError) throw achievementsError;
+      if (achievementsError) throw achievementsError;
 
-    const { data: earnedAchievements, error: earnedError } = await supabase
-      .from('student_achievements')
-      .select('achievement_id, earned_at')
-      .eq('student_id', authUser.id);
+      const { data: earnedAchievements, error: earnedError } = await supabase
+        .from('student_achievements')
+        .select('achievement_id, earned_at')
+        .eq('student_id', authUser.id);
 
-    if (earnedError) throw earnedError;
+      if (earnedError) throw earnedError;
 
-    const earnedMap = new Map(
-      earnedAchievements?.map((a: any) => [a.achievement_id, a.earned_at]) || []
-    );
+      const earnedMap = new Map(
+        earnedAchievements?.map((a: any) => [a.achievement_id, a.earned_at]) || []
+      );
 
-    const achievementsWithStatus = allAchievements?.map((a: any) => ({
-      ...a,
-      earned_at: earnedMap.get(a.id),
-    })) || [];
+      const achievementsWithStatus = allAchievements?.map((a: any) => ({
+        ...a,
+        earned_at: earnedMap.get(a.id),
+      })) || [];
 
-    setAchievements(achievementsWithStatus);
+      setAchievements(achievementsWithStatus);
+    } catch (err) {
+      console.error('Error fetching achievements:', err);
+    }
   }, [authUser]);
 
   const getRemainingLectures = useCallback(
@@ -161,11 +169,16 @@ export function useStudentAnalytics() {
   // ----- Refresh all data -----
   const refresh = useCallback(async () => {
     setLoading(true);
-    // Run sequentially to avoid concurrent auth calls
-    await fetchAnalytics(true);
-    await fetchCourseProgress();
-    await fetchAchievements();
-    setLoading(false);
+    try {
+      // Run sequentially to avoid concurrent auth calls
+      await fetchAnalytics(true);
+      await fetchCourseProgress();
+      await fetchAchievements();
+    } catch (err) {
+      console.error('Error refreshing analytics:', err);
+    } finally {
+      setLoading(false);
+    }
   }, [fetchAnalytics, fetchCourseProgress, fetchAchievements]);
 
   // ----- Initialise authenticated user once on mount -----

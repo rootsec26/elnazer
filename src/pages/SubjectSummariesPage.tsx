@@ -458,7 +458,7 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
                       </p>
                     </div>
                     <button
-                      onClick={() => onNavigate("quiz-play", quiz.id)}
+                      onClick={() => onNavigate("quiz-exam", quiz.id)}
                       className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-brand-blue text-white hover:bg-brand-sky transition-all duration-200 flex-shrink-0"
                     >
                       <Play className="w-4 h-4" />

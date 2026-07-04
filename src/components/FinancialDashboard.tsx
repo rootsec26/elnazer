@@ -53,15 +53,16 @@ export function FinancialDashboard() {
     }
   };
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amount: number | undefined | null) => {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "EGP",
       minimumFractionDigits: 2,
-    }).format(amount);
+    }).format(amount || 0);
   };
 
-  const formatDate = (dateStr: string) => {
+  const formatDate = (dateStr: string | undefined | null) => {
+    if (!dateStr) return "—";
     return new Date(dateStr).toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
@@ -127,7 +128,7 @@ export function FinancialDashboard() {
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">Total Transactions</p>
           <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
-            {stats ? stats.total_transactions.toLocaleString() : "—"}
+            {stats ? (stats.total_transactions || 0).toLocaleString() : "—"}
           </p>
         </div>
       </div>

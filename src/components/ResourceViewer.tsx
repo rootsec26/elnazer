@@ -20,7 +20,7 @@ export const ResourceViewer: React.FC<{
   const navigate = useNavigate();
 
   const handleQuiz = () => {
-    navigate(`/quiz-play/${item.id}`);
+    navigate(`/quiz-exam/${item.id}`);
   };
 
   if (item.type === 'video') {

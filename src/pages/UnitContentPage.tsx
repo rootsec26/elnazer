@@ -326,7 +326,7 @@ export default function UnitContentPage() {
 
   const handleQuizClick = (quizId: string, quizTitle?: string) => {
     handleProtectedAccess('quiz', quizId, quizTitle || 'Quiz', undefined, () => {
-      navigate(`/quiz-play/${quizId}`);
+      navigate(`/quiz-exam/${quizId}`);
     });
   };
 

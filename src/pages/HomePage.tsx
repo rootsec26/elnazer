@@ -447,6 +447,64 @@ function HomePage({ onNavigate }: HomePageProps) {
         )}
       </div>
 
+      {/* Platform Features Section - Staggered Layout */}
+      <div className="relative py-20 bg-[#0a0a0a] overflow-hidden">
+        <div className="relative flex items-center justify-center h-[420px] max-w-4xl mx-auto">
+          
+          {/* Left Card - Behind */}
+          <div className="absolute left-0 top-8 w-56 rounded-2xl border border-gray-800 bg-[#111111] p-5 flex flex-col z-[1] -rotate-2 hover:z-[4] transition-all duration-300 hover:-translate-y-1">
+            <span className="font-[cursive] text-4xl font-bold text-gray-600 block mb-1">02</span>
+            <h3 className="font-[cursive] text-lg text-gray-200 -rotate-1 mb-2">Interactive Quizzes</h3>
+            <p className="font-[cursive] text-sm text-gray-500 leading-relaxed -rotate-1">
+              Test your knowledge with dynamic quizzes designed to reinforce learning.
+            </p>
+            <div className="mt-4 w-full h-16 bg-gradient-to-br from-gray-800/50 to-gray-900/50 rounded-lg overflow-hidden">
+              <svg className="w-full h-full text-gray-700 opacity-20" viewBox="0 0 200 80" fill="none" stroke="currentColor" strokeWidth="0.5">
+                <path d="M0 60 Q50 20 100 50 T200 30" />
+                <path d="M0 40 Q50 50 100 20 T200 60" />
+              </svg>
+            </div>
+          </div>
+
+          {/* Center Card - Front */}
+          <div className="relative z-[3] w-64 rounded-2xl border border-gray-700 bg-[#0f0f0f] p-6 flex flex-col items-center hover:z-[5] transition-all duration-300 hover:-translate-y-1 shadow-2xl shadow-black/50">
+            <span className="font-[cursive] text-5xl font-bold text-gray-500 block mb-1">01</span>
+            <h3 className="font-[cursive] text-xl text-gray-200 -rotate-1 mb-3">Our Mentor</h3>
+            <p className="font-[cursive] text-sm text-gray-400 leading-relaxed -rotate-1 text-center mb-4">
+              Guided by passion and expertise, transforming English learning into an inspiring journey.
+            </p>
+            <div className="w-28 aspect-[3/4] rounded-xl overflow-hidden ring-1 ring-gray-700 shadow-lg">
+              <img 
+                src="/teacher-mido.jpg" 
+                alt="Mr. Mido" 
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = '/teacher.jpg';
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Right Card - Behind */}
+          <div className="absolute right-0 top-8 w-56 rounded-2xl border border-gray-800 bg-[#111111] p-5 flex flex-col z-[1] rotate-2 hover:z-[4] transition-all duration-300 hover:-translate-y-1">
+            <span className="font-[cursive] text-4xl font-bold text-gray-600 block mb-1">03</span>
+            <h3 className="font-[cursive] text-lg text-gray-200 rotate-1 mb-2">Expert Support</h3>
+            <p className="font-[cursive] text-sm text-gray-500 leading-relaxed rotate-1">
+              Get personalized guidance from experienced educators who care about your success.
+            </p>
+            <div className="mt-4 w-full h-16 bg-gradient-to-br from-gray-800/50 to-gray-900/50 rounded-lg overflow-hidden">
+              <svg className="w-full h-full text-gray-700 opacity-20" viewBox="0 0 200 80" fill="none" stroke="currentColor" strokeWidth="0.5">
+                <circle cx="100" cy="40" r="30" />
+                <circle cx="100" cy="40" r="20" />
+                <line x1="70" y1="40" x2="130" y2="40" />
+                <line x1="100" y1="10" x2="100" y2="70" />
+              </svg>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
       <EditSummaryModal
         summary={editingSummary}
         isOpen={showEditModal}

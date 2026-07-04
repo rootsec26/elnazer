@@ -211,6 +211,11 @@ export const Header = React.memo(function Header() {
 
             {/* Right side elements - Always visible */}
             <div className="flex items-center gap-2">
+              {/* Developer Signature - Desktop only */}
+              <span className="hidden md:inline-block font-['Caveat',_cursive] text-lg text-gray-400 tracking-wider -rotate-2 opacity-80 select-none">
+                mr.mido
+              </span>
+
               {/* Notifications Bell */}
               <NotificationBell onNavigate={handleNavigate} />
 

@@ -145,6 +145,11 @@ export default function CourseDetailPage() {
   const [videoProgress, setVideoProgress] = useState<Map<string, any>>(new Map());
   const { markVideoComplete, getContentProgress } = useProgressTracking();
 
+  // Access Code state
+  const [showAccessCodeModal, setShowAccessCodeModal] = useState(false);
+  const [accessCodeInput, setAccessCodeInput] = useState("");
+  const [redeemingCode, setRedeemingCode] = useState(false);
+
   // Helper to check if current user is the instructor or an admin (doctor, admin, or super_admin)
   const isInstructor = () => {
     if (!user || !course) return false;
@@ -338,6 +343,31 @@ export default function CourseDetailPage() {
       toast.error("An error occurred while submitting enrollment request");
     } finally {
       setUploadingScreenshot(false);
+    }
+  };
+
+  const handleRedeemCode = async () => {
+    if (!accessCodeInput.trim() || !course) return;
+    setRedeemingCode(true);
+    try {
+      const { data, error } = await supabase.rpc("redeem_course_access_code", {
+        p_code: accessCodeInput.trim().toUpperCase(),
+        p_course_id: course.id,
+      });
+      if (error) throw error;
+      if (data?.success) {
+        toast.success(data.message);
+        setShowAccessCodeModal(false);
+        setAccessCodeInput("");
+        fetchCourseData();
+      } else {
+        toast.error(data?.message || "Code is invalid or already used");
+      }
+    } catch (err) {
+      console.error("Error redeeming code:", err);
+      toast.error("Code is invalid or already used");
+    } finally {
+      setRedeemingCode(false);
     }
   };
 
@@ -727,13 +757,24 @@ export default function CourseDetailPage() {
         );
       default:
         return (
-          <Button
-            onClick={() => setShowSubscribeModal(true)}
-            className="w-full"
-          >
-            <Upload className="w-4 h-4 ml-2" />
-            Enroll in Course
-          </Button>
+          <div className="space-y-3">
+            <Button
+              onClick={() => setShowSubscribeModal(true)}
+              className="w-full"
+            >
+              <Upload className="w-4 h-4 ml-2" />
+              Enroll in Course
+            </Button>
+            {course && course.price > 0 && (
+              <button
+                onClick={() => setShowAccessCodeModal(true)}
+                className="w-full py-2.5 px-4 rounded-lg border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:border-emerald-500/50 transition-all duration-300 text-sm font-semibold flex items-center justify-center gap-2"
+              >
+                <Key className="w-4 h-4" />
+                Have an Access Code? Redeem it
+              </button>
+            )}
+          </div>
         );
     }
   };
@@ -1536,6 +1577,58 @@ export default function CourseDetailPage() {
                   className="flex-1"
                 >
                    Cancel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Access Code Modal */}
+      {showAccessCodeModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Key className="w-5 h-5 text-emerald-400" />
+                Redeem Access Code
+              </CardTitle>
+              <CardDescription>
+                Enter your one-time access code to enroll in this course
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <input
+                  type="text"
+                  value={accessCodeInput}
+                  onChange={(e) => setAccessCodeInput(e.target.value.toUpperCase())}
+                  placeholder="Enter access code (e.g., ABC1234567)"
+                  className="w-full p-3 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:ring-emerald-500 text-center font-mono text-lg tracking-widest"
+                  maxLength={10}
+                />
+              </div>
+
+              <div className="bg-amber-50 dark:bg-amber-900/20 p-3 rounded-lg">
+                <p className="text-sm text-amber-800 dark:text-amber-200 text-center leading-relaxed">
+                  للحصول على كود الاشتراك، يرجى التواصل مع مستر ميدو أو ميس ندى عبر واتساب للتحويل عبر فودافون كاش.
+                </p>
+              </div>
+
+              <div className="flex gap-3">
+                <Button
+                  onClick={handleRedeemCode}
+                  disabled={!accessCodeInput.trim() || redeemingCode}
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                >
+                  {redeemingCode ? "Redeeming..." : "Redeem Code"}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => { setShowAccessCodeModal(false); setAccessCodeInput(""); }}
+                  className="flex-1"
+                >
+                  Cancel
                 </Button>
               </div>
             </CardContent>

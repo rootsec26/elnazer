@@ -17,10 +17,11 @@ import {
   Lock,
   Menu,
   X,
-  DollarSign,
   Unlock,
   ChevronRight,
   Trophy,
+  Video,
+  FileText,
 } from "lucide-react";
 
 interface MenuItem {
@@ -42,6 +43,8 @@ const menuItems: MenuItem[] = [
   { key: "courses", label: "Courses", icon: GraduationCap, roles: ["doctor", "super_admin", "admin"], section: "content" },
   { key: "units", label: "Units", icon: Layers, roles: [], section: "content" },
   { key: "summaries", label: "Summaries", icon: BookOpen, roles: [], section: "content" },
+  { key: "manage_videos", label: "Manage Videos", icon: Video, roles: ["super_admin"], section: "content" },
+  { key: "manage_files", label: "Manage Files", icon: FileText, roles: ["super_admin"], section: "content" },
   { key: "students", label: "Students", icon: Users, roles: ["super_admin", "admin"], section: "users" },
   { key: "enrollments", label: "Payments", icon: CreditCard, roles: ["doctor", "super_admin", "admin"], section: "users" },
   { key: "appeals", label: "Appeals", icon: Flag, roles: [], section: "users" },
@@ -52,7 +55,6 @@ const menuItems: MenuItem[] = [
   { key: "analytics", label: "Analytics", icon: BarChart3, roles: ["doctor", "super_admin"], section: "tools" },
   { key: "page_management", label: "Page Management", icon: Layout, roles: ["doctor", "super_admin", "admin"], section: "tools" },
   { key: "lecture_codes", label: "Lecture Codes", icon: Key, roles: ["doctor", "super_admin", "admin"], section: "tools" },
-  { key: "earnings", label: "Earnings", icon: DollarSign, roles: ["super_admin"], section: "tools" },
   { key: "admin_management", label: "Super Admin Panel", icon: Crown, roles: ["super_admin"], section: "system" },
   { key: "super_analytics", label: "Super Analytics", icon: BarChart3, roles: ["super_admin"], section: "system" },
   { key: "security", label: "Security", icon: ShieldAlert, roles: ["super_admin", "admin"], section: "system" },

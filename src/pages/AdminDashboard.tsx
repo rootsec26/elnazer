@@ -30,10 +30,11 @@ import { LectureCodesTab } from "../components/LectureCodesTab";
 import { StudentBansTab } from "../components/StudentBansTab";
 import { SecurityAlertsTab } from "../components/SecurityAlertsTab";
 import { SecretRoomAdminPanel } from "../components/SecretRoomAdminPanel";
-import { FinancialDashboard } from "../components/FinancialDashboard";
 import { CriticalUnbanPanel } from "../components/CriticalUnbanPanel";
 import { AdminSidebar } from "../components/AdminSidebar";
 import { MonthlyLeaderboard } from "../components/MonthlyLeaderboard";
+import { ManageVideosTab } from "../components/ManageVideosTab";
+import { ManageFilesTab } from "../components/ManageFilesTab";
 import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
 import { useAuth } from "../contexts/AuthContext";
 import type { SummaryWithRatings } from "../types/database";
@@ -55,9 +56,10 @@ const MemoizedLectureCodesTab = memo(LectureCodesTab);
 const MemoizedStudentBansTab = memo(StudentBansTab);
 const MemoizedSecurityAlertsTab = memo(SecurityAlertsTab);
 const MemoizedSecretRoomAdminPanel = memo(SecretRoomAdminPanel);
-const MemoizedFinancialDashboard = memo(FinancialDashboard);
 const MemoizedCriticalUnbanPanel = memo(CriticalUnbanPanel);
 const MemoizedMonthlyLeaderboard = memo(MonthlyLeaderboard);
+const MemoizedManageVideosTab = memo(ManageVideosTab);
+const MemoizedManageFilesTab = memo(ManageFilesTab);
 
 export function AdminDashboard() {
   const navigate = useNavigate();
@@ -84,7 +86,7 @@ export function AdminDashboard() {
       "students", "appeals", "student_bans", "enrollments",
       "lecture_codes", "analytics", "page_management",
       "admin_management", "super_analytics", "security", "secret_room",
-      "earnings", "critical_unban", "monthly_leaderboard"
+      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files"
     ];
     if (tabParam && validTabs.includes(tabParam)) {
       return tabParam;
@@ -108,7 +110,7 @@ export function AdminDashboard() {
     
     if (tabParam && ["lecture_codes", "courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard"].includes(tabParam)) {
       // Route protection: prevent admins from accessing super_admin tabs via URL
-      const restrictedTabs = ["earnings", "critical_unban", "admin_management", "super_analytics"];
+      const restrictedTabs = ["critical_unban", "admin_management", "super_analytics"];
       if (restrictedTabs.includes(tabParam) && adminRole !== "super_admin") {
         setSearchParams({ tab: "courses" }, { replace: true });
         return;
@@ -368,14 +370,6 @@ export function AdminDashboard() {
             Only teachers and admins can manage secret room codes
           </div>
         );
-      case "earnings":
-        return adminRole === "super_admin" ? (
-          <MemoizedFinancialDashboard />
-        ) : (
-          <div className="p-8 text-center text-gray-500">
-            Only super admins can access the financial dashboard
-          </div>
-        );
       case "critical_unban":
         return adminRole === "super_admin" ? (
           <MemoizedCriticalUnbanPanel />
@@ -390,6 +384,22 @@ export function AdminDashboard() {
         ) : (
           <div className="p-8 text-center text-gray-500">
             Only super admins can access the monthly leaderboard
+          </div>
+        );
+      case "manage_videos":
+        return adminRole === "super_admin" ? (
+          <MemoizedManageVideosTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            Only super admins can manage all videos
+          </div>
+        );
+      case "manage_files":
+        return adminRole === "super_admin" ? (
+          <MemoizedManageFilesTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            Only super admins can manage all files
           </div>
         );
       default:
@@ -567,6 +577,13 @@ export function AdminDashboard() {
         isOpen={showEditModal}
         onClose={() => setShowEditModal(false)}
         onSave={handleSaveSummary}
+      />
+
+      <AddCourseModal
+        showAddCourse={showAddCourse}
+        editingCourse={editingCourse}
+        onClose={() => { setShowAddCourse(false); setEditingCourse(null); }}
+        onSave={handleSaveCourse}
       />
 
     </div>

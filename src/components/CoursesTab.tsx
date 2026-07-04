@@ -13,6 +13,9 @@ import {
   Users,
   Sparkles,
   FileSpreadsheet,
+  Hash,
+  Copy,
+  Check,
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -80,6 +83,13 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
     isOpen: false,
     courseId: null,
   });
+
+  // Access Code Modal State
+  const [showAccessCodeModal, setShowAccessCodeModal] = useState(false);
+  const [accessCodeCourse, setAccessCodeCourse] = useState<Course | null>(null);
+  const [generatedAccessCode, setGeneratedAccessCode] = useState("");
+  const [generatingCode, setGeneratingCode] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     loadCourses();
@@ -253,6 +263,37 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
     link.href = URL.createObjectURL(blob);
     link.download = `lecture-codes-${lectureId}.csv`;
     link.click();
+  };
+
+  const openAccessCodeModal = (course: Course) => {
+    setAccessCodeCourse(course);
+    setGeneratedAccessCode("");
+    setCopied(false);
+    setShowAccessCodeModal(true);
+  };
+
+  const generateAccessCode = async () => {
+    if (!accessCodeCourse) return;
+    setGeneratingCode(true);
+    try {
+      const { data, error } = await supabase.rpc("generate_course_access_code", {
+        p_course_id: accessCodeCourse.id,
+      });
+      if (error) throw error;
+      setGeneratedAccessCode(data);
+      showToast("Access code generated!", "success");
+    } catch (err) {
+      console.error("Error generating access code:", err);
+      showToast("Failed to generate access code", "error");
+    } finally {
+      setGeneratingCode(false);
+    }
+  };
+
+  const copyAccessCode = () => {
+    navigator.clipboard.writeText(generatedAccessCode);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   // Step 1: This just opens the confirm modal — does NOT delete yet
@@ -437,6 +478,18 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                             <span className="hidden sm:inline">Codes</span>
                           </Button>
                         )}
+                        {canGenerateCodes && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => openAccessCodeModal(course)}
+                            title="Generate Access Code"
+                            className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:border-emerald-500/50 flex items-center gap-1"
+                          >
+                            <Hash className="w-4 h-4" />
+                            <span className="hidden sm:inline">Access</span>
+                          </Button>
+                        )}
                         <Button
                           size="sm"
                           variant="outline"
@@ -591,6 +644,82 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                       <p className="text-sm text-gray-500">No codes generated yet</p>
                     </div>
                   )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Access Code Modal */}
+      {showAccessCodeModal && accessCodeCourse && (
+        <div className="fixed inset-0 modal-luxury-backdrop flex items-center justify-center p-4 z-50">
+          <div className="glass-premium rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.6)] max-w-md w-full border-gold/[0.08]">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 border border-emerald-500/20 flex items-center justify-center">
+                    <Hash className="w-4 h-4 text-emerald-400" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold text-white">Access Code</h3>
+                    <p className="text-xs text-gray-500">{accessCodeCourse.title}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowAccessCodeModal(false)}
+                  className="p-1.5 text-gray-500 hover:text-gold rounded-lg hover:bg-white/5 transition-all duration-300"
+                >
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+              </div>
+
+              <div className="divider-gold mb-4" />
+
+              {!generatedAccessCode ? (
+                <div className="space-y-4">
+                  <p className="text-sm text-gray-400">
+                    Generate a one-time access code for this course. The student can redeem it to get instant access.
+                  </p>
+                  <button
+                    onClick={generateAccessCode}
+                    disabled={generatingCode}
+                    className="btn-gold-primary w-full py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    {generatingCode ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-obsidian/30 border-t-obsidian" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4" />
+                        Generate Code
+                      </>
+                    )}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4">
+                    <p className="text-xs text-emerald-400 font-medium mb-2">Code generated successfully!</p>
+                    <div className="flex items-center justify-between bg-white/[0.05] rounded-lg px-4 py-3">
+                      <code className="text-lg font-mono font-bold text-white tracking-widest">{generatedAccessCode}</code>
+                      <button
+                        onClick={copyAccessCode}
+                        className="p-2 text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-colors"
+                        title="Copy code"
+                      >
+                        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => { setGeneratedAccessCode(""); setCopied(false); }}
+                    className="btn-gold-outline w-full py-2.5 rounded-lg text-sm font-semibold"
+                  >
+                    Generate Another
+                  </button>
                 </div>
               )}
             </div>

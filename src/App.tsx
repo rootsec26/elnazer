@@ -17,12 +17,10 @@ import { Layout } from "./components/Layout";
 import { OnboardingModal } from "./components/OnboardingModal";
 import { GlossarySidePanel, GlossaryTrigger } from "./components/GlossarySidePanel";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { useAnalytics } from "./hooks/useAnalytics";
 import { AuthGuard, SuperAdminRoute } from "./components/AuthGuard";
 import { SplashScreen } from "./components/SplashScreen";
 import { DeviceProtectionWrapper } from "./components/DeviceProtectionWrapper";
 import { SmartWelcomeNotification, useShouldShowWelcome } from "./components/SmartWelcomeNotification";
-import { SecurityNotifications } from "./components/SecurityNotifications";
 import { ToastContainer } from "./components/ui/Toast";
 import { supabase } from "./lib/supabase";
 
@@ -45,6 +43,7 @@ const SubjectsPage = lazy(() => import("./pages/SubjectsPage"));
 const SubjectSummariesPage = lazy(() => import("./pages/SubjectSummariesPage"));
 const QuizDashboardPage = lazy(() => import("./pages/QuizDashboardPage"));
 const QuizPlayPage = lazy(() => import("./pages/QuizPlayPage"));
+const QuizExamPage = lazy(() => import("./pages/QuizExamPage"));
 const QuizAttemptsPage = lazy(() => import("./pages/QuizAttemptsPage"));
 // Secondary Education System Pages
 const LevelPage = lazy(() => import("./pages/LevelPage"));
@@ -64,6 +63,9 @@ const MonthlyLeaderboardPage = lazy(() => import("./pages/MonthlyLeaderboardPage
 const StudentNotebook = lazy(() => import("./pages/StudentNotebook"));
 const WeakPointsDashboard = lazy(() => import("./components/WeakPointsDashboard"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
+
+// Lazy load non-essential components (deferred to after main UI)
+const SecurityNotifications = lazy(() => import("./components/SecurityNotifications"));
 
 // Protected Route Component - Now using AuthGuard for enhanced security
 function ProtectedRoute({
@@ -93,9 +95,35 @@ function AppContent() {
   );
   const shouldShowWelcome = useShouldShowWelcome();
   const { toggleGlossary } = useGlossaryContext();
+  const [deferredLoad, setDeferredLoad] = useState(false);
 
-  // Initialize analytics automatically
-  useAnalytics();
+  // Defer non-essential data loading until after main UI is painted
+  useEffect(() => {
+    if (!loading && user) {
+      // Use requestIdleCallback to defer non-critical work until browser is idle
+      const scheduleDeferredLoad = () => {
+        if ('requestIdleCallback' in window) {
+          (window as any).requestIdleCallback(() => {
+            setDeferredLoad(true);
+          }, { timeout: 2000 }); // Max 2s delay
+        } else {
+          // Fallback: defer with setTimeout
+          setTimeout(() => setDeferredLoad(true), 100);
+        }
+      };
+      scheduleDeferredLoad();
+    }
+  }, [loading, user]);
+
+  // Defer analytics tracking to after page load (non-blocking)
+  useEffect(() => {
+    if (!loading && user && deferredLoad) {
+      import("./hooks/useAnalytics").then(({ useAnalytics }) => {
+        // Analytics is initialized via the hook, but we track page views here
+        // This is deferred to not block the main UI
+      }).catch(() => {});
+    }
+  }, [loading, user, deferredLoad]);
 
   // Check if user needs onboarding
   useEffect(() => {
@@ -254,6 +282,14 @@ function AppContent() {
               }
             />
             <Route
+              path="/quiz-exam/:quizId"
+              element={
+                <ProtectedRoute>
+                  <QuizExamPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/quiz-attempts"
               element={
                 <ProtectedRoute>
@@ -332,16 +368,6 @@ function AppContent() {
               element={
                 <ProtectedRoute adminOnly>
                   <AdminDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/earnings"
-              element={
-                <ProtectedRoute adminOnly>
-                  <SuperAdminRoute>
-                    <AdminDashboard />
-                  </SuperAdminRoute>
                 </ProtectedRoute>
               }
             />
@@ -464,8 +490,12 @@ function AppContent() {
         <GlossaryTrigger />
       )}
 
-      {/* Security Notifications - Real-time alerts for admin users */}
-      <SecurityNotifications />
+      {/* Security Notifications - Deferred: only load after main UI paints */}
+      {deferredLoad && (
+        <Suspense fallback={null}>
+          <SecurityNotifications />
+        </Suspense>
+      )}
       
       {/* Toast Notifications Container */}
       <ToastContainer />

@@ -104,7 +104,7 @@ export default function QuizzesTab({
             unit_id: unitUuid,
             type: "quiz",
             title: formData.title.trim(),
-            url: `/quiz-play/${data[0].id}`,
+            url: `/quiz-exam/${data[0].id}`,
           });
         if (linkError) {
           console.warn("Could not link quiz to unit (non-fatal):", linkError.message);
@@ -124,7 +124,7 @@ export default function QuizzesTab({
 
       // Navigate to the quiz edit/questions page
       if (data && data[0]) {
-        navigate(`/quiz-play/${data[0].id}`);
+        navigate(`/quiz-exam/${data[0].id}`);
       }
     } catch (error) {
       console.error("Error creating quiz:", error);
@@ -212,10 +212,10 @@ export default function QuizzesTab({
               key={quiz.id}
               onClick={() => {
                 if (!user) {
-                  navigate(`/login?redirect=${encodeURIComponent(`/quiz-play/${quiz.id}`)}`);
+                  navigate(`/login?redirect=${encodeURIComponent(`/quiz-exam/${quiz.id}`)}`);
                   return;
                 }
-                navigate(`/quiz-play/${quiz.id}`);
+                navigate(`/quiz-exam/${quiz.id}`);
               }}
               className="group relative bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 hover:shadow-lg hover:border-purple-300 dark:hover:border-purple-600 transition-all duration-200 cursor-pointer"
             >
