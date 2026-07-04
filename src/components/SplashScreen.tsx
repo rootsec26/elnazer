@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { Sparkles } from "lucide-react";
 
 interface SplashScreenProps {
   onComplete: () => void;
@@ -10,10 +9,8 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
   const [isFading, setIsFading] = useState(false);
 
   useEffect(() => {
-    // Show splash screen for 3 seconds
     const timer = setTimeout(() => {
       setIsFading(true);
-      // Wait for fade animation then hide
       setTimeout(() => {
         setIsVisible(false);
         onComplete();
@@ -27,60 +24,75 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-[#050505] transition-all duration-800 ${
+      className={`fixed inset-0 z-[9999] flex items-center justify-center transition-all duration-800 ${
         isFading ? "opacity-0 scale-95" : "opacity-100 scale-100"
       }`}
+      style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #1e1b4b 100%)" }}
     >
-      {/* Beautiful Animated Message Card */}
-      <div className="relative bg-[#111111] rounded-xl p-10 border border-gray-800 max-w-md w-full mx-4 transform transition-all">
+      {/* Animated Message Card */}
+      <div className="relative bg-slate-900/80 backdrop-blur-md rounded-2xl p-12 border border-white/10 max-w-lg w-full mx-4 animate-fade-in">
 
-        {/* Animated glow effect behind card */}
-        <div className="absolute -inset-1 bg-gradient-to-r from-brand-gold/20 via-transparent to-brand-gold/20 rounded-xl blur-xl opacity-40 animate-pulse" />
+        {/* Glow effect behind card */}
+        <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/20 via-transparent to-indigo-500/20 rounded-2xl blur-xl opacity-40 animate-pulse" />
 
         {/* Card content */}
-        <div className="relative z-10 flex flex-col items-center">
+        <div className="relative z-10 flex flex-col items-center gap-8">
 
-          {/* Animated amber circle with sparkles */}
-          <div className="relative mb-6">
-            {/* Pulsing glow rings */}
-            <div className="absolute inset-0 rounded-full bg-brand-gold blur-lg animate-ping opacity-20" />
-            <div className="absolute -inset-3 rounded-full bg-brand-gold/30 blur-md animate-pulse" />
+          {/* Header */}
+          <div className="text-center">
+            <h1 className="text-3xl sm:text-4xl font-sans font-extrabold text-blue-400 tracking-tight" style={{ textShadow: "0 0 20px rgba(96,165,250,0.3)" }}>
+              Welcome to Al-Nazer Platform - mr.mido
+            </h1>
+          </div>
 
-            {/* Main glowing circle with image */}
-            <div className="relative w-28 h-28 rounded-xl bg-gradient-to-br from-brand-gold via-brand-gold-bright to-brand-gold shadow-[0_0_50px_rgba(245,158,11,0.5)] flex items-center justify-center overflow-hidden">
-              <img src="/mido.jpeg" alt="Mr. Mohamed Abdelnaby" className="w-full h-full object-cover rounded-xl" />
-            </div>
+          {/* English Subtitle - Pencil Sketch Style */}
+          <div className="text-center space-y-2 -mt-4">
+            <p className="text-lg font-mono font-light text-white/60 tracking-wide -rotate-1">
+              Excellence in Education
+            </p>
+            <p className="text-base font-mono font-light text-white/60 tracking-wide rotate-[0.5deg]">
+              Mastering English with Ease
+            </p>
+          </div>
+
+          {/* Circular Teacher Image - Subtle Golden Ring */}
+          <div className="relative group">
+            {/* Soft golden glow */}
+            <div className="absolute inset-0 rounded-full bg-yellow-500/20 blur-xl animate-pulse" />
 
             {/* Rotating decorative ring */}
-            <div className="absolute inset-0 -m-2 rounded-full border-2 border-brand-gold/30 animate-spin" style={{ animationDuration: '4s' }} />
+            <div className="absolute inset-0 -m-3 rounded-full border border-yellow-500/20 animate-spin" style={{ animationDuration: "8s" }} />
+
+            {/* Image container - elegant gold ring */}
+            <div className="relative w-36 h-36 rounded-full overflow-hidden ring-2 ring-yellow-500/30 shadow-[0_0_20px_rgba(234,179,8,0.25)]">
+              <img
+                src="/teacher.jpg"
+                alt="Teacher Image"
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
 
-          {/* Welcome text with animations */}
-          <div className="text-center space-y-3">
-            <h1 className="text-3xl font-extrabold text-white animate-pulse">
-              Al-Nazer Platform
-            </h1>
-            <p className="text-xl text-brand-gold font-bold animate-pulse" style={{ animationDuration: '2s' }}>
-              With Mr. Mohamed Abdelnaby,
+          {/* Arabic Footer */}
+          <div className="text-center pt-2" dir="rtl">
+            <p className="text-xl sm:text-2xl font-black text-yellow-400" style={{ textShadow: "0 0 12px rgba(234,179,8,0.2)" }}>
+              مع ابن عبدالنبي
             </p>
-            <p className="text-lg text-brand-gray font-semibold animate-pulse" style={{ animationDuration: '2s', animationDelay: '0.3s' }}>
-              don't fear English!
-            </p>
-            <p className="text-sm text-brand-gray/70 animate-fade-in mt-2">
-              Welcome to Mr. Mohamed Abdelnaby's Platform
+            <p className="text-lg sm:text-xl font-bold text-slate-300 mt-1">
+              ماتخفش من الاجنبي
             </p>
           </div>
 
-          {/* Animated loading dots */}
-          <div className="mt-8 flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full bg-brand-gold animate-bounce" style={{ animationDelay: '0ms' }} />
-            <div className="w-2.5 h-2.5 rounded-full bg-brand-gold animate-bounce" style={{ animationDelay: '150ms' }} />
-            <div className="w-2.5 h-2.5 rounded-full bg-brand-gold animate-bounce" style={{ animationDelay: '300ms' }} />
+          {/* Loading dots */}
+          <div className="flex items-center gap-2 mt-2">
+            <div className="w-2 h-2 rounded-full bg-yellow-500/80 animate-bounce" style={{ animationDelay: "0ms" }} />
+            <div className="w-2 h-2 rounded-full bg-yellow-500/80 animate-bounce" style={{ animationDelay: "150ms" }} />
+            <div className="w-2 h-2 rounded-full bg-yellow-500/80 animate-bounce" style={{ animationDelay: "300ms" }} />
           </div>
         </div>
       </div>
 
-      {/* CSS for fade-in animation */}
+      {/* CSS for animations */}
       <style>{`
         @keyframes fade-in {
           0% { opacity: 0; transform: translateY(10px); }

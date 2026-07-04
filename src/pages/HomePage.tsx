@@ -10,6 +10,7 @@ import { EditSummaryModal } from "../components/EditSummaryModal";
 import { SecretRoomEntry } from "../components/SecretRoomEntry";
 import { MistakeReviewHub } from "../components/MistakeReviewHub";
 import { TeacherHeroWidget } from "../components/TeacherHeroWidget";
+import { HeroSection } from "../components/HeroSection";
 import { SummaryWithRatings } from "../types/database";
 
 interface HomePageProps {
@@ -240,8 +241,8 @@ function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </div>
 
-      {/* Hero Section — Dynamic Teacher Widget with Flying Text */}
-      <TeacherHeroWidget onNavigate={onNavigate} />
+      {/* Hero Section - Main Landing Banner */}
+      <HeroSection />
 
       {/* Study Levels Section */}
       <div className="space-y-4">
