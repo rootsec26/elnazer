@@ -60,9 +60,6 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
           courses!inner (
             title,
             instructor_id
-          ),
-          profiles:student_id (
-            display_name
           )
         `);
 
@@ -86,15 +83,29 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
             title: string;
             instructor_id: string;
           };
-          profiles?: {
-            display_name: string;
-          };
         }
-        
+
+        // Fetch student profiles separately (no FK from enrollments to profiles)
+        const studentIds = [...new Set(data.map((e: RawEnrollment) => e.student_id).filter(Boolean))];
+        let profilesMap: Record<string, string> = {};
+
+        if (studentIds.length > 0) {
+          const { data: profilesData } = await supabase
+            .from("profiles")
+            .select("id, full_name")
+            .in("id", studentIds);
+
+          if (profilesData) {
+            profilesMap = Object.fromEntries(
+              profilesData.map((p: { id: string; full_name: string | null }) => [p.id, p.full_name || "Student"])
+            );
+          }
+        }
+
         const formattedData = (data as RawEnrollment[]).map((e) => ({
           ...e,
           course_title: e.courses?.title || "Unspecified Course",
-          student_name: e.profiles?.display_name || "Student",
+          student_name: profilesMap[e.student_id] || "Student",
           instructor_id: e.courses?.instructor_id,
         }));
         setEnrollments(formattedData);
