@@ -52,7 +52,7 @@ export function QuizzesTab({
   onDeleteQuiz,
   onUpdateStatus,
 }: QuizzesTabProps) {
-  const { user } = useAuth();
+  const { user, adminRole } = useAuth();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<"date" | "title">("date");
@@ -350,13 +350,15 @@ export function QuizzesTab({
             Quiz Management <span className="text-gray-500 font-normal">({filteredQuizzes.length} of {quizzes.length})</span>
           </h2>
         </div>
-        <button
-          onClick={() => setShowCreateQuiz(true)}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-gold to-amber-600 text-black hover:from-gold/90 hover:to-amber-600/90 transition-all shadow-lg shadow-gold/20"
-        >
-          <Plus className="w-4 h-4" />
-          Create New Quiz
-        </button>
+        {(adminRole === "admin" || adminRole === "super_admin") && (
+          <button
+            onClick={() => setShowCreateQuiz(true)}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-gold to-amber-600 text-black hover:from-gold/90 hover:to-amber-600/90 transition-all shadow-lg shadow-gold/20"
+          >
+            <Plus className="w-4 h-4" />
+            Create New Quiz
+          </button>
+        )}
       </div>
 
       {quizzes.length === 0 ? (
