@@ -19,7 +19,6 @@
     "@mediapipe/face_mesh": "^0.4.1633559619",
     "@supabase/ssr": "^0.6.0",
     "@supabase/supabase-js": "^2.57.4",
-    "@tensorflow-models/face-landmarks-detection": "^1.0.6",
     "dompurify": "^3.4.0",
     "framer-motion": "^11.0.0",
     "katex": "^0.16.27",
