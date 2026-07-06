@@ -124,7 +124,8 @@ export function UnitsManagementTab() {
     try {
       const { error } = await supabase.from("units").delete().eq("id", unitId);
       if (error) throw error;
-      loadUnits();
+      // Optimistic UI: remove from state immediately
+      setUnits(prev => prev.filter(unit => unit.id !== unitId));
     } catch (err) {
       console.error("Error deleting unit:", err);
       alert("Failed to delete unit");

@@ -7,17 +7,12 @@ import {
   Eye,
   ToggleLeft,
   ToggleRight,
-  Key,
-  RefreshCw,
-  Download,
   Users,
-  Sparkles,
-  FileSpreadsheet,
   Hash,
   Copy,
   Check,
 } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { Button } from "./ui/Button";
@@ -31,14 +26,6 @@ import {
 import { Badge } from "./ui/Badge";
 import { showToast } from "./ui/Toast";
 import { ConfirmModal } from "./ui/ConfirmModal";
-
-interface LectureCode {
-  student_id: string;
-  student_name: string;
-  unique_code: string;
-  is_used: boolean;
-  used_at: string | null;
-}
 
 interface Course {
   id: string;
@@ -61,28 +48,13 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
   onEditCourse,
 }) => {
   const navigate = useNavigate();
-  const [, setSearchParams] = useSearchParams();
-  const { isAdmin, adminRole, user } = useAuth();
+  const { isAdmin, adminRole } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Check if user can manage courses and lecture codes (any admin role)
+  // Check if user can manage courses (any admin role)
   const canManageCourses = isAdmin && (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin");
-  const canGenerateCodes = isAdmin && (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin");
-
-  // Generate Codes Modal State
-  const [showGenerateModal, setShowGenerateModal] = useState(false);
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  const [lectureId, setLectureId] = useState("");
-  const [generating, setGenerating] = useState(false);
-  const [generatedCodes, setGeneratedCodes] = useState<LectureCode[]>([]);
-  const [existingCodes, setExistingCodes] = useState<LectureCode[]>([]);
-  const [activeTab, setActiveTab] = useState<"generate" | "existing">("generate");
-  const [confirmDelete, setConfirmDelete] = useState<{ isOpen: boolean; courseId: string | null }>({
-    isOpen: false,
-    courseId: null,
-  });
 
   // Access Code Modal State
   const [showAccessCodeModal, setShowAccessCodeModal] = useState(false);
@@ -90,6 +62,10 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
   const [generatedAccessCode, setGeneratedAccessCode] = useState("");
   const [generatingCode, setGeneratingCode] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<{ isOpen: boolean; courseId: string | null }>({
+    isOpen: false,
+    courseId: null,
+  });
 
   useEffect(() => {
     loadCourses();
@@ -113,21 +89,22 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
         return;
       }
 
-      // Get instructor names separately
+      // Get instructor names and enrollments in parallel
       const instructorIds = [
         ...new Set(coursesData.map((c) => c.instructor_id)),
       ];
-      const { data: profilesData, error: profilesError } = await supabase
-        .from("profiles")
-        .select("id, display_name")
-        .in("id", instructorIds);
-
-      // Get enrollments for each course
       const courseIds = coursesData.map((c) => c.id);
-      const { data: enrollmentsData, error: enrollmentsError } = await supabase
-        .from("enrollments")
-        .select("course_id, status")
-        .in("course_id", courseIds);
+
+      const [{ data: profilesData, error: profilesError }, { data: enrollmentsData, error: enrollmentsError }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("id, display_name")
+          .in("id", instructorIds),
+        supabase
+          .from("enrollments")
+          .select("course_id, status")
+          .in("course_id", courseIds),
+      ]);
 
       if (coursesError || profilesError || enrollmentsError) {
         throw coursesError || profilesError || enrollmentsError;
@@ -191,78 +168,6 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
       console.error("Error toggling course publish status:", err);
       showToast("Failed to change publish status", "error");
     }
-  };
-
-  const openGenerateModal = (course: Course) => {
-    setSelectedCourse(course);
-    setLectureId(course.id); // Default to course ID as lecture ID
-    setGeneratedCodes([]);
-    setExistingCodes([]);
-    setActiveTab("generate");
-    setShowGenerateModal(true);
-    // Load existing codes if any
-    fetchExistingCodes(course.id);
-  };
-
-  const fetchExistingCodes = async (courseId: string) => {
-    try {
-      const { data, error } = await supabase.rpc("get_lecture_codes_admin", {
-        p_lecture_id: courseId,
-      });
-      if (!error && data) {
-        setExistingCodes(data);
-      }
-    } catch (err) {
-      console.error("Error fetching existing codes:", err);
-    }
-  };
-
-  const generateCodes = async () => {
-    if (!lectureId.trim()) {
-      showToast("Please enter a Lecture ID", "warning");
-      return;
-    }
-    
-    setGenerating(true);
-    try {
-      const { data, error } = await supabase.rpc("generate_lecture_codes", {
-        p_lecture_id: lectureId,
-        p_created_by: user?.id,
-      });
-
-      if (error) throw error;
-
-      if (data && data.length > 0) {
-        setGeneratedCodes(data);
-        showToast(`Successfully generated ${data.length} unique codes!`, "success");
-      } else {
-        showToast("No new codes generated. All students already have codes for this lecture.", "warning");
-      }
-    } catch (err) {
-      console.error("Error generating codes:", err);
-      showToast("Error generating codes. Please ensure the lecture_codes table exists.", "error");
-    } finally {
-      setGenerating(false);
-    }
-  };
-
-  const exportToCSV = (codes: LectureCode[]) => {
-    if (codes.length === 0) return;
-    
-    const headers = ["Student Name", "Code", "Status", "Used At"];
-    const rows = codes.map((code) => [
-      code.student_name,
-      code.unique_code,
-      code.is_used ? "Used" : "Active",
-      code.used_at ? new Date(code.used_at).toLocaleString() : "-",
-    ]);
-
-    const csvContent = [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `lecture-codes-${lectureId}.csv`;
-    link.click();
   };
 
   const openAccessCodeModal = (course: Course) => {
@@ -360,7 +265,7 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                 Courses
               </h2>
               <p className="text-sm text-gray-500 mt-0.5">
-                Manage your courses and generate lecture access codes
+                Manage your courses and generate access codes
               </p>
             </div>
           </div>
@@ -466,37 +371,13 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                             <Edit className="w-4 h-4" />
                           </Button>
                         )}
-                        {canGenerateCodes && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openGenerateModal(course)}
-                            title="Generate Unique Lecture Codes"
-                            className="border-gold/30 text-gold hover:bg-gold/10 hover:border-gold/50 flex items-center gap-1"
-                          >
-                            <Key className="w-4 h-4" />
-                            <span className="hidden sm:inline">Codes</span>
-                          </Button>
-                        )}
-                        {canGenerateCodes && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openAccessCodeModal(course)}
-                            title="Generate Access Code"
-                            className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:border-emerald-500/50 flex items-center gap-1"
-                          >
-                            <Hash className="w-4 h-4" />
-                            <span className="hidden sm:inline">Access</span>
-                          </Button>
-                        )}
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={() =>
-                            navigate(`/courses/${course.id}`)
+                            navigate(`/admin/courses/${course.id}`)
                           }
-                          title="View Course"
+                          title="Manage Course"
                         >
                           <Eye className="w-4 h-4" />
                         </Button>
@@ -518,138 +399,6 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
           </div>
         )}
       </div>
-
-      {/* Generate Codes Modal */}
-      {showGenerateModal && selectedCourse && (
-        <div className="fixed inset-0 modal-luxury-backdrop flex items-center justify-center p-4 z-50">
-          <div className="glass-premium rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.6)] max-w-lg w-full border-gold/[0.08]">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-gold/20 to-gold/5 border border-gold/20 flex items-center justify-center">
-                    <Key className="w-4 h-4 text-gold" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-semibold text-white">Lecture Codes</h3>
-                    <p className="text-xs text-gray-500">{selectedCourse.title}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setShowGenerateModal(false)}
-                  className="p-1.5 text-gray-500 hover:text-gold rounded-lg hover:bg-white/5 transition-all duration-300"
-                >
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-              </div>
-
-              <div className="divider-gold mb-4" />
-
-              {/* Tab Toggle */}
-              <div className="tab-toggle-luxury mb-4 flex">
-                <button
-                  onClick={() => setActiveTab("generate")}
-                  className={`flex-1 py-2 text-sm font-medium ${activeTab === "generate" ? "tab-active" : "text-gray-400"}`}
-                >
-                  Generate
-                </button>
-                <button
-                  onClick={() => setActiveTab("existing")}
-                  className={`flex-1 py-2 text-sm font-medium ${activeTab === "existing" ? "tab-active" : "text-gray-400"}`}
-                >
-                  Existing ({existingCodes.length})
-                </button>
-              </div>
-
-              {activeTab === "generate" ? (
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-medium text-gray-400 mb-1.5">Lecture / Course ID</label>
-                    <input
-                      type="text"
-                      value={lectureId}
-                      onChange={(e) => setLectureId(e.target.value)}
-                      className="gold-input w-full px-3 py-2 rounded-lg text-sm"
-                      placeholder="Enter lecture or course ID"
-                    />
-                  </div>
-                  <button
-                    onClick={generateCodes}
-                    disabled={generating}
-                    className="btn-gold-primary w-full py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-2"
-                  >
-                    {generating ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-obsidian/30 border-t-obsidian" />
-                        Generating...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-4 h-4" />
-                        Generate Codes
-                      </>
-                    )}
-                  </button>
-
-                  {generatedCodes.length > 0 && (
-                    <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4">
-                      <p className="text-sm text-emerald-400 font-medium mb-2">
-                        Generated {generatedCodes.length} codes!
-                      </p>
-                      <div className="max-h-40 overflow-y-auto admin-scrollbar space-y-1">
-                        {generatedCodes.map((code, i) => (
-                          <div key={i} className="flex items-center justify-between text-xs text-gray-400 px-2 py-1 bg-white/[0.02] rounded">
-                            <span>{code.student_name}</span>
-                            <code className="text-gold font-mono">{code.unique_code}</code>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div>
-                  {existingCodes.length > 0 ? (
-                    <div>
-                      <div className="flex justify-between items-center mb-3">
-                        <span className="text-xs text-gray-500">{existingCodes.length} codes total</span>
-                        <button
-                          onClick={() => exportToCSV(existingCodes)}
-                          className="flex items-center gap-1.5 text-xs text-gold hover:text-gold-light transition-colors"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          Export CSV
-                        </button>
-                      </div>
-                      <div className="max-h-60 overflow-y-auto admin-scrollbar space-y-1">
-                        {existingCodes.map((code, i) => (
-                          <div key={i} className="flex items-center justify-between px-3 py-2 bg-white/[0.02] rounded-lg hover:bg-white/[0.04] transition-colors text-xs">
-                            <span className="text-gray-300">{code.student_name}</span>
-                            <div className="flex items-center gap-3">
-                              <code className="text-gold font-mono">{code.unique_code}</code>
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
-                                code.is_used
-                                  ? 'bg-red-500/10 text-red-400 border border-red-500/20'
-                                  : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                              }`}>
-                                {code.is_used ? 'Used' : 'Active'}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-center py-8">
-                      <Key className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-                      <p className="text-sm text-gray-500">No codes generated yet</p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Access Code Modal */}
       {showAccessCodeModal && accessCodeCourse && (

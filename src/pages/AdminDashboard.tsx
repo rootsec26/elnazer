@@ -1,4 +1,4 @@
-import { useState, useMemo, memo, useEffect } from "react";
+import { useState, useMemo, memo, useEffect, lazy, Suspense } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
@@ -11,33 +11,40 @@ import { useSummaries } from "../hooks/useSummaries";
 import { useNews } from "../hooks/useNews";
 import { useAppeals } from "../hooks/useAppeals";
 import { useQuizzes } from "../hooks/useQuizzes";
-import { SummariesTab } from "../components/SummariesTab";
-import { NewsTab } from "../components/NewsTab";
-import { AppealsTab } from "../components/AppealsTab";
-import { QuizzesTab } from "../components/QuizzesTab";
 import { AddNewsModal } from "../components/AddNewsModal";
 import { EditSummaryModal } from "../components/EditSummaryModal";
-import { AdminAnalyticsPage } from "./AdminAnalyticsPage";
-import { PageManagementTab } from "../components/PageManagementTab";
-import { CoursesTab } from "../components/CoursesTab";
-import { EnrollmentsTab } from "../components/EnrollmentsTab";
 import { AddCourseModal } from "../components/AddCourseModal";
-import { SuperAdminPanel } from "../components/SuperAdminPanel";
-import { SuperAdminAnalyticsTab } from "../components/SuperAdminAnalyticsTab";
-import { StudentsManagementTab } from "../components/StudentsManagementTab";
-import { UnitsManagementTab } from "../components/UnitsManagementTab";
-import { LectureCodesTab } from "../components/LectureCodesTab";
-import { StudentBansTab } from "../components/StudentBansTab";
-import { SecurityAlertsTab } from "../components/SecurityAlertsTab";
-import { SecretRoomAdminPanel } from "../components/SecretRoomAdminPanel";
-import { CriticalUnbanPanel } from "../components/CriticalUnbanPanel";
 import { AdminSidebar } from "../components/AdminSidebar";
-import { MonthlyLeaderboard } from "../components/MonthlyLeaderboard";
-import { ManageVideosTab } from "../components/ManageVideosTab";
-import { ManageFilesTab } from "../components/ManageFilesTab";
 import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
 import { useAuth } from "../contexts/AuthContext";
 import type { SummaryWithRatings } from "../types/database";
+
+// Lazy-loaded tab components — only downloaded when the user navigates to that tab
+const SummariesTab = lazy(() => import("../components/SummariesTab").then(m => ({ default: m.SummariesTab })));
+const NewsTab = lazy(() => import("../components/NewsTab").then(m => ({ default: m.NewsTab })));
+const AppealsTab = lazy(() => import("../components/AppealsTab").then(m => ({ default: m.AppealsTab })));
+const QuizzesTab = lazy(() => import("../components/QuizzesTab").then(m => ({ default: m.QuizzesTab })));
+const AdminAnalyticsPage = lazy(() => import("./AdminAnalyticsPage").then(m => ({ default: m.AdminAnalyticsPage })));
+const PageManagementTab = lazy(() => import("../components/PageManagementTab").then(m => ({ default: m.PageManagementTab })));
+const CoursesTab = lazy(() => import("../components/CoursesTab").then(m => ({ default: m.CoursesTab })));
+const EnrollmentsTab = lazy(() => import("../components/EnrollmentsTab").then(m => ({ default: m.EnrollmentsTab })));
+const SuperAdminPanel = lazy(() => import("../components/SuperAdminPanel").then(m => ({ default: m.SuperAdminPanel })));
+const SuperAdminAnalyticsTab = lazy(() => import("../components/SuperAdminAnalyticsTab").then(m => ({ default: m.SuperAdminAnalyticsTab })));
+const StudentsManagementTab = lazy(() => import("../components/StudentsManagementTab").then(m => ({ default: m.StudentsManagementTab })));
+const UnitsManagementTab = lazy(() => import("../components/UnitsManagementTab").then(m => ({ default: m.UnitsManagementTab })));
+const StudentBansTab = lazy(() => import("../components/StudentBansTab").then(m => ({ default: m.StudentBansTab })));
+const SecurityAlertsTab = lazy(() => import("../components/SecurityAlertsTab").then(m => ({ default: m.SecurityAlertsTab })));
+const SecretRoomAdminPanel = lazy(() => import("../components/SecretRoomAdminPanel").then(m => ({ default: m.SecretRoomAdminPanel })));
+const CriticalUnbanPanel = lazy(() => import("../components/CriticalUnbanPanel").then(m => ({ default: m.CriticalUnbanPanel })));
+const MonthlyLeaderboard = lazy(() => import("../components/MonthlyLeaderboard").then(m => ({ default: m.MonthlyLeaderboard })));
+const ManageVideosTab = lazy(() => import("../components/ManageVideosTab").then(m => ({ default: m.ManageVideosTab })));
+const ManageFilesTab = lazy(() => import("../components/ManageFilesTab").then(m => ({ default: m.ManageFilesTab })));
+
+const TabFallback = () => (
+  <div className="flex items-center justify-center py-12">
+    <div className="animate-spin rounded-full h-8 w-8 border-2 border-gold/30 border-t-gold" />
+  </div>
+);
 
 // Memoized tab components to prevent unnecessary re-renders
 const MemoizedSummariesTab = memo(SummariesTab);
@@ -52,7 +59,7 @@ const MemoizedSuperAdminPanel = memo(SuperAdminPanel);
 const MemoizedSuperAdminAnalyticsTab = memo(SuperAdminAnalyticsTab);
 const MemoizedStudentsManagementTab = memo(StudentsManagementTab);
 const MemoizedUnitsManagementTab = memo(UnitsManagementTab);
-const MemoizedLectureCodesTab = memo(LectureCodesTab);
+
 const MemoizedStudentBansTab = memo(StudentBansTab);
 const MemoizedSecurityAlertsTab = memo(SecurityAlertsTab);
 const MemoizedSecretRoomAdminPanel = memo(SecretRoomAdminPanel);
@@ -84,7 +91,7 @@ export function AdminDashboard() {
     const validTabs = [
       "courses", "summaries", "news", "quizzes", "units",
       "students", "appeals", "student_bans", "enrollments",
-      "lecture_codes", "analytics", "page_management",
+      "analytics", "page_management",
       "admin_management", "super_analytics", "security", "secret_room",
       "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files"
     ];
@@ -93,7 +100,6 @@ export function AdminDashboard() {
     }
     return canAccessCourses ? "courses" : "summaries";
   });
-  const [preSelectedCourse, setPreSelectedCourse] = useState<string | null>(null);
   const [globalFilters, setGlobalFilters] = useState({
     subject: "",
     department: "",
@@ -108,7 +114,7 @@ export function AdminDashboard() {
     const courseParam = searchParams.get("course");
     const lectureIdParam = searchParams.get("lectureId");
     
-    if (tabParam && ["lecture_codes", "courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard"].includes(tabParam)) {
+    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard"].includes(tabParam)) {
       // Route protection: prevent admins from accessing super_admin tabs via URL
       const restrictedTabs = ["critical_unban", "admin_management", "super_analytics"];
       if (restrictedTabs.includes(tabParam) && adminRole !== "super_admin") {
@@ -119,22 +125,16 @@ export function AdminDashboard() {
       setActiveTab(tabParam);
       
       // Clear URL params after handling
-      if (tabParam === "lecture_codes") {
-        // Support both "course" and "lectureId" URL parameters
-        const lectureCodeId = lectureIdParam || courseParam;
-        if (lectureCodeId) {
-          setPreSelectedCourse(lectureCodeId);
-          // Clean URL without reload
-          setSearchParams({}, { replace: true });
-        }
-      }
+      setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams, adminRole]);
 
   const summariesHook = useSummaries();
   const newsHook = useNews();
   const appealsHook = useAppeals();
-  const quizzesHook = useQuizzes();
+  const [quizSearchTerm, setQuizSearchTerm] = useState("");
+  const [quizCourseFilter, setQuizCourseFilter] = useState("");
+  const quizzesHook = useQuizzes({ page: 1, searchTerm: quizSearchTerm, courseFilter: quizCourseFilter });
 
   // Apply global filters to all data
   const filteredSummaries = useMemo(() => {
@@ -291,9 +291,16 @@ export function AdminDashboard() {
       case "quizzes":
         return (
           <MemoizedQuizzesTab
-            quizzes={filteredQuizzes}
+            quizzes={quizzesHook.quizzes}
+            totalCount={quizzesHook.totalCount}
+            currentPage={quizzesHook.currentPage}
+            totalPages={quizzesHook.totalPages}
+            onPageChange={quizzesHook.setPage}
             onDeleteQuiz={quizzesHook.deleteQuiz}
             onUpdateStatus={quizzesHook.updateStatus}
+            onSearch={setQuizSearchTerm}
+            onCourseFilter={setQuizCourseFilter}
+            isLoading={quizzesHook.loading}
           />
         );
       case "enrollments":
@@ -344,14 +351,6 @@ export function AdminDashboard() {
         ) : (
           <div className="p-8 text-center text-gray-500">
             Only admins can manage student bans
-          </div>
-        );
-      case "lecture_codes":
-        return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
-          <MemoizedLectureCodesTab preSelectedLectureId={preSelectedCourse} />
-        ) : (
-          <div className="p-8 text-center text-gray-500">
-            Only teachers and super admins can manage lecture codes
           </div>
         );
       case "security":
@@ -550,7 +549,9 @@ export function AdminDashboard() {
             </div>
           )}
 
-          {renderTabContent()}
+          <Suspense fallback={<TabFallback />}>
+            {renderTabContent()}
+          </Suspense>
         </div>
       </div>
 

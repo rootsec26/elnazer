@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { corsHeaders } from '../_shared/cors.ts'
+import { getCorsHeaders, handleCors } from '../_shared/cors.ts'
+import { enforceRateLimit } from '../_shared/sanitization.ts'
 
 interface DeleteRequest {
     publicId: string
@@ -8,9 +9,19 @@ interface DeleteRequest {
 }
 
 Deno.serve(async (req: Request) => {
-    // Handle CORS
-    if (req.method === 'OPTIONS') {
-        return new Response('ok', { headers: corsHeaders })
+    const origin = req.headers.get('origin');
+    const corsHeaders = getCorsHeaders(origin);
+
+    // Handle CORS preflight
+    const corsResponse = handleCors(req);
+    if (corsResponse) {
+        return corsResponse;
+    }
+
+    // Rate limit: 10 requests per minute per IP
+    const rateLimitResponse = enforceRateLimit(req, 10, 60000);
+    if (rateLimitResponse) {
+        return rateLimitResponse;
     }
 
     try {

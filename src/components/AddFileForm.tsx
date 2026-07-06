@@ -4,11 +4,12 @@ import { X, FileText, Loader2 } from "lucide-react";
 
 interface AddFileFormProps {
   unitId: number;
+  courseId?: string;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export default function AddFileForm({ unitId, onClose, onSuccess }: AddFileFormProps) {
+export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: AddFileFormProps) {
   const [title, setTitle] = useState("");
   const [fileUrl, setFileUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -20,17 +21,30 @@ export default function AddFileForm({ unitId, onClose, onSuccess }: AddFileFormP
     setLoading(true);
     setError(null);
     try {
-      console.log("Submitting file item:", { unit_id: unitId, type: "file", title, url: fileUrl });
-      const { error } = await supabase
-        .from("content_items")
-        .insert({ unit_id: unitId, type: "file", title, url: fileUrl });
-      if (error) {
-        console.error("Database error inserting file:", error);
-        setError(error.message);
+      if (courseId) {
+        // Course mode: insert into course_files
+        const { error } = await supabase
+          .from("course_files")
+          .insert({ course_id: courseId, title, file_url: fileUrl, file_type: "pdf", file_size: 0 });
+        if (error) {
+          console.error("Database error inserting course file:", error);
+          setError(error.message);
+        } else {
+          onSuccess();
+          onClose();
+        }
       } else {
-        console.log("Success inserting file item");
-        onSuccess();
-        onClose();
+        // Unit mode: insert into content_items
+        const { error } = await supabase
+          .from("content_items")
+          .insert({ unit_id: unitId, type: "file", title, url: fileUrl });
+        if (error) {
+          console.error("Database error inserting file:", error);
+          setError(error.message);
+        } else {
+          onSuccess();
+          onClose();
+        }
       }
     } catch (err: any) {
       console.error("Unexpected exception in handleSubmit:", err);

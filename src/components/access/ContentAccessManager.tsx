@@ -3,6 +3,7 @@ import { Key, Plus, ChevronDown, ChevronUp, Lock, Unlock, Users, Download, Trash
 import { Button } from '../ui';
 import { useAccessCodes, AccessCode, ContentAccessSettings } from '../../hooks/useAccessCodes';
 import { AccessCodeGenerator } from './AccessCodeGenerator';
+import { ConfirmActionModal, CRITICAL_ACTIONS } from '../ui/ConfirmActionModal';
 import toast from 'react-hot-toast';
 
 interface ContentItem {
@@ -38,6 +39,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
   const [expandedType, setExpandedType] = useState<string | null>(null);
   const [contentSettings, setContentSettings] = useState<Record<string, ContentAccessSettings | null>>({});
   const [contentCodes, setContentCodes] = useState<Record<string, AccessCode[]>>({});
+  const [pendingRemoveAccess, setPendingRemoveAccess] = useState<{ contentType: string; contentId: string; contentTitle: string } | null>(null);
 
   // Group all content by type
   const allContent = [
@@ -61,11 +63,13 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
     setContentCodes(prev => ({ ...prev, [`${contentType}-${contentId}`]: codes }));
   };
 
-  const handleRemoveCode = async (contentType: string, contentId: string) => {
-    if (!confirm('Are you sure you want to remove the access code? Students will be able to access without a code.')) {
-      return;
-    }
+  const handleRemoveCode = async (contentType: string, contentId: string, contentTitle: string) => {
+    setPendingRemoveAccess({ contentType, contentId, contentTitle });
+  };
 
+  const confirmRemoveAccess = async () => {
+    if (!pendingRemoveAccess) return;
+    const { contentType, contentId } = pendingRemoveAccess;
     const success = await removeAccessRequirement(contentType, contentId);
     if (success) {
       toast.success('Access code removed successfully');
@@ -80,6 +84,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
     } else {
       toast.error(error || 'An error occurred');
     }
+    setPendingRemoveAccess(null);
   };
 
   const toggleExpand = (type: string) => {
@@ -272,7 +277,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
                             Download All Codes PDF
                           </Button>
                           <Button
-                            onClick={() => handleRemoveCode(content.type, content.id)}
+                            onClick={() => handleRemoveCode(content.type, content.id, content.title)}
                             variant="outline"
                             className="text-red-600 hover:bg-red-50"
                             disabled={loading}
@@ -320,6 +325,18 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
           })}
         </div>
       )}
+
+      {/* Remove Access Confirmation Modal */}
+      <ConfirmActionModal
+        isOpen={!!pendingRemoveAccess}
+        onClose={() => setPendingRemoveAccess(null)}
+        onConfirm={confirmRemoveAccess}
+        config={{
+          ...CRITICAL_ACTIONS.removeAccess,
+          targetIdentifier: pendingRemoveAccess?.contentTitle || "",
+        }}
+        isLoading={loading}
+      />
     </div>
   );
 };

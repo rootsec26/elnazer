@@ -9,6 +9,7 @@ import {
 import { Button } from './ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/Card';
 import { Badge } from './ui/Badge';
+import { ConfirmActionModal, CRITICAL_ACTIONS } from './ui/ConfirmActionModal';
 
 interface StudentBan {
   id: string;
@@ -47,6 +48,7 @@ export const StudentBansTab: React.FC = () => {
   const [banningStudent, setBanningStudent] = useState(false);
   const [banResult, setBanResult] = useState<{ success: boolean; message: string } | null>(null);
   const [searchStudentTerm, setSearchStudentTerm] = useState('');
+  const [pendingBanConfirm, setPendingBanConfirm] = useState(false);
 
   const isEngineer = adminRole === 'super_admin' || adminRole === 'engineer';
 
@@ -58,61 +60,83 @@ export const StudentBansTab: React.FC = () => {
     try {
       setLoading(true);
 
-      let query = supabase
+      // Step 1: Get banned user IDs from profiles (uses is_banned index for fast lookup)
+      const { data: bannedProfiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('is_banned', true);
+
+      if (profilesError) throw profilesError;
+
+      if (!bannedProfiles || bannedProfiles.length === 0) {
+        setBans([]);
+        return;
+      }
+
+      const bannedUserIds = bannedProfiles.map(p => p.id);
+
+      // Step 2: Fetch ban details from student_bans for banned users
+      let banQuery = supabase
         .from('student_bans')
         .select('*')
+        .in('student_id', bannedUserIds)
         .order('banned_at', { ascending: false });
 
       if (filterType !== 'all') {
-        query = query.eq('ban_type', filterType);
+        banQuery = banQuery.eq('ban_type', filterType);
       }
 
       if (filterStatus === 'active') {
-        query = query.eq('is_active', true);
+        banQuery = banQuery.eq('is_active', true);
       } else if (filterStatus === 'expired') {
-        query = query.eq('is_active', false);
+        banQuery = banQuery.eq('is_active', false);
       }
 
-      const { data, error } = await query;
+      const { data: bansData, error: bansError } = await banQuery;
 
-      if (error) {
-        console.error('[StudentBansTab] Query error:', error.message, error.details, error.hint);
-        throw error;
+      if (bansError) {
+        console.error('[StudentBansTab] Query error:', bansError.message, bansError.details, bansError.hint);
+        throw bansError;
       }
 
-      console.log('[StudentBansTab] Raw ban records:', data?.length ?? 0, data);
-
-      // Get student info for each ban
-      if (data && data.length > 0) {
-        const studentIds = [...new Set(data.map(b => b.student_id))];
-        
-        // Use student_full_profiles view which has email, first_name, last_name, full_name
-        const { data: profilesData, error: profilesError } = await supabase
-          .from('student_full_profiles')
-          .select('user_id, email, first_name, last_name, full_name')
-          .in('user_id', studentIds);
-
-        console.log('[StudentBansTab] Profiles data:', profilesData);
-
-        if (profilesError) {
-          console.error('[StudentBansTab] Profiles error:', profilesError);
-        }
-
-        const processedBans = data.map(ban => {
-          const profile = profilesData?.find(p => p.user_id === ban.student_id);
-          
-          return {
-            ...ban,
-            student_name: profile?.full_name || (profile?.first_name && profile?.last_name ? `${profile.first_name} ${profile.last_name}` : profile?.first_name || 'Unknown'),
-            student_email: profile?.email || 'N/A',
-          };
-        });
-
-        console.log('[StudentBansTab] Processed bans:', processedBans);
-        setBans(processedBans);
-      } else {
+      if (!bansData || bansData.length === 0) {
         setBans([]);
+        return;
       }
+
+      // Step 3: Fetch profiles and auth users in parallel
+      const uniqueStudentIds = [...new Set(bansData.map(b => b.student_id))];
+      
+      const [
+        { data: profilesData },
+        { data: authData },
+      ] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('id, full_name, display_name')
+          .in('id', uniqueStudentIds),
+        supabase
+          .from('all_users_view')
+          .select('user_id, email, first_name, last_name')
+          .in('user_id', uniqueStudentIds)
+          .eq('user_role', 'student'),
+      ]);
+
+      const processedBans = bansData.map(ban => {
+        const profile = profilesData?.find(p => p.id === ban.student_id);
+        const authUser = authData?.find((a: any) => a.user_id === ban.student_id);
+        const fullName = profile?.full_name || (authUser as any)?.first_name && (authUser as any)?.last_name
+          ? `${(authUser as any).first_name} ${(authUser as any).last_name}`
+          : profile?.display_name || 'Unknown';
+        
+        return {
+          ...ban,
+          student_name: fullName,
+          student_email: (authUser as any)?.email || 'N/A',
+        };
+      });
+
+      setBans(processedBans);
     } catch (err) {
       console.error('Error loading bans:', err);
     } finally {
@@ -156,19 +180,34 @@ export const StudentBansTab: React.FC = () => {
   // Load students for ban modal
   const loadStudents = async () => {
     try {
-      const { data, error } = await supabase
-        .from('student_full_profiles')
-        .select('user_id, email, first_name, last_name, student_phone')
-        .order('created_at', { ascending: false });
+      // Fetch from profiles table directly
+      const { data: profilesData, error: profilesError } = await supabase
+        .from('profiles')
+        .select('id, full_name, display_name')
+        .order('updated_at', { ascending: false });
 
-      if (error) throw error;
+      if (profilesError) throw profilesError;
 
-      setStudents(data?.map(s => ({
-        id: s.user_id,
-        email: s.email,
-        full_name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || s.email,
-        student_phone: s.student_phone
-      })) || []);
+      // Fetch auth users for email
+      const { data: authData } = await supabase
+        .from('all_users_view')
+        .select('user_id, email, first_name, last_name')
+        .eq('user_role', 'student');
+
+      const authMap = new Map((authData || []).map((a: any) => [a.user_id, a]));
+
+      setStudents((profilesData || []).map(p => {
+        const authUser = authMap.get(p.id) as any;
+        const fullName = p.full_name || (authUser?.first_name && authUser?.last_name
+          ? `${authUser.first_name} ${authUser.last_name}`
+          : p.display_name || authUser?.email || 'Unknown');
+        return {
+          id: p.id,
+          email: authUser?.email || '',
+          full_name: fullName,
+          student_phone: null,
+        };
+      }));
     } catch (err) {
       console.error('Error loading students:', err);
       // Fallback to auth users
@@ -628,7 +667,7 @@ export const StudentBansTab: React.FC = () => {
                   Cancel
                 </Button>
                 <Button
-                  onClick={handleBanStudent}
+                  onClick={() => setPendingBanConfirm(true)}
                   disabled={banningStudent || !selectedStudentId || !banReason.trim()}
                   variant="destructive"
                   className="flex-1"
@@ -728,6 +767,21 @@ export const StudentBansTab: React.FC = () => {
           </Card>
         </div>
       )}
+
+      {/* Ban Confirmation Modal */}
+      <ConfirmActionModal
+        isOpen={pendingBanConfirm}
+        onClose={() => setPendingBanConfirm(false)}
+        onConfirm={async () => {
+          await handleBanStudent();
+          setPendingBanConfirm(false);
+        }}
+        config={{
+          ...CRITICAL_ACTIONS.banStudent,
+          targetIdentifier: students.find(s => s.id === selectedStudentId)?.full_name || selectedStudentId,
+        }}
+        isLoading={banningStudent}
+      />
     </div>
   );
 };

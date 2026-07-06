@@ -5,9 +5,10 @@ import { useEffect } from "react";
 
 interface QuizTimerProps {
   onTimeUp: () => void;
+  compact?: boolean;
 }
 
-export function QuizTimer({ onTimeUp }: QuizTimerProps) {
+export function QuizTimer({ onTimeUp, compact = false }: QuizTimerProps) {
   const { quizDuration } = useQuizContext();
 
   const { seconds, formattedTime, progress, isRunning } = useTimer({
@@ -19,6 +20,39 @@ export function QuizTimer({ onTimeUp }: QuizTimerProps) {
   // Warning state when less than 5 minutes
   const isWarning = seconds < 300;
   const isCritical = seconds < 60;
+
+  if (compact) {
+    return (
+      <div className="flex items-center gap-3">
+        {/* Timer Display - Compact */}
+        <div className="flex items-center gap-2">
+          <Clock className={`w-4 h-4 ${isCritical ? "text-red-500" : isWarning ? "text-orange-500" : "text-gray-500"}`} />
+          <span
+            className={`text-lg font-bold font-mono tracking-wider ${
+              isCritical ? "text-red-500 dark:text-red-400" : isWarning ? "text-orange-500 dark:text-amber-400" : "text-gray-800 dark:text-white"
+            }`}
+          >
+            {formattedTime}
+          </span>
+        </div>
+
+        {/* Progress Bar - Compact */}
+        <div className="flex-1 max-w-[120px] bg-gray-200 dark:bg-white/[0.06] rounded-full h-1.5">
+          <div
+            className={`h-1.5 rounded-full transition-all duration-1000 ${
+              isCritical ? "bg-red-500 dark:bg-red-400" : isWarning ? "bg-orange-500 dark:bg-amber-400" : "bg-gradient-to-r from-gold to-gold-light"
+            }`}
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        {/* Warning Icon */}
+        {isCritical && (
+          <AlertTriangle className="w-4 h-4 text-red-500 animate-pulse" />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white dark:bg-[#070A0F] rounded-xl border border-gray-200 dark:border-white/[0.06] p-4">

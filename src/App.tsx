@@ -23,6 +23,7 @@ import { DeviceProtectionWrapper } from "./components/DeviceProtectionWrapper";
 import { SmartWelcomeNotification, useShouldShowWelcome } from "./components/SmartWelcomeNotification";
 import { ToastContainer } from "./components/ui/Toast";
 import { supabase } from "./lib/supabase";
+import { useBanGuard } from "./hooks/useBanGuard";
 
 // Eager load critical pages, lazy load others for better performance
 import HomePage from "./pages/HomePage";
@@ -45,6 +46,7 @@ const QuizDashboardPage = lazy(() => import("./pages/QuizDashboardPage"));
 const QuizPlayPage = lazy(() => import("./pages/QuizPlayPage"));
 const QuizExamPage = lazy(() => import("./pages/QuizExamPage"));
 const QuizAttemptsPage = lazy(() => import("./pages/QuizAttemptsPage"));
+const QuizResultPage = lazy(() => import("./pages/QuizResultPage"));
 // Secondary Education System Pages
 const LevelPage = lazy(() => import("./pages/LevelPage"));
 import UnitPage from "./pages/UnitPage";
@@ -52,6 +54,7 @@ import UnitPage from "./pages/UnitPage";
 const CoursesPage = lazy(() => import("./pages/CoursesPage"));
 const CourseDetailPage = lazy(() => import("./pages/CourseDetailPage"));
 const InstructorDashboard = lazy(() => import("./pages/InstructorDashboard"));
+const AdminCoursePage = lazy(() => import("./pages/AdminCoursePage"));
 
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
@@ -66,6 +69,7 @@ const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 
 // Lazy load non-essential components (deferred to after main UI)
 const SecurityNotifications = lazy(() => import("./components/SecurityNotifications"));
+const BannedPage = lazy(() => import("./pages/BannedPage").then(m => ({ default: m.BannedPage })));
 
 // Protected Route Component - Now using AuthGuard for enhanced security
 function ProtectedRoute({
@@ -157,6 +161,9 @@ function AppContent() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggleGlossary]);
+
+  // Global ban guard — checks is_banned and subscribes to realtime enforcement
+  useBanGuard();
 
   // Clean up URL auth params after session is established (prevents white screen on refresh)
   // AuthCallbackPage handles its own redirect after code exchange, so we only
@@ -298,6 +305,14 @@ function AppContent() {
               }
             />
             <Route
+              path="/quiz/result/:quizId"
+              element={
+                <ProtectedRoute>
+                  <QuizResultPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/add"
               element={
                 <ProtectedRoute>
@@ -386,6 +401,14 @@ function AppContent() {
               element={<AddLessonPage />}
             />
             <Route
+              path="/admin/courses/:courseId"
+              element={
+                <ProtectedRoute adminOnly>
+                  <AdminCoursePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/instructor"
               element={
                 <ProtectedRoute>
@@ -466,6 +489,7 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
+            <Route path="/banned" element={<BannedPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>

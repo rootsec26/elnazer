@@ -236,8 +236,24 @@ function QuizPlayPage() {
     }
   };
 
-  const handleComplete = (score: number) => {
-    // Quiz completed
+  const handleComplete = async (score: number) => {
+    if (!user || !quizId || !quizMeta) return;
+    const percentage = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
+    const courseId = (quizMeta as any).course_id || '';
+    if (courseId) {
+      try {
+        await supabase.rpc('update_content_progress', {
+          p_user_id: user.id,
+          p_content_type: 'quiz',
+          p_content_id: quizId,
+          p_course_id: courseId,
+          p_completion_percentage: percentage,
+          p_quiz_score: percentage,
+        });
+      } catch (err) {
+        console.error('Error marking quiz completion:', err);
+      }
+    }
   };
 
   const handleClose = () => {

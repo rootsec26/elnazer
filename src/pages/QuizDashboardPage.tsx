@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Sparkles, BookOpen } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -21,17 +21,24 @@ interface Unit {
   unit_name: string;
 }
 
+const ITEMS_PER_PAGE = 20;
+
 function QuizDashboardPage(_props: QuizDashboardPageProps) {
   const { isAdmin } = useAuth();
   const [searchParams] = useSearchParams();
   const [quizzes, setQuizzes] = useState<QuizWithRatings[]>([]);
   const [loading, setLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const [grades, setGrades] = useState<Grade[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [selectedGradeId, setSelectedGradeId] = useState("");
   const [selectedUnitId, setSelectedUnitId] = useState("");
   const [filteredUnits, setFilteredUnits] = useState<Unit[]>([]);
+
+  const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
 
   useEffect(() => {
     supabase.from("grades").select("id, name").order("name").then(({ data }) => {
@@ -54,14 +61,17 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
     setSelectedUnitId("");
   }, [selectedGradeId, grades, units]);
 
-  useEffect(() => {
-    loadQuizzes();
-  }, [searchParams, isAdmin, selectedGradeId, selectedUnitId]);
-
-  const loadQuizzes = async () => {
+  const loadQuizzes = useCallback(async () => {
     try {
       setLoading(true);
-      let query = supabase.from("quizzes_with_ratings").select("*");
+
+      // Calculate range for server-side pagination
+      const from = (currentPage - 1) * ITEMS_PER_PAGE;
+      const to = from + ITEMS_PER_PAGE - 1;
+
+      let query = supabase
+        .from("quizzes_with_ratings")
+        .select("*", { count: "exact" });
 
       if (!isAdmin) {
         query = query.eq("status", "approved");
@@ -75,23 +85,37 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
         query = query.eq("unit_id", selectedUnitId);
       }
 
-      const { data, error } = await query.order("created_at", { ascending: false });
+      // Apply search filter
+      if (searchTerm) {
+        query = query.or(`title.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`);
+      }
+
+      const { data, error, count } = await query
+        .order("created_at", { ascending: false })
+        .range(from, to);
+
       if (error) throw error;
       setQuizzes(data || []);
+      setTotalCount(count || 0);
     } catch (error) {
       console.error("[DEBUG] Full Quiz Fetch Error Details:", JSON.stringify(error, null, 2));
       setQuizzes([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [isAdmin, selectedGradeId, selectedUnitId, currentPage, searchTerm]);
+
+  useEffect(() => {
+    loadQuizzes();
+  }, [loadQuizzes]);
 
   const handleDeleteQuiz = async (id: string) => {
     if (!confirm("Are you sure you want to delete this quiz?")) return;
     try {
       const { error } = await supabase.from("quizzes").delete().eq("id", id);
       if (error) throw error;
-      setQuizzes((prev) => prev.filter((q) => q.id !== id));
+      // Refetch to get accurate count
+      loadQuizzes();
     } catch (error) {
       console.error("Error deleting quiz:", error);
     }
@@ -100,7 +124,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
   const handleUpdateStatus = async (id: string, status: "approved" | "rejected") => {
     try {
       await supabase.from("quizzes").update({ status }).eq("id", id);
-      setQuizzes((prev) => prev.map((q) => (q.id === id ? { ...q, status } : q)));
+      loadQuizzes();
     } catch (error) {
       console.error("Error updating quiz status:", error);
     }
@@ -132,7 +156,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
                 Quizzes
               </h1>
               <p className="text-sm text-gray-400 mt-0.5">
-                Browse, take, and manage your quizzes
+                Browse, take, and manage your quizzes ({totalCount} total)
               </p>
             </div>
           </div>
@@ -140,7 +164,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
           <div className="mt-5 flex flex-wrap gap-4">
             <div className="w-full sm:w-56">
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">Grade</label>
-              <select value={selectedGradeId} onChange={(e) => setSelectedGradeId(e.target.value)} className="w-full px-3 py-2 rounded-lg text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
+              <select value={selectedGradeId} onChange={(e) => { setSelectedGradeId(e.target.value); setCurrentPage(1); }} className="w-full px-3 py-2 rounded-lg text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
                 <option className="bg-zinc-900 text-zinc-100" value="">All Grades</option>
                 {grades.map((g) => (
                   <option className="bg-zinc-900 text-zinc-100" key={g.id} value={g.id}>{g.name}</option>
@@ -149,7 +173,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
             </div>
             <div className="w-full sm:w-56">
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">Unit</label>
-              <select value={selectedUnitId} onChange={(e) => setSelectedUnitId(e.target.value)} disabled={!selectedGradeId} className="w-full px-3 py-2 rounded-lg text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
+              <select value={selectedUnitId} onChange={(e) => { setSelectedUnitId(e.target.value); setCurrentPage(1); }} disabled={!selectedGradeId} className="w-full px-3 py-2 rounded-lg text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
                 <option className="bg-zinc-900 text-zinc-100" value="">All Units</option>
                 {filteredUnits.map((u) => (
                   <option className="bg-zinc-900 text-zinc-100" key={u.id} value={u.id}>{u.unit_name}</option>
@@ -161,8 +185,14 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
 
         <QuizzesTab
           quizzes={quizzes}
+          totalCount={totalCount}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
           onDeleteQuiz={handleDeleteQuiz}
           onUpdateStatus={handleUpdateStatus}
+          onSearch={setSearchTerm}
+          isLoading={loading}
         />
       </div>
     </div>

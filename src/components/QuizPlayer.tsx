@@ -13,6 +13,7 @@ import { quizService } from "../lib/quiz";
 import { useAuth } from "../contexts/AuthContext";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { LatexRenderer } from "./LatexRenderer";
+import { QuizImage } from "./quiz/QuizImage";
 import { supabase } from "../lib/supabase";
 
 interface QuizPlayerProps {
@@ -40,6 +41,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
   const [endedByTimeout, setEndedByTimeout] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attemptBlocked, setAttemptBlocked] = useState<{ maxAttempts: number; attemptsUsed: number } | null>(null);
+  const [attemptsUsed, setAttemptsUsed] = useState<number>(0);
   const [displaySettings, setDisplaySettings] = useState<{
     show_score_only: boolean;
     show_full_answers: boolean;
@@ -79,10 +81,13 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
           .eq('user_id', user.id)
           .not('finished_at', 'is', null);
 
-        if (!countError && count !== null && count >= quiz.max_attempts) {
-          setAttemptBlocked({ maxAttempts: quiz.max_attempts, attemptsUsed: count });
-          setLoading(false);
-          return;
+        if (!countError && count !== null) {
+          setAttemptsUsed(count);
+          if (count >= quiz.max_attempts) {
+            setAttemptBlocked({ maxAttempts: quiz.max_attempts, attemptsUsed: count });
+            setLoading(false);
+            return;
+          }
         }
       }
       
@@ -309,6 +314,26 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     });
 
     if (onComplete) onComplete(finalScore);
+
+    // Mark quiz completion in content_progress for sequential unlocking
+    if (user && quiz) {
+      const percentage = questions.length > 0 ? Math.round((finalScore / questions.length) * 100) : 0;
+      const courseId = (quiz as any).course_id || '';
+      if (courseId) {
+        try {
+          await supabase.rpc('update_content_progress', {
+            p_user_id: user.id,
+            p_content_type: 'quiz',
+            p_content_id: quizId,
+            p_course_id: courseId,
+            p_completion_percentage: percentage,
+            p_quiz_score: percentage,
+          });
+        } catch (err) {
+          console.error('[QuizPlayer] Failed to mark quiz completion:', err);
+        }
+      }
+    }
   };
 
   if (loading) {
@@ -327,28 +352,45 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
   if (attemptBlocked) {
     return (
-      <div className="max-w-3xl mx-auto mt-12">
-        <div className="bg-slate-900/40 border border-slate-800/60 rounded-2xl shadow-2xl backdrop-blur-sm p-10 text-center animate-in fade-in zoom-in duration-500">
-          <div className="w-20 h-20 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="bg-slate-900/95 border border-slate-700/60 rounded-2xl shadow-2xl backdrop-blur-md p-10 text-center max-w-lg w-full animate-in fade-in zoom-in duration-500">
+          {/* Icon */}
+          <div className="w-20 h-20 bg-amber-500/10 border border-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
             <svg className="w-10 h-10 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
           </div>
+
+          {/* Title */}
           <h2 className="text-2xl font-black text-zinc-50 mb-3">
-            Attempt Limit Reached
+            Attempt Limit Reached!
           </h2>
-          <p className="text-zinc-400 mb-3 max-w-md mx-auto">
-            You have already completed this quiz the maximum allowed number of times ({attemptBlocked.maxAttempts}).
+
+          {/* Message */}
+          <p className="text-zinc-400 mb-4 max-w-sm mx-auto leading-relaxed">
+            You have used all <span className="font-bold text-amber-400">{attemptBlocked.maxAttempts}</span> allowed attempt{attemptBlocked.maxAttempts !== 1 ? 's' : ''} for this quiz.
           </p>
-          <p className="text-zinc-500 text-sm mb-8">
-            Attempts used: {attemptBlocked.attemptsUsed} / {attemptBlocked.maxAttempts}
+          <p className="text-zinc-500 text-sm mb-3">
+            Please contact your instructor if you believe this is an error.
           </p>
-          <button
-            onClick={onClose}
-            className="px-8 py-3 bg-slate-900 text-zinc-200 border border-slate-800 rounded-xl font-medium hover:bg-slate-800 transition-all active:scale-[0.98]"
-          >
-            Back to Course
-          </button>
+
+          {/* Attempts Counter */}
+          <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-slate-800/60 rounded-xl border border-slate-700/50 mb-8">
+            <span className="text-xs text-zinc-500 uppercase tracking-wider font-medium">Attempts</span>
+            <span className="text-sm font-bold text-zinc-300">{attemptBlocked.attemptsUsed}</span>
+            <span className="text-zinc-600">/</span>
+            <span className="text-sm font-bold text-zinc-300">{attemptBlocked.maxAttempts}</span>
+          </div>
+
+          {/* Back Button */}
+          <div>
+            <button
+              onClick={onClose}
+              className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-semibold hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg shadow-indigo-600/25 active:scale-[0.98]"
+            >
+              Go Back to Course
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -566,6 +608,15 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
                     <p className="text-sm text-zinc-200 mb-2 line-clamp-2">
                       <LatexRenderer text={question.question_text} />
                     </p>
+                    {question.image_url && (
+                      <div className="mb-2">
+                        <QuizImage
+                          src={question.image_url}
+                          alt={`Question ${idx + 1} illustration`}
+                          maxHeight="150px"
+                        />
+                      </div>
+                    )}
                     <div className="text-xs space-y-1">
                       {!isCorrect && (
                         <p className="text-rose-300">
@@ -624,6 +675,14 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
             </h2>
           </div>
           <div className="flex items-center gap-4 mx-6">
+            {quiz.max_attempts != null && quiz.max_attempts > 0 && (
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                <Target className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-xs font-semibold text-amber-300">
+                  {quiz.max_attempts - attemptsUsed} of {quiz.max_attempts} attempts left
+                </span>
+              </div>
+            )}
             {typeof timeLeftSeconds === "number" && (
               <div className="flex items-center gap-2 text-indigo-400">
                 <Clock className="w-4 h-4" />
@@ -669,11 +728,11 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
           {/* Question Image */}
           {currentQuestion.image_url && (
-            <div className="mb-8 rounded-xl overflow-hidden border border-slate-800/60 shadow-lg">
-              <img
+            <div className="mb-8">
+              <QuizImage
                 src={currentQuestion.image_url}
                 alt="Question illustration"
-                className="w-full h-auto max-h-[400px] object-contain bg-slate-800/50"
+                maxHeight="400px"
               />
             </div>
           )}

@@ -1,13 +1,45 @@
 const allowedOrigins = [
   'https://masarx.vercel.app',
   'http://localhost:3000',
+  'http://localhost:5173',  // Vite dev server
 ];
 
 export const corsHeaders = {
   'Access-Control-Allow-Origin': (origin: string | undefined) => {
-    return allowedOrigins.includes(origin || '') ? origin : allowedOrigins[0];
+    // Strict origin validation - only allow whitelisted origins
+    if (origin && allowedOrigins.includes(origin)) {
+      return origin;
+    }
+    // Return first allowed origin as fallback (not *)
+    return allowedOrigins[0];
   },
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-request-id, x-correlation-id',
   'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
   'Access-Control-Allow-Credentials': 'true',
+  'Access-Control-Max-Age': '86400',  // 24 hours preflight cache
+  'Access-Control-Expose-Headers': 'x-request-id, x-correlation-id',
 };
+
+export function getCorsHeaders(origin: string | undefined): Record<string, string> {
+  const allowedOrigin = origin && allowedOrigins.includes(origin) ? origin : allowedOrigins[0];
+  
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-request-id, x-correlation-id',
+    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+    'Access-Control-Allow-Credentials': 'true',
+    'Access-Control-Max-Age': '86400',
+    'Access-Control-Expose-Headers': 'x-request-id, x-correlation-id',
+  };
+}
+
+export function handleCors(req: Request): Response | null {
+  if (req.method === 'OPTIONS') {
+    const origin = req.headers.get('origin');
+    return new Response(null, {
+      status: 204,
+      headers: getCorsHeaders(origin),
+    });
+  }
+  return null;
+}

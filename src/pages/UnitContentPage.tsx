@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { FileText, Video, HelpCircle, Megaphone, ArrowRight, BookOpen, FolderOpen, PlayCircle, FileQuestion, Bell, Plus, FileUp, Trash2, X, Upload, Link as LinkIcon, Sparkles, MoveRight, Lock, Unlock, Key } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui";
 import { DynamicWatermark } from "../components/DynamicWatermark";
 import { AccessCodeInput, ContentAccessManager } from "../components/access";
 import { useAccessCodes } from "../hooks/useAccessCodes";
+import { useContentLock } from "../hooks/useContentLock";
 import { uploadVideoToCloudinary, uploadFileToCloudinary } from "../utils/cloudinary";
 import { getVideosByLevelAndUnit, getFilesByLevelAndUnit, getVocabularyByLevelAndUnit, getAnnouncementsByLevelAndUnit } from "../lib/supabase/queries";
 
@@ -130,6 +131,11 @@ export default function UnitContentPage() {
   // Check if user is super_admin
   const isSuperAdmin = adminRole === "super_admin";
 
+  // Content Lock System
+  const { checkAccess, updateProgress, getProgress } = useContentLock();
+  const [contentLockStatus, setContentLockStatus] = useState<Record<string, { hasAccess: boolean; lockReason: string | null }>>({});
+  const [contentProgress, setContentProgress] = useState<Record<string, { is_completed: boolean; completion_percentage: number; quiz_score: number | null }>>({});
+
   // Access Code System
   const { checkContentAccess, verifyCode } = useAccessCodes();
   const [accessCodeDialog, setAccessCodeDialog] = useState<{
@@ -177,12 +183,71 @@ export default function UnitContentPage() {
   const [videoUploadMode, setVideoUploadMode] = useState<"upload" | "url">("upload");
   const [uploadedVideoFileName, setUploadedVideoFileName] = useState<string>("");
 
+  // Course selection for Unit/Course toggle
+  const [courses, setCourses] = useState<{ id: number; title: string }[]>([]);
+  const [contentTarget, setContentTarget] = useState<"unit" | "course">("unit");
+  const [selectedCourseId, setSelectedCourseId] = useState<string>("");
+
+  // Fetch courses for the dropdown
+  useEffect(() => {
+    const fetchCourses = async () => {
+      const { data } = await supabase.from("courses").select("id, title").order("title");
+      if (data) setCourses(data);
+    };
+    fetchCourses();
+  }, []);
+
   useEffect(() => {
     if (decodedLevel && decodedUnit) {
       fetchUnitContent();
       checkAllContentAccess();
     }
   }, [decodedLevel, decodedUnit]);
+
+  // Check sequential content locks for all content
+  const checkContentLocks = useCallback(async () => {
+    if (!user || isSuperAdmin) return;
+
+    const lockStatuses: Record<string, { hasAccess: boolean; lockReason: string | null }> = {};
+    const progressData: Record<string, { is_completed: boolean; completion_percentage: number; quiz_score: number | null }> = {};
+
+    // Check videos
+    for (const video of videos) {
+      const courseId = (video as any).course_id || '';
+      if (courseId) {
+        const status = await checkAccess('video', video.id, courseId);
+        lockStatuses[`video-${video.id}`] = status;
+
+        const progress = await getProgress('video', video.id);
+        if (progress) {
+          progressData[`video-${video.id}`] = progress;
+        }
+      }
+    }
+
+    // Check quizzes
+    for (const quiz of quizzes) {
+      const courseId = (quiz as any).course_id || '';
+      if (courseId) {
+        const status = await checkAccess('quiz', quiz.id, courseId);
+        lockStatuses[`quiz-${quiz.id}`] = status;
+
+        const progress = await getProgress('quiz', quiz.id);
+        if (progress) {
+          progressData[`quiz-${quiz.id}`] = progress;
+        }
+      }
+    }
+
+    setContentLockStatus(lockStatuses);
+    setContentProgress(progressData);
+  }, [user, isSuperAdmin, videos, quizzes, checkAccess, getProgress]);
+
+  useEffect(() => {
+    if (videos.length > 0 || quizzes.length > 0) {
+      checkContentLocks();
+    }
+  }, [videos, quizzes, checkContentLocks]);
 
   // Check access requirements for all content
   const checkAllContentAccess = async () => {
@@ -325,15 +390,57 @@ export default function UnitContentPage() {
   };
 
   const handleQuizClick = (quizId: string, quizTitle?: string) => {
+    const lockKey = `quiz-${quizId}`;
+    const lockStatus = contentLockStatus[lockKey];
+    
+    if (lockStatus && !lockStatus.hasAccess) {
+      toast.error(lockStatus.lockReason || 'Content is locked. Complete the previous content first.');
+      return;
+    }
+
     handleProtectedAccess('quiz', quizId, quizTitle || 'Quiz', undefined, () => {
       navigate(`/quiz-exam/${quizId}`);
     });
   };
 
   const handleVideoClick = (video: CourseVideo) => {
+    const lockKey = `video-${video.id}`;
+    const lockStatus = contentLockStatus[lockKey];
+    
+    if (lockStatus && !lockStatus.hasAccess) {
+      toast.error(lockStatus.lockReason || 'Content is locked. Complete the previous content first.');
+      return;
+    }
+
     handleProtectedAccess('video', video.id, video.title, video.video_url, () => {
       window.open(video.video_url, '_blank', 'noopener,noreferrer');
     });
+  };
+
+  // Track video progress for sequential unlocking
+  const handleVideoProgress = async (videoId: string, percentage: number) => {
+    if (!user || isSuperAdmin) return;
+    
+    const video = videos.find(v => v.id === videoId);
+    const courseId = (video as any)?.course_id || '';
+    if (!courseId) return;
+
+    const result = await updateProgress('video', videoId, courseId, percentage);
+    if (result) {
+      setContentProgress(prev => ({
+        ...prev,
+        [`video-${videoId}`]: {
+          is_completed: result.is_completed,
+          completion_percentage: result.completion_percentage,
+          quiz_score: result.quiz_score,
+        },
+      }));
+
+      // Re-check locks after progress update
+      if (result.is_completed) {
+        checkContentLocks();
+      }
+    }
   };
 
   const handleFileClick = (file: CourseFile) => {
@@ -359,9 +466,9 @@ export default function UnitContentPage() {
       const payload = {
         ...newFile,
         file_url: resolvedFileUrl,
-        secondary_level: decodedLevel,
-        unit_name: decodedUnit,
-        course_id: null,
+        secondary_level: contentTarget === "unit" ? decodedLevel : null,
+        unit_name: contentTarget === "unit" ? decodedUnit : null,
+        course_id: contentTarget === "course" && selectedCourseId ? parseInt(selectedCourseId) : null,
       };
 
       const { error } = await supabase.from("course_files").insert([payload]);
@@ -374,6 +481,8 @@ export default function UnitContentPage() {
       fileUrlRef.current = "";
       setFileUploadMode("url");
       setUploadedFileNameManual("");
+      setContentTarget("unit");
+      setSelectedCourseId("");
       fetchUnitContent();
     } catch (error) {
       console.error("Error adding file:", error);
@@ -390,8 +499,9 @@ export default function UnitContentPage() {
       const { error } = await supabase.from("course_files").delete().eq("id", fileId);
       if (error) throw error;
 
+      // Optimistic UI: remove from state immediately
+      setFiles(prev => prev.filter(f => f.id !== fileId));
       toast.success("File deleted successfully");
-      fetchUnitContent();
     } catch (error) {
       console.error("Error deleting file:", error);
       toast.error("Failed to delete file");
@@ -415,9 +525,9 @@ export default function UnitContentPage() {
       const payload = {
         ...newVideo,
         video_url: resolvedVideoUrl,
-        secondary_level: decodedLevel,
-        unit_name: decodedUnit,
-        course_id: null,
+        secondary_level: contentTarget === "unit" ? decodedLevel : null,
+        unit_name: contentTarget === "unit" ? decodedUnit : null,
+        course_id: contentTarget === "course" && selectedCourseId ? parseInt(selectedCourseId) : null,
         lecture_code_id: newVideo.lecture_code_id || null,
       };
 
@@ -431,6 +541,8 @@ export default function UnitContentPage() {
       videoUrlRef.current = "";
       setVideoUploadMode("upload");
       setUploadedVideoFileName("");
+      setContentTarget("unit");
+      setSelectedCourseId("");
       fetchUnitContent();
     } catch (error) {
       console.error("Error adding video:", error);
@@ -447,8 +559,9 @@ export default function UnitContentPage() {
       const { error } = await supabase.from("course_videos").delete().eq("id", videoId);
       if (error) throw error;
 
+      // Optimistic UI: remove from state immediately
+      setVideos(prev => prev.filter(v => v.id !== videoId));
       toast.success("Video deleted successfully");
-      fetchUnitContent();
     } catch (error) {
       console.error("Error deleting video:", error);
       toast.error("Failed to delete video");
@@ -489,8 +602,9 @@ export default function UnitContentPage() {
       const { error } = await supabase.from("news").delete().eq("id", announcementId);
       if (error) throw error;
 
+      // Optimistic UI: remove from state immediately
+      setAnnouncements(prev => prev.filter(a => a.id !== announcementId));
       toast.success("Announcement deleted successfully");
-      fetchUnitContent();
     } catch (error) {
       console.error("Error deleting announcement:", error);
       toast.error("Failed to delete announcement");
@@ -697,6 +811,9 @@ export default function UnitContentPage() {
                 contentAccessStatus={contentAccessStatus}
                 verifiedCodes={verifiedCodes}
                 onProtectedAccess={handleProtectedAccess}
+                contentLockStatus={contentLockStatus}
+                contentProgress={contentProgress}
+                onVideoProgress={handleVideoProgress}
               />
             </TabsContent>
 
@@ -714,6 +831,8 @@ export default function UnitContentPage() {
                 decodedLevel={decodedLevel}
                 decodedUnit={decodedUnit}
                 onQuizCreated={fetchUnitContent}
+                contentLockStatus={contentLockStatus}
+                contentProgress={contentProgress}
               />
             </TabsContent>
 

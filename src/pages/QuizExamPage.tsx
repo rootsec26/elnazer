@@ -9,7 +9,7 @@ import { QuestionCard } from "../components/quiz/QuestionCard";
 import { QuizTimer } from "../components/quiz/QuizTimer";
 import { QuizOverview } from "../components/quiz/QuizOverview";
 import { ResultsModal } from "../components/quiz/ResultsModal";
-import { Loader2, AlertTriangle } from "lucide-react";
+import { Loader2, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import toast from "react-hot-toast";
 
 function QuizExamContent() {
@@ -36,6 +36,9 @@ function QuizExamContent() {
   const [startTime] = useState(Date.now());
   const [quizMeta, setQuizMeta] = useState<any>(null);
   const [detailedResults, setDetailedResults] = useState<any[]>([]);
+  const [showMobilePalette, setShowMobilePalette] = useState(false);
+  const [attemptBlocked, setAttemptBlocked] = useState<{ maxAttempts: number; attemptsUsed: number } | null>(null);
+  const [attemptsUsed, setAttemptsUsed] = useState<number>(0);
 
   // Load quiz data
   useEffect(() => {
@@ -50,7 +53,7 @@ function QuizExamContent() {
         // Fetch quiz metadata - use maybeSingle() to avoid 406 when no rows match RLS
         const { data: quiz, error: quizError } = await supabase
           .from("quizzes")
-          .select("id, title, duration_seconds, status")
+          .select("id, title, duration_seconds, status, max_attempts, results_visibility_mode, results_visible_at, results_released, show_score_only, show_full_answers")
           .eq("id", quizId)
           .maybeSingle();
 
@@ -68,7 +71,39 @@ function QuizExamContent() {
           throw new Error("Quiz is not active");
         }
 
-        setQuizMeta(quiz);
+        // Check attempt limit if max_attempts is set
+        if (user && quiz.max_attempts != null && quiz.max_attempts > 0) {
+          const { count, error: countError } = await supabase
+            .from('quiz_attempts')
+            .select('id', { count: 'exact', head: true })
+            .eq('quiz_id', quizId)
+            .eq('user_id', user.id)
+            .not('finished_at', 'is', null);
+
+          if (!countError && count !== null) {
+            setAttemptsUsed(count);
+            if (count >= quiz.max_attempts) {
+              setAttemptBlocked({ maxAttempts: quiz.max_attempts, attemptsUsed: count });
+              setLoading(false);
+              return;
+            }
+          }
+        }
+
+        // Fetch display settings
+        const { data: displaySettings } = await supabase
+          .from("quiz_display_settings")
+          .select("show_score_only, show_full_answers, results_released, results_visible_at, results_visibility_mode")
+          .eq("quiz_id", quizId)
+          .maybeSingle();
+
+        // Merge quiz meta with display settings
+        const mergedMeta = {
+          ...quiz,
+          ...(displaySettings || {}),
+        };
+        setQuizMeta(mergedMeta);
+
         setQuizTitle(quiz.title);
         setQuizDuration(quiz.duration_seconds || 600);
 
@@ -156,6 +191,7 @@ function QuizExamContent() {
           correctAnswer: q.correct_option,
           isCorrect,
           points: q.points || 1,
+          image_url: (q as any).image_url || null,
         };
       });
       return { score, results };
@@ -281,13 +317,44 @@ function QuizExamContent() {
     );
   }
 
+  if (attemptBlocked) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-lg p-8 text-center max-w-md w-full">
+          <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <AlertTriangle className="w-8 h-8 text-amber-600" />
+          </div>
+          <h2 className="text-xl font-bold text-gray-800 mb-2">Attempt Limit Reached</h2>
+          <p className="text-gray-600 mb-4">
+            You have used all <span className="font-bold text-amber-600">{attemptBlocked.maxAttempts}</span> allowed attempt{attemptBlocked.maxAttempts !== 1 ? 's' : ''} for this quiz.
+          </p>
+          <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-gray-100 rounded-xl mb-6">
+            <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">Attempts</span>
+            <span className="text-sm font-bold text-gray-700">{attemptBlocked.attemptsUsed}</span>
+            <span className="text-gray-400">/</span>
+            <span className="text-sm font-bold text-gray-700">{attemptBlocked.maxAttempts}</span>
+          </div>
+          <p className="text-gray-500 text-sm mb-6">
+            Please contact your instructor if you believe this is an error.
+          </p>
+          <button
+            onClick={() => navigate("/quizzes")}
+            className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Back to Quizzes
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-brand-navy flex flex-col">
       {/* Header */}
       <QuizHeader onReviewSubmit={handleReviewSubmit} onExit={handleExit} />
 
-      {/* Main Content */}
-      <div className="flex-1 flex">
+      {/* Desktop Layout: 3-column grid (lg screens and up) */}
+      <div className="hidden lg:flex flex-1">
         {/* Left Sidebar - Question Palette */}
         <div className="w-64 flex-shrink-0 p-4 border-r border-gray-200 dark:border-white/[0.06] bg-white dark:bg-[#070A0F] overflow-y-auto">
           <QuestionSidebar onQuestionSelect={handleQuestionSelect} />
@@ -307,6 +374,43 @@ function QuizExamContent() {
         </div>
       </div>
 
+      {/* Mobile/Tablet Layout: Single column (below lg breakpoint) */}
+      <div className="lg:hidden flex-1 flex flex-col">
+        {/* Top Bar - Timer, Progress, Review & Submit (sticky) */}
+        <div className="sticky top-0 z-20 bg-white dark:bg-[#070A0F] border-b border-gray-200 dark:border-white/[0.06] p-3">
+          <QuizTimer onTimeUp={handleTimeUp} compact />
+        </div>
+
+        {/* Middle/Main Area - Question Content */}
+        <div className="flex-1 p-3 sm:p-4 overflow-y-auto bg-gray-50 dark:bg-[#0A0D12]">
+          <QuestionCard onSaveAndNext={handleSaveAndNext} />
+        </div>
+
+        {/* Bottom Area - Collapsible Palette & Overview */}
+        <div className="border-t border-gray-200 dark:border-white/[0.06] bg-white dark:bg-[#070A0F]">
+          {/* Toggle Button */}
+          <button
+            onClick={() => setShowMobilePalette(!showMobilePalette)}
+            className="w-full flex items-center justify-between p-3 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors"
+          >
+            <span>Question Palette & Overview</span>
+            {showMobilePalette ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </button>
+
+          {/* Collapsible Content */}
+          {showMobilePalette && (
+            <div className="p-3 pt-0 space-y-4 max-h-[50vh] overflow-y-auto">
+              <QuestionSidebar onQuestionSelect={handleQuestionSelect} />
+              <QuizOverview />
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Results Modal */}
       <ResultsModal
         isOpen={showResults}
@@ -315,6 +419,7 @@ function QuizExamContent() {
         totalQuestions={questions.length}
         timeTaken={timeTaken}
         detailedResults={detailedResults}
+        displaySettings={quizMeta}
       />
     </div>
   );

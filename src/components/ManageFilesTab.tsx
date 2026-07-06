@@ -9,8 +9,15 @@ interface FileItem {
   title: string;
   url: string;
   type: string;
-  unit_id: number;
+  unit_id: number | null;
+  course_id: string | null;
   created_at: string;
+  source: "unit" | "course";
+}
+
+interface CourseItem {
+  id: string;
+  title: string;
 }
 
 export function ManageFilesTab() {
@@ -19,28 +26,63 @@ export function ManageFilesTab() {
   const [files, setFiles] = useState<FileItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [courses, setCourses] = useState<CourseItem[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>("");
 
-  const fetchFiles = useCallback(async () => {
+  const fetchFiles = useCallback(async (courseFilter?: string) => {
     setLoading(true);
-    console.log("[ManageFilesTab] Querying table: content_items (type=file)");
 
     try {
-      const { data, error } = await supabase
-        .from("content_items")
-        .select("id, title, url, type, unit_id, created_at")
-        .eq("type", "file")
+      const allFiles: FileItem[] = [];
+
+      // Build course query (may have filter)
+      let courseQuery = supabase
+        .from("course_files")
+        .select("id, title, file_url, file_type, course_id, created_at")
         .order("created_at", { ascending: false });
 
-      if (error) {
-        console.error("[ManageFilesTab] Supabase error:", error);
-        console.error("[ManageFilesTab] Error code:", error.code);
-        console.error("[ManageFilesTab] Error message:", error.message);
-        throw error;
+      if (courseFilter) {
+        courseQuery = courseQuery.eq("course_id", courseFilter);
       }
 
-      console.log("[ManageFilesTab] content_items returned", data?.length ?? 0, "records");
-      console.log("[ManageFilesTab] Sample data:", data?.slice(0, 3));
-      setFiles(data || []);
+      // Fetch unit files and course files in parallel
+      const [
+        { data: unitData, error: unitError },
+        { data: courseData, error: courseError },
+      ] = await Promise.all([
+        supabase
+          .from("content_items")
+          .select("id, title, url, type, unit_id, course_id, created_at")
+          .eq("type", "file")
+          .order("created_at", { ascending: false }),
+        courseQuery,
+      ]);
+
+      if (!unitError && unitData) {
+        unitData.forEach((item: any) => {
+          allFiles.push({
+            id: item.id,
+            title: item.title,
+            url: item.url || "",
+            type: item.type || "file",
+            unit_id: item.unit_id,
+            course_id: item.course_id ? String(item.course_id) : null,
+            created_at: item.created_at,
+            source: "unit",
+          });
+        });
+      }
+
+      // Sort all by created_at descending
+      allFiles.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+      // Apply course filter to unit files if needed
+      let filtered = allFiles;
+      if (courseFilter) {
+        filtered = allFiles.filter((f) => f.source === "course" || f.course_id === courseFilter);
+      }
+
+      setFiles(filtered);
     } catch (err) {
       console.error("[ManageFilesTab] Failed to fetch:", err);
       toast.error("Failed to load files.");
@@ -49,14 +91,37 @@ export function ManageFilesTab() {
     }
   }, []);
 
+  const fetchCourses = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from("courses")
+        .select("id, title")
+        .order("title");
+
+      if (error) {
+        console.error("[ManageFilesTab] Failed to fetch courses:", error);
+        return;
+      }
+      setCourses(data || []);
+    } catch (err) {
+      console.error("[ManageFilesTab] Failed to fetch courses:", err);
+    }
+  }, []);
+
   useEffect(() => {
-    console.log("[ManageFilesTab] Mounted, isAdmin:", isAdmin, "adminRole:", adminRole);
     if (isAdmin) {
-      fetchFiles();
+      fetchCourses();
+      fetchFiles(selectedCourseId || undefined);
     } else {
       setLoading(false);
     }
-  }, [fetchFiles, isAdmin, adminRole]);
+  }, [fetchFiles, fetchCourses, isAdmin, adminRole]);
+
+  useEffect(() => {
+    if (isAdmin) {
+      fetchFiles(selectedCourseId || undefined);
+    }
+  }, [selectedCourseId, isAdmin, fetchFiles]);
 
   const handleDelete = async (file: FileItem) => {
     if (!isSuperAdmin) {
@@ -65,12 +130,9 @@ export function ManageFilesTab() {
     }
 
     const confirmed = window.confirm(
-      `Are you sure you want to delete this file?\n\n"${file.title}"\n\nThis cannot be undone.`
+      `Are you sure you want to delete this file?\n\n"${file.title}"\n\nSource: ${file.source === "course" ? "Course" : "Unit"}\nThis cannot be undone.`
     );
     if (!confirmed) return;
-
-    const idToDelete = file.id;
-    console.log("Attempting to delete ID:", idToDelete, "Type:", typeof idToDelete);
 
     try {
       // Delete from storage if URL exists
@@ -82,7 +144,6 @@ export function ManageFilesTab() {
             const bucket = urlParts[objectIndex + 1];
             const pathParts = urlParts.slice(objectIndex + 2);
             const filePath = decodeURIComponent(pathParts.join("/"));
-            console.log("[ManageFilesTab] Deleting from storage:", bucket, filePath);
             await supabase.storage.from(bucket).remove([filePath]);
           }
         } catch (storageErr) {
@@ -90,27 +151,29 @@ export function ManageFilesTab() {
         }
       }
 
-      // Delete from content_items
-      console.log("[ManageFilesTab] Deleting from content_items where id =", idToDelete);
-      const { error } = await supabase
-        .from("content_items")
-        .delete()
-        .eq("id", idToDelete);
-
-      if (error) {
-        console.error("[ManageFilesTab] Delete error:", error);
-        throw error;
+      // Delete from the correct table based on source
+      if (file.source === "course") {
+        const { error } = await supabase
+          .from("course_files")
+          .delete()
+          .eq("id", file.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("content_items")
+          .delete()
+          .eq("id", file.id);
+        if (error) throw error;
       }
 
       toast.success("File deleted successfully");
-      setFiles((prev) => prev.filter((f) => f.id !== idToDelete));
+      setFiles((prev) => prev.filter((f) => !(f.id === file.id && f.source === file.source)));
     } catch (err) {
       console.error("[ManageFilesTab] Delete failed:", err);
       toast.error("Failed to delete file");
     }
   };
 
-  // Access denied view
   if (!isAdmin) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -153,11 +216,11 @@ export function ManageFilesTab() {
         <div>
           <h2 className="text-xl font-bold text-white">Manage Files</h2>
           <p className="text-sm text-gray-400 mt-1">
-            {files.length} file{files.length !== 1 ? "s" : ""} from content_items
+            {files.length} file{files.length !== 1 ? "s" : ""} (units + courses)
           </p>
         </div>
         <button
-          onClick={fetchFiles}
+          onClick={() => fetchFiles(selectedCourseId || undefined)}
           disabled={loading}
           className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] border border-white/[0.08] rounded-lg hover:bg-white/[0.08] hover:text-white transition-all disabled:opacity-50"
         >
@@ -166,15 +229,31 @@ export function ManageFilesTab() {
         </button>
       </div>
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-        <input
-          type="text"
-          placeholder="Search files by title..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold/40 transition-colors"
-        />
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <input
+            type="text"
+            placeholder="Search files by title..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold/40 transition-colors"
+          />
+        </div>
+        <div className="sm:w-64">
+          <select
+            value={selectedCourseId}
+            onChange={(e) => setSelectedCourseId(e.target.value)}
+            className="w-full px-3 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-sm text-white focus:outline-none focus:border-gold/40 transition-colors"
+          >
+            <option value="">All Sources</option>
+            {courses.map((course) => (
+              <option key={course.id} value={course.id}>
+                {course.title}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {loading ? (
@@ -195,7 +274,7 @@ export function ManageFilesTab() {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredFiles.map((file) => (
             <div
-              key={file.id}
+              key={`${file.source}-${file.id}`}
               className="group bg-white/[0.03] border border-white/[0.06] rounded-xl overflow-hidden hover:border-white/[0.12] transition-all duration-300"
             >
               <div className="h-24 bg-gradient-to-br from-gray-800/50 to-gray-900/50 relative flex items-center justify-center">
@@ -204,7 +283,7 @@ export function ManageFilesTab() {
                   {file.type}
                 </span>
                 <span className="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-medium rounded bg-black/50 text-gray-400">
-                  ID: {file.id}
+                  {file.source === "course" ? "Course" : "Unit"}
                 </span>
               </div>
 

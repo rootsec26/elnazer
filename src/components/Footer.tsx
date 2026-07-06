@@ -15,17 +15,19 @@ export function Footer() {
   return (
     <footer className="relative bg-[#050505] border-t border-white/[0.05] pt-8 pb-6 mt-auto">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Developer Signature - Top Right */}
-        <div className="absolute top-6 right-8 hidden md:block text-right">
-          <span className="font-['Caveat',_cursive] text-lg text-gray-400 tracking-wider -rotate-2 opacity-80 select-none block">
-            Developed by Ashraf Omar
-          </span>
-          <span className="font-['Caveat',_cursive] text-sm text-gray-500 tracking-wider -rotate-2 opacity-60 select-none block mt-0.5">
-            AI Student
-          </span>
+        {/* Developer Signature - Responsive */}
+        <div className="flex justify-center md:justify-end mb-6 md:mb-0 md:absolute md:top-6 md:right-8">
+          <div className="text-center md:text-right">
+            <span className="italic font-medium text-gray-300 tracking-wide text-xs sm:text-sm select-none block font-serif">
+              Developed by Ashraf Omar
+            </span>
+            <span className="italic font-medium text-gray-300 tracking-wide text-[11px] sm:text-xs select-none block mt-0.5 font-serif">
+              AI Engineer
+            </span>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {/* Brand Section */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
@@ -133,7 +135,7 @@ export function Footer() {
                     </svg>
                     <span>Contact Us</span>
                   </a>
-                  <span className="font-[cursive] text-sm font-normal text-gray-300 opacity-50 select-none">
+                  <span className="italic font-medium text-gray-300 tracking-wide text-sm select-none font-serif">
                     mr.mido
                   </span>
                 </div>
@@ -163,7 +165,7 @@ export function Footer() {
                     </svg>
                     <span>Contact Us</span>
                   </a>
-                  <span className="font-[cursive] text-sm font-normal text-gray-300 opacity-50 select-none">
+                  <span className="italic font-medium text-gray-300 tracking-wide text-sm select-none font-serif">
                     mrs.nada
                   </span>
                 </div>

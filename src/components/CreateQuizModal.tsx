@@ -14,13 +14,19 @@ interface Unit {
   unit_name: string;
 }
 
+interface Course {
+  id: number;
+  title: string;
+}
+
 interface CreateQuizModalProps {
   onClose: () => void;
   onCreated: () => void;
   userId: string;
+  courseId?: number | null;
 }
 
-export function CreateQuizModal({ onClose, onCreated, userId }: CreateQuizModalProps) {
+export function CreateQuizModal({ onClose, onCreated, userId, courseId }: CreateQuizModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [durationMinutes, setDurationMinutes] = useState("");
@@ -36,6 +42,8 @@ export function CreateQuizModal({ onClose, onCreated, userId }: CreateQuizModalP
   const [antiCheatTabLimit, setAntiCheatTabLimit] = useState("");
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [maxAttempts, setMaxAttempts] = useState("");
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(courseId?.toString() || "");
 
   useEffect(() => {
     supabase.from("grades").select("id, name").order("name").then(({ data }) => {
@@ -46,6 +54,9 @@ export function CreateQuizModal({ onClose, onCreated, userId }: CreateQuizModalP
         console.log("[CreateQuizModal] units from DB:", JSON.stringify(data, null, 2));
         setUnits(data);
       }
+    });
+    supabase.from("courses").select("id, title").order("title").then(({ data }) => {
+      if (data) setCourses(data);
     });
   }, []);
 
@@ -76,7 +87,7 @@ export function CreateQuizModal({ onClose, onCreated, userId }: CreateQuizModalP
       const maxAttemptsVal = maxAttempts.trim() !== "" ? parseInt(maxAttempts) : null;
 
       console.log("[CreateQuizModal] unit_id value:", unitId, "type:", typeof unitId);
-      const quizPayload = {
+      const quizPayload: Record<string, any> = {
         title: title.trim(),
         description: description.trim() || null,
         user_id: userId,
@@ -85,6 +96,10 @@ export function CreateQuizModal({ onClose, onCreated, userId }: CreateQuizModalP
         unit_id: unitId,
         max_attempts: maxAttemptsVal,
       };
+
+      if (selectedCourseId) {
+        quizPayload.course_id = parseInt(selectedCourseId);
+      }
       console.log("[CreateQuizModal] Inserting quiz:", JSON.stringify(quizPayload, null, 2));
 
       const { data: quizRows, error: quizError } = await supabase
@@ -174,6 +189,16 @@ export function CreateQuizModal({ onClose, onCreated, userId }: CreateQuizModalP
               <option value="" className="bg-zinc-900 text-zinc-100">-- Select Unit --</option>
               {filteredUnits.map((u) => (
                 <option key={u.id} value={u.uuid_id} className="bg-zinc-900 text-zinc-100">{u.unit_name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Course (optional)</label>
+            <select value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className="gold-select w-full px-3 py-2.5 rounded-lg text-sm">
+              <option value="" className="bg-zinc-900 text-zinc-100">-- No Course --</option>
+              {courses.map((c) => (
+                <option key={c.id} value={c.id.toString()} className="bg-zinc-900 text-zinc-100">{c.title}</option>
               ))}
             </select>
           </div>

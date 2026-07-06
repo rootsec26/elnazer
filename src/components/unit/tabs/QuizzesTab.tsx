@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ClipboardCheck, Sparkles, Plus, Trash2, Clock, HelpCircle, X, ExternalLink } from "lucide-react";
+import { ClipboardCheck, Sparkles, Plus, Trash2, Clock, HelpCircle, X, ExternalLink, Lock } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../../contexts/AuthContext";
 import { toast } from "react-hot-toast";
@@ -23,8 +23,11 @@ interface QuizzesTabProps {
   unitUuid?: string;
   decodedLevel?: string;
   decodedUnit?: string;
+  courseId?: string;
   onQuizCreated?: () => void;
   onDeleteQuiz?: (quizId: string) => void;
+  contentLockStatus?: Record<string, { hasAccess: boolean; lockReason: string | null }>;
+  contentProgress?: Record<string, { is_completed: boolean; completion_percentage: number; quiz_score: number | null }>;
 }
 
 export default function QuizzesTab({
@@ -33,8 +36,11 @@ export default function QuizzesTab({
   unitUuid = "",
   decodedLevel = "",
   decodedUnit = "",
+  courseId = "",
   onQuizCreated,
   onDeleteQuiz,
+  contentLockStatus = {},
+  contentProgress = {},
 }: QuizzesTabProps) {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -77,15 +83,21 @@ export default function QuizzesTab({
     try {
       setSaving(true);
 
-      const payload = {
+      const payload: Record<string, any> = {
         title: formData.title.trim(),
         description: null,
         user_id: user.id,
         status: formData.status,
         duration_seconds: durationSeconds,
-        secondary_level: decodedLevel || null,
-        unit_name: decodedUnit || null,
       };
+
+      // If courseId is provided, link quiz to course; otherwise link to unit
+      if (courseId) {
+        payload.course_id = courseId;
+      } else {
+        payload.secondary_level = decodedLevel || null;
+        payload.unit_name = decodedUnit || null;
+      }
 
       const { data, error } = await supabase
         .from("quizzes")
@@ -96,8 +108,8 @@ export default function QuizzesTab({
 
       toast.success("Quiz created successfully!");
 
-      // Link the quiz to the unit via content_items
-      if (data && data[0] && unitUuid) {
+      // Link the quiz to the unit via content_items (only for unit-based quizzes)
+      if (!courseId && data && data[0] && unitUuid) {
         const { error: linkError } = await supabase
           .from("content_items")
           .insert({
@@ -207,69 +219,111 @@ export default function QuizzesTab({
       {/* Quizzes List */}
       {quizzes.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {quizzes.map((quiz) => (
-            <div
-              key={quiz.id}
-              onClick={() => {
-                if (!user) {
-                  navigate(`/login?redirect=${encodeURIComponent(`/quiz-exam/${quiz.id}`)}`);
-                  return;
-                }
-                navigate(`/quiz-exam/${quiz.id}`);
-              }}
-              className="group relative bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 hover:shadow-lg hover:border-purple-300 dark:hover:border-purple-600 transition-all duration-200 cursor-pointer"
-            >
-              {/* Delete Button (admin only) */}
-              {isSuperAdmin && (
-                <button
-                  onClick={(e) => handleDeleteQuiz(quiz.id, e)}
-                  className="absolute top-3 right-3 p-1.5 rounded-lg bg-red-100 dark:bg-red-900/30 text-red-500 opacity-0 group-hover:opacity-100 hover:bg-red-200 dark:hover:bg-red-900/50 transition-all duration-200"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              )}
+          {quizzes.map((quiz) => {
+            const lockKey = `quiz-${quiz.id}`;
+            const lockStatus = contentLockStatus[lockKey];
+            const progress = contentProgress[lockKey];
+            const isLocked = lockStatus && !lockStatus.hasAccess;
+            const isCompleted = progress?.is_completed || false;
+            const quizScore = progress?.quiz_score || 0;
 
-              {/* Status Badge */}
-              <div className="flex items-center gap-2 mb-3">
-                <span
-                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                    quiz.status === "published"
-                      ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-                      : quiz.status === "draft"
-                      ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
-                  }`}
-                >
-                  {quiz.status}
-                </span>
-              </div>
+            return (
+              <div
+                key={quiz.id}
+                onClick={() => {
+                  if (!user) {
+                    navigate(`/login?redirect=${encodeURIComponent(`/quiz-exam/${quiz.id}`)}`);
+                    return;
+                  }
 
-              {/* Title */}
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">
-                {quiz.title}
-              </h4>
+                  if (isLocked) {
+                    toast.error(lockStatus?.lockReason || 'Content is locked. Complete the previous content first.');
+                    return;
+                  }
 
-              {/* Meta Info */}
-              <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                {quiz.duration_seconds && (
-                  <div className="flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    <span>{Math.floor(quiz.duration_seconds / 60)} min</span>
+                  navigate(`/quiz-exam/${quiz.id}`);
+                }}
+                className={`group relative bg-white dark:bg-gray-800 rounded-xl border p-5 transition-all duration-200 ${
+                  isLocked 
+                    ? 'border-gray-300 dark:border-gray-600 opacity-60 cursor-not-allowed' 
+                    : 'border-gray-200 dark:border-gray-700 hover:shadow-lg hover:border-purple-300 dark:hover:border-purple-600 cursor-pointer'
+                }`}
+              >
+                {/* Delete Button (admin only) */}
+                {isSuperAdmin && (
+                  <button
+                    onClick={(e) => handleDeleteQuiz(quiz.id, e)}
+                    className="absolute top-3 right-3 p-1.5 rounded-lg bg-red-100 dark:bg-red-900/30 text-red-500 opacity-0 group-hover:opacity-100 hover:bg-red-200 dark:hover:bg-red-900/50 transition-all duration-200"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+
+                {/* Lock Icon for locked quizzes */}
+                {isLocked && (
+                  <div className="absolute top-3 left-3 z-10">
+                    <Lock className="h-5 w-5 text-gray-400" />
                   </div>
                 )}
-                <div className="flex items-center gap-1">
-                  <HelpCircle className="h-4 w-4" />
-                  <span>{quiz.question_count || 0} questions</span>
-                </div>
-              </div>
 
-              {/* Click to play hint */}
-              <div className="mt-3 flex items-center gap-1 text-xs text-purple-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                <ExternalLink className="h-3 w-3" />
-                <span>Click to play quiz</span>
+                {/* Completion Badge */}
+                {isCompleted && (
+                  <div className="absolute top-3 left-3 z-10 bg-emerald-500 text-white text-xs px-2 py-0.5 rounded-full font-medium">
+                    ✓ Completed — {Math.round(quizScore)}%
+                  </div>
+                )}
+
+                {/* Status Badge */}
+                <div className="flex items-center gap-2 mb-3">
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                      quiz.status === "published"
+                        ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
+                        : quiz.status === "draft"
+                        ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
+                        : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                    }`}
+                  >
+                    {quiz.status}
+                  </span>
+                </div>
+
+                {/* Title */}
+                <h4 className={`font-semibold mb-2 line-clamp-2 ${isLocked ? 'text-gray-400' : 'text-gray-900 dark:text-white'}`}>
+                  {quiz.title}
+                </h4>
+
+                {/* Meta Info */}
+                <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                  {quiz.duration_seconds && (
+                    <div className="flex items-center gap-1">
+                      <Clock className="h-4 w-4" />
+                      <span>{Math.floor(quiz.duration_seconds / 60)} min</span>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-1">
+                    <HelpCircle className="h-4 w-4" />
+                    <span>{quiz.question_count || 0} questions</span>
+                  </div>
+                </div>
+
+                {/* Click to play hint */}
+                {!isLocked && (
+                  <div className="mt-3 flex items-center gap-1 text-xs text-purple-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <ExternalLink className="h-3 w-3" />
+                    <span>Click to play quiz</span>
+                  </div>
+                )}
+
+                {isLocked && (
+                  <div className="mt-3 flex items-center gap-1 text-xs text-gray-400">
+                    <Lock className="h-3 w-3" />
+                    <span>Complete previous content to unlock</span>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -369,16 +423,29 @@ export default function QuizzesTab({
                 </select>
               </div>
 
-              {/* Unit Info (Read-only) */}
+              {/* Unit/Course Info (Read-only) */}
               <div className="p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl">
                 <p className="text-xs text-zinc-500 mb-1">This quiz will be linked to:</p>
-                <p className="text-sm font-medium text-zinc-300">
-                  {decodedLevel} — {decodedUnit}
-                </p>
-                {unitUuid && (
-                  <p className="text-xs text-zinc-500 mt-1 font-mono">
-                    Unit ID: {unitUuid.slice(0, 8)}...
-                  </p>
+                {courseId ? (
+                  <>
+                    <p className="text-sm font-medium text-zinc-300">
+                      Course
+                    </p>
+                    <p className="text-xs text-zinc-500 mt-1 font-mono">
+                      Course ID: {courseId.slice(0, 8)}...
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm font-medium text-zinc-300">
+                      {decodedLevel} — {decodedUnit}
+                    </p>
+                    {unitUuid && (
+                      <p className="text-xs text-zinc-500 mt-1 font-mono">
+                        Unit ID: {unitUuid.slice(0, 8)}...
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
 

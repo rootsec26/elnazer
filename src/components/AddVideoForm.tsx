@@ -4,11 +4,12 @@ import { X, Video, Loader2 } from "lucide-react";
 
 interface AddVideoFormProps {
   unitId: number;
+  courseId?: string;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export default function AddVideoForm({ unitId, onClose, onSuccess }: AddVideoFormProps) {
+export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: AddVideoFormProps) {
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -20,17 +21,30 @@ export default function AddVideoForm({ unitId, onClose, onSuccess }: AddVideoFor
     setLoading(true);
     setError(null);
     try {
-      console.log("Submitting video item:", { unit_id: unitId, type: "video", title, url });
-      const { error } = await supabase
-        .from("content_items")
-        .insert({ unit_id: unitId, type: "video", title, url });
-      if (error) {
-        console.error("Database error inserting video:", error);
-        setError(error.message);
+      if (courseId) {
+        // Course mode: insert into course_videos
+        const { error } = await supabase
+          .from("course_videos")
+          .insert({ course_id: courseId, title, video_url: url });
+        if (error) {
+          console.error("Database error inserting course video:", error);
+          setError(error.message);
+        } else {
+          onSuccess();
+          onClose();
+        }
       } else {
-        console.log("Success inserting video item");
-        onSuccess();
-        onClose();
+        // Unit mode: insert into content_items
+        const { error } = await supabase
+          .from("content_items")
+          .insert({ unit_id: unitId, type: "video", title, url });
+        if (error) {
+          console.error("Database error inserting video:", error);
+          setError(error.message);
+        } else {
+          onSuccess();
+          onClose();
+        }
       }
     } catch (err: any) {
       console.error("Unexpected exception in handleSubmit:", err);

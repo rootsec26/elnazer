@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? Deno.env.get('VITE_SUPABASE_URL');
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('VITE_SUPABASE_SERVICE_KEY');
@@ -31,18 +32,97 @@ function normalizeAnswer(value: unknown): string {
 }
 
 Deno.serve(async (req) => {
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
-  };
+  const origin = req.headers.get('origin');
+  const corsHeaders = getCorsHeaders(origin);
 
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+  // Handle CORS preflight
+  const corsResponse = handleCors(req);
+  if (corsResponse) {
+    return corsResponse;
   }
 
   try {
-    const { quizId, userId, answers, startedAt, timeTakenSeconds } = await req.json();
+    // Authenticate the user
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: 'Missing authorization header' }),
+        {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    // Create authenticated Supabase client
+    const supabaseAuth = createClient(supabaseUrl, supabaseServiceKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    // Verify the user's session
+    const { data: { user }, error: authError } = await supabaseAuth.auth.getUser();
+    
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized', details: authError?.message }),
+        {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    const { quizId, userId, answers, startedAt, timeTakenSeconds, signature, sessionId, timestamp } = await req.json();
+
+    // Verify user can only submit for themselves
+    if (user.id !== userId) {
+      return new Response(
+        JSON.stringify({ error: 'You can only submit quizzes for yourself' }),
+        {
+          status: 403,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    // Verify quiz submission signature (anti-replay)
+    if (signature && sessionId && timestamp) {
+      const { data: sigValid } = await supabaseAuth.rpc('verify_quiz_signature', {
+        p_quiz_id: quizId,
+        p_session_id: sessionId,
+        p_timestamp: timestamp,
+        p_signature: signature,
+        p_max_age_seconds: 3600,
+      });
+
+      if (!sigValid) {
+        return new Response(
+          JSON.stringify({ error: 'Invalid or expired quiz submission' }),
+          {
+            status: 403,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          }
+        );
+      }
+    }
+
+    // Check rate limit
+    const { data: rateLimitResult } = await supabaseAuth.rpc('check_rate_limit_database', {
+      p_user_id: user.id,
+      p_endpoint: 'evaluate-quiz-answers',
+      p_max_requests: 10,
+      p_window_seconds: 60,
+    });
+
+    if (rateLimitResult && !rateLimitResult.allowed) {
+      return new Response(
+        JSON.stringify({ error: 'Rate limit exceeded', retry_after: rateLimitResult.retry_after_seconds }),
+        {
+          status: 429,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': String(rateLimitResult.retry_after_seconds) },
+        }
+      );
+    }
 
     if (!quizId || !userId || !answers || !Array.isArray(answers)) {
       return new Response(

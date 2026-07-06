@@ -16,11 +16,11 @@ export function QuestionSidebar({ onQuestionSelect }: QuestionSidebarProps) {
   const { state, questions, getQuestionStatus } = useQuizContext();
 
   return (
-    <div className="bg-white dark:bg-[#070A0F] rounded-xl border border-gray-200 dark:border-white/[0.06] p-4">
-      <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">Question Palette</h3>
+    <div className="bg-white dark:bg-[#070A0F] rounded-xl border border-gray-200 dark:border-white/[0.06] p-3 sm:p-4">
+      <h3 className="text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 sm:mb-4">Question Palette</h3>
 
-      {/* Question Grid */}
-      <div className="grid grid-cols-5 gap-2">
+      {/* Question Grid - Responsive columns */}
+      <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-1.5 sm:gap-2">
         {questions.map((question, index) => {
           const status = getQuestionStatus(question.id);
           const isCurrent = index === state.currentQuestionIndex;
@@ -30,7 +30,7 @@ export function QuestionSidebar({ onQuestionSelect }: QuestionSidebarProps) {
               key={question.id}
               onClick={() => onQuestionSelect(index)}
               className={`
-                w-10 h-10 rounded-lg text-sm font-semibold
+                w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-lg text-xs sm:text-sm font-semibold
                 flex items-center justify-center
                 transition-all duration-150
                 ${statusColors[status]}
@@ -44,36 +44,36 @@ export function QuestionSidebar({ onQuestionSelect }: QuestionSidebarProps) {
       </div>
 
       {/* Legend */}
-      <div className="mt-6 space-y-2 text-xs">
+      <div className="mt-4 sm:mt-6 space-y-1.5 sm:space-y-2 text-xs">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-gray-200 dark:bg-white/[0.06]" />
+          <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded bg-gray-200 dark:bg-white/[0.06]" />
           <span className="text-gray-600 dark:text-gray-400">Not Visited</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-white dark:bg-[#070A0F] border border-gray-300 dark:border-white/[0.08]" />
+          <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded bg-white dark:bg-[#070A0F] border border-gray-300 dark:border-white/[0.08]" />
           <span className="text-gray-600 dark:text-gray-400">Visited but not answered</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-green-500 dark:bg-emerald-500" />
+          <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded bg-green-500 dark:bg-emerald-500" />
           <span className="text-gray-600 dark:text-gray-400">Answered</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-orange-500 dark:bg-amber-500" />
+          <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded bg-orange-500 dark:bg-amber-500" />
           <span className="text-gray-600 dark:text-gray-400">Marked for Review</span>
         </div>
       </div>
 
       {/* Section Stats */}
-      <div className="mt-6 pt-4 border-t border-gray-200 dark:border-white/[0.06]">
+      <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-gray-200 dark:border-white/[0.06]">
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-green-500 dark:bg-emerald-500" />
+            <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-green-500 dark:bg-emerald-500" />
             <span className="text-gray-600 dark:text-gray-400">
               Answered: {Object.keys(state.answers).length}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-orange-500 dark:bg-amber-500" />
+            <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-orange-500 dark:bg-amber-500" />
             <span className="text-gray-600 dark:text-gray-400">
               Marked: {state.markedQuestions.size}
             </span>

@@ -824,6 +824,7 @@ export type Database = {
           send_notification_on_release: boolean
           results_released: boolean
           results_visible_at: string | null
+          results_visibility_mode: string
           anti_cheat_disable_copy: boolean | null
           anti_cheat_tab_switch_limit: number | null
           shuffle_questions: boolean | null
@@ -837,6 +838,7 @@ export type Database = {
           send_notification_on_release?: boolean
           results_released?: boolean
           results_visible_at?: string | null
+          results_visibility_mode?: string
           anti_cheat_disable_copy?: boolean | null
           anti_cheat_tab_switch_limit?: number | null
           shuffle_questions?: boolean | null
@@ -850,6 +852,7 @@ export type Database = {
           send_notification_on_release?: boolean
           results_released?: boolean
           results_visible_at?: string | null
+          results_visibility_mode?: string
           anti_cheat_disable_copy?: boolean | null
           anti_cheat_tab_switch_limit?: number | null
           shuffle_questions?: boolean | null

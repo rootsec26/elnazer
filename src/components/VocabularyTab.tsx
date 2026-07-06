@@ -146,8 +146,9 @@ export default function VocabularyTab({ secondaryLevel, unitName }: VocabularyTa
 
       if (error) throw error;
 
+      // Optimistic UI: remove from state immediately
+      setVocabulary(prev => prev.filter(item => item.id !== wordId));
       toast.success("Word deleted successfully!");
-      fetchVocabulary();
     } catch (error) {
       console.error("Error deleting word:", error);
       toast.error("Failed to delete word");

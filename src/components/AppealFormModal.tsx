@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useNotifications } from "../hooks/useNotifications";
 import { AppealInsert } from "../types/database";
+import { sanitizeTextInput, validateSafeText } from "../utils/sanitize";
 
 interface AppealFormModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export function AppealFormModal({
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const appealReasons = [
     { value: "inaccurate_content", label: "Inaccurate content" },
@@ -42,6 +44,16 @@ export function AppealFormModal({
       return;
     }
 
+    // Validate description for safety
+    if (description.trim()) {
+      const error = validateSafeText(description, "Description");
+      if (error) {
+        setValidationError(error);
+        return;
+      }
+    }
+
+    setValidationError(null);
     setIsSubmitting(true);
 
     try {
@@ -57,7 +69,7 @@ export function AppealFormModal({
         content_id: contentId,
         content_type: contentType,
         reason,
-        description: description.trim() || null,
+        description: sanitizeTextInput(description) || null,
         created_by: user.id,
       };
 
@@ -161,11 +173,18 @@ export function AppealFormModal({
               </label>
               <textarea
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  setValidationError(null);
+                }}
                 rows={4}
                 className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500"
                 placeholder="Please describe the problem in detail..."
+                maxLength={2000}
               />
+              {validationError && (
+                <p className="mt-1 text-sm text-red-400">{validationError}</p>
+              )}
             </div>
 
             <div className="flex gap-3 mt-6">

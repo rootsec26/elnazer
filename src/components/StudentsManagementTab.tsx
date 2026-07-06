@@ -372,18 +372,51 @@ export function StudentsManagementTab() {
     setError("");
 
     try {
-      const [profilesResult, counts, aggStatsMap] = await Promise.all([
+      // Fetch profiles, auth users, and stats all in parallel
+      const [
+        { data: profilesData, error: profilesError },
+        { data: authData, error: authError },
+        [counts, aggStatsMap],
+      ] = await Promise.all([
         supabase
-          .from("student_full_profiles")
-          .select("*")
-          .order("signup_date", { ascending: false }),
-        fetchTotalCounts(),
-        fetchAllStudentsAggregateStats(),
+          .from("profiles")
+          .select("id, full_name, display_name, academic_level, avatar_url, updated_at")
+          .order("updated_at", { ascending: false }),
+        supabase
+          .from("all_users_view")
+          .select("user_id, email, first_name, last_name, last_sign_in_at, created_at")
+          .eq("user_role", "student"),
+        Promise.all([
+          fetchTotalCounts(),
+          fetchAllStudentsAggregateStats(),
+        ]),
       ]);
 
-      if (profilesResult.error) throw profilesResult.error;
+      if (profilesError) throw profilesError;
 
-      const profiles = profilesResult.data || [];
+      // If all_users_view fails, try to get auth data differently
+      let authUsers: any[] = [];
+      if (!authError && authData) {
+        authUsers = authData;
+      }
+
+      // Combine profiles with auth data
+      const profiles = (profilesData || []).map(p => {
+        const authUser = authUsers.find((a: any) => a.user_id === p.id);
+        return {
+          user_id: p.id,
+          email: authUser?.email || "",
+          signup_date: authUser?.created_at || p.updated_at || "",
+          last_sign_in_at: authUser?.last_sign_in_at || null,
+          first_name: authUser?.first_name || p.display_name?.split(" ")[0] || null,
+          last_name: authUser?.last_name || p.display_name?.split(" ").slice(1).join(" ") || null,
+          student_phone: null,
+          parent_phone: null,
+          academic_level: p.academic_level || null,
+          secondary_level: null,
+        };
+      });
+
       setTotalCounts(counts);
 
       const rows: StudentRowData[] = profiles.map(p => ({
@@ -755,27 +788,31 @@ export function StudentsManagementTab() {
                       )}
                     </td>
                     <td className="px-4 py-3.5 text-center">
-                      <button
-                        onClick={() => handleAnalyze(profile.user_id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 ${
-                          expandedStudentId === profile.user_id
-                            ? 'bg-gold/20 text-gold border border-gold/30 shadow-[0_0_12px_rgba(226,183,85,0.08)]'
-                            : 'bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-gold/10 hover:text-gold hover:border-gold/30'
-                        }`}
-                        title="التحليل الكامل للطالب"
-                      >
-                        {expandedStudentId === profile.user_id ? (
-                          <>
-                            <ChevronUp className="w-3.5 h-3.5" />
-                            Close
-                          </>
-                        ) : (
-                          <>
-                            <BarChart3 className="w-3.5 h-3.5" />
-                            Full Analysis
-                          </>
-                        )}
-                      </button>
+                      {isSuperAdmin ? (
+                        <button
+                          onClick={() => handleAnalyze(profile.user_id)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 ${
+                            expandedStudentId === profile.user_id
+                              ? 'bg-gold/20 text-gold border border-gold/30 shadow-[0_0_12px_rgba(226,183,85,0.08)]'
+                              : 'bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-gold/10 hover:text-gold hover:border-gold/30'
+                          }`}
+                          title="التحليل الكامل للطالب"
+                        >
+                          {expandedStudentId === profile.user_id ? (
+                            <>
+                              <ChevronUp className="w-3.5 h-3.5" />
+                              Close
+                            </>
+                          ) : (
+                            <>
+                              <BarChart3 className="w-3.5 h-3.5" />
+                              Full Analysis
+                            </>
+                          )}
+                        </button>
+                      ) : (
+                        <span className="text-[10px] text-gray-600 italic">Super Admin only</span>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -785,8 +822,8 @@ export function StudentsManagementTab() {
         </div>
       </div>
 
-      {/* Expanded Analytics Panel */}
-      {expandedStudentId && (
+      {/* Expanded Analytics Panel - Super Admin Only */}
+      {expandedStudentId && isSuperAdmin && (
         <div className="rounded-xl border border-gold/20 overflow-hidden glass-premium">
           <ExpandedAnalyticsPanel
             analytics={expandedAnalytics}

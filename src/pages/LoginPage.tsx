@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { ShieldAlert } from "lucide-react";
 
 interface LoginPageProps {
   onNavigate: (page: string) => void;
@@ -8,9 +9,13 @@ interface LoginPageProps {
 
 function LoginPage({ onNavigate }: LoginPageProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, signInWithGoogle } = useAuth();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
+  const [flashMessage] = useState<string | null>(
+    (location.state as any)?.flashMessage || null
+  );
 
   useEffect(() => {
     if (user) {
@@ -35,6 +40,12 @@ function LoginPage({ onNavigate }: LoginPageProps) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[linear-gradient(180deg,#050505_0%,#111827_45%,#172554_100%)] p-4">
       <div className="w-full max-w-md rounded-2xl border border-blue-500/30 bg-black/90 p-8 shadow-[0_0_40px_rgba(59,130,246,0.25)]">
+        {flashMessage && (
+          <div className="mb-5 flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-300">
+            <ShieldAlert className="h-5 w-5 flex-shrink-0" />
+            {flashMessage}
+          </div>
+        )}
         <h1 className="text-3xl font-bold text-blue-400 text-center drop-shadow-[0_0_10px_rgba(59,130,246,0.8)]">Continue with Google</h1>
         <p className="mt-3 text-center text-blue-100/80">Sign in with your Google account to continue.</p>
 

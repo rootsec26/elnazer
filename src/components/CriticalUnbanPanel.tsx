@@ -21,10 +21,50 @@ export function CriticalUnbanPanel() {
   const loadBannedUsers = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc("get_banned_users_list");
-      if (!error && data) {
-        setBannedUsers(data);
+      // Fetch banned profiles directly (replaces deprecated get_banned_users_list RPC)
+      const { data: profilesData, error: profilesError } = await supabase
+        .from("profiles")
+        .select("id, full_name, display_name, email")
+        .eq("is_banned", true);
+
+      if (profilesError) throw profilesError;
+
+      if (!profilesData || profilesData.length === 0) {
+        setBannedUsers([]);
+        return;
       }
+
+      // Fetch ban details from student_bans for each banned user
+      const userIds = profilesData.map((p: any) => p.id);
+      const { data: bansData } = await supabase
+        .from("student_bans")
+        .select("student_id, ban_type, ban_reason, banned_at, ban_expires_at")
+        .in("student_id", userIds)
+        .eq("is_active", true)
+        .order("banned_at", { ascending: false });
+
+      // Merge profiles with their ban info (take the most recent active ban per user)
+      const banMap = new Map<string, any>();
+      (bansData || []).forEach((ban: any) => {
+        if (!banMap.has(ban.student_id)) {
+          banMap.set(ban.student_id, ban);
+        }
+      });
+
+      const users: BannedUser[] = profilesData.map((p: any) => {
+        const ban = banMap.get(p.id);
+        return {
+          user_id: p.id,
+          email: p.email || "",
+          display_name: p.full_name || p.display_name || "Unknown",
+          ban_type: ban?.ban_type || "unknown",
+          ban_reason: ban?.ban_reason || "No reason provided",
+          banned_at: ban?.banned_at || "",
+          ban_expires_at: ban?.ban_expires_at || null,
+        };
+      });
+
+      setBannedUsers(users);
     } catch (err) {
       console.error("Error loading banned users:", err);
     } finally {

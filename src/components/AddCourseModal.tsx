@@ -23,6 +23,7 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [courseImage, setCourseImage] = useState("");
+  const [academicLevel, setAcademicLevel] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -31,11 +32,13 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
       setDescription(editingCourse.description || "");
       setPrice(editingCourse.price?.toString() || "");
       setCourseImage(editingCourse.course_image || "");
+      setAcademicLevel(editingCourse.academic_level || "");
     } else {
       setTitle("");
       setDescription("");
       setPrice("");
       setCourseImage("");
+      setAcademicLevel("");
     }
   }, [editingCourse, showAddCourse]);
 
@@ -59,6 +62,7 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
         description: description.trim(),
         price: price ? parseFloat(price) : 0,
         course_image: courseImage.trim() || null,
+        academic_level: academicLevel || null,
         is_published: false, // New courses start as unpublished
       };
 
@@ -66,6 +70,8 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
       if (!editingCourse && user?.id) {
         courseData.instructor_id = user.id;
       }
+
+      console.log("Course payload being sent to Supabase:", courseData);
 
       if (editingCourse) {
         const { error } = await supabase
@@ -174,6 +180,25 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
               />
               <p className="text-xs text-gray-500 mt-1.5">
                 Leave empty or 0 to make the course free
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Academic Level
+              </label>
+              <select
+                value={academicLevel}
+                onChange={(e) => setAcademicLevel(e.target.value)}
+                className="gold-input w-full px-4 py-2.5 rounded-lg text-sm"
+              >
+                <option value="">All Levels</option>
+                <option value="1st Secondary">1st Secondary</option>
+                <option value="2nd Secondary">2nd Secondary</option>
+                <option value="3rd Secondary">3rd Secondary</option>
+              </select>
+              <p className="text-xs text-gray-500 mt-1.5">
+                Select the target academic level for this course (optional)
               </p>
             </div>
 

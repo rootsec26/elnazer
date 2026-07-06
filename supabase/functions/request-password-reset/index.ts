@@ -2,12 +2,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 import { nanoid } from "https://esm.sh/nanoid@3";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { enforceRateLimit } from "../_shared/sanitization.ts";
 
 // =====================
 // Brevo configuration
@@ -52,8 +48,13 @@ async function sendPasswordResetEmail(email: string, resetToken: string) {
 // Edge Function
 // =====================
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+  const origin = req.headers.get('origin');
+  const corsHeaders = getCorsHeaders(origin);
+
+  // Handle CORS preflight
+  const corsResponse = handleCors(req);
+  if (corsResponse) {
+    return corsResponse;
   }
 
   if (req.method !== "POST") {
@@ -61,6 +62,12 @@ serve(async (req) => {
       status: 405,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
+  }
+
+  // Rate limit: 5 requests per minute per IP (strict brute force protection)
+  const rateLimitResponse = enforceRateLimit(req, 5, 60000);
+  if (rateLimitResponse) {
+    return rateLimitResponse;
   }
 
   try {

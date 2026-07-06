@@ -24,6 +24,7 @@ import {
   Filter,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { ConfirmActionModal, CRITICAL_ACTIONS } from "./ui/ConfirmActionModal";
 
 interface Enrollment {
   id: string;
@@ -48,6 +49,8 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState<string>("all");
+  const [pendingRejectId, setPendingRejectId] = useState<string | null>(null);
+  const [pendingRejectName, setPendingRejectName] = useState<string>("");
 
   const fetchEnrollments = useCallback(async () => {
     try {
@@ -299,7 +302,10 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
                           variant="destructive"
                           size="sm"
                           disabled={processing === enrollment.id}
-                          onClick={() => handleAction(enrollment.id, "reject")}
+                          onClick={() => {
+                            setPendingRejectId(enrollment.id);
+                            setPendingRejectName(enrollment.student_name);
+                          }}
                         >
                           <XCircle className="w-4 h-4 ml-1" />
                            Reject
@@ -332,6 +338,26 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
           </div>
         </div>
       )}
+
+      {/* Reject Payment Confirmation Modal */}
+      <ConfirmActionModal
+        isOpen={!!pendingRejectId}
+        onClose={() => {
+          setPendingRejectId(null);
+          setPendingRejectName("");
+        }}
+        onConfirm={async () => {
+          if (!pendingRejectId) return;
+          await handleAction(pendingRejectId, "reject");
+          setPendingRejectId(null);
+          setPendingRejectName("");
+        }}
+        config={{
+          ...CRITICAL_ACTIONS.rejectPayment,
+          targetIdentifier: pendingRejectName,
+        }}
+        isLoading={!!processing}
+      />
     </div>
   );
 }

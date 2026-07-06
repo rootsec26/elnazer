@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { supabase } from "../lib/supabase";
 import { ReviewDetails } from "../types/database";
+import { sanitizeTextInput, validateSafeText } from "../utils/sanitize";
 
 export function useReviews(contentId: string, contentType: "summary" | "quiz" | "course" = "summary") {
     const [reviews, setReviews] = useState<ReviewDetails[]>([]);
@@ -36,8 +37,17 @@ export function useReviews(contentId: string, contentType: "summary" | "quiz" | 
 
     const addReview = async (content: string, userId: string, rating: number = 5) => {
         try {
+            // Validate review content
+            const error = validateSafeText(content, 'Review');
+            if (error) {
+                throw new Error(error);
+            }
+            
+            // Sanitize review content
+            const safeContent = sanitizeTextInput(content);
+            
             const insertData: any = {
-                content,
+                content: safeContent,
                 user_id: userId,
                 rating,
             };

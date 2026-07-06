@@ -1,12 +1,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-
-// CORS headers
-const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
-}
+import { getCorsHeaders, handleCors } from '../_shared/cors.ts'
+import { enforceRateLimit } from '../_shared/sanitization.ts'
 
 interface UploadRequest {
     file: string // base64 encoded file
@@ -17,9 +12,19 @@ interface UploadRequest {
 }
 
 Deno.serve(async (req: Request) => {
-    // Handle CORS
-    if (req.method === 'OPTIONS') {
-        return new Response('ok', { headers: corsHeaders })
+    const origin = req.headers.get('origin');
+    const corsHeaders = getCorsHeaders(origin);
+
+    // Handle CORS preflight
+    const corsResponse = handleCors(req);
+    if (corsResponse) {
+        return corsResponse;
+    }
+
+    // Rate limit: 10 requests per minute per IP
+    const rateLimitResponse = enforceRateLimit(req, 10, 60000);
+    if (rateLimitResponse) {
+        return rateLimitResponse;
     }
 
     try {
@@ -93,6 +98,40 @@ Deno.serve(async (req: Request) => {
             )
         }
 
+        // Security: Validate and sanitize filename
+        // Block path traversal attempts
+        if (fileName.includes('..') || fileName.includes('/') || fileName.includes('\\') || fileName.includes('\0')) {
+            return new Response(
+                JSON.stringify({ error: 'Invalid filename: path traversal detected' }),
+                {
+                    status: 400,
+                    headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+                }
+            )
+        }
+
+        // Security: Validate file extension
+        const ALLOWED_EXTENSIONS: Record<string, string[]> = {
+            image: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+            video: ['mp4', 'webm', 'mov'],
+            raw: ['pdf', 'doc', 'docx'],
+        };
+        const fileExt = fileName.split('.').pop()?.toLowerCase() || '';
+        const allowedForType = ALLOWED_EXTENSIONS[resourceType as keyof typeof ALLOWED_EXTENSIONS] || [...ALLOWED_EXTENSIONS.image, ...ALLOWED_EXTENSIONS.video, ...ALLOWED_EXTENSIONS.raw];
+        if (!allowedForType.includes(fileExt)) {
+            return new Response(
+                JSON.stringify({ error: `Invalid file type: .${fileExt}. Allowed: ${allowedForType.join(', ')}` }),
+                {
+                    status: 400,
+                    headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+                }
+            )
+        }
+
+        // Security: Generate randomized filename (UUID-based)
+        const randomId = crypto.randomUUID().replace(/-/g, '');
+        const safeFileName = `${randomId}.${fileExt}`;
+
         // Validate file size (base64 is ~33% larger than original)
         const estimatedFileSize = (file.length * 0.75) // Rough estimation
         if (estimatedFileSize > 10 * 1024 * 1024) { // 10MB limit
@@ -162,23 +201,22 @@ Deno.serve(async (req: Request) => {
         }
         const blob = new Blob([bytes], { type: contentType })
 
-        // Prepare Cloudinary upload
+        // Prepare Cloudinary upload with randomized filename
         const formData = new FormData()
-        formData.append('file', blob, fileName)
+        formData.append('file', blob, safeFileName)
         formData.append('upload_preset', uploadPreset)
         formData.append('folder', folder)
         formData.append('resource_type', resourceType)
         // Make files publicly accessible
         formData.append('access_mode', 'public')
         formData.append('type', 'upload')
-        // Use a unique public_id to avoid collisions
-        const sanitizedFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_')
-        formData.append('public_id', `${user.id}_${Date.now()}_${sanitizedFileName}`)
+        // Use randomized public_id to prevent path traversal and collisions
+        formData.append('public_id', `${user.id}/${safeFileName.replace(/\.[^.]+$/, '')}`)
 
         console.log('Uploading to Cloudinary:', {
             folder,
             resourceType,
-            fileName: sanitizedFileName,
+            fileName: safeFileName,
             contentType,
             estimatedSize: `${(estimatedFileSize / 1024 / 1024).toFixed(2)}MB`
         })

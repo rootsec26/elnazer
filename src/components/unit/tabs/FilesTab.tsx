@@ -41,6 +41,11 @@ interface FilesTabProps {
   verifiedCodes: Set<string>;
   onProtectedAccess: (type: 'file' | 'summary', contentId: string, contentTitle: string, contentUrl?: string, onSuccess?: () => void) => void;
   onSummaryClick: (summaryId: string) => void;
+  // Optional props for course selection (used when adding content to courses)
+  showCourseSelection?: boolean;
+  courses?: { id: string; title: string }[];
+  defaultContentTarget?: "unit" | "course";
+  courseId?: string;
 }
 
 export default function FilesTab({
@@ -53,7 +58,11 @@ export default function FilesTab({
   contentAccessStatus,
   verifiedCodes,
   onProtectedAccess,
-  onSummaryClick
+  onSummaryClick,
+  showCourseSelection = false,
+  courses = [],
+  defaultContentTarget = "unit",
+  courseId = ""
 }: FilesTabProps) {
   const { user, isAdmin, adminRole } = useAuth();
   const isSuperAdmin = adminRole === "super_admin";
@@ -71,6 +80,10 @@ export default function FilesTab({
     file_url: "",
     file_type: "pdf"
   });
+
+  // Course selection state
+  const [contentTarget, setContentTarget] = useState<"unit" | "course">(defaultContentTarget);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>("");
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -117,9 +130,9 @@ export default function FilesTab({
       const payload = {
         ...newFile,
         file_url: resolvedFileUrl,
-        secondary_level: levelName,
-        unit_name: unitId,
-        course_id: null,
+        secondary_level: contentTarget === "unit" ? levelName : null,
+        unit_name: contentTarget === "unit" ? unitId : null,
+        course_id: contentTarget === "course" ? (courseId || selectedCourseId || null) : null,
         order_index: files.length,
       };
 
@@ -132,6 +145,8 @@ export default function FilesTab({
       setNewFile({ title: "", description: "", file_url: "", file_type: "pdf" });
       setFileUploadMode("url");
       setUploadedFileName("");
+      setContentTarget(defaultContentTarget);
+      setSelectedCourseId("");
       onFileAdded();
     } catch (error) {
       console.error("Error adding file:", error);
@@ -442,6 +457,52 @@ export default function FilesTab({
                   <option value="other" className="bg-zinc-900 text-zinc-100">Other</option>
                 </select>
               </div>
+
+              {/* Unit/Course Toggle - Only show if showCourseSelection is enabled */}
+              {showCourseSelection && courses.length > 0 && (
+                <div className="space-y-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700">
+                  <label className="block text-sm font-medium text-zinc-300">Assign content to:</label>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setContentTarget("unit")}
+                      className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                        contentTarget === "unit"
+                          ? "bg-gold/15 text-gold border border-gold/30"
+                          : "bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600"
+                      }`}
+                    >
+                      Regular Unit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setContentTarget("course")}
+                      className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                        contentTarget === "course"
+                          ? "bg-gold/15 text-gold border border-gold/30"
+                          : "bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600"
+                      }`}
+                    >
+                      Paid Course
+                    </button>
+                  </div>
+                  {contentTarget === "course" && (
+                    <select
+                      value={selectedCourseId}
+                      onChange={(e) => setSelectedCourseId(e.target.value)}
+                      className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                    >
+                      <option value="" className="bg-zinc-900 text-zinc-100">-- Select Course --</option>
+                      {courses.map((course) => (
+                        <option key={course.id} value={course.id.toString()} className="bg-zinc-900 text-zinc-100">
+                          {course.title}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              )}
+
               <div className="flex gap-3 pt-2">
                 <button
                   type="button"

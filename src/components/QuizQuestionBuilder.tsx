@@ -11,8 +11,10 @@ import {
   HelpCircle,
   Award,
   Sparkles,
+  CheckCircle2,
 } from "lucide-react";
 import type { QuizQuestion } from "../types/database";
+import { QuizImage } from "./quiz/QuizImage";
 
 interface QuizQuestionBuilderProps {
   quizId: string;
@@ -179,7 +181,8 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
         .eq("id", id);
 
       if (deleteError) throw deleteError;
-      await fetchQuestions();
+      // Optimistic UI: remove from state immediately
+      setQuestions(prev => prev.filter(q => q.id !== id));
     } catch (err: any) {
       setError(err?.message || "Failed to delete question");
     }
@@ -364,6 +367,21 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                   className="bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 w-full px-3 py-2.5 rounded-lg text-sm focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                   placeholder="https://example.com/image.jpg"
                 />
+                {/* Live Image Preview */}
+                {formData.image_url.trim() && (
+                  <div className="mt-3">
+                    <div className="flex items-center gap-2 mb-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                      <span className="text-xs font-medium text-emerald-400">Live Preview</span>
+                    </div>
+                    <QuizImage
+                      src={formData.image_url}
+                      alt="Question image preview"
+                      maxHeight="200px"
+                      className="max-w-full"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Options Grid */}

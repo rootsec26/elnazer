@@ -16,7 +16,6 @@ import {
   Edit3,
   Save,
   Mail,
-  Key,
   Users,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -148,13 +147,6 @@ export function SuperAdminPanel() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => navigate("/admin?tab=lecture_codes")}
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
-          >
-            <Key className="w-4 h-4" />
-            Lecture Codes
-          </button>
           <button
             onClick={refreshAdmins}
             className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg transition-colors"

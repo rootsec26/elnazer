@@ -3,65 +3,104 @@ import { supabase } from "../lib/supabase";
 import { QuizWithRatings } from "../types/database";
 import { queryCache, cacheTTL } from "../lib/queryCache";
 
-// Keep track of the inflight request to deduplicate simultaneous calls
-let inflightRequest: Promise<QuizWithRatings[]> | null = null;
+interface UseQuizzesOptions {
+    page?: number;
+    limit?: number;
+    searchTerm?: string;
+    courseFilter?: string;
+}
 
-export function useQuizzes() {
+interface UseQuizzesReturn {
+    quizzes: QuizWithRatings[];
+    loading: boolean;
+    totalCount: number;
+    currentPage: number;
+    totalPages: number;
+    setPage: (page: number) => void;
+    fetchQuizzes: (skipCache?: boolean) => Promise<void>;
+    deleteQuiz: (id: string) => Promise<void>;
+    updateStatus: (id: string, status: "approved" | "rejected") => Promise<void>;
+}
+
+const ITEMS_PER_PAGE = 20;
+
+export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
+    const {
+        page = 1,
+        limit = ITEMS_PER_PAGE,
+        searchTerm = "",
+        courseFilter = "",
+    } = options;
+
     const [quizzes, setQuizzes] = useState<QuizWithRatings[]>([]);
     const [loading, setLoading] = useState(true);
+    const [totalCount, setTotalCount] = useState(0);
+    const [currentPage, setCurrentPage] = useState(page);
+
+    const totalPages = Math.ceil(totalCount / limit);
 
     const fetchQuizzes = useCallback(async (skipCache = false) => {
         try {
             setLoading(true);
 
-            const cacheKey = "admin_quizzes_v2"; // Custom cache key for admin view
+            const cacheKey = `admin_quizzes_v3_page_${currentPage}_search_${searchTerm}_course_${courseFilter}`;
 
-            // Check cache first
-            if (!skipCache) {
-                const cached = queryCache.get<QuizWithRatings[]>(cacheKey);
+            // Check cache first (only for first page without search)
+            if (!skipCache && currentPage === 1 && !searchTerm && !courseFilter) {
+                const cached = queryCache.get<{ quizzes: QuizWithRatings[]; count: number }>(cacheKey);
                 if (cached) {
-                    setQuizzes(cached);
+                    setQuizzes(cached.quizzes);
+                    setTotalCount(cached.count);
                     setLoading(false);
                     return;
                 }
             }
 
-            // If there's an inflight request, wait for it instead of starting a new one
-            if (inflightRequest) {
-                const data = await inflightRequest;
-                setQuizzes(data);
-                setLoading(false);
-                return;
+            // Calculate range for server-side pagination
+            const from = (currentPage - 1) * limit;
+            const to = from + limit - 1;
+
+            // Build query
+            let query = supabase
+                .from("quizzes_with_ratings")
+                .select("*", { count: "exact" });
+
+            // Apply search filter
+            if (searchTerm) {
+                query = query.or(`title.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`);
             }
 
-            // Start a new request
-            inflightRequest = (async () => {
-                const { data, error } = await supabase
-                    .from("quizzes_with_ratings")
-                    .select("*")
-                    .order("created_at", { ascending: false });
+            // Apply course filter
+            if (courseFilter) {
+                query = query.eq("course_id", parseInt(courseFilter));
+            }
 
-                if (error) throw error;
-                return data || [];
-            })();
+            // Apply pagination and ordering
+            const { data, error, count } = await query
+                .order("created_at", { ascending: false })
+                .range(from, to);
 
-            const quizData = await inflightRequest;
+            if (error) throw error;
+
+            const quizData = data || [];
+            const total = count || 0;
+
             setQuizzes(quizData);
+            setTotalCount(total);
 
-            // Cache the result
-            queryCache.set(cacheKey, quizData, cacheTTL.summaries); // Reuse summaries TTL
+            // Cache first page results
+            if (currentPage === 1 && !searchTerm && !courseFilter) {
+                queryCache.set(cacheKey, { quizzes: quizData, count: total }, cacheTTL.summaries);
+            }
         } catch {
             // Fetch failed silently
         } finally {
-            inflightRequest = null;
             setLoading(false);
         }
-    }, []);
+    }, [currentPage, limit, searchTerm, courseFilter]);
 
     const deleteQuiz = async (id: string) => {
         try {
-            if (!confirm("Are you sure you want to delete this quiz?")) return;
-
             const { error } = await supabase
                 .from("quizzes")
                 .delete()
@@ -76,11 +115,9 @@ export function useQuizzes() {
                 return;
             }
 
-            // Update local state directly
-            setQuizzes(prev => prev.filter(q => q.id !== id));
-
-            // Invalidate cache
-            queryCache.delete("admin_quizzes_v2");
+            // Invalidate all quiz caches and refetch
+            queryCache.delete("admin_quizzes_v3_page_1__");
+            await fetchQuizzes(true);
         } catch (error: any) {
             alert(`Error deleting quiz: ${error?.message || "Unknown error"}`);
         }
@@ -95,14 +132,16 @@ export function useQuizzes() {
 
             if (error) throw error;
 
-            // Invalidate cache first
-            queryCache.delete("admin_quizzes_v2");
-            
-            // Refetch quizzes to get fresh data from database
+            // Invalidate all quiz caches and refetch
+            queryCache.delete("admin_quizzes_v3_page_1__");
             await fetchQuizzes(true);
         } catch (error: any) {
             alert(`Failed to update quiz status: ${error?.message || "Unknown error"}`);
         }
+    };
+
+    const setPage = (newPage: number) => {
+        setCurrentPage(newPage);
     };
 
     useEffect(() => {
@@ -112,6 +151,10 @@ export function useQuizzes() {
     return {
         quizzes,
         loading,
+        totalCount,
+        currentPage,
+        totalPages,
+        setPage,
         fetchQuizzes,
         deleteQuiz,
         updateStatus,

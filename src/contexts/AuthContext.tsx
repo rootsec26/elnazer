@@ -13,6 +13,10 @@ import { supabase } from "../lib/supabase";
 import { chatHelpers } from "../lib/supabase";
 import { getCurrentUser, clearCurrentUserCache } from "../lib/currentUser";
 
+const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
+const IDLE_CHECK_INTERVAL_MS = 60 * 1000; // check every 1 minute
+const ACTIVITY_EVENTS = ["mousedown", "keydown", "scroll", "touchstart"];
+
 interface BanStatus {
   is_banned: boolean;
   ban_type: string | null;
@@ -347,13 +351,85 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // ============================================
+  // IDLE SESSION TIMEOUT (15 minutes for admins)
+  // ============================================
+  useEffect(() => {
+    if (!isAdmin || !user) return;
+
+    let lastActivityTime = Date.now();
+    let checkInterval: ReturnType<typeof setInterval>;
+
+    const resetActivityTimer = () => {
+      lastActivityTime = Date.now();
+    };
+
+    const checkIdleTimeout = () => {
+      const elapsed = Date.now() - lastActivityTime;
+      if (elapsed >= IDLE_TIMEOUT_MS) {
+        // Admin has been idle for 15 minutes — force sign out
+        (async () => {
+          try {
+            await supabase.auth.signOut({ scope: "local" });
+            setUser(null);
+            setDisplayName(null);
+            setAvatarUrl(null);
+            setIsAdmin(false);
+            setIsAdminLoading(false);
+            setAdminRole(null);
+            setBanStatus(null);
+            clearCurrentUserCache();
+            navigate("/login", {
+              replace: true,
+              state: { flashMessage: "Session expired for security" },
+            });
+          } catch {
+            // Sign out failed silently
+          }
+        })();
+        return;
+      }
+    };
+
+    // Register activity listeners
+    ACTIVITY_EVENTS.forEach((event) => {
+      window.addEventListener(event, resetActivityTimer, { passive: true });
+    });
+
+    // Check every minute
+    checkInterval = setInterval(checkIdleTimeout, IDLE_CHECK_INTERVAL_MS);
+
+    return () => {
+      ACTIVITY_EVENTS.forEach((event) => {
+        window.removeEventListener(event, resetActivityTimer);
+      });
+      clearInterval(checkInterval);
+    };
+  }, [isAdmin, user, navigate]);
+
   const updateDisplayName = async (name: string) => {
     if (!user) throw new Error("No user logged in");
+    
+    // Sanitize display name: strip HTML, limit length
+    const sanitizedName = name
+      .replace(/<[^>]*>/g, '')
+      .replace(/[<>"'&]/g, '')
+      .trim()
+      .slice(0, 100);
+    
+    if (sanitizedName.length < 1) {
+      throw new Error("Display name cannot be empty");
+    }
+    
     const { error } = await supabase.auth.updateUser({
-      data: { display_name: name },
+      data: { display_name: sanitizedName },
     });
     if (error) throw error;
-    setDisplayName(name);
+    // Also update the profiles table to keep in sync
+    await supabase
+      .from("profiles")
+      .upsert({ id: user.id, display_name: sanitizedName }, { onConflict: "id" });
+    setDisplayName(sanitizedName);
   };
 
   const updateAvatar = async (file: File) => {

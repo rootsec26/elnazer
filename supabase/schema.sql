@@ -175,6 +175,8 @@ CREATE TABLE IF NOT EXISTS public.courses (
     instructor_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     price NUMERIC(10, 2),
     is_published BOOLEAN DEFAULT false,
+    academic_level TEXT,
+    course_image TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );

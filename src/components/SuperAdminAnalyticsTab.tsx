@@ -101,9 +101,50 @@ export function SuperAdminAnalyticsTab() {
 
   const loadOverview = async () => {
     setLoading(true);
-    const { data, error } = await supabase.rpc("get_all_courses_progress");
-    if (!error && data) {
-      setCoursesProgress(data);
+    // Fetch courses with enrollment counts (replaces deprecated get_all_courses_progress RPC)
+    const { data: coursesData } = await supabase
+      .from("courses")
+      .select("id, title")
+      .order("title");
+
+    if (coursesData) {
+      const courseIds = coursesData.map((c: any) => c.id);
+
+      // Fetch enrollment counts for all courses in parallel
+      const enrollmentResults = await Promise.all(
+        courseIds.map(async (courseId: string) => {
+          const { count } = await supabase
+            .from("enrollments")
+            .select("*", { count: "exact", head: true })
+            .eq("course_id", courseId)
+            .eq("status", "active");
+          return { courseId, count: count || 0 };
+        })
+      );
+
+      const enrollmentMap = new Map(enrollmentResults.map(e => [e.courseId, e.count]));
+
+      // Fetch video counts for all courses in parallel
+      const videoResults = await Promise.all(
+        courseIds.map(async (courseId: string) => {
+          const { count } = await supabase
+            .from("course_videos")
+            .select("*", { count: "exact", head: true })
+            .eq("course_id", courseId);
+          return { courseId, count: count || 0 };
+        })
+      );
+
+      const videoMap = new Map(videoResults.map(v => [v.courseId, v.count]));
+
+      setCoursesProgress(
+        coursesData.map((c: any) => ({
+          course_id: c.id,
+          course_title: c.title,
+          total_students: enrollmentMap.get(c.id) || 0,
+          total_videos: videoMap.get(c.id) || 0,
+        }))
+      );
     }
     setLoading(false);
   };
@@ -246,21 +287,8 @@ export function SuperAdminAnalyticsTab() {
                       <span className="font-medium">{course.total_videos}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-zinc-500">Students:</span>
+                      <span className="text-zinc-500">Enrolled Students:</span>
                       <span className="font-medium">{course.total_students}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-zinc-500">Completion:</span>
-                      <span className={`font-medium ${
-                        course.avg_completion_rate >= 70 ? "text-green-600" : 
-                        course.avg_completion_rate >= 40 ? "text-yellow-600" : "text-red-600"
-                      }`}>
-                        {course.avg_completion_rate}%
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-zinc-500">Total Views:</span>
-                      <span className="font-medium">{course.total_video_views}</span>
                     </div>
                   </div>
                 </CardContent>

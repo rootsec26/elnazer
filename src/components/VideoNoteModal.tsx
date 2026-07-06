@@ -6,6 +6,7 @@ import {
   StickyNote, Bookmark
 } from 'lucide-react';
 import { Button, Input, Textarea, Badge, ScrollArea } from './ui';
+import { sanitizeTextInput, validateSafeText } from '../utils/sanitize';
 
 interface VideoNoteModalProps {
   isOpen: boolean;
@@ -71,6 +72,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [charCount, setCharCount] = useState(0);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const MAX_CHARS = 1000;
 
   // Load existing note data if editing
@@ -127,14 +129,27 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
   const handleSave = () => {
     if (!noteText.trim()) return;
     
+    // Validate note text
+    const error = validateSafeText(noteText, 'Note');
+    if (error) {
+      setValidationError(error);
+      return;
+    }
+    
+    setValidationError(null);
+    
+    // Sanitize inputs before saving
+    const safeText = sanitizeTextInput(noteText);
+    const safeTitle = sanitizeTextInput(noteTitle);
+    
     onSave({
-      noteText: noteText.trim(),
-      noteTitle: noteTitle.trim(),
+      noteText: safeText,
+      noteTitle: safeTitle,
       colorTag: selectedColor,
       isPinned,
       isImportant,
       isPublic,
-      tags
+      tags: tags.map(t => sanitizeTextInput(t))
     });
     
     onClose();
@@ -280,6 +295,9 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       {charCount}/{MAX_CHARS}
                     </span>
                   </div>
+                  {validationError && (
+                    <p className="mt-1 text-xs text-red-400">{validationError}</p>
+                  )}
                 </div>
 
                 {/* Color Selection */}

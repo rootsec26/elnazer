@@ -33,7 +33,8 @@ export async function middleware(request: Request): Promise<Response | undefined
     return;
   }
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { session } } = await supabase.auth.getSession();
+  const user = session?.user;
 
   // Protected routes - redirect unauthenticated users to /login
   const protectedPaths: string[] = [

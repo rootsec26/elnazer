@@ -4,6 +4,7 @@ import { Award, ChevronDown, X, Loader2 } from "lucide-react";
 
 interface AddQuizFormProps {
   unitId: number;
+  courseId?: string;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -13,7 +14,7 @@ interface QuizOption {
   title: string;
 }
 
-export default function AddQuizForm({ unitId, onClose, onSuccess }: AddQuizFormProps) {
+export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: AddQuizFormProps) {
   const [availableQuizzes, setAvailableQuizzes] = useState<QuizOption[]>([]);
   const [selectedQuizId, setSelectedQuizId] = useState("");
   const [loadingQuizzes, setLoadingQuizzes] = useState(true);
@@ -24,10 +25,17 @@ export default function AddQuizForm({ unitId, onClose, onSuccess }: AddQuizFormP
     const fetchQuizzes = async () => {
       setLoadingQuizzes(true);
       try {
-        const { data, error } = await supabase
+        let query = supabase
           .from("quizzes")
           .select("id, title")
           .order("created_at", { ascending: false });
+
+        // In course mode, only show quizzes not yet assigned to a course
+        if (courseId) {
+          query = query.is("course_id", null);
+        }
+
+        const { data, error } = await query;
         if (error) {
           console.warn("Could not fetch quizzes for dropdown:", error.message);
         } else {
@@ -40,7 +48,7 @@ export default function AddQuizForm({ unitId, onClose, onSuccess }: AddQuizFormP
       }
     };
     fetchQuizzes();
-  }, []);
+  }, [courseId]);
 
   const selectedQuiz = availableQuizzes.find((q) => q.id === selectedQuizId);
 
@@ -54,21 +62,34 @@ export default function AddQuizForm({ unitId, onClose, onSuccess }: AddQuizFormP
     setLoading(true);
     setError(null);
 
-    const title = selectedQuiz!.title;
-    const quizUrl = `/quizzes/attempt/${selectedQuizId}`;
-
     try {
-      console.log("Submitting quiz item:", { unit_id: unitId, type: "quiz", title, url: quizUrl });
-      const { error } = await supabase
-        .from("content_items")
-        .insert({ unit_id: unitId, type: "quiz", title, url: quizUrl });
-      if (error) {
-        console.error("Database error inserting quiz:", error);
-        setError(error.message);
+      if (courseId) {
+        // Course mode: update quiz with course_id
+        const { error } = await supabase
+          .from("quizzes")
+          .update({ course_id: courseId })
+          .eq("id", selectedQuizId);
+        if (error) {
+          console.error("Database error linking quiz to course:", error);
+          setError(error.message);
+        } else {
+          onSuccess();
+          onClose();
+        }
       } else {
-        console.log("Success inserting quiz item");
-        onSuccess();
-        onClose();
+        // Unit mode: insert into content_items
+        const title = selectedQuiz!.title;
+        const quizUrl = `/quizzes/attempt/${selectedQuizId}`;
+        const { error } = await supabase
+          .from("content_items")
+          .insert({ unit_id: unitId, type: "quiz", title, url: quizUrl });
+        if (error) {
+          console.error("Database error inserting quiz:", error);
+          setError(error.message);
+        } else {
+          onSuccess();
+          onClose();
+        }
       }
     } catch (err: any) {
       console.error("Unexpected exception in handleSubmit:", err);
@@ -142,7 +163,7 @@ export default function AddQuizForm({ unitId, onClose, onSuccess }: AddQuizFormP
               <div>
                 <p className="text-white text-sm font-medium">{selectedQuiz.title}</p>
                 <p className="text-blue-400 text-xs mt-0.5">
-                  → /quizzes/attempt/{selectedQuiz.id}
+                  → {courseId ? `Linked to course` : `/quizzes/attempt/${selectedQuiz.id}`}
                 </p>
               </div>
             </div>

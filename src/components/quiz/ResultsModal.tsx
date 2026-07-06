@@ -1,4 +1,5 @@
 import { X, CheckCircle, XCircle, Clock, Target, Star } from "lucide-react";
+import { QuizImage } from "./QuizImage";
 
 interface QuestionResult {
   questionId: string;
@@ -8,6 +9,7 @@ interface QuestionResult {
   correctAnswer: number;
   isCorrect: boolean;
   points: number;
+  image_url?: string | null;
 }
 
 interface ResultsModalProps {
@@ -17,6 +19,13 @@ interface ResultsModalProps {
   totalQuestions: number;
   timeTaken: number;
   detailedResults: QuestionResult[];
+  displaySettings?: {
+    show_score_only?: boolean;
+    show_full_answers?: boolean;
+    results_visibility_mode?: string;
+    results_released?: boolean;
+    results_visible_at?: string | null;
+  } | null;
 }
 
 export function ResultsModal({
@@ -26,13 +35,65 @@ export function ResultsModal({
   totalQuestions,
   timeTaken,
   detailedResults,
+  displaySettings,
 }: ResultsModalProps) {
   if (!isOpen) return null;
+
+  // Check if results should be shown based on visibility mode
+  const canShowResults = (() => {
+    const mode = displaySettings?.results_visibility_mode;
+    if (!mode || mode === "immediate") return true;
+    if (mode === "delayed") {
+      const visibleAt = displaySettings?.results_visible_at;
+      if (visibleAt) return new Date() >= new Date(visibleAt);
+      return false;
+    }
+    if (mode === "manual") {
+      return displaySettings?.results_released === true;
+    }
+    return false;
+  })();
+
+  if (!canShowResults) {
+    return (
+      <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div className="bg-white dark:bg-[#070A0F] rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.4)] max-w-md w-full border border-gray-200 dark:border-white/[0.08] p-8 text-center">
+          <div className="w-20 h-20 bg-amber-100 dark:bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Clock className="w-10 h-10 text-amber-500 dark:text-amber-400" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+            Results Not Available Yet
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">
+            {displaySettings?.results_visibility_mode === "delayed" && displaySettings?.results_visible_at
+              ? `Results will be available on ${new Date(displaySettings.results_visible_at).toLocaleDateString("en-US", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}`
+              : "Results will be released by the teacher later."}
+          </p>
+          <button
+            onClick={onClose}
+            className="w-full py-3 bg-gradient-to-br from-gold to-gold-light text-brand-navy dark:text-brand-black font-semibold rounded-lg hover:from-gold-light hover:to-gold hover:shadow-[0_0_25px_rgba(226,183,85,0.4)] hover:-translate-y-0.5 transition-all duration-300"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const percentage = Math.round((score / totalQuestions) * 100);
   const passed = percentage >= 70;
   const minutes = Math.floor(timeTaken / 60);
   const seconds = timeTaken % 60;
+
+  const showScoreOnly = displaySettings?.show_score_only === true;
+  const showFullAnswers = displaySettings?.show_full_answers !== false;
 
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
@@ -74,29 +135,42 @@ export function ResultsModal({
           </div>
 
           {/* Stats Grid */}
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
-              <Star className="w-6 h-6 text-gold mx-auto mb-2" />
-              <div className="text-3xl font-bold text-gray-900 dark:text-white">{percentage}%</div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">Accuracy</div>
-            </div>
-            <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
-              <Target className="w-6 h-6 text-gold mx-auto mb-2" />
-              <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                {score}/{totalQuestions}
+          {showScoreOnly || !showFullAnswers ? (
+            <div className="flex justify-center mb-8">
+              <div className="text-center p-6 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
+                <Star className="w-8 h-8 text-gold mx-auto mb-3" />
+                <div className="text-5xl font-bold text-gray-900 dark:text-white">{percentage}%</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                  {score} / {totalQuestions} correct
+                </div>
               </div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">Score</div>
             </div>
-            <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
-              <Clock className="w-6 h-6 text-gold mx-auto mb-2" />
-              <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                {minutes}:{String(seconds).padStart(2, "0")}
+          ) : (
+            <div className="grid grid-cols-3 gap-4 mb-8">
+              <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
+                <Star className="w-6 h-6 text-gold mx-auto mb-2" />
+                <div className="text-3xl font-bold text-gray-900 dark:text-white">{percentage}%</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">Accuracy</div>
               </div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">Time Taken</div>
+              <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
+                <Target className="w-6 h-6 text-gold mx-auto mb-2" />
+                <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                  {score}/{totalQuestions}
+                </div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">Score</div>
+              </div>
+              <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
+                <Clock className="w-6 h-6 text-gold mx-auto mb-2" />
+                <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                  {minutes}:{String(seconds).padStart(2, "0")}
+                </div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">Time Taken</div>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Answer Review */}
+          {!showScoreOnly && showFullAnswers && (
           <div className="space-y-3">
             <h3 className="font-semibold text-gray-700 dark:text-gray-300 mb-3">Answer Review</h3>
             {detailedResults.map((result, index) => (
@@ -126,6 +200,15 @@ export function ResultsModal({
                     <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-2">
                       {result.questionText}
                     </p>
+                    {result.image_url && (
+                      <div className="mt-2">
+                        <QuizImage
+                          src={result.image_url}
+                          alt={`Question ${index + 1} illustration`}
+                          maxHeight="150px"
+                        />
+                      </div>
+                    )}
                     {!result.isCorrect && (
                       <div className="mt-2 text-xs space-y-1">
                         <div className="text-red-600 dark:text-red-400">
@@ -153,6 +236,7 @@ export function ResultsModal({
               </div>
             ))}
           </div>
+          )}
         </div>
 
         {/* Footer */}

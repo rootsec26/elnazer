@@ -8,6 +8,7 @@ import {
   MoreHorizontal, Sparkles
 } from 'lucide-react';
 import { Input, Button, Badge, ScrollArea, Separator } from './ui';
+import { sanitizeTextInput, validateSafeText } from '../utils/sanitize';
 
 // Categories for filtering
 const CATEGORIES = [
@@ -229,7 +230,17 @@ const TermDetailView: React.FC<{
 
   const handleSaveNote = async () => {
     if (!selectedTerm) return;
-    await addNote(selectedTerm.id, noteText);
+    
+    // Validate note content
+    const error = validateSafeText(noteText, 'Note');
+    if (error) {
+      console.warn(error);
+      return;
+    }
+    
+    // Sanitize before saving
+    const safeNote = sanitizeTextInput(noteText);
+    await addNote(selectedTerm.id, safeNote);
     setShowNoteInput(false);
   };
 

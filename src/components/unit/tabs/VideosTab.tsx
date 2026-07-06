@@ -28,6 +28,14 @@ interface VideosTabProps {
   contentAccessStatus: Record<string, { requiresCode: boolean }>;
   verifiedCodes: Set<string>;
   onProtectedAccess: (type: 'video', contentId: string, contentTitle: string, contentUrl?: string, onSuccess?: () => void) => void;
+  contentLockStatus?: Record<string, { hasAccess: boolean; lockReason: string | null }>;
+  contentProgress?: Record<string, { is_completed: boolean; completion_percentage: number; quiz_score: number | null }>;
+  onVideoProgress?: (videoId: string, percentage: number) => void;
+  // Optional props for course selection (used when adding content to courses)
+  showCourseSelection?: boolean;
+  courses?: { id: string; title: string }[];
+  defaultContentTarget?: "unit" | "course";
+  courseId?: string;
 }
 
 export default function VideosTab({
@@ -38,7 +46,14 @@ export default function VideosTab({
   onVideoDeleted,
   contentAccessStatus,
   verifiedCodes,
-  onProtectedAccess
+  onProtectedAccess,
+  contentLockStatus = {},
+  contentProgress = {},
+  onVideoProgress,
+  showCourseSelection = false,
+  courses = [],
+  defaultContentTarget = "unit",
+  courseId = ""
 }: VideosTabProps) {
   const { user, isAdmin, adminRole } = useAuth();
   const isSuperAdmin = adminRole === "super_admin";
@@ -57,6 +72,10 @@ export default function VideosTab({
     language: "en" as "ar" | "en",
     lecture_code_id: ""
   });
+
+  // Course selection state
+  const [contentTarget, setContentTarget] = useState<"unit" | "course">(defaultContentTarget);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>("");
 
   const handleVideoFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -98,9 +117,9 @@ export default function VideosTab({
       const payload = {
         ...newVideo,
         video_url: resolvedVideoUrl,
-        secondary_level: levelName,
-        unit_name: unitId,
-        course_id: null,
+        secondary_level: contentTarget === "unit" ? levelName : null,
+        unit_name: contentTarget === "unit" ? unitId : null,
+        course_id: contentTarget === "course" ? (courseId || selectedCourseId || null) : null,
         lecture_code_id: newVideo.lecture_code_id || null,
         order_index: videos.length,
       };
@@ -114,6 +133,8 @@ export default function VideosTab({
       setNewVideo({ title: "", description: "", video_url: "", language: "en", lecture_code_id: "" });
       setVideoUploadMode("upload");
       setUploadedVideoFileName("");
+      setContentTarget(defaultContentTarget);
+      setSelectedCourseId("");
       onVideoAdded();
     } catch (error) {
       console.error("Error adding video:", error);
@@ -142,6 +163,15 @@ export default function VideosTab({
       window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
       return;
     }
+
+    const lockKey = `video-${video.id}`;
+    const lockStatus = contentLockStatus[lockKey];
+    
+    if (lockStatus && !lockStatus.hasAccess) {
+      toast.error(lockStatus.lockReason || 'Content is locked. Complete the previous content first.');
+      return;
+    }
+
     onProtectedAccess('video', video.id, video.title, video.video_url, () => {
       window.open(video.video_url, '_blank', 'noopener,noreferrer');
     });
@@ -181,64 +211,113 @@ export default function VideosTab({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {videos.map((video) => (
-            <div key={video.id} className="modern-card overflow-hidden group relative">
-              {/* Delete Button - Super Admin Only */}
-              {isSuperAdmin && (
-                <button
-                  onClick={() => handleDeleteVideo(video.id)}
-                  className="absolute top-3 right-3 p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors z-10 bg-white/90 dark:bg-black/50"
-                  title="Delete video"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              )}
-              <div 
-                className="aspect-video bg-slate-100 dark:bg-slate-900 relative video-protected-container overflow-hidden cursor-pointer"
-                onClick={() => handleVideoClick(video)}
-              >
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                    {contentAccessStatus[`video-${video.id}`]?.requiresCode && !verifiedCodes.has(`video-${video.id}`) ? (
-                      <Lock className="w-8 h-8 text-white" />
-                    ) : (
-                      <PlayCircle className="w-8 h-8 text-white" />
-                    )}
+          {videos.map((video) => {
+            const lockKey = `video-${video.id}`;
+            const lockStatus = contentLockStatus[lockKey];
+            const progress = contentProgress[lockKey];
+            const isLocked = lockStatus && !lockStatus.hasAccess;
+            const isCompleted = progress?.is_completed || false;
+            const completionPercentage = progress?.completion_percentage || 0;
+
+            return (
+              <div key={video.id} className={`modern-card overflow-hidden group relative ${isLocked ? 'opacity-60' : ''}`}>
+                {/* Delete Button - Super Admin Only */}
+                {isSuperAdmin && (
+                  <button
+                    onClick={() => handleDeleteVideo(video.id)}
+                    className="absolute top-3 right-3 p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors z-10 bg-white/90 dark:bg-black/50"
+                    title="Delete video"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+
+                {/* Completion Badge */}
+                {isCompleted && (
+                  <div className="absolute top-3 left-3 z-10 bg-emerald-500 text-white text-xs px-2 py-1 rounded-full font-medium flex items-center gap-1">
+                    <span>✓</span> Completed
                   </div>
-                </div>
-                {contentAccessStatus[`video-${video.id}`]?.requiresCode && !verifiedCodes.has(`video-${video.id}`) && (
-                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                )}
+
+                {/* Lock Overlay */}
+                {isLocked && (
+                  <div className="absolute inset-0 bg-black/70 z-20 flex items-center justify-center cursor-not-allowed" onClick={() => {
+                    toast.error(lockStatus?.lockReason || 'Content is locked');
+                  }}>
                     <div className="text-center text-white">
                       <Lock className="w-12 h-12 mx-auto mb-2 opacity-80" />
-                      <p className="text-sm">Access Code Required</p>
+                      <p className="text-sm font-medium">Complete previous content first</p>
+                      <p className="text-xs text-gray-300 mt-1">Watch 85% or score 60% to unlock</p>
                     </div>
                   </div>
                 )}
-                {video.duration && (
-                  <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
-                    {formatDuration(video.duration)}
+
+                <div 
+                  className={`aspect-video bg-slate-100 dark:bg-slate-900 relative video-protected-container overflow-hidden ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                  onClick={() => !isLocked && handleVideoClick(video)}
+                >
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                      {contentAccessStatus[`video-${video.id}`]?.requiresCode && !verifiedCodes.has(`video-${video.id}`) ? (
+                        <Lock className="w-8 h-8 text-white" />
+                      ) : (
+                        <PlayCircle className="w-8 h-8 text-white" />
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
-              <div className="p-4">
-                <h3 className="font-semibold text-slate-900 dark:text-white mb-1 group-hover:text-brand-blue transition-colors">
-                  {video.title}
-                </h3>
-                {video.description && (
-                  <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
-                    {video.description}
-                  </p>
-                )}
-                <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-                  <span className={`px-2 py-1 rounded ${video.language === "ar" ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"}`}>
-                    {video.language === "ar" ? "Arabic" : "English"}
-                  </span>
-                  <span>•</span>
-                  <span>{new Date(video.created_at).toLocaleDateString()}</span>
+                  {contentAccessStatus[`video-${video.id}`]?.requiresCode && !verifiedCodes.has(`video-${video.id}`) && (
+                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                      <div className="text-center text-white">
+                        <Lock className="w-12 h-12 mx-auto mb-2 opacity-80" />
+                        <p className="text-sm">Access Code Required</p>
+                      </div>
+                    </div>
+                  )}
+                  {video.duration && (
+                    <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                      {formatDuration(video.duration)}
+                    </div>
+                  )}
+
+                  {/* Progress Bar */}
+                  {completionPercentage > 0 && !isCompleted && (
+                    <div className="absolute bottom-0 left-0 right-0 bg-black/50 p-2">
+                      <div className="w-full bg-gray-600 rounded-full h-1.5">
+                        <div 
+                          className="bg-brand-gold h-1.5 rounded-full transition-all" 
+                          style={{ width: `${completionPercentage}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-white text-center mt-1">{Math.round(completionPercentage)}% watched</p>
+                    </div>
+                  )}
+                </div>
+                <div className="p-4">
+                  <h3 className={`font-semibold mb-1 transition-colors ${isLocked ? 'text-gray-400' : 'text-slate-900 dark:text-white group-hover:text-brand-blue'}`}>
+                    {video.title}
+                  </h3>
+                  {video.description && (
+                    <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
+                      {video.description}
+                    </p>
+                  )}
+                  <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+                    <span className={`px-2 py-1 rounded ${video.language === "ar" ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"}`}>
+                      {video.language === "ar" ? "Arabic" : "English"}
+                    </span>
+                    <span>•</span>
+                    <span>{new Date(video.created_at).toLocaleDateString()}</span>
+                    {isCompleted && (
+                      <>
+                        <span>•</span>
+                        <span className="text-emerald-500 font-medium">✓ Done</span>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -372,6 +451,52 @@ export default function VideosTab({
                   <option value="ar" className="bg-zinc-900 text-zinc-100">Arabic</option>
                 </select>
               </div>
+
+              {/* Unit/Course Toggle - Only show if showCourseSelection is enabled */}
+              {showCourseSelection && courses.length > 0 && (
+                <div className="space-y-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700">
+                  <label className="block text-sm font-medium text-zinc-300">Assign content to:</label>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setContentTarget("unit")}
+                      className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                        contentTarget === "unit"
+                          ? "bg-gold/15 text-gold border border-gold/30"
+                          : "bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600"
+                      }`}
+                    >
+                      Regular Unit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setContentTarget("course")}
+                      className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                        contentTarget === "course"
+                          ? "bg-gold/15 text-gold border border-gold/30"
+                          : "bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600"
+                      }`}
+                    >
+                      Paid Course
+                    </button>
+                  </div>
+                  {contentTarget === "course" && (
+                    <select
+                      value={selectedCourseId}
+                      onChange={(e) => setSelectedCourseId(e.target.value)}
+                      className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                    >
+                      <option value="" className="bg-zinc-900 text-zinc-100">-- Select Course --</option>
+                      {courses.map((course) => (
+                        <option key={course.id} value={course.id.toString()} className="bg-zinc-900 text-zinc-100">
+                          {course.title}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-zinc-300 mb-1">
                   Lecture Code ID <span className="text-zinc-500">(Optional)</span>

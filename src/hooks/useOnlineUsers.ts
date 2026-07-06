@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { RealtimeChannel, AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { getCurrentUser } from '../lib/currentUser';
@@ -14,11 +14,11 @@ export function useOnlineUsers() {
   const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
   const [onlineCount, setOnlineCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [subscription, setSubscription] = useState<RealtimeChannel | null>(null);
+  const channelRef = useRef<RealtimeChannel | null>(null);
 
   // Track user presence
   const trackPresence = useCallback(async () => {
-    if (!subscription) {
+    if (!channelRef.current) {
       const user = await getCurrentUser();
       const userId = user?.id || 'anonymous';
 
@@ -36,13 +36,11 @@ export function useOnlineUsers() {
           const presenceState = channel.presenceState();
           const onlineUserIds = Object.keys(presenceState);
 
-          // Update online count
           setOnlineCount(onlineUserIds.length);
 
-          // Update online users list (simplified - in real app you'd fetch user details)
           const onlineUsersList = onlineUserIds.map(id => ({
             id,
-            email: 'user@example.com', // This would come from user metadata
+            email: 'user@example.com',
             last_seen: new Date().toISOString(),
             is_online: true
           }));
@@ -73,9 +71,9 @@ export function useOnlineUsers() {
         });
       }
 
-      setSubscription(channel);
+      channelRef.current = channel;
     }
-  }, [subscription]);
+  }, []);
 
   // Initialize presence tracking
   useEffect(() => {
@@ -86,14 +84,13 @@ export function useOnlineUsers() {
       })
       .finally(() => setLoading(false));
 
-    // Cleanup subscription on unmount
+    // Cleanup subscription on unmount — use ref to avoid stale closure
     return () => {
-      if (subscription) {
-        subscription.unsubscribe();
-        setSubscription(null);
+      if (channelRef.current) {
+        channelRef.current.unsubscribe();
+        channelRef.current = null;
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trackPresence]);
 
   // Handle auth state changes
@@ -101,21 +98,20 @@ export function useOnlineUsers() {
     const { data: { subscription: authSubscription } } = supabase.auth.onAuthStateChange(
       async (event: AuthChangeEvent, session: Session | null) => {
         if (event === 'SIGNED_IN' && session?.user) {
-          // Re-track presence when user signs in - only if subscription exists and is subscribed
-          if (subscription && subscription.state === 'joined') {
-            await subscription.track({
+          const ch = channelRef.current;
+          if (ch && ch.state === 'joined') {
+            await ch.track({
               user_id: session.user.id,
               online_at: new Date().toISOString(),
             });
           } else {
-            // If no valid subscription, re-initialize presence tracking
             await trackPresence();
           }
         } else if (event === 'SIGNED_OUT') {
-          // Clean up presence when user signs out
-          if (subscription) {
-            subscription.unsubscribe();
-            setSubscription(null);
+          const ch = channelRef.current;
+          if (ch) {
+            ch.unsubscribe();
+            channelRef.current = null;
             setOnlineCount(0);
             setOnlineUsers([]);
           }

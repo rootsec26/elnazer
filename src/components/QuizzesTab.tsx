@@ -27,13 +27,27 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 import { QuizWithRatings } from "../types/database";
 import { supabase } from "../lib/supabase";
+import { toast } from "react-hot-toast";
 import { QuizQuestionBuilder } from "./QuizQuestionBuilder";
 import { CreateQuizModal } from "./CreateQuizModal";
+import { ConfirmActionModal, CRITICAL_ACTIONS } from "./ui/ConfirmActionModal";
+
+interface CourseItem {
+  id: number;
+  title: string;
+}
 
 interface QuizzesTabProps {
   quizzes: QuizWithRatings[];
+  totalCount?: number;
+  currentPage?: number;
+  totalPages?: number;
+  onPageChange?: (page: number) => void;
   onDeleteQuiz: (id: string) => void;
   onUpdateStatus: (id: string, status: "approved" | "rejected") => void;
+  onSearch?: (term: string) => void;
+  onCourseFilter?: (courseId: string) => void;
+  isLoading?: boolean;
 }
 
 interface DisplaySettingsMap {
@@ -49,15 +63,22 @@ interface DisplaySettingsMap {
 
 export function QuizzesTab({
   quizzes,
+  totalCount = 0,
+  currentPage: externalPage = 1,
+  totalPages: externalTotalPages = 1,
+  onPageChange,
   onDeleteQuiz,
   onUpdateStatus,
+  onSearch,
+  onCourseFilter,
+  isLoading = false,
 }: QuizzesTabProps) {
   const { user, adminRole } = useAuth();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<"date" | "title">("date");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(externalPage);
   const [editingControlsId, setEditingControlsId] = useState<string | null>(null);
   const [showCreateQuiz, setShowCreateQuiz] = useState(false);
   const [controlsDraft, setControlsDraft] = useState<Record<string, {
@@ -72,11 +93,18 @@ export function QuizzesTab({
     anti_cheat_tab_switch_limit: string;
     shuffle_questions: boolean;
     max_attempts: string;
+    results_visible_at: string;
   }>>({});
   const [savingControlsId, setSavingControlsId] = useState<string | null>(null);
   const [displaySettings, setDisplaySettings] = useState<DisplaySettingsMap>({});
   const [loadingSettings, setLoadingSettings] = useState(false);
   const [activeQuizIdForQuestions, setActiveQuizIdForQuestions] = useState<string | null>(null);
+  const [courses, setCourses] = useState<CourseItem[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>("");
+  const [releasingQuizId, setReleasingQuizId] = useState<string | null>(null);
+  const [pendingDeleteQuizId, setPendingDeleteQuizId] = useState<string | null>(null);
+  const [pendingDeleteQuizTitle, setPendingDeleteQuizTitle] = useState<string>("");
+  const [isDeletingQuiz, setIsDeletingQuiz] = useState(false);
   const itemsPerPage = 10;
 
   const quizIds = useMemo(() => quizzes.map((q) => q.id), [quizzes]);
@@ -119,15 +147,29 @@ export function QuizzesTab({
     fetchDisplaySettings();
   }, [fetchDisplaySettings]);
 
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("courses")
+          .select("id, title")
+          .order("title");
+
+        if (error) {
+          console.error("[QuizzesTab] Failed to fetch courses:", error);
+          return;
+        }
+        setCourses(data || []);
+      } catch (err) {
+        console.error("[QuizzesTab] Failed to fetch courses:", err);
+      }
+    };
+    fetchCourses();
+  }, []);
+
   const filteredQuizzes = useMemo(() => {
     let filtered = quizzes;
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (quiz) =>
-          quiz.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (quiz.description && quiz.description.toLowerCase().includes(searchTerm.toLowerCase()))
-      );
-    }
+    // Client-side sorting only (search and filtering are server-side now)
     filtered.sort((a, b) => {
       let aValue: any, bValue: any;
       switch (sortBy) {
@@ -148,28 +190,37 @@ export function QuizzesTab({
       }
     });
     return filtered;
-  }, [quizzes, searchTerm, sortBy, sortOrder]);
+  }, [quizzes, sortBy, sortOrder]);
 
-  const totalPages = Math.ceil(filteredQuizzes.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
+  // Use server-side pagination if available, otherwise fallback to client-side
+  const useServerPagination = !!onPageChange;
+  const effectiveTotalPages = useServerPagination ? externalTotalPages : Math.ceil(quizzes.length / itemsPerPage);
+  const effectiveCurrentPage = useServerPagination ? externalPage : currentPage;
+  const startIndex = (effectiveCurrentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const currentQuizzes = filteredQuizzes.slice(startIndex, endIndex);
+  const currentQuizzes = useServerPagination ? filteredQuizzes : filteredQuizzes.slice(startIndex, endIndex);
 
   useMemo(() => {
     setCurrentPage(1);
   }, [searchTerm, sortBy, sortOrder]);
 
-  const handleReleaseResults = async (quiz: QuizWithRatings) => {
+  const handleToggleResultsRelease = async (quiz: QuizWithRatings) => {
+    const currentlyReleased =
+      displaySettings[quiz.id]?.results_released === true ||
+      (quiz as any).results_released === true;
+    const newReleasedState = !currentlyReleased;
+
+    setReleasingQuizId(quiz.id);
     try {
       const settings = displaySettings[quiz.id];
       const sendNotifications = settings?.send_notification_on_release !== false;
 
-      // Attempt to upsert display settings — non-fatal if table doesn't exist yet
+      // Upsert display settings — non-fatal if table doesn't exist yet
       const { error: upsertError } = await supabase
         .from("quiz_display_settings")
         .upsert({
           quiz_id: quiz.id,
-          results_released: true,
+          results_released: newReleasedState,
           show_score_only: settings?.show_score_only ?? false,
           show_full_answers: settings?.show_full_answers ?? true,
           send_notification_on_release: settings?.send_notification_on_release ?? true,
@@ -183,10 +234,11 @@ export function QuizzesTab({
       // Also update the quiz table column for backward compatibility
       await supabase
         .from("quizzes")
-        .update({ results_released: true })
+        .update({ results_released: newReleasedState })
         .eq("id", quiz.id);
 
-      if (sendNotifications) {
+      // Send notifications only when publishing (not when hiding)
+      if (newReleasedState && sendNotifications) {
         const { data: attempts, error: attemptsError } = await supabase
           .from("quiz_attempts")
           .select("user_id, score, total_questions")
@@ -214,10 +266,134 @@ export function QuizzesTab({
       }
 
       await fetchDisplaySettings();
-      alert(`Results released for "${quiz.title}"! Students have been notified.`);
+      toast.success(
+        newReleasedState
+          ? `Results published for "${quiz.title}"`
+          : `Results hidden for "${quiz.title}"`,
+        { duration: 2500 }
+      );
     } catch (error) {
-      console.error("Error releasing quiz results:", error);
-      alert("Error releasing results. Please try again.");
+      console.error("Error toggling results release:", error);
+      toast.error("Failed to update results visibility. Please try again.");
+    } finally {
+      setReleasingQuizId(null);
+    }
+  };
+
+  // Update delayed release time for a quiz
+  const handleUpdateDelayedReleaseTime = async (quizId: string, newTime: string) => {
+    const isoTime = toSafeISO(newTime);
+    if (!isoTime) {
+      toast.error("Invalid date/time format");
+      return;
+    }
+
+    try {
+      // Update quiz_display_settings
+      const { error: settingsError } = await supabase
+        .from("quiz_display_settings")
+        .upsert({
+          quiz_id: quizId,
+          results_visible_at: isoTime,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "quiz_id" });
+
+      if (settingsError) {
+        console.warn("Could not update quiz_display_settings (non-fatal):", settingsError.message);
+      }
+
+      // Also update quizzes table for backward compatibility
+      await supabase
+        .from("quizzes")
+        .update({ results_visible_at: isoTime })
+        .eq("id", quizId);
+
+      await fetchDisplaySettings();
+      toast.success("Release time updated successfully", { duration: 2000 });
+    } catch (error) {
+      console.error("Error updating release time:", error);
+      toast.error("Failed to update release time. Please try again.");
+    }
+  };
+
+  // Publish results and notify students (for Manual mode)
+  const handlePublishAndNotify = async (quiz: QuizWithRatings) => {
+    const currentlyReleased =
+      displaySettings[quiz.id]?.results_released === true ||
+      (quiz as any).results_released === true;
+
+    if (currentlyReleased) {
+      toast.success("Results are already published");
+      return;
+    }
+
+    setReleasingQuizId(quiz.id);
+    try {
+      const settings = displaySettings[quiz.id];
+      const sendNotifications = settings?.send_notification_on_release !== false;
+
+      // Update results_released to true
+      const { error: upsertError } = await supabase
+        .from("quiz_display_settings")
+        .upsert({
+          quiz_id: quiz.id,
+          results_released: true,
+          show_score_only: settings?.show_score_only ?? false,
+          show_full_answers: settings?.show_full_answers ?? true,
+          send_notification_on_release: settings?.send_notification_on_release ?? true,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "quiz_id" });
+
+      if (upsertError) {
+        console.warn("Could not upsert quiz_display_settings (non-fatal):", upsertError.message);
+      }
+
+      // Also update the quiz table column
+      await supabase
+        .from("quizzes")
+        .update({ results_released: true })
+        .eq("id", quiz.id);
+
+      // Send notifications to all students who attempted the quiz
+      if (sendNotifications) {
+        const { data: attempts, error: attemptsError } = await supabase
+          .from("quiz_attempts")
+          .select("user_id, score, total_questions")
+          .eq("quiz_id", quiz.id)
+          .not("finished_at", "is", null);
+
+        if (attemptsError) throw attemptsError;
+
+        if (attempts && attempts.length > 0) {
+          const notifications = attempts.map((attempt: any) => ({
+            user_id: attempt.user_id,
+            title: "Quiz Results Published",
+            message: `Your results for "${quiz.title}" have been published! You scored ${attempt.score}/${attempt.total_questions}. Tap to view your results.`,
+            type: "quiz_reminder" as const,
+            related_id: quiz.id,
+            related_type: "quiz",
+          }));
+
+          const { error: notifError } = await supabase
+            .from("notifications")
+            .insert(notifications);
+
+          if (notifError) throw notifError;
+
+          toast.success(`Results published and ${attempts.length} student(s) notified!`, { duration: 3000 });
+        } else {
+          toast.success("Results published! No students attempted this quiz yet.", { duration: 2500 });
+        }
+      } else {
+        toast.success("Results published without notifications", { duration: 2500 });
+      }
+
+      await fetchDisplaySettings();
+    } catch (error) {
+      console.error("Error publishing results:", error);
+      toast.error("Failed to publish results. Please try again.");
+    } finally {
+      setReleasingQuizId(null);
     }
   };
 
@@ -255,6 +431,7 @@ export function QuizzesTab({
         anti_cheat_tab_switch_limit: (quiz as any).anti_cheat_tab_switch_limit?.toString() ?? "",
         shuffle_questions: (quiz as any).shuffle_questions ?? false,
         max_attempts: (quiz as any).max_attempts?.toString() ?? "",
+        results_visible_at: toLocalDatetime(settings?.results_visible_at || (quiz as any).results_visible_at),
       },
     }));
   };
@@ -280,6 +457,7 @@ export function QuizzesTab({
         resultsReleased = true;
       } else if (draft.results_visibility_mode === "delayed") {
         resultsReleased = false;
+        resultsVisibleAt = toSafeISO(draft.results_visible_at);
       } else {
         // manual - keep current released state or default false
         resultsReleased = displaySettings[quizId]?.results_released ?? false;
@@ -385,10 +563,32 @@ export function QuizzesTab({
                 type="text"
                 placeholder="Search by title or description..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  onSearch?.(e.target.value);
+                  setCurrentPage(1);
+                }}
                 className="gold-input w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"
               />
             </div>
+          </div>
+          <div className="w-full lg:w-48">
+            <select
+              value={selectedCourseId}
+              onChange={(e) => {
+                setSelectedCourseId(e.target.value);
+                onCourseFilter?.(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="gold-select w-full px-3 py-2.5 rounded-lg text-sm"
+            >
+              <option value="" className="bg-zinc-900 text-zinc-100">All Courses</option>
+              {courses.map((course) => (
+                <option key={course.id} value={course.id.toString()} className="bg-zinc-900 text-zinc-100">
+                  {course.title}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="w-full lg:w-48">
             <select
@@ -426,8 +626,9 @@ export function QuizzesTab({
         ) : (
           currentQuizzes.map((quiz) => {
             const settings = displaySettings[quiz.id];
-            const quizMode = (quiz as any).results_visibility_mode;
+            const quizMode = (quiz as any).results_visibility_mode || settings?.results_visibility_mode;
             const isManualMode = quizMode === "manual";
+            const isDelayedMode = quizMode === "delayed";
             // Check BOTH quiz_display_settings AND the quiz column for release status
             const isReleased =
               settings?.results_released === true ||
@@ -538,22 +739,41 @@ export function QuizzesTab({
                         </button>
                       </>
                     )}
-                    {/* FORCE-RENDER: Release Results & Notify Students button */}
-                    {showReleaseButton && (
+                    {/* Publish Results Button for Manual mode */}
+                    {isManualMode && (
                       <button
-                        onClick={() => handleReleaseResults(quiz)}
-                        className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 hover:from-emerald-600 hover:to-emerald-700 hover:shadow-emerald-500/40 transition-all duration-300 animate-pulse"
-                        title="Release results and notify all students who took this exam"
+                        onClick={() => handleToggleResultsRelease(quiz)}
+                        disabled={releasingQuizId === quiz.id || isReleased}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
+                          isReleased
+                            ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                            : "bg-emerald-600 text-white hover:bg-emerald-700 shadow-lg shadow-emerald-500/25 active:scale-[0.98]"
+                        }`}
+                        title={isReleased ? "Results already published" : "Publish results to students"}
                       >
-                        <Bell className="w-3.5 h-3.5" />
-                        Release Results &amp; Notify Students
+                        {releasingQuizId === quiz.id ? (
+                          <span className="h-3 w-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        )}
+                        {isReleased ? "Published" : "Publish Results"}
                       </button>
                     )}
-                    {isManualMode && isReleased && (
-                      <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Released
-                      </span>
+                    {/* Live Controls - Quick Status & Actions */}
+                    {(isManualMode || isDelayedMode) && (
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                        <div className="flex items-center gap-2">
+                          <div className={`w-2 h-2 rounded-full ${isReleased ? "bg-emerald-400" : "bg-amber-400 animate-pulse"}`} />
+                          <span className="text-xs font-medium text-gray-300">
+                            {isReleased ? "Results Published" : isDelayedMode ? "Scheduled Release" : "Pending Release"}
+                          </span>
+                        </div>
+                        {isDelayedMode && !isReleased && settings?.results_visible_at && (
+                          <span className="text-[10px] text-gray-500">
+                            ({new Date(settings.results_visible_at).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })})
+                          </span>
+                        )}
+                      </div>
                     )}
                     <button
                       onClick={() => setActiveQuizIdForQuestions(quiz.id)}
@@ -574,7 +794,10 @@ export function QuizzesTab({
                       Controls
                     </button>
                     <button
-                      onClick={() => onDeleteQuiz(quiz.id)}
+                      onClick={() => {
+                        setPendingDeleteQuizId(quiz.id);
+                        setPendingDeleteQuizTitle(quiz.title || "Untitled Quiz");
+                      }}
                       className="btn-danger-luxury px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -721,6 +944,41 @@ export function QuizzesTab({
                         </div>
                       </div>
 
+                      {controlsDraft[quiz.id]?.results_visibility_mode === "delayed" && (
+                        <div className="mt-3">
+                          <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                            Release Date &amp; Time
+                          </label>
+                          <div className="flex gap-2">
+                            <input
+                              type="datetime-local"
+                              lang="en"
+                              value={controlsDraft[quiz.id]?.results_visible_at || ""}
+                              onChange={(e) => updateControlsDraft(quiz.id, "results_visible_at", e.target.value)}
+                              className="gold-input flex-1 px-3 py-2 rounded-lg text-sm"
+                              placeholder="When should results be available?"
+                            />
+                            <button
+                              onClick={() => {
+                                if (controlsDraft[quiz.id]?.results_visible_at) {
+                                  handleUpdateDelayedReleaseTime(quiz.id, controlsDraft[quiz.id].results_visible_at);
+                                }
+                              }}
+                              disabled={!controlsDraft[quiz.id]?.results_visible_at}
+                              className="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              Update Time
+                            </button>
+                          </div>
+                          <p className="text-[10px] text-gray-500 mt-1">Students can view results after this date/time. Click "Update Time" to save changes.</p>
+                          {settings?.results_visible_at && (
+                            <p className="text-[10px] text-blue-400 mt-1">
+                              Current scheduled time: {new Date(settings.results_visible_at).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
                       <div className="space-y-2 mt-2">
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
@@ -813,35 +1071,63 @@ export function QuizzesTab({
         )}
 
         {/* Pagination */}
-        {totalPages > 1 && (
+        {effectiveTotalPages > 1 && (
           <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
             <div className="flex items-center justify-between">
               <div className="text-sm text-gray-400">
-                Showing {startIndex + 1}-
-                {Math.min(endIndex, filteredQuizzes.length)} of{" "}
-                {filteredQuizzes.length} quizzes
+                {useServerPagination ? (
+                  <>
+                    Showing {startIndex + 1}-
+                    {Math.min(endIndex, totalCount)} of {totalCount} quizzes
+                  </>
+                ) : (
+                  <>
+                    Showing {startIndex + 1}-
+                    {Math.min(endIndex, quizzes.length)} of {quizzes.length} quizzes
+                  </>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.max(prev - 1, 1))
-                  }
-                  disabled={currentPage === 1}
+                  onClick={() => {
+                    const newPage = Math.max(effectiveCurrentPage - 1, 1);
+                    if (useServerPagination) {
+                      onPageChange?.(newPage);
+                    } else {
+                      setCurrentPage(newPage);
+                    }
+                  }}
+                  disabled={effectiveCurrentPage === 1}
                   className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 hover:text-gold"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
+                <span className="text-sm text-gray-400 px-2">
+                  Page {effectiveCurrentPage} of {effectiveTotalPages}
+                </span>
                 <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-                  }
-                  disabled={currentPage === totalPages}
+                  onClick={() => {
+                    const newPage = Math.min(effectiveCurrentPage + 1, effectiveTotalPages);
+                    if (useServerPagination) {
+                      onPageChange?.(newPage);
+                    } else {
+                      setCurrentPage(newPage);
+                    }
+                  }}
+                  disabled={effectiveCurrentPage === effectiveTotalPages}
                   className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 hover:text-gold"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
               </div>
             </div>
+          </div>
+        )}
+        {/* Loading indicator */}
+        {isLoading && (
+          <div className="flex items-center justify-center py-8">
+            <div className="w-6 h-6 border-2 border-gold/30 border-t-gold rounded-full animate-spin" />
+            <span className="ml-3 text-sm text-gray-400">Loading quizzes...</span>
           </div>
         )}
       </div>
@@ -865,6 +1151,7 @@ export function QuizzesTab({
       {showCreateQuiz && user && (
         <CreateQuizModal
           userId={user.id}
+          courseId={selectedCourseId ? parseInt(selectedCourseId) : null}
           onClose={() => setShowCreateQuiz(false)}
           onCreated={() => {
             setShowCreateQuiz(false);
@@ -872,6 +1159,31 @@ export function QuizzesTab({
           }}
         />
       )}
+
+      {/* Delete Quiz Confirmation Modal */}
+      <ConfirmActionModal
+        isOpen={!!pendingDeleteQuizId}
+        onClose={() => {
+          setPendingDeleteQuizId(null);
+          setPendingDeleteQuizTitle("");
+        }}
+        onConfirm={async () => {
+          if (!pendingDeleteQuizId) return;
+          setIsDeletingQuiz(true);
+          try {
+            await onDeleteQuiz(pendingDeleteQuizId);
+          } finally {
+            setIsDeletingQuiz(false);
+            setPendingDeleteQuizId(null);
+            setPendingDeleteQuizTitle("");
+          }
+        }}
+        config={{
+          ...CRITICAL_ACTIONS.deleteQuiz,
+          targetIdentifier: pendingDeleteQuizTitle,
+        }}
+        isLoading={isDeletingQuiz}
+      />
     </div>
   );
 }
