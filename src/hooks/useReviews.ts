@@ -38,9 +38,9 @@ export function useReviews(contentId: string, contentType: "summary" | "quiz" | 
     const addReview = async (content: string, userId: string, rating: number = 5) => {
         try {
             // Validate review content
-            const error = validateSafeText(content, 'Review');
-            if (error) {
-                throw new Error(error);
+            const validationError = validateSafeText(content, 'Review');
+            if (validationError) {
+                throw new Error(validationError);
             }
             
             // Sanitize review content
