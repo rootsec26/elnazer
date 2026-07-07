@@ -4,14 +4,30 @@ export async function middleware(request: Request): Promise<Response | undefined
   const url = new URL(request.url);
   const pathname = url.pathname;
 
+  // Parse cookies from request headers
+  const cookieHeader = request.headers.get('cookie') || ''
+  const cookies: Record<string, string> = {}
+  cookieHeader.split(';').forEach(cookie => {
+    const [name, value] = cookie.trim().split('=')
+    if (name && value) {
+      cookies[name] = value
+    }
+  })
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        get(name: string) { return request.cookies.get(name)?.value },
-        set(name: string, value: string, options: any) { request.cookies.set({ name, value, ...options }) },
-        remove(name: string, options: any) { request.cookies.set({ name, value: '', ...options }) },
+        get(name: string) { return cookies[name] },
+        set(name: string, value: string, options: any) {
+          // Note: In a standard Request, we can't set cookies
+          // This would need to be handled in the response
+        },
+        remove(name: string, options: any) {
+          // Note: In a standard Request, we can't remove cookies
+          // This would need to be handled in the response
+        },
       },
     }
   )
