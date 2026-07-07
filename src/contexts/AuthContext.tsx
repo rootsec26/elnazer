@@ -29,6 +29,7 @@ interface BanStatus {
 
 interface AuthContextType {
   user: User | null;
+  session: Session | null;
   loading: boolean;
   isAdmin: boolean;
   isAdminLoading: boolean;
@@ -57,6 +58,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isAdminLoading, setIsAdminLoading] = useState(false);
@@ -256,6 +258,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const currentUser = session?.user ?? null;
         setUser(currentUser);
+        setSession(session);
         setDisplayName(currentUser ? getDisplayNameRef.current(currentUser) : null);
 
         // Start admin check but don't block initial loading
@@ -283,6 +286,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const currentUser = session?.user ?? null;
         setUser(currentUser);
+        setSession(session);
         setDisplayName(currentUser ? getDisplayNameRef.current(currentUser) : null);
 
         // Set loading to false immediately - don't block on avatar loading
@@ -825,6 +829,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user: effectiveUser,
+        session: import.meta.env.DEV && impersonatedUser ? null : session,
         loading,
         isAdmin: effectiveIsAdmin,
         isAdminLoading,

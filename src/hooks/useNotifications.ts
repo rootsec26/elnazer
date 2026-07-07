@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { getCurrentUser } from '../lib/currentUser';
 import { queryCache, cacheKeys, cacheTTL } from '../lib/queryCache';
+import { useAuth } from '../contexts/AuthContext';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KNOWN_PLACEHOLDER_IDS = new Set(["temp_id", "temp-id", "placeholder", "new"]);
@@ -74,6 +75,7 @@ export interface NotificationPreferences {
 const inflightRequests = new Map<string, Promise<Notification[]>>();
 
 export function useNotifications() {
+  const { session } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -348,8 +350,11 @@ export function useNotifications() {
 
   // Fetch notifications on mount only (no realtime subscription)
   useEffect(() => {
-    fetchNotifications();
-  }, []);
+    // Only fetch when session is established (not null)
+    if (session !== null) {
+      fetchNotifications();
+    }
+  }, [session]);
 
   return {
     notifications,

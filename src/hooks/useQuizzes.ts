@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabase";
 import { QuizWithRatings } from "../types/database";
 import { queryCache, cacheTTL } from "../lib/queryCache";
+import { useAuth } from "../contexts/AuthContext";
 
 interface UseQuizzesOptions {
     page?: number;
@@ -25,6 +26,7 @@ interface UseQuizzesReturn {
 const ITEMS_PER_PAGE = 20;
 
 export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
+    const { session } = useAuth();
     const {
         page = 1,
         limit = ITEMS_PER_PAGE,
@@ -148,8 +150,11 @@ export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
     };
 
     useEffect(() => {
-        fetchQuizzes();
-    }, [fetchQuizzes]);
+        // Only fetch when session is established (not null)
+        if (session !== null) {
+            fetchQuizzes();
+        }
+    }, [session, fetchQuizzes]);
 
     return {
         quizzes,

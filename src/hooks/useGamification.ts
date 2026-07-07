@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
-import { useAuthUser } from './useAuthUser';
+import { useAuth } from '../contexts/AuthContext';
 
 // Types
 export interface Badge {
@@ -63,6 +63,7 @@ export interface GamificationActivity {
 }
 
 export function useGamification() {
+  const { session } = useAuth();
   const [badges, setBadges] = useState<Badge[]>([]);
   const [studentBadges, setStudentBadges] = useState<StudentBadge[]>([]);
   const [weeklyLeaderboard, setWeeklyLeaderboard] = useState<LeaderboardEntry[]>([]);
@@ -93,13 +94,12 @@ export function useGamification() {
   // Fetch student's earned badges
   const fetchStudentBadges = useCallback(async () => {
     try {
-      // Replaced with useAuthUser hook – user is obtained via const { user, loading } = useAuthUser();
-      if (!user) return;
+      if (!session?.user) return;
 
       const { data, error: fetchError } = await supabase
         .from('student_badges_detail')
         .select('*')
-        .eq('student_id', user.id)
+        .eq('student_id', session.user.id)
         .order('earned_at', { ascending: false });
 
       if (fetchError) throw fetchError;
@@ -113,7 +113,7 @@ export function useGamification() {
     } catch (err) {
       console.error('Error fetching student badges:', err);
     }
-  }, []);
+  }, [session]);
 
   // Fetch leaderboards
   const fetchLeaderboards = useCallback(async () => {
@@ -152,12 +152,10 @@ export function useGamification() {
   // Fetch student's rank info
   const fetchStudentRank = useCallback(async () => {
     try {
-      const { user, loading } = useAuthUser();
-if (loading) return;
-      if (!user) return;
+      if (!session?.user) return;
 
       const { data, error: fetchError } = await supabase
-        .rpc('get_student_rank_info', { p_student_id: user.id });
+        .rpc('get_student_rank_info', { p_student_id: session.user.id });
 
       if (fetchError) throw fetchError;
       if (data && data.length > 0) {
@@ -166,19 +164,17 @@ if (loading) return;
     } catch (err) {
       console.error('Error fetching student rank:', err);
     }
-  }, []);
+  }, [session]);
 
   // Fetch gamification activities
   const fetchActivities = useCallback(async () => {
     try {
-      const { user, loading } = useAuthUser();
-if (loading) return;
-      if (!user) return;
+      if (!session?.user) return;
 
       const { data, error: fetchError } = await supabase
         .from('gamification_activity')
         .select('*')
-        .eq('student_id', user.id)
+        .eq('student_id', session.user.id)
         .order('created_at', { ascending: false })
         .limit(50);
 
@@ -187,17 +183,15 @@ if (loading) return;
     } catch (err) {
       console.error('Error fetching activities:', err);
     }
-  }, []);
+  }, [session]);
 
   // Check and award badges automatically
   const checkAndAwardBadges = useCallback(async () => {
     try {
-      const { user, loading } = useAuthUser();
-if (loading) return;
-      if (!user) return;
+      if (!session?.user) return;
 
       const { data, error: checkError } = await supabase
-        .rpc('check_and_award_badges', { p_student_id: user.id });
+        .rpc('check_and_award_badges', { p_student_id: session.user.id });
 
       if (checkError) throw checkError;
 
@@ -211,19 +205,17 @@ if (loading) return;
       console.error('Error checking badges:', err);
       return [];
     }
-  }, [fetchStudentBadges]);
+  }, [session, fetchStudentBadges]);
 
   // Mark badges as notified
   const markBadgesNotified = useCallback(async (badgeIds: string[]) => {
     try {
-      const { user, loading } = useAuthUser();
-if (loading) return;
-      if (!user) return;
+      if (!session?.user) return;
 
       const { error: updateError } = await supabase
         .from('student_badges')
         .update({ notified: true })
-        .eq('student_id', user.id)
+        .eq('student_id', session.user.id)
         .in('badge_id', badgeIds);
 
       if (updateError) throw updateError;
@@ -233,7 +225,7 @@ if (loading) return;
     } catch (err) {
       console.error('Error marking badges notified:', err);
     }
-  }, []);
+  }, [session]);
 
   // Refresh all data
   const refresh = useCallback(async () => {
@@ -248,10 +240,12 @@ if (loading) return;
     setLoading(false);
   }, [fetchBadges, fetchStudentBadges, fetchLeaderboards, fetchStudentRank, fetchActivities]);
 
-  // Initial fetch
+  // Initial fetch - only when session is established
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    if (session !== null) {
+      refresh();
+    }
+  }, [session, refresh]);
 
   // Subscribe to real-time updates
   useEffect(() => {
@@ -289,15 +283,16 @@ if (loading) return;
 
 // Hook specifically for leaderboard with filtering
 export function useLeaderboard(period: 'weekly' | 'monthly' | 'all_time' = 'weekly', limit: number = 100) {
+  const { session } = useAuth();
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchLeaderboard = useCallback(async () => {
     setLoading(true);
     try {
-      const viewName = period === 'weekly' ? 'weekly_leaderboard' : 
+      const viewName = period === 'weekly' ? 'weekly_leaderboard' :
                        period === 'monthly' ? 'monthly_leaderboard' : 'all_time_leaderboard';
-      
+
       const { data, error } = await supabase
         .from(viewName)
         .select('*')
@@ -313,8 +308,11 @@ export function useLeaderboard(period: 'weekly' | 'monthly' | 'all_time' = 'week
   }, [period, limit]);
 
   useEffect(() => {
-    fetchLeaderboard();
-  }, [fetchLeaderboard]);
+    // Only fetch when session is established (not null)
+    if (session !== null) {
+      fetchLeaderboard();
+    }
+  }, [session, fetchLeaderboard]);
 
   return { leaderboard, loading, refresh: fetchLeaderboard };
 }

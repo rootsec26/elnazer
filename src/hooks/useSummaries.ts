@@ -2,11 +2,13 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabase";
 import { Summary, SummaryWithRatings, SummaryUpdate } from "../types/database";
 import { queryCache, cacheKeys, cacheTTL } from "../lib/queryCache";
+import { useAuth } from "../contexts/AuthContext";
 
 // Keep track of the inflight request to deduplicate simultaneous calls
 let inflightRequest: Promise<SummaryWithRatings[]> | null = null;
 
 export function useSummaries() {
+  const { session } = useAuth();
   const [summaries, setSummaries] = useState<SummaryWithRatings[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -148,8 +150,11 @@ export function useSummaries() {
   };
 
   useEffect(() => {
-    fetchSummaries();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Only fetch when session is established (not null)
+    if (session !== null) {
+      fetchSummaries();
+    }
+  }, [session, fetchSummaries]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
     summaries,

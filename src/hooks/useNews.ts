@@ -2,11 +2,13 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabase";
 import { News, Database } from "../types/database";
 import { queryCache, cacheKeys, cacheTTL } from "../lib/queryCache";
+import { useAuth } from "../contexts/AuthContext";
 
 // Keep track of the inflight request to deduplicate simultaneous calls
 let inflightRequest: Promise<News[]> | null = null;
 
 export function useNews() {
+  const { session } = useAuth();
   const [news, setNews] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddNews, setShowAddNews] = useState(false);
@@ -158,8 +160,11 @@ export function useNews() {
   };
 
   useEffect(() => {
-    fetchNews();
-  }, [fetchNews]);
+    // Only fetch when session is established (not null)
+    if (session !== null) {
+      fetchNews();
+    }
+  }, [session, fetchNews]);
 
   return {
     news,
