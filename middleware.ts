@@ -1,5 +1,5 @@
 import { createServerClient } from '@supabase/ssr'
-import type { Database } from './src/types/database'
+import type { Database } from './src/types/database.js'
 
 export async function middleware(request: Request): Promise<Response | undefined> {
   const url = new URL(request.url);
