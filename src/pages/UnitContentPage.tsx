@@ -197,10 +197,16 @@ export default function UnitContentPage() {
     fetchCourses();
   }, []);
 
+  const fetchedContentRef = useRef(false);
+
   useEffect(() => {
+    if (fetchedContentRef.current) return;
     if (decodedLevel && decodedUnit) {
-      fetchUnitContent();
-      checkAllContentAccess();
+      fetchedContentRef.current = true;
+      (async () => {
+        await fetchUnitContent();
+        checkAllContentAccess();
+      })();
     }
   }, [decodedLevel, decodedUnit]);
 

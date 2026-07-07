@@ -94,11 +94,14 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
         .order("created_at", { ascending: false })
         .range(from, to);
 
-      if (error) throw error;
+      if (error) {
+        console.error("[QuizDashboard] quizzes_with_ratings fetch failed:", { code: error.code, message: error.message, details: error.details, hint: error.hint });
+        throw error;
+      }
       setQuizzes(data || []);
       setTotalCount(count || 0);
-    } catch (error) {
-      console.error("[DEBUG] Full Quiz Fetch Error Details:", JSON.stringify(error, null, 2));
+    } catch (error: any) {
+      console.error("[QuizDashboard] useQuizzes exception:", error?.message || error, JSON.stringify(error, null, 2));
       setQuizzes([]);
     } finally {
       setLoading(false);

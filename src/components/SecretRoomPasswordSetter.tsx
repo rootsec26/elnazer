@@ -42,11 +42,11 @@ export function SecretRoomPasswordSetter() {
       const { error } = await supabase.rpc('set_secret_room_password', { p_password: hashed });
       if (error) throw error;
       setCurrent(hashed);
-      setMessage('✅ تم حفظ كلمة المرور المشفرة');
+      setMessage('✅ Encrypted password saved');
       setPassword('');
     } catch (err) {
       console.error(err);
-      setMessage('⚠️ فشل حفظ كلمة المرور');
+      setMessage('⚠️ Failed to save password');
     } finally {
       setLoading(false);
     }
@@ -59,14 +59,14 @@ export function SecretRoomPasswordSetter() {
 
   return (
     <div className="bg-[#111111] border border-gray-800 rounded-xl p-6 mb-6">
-      <h3 className="text-xl font-bold text-white mb-2">إعداد كلمة مرور الغرفة السرية</h3>
+      <h3 className="text-xl font-bold text-white mb-2">Set Secret Room Password</h3>
       <p className="text-brand-gray mb-4">
-        {current ? `كلمة المرور المشفرة الحالية: ${current}` : 'لا توجد كلمة مرور حالياً'}
+        {current ? `Current encrypted password: ${current}` : 'No password set yet'}
       </p>
       <div className="flex gap-2 mb-4">
         <input
           type="text"
-          placeholder="أدخل كلمة مرور جديدة"
+          placeholder="Enter a new password"
           value={password}
           onChange={e => setPassword(e.target.value)}
           className="flex-1 px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
@@ -76,7 +76,7 @@ export function SecretRoomPasswordSetter() {
           disabled={loading || !password}
           className="px-4 py-2 bg-brand-gold text-black font-bold rounded-lg hover:bg-brand-gold-bright transition"
         >
-          حفظ
+          Save
         </button>
       </div>
       {message && (

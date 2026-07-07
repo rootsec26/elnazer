@@ -8,6 +8,7 @@ import {
   Search,
   Flag,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
 import { useNotifications } from "../hooks/useNotifications";
 import { useNews } from "../hooks/useNews";
@@ -93,40 +94,46 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
     customCategory: string | null
   ) => {
     if (!newsData.title.trim() || !newsData.content.trim()) {
-      console.warn("Please fill in all required fields");
+      toast.error("Please fill in all required fields");
       return;
     }
 
     try {
-      await addNews(newsData, fileUrl, imageUrls, customCategory);
+      const createdNews = await addNews(newsData, fileUrl, imageUrls, customCategory);
 
-      notifyAdmins(
-        "New news needs review",
-        `New news "${newsData.title}" added of type ${
-          newsData.type === "announcement"
-            ? "announcement"
-            : newsData.type === "update"
-            ? "update"
-            : "very important"
-        }`,
-        "admin_submission",
-        "temp_id",
-        "news"
-      );
-
-      notifyAllUsers(
-        "New news!",
-        `New news published: "${newsData.title}"`,
-        "content_published",
-        "temp_id",
-        "news"
-      );
+      if (!createdNews || !createdNews.id) {
+        throw new Error("Failed to create news row - no ID returned");
+      }
 
       setShowAddNews(false);
-      console.log("News added successfully!");
-    } catch (error) {
+      toast.success("News added successfully!");
+
+      // Fire notifications independently — errors here don't affect success
+      Promise.all([
+        notifyAdmins(
+          "New news needs review",
+          `New news "${createdNews.title}" added of type ${
+            createdNews.type === "announcement"
+              ? "announcement"
+              : createdNews.type === "update"
+              ? "update"
+              : "very important"
+          }`,
+          "admin_submission",
+          createdNews.id,
+          "news"
+        ),
+        notifyAllUsers(
+          "New news!",
+          `New news published: "${createdNews.title}"`,
+          "content_published",
+          createdNews.id,
+          "news"
+        ),
+      ]).catch((err) => console.error("Notification dispatch failed:", err));
+    } catch (error: any) {
       console.error("Error adding news:", error);
-    } finally {
+      toast.error(error?.message || "An error occurred while adding news");
     }
   };
 

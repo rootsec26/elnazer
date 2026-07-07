@@ -96,12 +96,12 @@ export function useNotifications() {
         return;
       }
 
-      userIdRef.current = user.id;
+      userIdRef.current = authUser.id;
 
       const { data, error } = await supabase
         .from('notifications')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', authUser.id)
         .order('created_at', { ascending: false })
         .limit(limit);
 

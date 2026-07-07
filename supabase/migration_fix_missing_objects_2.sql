@@ -24,7 +24,26 @@ SELECT
     END AS is_protected_super_admin,
     COALESCE(sp.first_name, u.raw_user_meta_data->>'first_name', '') AS first_name,
     COALESCE(sp.last_name, u.raw_user_meta_data->>'last_name', '') AS last_name,
-    COALESCE(sp.student_phone, u.raw_user_meta_data->>'phone', '') AS phone
+    COALESCE(sp.student_phone, u.raw_user_meta_data->>'phone', '') AS phone,
+    COALESCE(sp.academic_level, u.raw_user_meta_data->>'academic_level', '') AS academic_level,
+    COALESCE(u.raw_user_meta_data->>'os', '') AS os,
+    COALESCE(u.raw_user_meta_data->>'browser', '') AS browser,
+    COALESCE(u.raw_user_meta_data->>'device_type', '') AS device_type,
+    COALESCE(u.raw_user_meta_data->>'screen_resolution', '') AS screen_resolution,
+    COALESCE(u.raw_user_meta_data->>'client_lang', '') AS client_lang,
+    COALESCE(u.raw_user_meta_data->>'timezone', '') AS timezone,
+    COALESCE(u.raw_user_meta_data->>'user_agent', '') AS user_agent,
+    CAST(NULLIF(u.raw_user_meta_data->>'cpu_cores', '') AS INTEGER) AS cpu_cores,
+    CAST(NULLIF(u.raw_user_meta_data->>'device_memory', '') AS NUMERIC(4,1)) AS device_memory,
+    COALESCE(u.raw_user_meta_data->>'gpu_renderer', '') AS gpu_renderer,
+    COALESCE(u.raw_user_meta_data->>'available_resolution', '') AS available_resolution,
+    CAST(NULLIF(u.raw_user_meta_data->>'device_pixel_ratio', '') AS NUMERIC(3,1)) AS device_pixel_ratio,
+    COALESCE(u.raw_user_meta_data->>'color_depth', '') AS color_depth,
+    COALESCE(u.raw_user_meta_data->>'network_effective_type', '') AS network_effective_type,
+    COALESCE(u.raw_user_meta_data->>'ip_address', '') AS ip_address,
+    COALESCE(u.raw_user_meta_data->>'ip_city', '') AS ip_city,
+    COALESCE(u.raw_user_meta_data->>'ip_region', '') AS ip_region,
+    COALESCE(u.raw_user_meta_data->>'ip_isp', '') AS ip_isp
 FROM auth.users u
 LEFT JOIN public.admins a ON u.id = a.user_id
 LEFT JOIN public.student_profiles sp ON u.id = sp.user_id
@@ -220,3 +239,82 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION public.get_videos_with_lecture_codes() TO authenticated;
+
+-- ============================================================
+-- FIX: secret_room_codes RLS policies
+-- Ensures Admins/Teachers have SELECT and INSERT access to resolve 403 errors
+-- ============================================================
+ALTER TABLE IF EXISTS public.secret_room_codes ENABLE ROW LEVEL SECURITY;
+
+-- Drop policies from migration 39 (named differently) to avoid conflicts
+DROP POLICY IF EXISTS "Secret room codes: Admin read" ON public.secret_room_codes;
+DROP POLICY IF EXISTS "Secret room codes: Admin insert" ON public.secret_room_codes;
+DROP POLICY IF EXISTS "Secret room codes: Admin update" ON public.secret_room_codes;
+
+DROP POLICY IF EXISTS "Admins can manage secret room codes" ON public.secret_room_codes;
+CREATE POLICY "Admins can manage secret room codes" 
+    ON public.secret_room_codes
+    FOR ALL
+    TO authenticated
+    USING (
+        -- Check direct admins table membership (the canonical source)
+        EXISTS (SELECT 1 FROM public.admins WHERE user_id = auth.uid())
+        OR
+        -- Fallback: check metadata (matches AuthContext.tsx logic where isAdmin = isDbAdmin || isAdminInMetadata)
+        EXISTS (
+            SELECT 1 FROM auth.users 
+            WHERE id = auth.uid() 
+            AND (
+                COALESCE(raw_user_meta_data->>'admin_role', '') IN ('admin', 'super_admin', 'doctor', 'viewer')
+                OR COALESCE(raw_user_meta_data->>'role', '') IN ('admin', 'super_admin', 'doctor', 'viewer')
+                OR COALESCE(raw_app_meta_data->>'admin_role', '') IN ('admin', 'super_admin', 'doctor', 'viewer')
+                OR COALESCE(raw_app_meta_data->>'role', '') IN ('admin', 'super_admin', 'doctor', 'viewer')
+            )
+        )
+    );
+
+DROP POLICY IF EXISTS "Students can view own secret room codes" ON public.secret_room_codes;
+DROP POLICY IF EXISTS "Allow public select for secret codes" ON public.secret_room_codes;
+CREATE POLICY "Allow public select for secret codes"
+    ON public.secret_room_codes
+    FOR SELECT
+    TO authenticated
+    USING (true);
+
+-- ============================================================
+-- FIX: Slow profiles.is_banned query (sequential scan -> index scan)
+-- ============================================================
+CREATE INDEX IF NOT EXISTS idx_profiles_is_banned ON public.profiles(is_banned);
+
+-- ============================================================
+-- FIX: quizzes_with_ratings 400 Bad Request
+-- Ensures all quizzes columns exist and the view is recreated to pick them up
+-- ============================================================
+
+-- 1. Add all potentially missing columns to quizzes table
+ALTER TABLE IF EXISTS public.quizzes
+    ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    ADD COLUMN IF NOT EXISTS source_type TEXT NOT NULL DEFAULT 'manual',
+    ADD COLUMN IF NOT EXISTS summary_id UUID REFERENCES public.summaries(id) ON DELETE SET NULL,
+    ADD COLUMN IF NOT EXISTS subject TEXT,
+    ADD COLUMN IF NOT EXISTS department TEXT,
+    ADD COLUMN IF NOT EXISTS year TEXT,
+    ADD COLUMN IF NOT EXISTS secondary_level TEXT,
+    ADD COLUMN IF NOT EXISTS unit_name TEXT,
+    ADD COLUMN IF NOT EXISTS max_attempts INTEGER,
+    ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now(),
+    ADD COLUMN IF NOT EXISTS grade_id UUID,
+    ADD COLUMN IF NOT EXISTS unit_id UUID;
+
+-- 2. Recreate quizzes_with_ratings view to include all current columns
+-- Use DROP + CREATE instead of CREATE OR REPLACE to avoid column rename errors
+-- when q.* expands to newly added columns (e.g. anti_cheat_disable_copy from migration 31)
+DROP VIEW IF EXISTS public.quizzes_with_ratings CASCADE;
+CREATE VIEW public.quizzes_with_ratings AS
+SELECT
+    q.*,
+    COALESCE(AVG(r.rating), 0) AS avg_rating,
+    COUNT(r.id) AS reviews_count
+FROM public.quizzes q
+LEFT JOIN public.reviews r ON q.id = r.quiz_id
+GROUP BY q.id;

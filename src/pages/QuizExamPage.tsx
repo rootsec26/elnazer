@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
@@ -11,6 +11,9 @@ import { QuizOverview } from "../components/quiz/QuizOverview";
 import { ResultsModal } from "../components/quiz/ResultsModal";
 import { Loader2, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import toast from "react-hot-toast";
+import AntiCheatShield from "../components/AntiCheatShield";
+
+const MAX_VIOLATIONS = 3;
 
 function QuizExamContent() {
   const { quizId } = useParams<{ quizId: string }>();
@@ -39,6 +42,13 @@ function QuizExamContent() {
   const [showMobilePalette, setShowMobilePalette] = useState(false);
   const [attemptBlocked, setAttemptBlocked] = useState<{ maxAttempts: number; attemptsUsed: number } | null>(null);
   const [attemptsUsed, setAttemptsUsed] = useState<number>(0);
+  const [isQuizActive, setIsQuizActive] = useState(false);
+  const [cheatViolations, setCheatViolations] = useState(0);
+  const [attemptId, setAttemptId] = useState<string | null>(null);
+  const [showShield, setShowShield] = useState(false);
+  const [shieldLocked, setShieldLocked] = useState(false);
+  const cheatViolationsRef = useRef(0);
+  const submitQuizRef = useRef<() => Promise<void>>();
 
   // Load quiz data
   useEffect(() => {
@@ -129,6 +139,8 @@ function QuizExamContent() {
         if (questionsData.length > 0) {
           markAsVisited(questionsData[0].id);
         }
+
+        setIsQuizActive(true);
       } catch (err: any) {
         console.error("[QuizExam] Load error:", err);
         setError(err.message || "Failed to load quiz");
@@ -139,6 +151,55 @@ function QuizExamContent() {
 
     loadQuiz();
   }, [quizId]);
+
+  // Create quiz_attempts row when quiz activates (for cheat tracking)
+  useEffect(() => {
+    if (!isQuizActive || !user || !quizId || questions.length === 0) return;
+    const initAttempt = async () => {
+      const { data } = await supabase
+        .from("quiz_attempts")
+        .insert({
+          quiz_id: quizId,
+          user_id: user.id,
+          score: 0,
+          total_questions: questions.length,
+          started_at: new Date().toISOString(),
+          cheat_violations: 0,
+        })
+        .select("id")
+        .single();
+      if (data) setAttemptId(data.id);
+    };
+    initAttempt();
+  }, [isQuizActive]);
+
+  // Tab-blur cheat violation tracker → shows AntiCheatShield
+  useEffect(() => {
+    if (!isQuizActive || !attemptId || showResults) return;
+    const handleVisibility = () => {
+      if (document.visibilityState !== "hidden") return;
+      const next = cheatViolationsRef.current + 1;
+      cheatViolationsRef.current = next;
+      setCheatViolations(next);
+
+      supabase
+        .from("quiz_attempts")
+        .update({ cheat_violations: next })
+        .eq("id", attemptId)
+        .then(({ error }) => { if (error) console.warn("[AntiCheat] update failed:", error?.message); })
+        .catch(() => {});
+
+      if (next >= MAX_VIOLATIONS) {
+        setShieldLocked(true);
+        setShowShield(true);
+        submitQuizRef.current?.();
+      } else {
+        setShowShield(true);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, [isQuizActive, attemptId, showResults]);
 
   // Handle question selection from sidebar
   const handleQuestionSelect = useCallback(
@@ -222,6 +283,7 @@ function QuizExamContent() {
         started_at: new Date(startTime).toISOString(),
         finished_at: new Date(endTime).toISOString(),
         time_taken_seconds: Math.floor((endTime - startTime) / 1000),
+        cheat_violations: cheatViolationsRef.current,
       };
 
       if (row) {
@@ -252,7 +314,11 @@ function QuizExamContent() {
     setFinalScore(score);
     setDetailedResults(results);
     setShowResults(true);
+    setShowShield(false);
   }, [user, quizId, questions, state.answers, startTime]);
+
+  // Keep ref in sync so visibility handler always calls latest version
+  submitQuizRef.current = handleSubmitQuiz;
 
   // Handle time up - defined AFTER handleSubmitQuiz
   const handleTimeUp = useCallback(() => {
@@ -276,6 +342,7 @@ function QuizExamContent() {
       "Are you sure you want to exit? Your progress will be lost."
     );
     if (confirmed) {
+      setIsQuizActive(false);
       navigate("/quizzes");
     }
   }, [navigate]);
@@ -285,6 +352,11 @@ function QuizExamContent() {
     setShowResults(false);
     navigate("/quizzes");
   }, [navigate]);
+
+  // Return from anti-cheat shield
+  const handleShieldReturn = useCallback(() => {
+    setShowShield(false);
+  }, []);
 
   if (loading) {
     return (
@@ -410,6 +482,16 @@ function QuizExamContent() {
           )}
         </div>
       </div>
+
+      {/* Anti-Cheat Shield */}
+      {showShield && (
+        <AntiCheatShield
+          violations={cheatViolations}
+          maxViolations={MAX_VIOLATIONS}
+          onReturn={handleShieldReturn}
+          locked={shieldLocked}
+        />
+      )}
 
       {/* Results Modal */}
       <ResultsModal

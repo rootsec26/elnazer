@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { useAuth } from "../contexts/AuthContext";
 import {
   Card,
   CardContent,
@@ -28,13 +29,15 @@ interface Course {
 
 export default function CoursesPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
+    if (!user) return;
     fetchCourses();
-  }, []);
+  }, [user]);
 
   const fetchCourses = async () => {
     try {

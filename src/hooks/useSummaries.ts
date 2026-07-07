@@ -38,7 +38,7 @@ export function useSummaries() {
       inflightRequest = (async () => {
         const { data, error } = await supabase
           .from("summaries_with_ratings")
-          .select("*")
+          .select("id,title,subject,content,status,user_id,created_at,updated_at,department,year,avg_rating,reviews_count,pdf_url,contributor_name")
           .order("avg_rating", { ascending: false })
           .order("created_at", { ascending: false })
           .limit(50);

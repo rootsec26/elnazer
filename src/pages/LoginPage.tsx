@@ -17,12 +17,8 @@ function LoginPage({ onNavigate }: LoginPageProps) {
     (location.state as any)?.flashMessage || null
   );
 
-  useEffect(() => {
-    if (user) {
-      const timer = setTimeout(() => onNavigate("home"), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [user, onNavigate]);
+  // Navigation on login is handled by the auth state listener (hard reload via window.location.href)
+  // to ensure a clean application mount and avoid stale state.
 
   const handleGoogleSignIn = async () => {
     try {

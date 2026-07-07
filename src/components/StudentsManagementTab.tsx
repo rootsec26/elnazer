@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo, memo } from "react";
 import {
   Users, Mail, GraduationCap, Search, RefreshCw,
   User, Shield, Lock, ChevronUp,
@@ -10,6 +10,7 @@ import {
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useStudentDetailedAnalytics } from "../hooks/useStudentDetailedAnalytics";
+import { VirtualList } from "./VirtualList";
 import type {
   StudentDetailedAnalytics,
   StudentAggregateStats,
@@ -33,7 +34,7 @@ interface StudentRowData {
   stats?: StudentAggregateStats;
 }
 
-function ProgressRing({ percentage, size = 40, strokeWidth = 3, color }: {
+const ProgressRing = memo(function ProgressRing({ percentage, size = 40, strokeWidth = 3, color }: {
   percentage: number;
   size?: number;
   strokeWidth?: number;
@@ -90,9 +91,9 @@ function ProgressRing({ percentage, size = 40, strokeWidth = 3, color }: {
       </span>
     </div>
   );
-}
+});
 
-function ExpandedAnalyticsPanel({
+const ExpandedAnalyticsPanel = memo(function ExpandedAnalyticsPanel({
   analytics,
   loading,
   onClose,
@@ -337,7 +338,115 @@ function ExpandedAnalyticsPanel({
       </div>
     </div>
   );
+});
+
+const ROW_HEIGHT = 57;
+const COL_TEMPLATE_SUPER = "200px minmax(160px,1fr) 90px 90px 90px 110px 130px";
+const COL_TEMPLATE_REGULAR = "200px 90px 90px 90px 110px 130px";
+
+function getColTemplate(isSuper: boolean) {
+  return isSuper ? COL_TEMPLATE_SUPER : COL_TEMPLATE_REGULAR;
 }
+
+const StudentRow = memo(function StudentRow({
+  profile,
+  stats,
+  isSuperAdmin,
+  totalCounts,
+  expandedStudentId,
+  handleAnalyze,
+}: {
+  profile: StudentProfile;
+  stats?: StudentAggregateStats;
+  isSuperAdmin: boolean;
+  totalCounts: { totalQuizzes: number; totalVideos: number; totalFiles: number };
+  expandedStudentId: string | null;
+  handleAnalyze: (id: string) => void;
+}) {
+  return (
+    <div
+      className="grid items-center px-4 border-b border-white/[0.04] hover:bg-white/[0.02] transition-colors"
+      style={{ gridTemplateColumns: getColTemplate(isSuperAdmin), height: ROW_HEIGHT }}
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gold/30 to-blue-500/30 flex items-center justify-center border border-gold/30 shrink-0">
+          <span className="text-xs font-bold text-gold">
+            {(profile.first_name?.[0] || '?')}{(profile.last_name?.[0] || '')}
+          </span>
+        </div>
+        <div className="min-w-0">
+          <div className="font-medium text-white text-sm truncate">
+            {profile.first_name && profile.last_name
+              ? `${profile.first_name} ${profile.last_name}`
+              : profile.first_name || profile.last_name || "N/A"}
+          </div>
+          {!isSuperAdmin && <div className="text-[10px] text-gray-500">Student</div>}
+        </div>
+      </div>
+
+      {isSuperAdmin && (
+        <div className="min-w-0">
+          <a href={`mailto:${profile.email}`} className="text-xs text-blue-400 hover:text-blue-300 hover:underline truncate block">
+            {profile.email}
+          </a>
+        </div>
+      )}
+
+      <div className="flex flex-col items-center gap-1">
+        <ProgressRing percentage={stats?.average_quiz_score || 0} size={32} strokeWidth={2.5} />
+        <span className="text-[10px] text-gray-500">{stats?.total_quizzes_taken || 0} quizzes</span>
+      </div>
+
+      <div className="flex flex-col items-center gap-1">
+        <ProgressRing
+          percentage={totalCounts.totalVideos > 0 ? ((stats?.total_videos_watched || 0) / totalCounts.totalVideos) * 100 : 0}
+          size={32} strokeWidth={2.5} color="#3B82F6"
+        />
+        <span className="text-[10px] text-gray-500">{stats?.total_videos_watched || 0} / {totalCounts.totalVideos}</span>
+      </div>
+
+      <div className="flex flex-col items-center gap-1">
+        <ProgressRing
+          percentage={totalCounts.totalFiles > 0 ? ((stats?.total_files_opened || 0) / totalCounts.totalFiles) * 100 : 0}
+          size={32} strokeWidth={2.5} color="#10B981"
+        />
+        <span className="text-[10px] text-gray-500">{stats?.total_files_opened || 0} / {totalCounts.totalFiles}</span>
+      </div>
+
+      <div>
+        {profile.academic_level ? (
+          <span className="px-2.5 py-1 bg-blue-500/10 text-blue-300 rounded-full text-[10px] font-medium border border-blue-500/20">
+            {profile.academic_level}
+          </span>
+        ) : (
+          <span className="text-[10px] text-gray-500 italic">Not set</span>
+        )}
+      </div>
+
+      <div className="flex justify-center">
+        {isSuperAdmin ? (
+          <button
+            onClick={() => handleAnalyze(profile.user_id)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 ${
+              expandedStudentId === profile.user_id
+                ? 'bg-gold/20 text-gold border border-gold/30 shadow-[0_0_12px_rgba(226,183,85,0.08)]'
+                : 'bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-gold/10 hover:text-gold hover:border-gold/30'
+            }`}
+            title="التحليل الكامل للطالب"
+          >
+            {expandedStudentId === profile.user_id ? (
+              <><ChevronUp className="w-3.5 h-3.5" /> Close</>
+            ) : (
+              <><BarChart3 className="w-3.5 h-3.5" /> Full Analysis</>
+            )}
+          </button>
+        ) : (
+          <span className="text-[10px] text-gray-600 italic">Super Admin only</span>
+        )}
+      </div>
+    </div>
+  );
+});
 
 export function StudentsManagementTab() {
   const { adminRole } = useAuth();
@@ -384,7 +493,7 @@ export function StudentsManagementTab() {
           .order("updated_at", { ascending: false }),
         supabase
           .from("all_users_view")
-          .select("user_id, email, first_name, last_name, last_sign_in_at, created_at")
+          .select("user_id, email, first_name, last_name, last_sign_in_at, registered_at")
           .eq("user_role", "student"),
         Promise.all([
           fetchTotalCounts(),
@@ -406,7 +515,7 @@ export function StudentsManagementTab() {
         return {
           user_id: p.id,
           email: authUser?.email || "",
-          signup_date: authUser?.created_at || p.updated_at || "",
+          signup_date: authUser?.registered_at || p.updated_at || "",
           last_sign_in_at: authUser?.last_sign_in_at || null,
           first_name: authUser?.first_name || p.display_name?.split(" ")[0] || null,
           last_name: authUser?.last_name || p.display_name?.split(" ").slice(1).join(" ") || null,
@@ -454,7 +563,12 @@ export function StudentsManagementTab() {
     fetchStudents();
   }, [fetchStudents]);
 
-  const handleAnalyze = async (studentId: string) => {
+  const handleCloseAnalytics = useCallback(() => {
+    setExpandedStudentId(null);
+    setExpandedAnalytics(null);
+  }, []);
+
+  const handleAnalyze = useCallback(async (studentId: string) => {
     if (expandedStudentId === studentId) {
       setExpandedStudentId(null);
       setExpandedAnalytics(null);
@@ -468,9 +582,9 @@ export function StudentsManagementTab() {
     const data = await fetchDetailedAnalytics(studentId);
     setExpandedAnalytics(data);
     setAnalyticsLoading(false);
-  };
+  }, [expandedStudentId, fetchDetailedAnalytics]);
 
-  const filteredStudents = students.filter(({ profile }) => {
+  const filteredStudents = useMemo(() => students.filter(({ profile }) => {
     const fullName = `${profile.first_name || ""} ${profile.last_name || ""}`.toLowerCase();
     const matchesSearch = isSuperAdmin
       ? fullName.includes(searchTerm.toLowerCase()) ||
@@ -480,9 +594,12 @@ export function StudentsManagementTab() {
       : fullName.includes(searchTerm.toLowerCase());
     const matchesLevel = !filterLevel || profile.academic_level === filterLevel;
     return matchesSearch && matchesLevel;
-  });
+  }), [students, searchTerm, filterLevel, isSuperAdmin]);
 
-  const academicLevels = [...new Set(students.map(s => s.profile.academic_level).filter(Boolean))] as string[];
+  const academicLevels = useMemo(
+    () => [...new Set(students.map(s => s.profile.academic_level).filter(Boolean))] as string[],
+    [students],
+  );
 
   if (loading) {
     return (
@@ -639,12 +756,13 @@ export function StudentsManagementTab() {
         </div>
       ) : null}
 
-      {/* Premium Data Table */}
+      {/* Premium Data Table — Virtualized */}
       <div className="overflow-hidden rounded-xl border border-white/[0.06]">
         <div className="overflow-x-auto">
           <table className="w-full text-sm luxury-table">
             <thead>
-              <tr className="bg-gradient-to-r from-gold/[0.06] via-white/[0.02] to-transparent border-b border-white/[0.06]">
+              <tr className="bg-gradient-to-r from-gold/[0.06] via-white/[0.02] to-transparent border-b border-white/[0.06]"
+                style={{ gridTemplateColumns: getColTemplate(isSuperAdmin), display: 'grid' }}>
                 <th className="px-4 py-3.5 text-left font-semibold text-gray-300 text-xs uppercase tracking-wider">
                   <div className="flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5" />
@@ -691,134 +809,35 @@ export function StudentsManagementTab() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.04]">
-              {filteredStudents.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={isSuperAdmin ? 7 : 6}
-                    className="px-4 py-12 text-center"
-                  >
-                    <div className="flex flex-col items-center gap-2">
-                      <Search className="w-6 h-6 text-gray-600" />
-                      <p className="text-sm text-gray-500">
-                        {students.length === 0
-                          ? "No students found. Students will appear here after they register with complete profiles."
-                          : "No students match your search criteria."}
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                filteredStudents.map(({ profile, stats }) => (
-                  <tr key={profile.user_id} className="transition-colors">
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gold/30 to-blue-500/30 flex items-center justify-center border border-gold/30">
-                          <span className="text-xs font-bold text-gold">
-                            {(profile.first_name?.[0] || '?')}{(profile.last_name?.[0] || '')}
-                          </span>
-                        </div>
-                        <div>
-                          <div className="font-medium text-white text-sm">
-                            {profile.first_name && profile.last_name
-                              ? `${profile.first_name} ${profile.last_name}`
-                              : profile.first_name || profile.last_name || "N/A"}
-                          </div>
-                          {!isSuperAdmin && (
-                            <div className="text-[10px] text-gray-500">Student</div>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    {isSuperAdmin && (
-                      <td className="px-4 py-3.5">
-                        <a
-                          href={`mailto:${profile.email}`}
-                          className="text-xs text-blue-400 hover:text-blue-300 hover:underline"
-                        >
-                          {profile.email}
-                        </a>
-                      </td>
-                    )}
-                    <td className="px-4 py-3.5 text-center">
-                      <div className="flex flex-col items-center gap-1">
-                        <ProgressRing
-                          percentage={stats?.average_quiz_score || 0}
-                          size={32}
-                          strokeWidth={2.5}
-                        />
-                        <span className="text-[10px] text-gray-500">
-                          {stats?.total_quizzes_taken || 0} quizzes
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-center">
-                      <div className="flex flex-col items-center gap-1">
-                        <ProgressRing
-                          percentage={totalCounts.totalVideos > 0 ? ((stats?.total_videos_watched || 0) / totalCounts.totalVideos) * 100 : 0}
-                          size={32}
-                          strokeWidth={2.5}
-                          color="#3B82F6"
-                        />
-                        <span className="text-[10px] text-gray-500">
-                          {stats?.total_videos_watched || 0} / {totalCounts.totalVideos}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-center">
-                      <div className="flex flex-col items-center gap-1">
-                        <ProgressRing
-                          percentage={totalCounts.totalFiles > 0 ? ((stats?.total_files_opened || 0) / totalCounts.totalFiles) * 100 : 0}
-                          size={32}
-                          strokeWidth={2.5}
-                          color="#10B981"
-                        />
-                        <span className="text-[10px] text-gray-500">
-                          {stats?.total_files_opened || 0} / {totalCounts.totalFiles}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      {profile.academic_level ? (
-                        <span className="px-2.5 py-1 bg-blue-500/10 text-blue-300 rounded-full text-[10px] font-medium border border-blue-500/20">
-                          {profile.academic_level}
-                        </span>
-                      ) : (
-                        <span className="text-[10px] text-gray-500 italic">Not set</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3.5 text-center">
-                      {isSuperAdmin ? (
-                        <button
-                          onClick={() => handleAnalyze(profile.user_id)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 ${
-                            expandedStudentId === profile.user_id
-                              ? 'bg-gold/20 text-gold border border-gold/30 shadow-[0_0_12px_rgba(226,183,85,0.08)]'
-                              : 'bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-gold/10 hover:text-gold hover:border-gold/30'
-                          }`}
-                          title="التحليل الكامل للطالب"
-                        >
-                          {expandedStudentId === profile.user_id ? (
-                            <>
-                              <ChevronUp className="w-3.5 h-3.5" />
-                              Close
-                            </>
-                          ) : (
-                            <>
-                              <BarChart3 className="w-3.5 h-3.5" />
-                              Full Analysis
-                            </>
-                          )}
-                        </button>
-                      ) : (
-                        <span className="text-[10px] text-gray-600 italic">Super Admin only</span>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
           </table>
+
+          {filteredStudents.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 py-12">
+              <Search className="w-6 h-6 text-gray-600" />
+              <p className="text-sm text-gray-500">
+                {students.length === 0
+                  ? "No students found. Students will appear here after they register with complete profiles."
+                  : "No students match your search criteria."}
+              </p>
+            </div>
+          ) : (
+            <VirtualList
+              items={filteredStudents}
+              itemHeight={ROW_HEIGHT}
+              containerHeight={500}
+              keyExtractor={(item: StudentRowData) => item.profile.user_id}
+              renderItem={({ profile, stats }: StudentRowData) => (
+                <StudentRow
+                  profile={profile}
+                  stats={stats}
+                  isSuperAdmin={isSuperAdmin}
+                  totalCounts={totalCounts}
+                  expandedStudentId={expandedStudentId}
+                  handleAnalyze={handleAnalyze}
+                />
+              )}
+            />
+          )}
         </div>
       </div>
 
@@ -828,10 +847,7 @@ export function StudentsManagementTab() {
           <ExpandedAnalyticsPanel
             analytics={expandedAnalytics}
             loading={analyticsLoading}
-            onClose={() => {
-              setExpandedStudentId(null);
-              setExpandedAnalytics(null);
-            }}
+            onClose={handleCloseAnalytics}
           />
         </div>
       )}

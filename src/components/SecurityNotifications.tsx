@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useSecurityAlerts } from "../hooks/useSecurityAlerts";
 import { SecurityShieldContainer } from "./SecurityShieldUI";
 import { useAuth } from "../contexts/AuthContext";
@@ -18,20 +17,7 @@ import { useAuth } from "../contexts/AuthContext";
  */
 export function SecurityNotifications() {
   const { isAdmin } = useAuth();
-  const { notifications, subscribeToAlerts } = useSecurityAlerts();
-
-  // Set up real-time subscription when component mounts
-  useEffect(() => {
-    if (!isAdmin) return;
-
-    // Subscribe to real-time security alerts
-    const unsubscribe = subscribeToAlerts();
-
-    // Cleanup subscription on unmount
-    return () => {
-      unsubscribe();
-    };
-  }, [isAdmin, subscribeToAlerts]);
+  const { notifications } = useSecurityAlerts();
 
   // Don't render anything if user is not an admin
   if (!isAdmin) {

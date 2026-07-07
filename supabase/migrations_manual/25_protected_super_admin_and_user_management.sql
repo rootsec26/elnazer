@@ -45,7 +45,26 @@ SELECT
     END as is_protected_super_admin,
     COALESCE(sp.first_name, u.raw_user_meta_data->>'first_name', '') as first_name,
     COALESCE(sp.last_name, u.raw_user_meta_data->>'last_name', '') as last_name,
-    COALESCE(sp.student_phone, u.raw_user_meta_data->>'phone', '') as phone
+    COALESCE(sp.student_phone, u.raw_user_meta_data->>'phone', '') as phone,
+    COALESCE(sp.academic_level, u.raw_user_meta_data->>'academic_level', '') as academic_level,
+    COALESCE(u.raw_user_meta_data->>'os', '') as os,
+    COALESCE(u.raw_user_meta_data->>'browser', '') as browser,
+    COALESCE(u.raw_user_meta_data->>'device_type', '') as device_type,
+    COALESCE(u.raw_user_meta_data->>'screen_resolution', '') as screen_resolution,
+    COALESCE(u.raw_user_meta_data->>'client_lang', '') as client_lang,
+    COALESCE(u.raw_user_meta_data->>'timezone', '') as timezone,
+    COALESCE(u.raw_user_meta_data->>'user_agent', '') as user_agent,
+    CAST(NULLIF(u.raw_user_meta_data->>'cpu_cores', '') AS INTEGER) as cpu_cores,
+    CAST(NULLIF(u.raw_user_meta_data->>'device_memory', '') AS NUMERIC(4,1)) as device_memory,
+    COALESCE(u.raw_user_meta_data->>'gpu_renderer', '') as gpu_renderer,
+    COALESCE(u.raw_user_meta_data->>'available_resolution', '') as available_resolution,
+    CAST(NULLIF(u.raw_user_meta_data->>'device_pixel_ratio', '') AS NUMERIC(3,1)) as device_pixel_ratio,
+    COALESCE(u.raw_user_meta_data->>'color_depth', '') as color_depth,
+    COALESCE(u.raw_user_meta_data->>'network_effective_type', '') as network_effective_type,
+    COALESCE(u.raw_user_meta_data->>'ip_address', '') as ip_address,
+    COALESCE(u.raw_user_meta_data->>'ip_city', '') as ip_city,
+    COALESCE(u.raw_user_meta_data->>'ip_region', '') as ip_region,
+    COALESCE(u.raw_user_meta_data->>'ip_isp', '') as ip_isp
 FROM auth.users u
 LEFT JOIN public.admins a ON u.id = a.user_id
 LEFT JOIN public.student_profiles sp ON u.id = sp.user_id
@@ -321,6 +340,7 @@ $$;
 -- ============================================================================
 
 -- Allow admins to view all users
+DROP POLICY IF EXISTS "Admins can view all users" ON auth.users;
 CREATE POLICY "Admins can view all users"
     ON auth.users FOR SELECT
     TO authenticated

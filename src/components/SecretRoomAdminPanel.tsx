@@ -4,9 +4,9 @@ import { updateSecretRoomPassword, generateSecretRoomCodes, getSecretRoomCodes, 
 import { Key, Plus, Copy, Check, Shield } from 'lucide-react';
 
 const GRADES = [
-  { id: 'Grade10', label: 'الصف الأول الثانوي' },
-  { id: 'Grade11', label: 'الصف الثاني الثانوي' },
-  { id: 'Grade12', label: 'الصف الثالث الثانوي' },
+  { id: 'Grade10', label: '1st Secondary' },
+  { id: 'Grade11', label: '2nd Secondary' },
+  { id: 'Grade12', label: '3rd Secondary' },
 ];
 
 export function SecretRoomAdminPanel() {
@@ -36,10 +36,10 @@ export function SecretRoomAdminPanel() {
     setLoading(true);
     const res = await updateSecretRoomPassword(activeTab, password);
     if (res.success) {
-      setMessage({ type: 'success', text: 'تم تحديث كلمة المرور بنجاح!' });
+      setMessage({ type: 'success', text: 'Password updated successfully!' });
       setPassword('');
     } else {
-      setMessage({ type: 'error', text: res.error || 'فشل تحديث كلمة المرور' });
+      setMessage({ type: 'error', text: res.error || 'Failed to update password' });
     }
     setLoading(false);
   };
@@ -49,17 +49,17 @@ export function SecretRoomAdminPanel() {
     setLoading(true);
     const res = await generateSecretRoomCodes(activeTab, codesCount, user.id);
     if (res.success) {
-      setMessage({ type: 'success', text: `تم إنشاء ${codesCount} كود بنجاح!` });
+      setMessage({ type: 'success', text: `Successfully generated ${codesCount} codes!` });
       await fetchCodes(activeTab);
     } else {
-      setMessage({ type: 'error', text: res.error || 'فشل إنشاء الأكواد' });
+      setMessage({ type: 'error', text: res.error || 'Failed to generate codes' });
     }
     setLoading(false);
   };
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
-    setMessage({ type: 'success', text: 'تم نسخ الكود!' });
+    setMessage({ type: 'success', text: 'Code copied!' });
   };
 
   // Restrict to admins only
@@ -71,7 +71,7 @@ export function SecretRoomAdminPanel() {
     <div className="bg-[#111111] border border-gray-800 rounded-xl p-6 mb-6">
       <div className="flex items-center gap-3 mb-6">
         <Shield className="text-brand-gold w-6 h-6" />
-        <h3 className="text-xl font-bold text-white">إدارة الغرفة السرية</h3>
+        <h3 className="text-xl font-bold text-white">Secret Room Management</h3>
       </div>
 
       {/* Tabs */}
@@ -106,12 +106,12 @@ export function SecretRoomAdminPanel() {
         <div className="bg-[#0a0a0a] p-5 rounded-lg border border-gray-800">
           <h4 className="text-white font-semibold flex items-center gap-2 mb-4">
             <Key className="w-4 h-4 text-brand-gray" />
-            تعيين كلمة مرور الدخول
+            Set Access Password
           </h4>
           <div className="flex gap-2">
             <input
               type="text"
-              placeholder="كلمة المرور الجديدة"
+              placeholder="New password"
               value={password}
               onChange={e => setPassword(e.target.value)}
               className="flex-1 px-3 py-2 bg-[#111111] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
@@ -121,7 +121,7 @@ export function SecretRoomAdminPanel() {
               disabled={loading || !password}
               className="px-4 py-2 bg-brand-gold text-black font-semibold rounded-lg hover:bg-brand-gold-bright transition disabled:opacity-50"
             >
-              حفظ
+              Save
             </button>
           </div>
         </div>
@@ -130,7 +130,7 @@ export function SecretRoomAdminPanel() {
         <div className="bg-[#0a0a0a] p-5 rounded-lg border border-gray-800">
           <h4 className="text-white font-semibold flex items-center gap-2 mb-4">
             <Plus className="w-4 h-4 text-brand-gray" />
-            توليد أكواد وصول ديناميكية
+            Generate Dynamic Access Codes
           </h4>
           <div className="flex gap-2">
             <input
@@ -146,7 +146,7 @@ export function SecretRoomAdminPanel() {
               disabled={loading}
               className="flex-1 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500 transition disabled:opacity-50"
             >
-              إنشاء {codesCount} كود
+              Generate {codesCount} Codes
             </button>
           </div>
         </div>
@@ -154,22 +154,22 @@ export function SecretRoomAdminPanel() {
 
       {/* Codes Log Table */}
       <div>
-        <h4 className="text-white font-semibold mb-4 border-b border-gray-800 pb-2">سجل الأكواد - {GRADES.find(g => g.id === activeTab)?.label}</h4>
+        <h4 className="text-white font-semibold mb-4 border-b border-gray-800 pb-2">Codes Log - {GRADES.find(g => g.id === activeTab)?.label}</h4>
         
         {loading && codes.length === 0 ? (
-          <p className="text-brand-gray text-center py-4">جاري التحميل...</p>
+          <p className="text-brand-gray text-center py-4">Loading...</p>
         ) : codes.length === 0 ? (
-          <p className="text-brand-gray text-center py-4 bg-[#0a0a0a] rounded-lg border border-gray-800">لا توجد أكواد مولدة لهذه السنة الدراسية</p>
+          <p className="text-brand-gray text-center py-4 bg-[#0a0a0a] rounded-lg border border-gray-800">No codes generated for this academic year</p>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-gray-800">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#0a0a0a] text-brand-gray">
                 <tr>
-                  <th className="p-3 font-medium text-right">الكود</th>
-                  <th className="p-3 font-medium text-right">الحالة</th>
-                  <th className="p-3 font-medium text-right">معرف الطالب (المستخدم)</th>
-                  <th className="p-3 font-medium text-right">تاريخ الاستخدام</th>
-                  <th className="p-3 font-medium text-center">نسخ</th>
+                  <th className="p-3 font-medium text-left">Code</th>
+                  <th className="p-3 font-medium text-left">Status</th>
+                  <th className="p-3 font-medium text-left">Student ID (User)</th>
+                  <th className="p-3 font-medium text-left">Used At</th>
+                  <th className="p-3 font-medium text-center">Copy</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-800 bg-[#111111]">
@@ -178,16 +178,16 @@ export function SecretRoomAdminPanel() {
                     <td className="p-3 text-white font-mono">{code.code}</td>
                     <td className="p-3">
                       {code.is_used ? (
-                        <span className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs">مُستخدَم</span>
+                        <span className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs">Used</span>
                       ) : (
-                        <span className="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs">فعّال</span>
+                        <span className="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs">Active</span>
                       )}
                     </td>
                     <td className="p-3 text-brand-gray font-mono text-xs max-w-[150px] truncate" title={code.used_by_student_id || ''}>
                       {code.used_by_student_id || '-'}
                     </td>
                     <td className="p-3 text-brand-gray">
-                      {code.used_at ? new Date(code.used_at).toLocaleString('ar-EG') : '-'}
+                      {code.used_at ? new Date(code.used_at).toLocaleString() : '-'}
                     </td>
                     <td className="p-3 text-center">
                       <button onClick={() => copyToClipboard(code.code)} className="text-brand-gray hover:text-white transition">

@@ -1,8 +1,9 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { motion } from "framer-motion";
+import { getYouTubeEmbedUrl, isYouTubeUrl } from "../utils/youtube";
 import {
   X,
   Plus,
@@ -55,18 +56,22 @@ export default function UnitPage() {
     fetchUnit();
   }, [unitId]);
 
-  const fetchContent = async () => {
+  const fetchedContentRef = useRef(false);
+
+  const fetchContent = useCallback(async () => {
     if (!unitId) return;
+    if (fetchedContentRef.current) return;
+    fetchedContentRef.current = true;
     const { data, error } = await supabase
       .from("content_items")
       .select("*")
       .eq("unit_id", unitId);
     if (!error && data) setContentItems(data);
-  };
+  }, [unitId]);
 
   useEffect(() => {
     fetchContent();
-  }, [unitId]);
+  }, [fetchContent]);
 
   const filtered = {
     videos: contentItems.filter((c) => c.type === "video"),
@@ -99,14 +104,13 @@ export default function UnitPage() {
   ];
 
   const renderVideo = (v: ContentItem) => {
-    const isYouTube = v.url?.includes("youtube.com") || v.url?.includes("youtu.be");
-    if (isYouTube) {
-      const id = v.url?.split("v=")[1] || v.url?.split("/").pop();
+    if (isYouTubeUrl(v.url)) {
       return (
         <iframe
-          src={`https://www.youtube.com/embed/${id}`}
+          src={getYouTubeEmbedUrl(v.url!)}
           title={v.title}
           className="w-full h-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
         />
       );

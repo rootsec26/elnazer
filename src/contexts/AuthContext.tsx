@@ -12,6 +12,7 @@ import { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { chatHelpers } from "../lib/supabase";
 import { getCurrentUser, clearCurrentUserCache } from "../lib/currentUser";
+import { getDetailedFingerprint, fetchGeoIp } from "../utils/deviceFingerprint";
 
 const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
 const IDLE_CHECK_INTERVAL_MS = 60 * 1000; // check every 1 minute
@@ -44,6 +45,11 @@ interface AuthContextType {
   signUp: (email: string, password: string, metadata?: { first_name?: string, last_name?: string, student_phone?: string, parent_phone?: string, academic_level?: string, full_name?: string }) => Promise<any>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
+  // Dev-only impersonation (localhost only)
+  impersonatedUser: User | null;
+  isImpersonating: boolean;
+  impersonateUser: (target: { id: string; email?: string | null; full_name?: string | null; academic_level?: string | null }) => void;
+  stopImpersonating: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -57,6 +63,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [adminRole, setAdminRole] = useState<"super_admin" | "admin" | "doctor" | "viewer" | null>(null);
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  // Dev-only impersonation (localhost)
+  const [impersonatedUser, setImpersonatedUser] = useState<User | null>(null);
   // Ban status
   const [banStatus, setBanStatus] = useState<BanStatus | null>(null);
 
@@ -315,10 +323,72 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
           }
 
-          // Redirect to home on SIGNED_IN, unless already on the auth callback page
-          // (AuthCallbackPage handles its own redirect after code exchange).
-          if (event === "SIGNED_IN" && !window.location.pathname.startsWith("/auth/callback") && !window.location.pathname.startsWith("/auth/v1/callback")) {
-            navigate("/", { replace: true });
+          // Stamp forensic-grade device fingerprint on every session init.
+          // Diffs every metric against stored raw_user_meta_data so any
+          // missing or drifted value is corrected immediately.
+          const fp = getDetailedFingerprint();
+          const meta = currentUser.user_metadata || {};
+          const needsFpUpdate =
+            meta.os !== fp.os ||
+            meta.browser !== fp.browser ||
+            meta.device_type !== fp.deviceType ||
+            meta.user_agent !== fp.userAgent ||
+            meta.cpu_cores !== fp.cpuCores ||
+            meta.device_memory !== fp.deviceMemory ||
+            meta.gpu_renderer !== fp.gpuRenderer ||
+            meta.screen_resolution !== fp.screenResolution ||
+            meta.available_resolution !== fp.availableResolution ||
+            meta.device_pixel_ratio !== fp.devicePixelRatio ||
+            meta.color_depth !== fp.colorDepth ||
+            meta.network_effective_type !== fp.networkEffectiveType ||
+            meta.client_lang !== fp.language ||
+            meta.timezone !== fp.timezone;
+
+          if (needsFpUpdate) {
+            supabase.auth.updateUser({
+              data: {
+                os: fp.os,
+                browser: fp.browser,
+                device_type: fp.deviceType,
+                user_agent: fp.userAgent,
+                cpu_cores: fp.cpuCores,
+                device_memory: fp.deviceMemory,
+                gpu_renderer: fp.gpuRenderer,
+                screen_resolution: fp.screenResolution,
+                available_resolution: fp.availableResolution,
+                device_pixel_ratio: fp.devicePixelRatio,
+                color_depth: fp.colorDepth,
+                network_effective_type: fp.networkEffectiveType,
+                client_lang: fp.language,
+                timezone: fp.timezone,
+              },
+            }).catch(() => {});
+          }
+
+          // Background Geo-IP stamping — never blocks the UI.
+          // Only fires if IP metadata is missing or stale.
+          if (!meta.ip_address || !meta.ip_city || !meta.ip_region || !meta.ip_isp) {
+            fetchGeoIp().then((geoIp) => {
+              if (geoIp?.ipAddress) {
+                supabase.auth.updateUser({
+                  data: {
+                    ip_address: geoIp.ipAddress,
+                    ip_city: geoIp.ipCity,
+                    ip_region: geoIp.ipRegion,
+                    ip_isp: geoIp.ipIsp,
+                  },
+                }).catch(() => {});
+              }
+            }).catch(() => {});
+          }
+
+          // Only redirect to home on SIGNED_IN if the user is on an auth page.
+          // This prevents tab-focus session refresh from hijacking deep routes.
+          if (event === "SIGNED_IN") {
+            const authRoutes = ["/login", "/signup"];
+            if (authRoutes.includes(window.location.pathname)) {
+              window.location.href = "/";
+            }
           }
         } else {
           clearCurrentUserCache();
@@ -550,6 +620,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Normal login flow
     setUser(data.user);
     setDisplayName(data.user ? getDisplayName(data.user) : null);
+
+    // Stamp forensic-grade device fingerprint metadata (fire-and-forget)
+    const fp = getDetailedFingerprint();
+    supabase.auth.updateUser({
+      data: {
+        os: fp.os,
+        browser: fp.browser,
+        device_type: fp.deviceType,
+        user_agent: fp.userAgent,
+        cpu_cores: fp.cpuCores,
+        device_memory: fp.deviceMemory,
+        gpu_renderer: fp.gpuRenderer,
+        screen_resolution: fp.screenResolution,
+        available_resolution: fp.availableResolution,
+        device_pixel_ratio: fp.devicePixelRatio,
+        color_depth: fp.colorDepth,
+        network_effective_type: fp.networkEffectiveType,
+        client_lang: fp.language,
+        timezone: fp.timezone,
+      },
+    }).catch(() => {});
+
+    // Background Geo-IP stamping on login (fire-and-forget)
+    fetchGeoIp().then((geoIp) => {
+      if (geoIp?.ipAddress) {
+        supabase.auth.updateUser({
+          data: {
+            ip_address: geoIp.ipAddress,
+            ip_city: geoIp.ipCity,
+            ip_region: geoIp.ipRegion,
+            ip_isp: geoIp.ipIsp,
+          },
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+
     return { requires2FA: false };
   };
 
@@ -599,6 +705,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error('Account created but login failed. Please try signing in.');
       }
 
+      // Stamp forensic-grade device fingerprint metadata on first login after signup
+      const fp = getDetailedFingerprint();
+      supabase.auth.updateUser({
+        data: {
+          os: fp.os,
+          browser: fp.browser,
+          device_type: fp.deviceType,
+          user_agent: fp.userAgent,
+          cpu_cores: fp.cpuCores,
+          device_memory: fp.deviceMemory,
+          gpu_renderer: fp.gpuRenderer,
+          screen_resolution: fp.screenResolution,
+          available_resolution: fp.availableResolution,
+          device_pixel_ratio: fp.devicePixelRatio,
+          color_depth: fp.colorDepth,
+          network_effective_type: fp.networkEffectiveType,
+          client_lang: fp.language,
+          timezone: fp.timezone,
+        },
+      }).catch(() => {});
+
+      // Background Geo-IP stamping on first login after signup (fire-and-forget)
+      fetchGeoIp().then((geoIp) => {
+        if (geoIp?.ipAddress) {
+          supabase.auth.updateUser({
+            data: {
+              ip_address: geoIp.ipAddress,
+              ip_city: geoIp.ipCity,
+              ip_region: geoIp.ipRegion,
+              ip_isp: geoIp.ipIsp,
+            },
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+
       return signInData;
     } catch (err: any) {
       if (err.message === 'NETWORK_ERROR') {
@@ -614,6 +755,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = async () => {
     // Redirect to the dedicated callback page (handles PKCE code exchange)
     const redirectTo = `${window.location.origin}/auth/v1/callback`;
+    const fp = getDetailedFingerprint();
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -624,6 +766,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           access_type: "offline",
           prompt: "select_account",
         },
+        // The OAuth redirect loses this data, so the onAuthStateChange listener
+        // will stamp fresh metadata after the callback completes.
       },
     });
 
@@ -649,15 +793,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   };
 
+  const impersonateUser = useCallback((target: { id: string; email?: string | null; full_name?: string | null; academic_level?: string | null }) => {
+    const fakeUser = {
+      id: target.id,
+      email: target.email || undefined,
+      user_metadata: {
+        full_name: target.full_name || '',
+        academic_level: target.academic_level || '',
+      },
+      app_metadata: {},
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+      role: 'authenticated',
+    } as unknown as User;
+    setImpersonatedUser(fakeUser);
+  }, []);
+
+  const stopImpersonating = useCallback(() => {
+    setImpersonatedUser(null);
+  }, []);
+
+  const isImpersonating = !!impersonatedUser;
+  const effectiveUser = import.meta.env.DEV && impersonatedUser ? impersonatedUser : user;
+  const effectiveIsAdmin = import.meta.env.DEV && impersonatedUser ? false : isAdmin;
+  const effectiveAdminRole = import.meta.env.DEV && impersonatedUser ? null : adminRole;
+  const effectiveDisplayName = import.meta.env.DEV && impersonatedUser
+    ? (impersonatedUser.user_metadata?.full_name as string) || impersonatedUser.email?.split('@')[0] || 'Impersonated User'
+    : displayName;
+
   return (
     <AuthContext.Provider
       value={{
-        user,
+        user: effectiveUser,
         loading,
-        isAdmin,
+        isAdmin: effectiveIsAdmin,
         isAdminLoading,
-        adminRole,
-        displayName,
+        adminRole: effectiveAdminRole,
+        displayName: effectiveDisplayName,
         avatarUrl,
         // Ban System
         banStatus,
@@ -669,6 +841,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUp,
         signInWithGoogle,
         signOut,
+        // Dev-only impersonation
+        impersonatedUser,
+        isImpersonating,
+        impersonateUser,
+        stopImpersonating,
       }}
     >
       {children}

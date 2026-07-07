@@ -21,6 +21,7 @@ import {
   Trophy,
   Video,
   FileText,
+  Megaphone,
 } from "lucide-react";
 
 interface MenuItem {
@@ -49,6 +50,7 @@ const menuItems: MenuItem[] = [
   { key: "appeals", label: "Appeals", icon: Flag, roles: [], section: "users" },
   { key: "student_bans", label: "Student Bans", icon: Ban, roles: ["super_admin"], section: "users" },
   { key: "news", label: "News", icon: Newspaper, roles: ["doctor", "super_admin", "admin"], section: "tools" },
+  { key: "global_banner", label: "Global Banner", icon: Megaphone, roles: ["doctor", "super_admin", "admin"], section: "tools" },
   { key: "quizzes", label: "Quizzes", icon: HelpCircle, roles: ["doctor", "super_admin", "admin"], section: "tools" },
   { key: "monthly_leaderboard", label: "Monthly Leaderboard", icon: Trophy, roles: ["super_admin"], section: "tools" },
   { key: "analytics", label: "Analytics", icon: BarChart3, roles: ["doctor", "super_admin"], section: "tools" },

@@ -1,4 +1,4 @@
-import { useEffect, Suspense, lazy, useState, useCallback } from "react";
+import { useEffect, Suspense, lazy, useState, useCallback, useRef } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -21,9 +21,12 @@ import { AuthGuard, SuperAdminRoute } from "./components/AuthGuard";
 import { SplashScreen } from "./components/SplashScreen";
 import { DeviceProtectionWrapper } from "./components/DeviceProtectionWrapper";
 import { SmartWelcomeNotification, useShouldShowWelcome } from "./components/SmartWelcomeNotification";
+import { DevImpersonationBanner } from "./components/DevImpersonationBanner";
 import { ToastContainer } from "./components/ui/Toast";
 import { supabase } from "./lib/supabase";
 import { useBanGuard } from "./hooks/useBanGuard";
+import { useRoutePersistence, loadSavedRoute, isExcludedRoute, ONE_HOUR_MS } from "./hooks/useRoutePersistence";
+import { useSessionTracker } from "./hooks/useSessionTracker";
 
 // Eager load critical pages, lazy load others for better performance
 import HomePage from "./pages/HomePage";
@@ -87,6 +90,7 @@ function ProtectedRoute({
 }
 
 function AppContent() {
+  useSessionTracker();
   const authContext = useAuth();
   const { user, loading } = authContext;
   const location = useLocation();
@@ -95,11 +99,41 @@ function AppContent() {
   // Skip splash screen on auth callback pages (white screen fix)
   const hasAuthCode = new URLSearchParams(window.location.search).has('code');
   const [showSplash, setShowSplash] = useState(
-    !hasAuthCode && !window.location.pathname.startsWith('/auth/')
+    (() => {
+      if (hasAuthCode || window.location.pathname.startsWith('/auth/')) return false;
+      // Skip splash if a saved route is about to be restored (avoids flash)
+      if (!isExcludedRoute(window.location.pathname)) {
+        const saved = loadSavedRoute();
+        if (saved && Date.now() - saved.timestamp < ONE_HOUR_MS) {
+          const fullCurrent = window.location.pathname + window.location.search;
+          if (fullCurrent !== saved.path) return false;
+        }
+      }
+      return true;
+    })()
   );
   const shouldShowWelcome = useShouldShowWelcome();
   const { toggleGlossary } = useGlossaryContext();
   const [deferredLoad, setDeferredLoad] = useState(false);
+  const hasRestoredRef = useRef(false);
+
+  // Persist the current route on every navigation (tracking only — restoration is synchronous below)
+  useRoutePersistence();
+
+  // ---- Synchronous route restoration (fires during render, BEFORE splash/default route) ----
+  if (!hasRestoredRef.current) {
+    hasRestoredRef.current = true;
+    if (!isExcludedRoute(location.pathname)) {
+      const saved = loadSavedRoute();
+      if (saved && Date.now() - saved.timestamp < ONE_HOUR_MS) {
+        // If we already happen to be on the saved path, no redirect needed
+        const fullCurrent = location.pathname + location.search;
+        if (fullCurrent !== saved.path) {
+          return <Navigate to={saved.path} replace />;
+        }
+      }
+    }
+  }
 
   // Defer non-essential data loading until after main UI is painted
   useEffect(() => {
@@ -472,10 +506,6 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
-            <Route path="/privacy" element={<PrivacyPolicyPage />} />
-            <Route path="/privacy/details" element={<PrivacyDetailsPage />} />
-            <Route path="/no-internet" element={<NoInternetPage />} />
-            <Route path="/security-warning" element={<SecurityWarningPage />} />
             <Route
               path="/notifications"
               element={
@@ -572,6 +602,7 @@ function App() {
     <ErrorBoundary>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
+          <DevImpersonationBanner />
           <ThemeProvider>
             <NotificationProvider>
               <GlossaryProvider>

@@ -15,6 +15,7 @@ import { AddNewsModal } from "../components/AddNewsModal";
 import { EditSummaryModal } from "../components/EditSummaryModal";
 import { AddCourseModal } from "../components/AddCourseModal";
 import { AdminSidebar } from "../components/AdminSidebar";
+import { DevGodModeOverlay } from "../components/DevGodModeOverlay";
 import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
 import { useAuth } from "../contexts/AuthContext";
 import type { SummaryWithRatings } from "../types/database";
@@ -39,6 +40,7 @@ const CriticalUnbanPanel = lazy(() => import("../components/CriticalUnbanPanel")
 const MonthlyLeaderboard = lazy(() => import("../components/MonthlyLeaderboard").then(m => ({ default: m.MonthlyLeaderboard })));
 const ManageVideosTab = lazy(() => import("../components/ManageVideosTab").then(m => ({ default: m.ManageVideosTab })));
 const ManageFilesTab = lazy(() => import("../components/ManageFilesTab").then(m => ({ default: m.ManageFilesTab })));
+const AdminBannerTab = lazy(() => import("../components/AdminBannerTab").then(m => ({ default: m.AdminBannerTab })));
 
 const TabFallback = () => (
   <div className="flex items-center justify-center py-12">
@@ -67,6 +69,7 @@ const MemoizedCriticalUnbanPanel = memo(CriticalUnbanPanel);
 const MemoizedMonthlyLeaderboard = memo(MonthlyLeaderboard);
 const MemoizedManageVideosTab = memo(ManageVideosTab);
 const MemoizedManageFilesTab = memo(ManageFilesTab);
+const MemoizedAdminBannerTab = memo(AdminBannerTab);
 
 export function AdminDashboard() {
   const navigate = useNavigate();
@@ -91,7 +94,7 @@ export function AdminDashboard() {
     const validTabs = [
       "courses", "summaries", "news", "quizzes", "units",
       "students", "appeals", "student_bans", "enrollments",
-      "analytics", "page_management",
+      "analytics", "page_management", "global_banner",
       "admin_management", "super_analytics", "security", "secret_room",
       "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files"
     ];
@@ -114,7 +117,7 @@ export function AdminDashboard() {
     const courseParam = searchParams.get("course");
     const lectureIdParam = searchParams.get("lectureId");
     
-    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard"].includes(tabParam)) {
+    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard", "global_banner"].includes(tabParam)) {
       // Route protection: prevent admins from accessing super_admin tabs via URL
       const restrictedTabs = ["critical_unban", "admin_management", "super_analytics"];
       if (restrictedTabs.includes(tabParam) && adminRole !== "super_admin") {
@@ -401,6 +404,14 @@ export function AdminDashboard() {
             Only super admins can manage all files
           </div>
         );
+      case "global_banner":
+        return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
+          <MemoizedAdminBannerTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            Only admins can manage the global banner
+          </div>
+        );
       default:
         return null;
     }
@@ -587,6 +598,7 @@ export function AdminDashboard() {
         onSave={handleSaveCourse}
       />
 
+      {import.meta.env.DEV && <DevGodModeOverlay />}
     </div>
   );
 }

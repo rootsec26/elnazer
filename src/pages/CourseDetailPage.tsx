@@ -1,8 +1,9 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { motion } from "framer-motion";
+import { getYouTubeEmbedUrl, isYouTubeUrl } from "../utils/youtube";
 import {
   X,
   Plus,
@@ -121,14 +122,18 @@ export default function CourseDetailPage() {
   }, [courseId, user, course]);
 
   // Fetch content only when access is granted
+  const fetchedContentRef = useRef(false);
+
   useEffect(() => {
     if (hasCourseAccess && courseId) {
       fetchContent();
     }
   }, [hasCourseAccess, courseId]);
 
-  const fetchContent = async () => {
+  const fetchContent = useCallback(async () => {
     if (!courseId) return;
+    if (fetchedContentRef.current) return;
+    fetchedContentRef.current = true;
 
     const contentItemsList: ContentItem[] = [];
 
@@ -183,7 +188,7 @@ export default function CourseDetailPage() {
     }
 
     setContentItems(contentItemsList);
-  };
+  }, [courseId]);
 
   const handleRedeemCode = async () => {
     if (!accessCodeInput.trim() || !course) return;
@@ -243,14 +248,13 @@ export default function CourseDetailPage() {
   ];
 
   const renderVideo = (v: ContentItem) => {
-    const isYouTube = v.url?.includes("youtube.com") || v.url?.includes("youtu.be");
-    if (isYouTube) {
-      const id = v.url?.split("v=")[1] || v.url?.split("/").pop();
+    if (isYouTubeUrl(v.url)) {
       return (
         <iframe
-          src={`https://www.youtube.com/embed/${id}`}
+          src={getYouTubeEmbedUrl(v.url!)}
           title={v.title}
           className="w-full h-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
         />
       );

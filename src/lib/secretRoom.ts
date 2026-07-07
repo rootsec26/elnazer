@@ -72,13 +72,14 @@ export async function generateSecretRoomCodes(
       .select('code');
 
     if (error) {
-      throw error;
+      console.error('[SecretRoom] generateSecretRoomCodes insert failed:', { academicYear, count, code: error.code, message: error.message, details: error.details });
+      return { success: false, error: error.message };
     }
 
     return { success: true, codes: data.map((row: { code: string }) => row.code) };
   } catch (err: any) {
-    console.error('Error generating codes:', err);
-    return { success: false, error: err.message };
+    console.error('[SecretRoom] generateSecretRoomCodes unexpected error:', { academicYear, count, message: err?.message, stack: err?.stack });
+    return { success: false, error: err?.message || 'Unknown error generating codes' };
   }
 }
 
@@ -90,14 +91,17 @@ export async function getSecretRoomCodes(academicYear: string): Promise<SecretRo
   try {
     const { data, error } = await supabase
       .from('secret_room_codes')
-      .select('*')
+      .select('id, code, academic_year, is_used, used_by_student_id, created_at, used_at')
       .eq('academic_year', academicYear)
       .order('created_at', { ascending: false });
 
-    if (error) throw error;
+    if (error) {
+      console.error('[SecretRoom] getSecretRoomCodes failed:', { academicYear, code: error.code, message: error.message, details: error.details });
+      return [];
+    }
     return data as SecretRoomCode[];
-  } catch (err) {
-    console.error('Error fetching secret room codes:', err);
+  } catch (err: any) {
+    console.error('[SecretRoom] getSecretRoomCodes unexpected error:', { academicYear, message: err?.message, stack: err?.stack });
     return [];
   }
 }
@@ -118,10 +122,13 @@ export async function updateSecretRoomPassword(
         { onConflict: 'academic_year' }
       );
 
-    if (error) throw error;
+    if (error) {
+      console.error('[SecretRoom] updateSecretRoomPassword failed:', { academicYear, code: error.code, message: error.message, details: error.details });
+      return { success: false, error: error.message };
+    }
     return { success: true };
   } catch (err: any) {
-    console.error('Error updating secret room password:', err);
-    return { success: false, error: err.message };
+    console.error('[SecretRoom] updateSecretRoomPassword unexpected error:', { academicYear, message: err?.message, stack: err?.stack });
+    return { success: false, error: err?.message || 'Unknown error updating password' };
   }
 }

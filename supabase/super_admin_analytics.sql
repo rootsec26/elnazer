@@ -56,7 +56,8 @@ ALTER TABLE public.quiz_attempts
     ADD COLUMN IF NOT EXISTS correct_answers INTEGER DEFAULT 0,
     ADD COLUMN IF NOT EXISTS wrong_answers INTEGER DEFAULT 0,
     ADD COLUMN IF NOT EXISTS time_taken_seconds INTEGER,
-    ADD COLUMN IF NOT EXISTS percentage_score DECIMAL(5,2);
+    ADD COLUMN IF NOT EXISTS percentage_score DECIMAL(5,2),
+    ADD COLUMN IF NOT EXISTS cheat_violations INTEGER DEFAULT 0;
 
 -- Update existing records to calculate percentage
 UPDATE public.quiz_attempts 

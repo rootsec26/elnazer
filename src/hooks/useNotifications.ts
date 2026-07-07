@@ -3,6 +3,16 @@ import { supabase } from '../lib/supabase';
 import { getCurrentUser } from '../lib/currentUser';
 import { queryCache, cacheKeys, cacheTTL } from '../lib/queryCache';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const KNOWN_PLACEHOLDER_IDS = new Set(["temp_id", "temp-id", "placeholder", "new"]);
+
+function isValidRelatedId(value: unknown): value is string {
+  if (typeof value !== "string" || value.length === 0) return false;
+  if (KNOWN_PLACEHOLDER_IDS.has(value.toLowerCase())) return false;
+  // Accept either a valid UUID or any non-empty string (since column is now TEXT)
+  return UUID_RE.test(value) || value.length >= 8;
+}
+
 // Types matching the new database schema
 export interface Notification {
   id: string;
@@ -104,13 +114,17 @@ export function useNotifications() {
       const request = (async () => {
         const { data, error } = await supabase
           .from('notifications')
-          .select('*')
+          .select('id, user_id, title, message, type, priority, read, is_read, read_at, action_url, action_type, related_content_type, related_content_id, related_content_title, sender_id, sender_name, sender_role, icon_type, image_url, expires_at, created_at, updated_at')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
           .limit(20);
 
         if (error) throw error;
-        return data || [];
+        const mapped = (data || []).map((n: any) => ({
+          ...n,
+          is_read: n.read !== undefined ? n.read : n.is_read
+        }));
+        return mapped;
       })();
 
       inflightRequests.set(user.id, request);
@@ -136,14 +150,14 @@ export function useNotifications() {
     try {
       const { error } = await supabase
         .from('notifications')
-        .update({ is_read: true, read_at: new Date().toISOString() })
+        .update({ read: true })
         .eq('id', notificationId);
 
       if (error) throw error;
 
       setNotifications(prev =>
         prev.map(n =>
-          n.id === notificationId ? { ...n, is_read: true, read_at: new Date().toISOString() } : n
+          n.id === notificationId ? { ...n, is_read: true } : n
         )
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
@@ -161,12 +175,12 @@ export function useNotifications() {
 
       const { error } = await supabase
         .from('notifications')
-        .update({ is_read: true, read_at: new Date().toISOString() })
+        .update({ read: true })
         .eq('user_id', user.id);
 
       if (error) throw error;
 
-      setNotifications(prev => prev.map(n => ({ ...n, is_read: true, read_at: new Date().toISOString() })));
+      setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
       setUnreadCount(0);
     } catch (error) {
       console.error('Error marking all notifications as read:', error);
@@ -197,24 +211,45 @@ export function useNotifications() {
   // Create new notification
   const createNotification = useCallback(async (notification: any) => {
     try {
+      const relatedId = notification.related_id !== undefined ? notification.related_id : null;
+      if (relatedId !== null && !isValidRelatedId(relatedId)) {
+        console.warn(`Blocked notification with invalid related_id: "${relatedId}"`);
+        return null;
+      }
+
+      const dbNotification = {
+        user_id: notification.user_id,
+        title: notification.title,
+        message: notification.message,
+        type: notification.type,
+        read: notification.read !== undefined ? notification.read : (notification.is_read !== undefined ? notification.is_read : false),
+        related_id: relatedId,
+        related_type: notification.related_type !== undefined ? notification.related_type : null
+      };
+
       const { data, error } = await supabase
         .from('notifications')
-        .insert(notification)
+        .insert([dbNotification])
         .select()
         .single();
 
       if (error) throw error;
 
+      const mapped = {
+        ...data,
+        is_read: data.read !== undefined ? data.read : data.is_read
+      };
+
       const { getCurrentUser } = await import('./useCurrentUser');
       const user = await getCurrentUser();
-      if (user && data.user_id === user.id) {
-        setNotifications(prev => [data, ...prev]);
-        if (!data.is_read) {
+      if (user && mapped.user_id === user.id) {
+        setNotifications(prev => [mapped, ...prev]);
+        if (!mapped.is_read) {
           setUnreadCount(prev => prev + 1);
         }
       }
 
-      return data;
+      return mapped;
     } catch (error) {
       console.error('Error creating notification:', error);
       throw error;
@@ -267,13 +302,17 @@ export function useNotifications() {
         return;
       }
 
-      // Create notifications for all admins
+      // Validate related_id before dispatching
+      const safeRelatedId = (relatedId !== undefined && isValidRelatedId(relatedId))
+        ? relatedId
+        : null;
+
       const notifications = admins.map((admin: { user_id: string }) => ({
         user_id: admin.user_id,
         title,
         message,
         type,
-        related_id: relatedId,
+        related_id: safeRelatedId,
         related_type: relatedType,
         read: false
       }));

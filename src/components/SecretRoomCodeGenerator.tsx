@@ -33,8 +33,8 @@ export function SecretRoomCodeGenerator() {
   // Settings
   const [maxUses, setMaxUses] = useState(10);
   const [expiryDays, setExpiryDays] = useState(30);
-  const [roomTitle, setRoomTitle] = useState('الغرفة السرية');
-  const [roomDescription, setRoomDescription] = useState('محتوى حصري للطلاب المميزين');
+  const [roomTitle, setRoomTitle] = useState('Secret Room');
+  const [roomDescription, setRoomDescription] = useState('Exclusive content for distinguished students');
   const [notes, setNotes] = useState('');
   const [selectAll, setSelectAll] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -63,7 +63,7 @@ export function SecretRoomCodeGenerator() {
       setFilteredStudents(sortedData);
     } catch (err) {
       console.error('Error fetching students:', err);
-      setError('فشل في تحميل قائمة الطلاب');
+      setError('Failed to load student list');
     } finally {
       setIsLoading(false);
     }
@@ -105,7 +105,7 @@ export function SecretRoomCodeGenerator() {
 
   const generateCodes = async () => {
     if (selectedStudents.length === 0) {
-      setError('الرجاء اختيار طالب واحد على الأقل');
+      setError('Please select at least one student');
       return;
     }
 
@@ -127,7 +127,7 @@ export function SecretRoomCodeGenerator() {
 
       setGeneratedCodes(data || []);
       setShowResults(true);
-      setSuccess(`تم إنشاء ${data?.length || 0} كود بنجاح!`);
+      setSuccess(`Successfully created ${data?.length || 0} codes!`);
       
       // Refresh student list to show updated access status
       await fetchStudents();
@@ -137,7 +137,7 @@ export function SecretRoomCodeGenerator() {
       setSelectAll(false);
     } catch (err) {
       console.error('Error generating codes:', err);
-      setError('فشل في إنشاء الأكواد');
+      setError('Failed to create codes');
     } finally {
       setIsGenerating(false);
     }
@@ -146,7 +146,7 @@ export function SecretRoomCodeGenerator() {
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setSuccess('تم النسخ!');
+      setSuccess('Copied!');
       setTimeout(() => setSuccess(null), 2000);
     } catch (err) {
       console.error('Failed to copy:', err);
@@ -178,9 +178,9 @@ export function SecretRoomCodeGenerator() {
             <Gift className="w-7 h-7 text-brand-gold" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-white">الغرفة السرية</h2>
+            <h2 className="text-xl font-bold text-white">Secret Room</h2>
             <p className="text-brand-gray mt-1">
-              إنشاء أكواد دخول حصرية للطلاب المميزين • {students.length} طالب • {withAccess} لديهم وصول
+              Create exclusive access codes for distinguished students &bull; {students.length} students &bull; {withAccess} have access
             </p>
           </div>
         </div>
@@ -209,7 +209,7 @@ export function SecretRoomCodeGenerator() {
         >
           <div className="flex items-center gap-2">
             <SettingsIcon className="w-5 h-5 text-brand-gray" />
-            <span className="font-medium text-white">إعدادات الغرفة السرية</span>
+            <span className="font-medium text-white">Secret Room Settings</span>
           </div>
           {showAdvanced ? <ChevronUp className="w-5 h-5 text-brand-gray" /> : <ChevronDown className="w-5 h-5 text-brand-gray" />}
         </button>
@@ -218,7 +218,7 @@ export function SecretRoomCodeGenerator() {
           <div className="p-4 border-t border-gray-800 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-brand-gray mb-2">عنوان الغرفة</label>
+                <label className="block text-sm text-brand-gray mb-2">Room Title</label>
                 <input
                   type="text"
                   value={roomTitle}
@@ -227,7 +227,7 @@ export function SecretRoomCodeGenerator() {
                 />
               </div>
               <div>
-                <label className="block text-sm text-brand-gray mb-2">عدد مرات الدخول</label>
+                <label className="block text-sm text-brand-gray mb-2">Max Uses</label>
                 <input
                   type="number"
                   value={maxUses}
@@ -240,7 +240,7 @@ export function SecretRoomCodeGenerator() {
             </div>
             
             <div>
-              <label className="block text-sm text-brand-gray mb-2">وصف الغرفة</label>
+              <label className="block text-sm text-brand-gray mb-2">Room Description</label>
               <input
                 type="text"
                 value={roomDescription}
@@ -251,7 +251,7 @@ export function SecretRoomCodeGenerator() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-brand-gray mb-2">صلاحية الكود (أيام)</label>
+                <label className="block text-sm text-brand-gray mb-2">Code Validity (Days)</label>
                 <input
                   type="number"
                   value={expiryDays}
@@ -264,7 +264,7 @@ export function SecretRoomCodeGenerator() {
             </div>
             
             <div>
-              <label className="block text-sm text-brand-gray mb-2">ملاحظات (اختياري)</label>
+              <label className="block text-sm text-brand-gray mb-2">Notes (Optional)</label>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -282,7 +282,7 @@ export function SecretRoomCodeGenerator() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-gray" />
           <input
             type="text"
-            placeholder="البحث بالاسم أو البريد..."
+            placeholder="Search by name or email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-3 bg-[#111111] border border-gray-800 rounded-xl text-white placeholder-brand-gray focus:border-brand-gold focus:outline-none"
@@ -292,7 +292,7 @@ export function SecretRoomCodeGenerator() {
           onClick={handleSelectAll}
           className="px-6 py-3 bg-[#111111] border border-gray-800 rounded-xl text-white hover:border-brand-gold/50 transition-colors whitespace-nowrap"
         >
-          {selectAll ? 'إلغاء تحديد الكل' : 'تحديد الكل'} ({filteredStudents.length})
+          {selectAll ? 'Deselect All' : 'Select All'} ({filteredStudents.length})
         </button>
         <button
           onClick={fetchStudents}
@@ -307,32 +307,32 @@ export function SecretRoomCodeGenerator() {
       <div className="flex flex-wrap gap-4 text-sm">
         <div className="flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
           <Unlock className="w-4 h-4 text-emerald-400" />
-          <span className="text-emerald-400">{withAccess} لديهم وصول</span>
+          <span className="text-emerald-400">{withAccess} have access</span>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-gray-500/10 border border-gray-500/30 rounded-lg">
           <Lock className="w-4 h-4 text-gray-400" />
-          <span className="text-gray-400">{withoutAccess} بدون وصول</span>
+          <span className="text-gray-400">{withoutAccess} without access</span>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-brand-gold/10 border border-brand-gold/30 rounded-lg">
           <Users className="w-4 h-4 text-brand-gold" />
-          <span className="text-brand-gold">{selectedStudents.length} محدد</span>
+          <span className="text-brand-gold">{selectedStudents.length} selected</span>
         </div>
       </div>
 
       {/* Students List */}
       <div className="bg-[#111111] border border-gray-800 rounded-xl overflow-hidden">
         <div className="p-4 border-b border-gray-800 bg-[#0a0a0a]">
-          <h3 className="font-semibold text-white">قائمة الطلاب</h3>
+          <h3 className="font-semibold text-white">Student List</h3>
         </div>
         
         {isLoading ? (
           <div className="p-8 text-center text-brand-gray">
             <RefreshCw className="w-8 h-8 mx-auto animate-spin mb-4" />
-            جاري التحميل...
+            Loading...
           </div>
         ) : filteredStudents.length === 0 ? (
           <div className="p-8 text-center text-brand-gray">
-            لا يوجد طلاب مطابقين للبحث
+            No students match your search
           </div>
         ) : (
           <div className="max-h-96 overflow-y-auto">
@@ -356,7 +356,7 @@ export function SecretRoomCodeGenerator() {
                     </span>
                     {student.has_secret_access && (
                       <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-xs rounded-full">
-                        لديه وصول
+                        Has Access
                       </span>
                     )}
                   </div>
@@ -377,12 +377,12 @@ export function SecretRoomCodeGenerator() {
         {isGenerating ? (
           <span className="flex items-center justify-center gap-2">
             <RefreshCw className="w-5 h-5 animate-spin" />
-            جاري إنشاء الأكواد...
+            Generating codes...
           </span>
         ) : (
           <span className="flex items-center justify-center gap-2">
             <Gift className="w-5 h-5" />
-            إنشاء أكواد للغرفة السرية ({selectedStudents.length} طالب)
+            Generate Secret Room Codes ({selectedStudents.length} students)
           </span>
         )}
       </button>
@@ -397,8 +397,8 @@ export function SecretRoomCodeGenerator() {
                   <Gift className="w-5 h-5 text-brand-gold" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white">تم إنشاء الأكواد!</h3>
-                  <p className="text-sm text-brand-gray">{generatedCodes.length} كود تم إنشاؤه بنجاح</p>
+                  <h3 className="text-lg font-bold text-white">Codes Created!</h3>
+                  <p className="text-sm text-brand-gray">{generatedCodes.length} codes created successfully</p>
                 </div>
               </div>
               <button
@@ -428,7 +428,7 @@ export function SecretRoomCodeGenerator() {
                       <button
                         onClick={() => copyToClipboard(gc.code)}
                         className="p-2 hover:bg-white/5 rounded-lg transition-colors"
-                        title="نسخ الكود"
+                        title="Copy code"
                       >
                         <Copy className="w-4 h-4 text-brand-gray" />
                       </button>
@@ -444,13 +444,13 @@ export function SecretRoomCodeGenerator() {
                 className="flex-1 py-3 bg-[#0a0a0a] border border-gray-700 rounded-xl text-white hover:border-brand-gold/50 transition-colors flex items-center justify-center gap-2"
               >
                 <Copy className="w-4 h-4" />
-                نسخ جميع الأكواد
+                Copy All Codes
               </button>
               <button
                 onClick={closeResults}
                 className="flex-1 py-3 bg-brand-gold text-black font-bold rounded-xl hover:bg-brand-gold-bright transition-colors"
               >
-                تم
+                Done
               </button>
             </div>
           </div>

@@ -1,0 +1,189 @@
+import { useState, useEffect } from "react";
+import { Megaphone, Save, Eye, EyeOff, Loader2 } from "lucide-react";
+import { useGlobalBanner } from "../hooks/useGlobalBanner";
+import toast from "react-hot-toast";
+
+export function AdminBannerTab() {
+  const { banner, loading, updateBanner } = useGlobalBanner();
+  const [message, setMessage] = useState("");
+  const [isActive, setIsActive] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
+
+  // Sync local state when banner data loads
+  useEffect(() => {
+    if (banner) {
+      setMessage(banner.message || "");
+      setIsActive(banner.is_active);
+      setHasChanges(false);
+    }
+  }, [banner]);
+
+  const handleMessageChange = (value: string) => {
+    setMessage(value);
+    setHasChanges(true);
+  };
+
+  const handleToggleActive = () => {
+    setIsActive((prev) => !prev);
+    setHasChanges(true);
+  };
+
+  const handleSave = async () => {
+    if (!message.trim() && isActive) {
+      toast.error("Banner message cannot be empty when active");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      await updateBanner({
+        message: message.trim(),
+        is_active: isActive,
+      });
+      setHasChanges(false);
+      toast.success("Global banner updated successfully");
+    } catch (err) {
+      toast.error("Failed to update banner");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="w-8 h-8 animate-spin text-gold/50" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/20 flex items-center justify-center">
+          <Megaphone className="w-4 h-4 text-amber-400" />
+        </div>
+        <div>
+          <h2 className="text-lg font-semibold text-white">
+            Global Announcement Banner
+          </h2>
+          <p className="text-xs text-zinc-500">
+            Control the top banner visible across the entire application
+          </p>
+        </div>
+      </div>
+
+      {/* Preview */}
+      {isActive && message.trim() && (
+        <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
+          <div className="text-xs text-zinc-500 mb-2 font-medium uppercase tracking-wider">
+            Live Preview
+          </div>
+          <div className="w-full bg-gradient-to-r from-amber-600/90 via-amber-500/90 to-orange-500/90 backdrop-blur-md border border-amber-400/30 rounded-xl shadow-[0_4px_20px_rgba(245,158,11,0.15)]">
+            <div className="flex items-center gap-3 px-4 py-3">
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 border border-white/20 shrink-0">
+                <Megaphone className="w-4 h-4 text-white" />
+              </div>
+              <p className="text-sm font-semibold text-white truncate">
+                {message}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Controls */}
+      <div className="glass-premium rounded-xl p-6 border-white/[0.06] space-y-5">
+        {/* Message Input */}
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-2">
+            Banner Message
+          </label>
+          <textarea
+            value={message}
+            onChange={(e) => handleMessageChange(e.target.value)}
+            className="gold-input w-full px-4 py-2.5 rounded-lg text-sm min-h-[80px] resize-none"
+            placeholder="Enter announcement message (e.g. Exam schedule updated - check details NOW)"
+          />
+          <p className="text-xs text-zinc-500 mt-1.5">
+            Keep it short and impactful. This appears at the very top of every page.
+          </p>
+        </div>
+
+        {/* Toggle */}
+        <div className="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+          <div className="flex items-center gap-3">
+            {isActive ? (
+              <Eye className="w-5 h-5 text-amber-400" />
+            ) : (
+              <EyeOff className="w-5 h-5 text-zinc-500" />
+            )}
+            <div>
+              <p className="text-sm font-medium text-white">
+                {isActive ? "Banner Active" : "Banner Inactive"}
+              </p>
+              <p className="text-xs text-zinc-500">
+                {isActive
+                  ? "Students can see the banner right now"
+                  : "Banner is hidden from all users"}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleToggleActive}
+            className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40 ${
+              isActive
+                ? "bg-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.3)]"
+                : "bg-zinc-700"
+            }`}
+          >
+            <span
+              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-lg transition-transform duration-300 ${
+                isActive ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Save Button */}
+        <div className="flex items-center justify-between pt-2">
+          <div className="text-xs text-zinc-500">
+            {hasChanges && (
+              <span className="text-amber-400">Unsaved changes</span>
+            )}
+          </div>
+          <button
+            onClick={handleSave}
+            disabled={saving || !hasChanges}
+            className="btn-gold-primary flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {saving ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Save className="w-4 h-4" />
+            )}
+            {saving ? "Saving..." : "Save Banner"}
+          </button>
+        </div>
+      </div>
+
+      {/* Info Box */}
+      <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
+        <div className="flex items-start gap-3">
+          <div className="w-2 h-2 rounded-full bg-amber-400 mt-1.5 shrink-0" />
+          <div className="text-xs text-zinc-500 leading-relaxed">
+            <p className="font-medium text-zinc-400 mb-1">How it works</p>
+            <ul className="space-y-1 list-disc list-inside">
+              <li>The banner appears at the very top of the screen across all pages</li>
+              <li>Changes take effect in real-time for all connected users</li>
+              <li>Students can dismiss the banner locally (it returns on next page load)</li>
+              <li>Use for urgent announcements: exam changes, deadlines, emergencies</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

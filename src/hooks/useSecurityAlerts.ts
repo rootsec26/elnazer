@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import type { SecurityNotificationProps } from "../components/SecurityShieldUI";
@@ -82,9 +82,6 @@ interface UseSecurityAlertsReturn {
   dismissNotification: (notificationId: string) => void;
   
   refreshStats: () => Promise<void>;
-  
-  // Real-time subscription
-  subscribeToAlerts: () => () => void;
 }
 
 export function useSecurityAlerts(): UseSecurityAlertsReturn {
@@ -95,7 +92,7 @@ export function useSecurityAlerts(): UseSecurityAlertsReturn {
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const subscriptionRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+
 
   // Calculate counts
   const unreadCount = alerts.filter(a => !a.is_resolved).length;
@@ -227,65 +224,7 @@ export function useSecurityAlerts(): UseSecurityAlertsReturn {
     });
   }, [dismissNotification, resolveAlert]);
 
-  // Subscribe to real-time security alerts
-  const subscribeToAlerts = useCallback(() => {
-    if (!isAdmin || !user) return () => {};
-
-    // Clean up existing subscription
-    if (subscriptionRef.current) {
-      subscriptionRef.current.unsubscribe();
-    }
-
-    const channel = supabase
-      .channel("security-alerts")
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "security_alerts",
-        },
-        (payload) => {
-          const newAlert = payload.new as SecurityAlert;
-          
-          // Add to alerts list
-          setAlerts(prev => [newAlert, ...prev]);
-          
-          // Show notification for high/critical alerts
-          if (newAlert.severity === "high" || newAlert.severity === "critical") {
-            addNotification(newAlert);
-          }
-        }
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "security_alerts",
-        },
-        (payload) => {
-          const updatedAlert = payload.new as SecurityAlert;
-          setAlerts(prev =>
-            prev.map(alert =>
-              alert.id === updatedAlert.id ? updatedAlert : alert
-            )
-          );
-        }
-      )
-      .subscribe((status) => {
-        console.log("Security alerts subscription status:", status);
-      });
-
-    subscriptionRef.current = channel;
-
-    // Return cleanup function
-    return () => {
-      channel.unsubscribe();
-    };
-  }, [isAdmin, user, addNotification]);
-
-  // Initial fetch
+  // Initial fetch + real-time subscription (fully self-contained, no external subscribeToAlerts needed)
   useEffect(() => {
     if (isAdmin) {
       fetchAlerts();
@@ -293,11 +232,45 @@ export function useSecurityAlerts(): UseSecurityAlertsReturn {
     }
   }, [isAdmin, fetchAlerts, refreshStats]);
 
-  // Set up real-time subscription
+  // Real-time subscription — synchronous .on → .subscribe chaining with bulletproof cleanup
   useEffect(() => {
-    const cleanup = subscribeToAlerts();
-    return cleanup;
-  }, [subscribeToAlerts]);
+    if (!isAdmin || !user) return;
+
+    const channelId = `security-alerts-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+    const channel = supabase
+      .channel(channelId)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "security_alerts" },
+        (payload) => {
+          const newAlert = payload.new as SecurityAlert;
+          setAlerts(prev => [newAlert, ...prev]);
+          if (newAlert.severity === "high" || newAlert.severity === "critical") {
+            addNotification(newAlert);
+          }
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "security_alerts" },
+        (payload) => {
+          const updatedAlert = payload.new as SecurityAlert;
+          setAlerts(prev =>
+            prev.map(alert =>
+              alert.id === updatedAlert.id ? updatedAlert : alert,
+            ),
+          );
+        },
+      )
+      .subscribe((status) => {
+        console.log("Security alerts subscription status:", status);
+      });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [isAdmin, user, addNotification]);
 
   return {
     alerts,
@@ -313,7 +286,6 @@ export function useSecurityAlerts(): UseSecurityAlertsReturn {
     resolveAlert,
     dismissNotification,
     refreshStats,
-    subscribeToAlerts,
   };
 }
 

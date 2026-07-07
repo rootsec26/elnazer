@@ -63,7 +63,7 @@ export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
             // Build query
             let query = supabase
                 .from("quizzes_with_ratings")
-                .select("*", { count: "exact" });
+                .select("id, title, description, user_id, source_type, summary_id, created_at, subject, department, year, status, avg_rating, reviews_count", { count: "exact" });
 
             // Apply search filter
             if (searchTerm) {
@@ -80,7 +80,10 @@ export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
                 .order("created_at", { ascending: false })
                 .range(from, to);
 
-            if (error) throw error;
+            if (error) {
+                console.error("[Queries] quizzes_with_ratings fetch failed:", { code: error.code, message: error.message, details: error.details, hint: error.hint });
+                throw error;
+            }
 
             const quizData = data || [];
             const total = count || 0;
@@ -92,8 +95,8 @@ export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
             if (currentPage === 1 && !searchTerm && !courseFilter) {
                 queryCache.set(cacheKey, { quizzes: quizData, count: total }, cacheTTL.summaries);
             }
-        } catch {
-            // Fetch failed silently
+        } catch (err: any) {
+            console.error("[Queries] useQuizzes exception:", err?.message || err);
         } finally {
             setLoading(false);
         }

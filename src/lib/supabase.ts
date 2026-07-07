@@ -132,7 +132,7 @@ export const chatHelpers: ChatHelpers = {
         type: isGroupChat ? 'group' : 'individual',
         created_by: currentUser.id,
       })
-      .select()
+      .select("id, name, type, created_by, created_at")
       .single();
 
     if (chatError) throw chatError;
@@ -170,10 +170,7 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
 
     const { data, error } = await supabase
       .from('chats')
-      .select(`
-        *,
-        chat_participants!inner(user_id)
-      `)
+      .select("id, name, type, created_by, created_at, updated_at, chat_participants!inner(user_id)")
       .eq('type', 'individual')
       .eq('chat_participants.user_id', userId1)
       .eq('chat_participants.user_id', userId2);
@@ -205,10 +202,7 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
   async getChatMessages(chatId: string, limit = 50, offset = 0) {
     const { data, error } = await supabase
       .from('messages')
-      .select(`
-        *,
-        sender:auth.users!messages_sender_id_fkey(id, email, raw_user_meta_data)
-      `)
+      .select("id, chat_id, sender_id, content, created_at, sender:auth.users!messages_sender_id_fkey(id, email, raw_user_meta_data)")
       .eq('chat_id', chatId)
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);
@@ -224,12 +218,7 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
 
     const { data, error } = await supabase
       .from('chats')
-      .select(`
-        *,
-        chat_participants!inner(user_id),
-        messages!inner(id, created_at),
-        ai_summaries(id, created_at, summary_content)
-      `)
+      .select("id, name, type, created_by, created_at, updated_at, chat_participants!inner(user_id), messages!inner(id, created_at), ai_summaries(id, created_at, summary_content)")
       .eq('chat_participants.user_id', currentUser.id)
       .order('updated_at', { ascending: false });
 
@@ -241,11 +230,7 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
   async getChatParticipants(chatId: string) {
     const { data, error } = await supabase
       .from('chat_participants')
-      .select(`
-        user_id,
-        joined_at,
-        user:auth.users!chat_participants_user_id_fkey(id, email, raw_user_meta_data)
-      `)
+      .select("user_id, joined_at, user:auth.users!chat_participants_user_id_fkey(id, email, raw_user_meta_data)")
       .eq('chat_id', chatId);
 
     if (error) throw error;
@@ -263,7 +248,7 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
         chat_id: chatId,
         user_id: userId,
       })
-      .select()
+      .select("user_id, chat_id, joined_at")
       .single();
 
     if (error) throw error;
@@ -293,7 +278,7 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
     // First check if user is participant in the chat
     const { data: participant } = await supabase
       .from('chat_participants')
-      .select('*')
+      .select("user_id")
       .eq('chat_id', chatId)
       .eq('user_id', currentUser.id)
       .single();
@@ -339,7 +324,7 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
   async getChatAISummaries(chatId: string) {
     const { data, error } = await supabase
       .from('ai_summaries')
-      .select('*')
+      .select("id, chat_id, summary_content, created_at")
       .eq('chat_id', chatId)
       .order('created_at', { ascending: false });
 
@@ -417,7 +402,7 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
 
     let query = supabase
       .from('assistant_messages')
-      .select('*')
+      .select("id, user_id, session_id, user_message, assistant_response, created_at")
       .order('created_at', { ascending: false })
       .limit(limit);
 
@@ -806,7 +791,7 @@ export const realtimeHelpers = {
 
     let query = supabase
       .from('assistant_messages')
-      .select('*')
+      .select("id, user_id, session_id, user_message, assistant_response, created_at")
       .order('created_at', { ascending: false })
       .limit(limit);
 

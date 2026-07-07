@@ -151,3 +151,8 @@ temp.txt
 /files.txt
 
 /my-project
+
+# Dev Radar & Forensics (Localhost Only)
+src/components/DevGodModeOverlay.tsx
+src/components/AntiCheatShield.tsx
+src/hooks/useSecurityAlerts.ts

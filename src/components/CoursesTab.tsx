@@ -48,7 +48,7 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
   onEditCourse,
 }) => {
   const navigate = useNavigate();
-  const { isAdmin, adminRole } = useAuth();
+  const { user, isAdmin, adminRole } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,8 +68,9 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
   });
 
   useEffect(() => {
+    if (!user) return;
     loadCourses();
-  }, []);
+  }, [user]);
 
   const loadCourses = async () => {
     try {

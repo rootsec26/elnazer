@@ -4,6 +4,7 @@ import { Footer } from "./Footer";
 import { PWAInstallPrompt } from "./PWAInstallPrompt";
 import { NotificationPrompt } from "./NotificationManager";
 import { FloatingDecor } from "./FloatingDecor";
+import { GlobalAnnouncementBanner } from "./GlobalAnnouncementBanner";
 import { useStudyMood } from "../hooks/useStudyMood";
 
 const MOOD_GRADIENTS = {
@@ -28,6 +29,8 @@ export function Layout({ children }: LayoutProps) {
       <FloatingDecor mood={mood} particleSpeed={config.particleSpeed} />
       {/* Content layer */}
       <div className="relative z-10 flex flex-col min-h-screen">
+        {/* Global Announcement Banner - appears at the very top of every page */}
+        <GlobalAnnouncementBanner />
         <Header />
         <main className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 flex-grow w-full pb-28">
           {children}

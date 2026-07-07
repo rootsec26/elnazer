@@ -79,8 +79,15 @@ export function useNews() {
     year: string | null = null
   ) => {
     try {
+      const allowedTypes = ["announcement", "update", "important"];
+      if (!allowedTypes.includes(newsData.type)) {
+        console.warn(`Unknown news type "${newsData.type}", defaulting to "announcement"`);
+      }
+      const newsType = allowedTypes.includes(newsData.type) ? newsData.type : "announcement";
+
       const newsToInsert = {
         ...newsData,
+        type: newsType,
         file_url: fileUrl,
         image_urls: imageUrls,
         custom_category: customCategory,
@@ -97,27 +104,18 @@ export function useNews() {
 
       if (error) throw error;
 
-      setNewNews({
-        title: "",
-        content: "",
-        type: "announcement",
-        priority: 0,
-        created_by: null,
-      });
-      setShowAddNews(false);
-
       // Update local state directly
       if (data) {
         setNews(prev => [data, ...prev]);
       } else {
-        // Fallback if no data returned (shouldn't happen with select())
         await fetchNews(true);
       }
 
-      // Invalidate cache
       queryCache.delete(cacheKeys.news());
+      return data;
     } catch (error) {
       console.error("Error adding news:", error);
+      throw error;
     }
   };
 

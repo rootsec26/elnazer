@@ -26,7 +26,7 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
       return;
     }
     if (!code.trim()) {
-      setError('الرجاء إدخال كود الدخول');
+      setError('Please enter an access code');
       return;
     }
     // Proceed to ask for the password
@@ -52,22 +52,22 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
     <>
       {isSuperAdmin ? (
         <div className="flex flex-col items-center p-6 bg-white/10 backdrop-blur-lg rounded-lg shadow-lg">
-          <h2 className="text-2xl font-bold mb-4 text-white">دخول المشرفين</h2>
+          <h2 className="text-2xl font-bold mb-4 text-white">Admin Access</h2>
           <button
             onClick={onAccessGranted}
             className="mt-4 w-full bg-brand-gold hover:bg-brand-gold-bright text-black font-semibold py-2 px-4 rounded transition"
           >
-            دخول الغرفة السرية
+            Enter Secret Room
           </button>
         </div>
       ) : (
         <div className="flex flex-col items-center p-6 bg-white/10 backdrop-blur-lg rounded-lg shadow-lg">
-          <h2 className="text-2xl font-bold mb-4 text-white">الغرفة السرية - {grade}</h2>
-          <p className="text-brand-gray mb-4 text-sm text-center">الرجاء إدخال كود الدخول الخاص بك للوصول إلى الغرفة السرية.</p>
+          <h2 className="text-2xl font-bold mb-4 text-white">Secret Room - {grade}</h2>
+          <p className="text-brand-gray mb-4 text-sm text-center">Please enter your access code to enter the secret room.</p>
           <form onSubmit={handleSubmitCode} className="w-full max-w-sm">
             <input
               type="text"
-              placeholder="أدخل كود الدخول هنا"
+              placeholder="Enter access code here"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               className="w-full p-3 rounded-lg bg-[#111111] border border-gray-700 text-white focus:outline-none focus:border-brand-gold text-center font-mono"
@@ -77,7 +77,7 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
               type="submit"
               className="mt-4 w-full bg-brand-gold hover:bg-brand-gold-bright text-black font-bold py-3 px-4 rounded-lg transition"
             >
-              متابعة
+              Continue
             </button>
           </form>
           {showPasswordModal && (

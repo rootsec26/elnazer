@@ -2,8 +2,10 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabase";
 import { Subject } from "../types/database";
 import { queryCache, cacheKeys, cacheTTL } from "../lib/queryCache";
+import { useAuth } from "../contexts/AuthContext";
 
 export function useSubjects() {
+    const { user } = useAuth();
     const [subjects, setSubjects] = useState<Subject[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -68,8 +70,9 @@ export function useSubjects() {
     };
 
     useEffect(() => {
+        if (!user) return;
         fetchSubjects();
-    }, [fetchSubjects]);
+    }, [user, fetchSubjects]);
 
     return {
         subjects,

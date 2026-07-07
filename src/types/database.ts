@@ -1056,6 +1056,26 @@ export type Database = {
           updated_at?: string
         }
       }
+      global_banner: {
+        Row: {
+          id: number
+          message: string
+          is_active: boolean
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          message: string
+          is_active?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          message?: string
+          is_active?: boolean
+          updated_at?: string
+        }
+      }
     }
     Views: {
       review_details: {
@@ -1249,3 +1269,7 @@ export type UnitVocabularyUpdate = Database['public']['Tables']['unit_vocabulary
 export type UnitAnnouncement = Database['public']['Tables']['unit_announcements']['Row'];
 export type UnitAnnouncementInsert = Database['public']['Tables']['unit_announcements']['Insert'];
 export type UnitAnnouncementUpdate = Database['public']['Tables']['unit_announcements']['Update'];
+
+export type GlobalBanner = Database['public']['Tables']['global_banner']['Row'];
+export type GlobalBannerInsert = Database['public']['Tables']['global_banner']['Insert'];
+export type GlobalBannerUpdate = Database['public']['Tables']['global_banner']['Update'];
