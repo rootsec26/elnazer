@@ -1,26 +1,20 @@
-import { createClient } from '@supabase/supabase-js'
-const supabaseUrl: string =
-  process.env.SUPABASE_URL ||
-  process.env.VITE_SUPABASE_URL ||
-  process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  "";
-const supabaseAnonKey: string =
-  process.env.SUPABASE_ANON_KEY ||
-  process.env.VITE_SUPABASE_ANON_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  "";
-
-const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    persistSession: false,
-    autoRefreshToken: false,
-    detectSessionInUrl: false,
-  },
-})
+import { createServerClient } from '@supabase/ssr'
 
 export async function middleware(request: Request): Promise<Response | undefined> {
   const url = new URL(request.url);
   const pathname = url.pathname;
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) { return request.cookies.get(name)?.value },
+        set(name: string, value: string, options: any) { request.cookies.set({ name, value, ...options }) },
+        remove(name: string, options: any) { request.cookies.set({ name, value: '', ...options }) },
+      },
+    }
+  )
 
   // Auth callback, login, signup, homepage, and API routes must never be blocked.
   if (
