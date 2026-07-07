@@ -21,7 +21,7 @@ import { AuthGuard, SuperAdminRoute } from "./components/AuthGuard";
 import { SplashScreen } from "./components/SplashScreen";
 import { DeviceProtectionWrapper } from "./components/DeviceProtectionWrapper";
 import { SmartWelcomeNotification, useShouldShowWelcome } from "./components/SmartWelcomeNotification";
-import { DevImpersonationBanner } from "./components/DevImpersonationBanner";
+const DevImpersonationBanner = import.meta.env.DEV ? lazy(() => import("./components/DevImpersonationBanner").then(m => ({ default: m.DevImpersonationBanner }))) : () => null;
 import { ToastContainer } from "./components/ui/Toast";
 import { supabase } from "./lib/supabase";
 import { useBanGuard } from "./hooks/useBanGuard";

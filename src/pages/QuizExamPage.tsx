@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
@@ -11,7 +11,8 @@ import { QuizOverview } from "../components/quiz/QuizOverview";
 import { ResultsModal } from "../components/quiz/ResultsModal";
 import { Loader2, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import toast from "react-hot-toast";
-import AntiCheatShield from "../components/AntiCheatShield";
+
+const AntiCheatShield = import.meta.env.DEV ? lazy(() => import("../components/AntiCheatShield")) : () => null;
 
 const MAX_VIOLATIONS = 3;
 
@@ -485,12 +486,14 @@ function QuizExamContent() {
 
       {/* Anti-Cheat Shield */}
       {showShield && (
-        <AntiCheatShield
-          violations={cheatViolations}
-          maxViolations={MAX_VIOLATIONS}
-          onReturn={handleShieldReturn}
-          locked={shieldLocked}
-        />
+        <Suspense fallback={null}>
+          <AntiCheatShield
+            violations={cheatViolations}
+            maxViolations={MAX_VIOLATIONS}
+            onReturn={handleShieldReturn}
+            locked={shieldLocked}
+          />
+        </Suspense>
       )}
 
       {/* Results Modal */}

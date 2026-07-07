@@ -1,4 +1,4 @@
-import { useState, useMemo, memo, useEffect, lazy, Suspense } from "react";
+import React, { useState, useMemo, memo, useEffect, lazy, Suspense } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
@@ -15,10 +15,11 @@ import { AddNewsModal } from "../components/AddNewsModal";
 import { EditSummaryModal } from "../components/EditSummaryModal";
 import { AddCourseModal } from "../components/AddCourseModal";
 import { AdminSidebar } from "../components/AdminSidebar";
-import { DevGodModeOverlay } from "../components/DevGodModeOverlay";
 import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
 import { useAuth } from "../contexts/AuthContext";
 import type { SummaryWithRatings } from "../types/database";
+
+const DevGodModeOverlay = import.meta.env.DEV ? React.lazy(() => import("../components/DevGodModeOverlay").then(m => ({ default: m.DevGodModeOverlay }))) : () => null;
 
 // Lazy-loaded tab components — only downloaded when the user navigates to that tab
 const SummariesTab = lazy(() => import("../components/SummariesTab").then(m => ({ default: m.SummariesTab })));
@@ -598,7 +599,11 @@ export function AdminDashboard() {
         onSave={handleSaveCourse}
       />
 
-      {import.meta.env.DEV && <DevGodModeOverlay />}
+      {import.meta.env.DEV && (
+        <Suspense fallback={null}>
+          <DevGodModeOverlay />
+        </Suspense>
+      )}
     </div>
   );
 }
