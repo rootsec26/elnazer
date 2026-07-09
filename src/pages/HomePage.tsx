@@ -49,16 +49,63 @@ function HomePage({ onNavigate }: HomePageProps) {
 
     const fetchStats = async () => {
       try {
-        const [videosRes, quizzesRes, studentsRes] = await Promise.all([
-          supabase.from("course_videos").select("*", { count: "exact", head: true }),
-          supabase.from("quizzes").select("*", { count: "exact", head: true }),
-          supabase.from("profiles").select("*", { count: "exact", head: true }),
-        ]);
-        setStats({
-          videos: videosRes.count ?? 0,
-          quizzes: quizzesRes.count ?? 0,
-          students: studentsRes.count ?? 0,
-        });
+        if (isAdmin) {
+          const [videosRes, quizzesRes, studentsRes] = await Promise.all([
+            supabase.from("course_videos").select("*", { count: "exact", head: true }),
+            supabase.from("quizzes").select("*", { count: "exact", head: true }),
+            supabase.from("profiles").select("*", { count: "exact", head: true }),
+          ]);
+          setStats({
+            videos: videosRes.count ?? 0,
+            quizzes: quizzesRes.count ?? 0,
+            students: studentsRes.count ?? 0,
+          });
+        } else {
+          const level =
+            user?.user_metadata?.academic_level ||
+            (await (async () => {
+              const { data } = await supabase
+                .from("profiles")
+                .select("academic_level")
+                .eq("id", user?.id)
+                .single();
+              return data?.academic_level;
+            })());
+
+          if (!level) {
+            setStats({ videos: 0, quizzes: 0, students: 0 });
+            return;
+          }
+
+          const [unitVideosRes, courseVideosRes, unitQuizzesRes, courseQuizzesRes, studentsRes] =
+            await Promise.all([
+              supabase
+                .from("unit_videos")
+                .select("id", { count: "exact", head: true })
+                .eq("secondary_level", level),
+              supabase
+                .from("course_videos")
+                .select("id", { count: "exact", head: true })
+                .eq("secondary_level", level),
+              supabase
+                .from("quizzes")
+                .select("id", { count: "exact", head: true })
+                .eq("secondary_level", level)
+                .not("unit_id", "is", null),
+              supabase
+                .from("quizzes")
+                .select("id", { count: "exact", head: true })
+                .eq("secondary_level", level)
+                .not("course_id", "is", null),
+              supabase.from("profiles").select("*", { count: "exact", head: true }),
+            ]);
+
+          setStats({
+            videos: (unitVideosRes.count ?? 0) + (courseVideosRes.count ?? 0),
+            quizzes: (unitQuizzesRes.count ?? 0) + (courseQuizzesRes.count ?? 0),
+            students: studentsRes.count ?? 0,
+          });
+        }
       } catch (err) {
         console.error("Failed to fetch platform stats:", err);
       } finally {
@@ -66,7 +113,7 @@ function HomePage({ onNavigate }: HomePageProps) {
       }
     };
     fetchStats();
-  }, []);
+  }, [isAdmin, user?.id, user?.user_metadata?.academic_level]);
 
   const statCards = [
     {
