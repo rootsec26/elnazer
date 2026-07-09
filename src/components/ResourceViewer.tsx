@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { getYouTubeEmbedUrl } from '../utils/youtube';
 
 /**
  * ResourceViewer – Renders a single content item based on its type.
@@ -26,7 +27,7 @@ export const ResourceViewer: React.FC<{
   if (item.type === 'video') {
     const src = item.embed_code?.trim()
       ? `data:text/html;charset=utf-8,${encodeURIComponent(item.embed_code)}`
-      : item.url;
+      : getYouTubeEmbedUrl(item.url || '');
 
     return (
       <div className="my-4">

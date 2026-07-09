@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { validateSecretRoomAccess } from '../lib/secretRoom';
+import { getYouTubeEmbedUrl } from '../utils/youtube';
 import toast from 'react-hot-toast';
 import {
   Lock, Unlock, Key, Sparkles, Eye, EyeOff, Shield, Star,
@@ -856,17 +857,6 @@ function StudentRoomView({
   // Filter tips
   const filteredTips = secretTips.filter(tip => tip.academic_year === targetGrade);
 
-  // Embed URL helper for YouTube
-  const getEmbedUrl = (url: string) => {
-    let videoId = url;
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-    const match = url.match(regExp);
-    if (match && match[2].length === 11) {
-      videoId = match[2];
-    }
-    return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-  };
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -1093,7 +1083,7 @@ function StudentRoomView({
 
               {activeVideoUrl.includes('youtube.com') || activeVideoUrl.includes('youtu.be') ? (
                 <iframe
-                  src={getEmbedUrl(activeVideoUrl)}
+                  src={getYouTubeEmbedUrl(activeVideoUrl)}
                   className="w-full h-full"
                   allow="autoplay; encrypted-media; picture-in-picture"
                   allowFullScreen
