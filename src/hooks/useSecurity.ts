@@ -124,10 +124,8 @@ export function useSecurity(): SecurityCheck {
       }
     };
 
-    if (!isAdminLoading) {
-      loadPermissions();
-    }
-  }, [user, isAdmin, adminRole, isAdminLoading]);
+    loadPermissions();
+  }, [user, isAdmin, adminRole]);
 
   // Check if user has a specific permission
   const hasPermission = useCallback(
@@ -225,7 +223,7 @@ export function useSecurity(): SecurityCheck {
   );
 
   return {
-    loading: loading || isAdminLoading,
+    loading,
     hasPermission,
     hasAnyPermission,
     hasAllPermissions,

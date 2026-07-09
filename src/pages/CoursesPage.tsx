@@ -51,10 +51,12 @@ export default function CoursesPage() {
         let query = supabase.from("courses").select("*");
 
         if (!isAdmin) {
+          query = query.eq("is_published", true);
+
           const rawLevel = user?.user_metadata?.academic_level;
           const normalizedLevel = normalizeAcademicLevel(rawLevel);
           if (normalizedLevel) {
-            query = query.eq("academic_level", normalizedLevel);
+            query = query.or(`academic_level.eq.${normalizedLevel},academic_level.is.null`);
           }
         }
 
