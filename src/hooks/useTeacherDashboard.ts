@@ -213,9 +213,11 @@ export function useTeacherStudents(
     fetchStudents();
   }, [fetchStudents]);
 
-  // Realtime subscription for updates
+  // Realtime subscription for updates with fallback to polling
   useEffect(() => {
     if (!user?.id) return;
+
+    let pollingInterval: NodeJS.Timeout | null = null;
 
     const subscription = supabase
       .channel(`teacher_students_${user.id}`)
@@ -231,10 +233,23 @@ export function useTeacherStudents(
           fetchStudents();
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('Realtime student analytics connected successfully');
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          console.warn('Realtime student analytics connection failed, falling back to polling');
+          // Fallback to polling every 30 seconds
+          pollingInterval = setInterval(() => {
+            fetchStudents();
+          }, 30000);
+        }
+      });
 
     return () => {
       subscription.unsubscribe();
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+      }
     };
   }, [user?.id, fetchStudents]);
 
@@ -327,9 +342,11 @@ export function useTeacherAlerts(filters?: AlertFilter) {
     fetchAlerts();
   }, [fetchAlerts]);
 
-  // Realtime subscription for new alerts
+  // Realtime subscription for new alerts with fallback to polling
   useEffect(() => {
     if (!user?.id) return;
+
+    let pollingInterval: NodeJS.Timeout | null = null;
 
     const subscription = supabase
       .channel(`teacher_alerts_${user.id}`)
@@ -346,13 +363,7 @@ export function useTeacherAlerts(filters?: AlertFilter) {
           // Show toast for critical alerts
           if (newAlert.severity === 'critical') {
             toast.error(newAlert.message, {
-              duration: 8000,
-              action: {
-                label: 'View',
-                onClick: () => {
-                  // TODO: navigate to details
-                }
-              }
+              duration: 8000
             });
           } else if (newAlert.severity === 'warning') {
             toast(newAlert.message, {
@@ -365,12 +376,25 @@ export function useTeacherAlerts(filters?: AlertFilter) {
           setAlerts(prev => [newAlert, ...prev]);
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('Realtime teacher alerts connected successfully');
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          console.warn('Realtime teacher alerts connection failed, falling back to polling');
+          // Fallback to polling every 30 seconds
+          pollingInterval = setInterval(() => {
+            fetchAlerts();
+          }, 30000);
+        }
+      });
 
     return () => {
       subscription.unsubscribe();
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+      }
     };
-  }, [user?.id]);
+  }, [user?.id, fetchAlerts]);
 
   // Update alert status
   const markAsRead = useCallback(async (alertId: string) => {

@@ -247,8 +247,10 @@ export function useGamification() {
     }
   }, [session, refresh]);
 
-  // Subscribe to real-time updates
+  // Subscribe to real-time updates with fallback to polling
   useEffect(() => {
+    let pollingInterval: NodeJS.Timeout | null = null;
+
     const leaderboardSubscription = supabase
       .channel('leaderboard_updates')
       .on('postgres_changes', 
@@ -257,10 +259,23 @@ export function useGamification() {
           fetchLeaderboards();
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('Leaderboard realtime connected successfully');
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          console.warn('Leaderboard realtime connection failed, falling back to polling');
+          // Fallback to polling every 30 seconds
+          pollingInterval = setInterval(() => {
+            fetchLeaderboards();
+          }, 30000);
+        }
+      });
 
     return () => {
       leaderboardSubscription.unsubscribe();
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+      }
     };
   }, [fetchLeaderboards]);
 

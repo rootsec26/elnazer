@@ -45,7 +45,7 @@ export function useBanGuard() {
     checkBanStatus();
   }, [user, authLoading, navigate]);
 
-  // Subscribe to Realtime changes on the user's profile row
+  // Subscribe to Realtime changes on the user's profile row with fallback to polling
   useEffect(() => {
     if (authLoading || !user) return;
 
@@ -54,6 +54,8 @@ export function useBanGuard() {
       supabase.removeChannel(channelRef.current);
       channelRef.current = null;
     }
+
+    let pollingInterval: NodeJS.Timeout | null = null;
 
     const channel = supabase
       .channel(`profile-ban-${user.id}`)
@@ -76,7 +78,31 @@ export function useBanGuard() {
           }
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('Ban guard realtime connected successfully');
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          console.warn('Ban guard realtime connection failed, falling back to polling');
+          // Fallback to polling every 10 seconds (more frequent for security)
+          pollingInterval = setInterval(async () => {
+            try {
+              const { data } = await supabase
+                .from('profiles')
+                .select('is_banned')
+                .eq('id', user.id)
+                .single();
+              if (data?.is_banned && !redirectedRef.current) {
+                redirectedRef.current = true;
+                signOut().catch(() => {}).finally(() => {
+                  navigate('/banned', { replace: true });
+                });
+              }
+            } catch (err) {
+              console.warn('[useBanGuard] Polling check failed:', err);
+            }
+          }, 10000);
+        }
+      });
 
     channelRef.current = channel;
 
@@ -84,6 +110,9 @@ export function useBanGuard() {
       if (channelRef.current) {
         supabase.removeChannel(channelRef.current);
         channelRef.current = null;
+      }
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
       }
     };
   }, [user, authLoading, navigate, signOut]);

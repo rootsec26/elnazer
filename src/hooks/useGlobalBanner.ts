@@ -74,7 +74,7 @@ export function useGlobalBanner() {
     []
   );
 
-  // Realtime subscription — safe against StrictMode double-mount
+  // Realtime subscription — safe against StrictMode double-mount with fallback to polling
   useEffect(() => {
     mountedRef.current = true;
 
@@ -85,6 +85,8 @@ export function useGlobalBanner() {
     if (existingChannel) {
       supabase.removeChannel(existingChannel);
     }
+
+    let pollingInterval: NodeJS.Timeout | null = null;
 
     const channel = supabase
       .channel(CHANNEL_NAME)
@@ -103,18 +105,25 @@ export function useGlobalBanner() {
         }
       )
       .subscribe((status: string) => {
-        if (status === "CHANNEL_ERROR") {
-          console.warn(
-            "Global banner realtime subscription failed - realtime may not be enabled on the database"
-          );
+        if (status === "SUBSCRIBED") {
+          console.log("Global banner realtime connected successfully");
+        } else if (status === "CHANNEL_ERROR" || status === "CLOSED") {
+          console.warn("Global banner realtime subscription failed, falling back to polling");
+          // Fallback to polling every 30 seconds
+          pollingInterval = setInterval(() => {
+            fetchBanner();
+          }, 30000);
         }
       });
 
     return () => {
       mountedRef.current = false;
       supabase.removeChannel(channel);
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+      }
     };
-  }, []);
+  }, [fetchBanner]);
 
   // Initial fetch
   useEffect(() => {

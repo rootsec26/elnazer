@@ -317,7 +317,7 @@ export function useNotifications() {
     }
   }, []);
 
-  // Enable realtime subscriptions
+  // Enable realtime subscriptions with fallback to polling
   const enableRealtime = useCallback(() => {
     if (subscriptionRef.current || realtimeEnabled) return;
 
@@ -390,19 +390,36 @@ export function useNotifications() {
                 setUnreadCount(prev => Math.max(0, prev - 1));
               }
             }
-          );
+          )
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              console.log('Realtime notifications connected successfully');
+              setRealtimeEnabled(true);
+            } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+              console.warn('Realtime notifications connection failed, falling back to polling');
+              setRealtimeEnabled(false);
+              // Fallback to polling every 30 seconds
+              const pollingInterval = setInterval(() => {
+                fetchNotifications();
+              }, 30000);
+              subscriptionRef.current = { unsubscribe: () => clearInterval(pollingInterval) };
+            }
+          });
 
-        // NOW subscribe after all handlers are attached
-        await channel.subscribe();
         subscriptionRef.current = channel;
-        setRealtimeEnabled(true);
       } catch (error) {
-        console.warn('Error setting up realtime notifications:', error);
+        console.warn('Error setting up realtime notifications, falling back to polling:', error);
+        setRealtimeEnabled(false);
+        // Fallback to polling every 30 seconds
+        const pollingInterval = setInterval(() => {
+          fetchNotifications();
+        }, 30000);
+        subscriptionRef.current = { unsubscribe: () => clearInterval(pollingInterval) };
       }
     };
 
     setupSubscription();
-  }, [preferences?.sound_enabled, fetchUnreadCount, realtimeEnabled]);
+  }, [preferences?.sound_enabled, fetchUnreadCount, realtimeEnabled, fetchNotifications, authUser]);
 
   // Disable realtime
   const disableRealtime = useCallback(() => {
