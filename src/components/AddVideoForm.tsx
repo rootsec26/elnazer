@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { X, Video, Loader2 } from "lucide-react";
+import { getYouTubeEmbedUrl } from "../utils/youtube";
 
 interface AddVideoFormProps {
   unitId: number;
@@ -21,11 +22,14 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
     setLoading(true);
     setError(null);
     try {
+      // Convert YouTube URL to embed format before saving
+      const processedUrl = getYouTubeEmbedUrl(url);
+      
       if (courseId) {
         // Course mode: insert into course_videos
         const { error } = await supabase
           .from("course_videos")
-          .insert({ course_id: courseId, title, video_url: url });
+          .insert({ course_id: courseId, title, video_url: processedUrl });
         if (error) {
           console.error("Database error inserting course video:", error);
           setError(error.message);
@@ -37,7 +41,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
         // Unit mode: insert into content_items
         const { error } = await supabase
           .from("content_items")
-          .insert({ unit_id: unitId, type: "video", title, url });
+          .insert({ unit_id: unitId, type: "video", title, url: processedUrl });
         if (error) {
           console.error("Database error inserting video:", error);
           setError(error.message);

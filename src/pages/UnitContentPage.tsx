@@ -11,6 +11,7 @@ import { useAccessCodes } from "../hooks/useAccessCodes";
 import { useContentLock } from "../hooks/useContentLock";
 import { uploadVideoToCloudinary, uploadFileToCloudinary } from "../utils/cloudinary";
 import { getVideosByLevelAndUnit, getFilesByLevelAndUnit, getVocabularyByLevelAndUnit, getAnnouncementsByLevelAndUnit } from "../lib/supabase/queries";
+import { getYouTubeEmbedUrl } from "../utils/youtube";
 
 // Import new unit components
 import UnitHeader from "../components/unit/UnitHeader";
@@ -528,9 +529,12 @@ export default function UnitContentPage() {
     }
 
     try {
+      // Convert YouTube URL to embed format before saving
+      const processedUrl = getYouTubeEmbedUrl(resolvedVideoUrl);
+      
       const payload = {
         ...newVideo,
-        video_url: resolvedVideoUrl,
+        video_url: processedUrl,
         secondary_level: contentTarget === "unit" ? decodedLevel : null,
         unit_name: contentTarget === "unit" ? decodedUnit : null,
         course_id: contentTarget === "course" && selectedCourseId ? parseInt(selectedCourseId) : null,

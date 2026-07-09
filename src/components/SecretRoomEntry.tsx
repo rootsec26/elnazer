@@ -407,12 +407,15 @@ function TeacherAdminPanel({
     }
     setPublishing(true);
     try {
+      // Convert YouTube URL to embed format before saving
+      const processedUrl = getYouTubeEmbedUrl(videoUrl.trim());
+      
       const { error } = await supabase
         .from('secret_room_content')
         .insert({
           title: videoTitle.trim(),
           content_type: 'video',
-          content_url: videoUrl.trim(),
+          content_url: processedUrl,
           content_data: { academic_year: videoGrade },
           created_by: user?.id
         });
