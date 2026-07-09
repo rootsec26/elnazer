@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { FileText, Calendar, BookOpen, Star, GraduationCap, BookMarked, School, Video, Files, ClipboardCheck, GraduationCap as GradIcon, Play, Brain, Users, BarChart3, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "../lib/supabase";
@@ -42,11 +42,9 @@ function HomePage({ onNavigate }: HomePageProps) {
   // Platform Statistics
   const [stats, setStats] = useState({ videos: 0, quizzes: 0, students: 0 });
   const [statsLoading, setStatsLoading] = useState(true);
-  const statsFetched = useRef(false);
 
   useEffect(() => {
-    if (statsFetched.current) return;
-    statsFetched.current = true;
+    let cancelled = false;
 
     const fetchStats = async () => {
       try {
@@ -56,11 +54,13 @@ function HomePage({ onNavigate }: HomePageProps) {
             supabase.from("quizzes").select("*", { count: "exact", head: true }),
             supabase.from("profiles").select("*", { count: "exact", head: true }),
           ]);
-          setStats({
-            videos: videosRes.count ?? 0,
-            quizzes: quizzesRes.count ?? 0,
-            students: studentsRes.count ?? 0,
-          });
+          if (!cancelled) {
+            setStats({
+              videos: videosRes.count ?? 0,
+              quizzes: quizzesRes.count ?? 0,
+              students: studentsRes.count ?? 0,
+            });
+          }
         } else {
           const rawLevel =
             user?.user_metadata?.academic_level ||
@@ -76,7 +76,7 @@ function HomePage({ onNavigate }: HomePageProps) {
           const level = normalizeAcademicLevel(rawLevel);
 
           if (!level) {
-            setStats({ videos: 0, quizzes: 0, students: 0 });
+            if (!cancelled) setStats({ videos: 0, quizzes: 0, students: 0 });
             return;
           }
 
@@ -103,19 +103,25 @@ function HomePage({ onNavigate }: HomePageProps) {
               supabase.from("profiles").select("*", { count: "exact", head: true }),
             ]);
 
-          setStats({
-            videos: (unitVideosRes.count ?? 0) + (courseVideosRes.count ?? 0),
-            quizzes: (unitQuizzesRes.count ?? 0) + (courseQuizzesRes.count ?? 0),
-            students: studentsRes.count ?? 0,
-          });
+          if (!cancelled) {
+            setStats({
+              videos: (unitVideosRes.count ?? 0) + (courseVideosRes.count ?? 0),
+              quizzes: (unitQuizzesRes.count ?? 0) + (courseQuizzesRes.count ?? 0),
+              students: studentsRes.count ?? 0,
+            });
+          }
         }
       } catch (err) {
-        console.error("Failed to fetch platform stats:", err);
+        if (!cancelled) console.error("Failed to fetch platform stats:", err);
       } finally {
-        setStatsLoading(false);
+        if (!cancelled) setStatsLoading(false);
       }
     };
     fetchStats();
+
+    return () => {
+      cancelled = true;
+    };
   }, [isAdmin, user?.id, user?.user_metadata?.academic_level]);
 
   const statCards = [

@@ -36,54 +36,67 @@ export default function CoursesPage() {
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    if (!user) return;
-    fetchCourses();
-  }, [user]);
-
-  const fetchCourses = async () => {
-    try {
-      setLoading(true);
-
-      let query = supabase.from("courses").select("*");
-
-      if (!isAdmin) {
-        const rawLevel = user?.user_metadata?.academic_level;
-        const normalizedLevel = normalizeAcademicLevel(rawLevel);
-        if (normalizedLevel) {
-          query = query.eq("academic_level", normalizedLevel);
-        }
-      }
-
-      const { data: coursesData, error } = await query.order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      if (coursesData) {
-        const processedCourses = coursesData.map((course) => {
-          const priceNumber =
-            typeof course.price === "number"
-              ? course.price
-              : typeof course.price === "string"
-                ? Number(course.price)
-                : 0;
-          return {
-            ...course,
-            price: Number.isFinite(priceNumber) ? priceNumber : 0,
-            instructor_name: "Instructor",
-            average_rating: 0,
-            total_students: 0,
-          };
-        });
-
-        setCourses(processedCourses);
-      }
-    } catch (error) {
-      console.error("Error fetching courses:", error);
+    if (!user) {
       setCourses([]);
-    } finally {
       setLoading(false);
+      return;
     }
-  };
+
+    let cancelled = false;
+
+    const fetchCourses = async () => {
+      try {
+        setLoading(true);
+
+        let query = supabase.from("courses").select("*");
+
+        if (!isAdmin) {
+          const rawLevel = user?.user_metadata?.academic_level;
+          const normalizedLevel = normalizeAcademicLevel(rawLevel);
+          if (normalizedLevel) {
+            query = query.eq("academic_level", normalizedLevel);
+          }
+        }
+
+        const { data: coursesData, error } = await query.order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        if (coursesData && !cancelled) {
+          const processedCourses = coursesData.map((course) => {
+            const priceNumber =
+              typeof course.price === "number"
+                ? course.price
+                : typeof course.price === "string"
+                  ? Number(course.price)
+                  : 0;
+            return {
+              ...course,
+              price: Number.isFinite(priceNumber) ? priceNumber : 0,
+              instructor_name: "Instructor",
+              average_rating: 0,
+              total_students: 0,
+            };
+          });
+
+          setCourses(processedCourses);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Error fetching courses:", error);
+          setCourses([]);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchCourses();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, isAdmin]);
 
   const filteredCourses = courses.filter((course) => {
     if (!searchTerm) return true;
