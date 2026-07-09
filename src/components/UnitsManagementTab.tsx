@@ -84,8 +84,6 @@ export function UnitsManagementTab() {
       description: formData.description.trim() || null,
     };
 
-    console.log("Inserting unit payload:", JSON.stringify(unitData, null, 2));
-
     try {
       if (editingUnit) {
         const { error } = await supabase

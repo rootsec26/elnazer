@@ -73,8 +73,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
           },
         });
 
-        console.log("File uploaded to Cloudinary:", cloudinaryResult.public_id);
-      }
+        }
 
       // Upload images to Cloudinary
       if (imageFiles.length > 0) {
@@ -97,7 +96,6 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
               },
             });
             uploadedImageUrls.push(imageResult.url);
-            console.log("Image uploaded to Cloudinary:", imageResult.public_id);
           } catch (imgError) {
             console.error("Error uploading image:", imgError);
             // Continue with other images even if one fails

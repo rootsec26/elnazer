@@ -65,8 +65,6 @@ export const uploadToCloudinary = async (
     throw new Error('You must be logged in to upload files')
   }
 
-  console.log('Session found for user:', session.user?.email)
-
   // Call Edge Function with sanitized filename
   const uploadPromise = supabase.functions.invoke('upload-file', {
     body: {
@@ -144,8 +142,6 @@ export const deleteFromCloudinary = async (publicId: string): Promise<void> => {
     console.warn('No active session found')
     throw new Error('You must be logged in to delete files')
   }
-
-  console.log('✅ Session found for user:', session.user?.email)
 
   // Call Edge Function for secure deletion
   const { error } = await supabase.functions.invoke('delete-file', {

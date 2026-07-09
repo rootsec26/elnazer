@@ -173,8 +173,6 @@ export function SuperAdminAnalyticsTab() {
       return;
     }
     
-    console.log("[SuperAdminAnalytics] Calling get_quiz_detailed_results with quiz_id:", quizId);
-    
     const { data, error } = await supabase.rpc("get_quiz_detailed_results", {
       p_quiz_id: quizId,
     });
@@ -183,10 +181,7 @@ export function SuperAdminAnalyticsTab() {
       console.error("[SuperAdminAnalytics] RPC error:", error);
       toast.error(`Failed to load quiz results: ${error.message}`);
     } else if (data) {
-      console.log("[SuperAdminAnalytics] Loaded quiz results:", data.length, "records");
       setQuizResults(data);
-    } else {
-      console.log("[SuperAdminAnalytics] No quiz results found");
     }
     
     setLoading(false);

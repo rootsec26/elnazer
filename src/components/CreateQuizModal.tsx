@@ -51,7 +51,6 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
     });
     supabase.from("units").select("id, uuid_id, secondary_level, unit_name, unit_number").order("unit_name").then(({ data }) => {
       if (data) {
-        console.log("[CreateQuizModal] units from DB:", JSON.stringify(data, null, 2));
         setUnits(data);
       }
     });
@@ -86,7 +85,6 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
       const tabLimit = antiCheatTabLimit ? parseInt(antiCheatTabLimit) : null;
       const maxAttemptsVal = maxAttempts.trim() !== "" ? parseInt(maxAttempts) : null;
 
-      console.log("[CreateQuizModal] unit_id value:", unitId, "type:", typeof unitId);
       const quizPayload: Record<string, any> = {
         title: title.trim(),
         description: description.trim() || null,
@@ -100,8 +98,6 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
       if (selectedCourseId) {
         quizPayload.course_id = parseInt(selectedCourseId);
       }
-      console.log("[CreateQuizModal] Inserting quiz:", JSON.stringify(quizPayload, null, 2));
-
       const { data: quizRows, error: quizError } = await supabase
         .from("quizzes")
         .insert(quizPayload)
@@ -126,8 +122,6 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           anti_cheat_tab_switch_limit: tabLimit,
           shuffle_questions: shuffleQuestions,
         };
-        console.log("[CreateQuizModal] background upsert quiz_display_settings:", settingsPayload);
-
         supabase
           .from("quiz_display_settings")
           .upsert(settingsPayload, { onConflict: "quiz_id" })

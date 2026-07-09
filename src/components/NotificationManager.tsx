@@ -61,10 +61,6 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
         navigator.serviceWorker
           .register("/sw.js")
           .then((registration) => {
-            console.log(
-              "Service Worker registered for notifications:",
-              registration
-            );
             // Force update service worker to avoid cached issues
             registration.update();
           })
@@ -87,10 +83,6 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
         // Register Service Worker if not registered (production only)
         if ("serviceWorker" in navigator && !import.meta.env.DEV) {
           const registration = await navigator.serviceWorker.register("/sw.js");
-          console.log(
-            "Service Worker registered for notifications:",
-            registration
-          );
         }
       }
 
@@ -213,23 +205,13 @@ export function NotificationToggle() {
     event.preventDefault();
     event.stopPropagation();
 
-    console.log(
-      "NotificationToggle clicked, permission:",
-      permission,
-      "isLoading:",
-      isLoading
-    );
-
     if (isLoading) {
-      console.log("Already loading, ignoring click");
       return; // Prevent multiple clicks
     }
 
     setIsLoading(true);
     try {
       if (permission === "default" || permission === "denied") {
-        console.log("Requesting notification permission directly...");
-
         // Request permission directly from browser
         if (!("Notification" in window)) {
           console.error("This browser does not support notifications");
@@ -238,20 +220,13 @@ export function NotificationToggle() {
         }
 
         const result = await requestPermission();
-        console.log("Permission request result:", result);
 
         if (result === "granted") {
-          console.log("Notifications granted, registering service worker...");
-
           // Register Service Worker if not already registered (production only)
           if ("serviceWorker" in navigator && !import.meta.env.DEV) {
             try {
               const registration = await navigator.serviceWorker.register(
                 "/sw.js"
-              );
-              console.log(
-                "Service Worker registered for notifications:",
-                registration
               );
 
               // Hide prompt if visible
@@ -261,8 +236,6 @@ export function NotificationToggle() {
             }
           }
         } else if (result === "denied") {
-          console.log("Notifications denied by user");
-
           // Show detailed message to user
           const message = `Notification permission denied.
 
@@ -274,17 +247,13 @@ To re-enable notifications:
 Or click the bell icon again to try again.`;
 
           alert(message);
-        } else {
-          console.log("Notification permission:", result);
         }
       } else if (permission === "granted") {
-        console.log("Sending test notification...");
         // Test notifications
         sendNotification("Notification Test", {
           body: "This is a test notification from Al-Nazir",
           tag: "test-notification",
         });
-        console.log("Test notification sent");
       }
     } catch (error) {
       console.error("Error in handleToggle:", error);

@@ -40,8 +40,6 @@ export default function AddUnitForm({ levelId, onClose, onSuccess }: AddUnitForm
       description: description || null,
     };
 
-    console.log("[AddUnitForm] Inserting unit:", JSON.stringify(payload, null, 2));
-
     const { data, error } = await supabase
       .from("units")
       .insert(payload)

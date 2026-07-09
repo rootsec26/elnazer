@@ -76,10 +76,10 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
           {/* Footer */}
           <div className="text-center pt-2">
             <p className="text-xl sm:text-2xl font-black text-yellow-400" style={{ textShadow: "0 0 12px rgba(234,179,8,0.2)" }}>
-              With Ibn Abdulnabi
+              مع ابن عبدالنبي
             </p>
             <p className="text-lg sm:text-xl font-bold text-slate-300 mt-1">
-              Don't Fear the Foreign Language
+              ماتخافش من الأجنبي
             </p>
           </div>
 

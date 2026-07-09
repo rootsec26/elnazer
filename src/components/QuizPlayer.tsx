@@ -286,8 +286,6 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
           time_taken_seconds: takenSeconds,
         };
 
-        console.log("[QuizPlayer] Inserting quiz attempt:", insertPayload);
-
         const { data: insertedRow, error: insertError } = await supabase
           .from("quiz_attempts")
           .insert(insertPayload)
@@ -295,8 +293,6 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
         if (insertError) {
           console.error("[QuizPlayer] quiz_attempts insert FAILED:", insertError.message, insertError.details, insertError.hint);
-        } else {
-          console.log("[QuizPlayer] quiz_attempts insert SUCCESS:", insertedRow);
         }
       } catch (err) {
         console.error("[QuizPlayer] quiz_attempts insert THREW:", err);

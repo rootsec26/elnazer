@@ -96,9 +96,6 @@ export function AppealFormModal({
         contentType
       );
 
-      console.log(
-        "✅ Appeal submitted successfully - thank you for helping improve content quality"
-      );
       onClose();
       setReason("");
       setDescription("");

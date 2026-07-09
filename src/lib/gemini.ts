@@ -136,7 +136,6 @@ export class AiAssistant {
     }
 
     this.chatChunks = chunks;
-    console.log(`📊 Parsed into ${chunks.length} chunks`);
     return chunks;
   }
 
@@ -210,11 +209,7 @@ export class AiAssistant {
 
   // Generate AI response using secure Supabase Edge Function
   async generateResponse(query: string, courseId?: string): Promise<string> {
-    console.log('🤖 Starting generateResponse for query:', query, 'courseId:', courseId);
-    console.log('📊 Total chat chunks available:', this.chatChunks.length);
-
     const relevantChunks = this.searchRelevantChunks(query, 8);
-    console.log('🔍 Found relevant chunks:', relevantChunks.length);
 
     if (relevantChunks.length === 0) {
       const totalMessages = this.getStats().totalMessages;
@@ -227,8 +222,6 @@ export class AiAssistant {
 
       // Call Supabase Edge Function instead of direct API
       const { supabase } = await import('./supabase');
-
-      console.log('🚀 Calling Supabase Edge Function...');
 
       const { data, error } = await supabase.functions.invoke('gemini-chat', {
         body: {
@@ -244,14 +237,12 @@ export class AiAssistant {
         throw error;
       }
 
-      console.log('✅ Edge Function response received');
       return data.response;
 
     } catch (error: unknown) {
       console.error('❌ Error calling Edge Function:', error);
 
       // Fallback to showing relevant chunks
-      console.log('📋 Using fallback - showing relevant chunks');
 
       const context = relevantChunks
         .slice(0, 3)
@@ -317,7 +308,6 @@ export class AiAssistant {
   // Force re-enable AI (useful after quota reset)
   async forceReEnableAI(): Promise<boolean> {
     try {
-      console.log('🔄 Force re-enabling AI...');
 
       // Initialize before checking status
     initializeAIStatus();
@@ -334,7 +324,6 @@ export class AiAssistant {
       });
 
       if (error) {
-        console.log('❌ Edge Function test failed:', error);
         setLocalStorageItem('gemini_api_status', 'error');
         return false;
       }
@@ -343,11 +332,9 @@ export class AiAssistant {
       setLocalStorageItem('gemini_api_status', 'working');
       removeLocalStorageItem('gemini_quota_error');
       setLocalStorageItem('gemini_last_test', Date.now().toString());
-      console.log('✅ AI re-enabled successfully via Edge Function');
       return true;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      console.log('❌ Failed to re-enable AI:', errorMessage);
 
       if (errorMessage.includes('429') || errorMessage.includes('quota')) {
         setLocalStorageItem('gemini_quota_error', new Date().toISOString());
@@ -363,8 +350,6 @@ export class AiAssistant {
   async loadAllData(): Promise<void> {
     // Ensure initialization
     initializeAIStatus();
-    
-    console.log('🔄 Loading AI Assistant data from GitHub...');
 
     const filesToLoad = [
       'https://raw.githubusercontent.com/kali-upper/whatsapp-group/refs/heads/main/data.txt'
@@ -374,7 +359,6 @@ export class AiAssistant {
 
     for (const fileUrl of filesToLoad) {
       try {
-        console.log(`📂 Loading: ${fileUrl}`);
         const response = await fetch(fileUrl);
 
         if (!response.ok) {
@@ -386,28 +370,23 @@ export class AiAssistant {
         const chunks = this.parseChatExport(text);
         totalLoaded += chunks.length;
 
-        console.log(`✅ Loaded ${fileUrl}: ${chunks.length} messages`);
-      } catch (error) {
+        } catch (error) {
         console.error(`❌ Error loading ${fileUrl}:`, error);
       }
     }
 
     // Also try to load local data.txt if available (for development)
     try {
-      console.log('📂 Checking for local data.txt...');
       const localResponse = await fetch('/data.txt');
       if (localResponse.ok) {
         const localText = await localResponse.text();
         const localChunks = this.parseChatExport(localText);
-        console.log(`✅ Loaded local data.txt: ${localChunks.length} messages`);
         totalLoaded += localChunks.length;
       }
     } catch {
-      console.log('ℹ️ Local data.txt not available (this is normal in production)');
     }
 
     const stats = this.getStats();
-    console.log('🎉 Data loading complete:', stats);
 
     if (totalLoaded < 10) {
       console.warn('⚠️ Very limited data loaded. Consider adding more chat files for better AI responses.');
@@ -416,12 +395,7 @@ export class AiAssistant {
 
   // Load data from a local file (for manual upload)
   async loadFromText(text: string): Promise<void> {
-    console.log('🔄 Loading data from text...');
     const chunks = this.parseChatExport(text);
-    console.log(`✅ Loaded from text: ${chunks.length} messages`);
-
-    const stats = this.getStats();
-    console.log('📊 Current stats:', stats);
 
     if (chunks.length < 10) {
       console.warn('⚠️ Limited data loaded. More data = better AI responses!');
@@ -435,7 +409,6 @@ export class AiAssistant {
 
   // Method to reinitialize Gemini API status (for Edge Function system)
   async reinitializeGemini(): Promise<void> {
-    console.log('🔄 Reinitializing Gemini API status...');
 
     try {
       // Clear any cached API key status
@@ -446,7 +419,6 @@ export class AiAssistant {
       // Reset to default state
       isAIWorking = true;
       setLocalStorageItem('gemini_api_status', 'working');
-      console.log('✅ Gemini API status reinitialized successfully');
     } catch (error: unknown) {
       console.error('❌ Error reinitializing Gemini API status:', error);
       isAIWorking = false;
@@ -454,7 +426,6 @@ export class AiAssistant {
   }
   // Generate Quiz from text
   async generateQuiz(text: string): Promise<any> {
-    console.log('🧠 Generating quiz from text...');
 
     // Construct the prompt
     const prompt = `
@@ -496,9 +467,6 @@ export class AiAssistant {
 
       if (error) throw error;
 
-      console.log('✅ Quiz generated successfully');
-      console.log('📄 Raw response:', data.response);
-
       // Parse the response
       let jsonStr = data.response;
 
@@ -525,14 +493,12 @@ export class AiAssistant {
           if (lastQuestionEnd !== -1) {
             // Construct a valid JSON by closing the array and object
             const repairedJsonStr = jsonStr.substring(0, lastQuestionEnd + 1) + ']}';
-            console.log('🔧 Repaired JSON string:', repairedJsonStr);
             return JSON.parse(repairedJsonStr);
           }
         } catch (repairError) {
           console.error('❌ Repair failed:', repairError);
         }
 
-        console.error('📄 Problematic JSON string:', jsonStr);
         throw new Error("Failed to parse AI response. Please try again with a shorter text.");
       }
     } catch (error) {

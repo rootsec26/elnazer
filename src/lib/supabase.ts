@@ -575,14 +575,11 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
 
 
       if (!response.ok) {
-        console.log('❌ Token query failed');
         const errorText = await response.text();
-        console.log('❌ Token query error:', errorText);
         return { valid: false, error: 'Invalid reset token' };
       }
 
       const data = await response.json();
-      console.log('📊 Token query response data:', data);
 
       if (!data || data.length === 0) {
         return { valid: false, error: 'Invalid reset token' };

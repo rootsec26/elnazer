@@ -240,7 +240,6 @@ export function MonthlyLeaderboard() {
     setLoading(true);
     setIsDataEmpty(false);
     try {
-      console.log('Fetching leaderboard for stage:', stage);
       const { data, error: rpcError } = await supabase.rpc('get_monthly_leaderboard', {
         p_academic_stage: stage,
       });
@@ -255,7 +254,6 @@ export function MonthlyLeaderboard() {
         setIsDataEmpty(true);
         return;
       }
-      console.log('RPC Success, data:', data);
       setLeaderboard(data || []);
       setIsDataEmpty(!data || data.length === 0);
     } catch (err: any) {

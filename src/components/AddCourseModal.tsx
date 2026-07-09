@@ -71,8 +71,6 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
         courseData.instructor_id = user.id;
       }
 
-      console.log("Course payload being sent to Supabase:", courseData);
-
       if (editingCourse) {
         const { error } = await supabase
           .from("courses")

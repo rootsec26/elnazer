@@ -70,8 +70,6 @@ function QuizExamContent() {
         return;
       }
 
-      console.log("[QuizExam] Loading quiz with quiz_id:", quizId, "user:", user?.id);
-
       try {
         // Fetch quiz metadata - use maybeSingle() to avoid 406 when no rows match RLS
         const { data: quiz, error: quizError } = await supabase
@@ -189,7 +187,6 @@ function QuizExamContent() {
     const initAttempt = async () => {
       // Prevent duplicate initialization
       if (isInitializingAttemptRef.current) {
-        console.log("[QuizExam] Attempt initialization already in progress, skipping");
         return;
       }
       
@@ -202,8 +199,6 @@ function QuizExamContent() {
           console.error("[QuizExam] Invalid UUID format - quiz_id:", quizId, "user_id:", user.id);
           return;
         }
-        
-        console.log("[QuizExam] Initializing quiz attempt with quiz_id:", quizId, "user_id:", user.id);
         
         // First, check if an existing in-progress attempt exists
         const { data: existingAttempt, error: fetchError } = await supabase
@@ -221,7 +216,6 @@ function QuizExamContent() {
         }
         
         if (existingAttempt) {
-          console.log("[QuizExam] Found existing in-progress attempt with id:", existingAttempt.id);
           setAttemptId(existingAttempt.id);
           if (existingAttempt.cheat_violations) {
             setCheatViolations(existingAttempt.cheat_violations);
@@ -231,7 +225,6 @@ function QuizExamContent() {
         }
         
         // No existing attempt, create a new one
-        console.log("[QuizExam] No existing attempt found, creating new attempt");
         
         const { data, error } = await supabase
           .from("quiz_attempts")
@@ -250,7 +243,6 @@ function QuizExamContent() {
           console.error("[QuizExam] Failed to create quiz attempt:", error);
           // Handle 409 Conflict (duplicate) by trying to fetch again
           if (error.code === '23505' || error.code === '409') {
-            console.log("[QuizExam] Conflict detected, retrying fetch for existing attempt");
             const { data: retryAttempt } = await supabase
               .from("quiz_attempts")
               .select("id")
@@ -262,12 +254,10 @@ function QuizExamContent() {
               .maybeSingle();
             
             if (retryAttempt) {
-              console.log("[QuizExam] Retrieved existing attempt after conflict:", retryAttempt.id);
               setAttemptId(retryAttempt.id);
             }
           }
         } else if (data) {
-          console.log("[QuizExam] Created quiz attempt with id:", data.id);
           setAttemptId(data.id);
         }
       } finally {
@@ -342,8 +332,6 @@ function QuizExamContent() {
       return;
     }
 
-    console.log("[QuizExam] Submitting quiz with quiz_id:", quizId, "user_id:", user.id);
-
     function calculateScore(qs: typeof questions, ans: Record<string, number>) {
       const normalize = (v: any): string =>
         v === null || v === undefined ? "" : String(v).trim().toLowerCase();
@@ -373,9 +361,6 @@ function QuizExamContent() {
 
     const { score, results } = calculateScore(questions, state.answers);
 
-    console.log("[QuizExam] Score:", score, "/", questions.length);
-    console.log("[QuizExam] Answers:", state.answers);
-
     const endTime = Date.now();
     setTimeTaken(Math.floor((endTime - startTime) / 1000));
 
@@ -404,13 +389,11 @@ function QuizExamContent() {
       };
 
       if (row) {
-        console.log("[QuizExam] Updating existing attempt:", row.id);
         const { error: updateError } = await supabase.from("quiz_attempts").update(payload).eq("id", row.id);
         if (updateError) {
           console.error("[QuizExam] Error updating attempt:", updateError);
         }
       } else {
-        console.log("[QuizExam] Creating new attempt");
         const { error: insertError } = await supabase.from("quiz_attempts").insert({
           quiz_id: quizId,
           user_id: user.id,
@@ -420,7 +403,6 @@ function QuizExamContent() {
         if (insertError) {
           console.error("[QuizExam] Error inserting attempt:", insertError);
           if (insertError?.code === "23505") {
-            console.log("[QuizExam] Handling duplicate key error");
             const { data: retry } = await supabase
               .from("quiz_attempts")
               .select("id")
