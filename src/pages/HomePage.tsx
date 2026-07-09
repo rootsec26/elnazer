@@ -12,6 +12,7 @@ import { MistakeReviewHub } from "../components/MistakeReviewHub";
 import { TeacherHeroWidget } from "../components/TeacherHeroWidget";
 import { HeroSection } from "../components/HeroSection";
 import { SummaryWithRatings } from "../types/database";
+import { normalizeAcademicLevel } from "../constants/academic";
 
 interface HomePageProps {
   onNavigate: (page: string, id?: string) => void;
@@ -61,7 +62,7 @@ function HomePage({ onNavigate }: HomePageProps) {
             students: studentsRes.count ?? 0,
           });
         } else {
-          const level =
+          const rawLevel =
             user?.user_metadata?.academic_level ||
             (await (async () => {
               const { data } = await supabase
@@ -71,6 +72,8 @@ function HomePage({ onNavigate }: HomePageProps) {
                 .single();
               return data?.academic_level;
             })());
+
+          const level = normalizeAcademicLevel(rawLevel);
 
           if (!level) {
             setStats({ videos: 0, quizzes: 0, students: 0 });
@@ -212,10 +215,10 @@ function HomePage({ onNavigate }: HomePageProps) {
   };
 
   const getUserLevelId = () => {
-    const level = user?.user_metadata?.academic_level;
-    if (level === "1st Secondary") return "1";
-    if (level === "2nd Secondary") return "2";
-    if (level === "3rd Secondary") return "3";
+    const normalized = normalizeAcademicLevel(user?.user_metadata?.academic_level);
+    if (normalized === "1st Secondary") return "1";
+    if (normalized === "2nd Secondary") return "2";
+    if (normalized === "3rd Secondary") return "3";
     return null;
   };
 

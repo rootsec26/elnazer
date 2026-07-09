@@ -12,6 +12,7 @@ import {
   Badge,
 } from "../components/ui";
 import { GraduationCap, Users, Star, Search } from "lucide-react";
+import { normalizeAcademicLevel } from "../constants/academic";
 
 interface Course {
   id: string;
@@ -29,7 +30,7 @@ interface Course {
 
 export default function CoursesPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -43,10 +44,17 @@ export default function CoursesPage() {
     try {
       setLoading(true);
 
-      const { data: coursesData, error } = await supabase
-        .from("courses")
-        .select("*")
-        .order("created_at", { ascending: false });
+      let query = supabase.from("courses").select("*");
+
+      if (!isAdmin) {
+        const rawLevel = user?.user_metadata?.academic_level;
+        const normalizedLevel = normalizeAcademicLevel(rawLevel);
+        if (normalizedLevel) {
+          query = query.eq("academic_level", normalizedLevel);
+        }
+      }
+
+      const { data: coursesData, error } = await query.order("created_at", { ascending: false });
 
       if (error) throw error;
 
