@@ -228,10 +228,10 @@ export function HeroSection() {
           dir="rtl"
         >
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-4 tracking-tight drop-shadow-lg">
-            مع ابن عبدالنبي
+            With Ibn Abdulnabi
           </h1>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-cyan-300 leading-tight tracking-tight drop-shadow-md">
-            ماتخفش من الاجنبي
+            Don't Fear the Foreign Language
           </h2>
           
           {/* Decorative Line */}

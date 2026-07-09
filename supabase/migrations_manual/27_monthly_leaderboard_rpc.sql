@@ -5,7 +5,9 @@
 -- academic stage.
 -- ============================================
 
-CREATE OR REPLACE FUNCTION public.get_monthly_leaderboard(p_academic_stage TEXT)
+DROP FUNCTION IF EXISTS public.get_monthly_leaderboard(TEXT);
+
+CREATE FUNCTION public.get_monthly_leaderboard(p_academic_stage TEXT)
 RETURNS TABLE(
     student_id UUID,
     display_name TEXT,
@@ -32,13 +34,14 @@ BEGIN
     )
     SELECT
         ma.user_id,
-        COALESCE(p.display_name, p.full_name, p.username, 'Anonymous') AS display_name,
-        p.avatar_url,
+        COALESCE(sp.first_name || ' ' || sp.last_name, au.email, 'Anonymous') AS display_name,
+        NULL AS avatar_url,
         ROUND(ma.avg_score, 1) AS average_score,
         ma.total_quizzes AS quizzes_completed,
         ROW_NUMBER() OVER (ORDER BY ma.avg_score DESC) AS rank
     FROM monthly_attempts ma
-    LEFT JOIN public.profiles p ON p.id = ma.user_id
+    LEFT JOIN public.student_profiles sp ON sp.user_id = ma.user_id
+    LEFT JOIN auth.users au ON au.id = ma.user_id
     ORDER BY ma.avg_score DESC
     LIMIT 10;
 END;

@@ -48,7 +48,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
     // 1. Welcome message with personalized greeting
     const welcomeMsg: WelcomeMessage = {
       id: 'welcome',
-      title: `أهلاً بك يا ${analytics.full_name || 'طالبنا العزيز'}! 👋`,
+      title: `Welcome ${analytics.full_name || 'dear student'}! 👋`,
       message: '',
       type: 'welcome'
     };
@@ -59,25 +59,25 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
       const remaining = activeCourse.total_content - activeCourse.completed_content;
       
       if (remaining > 0) {
-        welcomeMsg.message = `متبقي لك ${remaining} ${remaining === 1 ? 'محاضرة' : 'محاضرات'} لتنهي فصل "${activeCourse.course_title}"، استمر! 💪`;
+        welcomeMsg.message = `You have ${remaining} ${remaining === 1 ? 'lecture' : 'lectures'} remaining to complete chapter "${activeCourse.course_title}", keep going! 💪`;
         welcomeMsg.action = {
-          label: 'استمر في التعلم',
+          label: 'Continue Learning',
           onClick: () => {
             // Navigate to course content
             window.location.href = `/courses/${activeCourse.course_id}`;
           }
         };
       } else if (activeCourse.progress_percentage >= 100) {
-        welcomeMsg.message = `🎉 مبروك! لقد أكملت فصل "${activeCourse.course_title}" بنجاح! استمر في التألق!`;
+        welcomeMsg.message = `🎉 Congratulations! You have successfully completed chapter "${activeCourse.course_title}"! Keep shining!`;
         welcomeMsg.type = 'achievement';
       } else {
-        welcomeMsg.message = 'أنت على الطريق الصحيح! أكمل ما بدأت وحقق أهدافك التعليمية.';
+        welcomeMsg.message = 'You are on the right track! Complete what you started and achieve your learning goals.';
         welcomeMsg.type = 'motivation';
       }
     } else {
-      welcomeMsg.message = 'ابدأ رحلتك التعليمية اليوم بالتسجيل في أحد الكورسات المتاحة.';
+      welcomeMsg.message = 'Start your learning journey today by enrolling in one of the available courses.';
       welcomeMsg.action = {
-        label: 'استكشف الكورسات',
+        label: 'Explore Courses',
         onClick: () => {
           window.location.href = '/courses';
         }
@@ -90,8 +90,8 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
     if (analytics.streak_days > 0) {
       generatedMessages.push({
         id: 'streak',
-        title: '🔥 سلسلة التعلم اليومي',
-        message: `حافظ على سلسلتك! ${analytics.streak_days} أيام متتالية من التعلم. لا تفوت اليوم!`,
+        title: '🔥 Daily Learning Streak',
+        message: `Keep your streak going! ${analytics.streak_days} consecutive days of learning. Don't miss today!`,
         type: 'reminder'
       });
     }
@@ -105,8 +105,8 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
       if (remaining > 0) {
         generatedMessages.push({
           id: 'points',
-          title: '⭐ نقاطك وتقدمك',
-          message: `لديك ${analytics.points} نقطة. أكمل ${remaining} نقطة أخرى للوصول للمستوى ${nextLevel}!`,
+          title: '⭐ Your Points & Progress',
+          message: `You have ${analytics.points} points. Complete ${remaining} more points to reach level ${nextLevel}!`,
           type: 'motivation'
         });
       }
@@ -116,8 +116,8 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
     if (analytics.total_quizzes_taken === 0 && courseProgress.length > 0) {
       generatedMessages.push({
         id: 'quiz',
-        title: '📝 اختبر معلوماتك',
-        message: 'لم تقم بأي اختبارات بعد. اختبر فهمك للمحتوى واكسب نقاط إضافية!',
+        title: '📝 Test Your Knowledge',
+        message: "You haven't taken any quizzes yet. Test your understanding of the content and earn extra points!",
         type: 'reminder'
       });
     }
@@ -193,7 +193,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
                   <div>
                     <h3 className="text-lg font-bold text-white">{currentMessage.title}</h3>
                     <p className="text-sm text-gray-400">
-                      رسالة {currentMessageIndex + 1} من {messages.length}
+                      Message {currentMessageIndex + 1} of {messages.length}
                     </p>
                   </div>
                 </div>
@@ -232,7 +232,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
                       : 'text-gray-400 hover:text-white'
                   }`}
                 >
-                  السابق
+                  Previous
                 </button>
                 
                 {/* Progress dots */}
@@ -253,7 +253,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
                   onClick={handleNext}
                   className="text-sm text-gray-400 hover:text-white transition-colors"
                 >
-                  {currentMessageIndex === messages.length - 1 ? 'إغلاق' : 'التالي'}
+                  {currentMessageIndex === messages.length - 1 ? 'Close' : 'Next'}
                 </button>
               </div>
             </div>

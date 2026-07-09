@@ -50,6 +50,7 @@ function QuizExamContent() {
   const [shieldLocked, setShieldLocked] = useState(false);
   const cheatViolationsRef = useRef(0);
   const submitQuizRef = useRef<() => Promise<void>>();
+  const isInitializingAttemptRef = useRef(false);
 
   // Load quiz data
   useEffect(() => {
@@ -59,6 +60,17 @@ function QuizExamContent() {
         setLoading(false);
         return;
       }
+
+      // Validate UUID format
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!uuidRegex.test(quizId)) {
+        console.error("[QuizExam] Invalid quiz_id format:", quizId);
+        setError("Invalid quiz ID format. Please check the link and try again.");
+        setLoading(false);
+        return;
+      }
+
+      console.log("[QuizExam] Loading quiz with quiz_id:", quizId, "user:", user?.id);
 
       try {
         // Fetch quiz metadata - use maybeSingle() to avoid 406 when no rows match RLS
@@ -70,7 +82,15 @@ function QuizExamContent() {
 
         if (quizError) {
           console.error("[QuizExam] Quiz fetch error:", quizError);
-          throw new Error(`Failed to load quiz: ${quizError.message}`);
+          
+          // Provide specific error messages based on error code
+          if (quizError.code === 'PGRST116') {
+            throw new Error("Quiz not found. It may have been deleted or you don't have access.");
+          } else if (quizError.code === '42501' || quizError.message?.includes('row-level security')) {
+            throw new Error("You don't have permission to access this quiz. Please contact your instructor.");
+          } else {
+            throw new Error(`Failed to load quiz: ${quizError.message}`);
+          }
         }
 
         if (!quiz) {
@@ -79,7 +99,7 @@ function QuizExamContent() {
 
         // Allow admins to view draft/inactive quizzes for preview
         if (quiz.status !== "active" && !isAdmin) {
-          throw new Error("Quiz is not active");
+          throw new Error("This quiz is not currently active. Please check back later.");
         }
 
         // Check attempt limit if max_attempts is set
@@ -98,6 +118,9 @@ function QuizExamContent() {
               setLoading(false);
               return;
             }
+          } else if (countError) {
+            console.warn("[QuizExam] Could not check attempt limit:", countError);
+            // Continue anyway - don't block on count error
           }
         }
 
@@ -127,11 +150,17 @@ function QuizExamContent() {
 
         if (questionsError) {
           console.error("[QuizExam] Questions fetch error:", questionsError);
-          throw new Error(`Failed to load questions: ${questionsError.message}`);
+          
+          // Provide specific error messages based on error code
+          if (questionsError.code === '42501' || questionsError.message?.includes('row-level security')) {
+            throw new Error("You don't have permission to access quiz questions. Please contact your instructor.");
+          } else {
+            throw new Error(`Failed to load questions: ${questionsError.message}`);
+          }
         }
 
         if (!questionsData || questionsData.length === 0) {
-          throw new Error("Quiz has no questions");
+          throw new Error("This quiz has no questions yet. Please check back later.");
         }
 
         setQuestions(questionsData);
@@ -156,23 +185,97 @@ function QuizExamContent() {
   // Create quiz_attempts row when quiz activates (for cheat tracking)
   useEffect(() => {
     if (!isQuizActive || !user || !quizId || questions.length === 0) return;
+    
     const initAttempt = async () => {
-      const { data } = await supabase
-        .from("quiz_attempts")
-        .insert({
-          quiz_id: quizId,
-          user_id: user.id,
-          score: 0,
-          total_questions: questions.length,
-          started_at: new Date().toISOString(),
-          cheat_violations: 0,
-        })
-        .select("id")
-        .single();
-      if (data) setAttemptId(data.id);
+      // Prevent duplicate initialization
+      if (isInitializingAttemptRef.current) {
+        console.log("[QuizExam] Attempt initialization already in progress, skipping");
+        return;
+      }
+      
+      isInitializingAttemptRef.current = true;
+      
+      try {
+        // Validate UUID format
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        if (!uuidRegex.test(quizId) || !uuidRegex.test(user.id)) {
+          console.error("[QuizExam] Invalid UUID format - quiz_id:", quizId, "user_id:", user.id);
+          return;
+        }
+        
+        console.log("[QuizExam] Initializing quiz attempt with quiz_id:", quizId, "user_id:", user.id);
+        
+        // First, check if an existing in-progress attempt exists
+        const { data: existingAttempt, error: fetchError } = await supabase
+          .from("quiz_attempts")
+          .select("id, cheat_violations")
+          .eq("quiz_id", quizId)
+          .eq("user_id", user.id)
+          .is("finished_at", null)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        
+        if (fetchError) {
+          console.error("[QuizExam] Error checking for existing attempt:", fetchError);
+        }
+        
+        if (existingAttempt) {
+          console.log("[QuizExam] Found existing in-progress attempt with id:", existingAttempt.id);
+          setAttemptId(existingAttempt.id);
+          if (existingAttempt.cheat_violations) {
+            setCheatViolations(existingAttempt.cheat_violations);
+            cheatViolationsRef.current = existingAttempt.cheat_violations;
+          }
+          return;
+        }
+        
+        // No existing attempt, create a new one
+        console.log("[QuizExam] No existing attempt found, creating new attempt");
+        
+        const { data, error } = await supabase
+          .from("quiz_attempts")
+          .insert({
+            quiz_id: quizId,
+            user_id: user.id,
+            score: 0,
+            total_questions: questions.length,
+            started_at: new Date().toISOString(),
+            cheat_violations: 0,
+          })
+          .select("id")
+          .single();
+        
+        if (error) {
+          console.error("[QuizExam] Failed to create quiz attempt:", error);
+          // Handle 409 Conflict (duplicate) by trying to fetch again
+          if (error.code === '23505' || error.code === '409') {
+            console.log("[QuizExam] Conflict detected, retrying fetch for existing attempt");
+            const { data: retryAttempt } = await supabase
+              .from("quiz_attempts")
+              .select("id")
+              .eq("quiz_id", quizId)
+              .eq("user_id", user.id)
+              .is("finished_at", null)
+              .order("created_at", { ascending: false })
+              .limit(1)
+              .maybeSingle();
+            
+            if (retryAttempt) {
+              console.log("[QuizExam] Retrieved existing attempt after conflict:", retryAttempt.id);
+              setAttemptId(retryAttempt.id);
+            }
+          }
+        } else if (data) {
+          console.log("[QuizExam] Created quiz attempt with id:", data.id);
+          setAttemptId(data.id);
+        }
+      } finally {
+        isInitializingAttemptRef.current = false;
+      }
     };
     initAttempt();
-  }, [isQuizActive]);
+  }, [isQuizActive, user, quizId, questions.length]);
 
   // Tab-blur cheat violation tracker → shows AntiCheatShield
   useEffect(() => {
@@ -187,8 +290,7 @@ function QuizExamContent() {
         .from("quiz_attempts")
         .update({ cheat_violations: next })
         .eq("id", attemptId)
-        .then(({ error }) => { if (error) console.warn("[AntiCheat] update failed:", error?.message); })
-        .catch(() => {});
+        .then(({ error }) => { if (error) console.warn("[AntiCheat] update failed:", error?.message); });
 
       if (next >= MAX_VIOLATIONS) {
         setShieldLocked(true);
@@ -232,6 +334,16 @@ function QuizExamContent() {
   const handleSubmitQuiz = useCallback(async () => {
     if (!user || !quizId) return;
 
+    // Validate UUID format
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(quizId) || !uuidRegex.test(user.id)) {
+      console.error("[QuizExam] Invalid UUID format in submit - quiz_id:", quizId, "user_id:", user.id);
+      toast.error("Invalid quiz or user ID format");
+      return;
+    }
+
+    console.log("[QuizExam] Submitting quiz with quiz_id:", quizId, "user_id:", user.id);
+
     function calculateScore(qs: typeof questions, ans: Record<string, number>) {
       const normalize = (v: any): string =>
         v === null || v === undefined ? "" : String(v).trim().toLowerCase();
@@ -268,12 +380,16 @@ function QuizExamContent() {
     setTimeTaken(Math.floor((endTime - startTime) / 1000));
 
     try {
-      const { data: existing } = await supabase
+      const { data: existing, error: fetchError } = await supabase
         .from("quiz_attempts")
         .select("id")
         .eq("quiz_id", quizId)
         .eq("user_id", user.id)
         .limit(1);
+
+      if (fetchError) {
+        console.error("[QuizExam] Error fetching existing attempt:", fetchError);
+      }
 
       const row = existing?.[0];
 
@@ -288,28 +404,37 @@ function QuizExamContent() {
       };
 
       if (row) {
-        await supabase.from("quiz_attempts").update(payload).eq("id", row.id);
+        console.log("[QuizExam] Updating existing attempt:", row.id);
+        const { error: updateError } = await supabase.from("quiz_attempts").update(payload).eq("id", row.id);
+        if (updateError) {
+          console.error("[QuizExam] Error updating attempt:", updateError);
+        }
       } else {
+        console.log("[QuizExam] Creating new attempt");
         const { error: insertError } = await supabase.from("quiz_attempts").insert({
           quiz_id: quizId,
           user_id: user.id,
           ...payload,
         });
 
-        if (insertError?.code === "23505") {
-          const { data: retry } = await supabase
-            .from("quiz_attempts")
-            .select("id")
-            .eq("quiz_id", quizId)
-            .eq("user_id", user.id)
-            .limit(1);
-          if (retry?.[0]) {
-            await supabase.from("quiz_attempts").update(payload).eq("id", retry[0].id);
+        if (insertError) {
+          console.error("[QuizExam] Error inserting attempt:", insertError);
+          if (insertError?.code === "23505") {
+            console.log("[QuizExam] Handling duplicate key error");
+            const { data: retry } = await supabase
+              .from("quiz_attempts")
+              .select("id")
+              .eq("quiz_id", quizId)
+              .eq("user_id", user.id)
+              .limit(1);
+            if (retry?.[0]) {
+              await supabase.from("quiz_attempts").update(payload).eq("id", retry[0].id);
+            }
           }
         }
       }
     } catch (err) {
-      console.log("Quiz attempt save skipped:", err);
+      console.error("[QuizExam] Quiz attempt save error:", err);
     }
 
     setFinalScore(score);

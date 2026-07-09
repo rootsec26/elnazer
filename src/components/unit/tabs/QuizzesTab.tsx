@@ -173,16 +173,16 @@ export default function QuizzesTab({
         </div>
 
         <h3 className="text-3xl font-bold text-gray-800 dark:text-white mb-3">
-          📝 جاري رفع محتوى الامتحانات قريباً
+          📝 Quiz content coming soon
         </h3>
 
         <p className="text-lg text-muted-foreground max-w-md mb-6 leading-relaxed">
-          نظام كويزات ذكي وتصحيح فوري جاري تجهيزه لاختبار مدى استيعابك للوحدة الحالية!
+          An intelligent quiz system with instant grading is being prepared to test your understanding of the current unit!
         </p>
 
         <div className="flex items-center gap-2 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-5 py-3 rounded-full font-medium">
           <Sparkles className="h-5 w-5 animate-bounce" />
-          <span>ترقبوا التحديث القادم!</span>
+          <span>Stay tuned for updates!</span>
         </div>
       </div>
     );

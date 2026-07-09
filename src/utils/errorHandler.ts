@@ -34,7 +34,7 @@ export const handleSupabaseError = (error: any): string => {
     },
   };
 
-  const lang = 'ar'; // Default to Arabic
+  const lang = 'en'; // Default to English
   const errorCode = error.code || '';
   
   if (errorMessages[errorCode]) {
@@ -42,7 +42,7 @@ export const handleSupabaseError = (error: any): string => {
   }
 
   // Default error message
-  return error.message || 'حدث خطأ غير متوقع';
+  return error.message || 'An unexpected error occurred';
 };
 
 export const logError = (context: string, error: any) => {

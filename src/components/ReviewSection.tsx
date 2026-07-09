@@ -26,7 +26,7 @@ const StarRatingInput = ({ rating, setRating }: { rating: number; setRating: (r:
         </button>
       ))}
       <span className="mr-3 text-sm font-bold text-slate-600 dark:text-slate-400">
-        {rating} من 5
+        {rating} out of 5
       </span>
     </div>
   );
@@ -71,7 +71,7 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
   };
 
   const handleDelete = async (reviewId: string) => {
-    if (!window.confirm("هل أنت متأكد من حذف هذه المراجعة؟")) return;
+    if (!window.confirm("Are you sure you want to delete this review?")) return;
     try {
       await deleteReview(reviewId);
     } catch (err) {
@@ -84,7 +84,7 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
           <MessageSquare className="w-6 h-6 text-brand-blue" />
-          المراجعات والتقييمات ({reviews.length})
+          Reviews & Ratings ({reviews.length})
         </h2>
       </div>
 
@@ -101,7 +101,7 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
                 <StarDisplay rating={Math.round(stats.average)} size="w-5 h-5" />
               </div>
               <div className="text-sm font-bold text-slate-500 dark:text-slate-400">
-                بناءً على {stats.total} تقييم
+                Based on {stats.total} ratings
               </div>
             </div>
 
@@ -132,13 +132,13 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
       {/* Add Review Form */}
       {user ? (
         <form onSubmit={handleSubmit} className="mb-12 modern-card p-6 bg-brand-blue/5 dark:bg-brand-blue/10 border-brand-blue/10">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">أضف مراجعتك</h3>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">Add Your Review</h3>
           <StarRatingInput rating={rating} setRating={setRating} />
           <div className="relative">
             <textarea
               value={newReview}
               onChange={(e) => setNewReview(e.target.value)}
-              placeholder="شاركنا رأيك..."
+              placeholder="Share your thoughts..."
               className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 pr-12 focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all resize-none min-h-[120px] text-slate-900 dark:text-white"
             />
             <button
@@ -146,7 +146,7 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
               disabled={!newReview.trim() || submitting}
               className="absolute bottom-4 left-4 bg-brand-blue text-white px-6 py-2 rounded-xl hover:bg-brand-sky disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-brand-blue/20 flex items-center gap-2 font-bold"
             >
-              <span>نشر المراجعة</span>
+              <span>Publish Review</span>
               <Send className="w-4 h-4" />
             </button>
           </div>
@@ -154,7 +154,7 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
       ) : (
         <div className="bg-slate-50 dark:bg-slate-900/50 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center mb-10">
           <p className="text-slate-600 dark:text-slate-400 font-medium">
-            يجب عليك تسجيل الدخول لتتمكن من إضافة مراجعة
+            You must log in to add a review
           </p>
         </div>
       )}
@@ -188,12 +188,12 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
                 <div className="flex items-center justify-between mb-2">
                   <div>
                     <h4 className="font-bold text-slate-900 dark:text-white text-base">
-                      {review.full_name || review.username || "مستخدم"}
+                      {review.full_name || review.username || "User"}
                     </h4>
                     <div className="flex items-center gap-3 mt-1">
                       <StarDisplay rating={review.rating || 5} size="w-3 h-3" />
                       <span className="text-[11px] text-slate-400 font-bold">
-                        {review.created_at && new Date(review.created_at).toLocaleDateString("ar-EG", {
+                        {review.created_at && new Date(review.created_at).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
@@ -205,7 +205,7 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
                     <button
                       onClick={() => review.id && handleDelete(review.id)}
                       className="opacity-0 group-hover:opacity-100 p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
-                      title="حذف المراجعة"
+                      title="Delete review"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -220,8 +220,8 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
         ) : (
           <div className="text-center py-16 modern-card border-dashed">
             <MessageSquare className="w-16 h-16 text-slate-200 dark:text-slate-800 mx-auto mb-4" />
-            <p className="text-slate-500 dark:text-slate-400 font-bold text-lg">لا توجد مراجعات بعد.</p>
-            <p className="text-slate-400 dark:text-slate-500 text-sm mt-1">كن أول من يقيم هذا المحتوى!</p>
+            <p className="text-slate-500 dark:text-slate-400 font-bold text-lg">No reviews yet.</p>
+            <p className="text-slate-400 dark:text-slate-500 text-sm mt-1">Be the first to rate this content!</p>
           </div>
         )}
       </div>

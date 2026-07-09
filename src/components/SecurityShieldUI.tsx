@@ -516,7 +516,7 @@ export function DeviceSecurityCard({
               <h4 className="font-semibold text-slate-900 dark:text-white">{deviceName}</h4>
               {isCurrentDevice && (
                 <span className="px-2 py-0.5 text-xs bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 rounded-full border border-emerald-200 dark:border-emerald-500/30">
-                  الجهاز الحالي
+                  Current Device
                 </span>
               )}
               {isTrusted ? (
@@ -538,7 +538,7 @@ export function DeviceSecurityCard({
             </div>
 
             <p className="text-xs text-slate-500 mt-2">
-              آخر نشاط: {lastActive.toLocaleString("ar-EG")}
+              Last active: {lastActive.toLocaleString("en-US")}
             </p>
           </div>
         </div>
@@ -551,7 +551,7 @@ export function DeviceSecurityCard({
                 ? "bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30"
                 : "bg-slate-800 text-slate-400 hover:bg-slate-700"
             }`}
-            title={isTrusted ? "إلغاء الثقة" : "وضع علامة موثوق"}
+            title={isTrusted ? "Untrust device" : "Mark as trusted"}
           >
             {isTrusted ? (
               <Unlock className="w-4 h-4" />
@@ -564,7 +564,7 @@ export function DeviceSecurityCard({
             <button
               onClick={onRemove}
               className="p-2 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
-              title="إزالة الجهاز"
+              title="Remove device"
             >
               <X className="w-4 h-4" />
             </button>

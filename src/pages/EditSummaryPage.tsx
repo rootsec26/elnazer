@@ -209,9 +209,9 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                 className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100"
               >
                 <option value="" className="bg-zinc-900 text-zinc-100">Select Department</option>
-                <option value="ذكاء اصطناعي" className="bg-zinc-900 text-zinc-100">Artificial Intelligence ☝</option>
-                <option value="هندسة برمجيات" className="bg-zinc-900 text-zinc-100">Software Engineering</option>
-                <option value="علوم الحاسب ونظم المعلومات" className="bg-zinc-900 text-zinc-100">
+                <option value="Artificial Intelligence" className="bg-zinc-900 text-zinc-100">Artificial Intelligence ☝</option>
+                <option value="Software Engineering" className="bg-zinc-900 text-zinc-100">Software Engineering</option>
+                <option value="Computer Science & Information Systems" className="bg-zinc-900 text-zinc-100">
                   Computer Science & Information Systems
                 </option>
               </select>
@@ -236,7 +236,7 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                 className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100"
               >
                 <option value="" className="bg-zinc-900 text-zinc-100">Select Level</option>
-                <option value="المستوي الأولى" className="bg-zinc-900 text-zinc-100">First Level</option>
+                <option value="First Level" className="bg-zinc-900 text-zinc-100">First Level</option>
               </select>
             </div>
           </div>

@@ -37,7 +37,7 @@ const getDeviceInfo = () => {
 
 export function useDeviceProtection() {
   const [sessionId] = useState(() => crypto.randomUUID());
-  const [deviceFingerprint] = useState(() => "mock-fingerprint");
+  const [deviceFingerprint] = useState(() => generateDeviceFingerprint());
   const [isKickedOut] = useState(false);
   const [kickoutMessage] = useState("");
 

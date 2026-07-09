@@ -162,7 +162,12 @@ export function useNews() {
   useEffect(() => {
     // Only fetch when session is established (not null)
     if (session !== null) {
+      console.log("[useNews] Session established, fetching news");
       fetchNews();
+    } else {
+      console.log("[useNews] No session, skipping news fetch");
+      setNews([]);
+      setLoading(false);
     }
   }, [session, fetchNews]);
 

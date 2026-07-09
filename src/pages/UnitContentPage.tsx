@@ -755,7 +755,7 @@ export default function UnitContentPage() {
               className="flex flex-col gap-2 py-4 px-2 rounded-lg transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-cyan-600 data-[state=active]:text-white"
             >
               <FileText className="h-5 w-5" />
-              <span className="text-xs md:text-sm font-medium">الملفات</span>
+              <span className="text-xs md:text-sm font-medium">Files</span>
             </TabsTrigger>
             
             <TabsTrigger 
@@ -763,7 +763,7 @@ export default function UnitContentPage() {
               className="flex flex-col gap-2 py-4 px-2 rounded-lg transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-red-500 data-[state=active]:to-pink-600 data-[state=active]:text-white"
             >
               <Video className="h-5 w-5" />
-              <span className="text-xs md:text-sm font-medium">الفيديوهات</span>
+              <span className="text-xs md:text-sm font-medium">Videos</span>
             </TabsTrigger>
             
             <TabsTrigger 
@@ -771,7 +771,7 @@ export default function UnitContentPage() {
               className="flex flex-col gap-2 py-4 px-2 rounded-lg transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-green-500 data-[state=active]:to-emerald-600 data-[state=active]:text-white"
             >
               <BookOpen className="h-5 w-5" />
-              <span className="text-xs md:text-sm font-medium">القاموس</span>
+              <span className="text-xs md:text-sm font-medium">Vocabulary</span>
             </TabsTrigger>
             
             <TabsTrigger 
@@ -779,7 +779,7 @@ export default function UnitContentPage() {
               className="flex flex-col gap-2 py-4 px-2 rounded-lg transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-purple-500 data-[state=active]:to-violet-600 data-[state=active]:text-white"
             >
               <HelpCircle className="h-5 w-5" />
-              <span className="text-xs md:text-sm font-medium">الامتحانات</span>
+              <span className="text-xs md:text-sm font-medium">Quizzes</span>
             </TabsTrigger>
             
             <TabsTrigger 
@@ -787,7 +787,7 @@ export default function UnitContentPage() {
               className="flex flex-col gap-2 py-4 px-2 rounded-lg transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-orange-500 data-[state=active]:to-amber-600 data-[state=active]:text-white"
             >
               <Bell className="h-5 w-5" />
-              <span className="text-xs md:text-sm font-medium">الإعلانات</span>
+              <span className="text-xs md:text-sm font-medium">Announcements</span>
             </TabsTrigger>
           </TabsList>
 
@@ -854,11 +854,11 @@ export default function UnitContentPage() {
               <Lock className="w-6 h-6 text-amber-500 flex-shrink-0" />
               <div className="flex-1">
                 <p className="text-amber-500 font-semibold">
-                  بعض المحتويات في هذه الوحدة متاحة للمشتركين فقط
+                  Some content in this unit is available only to subscribers
                 </p>
                 <p className="text-amber-500/80 text-sm">
-                  <a href="/subscribe" className="underline font-bold">اشترك الآن</a>
-                  للحصول على وصول كامل!
+                  <a href="/subscribe" className="underline font-bold">Subscribe now</a>
+                  for full access!
                 </p>
               </div>
             </div>

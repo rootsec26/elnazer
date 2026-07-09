@@ -331,19 +331,19 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100"
               >
                 <option value="" className="bg-zinc-900 text-zinc-100">Select Subject</option>
-                <option value="أساسيات تكنولوجيا المعلومات" className="bg-zinc-900 text-zinc-100">
+                <option value="Information Technology Fundamentals" className="bg-zinc-900 text-zinc-100">
                   Information Technology Fundamentals
                 </option>
-                <option value="الرسم باليد" className="bg-zinc-900 text-zinc-100">Hand Drawing</option>
-                <option value="سلوكيات الهيئات" className="bg-zinc-900 text-zinc-100">Organization Behavior</option>
-                <option value="فيزياء 1" className="bg-zinc-900 text-zinc-100">Physics 1</option>
-                <option value="رياضيات 1" className="bg-zinc-900 text-zinc-100">Mathematics 1</option>
-                <option value="حقوق الإنسان" className="bg-zinc-900 text-zinc-100">Human Rights</option>
-                <option value="الكترونيات" className="bg-zinc-900 text-zinc-100">Electronics</option>
-                <option value="لغة انجليزية" className="bg-zinc-900 text-zinc-100">English Language</option>
-                <option value="ثقافه اسلامية" className="bg-zinc-900 text-zinc-100">Islamic Culture</option>
-                <option value="تفكير علمي" className="bg-zinc-900 text-zinc-100">Scientific Thinking</option>
-                <option value="اساسيات الرياضيات" className="bg-zinc-900 text-zinc-100">Mathematics Fundamentals</option>
+                <option value="Hand Drawing" className="bg-zinc-900 text-zinc-100">Hand Drawing</option>
+                <option value="Organization Behavior" className="bg-zinc-900 text-zinc-100">Organization Behavior</option>
+                <option value="Physics 1" className="bg-zinc-900 text-zinc-100">Physics 1</option>
+                <option value="Mathematics 1" className="bg-zinc-900 text-zinc-100">Mathematics 1</option>
+                <option value="Human Rights" className="bg-zinc-900 text-zinc-100">Human Rights</option>
+                <option value="Electronics" className="bg-zinc-900 text-zinc-100">Electronics</option>
+                <option value="English Language" className="bg-zinc-900 text-zinc-100">English Language</option>
+                <option value="Islamic Culture" className="bg-zinc-900 text-zinc-100">Islamic Culture</option>
+                <option value="Scientific Thinking" className="bg-zinc-900 text-zinc-100">Scientific Thinking</option>
+                <option value="Mathematics Fundamentals" className="bg-zinc-900 text-zinc-100">Mathematics Fundamentals</option>
               </select>
           </div>
 

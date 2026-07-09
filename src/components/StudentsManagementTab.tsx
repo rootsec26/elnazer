@@ -432,7 +432,7 @@ const StudentRow = memo(function StudentRow({
                 ? 'bg-gold/20 text-gold border border-gold/30 shadow-[0_0_12px_rgba(226,183,85,0.08)]'
                 : 'bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-gold/10 hover:text-gold hover:border-gold/30'
             }`}
-            title="التحليل الكامل للطالب"
+            title="Full student analysis"
           >
             {expandedStudentId === profile.user_id ? (
               <><ChevronUp className="w-3.5 h-3.5" /> Close</>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import toast from "react-hot-toast";
 import {
   BarChart3,
   Users,
@@ -162,12 +163,32 @@ export function SuperAdminAnalyticsTab() {
 
   const loadQuizResults = async (quizId: string) => {
     setLoading(true);
+    
+    // Validate UUID format
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!quizId || !uuidRegex.test(quizId)) {
+      console.error("[SuperAdminAnalytics] Invalid quiz_id format:", quizId);
+      toast.error("Invalid quiz ID format");
+      setLoading(false);
+      return;
+    }
+    
+    console.log("[SuperAdminAnalytics] Calling get_quiz_detailed_results with quiz_id:", quizId);
+    
     const { data, error } = await supabase.rpc("get_quiz_detailed_results", {
       p_quiz_id: quizId,
     });
-    if (!error && data) {
+    
+    if (error) {
+      console.error("[SuperAdminAnalytics] RPC error:", error);
+      toast.error(`Failed to load quiz results: ${error.message}`);
+    } else if (data) {
+      console.log("[SuperAdminAnalytics] Loaded quiz results:", data.length, "records");
       setQuizResults(data);
+    } else {
+      console.log("[SuperAdminAnalytics] No quiz results found");
     }
+    
     setLoading(false);
   };
 

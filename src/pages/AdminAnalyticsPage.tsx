@@ -43,24 +43,24 @@ interface UserView {
 
 const ACTIVE_BUCKETS_CONFIG = [
   {
-    label: "نشط الآن (الـ 5 دقائق الأخيرة)",
+    label: "Active Now (Last 5 minutes)",
     key: "now",
-    relativeLabel: () => "متواجد حالياً",
+    relativeLabel: () => "Currently online",
   },
   {
-    label: "منذ 10 دقائق",
+    label: "10 minutes ago",
     key: "10m",
     relativeLabel: (ms: number) => {
       const m = Math.floor(ms / 60000);
-      return `قبل ${m} دقائق`;
+      return `${m} minutes ago`;
     },
   },
   {
-    label: "منذ ساعة وأكثر",
+    label: "1 hour or more ago",
     key: "1h",
     relativeLabel: (ms: number) => {
       const h = Math.floor(ms / 3600000);
-      return `قبل ${h} ساعات`;
+      return `${h} hours ago`;
     },
   },
 ];
@@ -196,7 +196,7 @@ const StreakLeadersWidget = ({ leaders }: { leaders: UserView[] }) => (
   <div className="glass-premium rounded-xl p-5 border-white/[0.06]">
     <h2 className="text-base font-semibold text-white mb-4 flex items-center gap-2">
       <Trophy className="w-4 h-4 text-gold" />
-      لوحة شرف الالتزام — Streak Leaders
+Streak Leaders
     </h2>
     {leaders.length === 0 ? (
       <p className="text-gray-500 text-center py-4 text-sm">No streak data available yet</p>
@@ -283,8 +283,8 @@ const UserDirectoryTable = ({ users, userTab, onTabChange }: {
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <h2 className="text-base font-semibold text-white flex items-center gap-2">
         <Users className="w-4 h-4 text-blue-400" />
-        دليل المستخدمين الموحد
-        <span className="text-xs font-normal text-gray-500">({users.length} مستخدم)</span>
+        Unified User Directory
+        <span className="text-xs font-normal text-gray-500">({users.length} users)</span>
       </h2>
       <div className="flex gap-1 bg-white/5 rounded-lg p-1">
         <button
@@ -293,7 +293,7 @@ const UserDirectoryTable = ({ users, userTab, onTabChange }: {
             userTab === "all" ? "bg-gold/20 text-gold shadow-sm" : "text-gray-400 hover:text-white"
           }`}
         >
-          كل المشتركين
+          All Users
         </button>
         <button
           onClick={() => onTabChange("new")}
@@ -301,7 +301,7 @@ const UserDirectoryTable = ({ users, userTab, onTabChange }: {
             userTab === "new" ? "bg-gold/20 text-gold shadow-sm" : "text-gray-400 hover:text-white"
           }`}
         >
-          المنضمين حديثاً (آخر 7 ساعات)
+          New Users (Last 7 hours)
         </button>
       </div>
     </div>
@@ -372,7 +372,7 @@ const ActiveUsersModal = ({ isOpen, onClose, users }: {
         <div className="flex items-center justify-between p-5 border-b border-white/[0.06] shrink-0">
           <div className="flex items-center gap-2">
             <Activity className="w-5 h-5 text-emerald-400" />
-            <h2 className="text-lg font-bold text-white">تفاصيل النشاط (آخر 24 ساعة)</h2>
+            <h2 className="text-lg font-bold text-white">Activity Details (Last 24 hours)</h2>
           </div>
           <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/5 text-gray-400 hover:text-white transition-colors">
             <X className="w-5 h-5" />
@@ -380,7 +380,7 @@ const ActiveUsersModal = ({ isOpen, onClose, users }: {
         </div>
         <div className="overflow-y-auto p-5 space-y-5">
           {empty ? (
-            <p className="text-gray-500 text-center py-8 text-sm">لا يوجد مستخدمين نشطين في آخر 24 ساعة</p>
+            <p className="text-gray-500 text-center py-8 text-sm">No active users in the last 24 hours</p>
           ) : buckets.map((bucket) => (
             <div key={bucket.key} className="space-y-2">
               <h3 className="text-sm font-semibold text-gray-300 flex items-center gap-2">
@@ -391,7 +391,7 @@ const ActiveUsersModal = ({ isOpen, onClose, users }: {
                 <span className="text-xs font-normal text-gray-500">({bucket.users.length})</span>
               </h3>
               {bucket.users.length === 0 ? (
-                <p className="text-gray-500 text-sm py-2 px-3 rounded-lg bg-white/[0.02]">لا يوجد مستخدمين في هذه الفترة</p>
+                <p className="text-gray-500 text-sm py-2 px-3 rounded-lg bg-white/[0.02]">No users in this period</p>
               ) : (
                 <div className="space-y-1">
                   {bucket.users.map((u) => {
@@ -417,7 +417,7 @@ const ActiveUsersModal = ({ isOpen, onClose, users }: {
         </div>
         <div className="p-4 border-t border-white/[0.06] flex justify-center shrink-0">
           <button onClick={onClose} className="px-6 py-2 rounded-lg text-sm font-medium border border-white/10 text-gray-300 hover:text-white hover:border-white/20 transition-colors">
-            إغلاق
+            Close
           </button>
         </div>
       </div>

@@ -43,19 +43,19 @@ interface AlertType {
 }
 
 const ALERT_TYPES: AlertType[] = [
-  { value: "all", label: "جميع التنبيهات", icon: <Shield className="w-4 h-4" />, color: "text-blue-400" },
-  { value: "suspicious_login", label: "تسجيل دخول مشبوه", icon: <AlertTriangle className="w-4 h-4" />, color: "text-amber-400" },
-  { value: "brute_force_attack", label: "هجوم عنيف", icon: <ShieldX className="w-4 h-4" />, color: "text-red-400" },
-  { value: "new_device_login", label: "جهاز جديد", icon: <Smartphone className="w-4 h-4" />, color: "text-purple-400" },
-  { value: "unusual_location", label: "موقع غير معتاد", icon: <MapPin className="w-4 h-4" />, color: "text-orange-400" },
+  { value: "all", label: "All Alerts", icon: <Shield className="w-4 h-4" />, color: "text-blue-400" },
+  { value: "suspicious_login", label: "Suspicious Login", icon: <AlertTriangle className="w-4 h-4" />, color: "text-amber-400" },
+  { value: "brute_force_attack", label: "Brute Force Attack", icon: <ShieldX className="w-4 h-4" />, color: "text-red-400" },
+  { value: "new_device_login", label: "New Device", icon: <Smartphone className="w-4 h-4" />, color: "text-purple-400" },
+  { value: "unusual_location", label: "Unusual Location", icon: <MapPin className="w-4 h-4" />, color: "text-orange-400" },
 ];
 
 const SEVERITY_OPTIONS = [
-  { value: "all", label: "جميع المستويات", color: "bg-slate-500" },
-  { value: "critical", label: "حرج", color: "bg-red-500" },
-  { value: "high", label: "عالي", color: "bg-orange-500" },
-  { value: "medium", label: "متوسط", color: "bg-amber-500" },
-  { value: "low", label: "منخفض", color: "bg-blue-500" },
+  { value: "all", label: "All Levels", color: "bg-slate-500" },
+  { value: "critical", label: "Critical", color: "bg-red-500" },
+  { value: "high", label: "High", color: "bg-orange-500" },
+  { value: "medium", label: "Medium", color: "bg-amber-500" },
+  { value: "low", label: "Low", color: "bg-blue-500" },
 ];
 
 export function SecurityAlertsTab() {
@@ -125,10 +125,10 @@ export function SecurityAlertsTab() {
     };
 
     const labels: Record<string, string> = {
-      critical: "حرج",
-      high: "عالي",
-      medium: "متوسط",
-      low: "منخفض",
+      critical: "Critical",
+      high: "High",
+      medium: "Medium",
+      low: "Low",
     };
 
     return (
@@ -147,28 +147,28 @@ export function SecurityAlertsTab() {
   // Stats cards
   const statCards = [
     {
-      title: "تنبيهات حرجة",
+      title: "Critical Alerts",
       value: stats?.unresolved_critical || 0,
       icon: <ShieldX className="w-5 h-5" />,
       color: "text-red-400 bg-red-500/20 border-red-500/30",
       trend: criticalCount > 0 ? "+" + criticalCount : "0",
     },
     {
-      title: "تنبيهات عالية",
+      title: "High Alerts",
       value: stats?.unresolved_high || 0,
       icon: <ShieldAlert className="w-5 h-5" />,
       color: "text-orange-400 bg-orange-500/20 border-orange-500/30",
       trend: highCount > 0 ? "+" + highCount : "0",
     },
     {
-      title: "محاولات مشبوهة",
+      title: "Suspicious Attempts",
       value: stats?.suspicious_logins || 0,
       icon: <AlertTriangle className="w-5 h-5" />,
       color: "text-amber-400 bg-amber-500/20 border-amber-500/30",
       trend: undefined,
     },
     {
-      title: "هجمات عنيفة",
+      title: "Brute Force Attacks",
       value: stats?.brute_force_attempts || 0,
       icon: <Lock className="w-5 h-5" />,
       color: "text-purple-400 bg-purple-500/20 border-purple-500/30",
@@ -180,8 +180,8 @@ export function SecurityAlertsTab() {
     <div className="space-y-6">
       {/* Security Shield Banner */}
       <SecurityShieldBanner
-        title="نظام الأمان المتقدم"
-        description="مراقبة الأنشطة الأمنية والتنبيهات المشبوهة في الوقت الفعلي"
+        title="Advanced Security System"
+        description="Monitor security activities and suspicious alerts in real-time"
         status={criticalCount > 0 ? "danger" : highCount > 0 ? "warning" : "secure"}
         level={criticalCount > 0 ? "critical" : highCount > 0 ? "high" : "medium"}
         icon={<Shield className="w-8 h-8 text-white" />}
@@ -203,7 +203,7 @@ export function SecurityAlertsTab() {
                 <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{stat.value}</p>
                 {stat.trend && (
                   <p className={`text-xs mt-1 ${stat.trend.startsWith("+") ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}`}>
-                    {stat.trend} غير محلولة
+                    {stat.trend} Unresolved
                   </p>
                 )}
               </div>
@@ -281,7 +281,7 @@ export function SecurityAlertsTab() {
             }`}
           >
             {showResolved ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-            {showResolved ? "إظهار المحلولة" : "إخفاء المحلولة"}
+            {showResolved ? "Show Resolved" : "Hide Resolved"}
           </button>
         </div>
 
@@ -291,7 +291,7 @@ export function SecurityAlertsTab() {
             <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
             <Input
               type="text"
-              placeholder="البحث في التنبيهات..."
+              placeholder="Search alerts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pr-10 w-64"
@@ -306,7 +306,7 @@ export function SecurityAlertsTab() {
             className="flex items-center gap-2"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            تحديث
+            Refresh
           </Button>
         </div>
       </div>
@@ -320,8 +320,8 @@ export function SecurityAlertsTab() {
         ) : filteredAlerts.length === 0 ? (
           <div className="text-center py-12">
             <ShieldCheck className="w-16 h-16 text-emerald-600 dark:text-emerald-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">لا توجد تنبيهات أمنية</h3>
-            <p className="text-slate-600 dark:text-slate-400">النظام يعمل بشكل طبيعي ولا توجد تهديدات أمنية مكتشفة</p>
+            <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">No Security Alerts Found</h3>
+            <p className="text-slate-600 dark:text-slate-400">The system is operating normally with no security threats detected</p>
           </div>
         ) : (
           <AnimatePresence mode="popLayout">
@@ -369,7 +369,7 @@ export function SecurityAlertsTab() {
                             {alert.title}
                             {alert.is_resolved && (
                               <span className="mr-2 px-2 py-0.5 text-xs bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 rounded-full">
-                                محلول
+                                Resolved
                               </span>
                             )}
                           </h4>
@@ -396,7 +396,7 @@ export function SecurityAlertsTab() {
                       <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-500">
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {new Date(alert.created_at).toLocaleString("ar-EG")}
+                          {new Date(alert.created_at).toLocaleString("en-US")}
                         </span>
                         {alert.user_email && (
                           <span className="flex items-center gap-1">
@@ -420,7 +420,7 @@ export function SecurityAlertsTab() {
                           <div className="flex items-center gap-2">
                             <input
                               type="text"
-                              placeholder="ملاحظات الحل..."
+                              placeholder="Resolution notes..."
                               value={resolutionNotes}
                               onChange={(e) => setResolutionNotes(e.target.value)}
                               className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 w-48"
@@ -447,7 +447,7 @@ export function SecurityAlertsTab() {
                             className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition-colors text-sm"
                           >
                             <CheckCircle className="w-4 h-4" />
-                            حل التنبيه
+                            Resolve Alert
                           </button>
                         )}
                       </div>
@@ -465,13 +465,13 @@ export function SecurityAlertsTab() {
                       >
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
-                            <h5 className="text-sm font-medium text-zinc-300 mb-2">تفاصيل إضافية</h5>
+                            <h5 className="text-sm font-medium text-zinc-300 mb-2">Additional Details</h5>
                             <pre className="text-xs text-slate-400 bg-slate-900/50 p-3 rounded-lg overflow-auto max-h-40">
                               {JSON.stringify(alert.details, null, 2)}
                             </pre>
                           </div>
                           <div>
-                            <h5 className="text-sm font-medium text-zinc-300 mb-2">معلومات الجهاز</h5>
+                            <h5 className="text-sm font-medium text-zinc-300 mb-2">Device Information</h5>
                             <pre className="text-xs text-slate-400 bg-slate-900/50 p-3 rounded-lg overflow-auto max-h-40">
                               {JSON.stringify(alert.device_info, null, 2)}
                             </pre>
@@ -479,10 +479,10 @@ export function SecurityAlertsTab() {
                         </div>
                         {alert.is_resolved && alert.resolution_notes && (
                           <div className="mt-4 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                            <h5 className="text-sm font-medium text-zinc-300 mb-1">ملاحظات الحل</h5>
+                            <h5 className="text-sm font-medium text-zinc-300 mb-1">Resolution Notes</h5>
                             <p className="text-sm text-emerald-200/70">{alert.resolution_notes}</p>
                             <p className="text-xs text-emerald-400/50 mt-1">
-                              تم الحل في: {alert.resolved_at && new Date(alert.resolved_at).toLocaleString("ar-EG")}
+                              Resolved at: {alert.resolved_at && new Date(alert.resolved_at).toLocaleString("en-US")}
                             </p>
                           </div>
                         )}

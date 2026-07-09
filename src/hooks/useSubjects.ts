@@ -70,7 +70,13 @@ export function useSubjects() {
     };
 
     useEffect(() => {
-        if (!user) return;
+        if (!user) {
+            console.log("[useSubjects] No user, skipping subject fetch");
+            setSubjects([]);
+            setLoading(false);
+            return;
+        }
+        console.log("[useSubjects] User authenticated, fetching subjects");
         fetchSubjects();
     }, [user, fetchSubjects]);
 

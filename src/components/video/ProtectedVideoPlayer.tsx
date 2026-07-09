@@ -334,11 +334,48 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
     }
   };
 
-  const handleError = () => {
+  const handleError = (e?: Event) => {
+    let errorMessage = 'Video unavailable';
+    
+    // Get more specific error information from the video element
+    if (videoRef.current) {
+      const video = videoRef.current;
+      const error = video.error;
+      
+      if (error) {
+        switch (error.code) {
+          case MediaError.MEDIA_ERR_ABORTED:
+            errorMessage = 'Video loading was aborted';
+            break;
+          case MediaError.MEDIA_ERR_NETWORK:
+            errorMessage = 'Network error - failed to load video';
+            break;
+          case MediaError.MEDIA_ERR_DECODE:
+            errorMessage = 'Video format not supported or corrupted';
+            break;
+          case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+            errorMessage = 'Video source not supported or URL expired';
+            break;
+          default:
+            errorMessage = `Video error: ${error.message || 'Unknown error'}`;
+        }
+      }
+    }
+    
+    // Log detailed error for debugging
+    console.error('Video player error:', {
+      errorMessage,
+      videoId,
+      videoUrl: videoRef.current?.src,
+      error: e,
+      videoError: videoRef.current?.error,
+    });
+    
     setState(prev => ({
       ...prev,
-      error: 'Failed to load video. Please refresh the page.',
+      error: errorMessage,
       isLoading: false,
+      isBuffering: false,
     }));
   };
 
@@ -456,7 +493,7 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center">
             <div className="w-12 h-12 border-4 border-brand-gold border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-white/80">جاري تحميل الفيديو...</p>
+            <p className="text-white/80">Loading video...</p>
           </div>
         </div>
       </div>
@@ -475,7 +512,7 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
               onClick={() => window.location.reload()}
               className="px-4 py-2 bg-brand-gold text-black rounded-lg hover:bg-brand-gold/90"
             >
-              إعادة المحاولة
+              Retry
             </button>
           </div>
         </div>
@@ -496,13 +533,13 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
         <div className="absolute inset-0 bg-red-900/90 z-50 flex items-center justify-center">
           <div className="text-center text-white p-8">
             <AlertTriangle className="w-16 h-16 mx-auto mb-4 text-red-300" />
-            <h3 className="text-xl font-bold mb-2">تم اكتشاف تسجيل الشاشة!</h3>
-            <p className="mb-4">يُمنع تسجيل المحتوى. سيتم إرسال تنبيه للإدارة.</p>
+            <h3 className="text-xl font-bold mb-2">Screen recording detected!</h3>
+            <p className="mb-4">Recording content is prohibited. An alert will be sent to administration.</p>
             <button
               onClick={() => setShowSecurityAlert(false)}
               className="px-6 py-2 bg-white text-red-900 rounded-lg font-medium"
             >
-              فهمت
+              Understood
             </button>
           </div>
         </div>
@@ -635,7 +672,7 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
           {/* Security indicator */}
           <div className="flex items-center gap-1 text-white/60 text-xs">
             <Lock className="w-3 h-3" />
-            <span>محمي</span>
+            <span>Protected</span>
           </div>
 
           {/* Fullscreen */}

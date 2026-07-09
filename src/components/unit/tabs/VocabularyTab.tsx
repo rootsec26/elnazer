@@ -265,7 +265,7 @@ export default function VocabularyTab({ unitId }: VocabularyTabProps) {
                   value={newWord.meaning_arabic}
                   onChange={(e) => setNewWord({ ...newWord, meaning_arabic: e.target.value })}
                   className="gold-input w-full px-3 py-2 rounded-lg"
-                  placeholder="مثال: يهجر، يتخلى عن"
+                  placeholder="e.g., to abandon, to give up on"
                   dir="rtl"
                 />
               </div>

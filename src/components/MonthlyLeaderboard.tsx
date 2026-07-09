@@ -231,23 +231,37 @@ function LeaderboardRow({ entry, index, isCurrentUser }: { entry: LeaderboardEnt
 }
 
 export function MonthlyLeaderboard() {
-  const [selectedStage, setSelectedStage] = useState(ACADEMIC_LEVELS[0]);
+  const [selectedStage, setSelectedStage] = useState<string>(ACADEMIC_LEVELS[0]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [isDataEmpty, setIsDataEmpty] = useState(false);
 
   const fetchLeaderboard = useCallback(async (stage: string) => {
     setLoading(true);
-    setError(null);
+    setIsDataEmpty(false);
     try {
+      console.log('Fetching leaderboard for stage:', stage);
       const { data, error: rpcError } = await supabase.rpc('get_monthly_leaderboard', {
         p_academic_stage: stage,
       });
-      if (rpcError) throw rpcError;
+      if (rpcError) {
+        console.error('RPC Error details:', {
+          message: rpcError.message,
+          code: rpcError.code,
+          details: rpcError.details,
+          hint: rpcError.hint,
+        });
+        setLeaderboard([]);
+        setIsDataEmpty(true);
+        return;
+      }
+      console.log('RPC Success, data:', data);
       setLeaderboard(data || []);
+      setIsDataEmpty(!data || data.length === 0);
     } catch (err: any) {
       console.error('Error fetching monthly leaderboard:', err);
-      setError(err.message || 'Failed to load leaderboard');
+      setLeaderboard([]);
+      setIsDataEmpty(true);
     } finally {
       setLoading(false);
     }
@@ -255,7 +269,7 @@ export function MonthlyLeaderboard() {
 
   useEffect(() => {
     fetchLeaderboard(selectedStage);
-  }, [selectedStage, fetchLeaderboard]);
+  }, [selectedStage]);
 
   const top3 = leaderboard.filter(e => e.rank <= 3);
   const rest = leaderboard.filter(e => e.rank > 3);
@@ -320,19 +334,7 @@ export function MonthlyLeaderboard() {
               </div>
               <p className="text-gray-400 text-sm">Loading leaderboard...</p>
             </div>
-          ) : error ? (
-            <div className="text-center py-16 text-gray-500">
-              <Target className="w-14 h-14 mx-auto mb-3 opacity-40" />
-              <p className="text-gray-400 font-medium">Could not load leaderboard</p>
-              <p className="text-sm text-gray-600 mt-1">{error}</p>
-              <button
-                onClick={() => fetchLeaderboard(selectedStage)}
-                className="mt-4 px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm text-gray-300 transition-colors"
-              >
-                Try Again
-              </button>
-            </div>
-          ) : leaderboard.length === 0 ? (
+          ) : isDataEmpty || leaderboard.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}

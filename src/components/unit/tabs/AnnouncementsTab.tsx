@@ -15,16 +15,16 @@ export default function AnnouncementsTab({ announcements = [] }: AnnouncementsTa
       </div>
       
       <h3 className="text-3xl font-bold text-gray-800 dark:text-white mb-3">
-        📢 جاري رفع محتوى الإعلانات قريباً
+        📢 Announcement content coming soon
       </h3>
       
       <p className="text-lg text-muted-foreground max-w-md mb-6 leading-relaxed">
-        هنا سيتم نشر جميع التنبيهات الهامة المتعلقة بالحصص والمواعيد مباشرة من المستر!
+        All important notifications about classes and schedules will be posted here directly by the teacher!
       </p>
       
       <div className="flex items-center gap-2 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 px-5 py-3 rounded-full font-medium">
         <Sparkles className="h-5 w-5 animate-bounce" />
-        <span>ترقبوا التحديث القادم!</span>
+        <span>Stay tuned for updates!</span>
       </div>
     </div>
   );

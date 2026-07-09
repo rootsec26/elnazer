@@ -367,7 +367,7 @@ export default function VocabularyTab({ secondaryLevel, unitName }: VocabularyTa
                   value={newWord.meaning_arabic}
                   onChange={(e) => setNewWord({ ...newWord, meaning_arabic: e.target.value })}
                   className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
-                  placeholder="e.g., مرحبا"
+                  placeholder="e.g., hello"
                 />
               </div>
               <div>

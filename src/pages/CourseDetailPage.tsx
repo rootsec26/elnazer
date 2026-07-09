@@ -309,27 +309,27 @@ export default function CourseDetailPage() {
               </div>
 
               <h2 className="text-2xl font-bold text-white mb-4 leading-relaxed">
-                للوصول لهذا الكورس، يرجى سداد قيمة الاشتراك
+                To access this course, please pay the subscription fee
               </h2>
 
               <div className="inline-block bg-white/5 rounded-2xl px-8 py-4 mb-6 border border-white/10">
-                <p className="text-gray-400 text-sm mb-1">سعر الكورس</p>
+                <p className="text-gray-400 text-sm mb-1">Course Price</p>
                 <p className="text-3xl font-bold text-white">
-                  {course.price} <span className="text-lg text-emerald-400">جنيه</span>
+                  {course.price} <span className="text-lg text-emerald-400">EGP</span>
                 </p>
               </div>
 
               <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-2xl p-4 border border-amber-500/20 mb-6">
                 <p className="text-amber-200/90 text-center leading-relaxed text-sm mb-3">
-                  للتفاصيل، يرجى التواصل مع الدعم الفني:
+                  For details, please contact technical support:
                 </p>
                 <div className="flex items-center justify-center gap-3">
                   <span className="italic font-medium text-blue-400 tracking-wide text-base font-serif">
-                    مستر ميدو
+                    Mr. Mido
                   </span>
-                  <span className="text-amber-400/60">أو</span>
+                  <span className="text-amber-400/60">or</span>
                   <span className="italic font-medium text-blue-400 tracking-wide text-base font-serif">
-                    ميس ندى
+                    Ms. Nada
                   </span>
                 </div>
               </div>
@@ -337,7 +337,7 @@ export default function CourseDetailPage() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2 text-center">
-                    كود الوصول
+                    Access Code
                   </label>
                   <input
                     type="text"
@@ -358,18 +358,18 @@ export default function CourseDetailPage() {
                   {redeemingCode ? (
                     <span className="flex items-center justify-center gap-2">
                       <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      جاري التحقق...
+                      Verifying...
                     </span>
                   ) : (
                     <span className="flex items-center justify-center gap-2">
                       <Key className="w-4 h-4" />
-                      تفعيل الكود
+                      Activate Code
                     </span>
                   )}
                 </Button>
 
                 <p className="text-xs text-gray-500 text-center">
-                  الكود مربوط بحسابك ولا يمكن استخدامه من حساب آخر
+                  The code is linked to your account and cannot be used from another account
                 </p>
               </div>
             </div>

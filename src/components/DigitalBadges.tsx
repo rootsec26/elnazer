@@ -320,10 +320,11 @@ export const DigitalBadges: React.FC<{
     setShowNotifications(false);
   };
 
-  // Calculate progress for locked badges (mock calculation)
+  // Calculate progress for locked badges
   const getBadgeProgress = (badge: any) => {
-    // This would need actual logic based on user's current stats
-    return Math.random() * 80; // Mock progress
+    // TODO: Implement actual progress calculation based on user's current stats
+    // For now, return 0 to show no progress until implemented
+    return 0;
   };
 
   if (loading) {
