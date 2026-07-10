@@ -31,14 +31,12 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
 
       // Get device fingerprint
       const deviceFingerprint = await getDeviceFingerprint();
-      const ipAddress = await getIPAddress();
 
       const { error: insertError } = await supabase
         .from('student_terms_acceptance')
         .insert({
           student_id: user?.id,
           terms_version: 'v1.0',
-          ip_address: ipAddress,
           device_fingerprint: deviceFingerprint,
           user_agent: navigator.userAgent,
         });
@@ -78,16 +76,6 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
       hash = hash & hash;
     }
     return Math.abs(hash).toString(16).padStart(16, '0');
-  };
-
-  const getIPAddress = async (): Promise<string> => {
-    try {
-      const response = await fetch('https://api.ipify.org?format=json');
-      const data = await response.json();
-      return data.ip || 'unknown';
-    } catch {
-      return 'unknown';
-    }
   };
 
   return (

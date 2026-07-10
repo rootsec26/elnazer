@@ -119,12 +119,6 @@ export function useAuditLog() {
           return null;
         }
 
-        // Get IP address
-        const ipResponse = await fetch("https://api.ipify.org?format=json").catch(
-          () => ({ json: () => ({ ip: "unknown" }) })
-        );
-        const ipData = await ipResponse.json();
-
         // Log the action
         const { data, error } = await supabase.rpc("log_admin_action", {
           p_admin_id: user.id,
@@ -137,7 +131,7 @@ export function useAuditLog() {
           p_previous_state: params.previousState || null,
           p_new_state: params.newState || null,
           p_changes_summary: params.changesSummary || null,
-          p_ip_address: ipData.ip,
+          p_ip_address: null,
           p_user_agent: navigator.userAgent,
           p_session_id: user.id,
           p_confirmation_text: params.confirmationText || null,

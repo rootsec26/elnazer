@@ -139,51 +139,6 @@ export function getDetailedFingerprint(): DetailedFingerprint {
   };
 }
 
-// ─── Geo-IP (async — fetched in background, never blocks UI) ─────────────────
-
-export interface GeoIpInfo {
-  ipAddress: string;
-  ipCity: string;
-  ipRegion: string;
-  ipIsp: string;
-}
-
-async function fetchSingleIpApi(url: string, signal: AbortSignal): Promise<GeoIpInfo | null> {
-  const res = await fetch(url, { signal, cache: "no-cache" });
-  if (!res.ok) return null;
-  const data = await res.json();
-  return {
-    ipAddress: String(data.ip ?? data.query ?? ""),
-    ipCity: String(data.city ?? data.city ?? ""),
-    ipRegion: String(data.regionName ?? data.region ?? data.region_name ?? ""),
-    ipIsp: String(data.org ?? data.isp ?? data.asn ?? data.as ?? ""),
-  };
-}
-
-export async function fetchGeoIp(): Promise<GeoIpInfo | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-
-  try {
-    // Try ipapi.co first, then ip-api.com as fallback
-    const result = await fetchSingleIpApi("https://ipapi.co/json/", controller.signal);
-    if (result && result.ipAddress && result.ipAddress !== "undefined" && result.ipAddress !== "null") return result;
-  } catch {
-    // fall through to fallback
-  }
-
-  try {
-    const result = await fetchSingleIpApi("https://ip-api.com/json/", controller.signal);
-    if (result && result.ipAddress && result.ipAddress !== "undefined" && result.ipAddress !== "null") return result;
-  } catch {
-    // both failed — silent fallback
-  } finally {
-    clearTimeout(timer);
-  }
-
-  return null;
-}
-
 // ─── Device-DNA Hash (Iron Grip fingerprint) ──────────────────────────────────
 
 function simpleHash(str: string): string {

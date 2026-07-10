@@ -12,7 +12,7 @@ import { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { chatHelpers } from "../lib/supabase";
 import { getCurrentUser, clearCurrentUserCache } from "../lib/currentUser";
-import { getDetailedFingerprint, fetchGeoIp } from "../utils/deviceFingerprint";
+import { getDetailedFingerprint } from "../utils/deviceFingerprint";
 
 const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
 const IDLE_CHECK_INTERVAL_MS = 60 * 1000; // check every 1 minute
@@ -369,23 +369,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }).catch(() => {});
           }
 
-          // Background Geo-IP stamping — never blocks the UI.
-          // Only fires if IP metadata is missing or stale.
-          if (!meta.ip_address || !meta.ip_city || !meta.ip_region || !meta.ip_isp) {
-            fetchGeoIp().then((geoIp) => {
-              if (geoIp?.ipAddress) {
-                supabase.auth.updateUser({
-                  data: {
-                    ip_address: geoIp.ipAddress,
-                    ip_city: geoIp.ipCity,
-                    ip_region: geoIp.ipRegion,
-                    ip_isp: geoIp.ipIsp,
-                  },
-                }).catch(() => {});
-              }
-            }).catch(() => {});
-          }
-
           // Only redirect to home on SIGNED_IN if the user is on an auth page.
           // This prevents tab-focus session refresh from hijacking deep routes.
           if (event === "SIGNED_IN") {
@@ -646,20 +629,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     }).catch(() => {});
 
-    // Background Geo-IP stamping on login (fire-and-forget)
-    fetchGeoIp().then((geoIp) => {
-      if (geoIp?.ipAddress) {
-        supabase.auth.updateUser({
-          data: {
-            ip_address: geoIp.ipAddress,
-            ip_city: geoIp.ipCity,
-            ip_region: geoIp.ipRegion,
-            ip_isp: geoIp.ipIsp,
-          },
-        }).catch(() => {});
-      }
-    }).catch(() => {});
-
     return { requires2FA: false };
   };
 
@@ -728,20 +697,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           client_lang: fp.language,
           timezone: fp.timezone,
         },
-      }).catch(() => {});
-
-      // Background Geo-IP stamping on first login after signup (fire-and-forget)
-      fetchGeoIp().then((geoIp) => {
-        if (geoIp?.ipAddress) {
-          supabase.auth.updateUser({
-            data: {
-              ip_address: geoIp.ipAddress,
-              ip_city: geoIp.ipCity,
-              ip_region: geoIp.ipRegion,
-              ip_isp: geoIp.ipIsp,
-            },
-          }).catch(() => {});
-        }
       }).catch(() => {});
 
       return signInData;

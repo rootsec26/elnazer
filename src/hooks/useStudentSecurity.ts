@@ -45,17 +45,6 @@ const getDeviceFingerprint = (): string => {
   return Math.abs(hash).toString(16).padStart(16, '0');
 };
 
-// Get IP address
-const getIPAddress = async (): Promise<string> => {
-  try {
-    const response = await fetch('https://api.ipify.org?format=json');
-    const data = await response.json();
-    return data.ip || 'unknown';
-  } catch {
-    return 'unknown';
-  }
-};
-
 export const useStudentSecurity = (studentId: string | undefined) => {
   const [state, setState] = useState<SecurityState>({
     banStatus: null,
@@ -155,12 +144,10 @@ export const useStudentSecurity = (studentId: string | undefined) => {
     if (!studentId) return null;
 
     try {
-      const ipAddress = await getIPAddress();
-      
       const { data, error } = await supabase.rpc('track_device_and_check_switch', {
         p_student_id: studentId,
         p_device_fingerprint: deviceFingerprint,
-        p_ip_address: ipAddress,
+        p_ip_address: null,
       });
 
       if (error) throw error;
@@ -198,11 +185,9 @@ export const useStudentSecurity = (studentId: string | undefined) => {
     if (!studentId) return null;
 
     try {
-      const ipAddress = await getIPAddress();
-      
       const { data, error } = await supabase.rpc('track_logout_and_check_ban', {
         p_student_id: studentId,
-        p_ip_address: ipAddress,
+        p_ip_address: null,
         p_device_fingerprint: deviceFingerprint,
       });
 
@@ -248,14 +233,12 @@ export const useStudentSecurity = (studentId: string | undefined) => {
     if (!studentId) return null;
 
     try {
-      const ipAddress = await getIPAddress();
-      
       const { data, error } = await supabase.rpc('validate_lecture_code_with_attempts', {
         p_student_id: studentId,
         p_lecture_id: lectureId,
         p_entered_code: enteredCode,
         p_correct_code: correctCode,
-        p_ip_address: ipAddress,
+        p_ip_address: null,
         p_device_fingerprint: deviceFingerprint,
       });
 
