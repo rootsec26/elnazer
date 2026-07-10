@@ -333,8 +333,6 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
   },
 
   // Record user analytics interactions
-  // Valid action_type values: 'view', 'click', 'download', 'share', 'enroll', 'quiz_attempt'
-  // Valid content_type values: 'summary', 'quiz', 'course', 'video', 'file', 'news'
   async recordAnalytics(data: {
     userId: string;
     actionType: 'view' | 'click' | 'download' | 'share' | 'enroll' | 'quiz_attempt';
@@ -343,15 +341,16 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
     metadata?: Record<string, any>;
   }) {
     const { userId, actionType, contentType, contentId, metadata } = data;
-    const { error } = await supabase.from('analytics').insert({
+    const { error } = await supabase.from('analytics').upsert({
       user_id: userId,
       action_type: actionType,
       content_type: contentType,
       content_id: contentId,
       metadata: metadata || {},
-    });
+    }, { onConflict: undefined, ignoreDuplicates: true });
 
     if (error) {
+      if (error.code === '409' || (error as any)?.status === 409) return;
       console.error('Error recording analytics:', error);
     }
   },
@@ -718,8 +717,6 @@ export const realtimeHelpers = {
   // Analytics and assistant message helpers
 
   // Record user analytics interactions
-  // Valid action_type values: 'view', 'click', 'download', 'share', 'enroll', 'quiz_attempt'
-  // Valid content_type values: 'summary', 'quiz', 'course', 'video', 'file', 'news'
   async recordAnalytics(data: {
     userId: string;
     actionType: 'view' | 'click' | 'download' | 'share' | 'enroll' | 'quiz_attempt';
@@ -728,15 +725,16 @@ export const realtimeHelpers = {
     metadata?: Record<string, any>;
   }) {
     const { userId, actionType, contentType, contentId, metadata } = data;
-    const { error } = await supabase.from('analytics').insert({
+    const { error } = await supabase.from('analytics').upsert({
       user_id: userId,
       action_type: actionType,
       content_type: contentType,
       content_id: contentId,
       metadata: metadata || {},
-    });
+    }, { onConflict: undefined, ignoreDuplicates: true });
 
     if (error) {
+      if (error.code === '409' || (error as any)?.status === 409) return;
       console.error('Error recording analytics:', error);
     }
   },

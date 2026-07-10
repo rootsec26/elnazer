@@ -85,7 +85,7 @@ function HomePage({ onNavigate }: HomePageProps) {
               supabase
                 .from("unit_videos")
                 .select("id", { count: "exact", head: true })
-                .eq("secondary_level", level),
+                .eq("academic_level", level),
               supabase
                 .from("course_videos")
                 .select("id", { count: "exact", head: true })
