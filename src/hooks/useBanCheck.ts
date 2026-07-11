@@ -29,7 +29,6 @@ export function useBanCheck(userId: string | undefined) {
       });
 
       if (error) {
-        console.error("Error checking ban status:", error);
         setLoading(false);
         return;
       }
@@ -43,8 +42,7 @@ export function useBanCheck(userId: string | undefined) {
           daysRemaining: result.days_remaining || 0,
         });
       }
-    } catch (err) {
-      console.error("Error in ban check:", err);
+    } catch {
     } finally {
       setLoading(false);
     }

@@ -102,7 +102,6 @@ export function useAuditLog() {
   const logAction = useCallback(
     async (params: AuditLogParams) => {
       if (!user) {
-        console.error("No authenticated user for audit logging");
         return null;
       }
 
@@ -115,7 +114,6 @@ export function useAuditLog() {
           .single();
 
         if (!adminData) {
-          console.error("User is not an admin");
           return null;
         }
 
@@ -138,13 +136,11 @@ export function useAuditLog() {
         });
 
         if (error) {
-          console.error("Audit log error:", error);
           return null;
         }
 
         return data;
-      } catch (error) {
-        console.error("Failed to log audit action:", error);
+      } catch {
         return null;
       }
     },
@@ -194,7 +190,6 @@ export function useAuditLog() {
       });
 
       if (error) {
-        console.error("Failed to fetch audit trail:", error);
         return [];
       }
 
@@ -211,7 +206,6 @@ export function useAuditLog() {
       });
 
       if (error) {
-        console.error("Failed to fetch recent actions:", error);
         return [];
       }
 

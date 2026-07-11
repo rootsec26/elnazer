@@ -19,12 +19,8 @@ export async function getCurrentUser() {
       const user = session?.user ?? null;
       cachedUserTimestamp = Date.now();
       return user;
-    } catch (error) {
+    } catch {
       cachedUserTimestamp = Date.now();
-      const isAbortError = error instanceof Error && error.name === 'AbortError';
-      if (!isAbortError) {
-        console.warn('Error fetching current user:', error);
-      }
       return null;
     }
   })();

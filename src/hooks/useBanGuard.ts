@@ -28,7 +28,6 @@ export function useBanGuard() {
         if (error.code === 'PGRST116' || error.code === '406') {
           return false;
         }
-        console.warn('[useBanGuard] Could not check ban status:', error.message);
         return false;
       }
 
@@ -85,10 +84,7 @@ export function useBanGuard() {
         }
       )
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          console.log('Ban guard realtime connected successfully');
-        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
-          console.warn('Ban guard realtime connection failed, falling back to polling');
+        if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
           pollingInterval = setInterval(async () => {
             const banned = await checkBanned();
             if (banned && !redirectedRef.current) {

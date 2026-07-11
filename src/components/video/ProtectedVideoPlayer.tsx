@@ -12,8 +12,8 @@
  * <ProtectedVideoPlayer
  *   videoId="video-123"
  *   videoTitle="Introduction to Physics"
- *   onComplete={() => console.log('Video finished')}
- *   onProgress={(progress) => console.log(`${progress}% watched`)}
+ *   onComplete={() => {}}
+ *   onProgress={(progress) => {}}
  * />
  */
 
@@ -122,11 +122,10 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
 
       signedURLRef.current = result;
       return result.url;
-    } catch (error) {
-      console.error('Failed to get signed URL:', error);
+    } catch {
       setState(prev => ({
         ...prev,
-        error: error instanceof Error ? error.message : 'Failed to load video',
+        error: 'Failed to load video',
         isLoading: false,
       }));
       return null;
@@ -154,8 +153,7 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
         
         setWatermarkText(`${name} | ${phone} | ${userIdShort}`);
       }
-    } catch (error) {
-      console.error('Failed to setup watermark:', error);
+    } catch {
     }
   }, [user]);
 
@@ -362,8 +360,7 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
       }
     }
     
-    // Log detailed error for debugging
-    console.error('Video player error:', {
+    ;({
       errorMessage,
       videoId,
       videoUrl: videoRef.current?.src,

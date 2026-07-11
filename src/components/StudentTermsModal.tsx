@@ -42,14 +42,12 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
         });
 
       if (insertError) {
-        console.error('Terms acceptance error:', insertError);
         setError('Failed to save acceptance. Please try again.');
         return;
       }
 
       onAccept();
-    } catch (err) {
-      console.error('Error accepting terms:', err);
+    } catch {
       setError('An unexpected error occurred.');
     } finally {
       setSubmitting(false);

@@ -28,7 +28,6 @@ export async function generateSignedVideoURL(
       .single();
 
     if (!video?.video_url) {
-      console.error('Video not found:', videoId);
       return null;
     }
 
@@ -43,7 +42,6 @@ export async function generateSignedVideoURL(
       .createSignedUrl(path, expirySeconds);
 
     if (error || !data) {
-      console.error('Failed to generate signed URL:', error);
       return null;
     }
 
@@ -66,8 +64,7 @@ export async function generateSignedVideoURL(
       expiresAt: Date.now() + (expirySeconds * 1000),
       token: 'client-generated',
     };
-  } catch (error) {
-    console.error('Signed URL generation failed:', error);
+  } catch {
     return null;
   }
 }

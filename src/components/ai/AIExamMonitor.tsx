@@ -46,8 +46,7 @@ export const AIExamMonitor: React.FC<AIExamMonitorProps> = ({
       // Start monitoring
       const dummyVideo = document.createElement('video');
       await startMonitoring(dummyVideo);
-    } catch (err) {
-      console.error('Camera permission denied:', err);
+    } catch {
       setCameraPermission(false);
     }
   }, [startMonitoring]);

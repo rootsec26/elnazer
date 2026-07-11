@@ -57,9 +57,8 @@ export default defineConfig({
     minify: 'terser',
     terserOptions: {
       compress: {
-        drop_console: true, // Remove console.log in production
+        drop_console: true, // Remove ALL console.* in production (log, warn, error, info, debug)
         drop_debugger: true,
-        pure_funcs: ['console.log', 'console.info', 'console.debug'], // Remove specific console methods
         passes: 3, // More passes for better compression
         unsafe: true, // Enable unsafe optimizations
         unsafe_comps: true, // Optimize comparisons

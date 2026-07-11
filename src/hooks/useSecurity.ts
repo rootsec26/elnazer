@@ -115,9 +115,7 @@ export function useSecurity(): SecurityCheck {
         }
 
         setUserPermissions(permissions);
-      } catch (error) {
-        console.error("Error loading permissions:", error);
-        // Fallback to basic permissions
+      } catch {
         setUserPermissions(ROLE_PERMISSIONS.student || []);
       } finally {
         setLoading(false);
@@ -215,8 +213,7 @@ export function useSecurity(): SecurityCheck {
             userAgent: navigator.userAgent,
           },
         });
-      } catch (error) {
-        console.error("Error logging security event:", error);
+      } catch {
       }
     },
     [user]

@@ -121,7 +121,6 @@ export async function storeFingerprintInMetadata(
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     
     if (userError || !user) {
-      console.error('Failed to get user:', userError);
       return false;
     }
 
@@ -159,13 +158,11 @@ export async function storeFingerprintInMetadata(
     });
 
     if (error) {
-      console.error('Failed to update fingerprint:', error);
       return false;
     }
 
     return true;
-  } catch (error) {
-    console.error('Error storing fingerprint:', error);
+  } catch {
     return false;
   }
 }
@@ -201,8 +198,7 @@ export async function verifyFingerprintInMetadata(
       verified: true,
       isTrusted: matchingFingerprint.isTrusted || false,
     };
-  } catch (error) {
-    console.error('Error verifying fingerprint:', error);
+  } catch {
     return { verified: false, isTrusted: false, reason: 'Verification error' };
   }
 }
@@ -235,8 +231,7 @@ export async function trustFingerprint(
     });
 
     return !error;
-  } catch (error) {
-    console.error('Error trusting fingerprint:', error);
+  } catch {
     return false;
   }
 }

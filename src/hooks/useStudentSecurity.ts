@@ -84,8 +84,7 @@ export const useStudentSecurity = (studentId: string | undefined) => {
           },
         }));
       }
-    } catch (err) {
-      console.error('Error checking ban status:', err);
+    } catch {
       setState((prev) => ({ ...prev, error: 'Failed to check ban status' }));
     }
   }, [studentId]);
@@ -108,8 +107,7 @@ export const useStudentSecurity = (studentId: string | undefined) => {
         ...prev,
         termsAccepted: !!data,
       }));
-    } catch (err) {
-      console.error('Error checking terms:', err);
+    } catch {
       setState((prev) => ({ ...prev, error: 'Failed to check terms acceptance' }));
     }
   }, [studentId]);
@@ -134,8 +132,7 @@ export const useStudentSecurity = (studentId: string | undefined) => {
           wrongCodeAttempts: summary.wrong_code_attempts_1h,
         }));
       }
-    } catch (err) {
-      console.error('Error getting violations summary:', err);
+    } catch {
     }
   }, [studentId]);
 
@@ -174,8 +171,7 @@ export const useStudentSecurity = (studentId: string | undefined) => {
           switchCount: result.switch_count,
         };
       }
-    } catch (err) {
-      console.error('Error tracking device:', err);
+    } catch {
     }
     return null;
   }, [studentId, deviceFingerprint, checkBanStatus]);
@@ -212,8 +208,7 @@ export const useStudentSecurity = (studentId: string | undefined) => {
           message: result.ban_message,
         };
       }
-    } catch (err) {
-      console.error('Error tracking logout:', err);
+    } catch {
     }
     return null;
   }, [studentId, deviceFingerprint, checkBanStatus]);
@@ -268,8 +263,7 @@ export const useStudentSecurity = (studentId: string | undefined) => {
           requiresAdmin: result.requires_admin,
         };
       }
-    } catch (err) {
-      console.error('Error validating lecture code:', err);
+    } catch {
     }
     return null;
   }, [studentId, deviceFingerprint, checkBanStatus]);

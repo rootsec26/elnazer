@@ -107,6 +107,57 @@ export async function getSecretRoomCodes(academicYear: string): Promise<SecretRo
 }
 
 /**
+ * Deletes a secret room code by ID.
+ * Requires Admin privileges.
+ */
+export async function deleteSecretRoomCode(codeId: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const { error } = await supabase
+      .from('secret_room_codes')
+      .delete()
+      .eq('id', codeId);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to delete code' };
+  }
+}
+
+/**
+ * Batch-fetches display names for a set of student IDs from public.profiles.
+ */
+export async function getStudentProfiles(
+  studentIds: string[]
+): Promise<Map<string, { display_name: string | null; email: string | null }>> {
+  const result = new Map<string, { display_name: string | null; email: string | null }>();
+  if (studentIds.length === 0) return result;
+
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, display_name, email')
+      .in('id', studentIds);
+
+    if (error || !data) return result;
+
+    for (const profile of data) {
+      result.set(profile.id, {
+        display_name: profile.display_name,
+        email: profile.email,
+      });
+    }
+  } catch {
+    // silent fallback — names remain unresolved
+  }
+
+  return result;
+}
+
+/**
  * Updates the global password for a specific academic year.
  * Requires Admin privileges.
  */

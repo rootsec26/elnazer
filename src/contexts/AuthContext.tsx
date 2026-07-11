@@ -150,7 +150,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           );
 
           if (rpcError) {
-            console.error("AuthContext: RPC call failed, falling back to metadata-only:", rpcError);
             // Graceful fallback: rely on metadata if RPC fails
             setIsAdmin(isAdminInMetadata);
             setAdminRole(isAdminInMetadata ? (userMetadataRole as any) : null);
@@ -197,8 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setAdminCache((prev) => ({ ...prev, [u.id]: { isAdmin: finalIsAdmin, role } }));
 
           return { isAdmin: finalIsAdmin, banStatus: detectedBanStatus };
-        } catch (err) {
-          console.error("AuthContext: Database check failed, defaulting to metadata:", err);
+        } catch {
           setIsAdmin(isAdminInMetadata);
           setAdminRole(isAdminInMetadata ? (userMetadataRole as any) : null);
           return { isAdmin: isAdminInMetadata, banStatus: null };
@@ -265,11 +263,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (currentUser) {
           verifyAdminStatusRef.current(currentUser);
         }
-      } catch (err) {
-        const isAbortError = err instanceof Error && err.name === 'AbortError';
-        if (!isAbortError) {
-          console.error("AuthContext: Initialization failed", err);
-        }
+      } catch {
       } finally {
         if (mounted) setLoading(false);
       }
@@ -327,46 +321,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
           }
 
-          // Stamp forensic-grade device fingerprint on every session init.
-          // Diffs every metric against stored raw_user_meta_data so any
-          // missing or drifted value is corrected immediately.
-          const fp = getDetailedFingerprint();
-          const meta = currentUser.user_metadata || {};
-          const needsFpUpdate =
-            meta.os !== fp.os ||
-            meta.browser !== fp.browser ||
-            meta.device_type !== fp.deviceType ||
-            meta.user_agent !== fp.userAgent ||
-            meta.cpu_cores !== fp.cpuCores ||
-            meta.device_memory !== fp.deviceMemory ||
-            meta.gpu_renderer !== fp.gpuRenderer ||
-            meta.screen_resolution !== fp.screenResolution ||
-            meta.available_resolution !== fp.availableResolution ||
-            meta.device_pixel_ratio !== fp.devicePixelRatio ||
-            meta.color_depth !== fp.colorDepth ||
-            meta.network_effective_type !== fp.networkEffectiveType ||
-            meta.client_lang !== fp.language ||
-            meta.timezone !== fp.timezone;
-
-          if (needsFpUpdate) {
-            supabase.auth.updateUser({
-              data: {
-                os: fp.os,
-                browser: fp.browser,
-                device_type: fp.deviceType,
-                user_agent: fp.userAgent,
-                cpu_cores: fp.cpuCores,
-                device_memory: fp.deviceMemory,
-                gpu_renderer: fp.gpuRenderer,
-                screen_resolution: fp.screenResolution,
-                available_resolution: fp.availableResolution,
-                device_pixel_ratio: fp.devicePixelRatio,
-                color_depth: fp.colorDepth,
-                network_effective_type: fp.networkEffectiveType,
-                client_lang: fp.language,
-                timezone: fp.timezone,
-              },
-            }).catch(() => {});
+          // Stamp forensic-grade device fingerprint in background
+          if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(() => {
+              const fp = getDetailedFingerprint();
+              const meta = currentUser.user_metadata || {};
+              const needsFpUpdate =
+                meta.os !== fp.os ||
+                meta.browser !== fp.browser ||
+                meta.device_type !== fp.deviceType ||
+                meta.user_agent !== fp.userAgent ||
+                meta.cpu_cores !== fp.cpuCores ||
+                meta.device_memory !== fp.deviceMemory ||
+                meta.gpu_renderer !== fp.gpuRenderer ||
+                meta.screen_resolution !== fp.screenResolution ||
+                meta.available_resolution !== fp.availableResolution ||
+                meta.device_pixel_ratio !== fp.devicePixelRatio ||
+                meta.color_depth !== fp.colorDepth ||
+                meta.network_effective_type !== fp.networkEffectiveType ||
+                meta.client_lang !== fp.language ||
+                meta.timezone !== fp.timezone;
+              if (needsFpUpdate) {
+                supabase.auth.updateUser({
+                  data: {
+                    os: fp.os,
+                    browser: fp.browser,
+                    device_type: fp.deviceType,
+                    user_agent: fp.userAgent,
+                    cpu_cores: fp.cpuCores,
+                    device_memory: fp.deviceMemory,
+                    gpu_renderer: fp.gpuRenderer,
+                    screen_resolution: fp.screenResolution,
+                    available_resolution: fp.availableResolution,
+                    device_pixel_ratio: fp.devicePixelRatio,
+                    color_depth: fp.colorDepth,
+                    network_effective_type: fp.networkEffectiveType,
+                    client_lang: fp.language,
+                    timezone: fp.timezone,
+                  },
+                }).catch(() => {});
+              }
+            }, { timeout: 2000 });
           }
 
           // Only redirect to home on SIGNED_IN if the user is on an auth page.
@@ -397,7 +392,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 event: "user_login",
               },
             })
-            .catch(console.error);
+            .catch(() => {});
         }
       }
     );
@@ -518,7 +513,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error("Upload failed");
       }
     } catch (error) {
-      console.error("Error updating avatar:", error);
       throw error;
     }
   };
@@ -561,8 +555,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       setBanStatus(status);
       return status;
-    } catch (err) {
-      console.error('Error checking ban status:', err);
+    } catch {
       return null;
     }
   }, []);
@@ -608,26 +601,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
     setDisplayName(data.user ? getDisplayName(data.user) : null);
 
-    // Stamp forensic-grade device fingerprint metadata (fire-and-forget)
-    const fp = getDetailedFingerprint();
-    supabase.auth.updateUser({
-      data: {
-        os: fp.os,
-        browser: fp.browser,
-        device_type: fp.deviceType,
-        user_agent: fp.userAgent,
-        cpu_cores: fp.cpuCores,
-        device_memory: fp.deviceMemory,
-        gpu_renderer: fp.gpuRenderer,
-        screen_resolution: fp.screenResolution,
-        available_resolution: fp.availableResolution,
-        device_pixel_ratio: fp.devicePixelRatio,
-        color_depth: fp.colorDepth,
-        network_effective_type: fp.networkEffectiveType,
-        client_lang: fp.language,
-        timezone: fp.timezone,
-      },
-    }).catch(() => {});
+    // Stamp forensic-grade device fingerprint metadata (fire-and-forget, deferred)
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(() => {
+        const fp = getDetailedFingerprint();
+        supabase.auth.updateUser({
+          data: {
+            os: fp.os,
+            browser: fp.browser,
+            device_type: fp.deviceType,
+            user_agent: fp.userAgent,
+            cpu_cores: fp.cpuCores,
+            device_memory: fp.deviceMemory,
+            gpu_renderer: fp.gpuRenderer,
+            screen_resolution: fp.screenResolution,
+            available_resolution: fp.availableResolution,
+            device_pixel_ratio: fp.devicePixelRatio,
+            color_depth: fp.colorDepth,
+            network_effective_type: fp.networkEffectiveType,
+            client_lang: fp.language,
+            timezone: fp.timezone,
+          },
+        }).catch(() => {});
+      }, { timeout: 2000 });
+    }
 
     return { requires2FA: false };
   };
@@ -678,26 +675,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error('Account created but login failed. Please try signing in.');
       }
 
-      // Stamp forensic-grade device fingerprint metadata on first login after signup
-      const fp = getDetailedFingerprint();
-      supabase.auth.updateUser({
-        data: {
-          os: fp.os,
-          browser: fp.browser,
-          device_type: fp.deviceType,
-          user_agent: fp.userAgent,
-          cpu_cores: fp.cpuCores,
-          device_memory: fp.deviceMemory,
-          gpu_renderer: fp.gpuRenderer,
-          screen_resolution: fp.screenResolution,
-          available_resolution: fp.availableResolution,
-          device_pixel_ratio: fp.devicePixelRatio,
-          color_depth: fp.colorDepth,
-          network_effective_type: fp.networkEffectiveType,
-          client_lang: fp.language,
-          timezone: fp.timezone,
-        },
-      }).catch(() => {});
+      // Stamp forensic-grade device fingerprint metadata on first login after signup (deferred)
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(() => {
+          const fp = getDetailedFingerprint();
+          supabase.auth.updateUser({
+            data: {
+              os: fp.os,
+              browser: fp.browser,
+              device_type: fp.deviceType,
+              user_agent: fp.userAgent,
+              cpu_cores: fp.cpuCores,
+              device_memory: fp.deviceMemory,
+              gpu_renderer: fp.gpuRenderer,
+              screen_resolution: fp.screenResolution,
+              available_resolution: fp.availableResolution,
+              device_pixel_ratio: fp.devicePixelRatio,
+              color_depth: fp.colorDepth,
+              network_effective_type: fp.networkEffectiveType,
+              client_lang: fp.language,
+              timezone: fp.timezone,
+            },
+          }).catch(() => {});
+        }, { timeout: 2000 });
+      }
 
       return signInData;
     } catch (err: any) {
@@ -714,7 +715,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = async () => {
     // Redirect to the dedicated callback page (handles PKCE code exchange)
     const redirectTo = `${window.location.origin}/auth/v1/callback`;
-    const fp = getDetailedFingerprint();
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -725,8 +725,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           access_type: "offline",
           prompt: "select_account",
         },
-        // The OAuth redirect loses this data, so the onAuthStateChange listener
-        // will stamp fresh metadata after the callback completes.
       },
     });
 
@@ -737,7 +735,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     if (user) {
       chatHelpers
         .recordAnalytics({
@@ -750,7 +748,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
-  };
+  }, [user]);
 
   const impersonateUser = useCallback((target: { id: string; email?: string | null; full_name?: string | null; academic_level?: string | null }) => {
     const fakeUser = {

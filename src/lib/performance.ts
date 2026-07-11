@@ -17,7 +17,7 @@ class PerformanceMonitor {
     try {
       // Check if PerformanceObserver is supported
       if (typeof window === 'undefined' || !('PerformanceObserver' in window)) {
-        console.warn('PerformanceObserver is not supported in this browser');
+        
         return;
       }
 
@@ -33,8 +33,7 @@ class PerformanceMonitor {
 
       // Monitor resource loading
       this.observeResourceTiming();
-    } catch (error) {
-      console.error('Failed to initialize performance monitoring:', error);
+    } catch {
     }
   }
 
@@ -60,7 +59,7 @@ class PerformanceMonitor {
       const reportCLS = () => {
         if (clsValue > 0) {
           this.recordMetric('CLS', clsValue);
-          console.log(`CLS: ${clsValue}`);
+          
         }
       };
 
@@ -71,7 +70,7 @@ class PerformanceMonitor {
         }
       });
     } catch (e) {
-      console.warn('CLS observation failed:', e);
+      
     }
   }
 
@@ -83,13 +82,13 @@ class PerformanceMonitor {
         for (const entry of list.getEntries()) {
           const eventEntry = entry as PerformanceEventTiming;
           this.recordMetric('FID', eventEntry.processingStart - eventEntry.startTime);
-          console.log(`FID: ${eventEntry.processingStart - eventEntry.startTime}ms`);
+          
         }
       });
 
       observer.observe({ entryTypes: ['first-input'] });
     } catch (e) {
-      console.warn('FID observation failed:', e);
+      
     }
   }
 
@@ -102,12 +101,12 @@ class PerformanceMonitor {
         if (entries.length === 0) return;
         const lastEntry = entries[entries.length - 1];
         this.recordMetric('LCP', lastEntry.startTime);
-        console.log(`LCP: ${lastEntry.startTime}ms`);
+        
       });
 
       observer.observe({ entryTypes: ['largest-contentful-paint'] });
     } catch (e) {
-      console.warn('LCP observation failed:', e);
+      
     }
   }
 
@@ -120,12 +119,12 @@ class PerformanceMonitor {
         if (entries.length === 0) return;
         const lastEntry = entries[entries.length - 1];
         this.recordMetric('FCP', lastEntry.startTime);
-        console.log(`FCP: ${lastEntry.startTime}ms`);
+        
       });
 
       observer.observe({ entryTypes: ['paint'] });
     } catch (e) {
-      console.warn('FCP observation failed:', e);
+      
     }
   }
 
@@ -137,13 +136,13 @@ class PerformanceMonitor {
         for (const entry of list.getEntries()) {
           const navEntry = entry as PerformanceNavigationTiming;
           this.recordMetric('TTFB', navEntry.responseStart);
-          console.log(`TTFB: ${navEntry.responseStart}ms`);
+          
         }
       });
 
       observer.observe({ entryTypes: ['navigation'] });
     } catch (e) {
-      console.warn('TTFB observation failed:', e);
+      
     }
   }
 
@@ -156,13 +155,13 @@ class PerformanceMonitor {
             if (navigation) {
               this.recordMetric('DOM Content Loaded', navigation.domContentLoadedEventEnd - navigation.domContentLoadedEventStart);
               this.recordMetric('Load Complete', navigation.loadEventEnd - navigation.loadEventStart);
-              console.log(`Page Load Time: ${navigation.loadEventEnd - navigation.loadEventStart}ms`);
+              
             }
           }
         }, 0);
       });
     } catch (e) {
-      console.warn('Navigation timing observation failed:', e);
+      
     }
   }
 
@@ -174,14 +173,14 @@ class PerformanceMonitor {
         for (const entry of list.getEntries()) {
           const resourceEntry = entry as PerformanceResourceTiming;
           if (resourceEntry.duration > 1000) { // Log slow resources (>1s)
-            console.log(`Slow resource: ${resourceEntry.name} (${resourceEntry.duration}ms)`);
+            
           }
         }
       });
 
       observer.observe({ entryTypes: ['resource'] });
     } catch (e) {
-      console.warn('Resource timing observation failed:', e);
+      
     }
   }
 
@@ -226,8 +225,5 @@ class PerformanceMonitor {
 // Initialize performance monitoring
 export const performanceMonitor = new PerformanceMonitor();
 
-// Export for debugging
-if (typeof window !== 'undefined') {
-  (window as any).performanceMonitor = performanceMonitor;
-}
+
 

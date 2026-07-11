@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { updateSecretRoomPassword, generateSecretRoomCodes, getSecretRoomCodes, SecretRoomCode } from '../lib/secretRoom';
-import { Key, Plus, Copy, Check, Shield } from 'lucide-react';
+import { updateSecretRoomPassword, generateSecretRoomCodes, getSecretRoomCodes, deleteSecretRoomCode, getStudentProfiles, SecretRoomCode } from '../lib/secretRoom';
+import { Key, Plus, Copy, Check, Shield, Trash2 } from 'lucide-react';
 
 const GRADES = [
   { id: 'Grade10', label: '1st Secondary' },
@@ -16,7 +16,9 @@ export function SecretRoomAdminPanel() {
   const [codesCount, setCodesCount] = useState(10);
   const [codes, setCodes] = useState<SecretRoomCode[]>([]);
   const [loading, setLoading] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+  const [studentNames, setStudentNames] = useState<Map<string, { display_name: string | null; email: string | null }>>(new Map());
 
   useEffect(() => {
     if (adminRole === 'admin' || adminRole === 'super_admin') {
@@ -28,8 +30,31 @@ export function SecretRoomAdminPanel() {
     setLoading(true);
     const fetched = await getSecretRoomCodes(year);
     setCodes(fetched);
+
+    // Resolve student names from public.profiles
+    const usedIds = fetched
+      .map(c => c.used_by_student_id)
+      .filter((id): id is string => id !== null);
+    if (usedIds.length > 0) {
+      const names = await getStudentProfiles([...new Set(usedIds)]);
+      setStudentNames(names);
+    }
+
     setLoading(false);
   };
+
+  const handleDeleteCode = useCallback(async (codeId: string) => {
+    if (!window.confirm('Are you sure you want to delete this code?')) return;
+    setDeleting(codeId);
+    const res = await deleteSecretRoomCode(codeId);
+    if (res.success) {
+      setCodes(prev => prev.filter(c => c.id !== codeId));
+      setMessage({ type: 'success', text: 'Code deleted successfully' });
+    } else {
+      setMessage({ type: 'error', text: res.error || 'Failed to delete code' });
+    }
+    setDeleting(null);
+  }, []);
 
   const handleUpdatePassword = async () => {
     if (!password) return;
@@ -167,35 +192,50 @@ export function SecretRoomAdminPanel() {
                 <tr>
                   <th className="p-3 font-medium text-left">Code</th>
                   <th className="p-3 font-medium text-left">Status</th>
-                  <th className="p-3 font-medium text-left">Student ID (User)</th>
+                  <th className="p-3 font-medium text-left">Student</th>
                   <th className="p-3 font-medium text-left">Used At</th>
                   <th className="p-3 font-medium text-center">Copy</th>
+                  <th className="p-3 font-medium text-center">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-800 bg-[#111111]">
-                {codes.map(code => (
-                  <tr key={code.id} className="hover:bg-white/5 transition-colors">
-                    <td className="p-3 text-white font-mono">{code.code}</td>
-                    <td className="p-3">
-                      {code.is_used ? (
-                        <span className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs">Used</span>
-                      ) : (
-                        <span className="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs">Active</span>
-                      )}
-                    </td>
-                    <td className="p-3 text-brand-gray font-mono text-xs max-w-[150px] truncate" title={code.used_by_student_id || ''}>
-                      {code.used_by_student_id || '-'}
-                    </td>
-                    <td className="p-3 text-brand-gray">
-                      {code.used_at ? new Date(code.used_at).toLocaleString() : '-'}
-                    </td>
-                    <td className="p-3 text-center">
-                      <button onClick={() => copyToClipboard(code.code)} className="text-brand-gray hover:text-white transition">
-                        <Copy className="w-4 h-4 mx-auto" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                  {codes.map(code => {
+                    const student = code.used_by_student_id ? studentNames.get(code.used_by_student_id) : null;
+                    const studentLabel = student?.display_name || student?.email || code.used_by_student_id || '-';
+                    return (
+                      <tr key={code.id} className="hover:bg-white/5 transition-colors">
+                        <td className="p-3 text-white font-mono">{code.code}</td>
+                        <td className="p-3">
+                          {code.is_used ? (
+                            <span className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs">Used</span>
+                          ) : (
+                            <span className="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs">Active</span>
+                          )}
+                        </td>
+                        <td className="p-3 text-brand-gray text-xs max-w-[150px] truncate" title={studentLabel}>
+                          {studentLabel}
+                        </td>
+                        <td className="p-3 text-brand-gray">
+                          {code.used_at ? new Date(code.used_at).toLocaleString() : '-'}
+                        </td>
+                        <td className="p-3 text-center">
+                          <button onClick={() => copyToClipboard(code.code)} className="text-brand-gray hover:text-white transition">
+                            <Copy className="w-4 h-4 mx-auto" />
+                          </button>
+                        </td>
+                        <td className="p-3 text-center">
+                          <button
+                            onClick={() => handleDeleteCode(code.id)}
+                            disabled={deleting === code.id}
+                            className="text-red-400 hover:text-red-300 transition disabled:opacity-40"
+                            title="Delete code"
+                          >
+                            <Trash2 className="w-4 h-4 mx-auto" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
               </tbody>
             </table>
           </div>

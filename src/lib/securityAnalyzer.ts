@@ -118,8 +118,7 @@ export class SecurityAnalyzer {
         threat_score: score,
         timestamp: new Date().toISOString(),
       });
-    } catch (e) {
-      console.error('Failed to log threat:', e);
+    } catch {
     }
   }
 }

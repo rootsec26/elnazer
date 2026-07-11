@@ -47,21 +47,15 @@ export function useOnlineUsers() {
 
           setOnlineUsers(onlineUsersList);
         })
-        .on('presence', { event: 'join' }, ({ key, newPresences }: { key: string; newPresences: unknown[] }) => {
-          console.log('User joined:', key, newPresences);
+        .on('presence', { event: 'join' }, () => {
           setOnlineCount(prev => prev + 1);
         })
-        .on('presence', { event: 'leave' }, ({ key, leftPresences }: { key: string; leftPresences: unknown[] }) => {
-          console.log('User left:', key, leftPresences);
+        .on('presence', { event: 'leave' }, () => {
           setOnlineCount(prev => Math.max(0, prev - 1));
         });
 
       // Subscribe first, then track presence
-      await channel.subscribe((status) => {
-        if (status === 'CHANNEL_ERROR') {
-          console.warn('Online users realtime subscription failed - realtime may not be enabled on the database');
-        }
-      });
+      await channel.subscribe(() => {});
 
       // Track current user only after subscription
       if (user) {
@@ -79,9 +73,7 @@ export function useOnlineUsers() {
   useEffect(() => {
     setLoading(true);
     trackPresence()
-      .catch((err) => {
-        console.warn('Failed to track online presence - realtime may not be available:', err);
-      })
+      .catch(() => {})
       .finally(() => setLoading(false));
 
     // Cleanup subscription on unmount — use ref to avoid stale closure

@@ -154,8 +154,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
       
       setState(prev => ({ ...prev, ban: null }));
       return false;
-    } catch (err) {
-      console.error('Error checking ban status:', err);
+    } catch {
       return false;
     }
   }, [user]);
@@ -183,8 +182,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
       faceMeshRef.current.onResults(onFaceMeshResults);
       
       return true;
-    } catch (err) {
-      console.error('Failed to initialize Face Mesh:', err);
+    } catch {
       setError('Failed to initialize AI monitoring. Please allow camera access.');
       return false;
     }
@@ -492,8 +490,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
         message,
         metadata: { value, session_type: session.isExam ? 'exam' : 'video' },
       });
-    } catch (err) {
-      console.error('Failed to save alert:', err);
+    } catch {
     }
     
     // Trigger ban if needed
@@ -529,8 +526,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
           timeRemaining: duration,
         },
       }));
-    } catch (err) {
-      console.error('Failed to trigger ban:', err);
+    } catch {
     }
   }, [user]);
 
@@ -551,7 +547,6 @@ export function useAIMonitoring(session: MonitoringSession | null) {
       }, { onConflict: 'user_id,session_id' });
     } catch (err) {
       // Silent fail - students shouldn't see this
-      console.error('Failed to save emotion:', err);
     }
   }, [user, session]);
 
@@ -577,8 +572,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
         is_exam_session: session.isExam,
         updated_at: new Date().toISOString(),
       }, { onConflict: 'user_id,session_id' });
-    } catch (err) {
-      console.error('Failed to flush logs:', err);
+    } catch {
     }
   }, [user, session, state.engagement.average]);
 
@@ -642,9 +636,8 @@ export function useAIMonitoring(session: MonitoringSession | null) {
       setIsLoading(false);
       
       return true;
-    } catch (err: any) {
-      console.error('Failed to start monitoring:', err);
-      setError(err.message || 'Failed to start monitoring');
+    } catch {
+      setError('Failed to start monitoring');
       setIsLoading(false);
       return false;
     }
@@ -686,8 +679,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
         if (session.videoId) {
           await generateEngagementReport();
         }
-      } catch (err) {
-        console.error('Failed to complete session:', err);
+      } catch {
       }
     }
     
@@ -721,8 +713,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
         is_processed: true,
         processed_at: new Date().toISOString(),
       });
-    } catch (err) {
-      console.error('Failed to generate report:', err);
+    } catch {
     }
   }, [user, session, state.engagement, state.emotion.dominant]);
 

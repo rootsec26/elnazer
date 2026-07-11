@@ -105,11 +105,8 @@ class AnalyticsService {
 
             if (error) {
                 if (error.code === '409' || (error as any)?.status === 409) return;
-                console.error('Failed to track event:', error);
             }
-        } catch (err) {
-            if ((err as any)?.code === '409' || (err as any)?.status === 409) return;
-            console.error('Error tracking event:', err);
+        } catch {
         }
     }
 
@@ -136,10 +133,8 @@ class AnalyticsService {
             });
 
             if (error) {
-                console.error('Failed to send log:', error);
             }
-        } catch (err) {
-            console.error('Error sending log:', err);
+        } catch {
         }
     }
 
