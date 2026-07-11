@@ -22,7 +22,7 @@ export function Footer() {
               Developed by Ashraf Omar
             </span>
             <span className="italic font-medium text-gray-300 tracking-wide text-[11px] sm:text-xs select-none block mt-0.5 font-serif">
-              AI Engineer
+              AI Student
             </span>
           </div>
         </div>
