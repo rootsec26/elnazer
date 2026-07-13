@@ -230,72 +230,29 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
     let finalScore = score;
 
-    // Client-side scoring (Edge Function bypassed — CORS/500 clean)
-    if (user) {
-      const normalize = (v: unknown): string => {
-        if (v === null || v === undefined) return "";
-        const s = String(v).trim().toLowerCase();
-        if (s === "true" || s === "t" || s === "a") return "0";
-        if (s === "false" || s === "f" || s === "b") return "1";
-        const n = Number(s);
-        if (Number.isFinite(n)) return String(n);
-        return s;
-      };
-
-      let localScore = 0;
-      for (const answer of answers) {
-        const question = questions.find(
-          (q) => String(q.id) === String(answer.question_id)
-        );
-        if (!question) continue;
-
-        const correctRaw =
-          question.correct_option ?? (question as any).correct_answer;
-        const normCorrect = normalize(correctRaw);
-        const normSelected = normalize(answer.selected_option);
-
-        let isCorrect = normCorrect !== "" && normSelected !== "" && normCorrect === normSelected;
-
-        if (!isCorrect) {
-          const numC = Number(correctRaw);
-          const numS = Number(answer.selected_option);
-          if (Number.isFinite(numC) && Number.isFinite(numS)) {
-            isCorrect = numC === numS;
-          }
-        }
-
-        if (isCorrect) localScore++;
-      }
-      finalScore = localScore;
-    }
-
-    // Persist the attempt to quiz_attempts so enforcement counting works
+    // Server-side grading via RPC
     if (user) {
       try {
-        const startedAtIso = startTime ? new Date(startTime).toISOString() : new Date().toISOString();
-        const finishedAtIso = new Date().toISOString();
+        const { data, error } = await supabase.rpc('submit_quiz_attempt', {
+          p_quiz_id: quizId,
+          p_answers: JSON.parse(JSON.stringify(answers)),
+          p_started_at: startTime ? new Date(startTime).toISOString() : null,
+          p_finished_at: new Date().toISOString(),
+          p_time_taken_seconds: takenSeconds,
+          p_cheat_violations: 0,
+        });
 
-        const insertPayload = {
-          quiz_id: quizId,
-          user_id: user.id,
-          score: finalScore,
-          total_questions: questions.length,
-          answers: answers,
-          started_at: startedAtIso,
-          finished_at: finishedAtIso,
-          time_taken_seconds: takenSeconds,
+        if (error) throw error;
+
+        const result = data as {
+          attempt_id: string;
+          score: number;
+          total: number;
         };
 
-        const { data: insertedRow, error: insertError } = await supabase
-          .from("quiz_attempts")
-          .insert(insertPayload)
-          .select();
-
-        if (insertError) {
-          console.error("[QuizPlayer] quiz_attempts insert FAILED:", insertError.message, insertError.details, insertError.hint);
-        }
+        finalScore = result.score;
       } catch (err) {
-        console.error("[QuizPlayer] quiz_attempts insert THREW:", err);
+        console.error("[QuizPlayer] Server-side grading error:", err);
       }
     }
 

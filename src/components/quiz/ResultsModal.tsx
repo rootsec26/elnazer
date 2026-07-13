@@ -6,7 +6,7 @@ interface QuestionResult {
   questionText: string;
   options: string[];
   userAnswer: number | undefined;
-  correctAnswer: number;
+  correctAnswer?: number;
   isCorrect: boolean;
   points: number;
   image_url?: string | null;
@@ -214,9 +214,11 @@ export function ResultsModal({
                         <div className="text-red-600 dark:text-red-400">
                           Your answer: {result.userAnswer !== undefined ? result.options[result.userAnswer] : "No answer"}
                         </div>
-                        <div className="text-green-600 dark:text-emerald-400">
-                          Correct answer: {result.options[result.correctAnswer]}
-                        </div>
+                        {result.correctAnswer !== undefined && (
+                          <div className="text-green-600 dark:text-emerald-400">
+                            Correct answer: {result.options[result.correctAnswer]}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

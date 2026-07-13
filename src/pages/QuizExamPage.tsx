@@ -11,6 +11,7 @@ import { QuizOverview } from "../components/quiz/QuizOverview";
 import { ResultsModal } from "../components/quiz/ResultsModal";
 import { Loader2, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import toast from "react-hot-toast";
+import { useQuizInspectionGuard } from "../hooks/useQuizInspectionGuard";
 
 const AntiCheatShield = import.meta.env.DEV ? lazy(() => import("../components/AntiCheatShield")) : () => null;
 
@@ -51,6 +52,8 @@ function QuizExamContent() {
   const cheatViolationsRef = useRef(0);
   const submitQuizRef = useRef<() => Promise<void>>();
   const isInitializingAttemptRef = useRef(false);
+
+  useQuizInspectionGuard(isQuizActive);
 
   // Load quiz data
   useEffect(() => {
@@ -142,7 +145,7 @@ function QuizExamContent() {
         // Fetch questions
         const { data: questionsData, error: questionsError } = await supabase
           .from("quiz_questions")
-          .select("id, question_text, options, correct_option, explanation, image_url, points, order_index")
+          .select("id, question_text, options, image_url, points, order_index")
           .eq("quiz_id", quizId)
           .order("order_index", { ascending: true });
 
@@ -320,109 +323,60 @@ function QuizExamContent() {
     }
   }, [questions, state.currentQuestionIndex, goToNext, markAsVisited]);
 
-  // Submit quiz - defined BEFORE handleTimeUp and handleReviewSubmit
+  // Submit quiz via server-side RPC (secure grading)
   const handleSubmitQuiz = useCallback(async () => {
     if (!user || !quizId) return;
 
-    // Validate UUID format
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(quizId) || !uuidRegex.test(user.id)) {
-      console.error("[QuizExam] Invalid UUID format in submit - quiz_id:", quizId, "user_id:", user.id);
-      toast.error("Invalid quiz or user ID format");
-      return;
-    }
-
-    function calculateScore(qs: typeof questions, ans: Record<string, number>) {
-      const normalize = (v: any): string =>
-        v === null || v === undefined ? "" : String(v).trim().toLowerCase();
-
-      let score = 0;
-      const results = qs.map((q) => {
-        const userAns = ans[q.id];
-        const isCorrect =
-          normalize(userAns) === normalize(q.correct_option) ||
-          (Number(userAns) === Number(q.correct_option) &&
-            normalize(userAns) !== "" &&
-            normalize(q.correct_option) !== "");
-        if (isCorrect) score += q.points || 1;
-        return {
-          questionId: q.id,
-          questionText: q.question_text,
-          options: q.options,
-          userAnswer: userAns,
-          correctAnswer: q.correct_option,
-          isCorrect,
-          points: q.points || 1,
-          image_url: (q as any).image_url || null,
-        };
-      });
-      return { score, results };
-    }
-
-    const { score, results } = calculateScore(questions, state.answers);
-
     const endTime = Date.now();
-    setTimeTaken(Math.floor((endTime - startTime) / 1000));
+    const takenSeconds = Math.floor((endTime - startTime) / 1000);
 
     try {
-      const { data: existing, error: fetchError } = await supabase
-        .from("quiz_attempts")
-        .select("id")
-        .eq("quiz_id", quizId)
-        .eq("user_id", user.id)
-        .limit(1);
+      const answersArray = Object.entries(state.answers).map(([question_id, selected_option]) => ({
+        question_id,
+        selected_option,
+      }));
 
-      if (fetchError) {
-        console.error("[QuizExam] Error fetching existing attempt:", fetchError);
-      }
+      const { data, error } = await supabase.rpc('submit_quiz_attempt', {
+        p_quiz_id: quizId,
+        p_answers: JSON.parse(JSON.stringify(answersArray)),
+        p_started_at: new Date(startTime).toISOString(),
+        p_finished_at: new Date(endTime).toISOString(),
+        p_time_taken_seconds: takenSeconds,
+        p_cheat_violations: cheatViolationsRef.current,
+      });
 
-      const row = existing?.[0];
+      if (error) throw error;
 
-      const payload = {
-        score,
-        total_questions: questions.length,
-        answers: state.answers,
-        started_at: new Date(startTime).toISOString(),
-        finished_at: new Date(endTime).toISOString(),
-        time_taken_seconds: Math.floor((endTime - startTime) / 1000),
-        cheat_violations: cheatViolationsRef.current,
+      const result = data as {
+        attempt_id: string;
+        score: number;
+        total: number;
+        results: { question_id: string; selected_option: number | null; is_correct: boolean; points_earned: number }[];
       };
 
-      if (row) {
-        const { error: updateError } = await supabase.from("quiz_attempts").update(payload).eq("id", row.id);
-        if (updateError) {
-          console.error("[QuizExam] Error updating attempt:", updateError);
-        }
-      } else {
-        const { error: insertError } = await supabase.from("quiz_attempts").insert({
-          quiz_id: quizId,
-          user_id: user.id,
-          ...payload,
-        });
+      setTimeTaken(takenSeconds);
+      setAttemptId(result.attempt_id);
+      setFinalScore(result.score);
 
-        if (insertError) {
-          console.error("[QuizExam] Error inserting attempt:", insertError);
-          if (insertError?.code === "23505") {
-            const { data: retry } = await supabase
-              .from("quiz_attempts")
-              .select("id")
-              .eq("quiz_id", quizId)
-              .eq("user_id", user.id)
-              .limit(1);
-            if (retry?.[0]) {
-              await supabase.from("quiz_attempts").update(payload).eq("id", retry[0].id);
-            }
-          }
-        }
-      }
-    } catch (err) {
-      console.error("[QuizExam] Quiz attempt save error:", err);
+      const detailed = result.results.map((r) => {
+        const q = questions.find((q) => q.id === r.question_id);
+        return {
+          questionId: r.question_id,
+          questionText: q?.question_text || '',
+          options: q?.options || [],
+          userAnswer: r.selected_option ?? undefined,
+          isCorrect: r.is_correct,
+          points: r.points_earned,
+          image_url: q?.image_url || null,
+        };
+      });
+      setDetailedResults(detailed);
+      setShowResults(true);
+      setShowShield(false);
+    } catch (err: any) {
+      console.error("[QuizExam] Server-side grading error:", err);
+      toast.error("Failed to submit quiz. Please try again.");
     }
-
-    setFinalScore(score);
-    setDetailedResults(results);
-    setShowResults(true);
-    setShowShield(false);
   }, [user, quizId, questions, state.answers, startTime]);
 
   // Keep ref in sync so visibility handler always calls latest version

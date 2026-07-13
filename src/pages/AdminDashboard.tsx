@@ -18,6 +18,7 @@ import { AdminSidebar } from "../components/AdminSidebar";
 import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
 import { useAuth } from "../contexts/AuthContext";
 import type { SummaryWithRatings } from "../types/database";
+import { AdminNotifications } from "../components/AdminNotifications";
 
 const DevGodModeOverlay = import.meta.env.DEV ? React.lazy(() => import("../components/DevGodModeOverlay").then(m => ({ default: m.DevGodModeOverlay }))) : () => null;
 
@@ -42,6 +43,9 @@ const MonthlyLeaderboard = lazy(() => import("../components/MonthlyLeaderboard")
 const ManageVideosTab = lazy(() => import("../components/ManageVideosTab").then(m => ({ default: m.ManageVideosTab })));
 const ManageFilesTab = lazy(() => import("../components/ManageFilesTab").then(m => ({ default: m.ManageFilesTab })));
 const AdminBannerTab = lazy(() => import("../components/AdminBannerTab").then(m => ({ default: m.AdminBannerTab })));
+const StaffHub = lazy(() => import("../components/StaffHub").then(m => ({ default: m.StaffHub })));
+const AnalyticsHub = lazy(() => import("../components/AnalyticsHub").then(m => ({ default: m.AnalyticsHub })));
+const HonorRoll = lazy(() => import("../components/HonorRoll").then(m => ({ default: m.HonorRoll })));
 
 const TabFallback = () => (
   <div className="flex items-center justify-center py-12">
@@ -71,6 +75,9 @@ const MemoizedMonthlyLeaderboard = memo(MonthlyLeaderboard);
 const MemoizedManageVideosTab = memo(ManageVideosTab);
 const MemoizedManageFilesTab = memo(ManageFilesTab);
 const MemoizedAdminBannerTab = memo(AdminBannerTab);
+const MemoizedStaffHub = memo(StaffHub);
+const MemoizedAnalyticsHub = memo(AnalyticsHub);
+const MemoizedHonorRoll = memo(HonorRoll);
 
 export function AdminDashboard() {
   const navigate = useNavigate();
@@ -97,7 +104,7 @@ export function AdminDashboard() {
       "students", "appeals", "student_bans", "enrollments",
       "analytics", "page_management", "global_banner",
       "admin_management", "super_analytics", "security", "secret_room",
-      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files"
+      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications"
     ];
     if (tabParam && validTabs.includes(tabParam)) {
       return tabParam;
@@ -118,7 +125,7 @@ export function AdminDashboard() {
     const courseParam = searchParams.get("course");
     const lectureIdParam = searchParams.get("lectureId");
     
-    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard", "global_banner"].includes(tabParam)) {
+    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard", "global_banner", "notifications"].includes(tabParam)) {
       // Route protection: prevent admins from accessing super_admin tabs via URL
       const restrictedTabs = ["critical_unban", "admin_management", "super_analytics"];
       if (restrictedTabs.includes(tabParam) && adminRole !== "super_admin") {
@@ -321,6 +328,14 @@ export function AdminDashboard() {
             onNavigate={(page) => navigate(page === "home" ? "/" : `/${page}`)}
           />
         );
+      case "analytics_hub":
+        return (adminRole === "doctor" || adminRole === "super_admin") ? (
+          <MemoizedAnalyticsHub />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            Only teachers and super admins can access the diagnostic report
+          </div>
+        );
       case "page_management":
         return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedPageManagementTab />
@@ -381,12 +396,28 @@ export function AdminDashboard() {
             Only super admins can perform critical unbans
           </div>
         );
+      case "staff_management":
+        return adminRole === "super_admin" ? (
+          <MemoizedStaffHub />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            Only super admins can access staff management
+          </div>
+        );
       case "monthly_leaderboard":
         return adminRole === "super_admin" ? (
           <MemoizedMonthlyLeaderboard />
         ) : (
           <div className="p-8 text-center text-gray-500">
             Only super admins can access the monthly leaderboard
+          </div>
+        );
+      case "honor_roll":
+        return (adminRole === "doctor" || adminRole === "super_admin") ? (
+          <MemoizedHonorRoll />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            Only teachers and super admins can access the Honor Roll Hub
           </div>
         );
       case "manage_videos":
@@ -411,6 +442,14 @@ export function AdminDashboard() {
         ) : (
           <div className="p-8 text-center text-gray-500">
             Only admins can manage the global banner
+          </div>
+        );
+      case "notifications":
+        return (adminRole === "super_admin" || adminRole === "admin") ? (
+          <AdminNotifications />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            Only admins and super admins can send notifications
           </div>
         );
       default:

@@ -74,22 +74,14 @@ export function useGlobalBanner() {
     []
   );
 
-  // Realtime subscription — safe against StrictMode double-mount with fallback to polling
+  // Realtime subscription — unique channel name prevents StrictMode double-mount conflicts
   useEffect(() => {
     mountedRef.current = true;
-
-    // Remove any lingering channel with this name before creating a new one.
-    // This handles React StrictMode where cleanup removes the channel but
-    // Supabase may not have fully cleared it before the second mount.
-    const existingChannel = supabase.getChannels().find((ch) => ch.topic === `realtime:${CHANNEL_NAME}`);
-    if (existingChannel) {
-      supabase.removeChannel(existingChannel);
-    }
-
-    let pollingInterval: NodeJS.Timeout | null = null;
+    const channelId = `${CHANNEL_NAME}-${Date.now()}`;
+    let pollingInterval: ReturnType<typeof setInterval> | null = null;
 
     const channel = supabase
-      .channel(CHANNEL_NAME)
+      .channel(channelId)
       .on(
         "postgres_changes",
         {
@@ -105,11 +97,7 @@ export function useGlobalBanner() {
         }
       )
       .subscribe((status: string) => {
-        if (status === "SUBSCRIBED") {
-          console.log("Global banner realtime connected successfully");
-        } else if (status === "CHANNEL_ERROR" || status === "CLOSED") {
-          console.warn("Global banner realtime subscription failed, falling back to polling");
-          // Fallback to polling every 30 seconds
+        if (status === "CHANNEL_ERROR" || status === "CLOSED") {
           pollingInterval = setInterval(() => {
             fetchBanner();
           }, 30000);

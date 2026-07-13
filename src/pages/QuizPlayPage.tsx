@@ -86,7 +86,7 @@ function QuizPlayPage() {
       setQuestionsLoading(true);
       const { data, error } = await supabase
         .from("quiz_questions")
-        .select("*")
+        .select("id, question_text, options, image_url, points, order_index")
         .eq("quiz_id", quizId)
         .order("order_index", { ascending: true });
 

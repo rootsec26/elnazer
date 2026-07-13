@@ -27,6 +27,8 @@ interface BanStatus {
   requires_admin: boolean;
 }
 
+const ROOT_OWNER_ID = "1c87ba98-0e81-4cea-b327-d5a6ab426f54";
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
@@ -34,6 +36,7 @@ interface AuthContextType {
   isAdmin: boolean;
   isAdminLoading: boolean;
   adminRole: "super_admin" | "admin" | "doctor" | "viewer" | null;
+  isRoot: boolean;
   displayName: string | null;
   avatarUrl: string | null;
   // Ban System
@@ -65,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [adminRole, setAdminRole] = useState<"super_admin" | "admin" | "doctor" | "viewer" | null>(null);
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [isRoot, setIsRoot] = useState(false);
   // Dev-only impersonation (localhost)
   const [impersonatedUser, setImpersonatedUser] = useState<User | null>(null);
   // Ban status
@@ -774,6 +778,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const effectiveUser = import.meta.env.DEV && impersonatedUser ? impersonatedUser : user;
   const effectiveIsAdmin = import.meta.env.DEV && impersonatedUser ? false : isAdmin;
   const effectiveAdminRole = import.meta.env.DEV && impersonatedUser ? null : adminRole;
+  const effectiveIsRoot = (effectiveUser?.id === ROOT_OWNER_ID);
   const effectiveDisplayName = import.meta.env.DEV && impersonatedUser
     ? (impersonatedUser.user_metadata?.full_name as string) || impersonatedUser.email?.split('@')[0] || 'Impersonated User'
     : displayName;
@@ -787,6 +792,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAdmin: effectiveIsAdmin,
         isAdminLoading,
         adminRole: effectiveAdminRole,
+        isRoot: effectiveIsRoot,
         displayName: effectiveDisplayName,
         avatarUrl,
         // Ban System

@@ -61,7 +61,7 @@ export class QuizService {
 
         const { data: questions, error: questionsError } = await supabase
             .from('quiz_questions')
-            .select('id, quiz_id, question_text, options, correct_option, explanation, image_url, order_index')
+            .select('id, quiz_id, question_text, options, image_url, order_index')
             .eq('quiz_id', quizId)
             .order('order_index');
 
@@ -98,6 +98,35 @@ export class QuizService {
         });
 
         if (error) throw error;
+    }
+
+    // Server-side quiz submission via RPC (secure grading)
+    async submitAttemptSecure(
+        quizId: string,
+        answers: { question_id: string; selected_option: number }[],
+        options?: {
+            startedAt?: string;
+            finishedAt?: string;
+            timeTakenSeconds?: number;
+            cheatViolations?: number;
+        }
+    ) {
+        const { data, error } = await supabase.rpc('submit_quiz_attempt', {
+            p_quiz_id: quizId,
+            p_answers: JSON.parse(JSON.stringify(answers)),
+            p_started_at: options?.startedAt ?? null,
+            p_finished_at: options?.finishedAt ?? null,
+            p_time_taken_seconds: options?.timeTakenSeconds ?? null,
+            p_cheat_violations: options?.cheatViolations ?? 0,
+        });
+
+        if (error) throw error;
+        return data as {
+            attempt_id: string;
+            score: number;
+            total: number;
+            results: { question_id: string; selected_option: number | null; is_correct: boolean; points_earned: number }[];
+        };
     }
 
     // Get user's quiz history

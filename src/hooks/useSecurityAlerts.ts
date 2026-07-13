@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import type { SecurityNotificationProps } from "../components/SecurityShieldUI";
@@ -92,7 +92,6 @@ export function useSecurityAlerts(): UseSecurityAlertsReturn {
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
 
   // Calculate counts
   const unreadCount = alerts.filter(a => !a.is_resolved).length;
@@ -224,6 +223,9 @@ export function useSecurityAlerts(): UseSecurityAlertsReturn {
     });
   }, [dismissNotification, resolveAlert]);
 
+  const addNotificationRef = useRef(addNotification);
+  addNotificationRef.current = addNotification;
+
   // Initial fetch + real-time subscription (fully self-contained, no external subscribeToAlerts needed)
   useEffect(() => {
     if (isAdmin) {
@@ -232,7 +234,7 @@ export function useSecurityAlerts(): UseSecurityAlertsReturn {
     }
   }, [isAdmin, fetchAlerts, refreshStats]);
 
-  // Real-time subscription — synchronous .on → .subscribe chaining with bulletproof cleanup
+  // Real-time subscription — uses ref'd callback to avoid re-subscriptions on function identity changes
   useEffect(() => {
     if (!isAdmin || !user) return;
 
@@ -247,7 +249,7 @@ export function useSecurityAlerts(): UseSecurityAlertsReturn {
           const newAlert = payload.new as SecurityAlert;
           setAlerts(prev => [newAlert, ...prev]);
           if (newAlert.severity === "high" || newAlert.severity === "critical") {
-            addNotification(newAlert);
+            addNotificationRef.current(newAlert);
           }
         },
       )
@@ -263,14 +265,12 @@ export function useSecurityAlerts(): UseSecurityAlertsReturn {
           );
         },
       )
-      .subscribe((status) => {
-        console.log("Security alerts subscription status:", status);
-      });
+      .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isAdmin, user, addNotification]);
+  }, [isAdmin, user]);
 
   return {
     alerts,

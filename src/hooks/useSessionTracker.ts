@@ -13,14 +13,19 @@ function pathToTitle(path: string): string {
   return `Navigated to ${title}`;
 }
 
-function insertTelemetry(uid: string, event_type: string, event_title: string, context_meta: string) {
+async function insertTelemetry(uid: string, event_type: string, event_title: string, context_meta: string) {
   if (!import.meta.env.DEV) return;
   TelemetryLogger.log(uid, event_type as any, event_title, context_meta);
-  supabase
-    .from("user_telemetry_logs")
-    .insert({ user_id: uid, event_type, event_title, context_meta })
-    .then(({ error }) => { if (error) console.warn("[DevRadar] telemetry insert:", error?.message); })
-    .catch(() => {});
+  try {
+    const { error } = await supabase
+      .from("user_telemetry_logs")
+      .insert({ user_id: uid, event_type, event_title, context_meta });
+    if (error) {
+      // silently ignore — telemetry is non-critical
+    }
+  } catch {
+    // silently ignore all network/connection errors (ERR_CONNECTION_CLOSED, Failed to fetch, etc.)
+  }
 }
 
 export function useSessionTracker() {

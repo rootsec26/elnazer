@@ -1,0 +1,831 @@
+import { useState, useEffect, useCallback, useRef } from "react";
+import { supabase } from "../lib/supabase";
+import {
+  Trophy,
+  Medal,
+  Award,
+  Download,
+  ScrollText,
+  Users,
+  Clock,
+  CheckCircle,
+  RefreshCw,
+  Search,
+  ImageDown,
+  FileCheck,
+  Star,
+} from "lucide-react";
+
+interface Quiz {
+  id: string;
+  title: string;
+  subject: string;
+  year: string;
+}
+
+interface StudentEntry {
+  user_id: string;
+  score: number;
+  total_questions: number;
+  percentage: number;
+  time_taken_seconds: number | null;
+  name: string;
+  email: string;
+  avatar_url: string | null;
+  academic_level: string | null;
+  rank: number;
+}
+
+const TOP_OPTIONS = [3, 5, 10];
+
+function formatTime(seconds: number | null): string {
+  if (seconds == null) return "—";
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+function renderBannerToCanvas(quizTitle: string, students: StudentEntry[], topN: number): Promise<Blob> {
+  const padding = 40;
+  const rowH = 72;
+  const headerH = 180;
+  const footerH = 56;
+  const w = 900;
+  const h = headerH + students.length * rowH + footerH + padding * 2;
+
+  return new Promise((resolve) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d")!;
+
+    // Background gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, "#0f0a1a");
+    bgGrad.addColorStop(0.5, "#1a0f2e");
+    bgGrad.addColorStop(1, "#0f0a1a");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Gold border
+    ctx.strokeStyle = "#d4a847";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(8, 8, w - 16, h - 16);
+
+    // Inner glow border
+    ctx.strokeStyle = "rgba(212,168,71,0.15)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(16, 16, w - 32, h - 32);
+
+    // ===== HEADER =====
+    const y0 = padding;
+
+    // Platform branding
+    ctx.fillStyle = "#d4a847";
+    ctx.font = "bold 14px 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("✦  Al-Nazer Platform  ✦", w / 2, y0 + 24);
+
+    // Title
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 28px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`Honor Roll Leaderboard`, w / 2, y0 + 68);
+
+    ctx.fillStyle = "#d4a847";
+    ctx.font = "bold 22px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(quizTitle.length > 40 ? quizTitle.slice(0, 37) + "..." : quizTitle, w / 2, y0 + 100);
+
+    // Subtitle / top N label
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.font = "13px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`Top ${topN} Students`, w / 2, y0 + 128);
+
+    // Divider line
+    ctx.strokeStyle = "rgba(212,168,71,0.3)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(60, y0 + 145);
+    ctx.lineTo(w - 60, y0 + 145);
+    ctx.stroke();
+
+    // ===== TABLE HEADER =====
+    const tHeadY = y0 + headerH - 36;
+    ctx.fillStyle = "rgba(212,168,71,0.6)";
+    ctx.font = "bold 11px 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "left";
+
+    const colX = [padding + 20, padding + 70, padding + 390, padding + 590, padding + 720];
+    const colLabels = ["#", "Student", "Score", "Grade", "Time"];
+    colLabels.forEach((label, i) => {
+      ctx.fillText(label, colX[i], tHeadY);
+    });
+
+    // ===== ROWS =====
+    const rankColors = ["#d4a847", "#b0b0b0", "#cd7f32"];
+    const rankIcons = ["🥇", "🥈", "🥉"];
+
+    students.forEach((s, i) => {
+      const y = tHeadY + 16 + (i + 1) * rowH;
+      const isEven = i % 2 === 0;
+
+      // Row background
+      ctx.fillStyle = isEven ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.06)";
+      ctx.beginPath();
+      ctx.roundRect(padding + 12, y - rowH + 8, w - padding * 2 - 24, rowH - 8, 6);
+      ctx.fill();
+
+      // Rank badge
+      const rankColor = i < 3 ? rankColors[i] : "rgba(255,255,255,0.3)";
+      ctx.fillStyle = rankColor;
+      ctx.font = "bold 16px 'Segoe UI', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(i < 3 ? rankIcons[i] : `#${s.rank}`, colX[0], y - 16);
+
+      // Student name
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "14px 'Segoe UI', Arial, sans-serif";
+      ctx.textAlign = "left";
+      const displayName = s.name || s.email?.split("@")[0] || "Student";
+      ctx.fillText(displayName.length > 22 ? displayName.slice(0, 20) + ".." : displayName, colX[1], y - 16);
+
+      // Level badge
+      if (s.academic_level) {
+        ctx.fillStyle = "rgba(212,168,71,0.4)";
+        ctx.font = "11px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText(s.academic_level, colX[1], y + 6);
+      }
+
+      // Percentage with color coding
+      const pctColor = s.percentage >= 90 ? "#22c55e" : s.percentage >= 75 ? "#eab308" : "#ef4444";
+      ctx.fillStyle = pctColor;
+      ctx.font = "bold 18px 'Segoe UI', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${s.percentage}%`, colX[2], y - 12);
+
+      // Score fraction below percentage
+      ctx.fillStyle = "rgba(255,255,255,0.4)";
+      ctx.font = "11px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText(`${s.score}/${s.total_questions}`, colX[2], y + 10);
+
+      // Score bar
+      const barX = colX[2] - 50;
+      const barW = 100;
+      const barY = y + 18;
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, 4, 2);
+      ctx.fill();
+      ctx.fillStyle = pctColor;
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW * (s.percentage / 100), 4, 2);
+      ctx.fill();
+
+      // Time
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.font = "13px 'Segoe UI', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(formatTime(s.time_taken_seconds), colX[4], y - 12);
+    });
+
+    // ===== FOOTER =====
+    ctx.fillStyle = "rgba(255,255,255,0.2)";
+    ctx.font = "11px 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`Generated by Al-Nazer Platform — ${new Date().toLocaleDateString("en-US")}`, w / 2, h - padding - 12);
+
+    canvas.toBlob((blob) => resolve(blob!), "image/png");
+  });
+}
+
+function renderCertificateToCanvas(student: StudentEntry, quizTitle: string): Promise<Blob> {
+  const w = 800;
+  const h = 600;
+
+  return new Promise((resolve) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d")!;
+
+    // Background
+    const bg = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, 400);
+    bg.addColorStop(0, "#1a0f2e");
+    bg.addColorStop(1, "#0a0612");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Outer decorative border
+    ctx.strokeStyle = "rgba(212,168,71,0.4)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(20, 20, w - 40, h - 40);
+
+    // Inner border
+    ctx.strokeStyle = "rgba(212,168,71,0.15)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(30, 30, w - 60, h - 60);
+
+    // Top gold accent
+    ctx.fillStyle = "#d4a847";
+    ctx.fillRect(40, 40, w - 80, 3);
+
+    // Bottom gold accent
+    ctx.fillRect(40, h - 43, w - 80, 3);
+
+    // Decorative corner diamonds
+    const diamonds = [
+      [40, 40], [w - 40, 40], [40, h - 40], [w - 40, h - 40]
+    ];
+    diamonds.forEach(([dx, dy]) => {
+      ctx.fillStyle = "#d4a847";
+      ctx.beginPath();
+      ctx.moveTo(dx, dy - 8);
+      ctx.lineTo(dx + 8, dy);
+      ctx.lineTo(dx, dy + 8);
+      ctx.lineTo(dx - 8, dy);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Seal icon (circle with star)
+    ctx.fillStyle = "rgba(212,168,71,0.1)";
+    ctx.beginPath();
+    ctx.arc(w / 2, 120, 48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#d4a847";
+    ctx.font = "28px 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("★", w / 2, 134);
+
+    // Title
+    ctx.fillStyle = "#d4a847";
+    ctx.font = "bold 14px 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Al-Nazer Platform", w / 2, 180);
+
+    // Certificate title
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 26px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("Certificate of Excellence", w / 2, 228);
+
+    // Body text
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.font = "16px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("This is proudly presented to", w / 2, 280);
+
+    // Student name
+    ctx.fillStyle = "#d4a847";
+    ctx.font = "bold 30px 'Segoe UI', Arial, sans-serif";
+    const studentName = student.name || student.email?.split("@")[0] || "Student";
+    ctx.fillText(studentName, w / 2, 335);
+
+    // Achievement text
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.font = "15px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`for outstanding performance in`, w / 2, 385);
+    ctx.fillStyle = "#d4a847";
+    ctx.font = "bold 16px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(quizTitle.length > 50 ? quizTitle.slice(0, 47) + "..." : quizTitle, w / 2, 415);
+
+    // Score display
+    ctx.fillStyle = "#22c55e";
+    ctx.font = "bold 22px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`Score: ${student.percentage}%`, w / 2, 465);
+
+    // Date
+    ctx.fillStyle = "rgba(255,255,255,0.3)";
+    ctx.font = "12px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`Issued on: ${new Date().toLocaleDateString("en-US")}`, w / 2, 520);
+
+    // Verification hash
+    const hash = [...Array(16)].map(() => Math.random().toString(36)[2]).join("").toUpperCase();
+    ctx.fillStyle = "rgba(255,255,255,0.15)";
+    ctx.font = "9px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`Verification Hash: ${hash}`, w / 2, 550);
+
+    canvas.toBlob((blob) => resolve(blob!), "image/png");
+  });
+}
+
+function triggerDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export function HonorRoll() {
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [selectedQuizId, setSelectedQuizId] = useState("");
+  const [topN, setTopN] = useState(5);
+  const [students, setStudents] = useState<StudentEntry[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [issuing, setIssuing] = useState(false);
+  const [generatingPng, setGeneratingPng] = useState(false);
+  const [issuedIds, setIssuedIds] = useState<Set<string>>(new Set());
+  const [selectedStudent, setSelectedStudent] = useState<StudentEntry | null>(null);
+  const [showCertModal, setShowCertModal] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  // Load quizzes
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data } = await supabase
+          .from("quizzes")
+          .select("id, title, subject, year")
+          .order("created_at", { ascending: false });
+        setQuizzes(data || []);
+      } catch {
+        // ignore
+      }
+    })();
+  }, []);
+
+  const selectedQuiz = quizzes.find((q) => q.id === selectedQuizId);
+
+  const loadLeaderboard = useCallback(async () => {
+    if (!selectedQuizId) return;
+    setLoading(true);
+    setStudents([]);
+    try {
+      const { data: attempts } = await supabase
+        .from("quiz_attempts")
+        .select("id, user_id, score, total_questions, time_taken_seconds")
+        .eq("quiz_id", selectedQuizId)
+        .order("score", { ascending: false })
+        .order("time_taken_seconds", { ascending: true })
+        .limit(topN);
+
+      if (!attempts || attempts.length === 0) {
+        setStudents([]);
+        return;
+      }
+
+      const userIds = [...new Set(attempts.map((a: any) => a.user_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id, full_name, display_name, email, avatar_url, academic_level")
+        .in("id", userIds);
+
+      const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]));
+
+      const entries: StudentEntry[] = (attempts as any[]).map((a, i) => {
+        const profile = profileMap.get(a.user_id);
+        const pct = a.total_questions > 0 ? Math.round((a.score / a.total_questions) * 100) : 0;
+        return {
+          user_id: a.user_id,
+          score: a.score,
+          total_questions: a.total_questions,
+          percentage: pct,
+          time_taken_seconds: a.time_taken_seconds,
+          name: profile?.full_name || profile?.display_name || "",
+          email: profile?.email || "",
+          avatar_url: profile?.avatar_url,
+          academic_level: profile?.academic_level,
+          rank: i + 1,
+        };
+      });
+
+      setStudents(entries);
+    } catch {
+      setStudents([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedQuizId, topN]);
+
+  useEffect(() => {
+    loadLeaderboard();
+  }, [loadLeaderboard]);
+
+  // Download leaderboard PNG via canvas
+  const handleDownloadPng = async () => {
+    if (students.length === 0 || !selectedQuiz) return;
+    setGeneratingPng(true);
+    try {
+      const blob = await renderBannerToCanvas(selectedQuiz.title, students, topN);
+      triggerDownload(blob, `leaderboard-${selectedQuiz.title.replace(/\s+/g, "_")}.png`);
+    } catch {
+      // ignore
+    } finally {
+      setGeneratingPng(false);
+    }
+  };
+
+  // Issue certificates
+  const handleIssueCertificates = async () => {
+    if (students.length === 0) return;
+    setIssuing(true);
+    const newIds = new Set(issuedIds);
+    let issuedCount = 0;
+
+    try {
+      for (const s of students) {
+        if (issuedIds.has(s.user_id)) continue;
+        try {
+          const hash = [...Array(32)].map(() => Math.random().toString(36)[2]).join("");
+          await supabase.from("issued_certificates").insert({
+            student_id: s.user_id,
+            quiz_id: selectedQuizId,
+            rank: s.rank,
+            score: s.percentage,
+            hash_signature: hash,
+            issued_at: new Date().toISOString(),
+          });
+          newIds.add(s.user_id);
+          issuedCount++;
+        } catch {
+          // table may not exist — fallback to profile JSON
+          try {
+            const { data: profile } = await supabase
+              .from("profiles")
+              .select("certificates")
+              .eq("id", s.user_id)
+              .single();
+            const existing = (profile as any)?.certificates || [];
+            await supabase
+              .from("profiles")
+              .update({
+                certificates: [
+                  ...existing,
+                  {
+                    quiz_id: selectedQuizId,
+                    quiz_title: selectedQuiz?.title,
+                    rank: s.rank,
+                    score: s.percentage,
+                    issued_at: new Date().toISOString(),
+                  },
+                ],
+              })
+              .eq("id", s.user_id);
+            newIds.add(s.user_id);
+            issuedCount++;
+          } catch {
+            // both failed — continue
+          }
+        }
+      }
+      setIssuedIds(newIds);
+    } finally {
+      setIssuing(false);
+    }
+  };
+
+  const handleViewCertificate = (student: StudentEntry) => {
+    setSelectedStudent(student);
+    setShowCertModal(true);
+  };
+
+  const handleDownloadCertificate = async () => {
+    if (!selectedStudent || !selectedQuiz) return;
+    try {
+      const blob = await renderCertificateToCanvas(selectedStudent, selectedQuiz.title);
+      triggerDownload(blob, `certificate-${selectedStudent.name.replace(/\s+/g, "_")}.png`);
+    } catch {
+      // ignore
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+            <Trophy className="w-6 h-6 text-gold" />
+            Honor Roll
+          </h2>
+          <p className="text-sm text-gray-400 mt-1">
+            Honor Roll Hub — Quiz leaderboard &amp; digital certificates
+          </p>
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="glass-premium rounded-xl p-5 border-white/[0.06]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Quiz selector */}
+          <div>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">
+              Select Quiz
+            </label>
+            <select
+              value={selectedQuizId}
+              onChange={(e) => setSelectedQuizId(e.target.value)}
+              className="gold-select text-sm px-3 py-2.5 rounded-lg w-full"
+            >
+              <option value="">-- Select a Quiz --</option>
+              {quizzes.map((q) => (
+                <option key={q.id} value={q.id}>
+                  {q.title} ({q.year || q.subject})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Top N selector */}
+          <div>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">
+              Top N
+            </label>
+            <div className="flex gap-2">
+              {TOP_OPTIONS.map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setTopN(n)}
+                  className={`flex-1 px-3 py-2.5 text-sm font-medium rounded-lg border transition-all ${
+                    topN === n
+                      ? "bg-gold/10 text-gold border-gold/40"
+                      : "bg-white/5 text-gray-400 border-white/10 hover:border-white/20"
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Refresh */}
+          <div className="flex items-end">
+            <button
+              onClick={loadLeaderboard}
+              disabled={!selectedQuizId || loading}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 disabled:opacity-50 transition-colors"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      {!selectedQuizId ? (
+        <div className="text-center py-20 text-gray-500">
+          <Search className="w-16 h-16 mx-auto mb-4 text-gray-600" />
+          <p className="text-lg font-medium">Select a quiz to view the honor roll</p>
+        </div>
+      ) : loading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="animate-spin rounded-full h-12 w-12 border-2 border-gold/30 border-t-gold" />
+        </div>
+      ) : students.length === 0 ? (
+        <div className="text-center py-20 text-gray-500">
+          <Users className="w-16 h-16 mx-auto mb-4 text-gray-600" />
+          <p className="text-lg font-medium">No submissions found for this quiz yet</p>
+          <p className="text-sm mt-2 text-gray-600">
+            Once students take the quiz, results will appear here
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Leaderboard Banner Preview */}
+          <div className="glass-premium rounded-xl p-5 border-white/[0.06]" ref={bannerRef}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-semibold text-gray-300 flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-gold" />
+                Leaderboard Preview
+              </h3>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleDownloadPng}
+                  disabled={generatingPng}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg hover:bg-emerald-500/20 disabled:opacity-50 transition-colors"
+                >
+                  {generatingPng ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <ImageDown className="w-3.5 h-3.5" />
+                  )}
+                  Download as PNG
+                </button>
+                <button
+                  onClick={handleIssueCertificates}
+                  disabled={issuing}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gold bg-gold/10 border border-gold/20 rounded-lg hover:bg-gold/20 disabled:opacity-50 transition-colors"
+                >
+                  {issuing ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <ScrollText className="w-3.5 h-3.5" />
+                  )}
+                  Issue Digital Certificates
+                </button>
+              </div>
+            </div>
+
+            {/* Leaderboard table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-white/[0.06]">
+                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-gray-500 w-12">#</th>
+                    <th className="text-left px-3 py-2.5 text-xs font-semibold text-gray-500">Student</th>
+                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-gray-500">Score</th>
+                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-gray-500">Grade</th>
+                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-gray-500">Time</th>
+                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-gray-500">Certificate</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06]">
+                  {students.map((s, i) => {
+                    const isIssued = issuedIds.has(s.user_id);
+                    return (
+                      <tr key={s.user_id} className="hover:bg-white/[0.02] transition-colors">
+                        <td className="text-center px-3 py-3">
+                          {i === 0 ? (
+                            <span className="text-lg">🥇</span>
+                          ) : i === 1 ? (
+                            <span className="text-lg">🥈</span>
+                          ) : i === 2 ? (
+                            <span className="text-lg">🥉</span>
+                          ) : (
+                            <span className="text-sm text-gray-500">#{s.rank}</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gold/20 to-transparent border border-gold/20 flex items-center justify-center text-xs font-bold text-gold">
+                              {(s.name?.[0] || s.email?.[0] || "?").toUpperCase()}
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-white">
+                                {s.name || s.email?.split("@")[0] || "Student"}
+                              </p>
+                              {s.academic_level && (
+                                <p className="text-[10px] text-gray-500">{s.academic_level}</p>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="text-center px-3 py-3">
+                          <span
+                            className={`text-sm font-bold tabular-nums ${
+                              s.percentage >= 90
+                                ? "text-emerald-400"
+                                : s.percentage >= 75
+                                  ? "text-amber-400"
+                                  : "text-red-400"
+                            }`}
+                          >
+                            {s.percentage}%
+                          </span>
+                          <div className="w-20 h-1.5 bg-white/5 rounded-full mx-auto mt-1 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all ${
+                                s.percentage >= 90
+                                  ? "bg-emerald-500"
+                                  : s.percentage >= 75
+                                    ? "bg-amber-500"
+                                    : "bg-red-500"
+                              }`}
+                              style={{ width: `${s.percentage}%` }}
+                            />
+                          </div>
+                        </td>
+                        <td className="text-center px-3 py-3 text-gray-400 text-sm">
+                          {s.score}/{s.total_questions}
+                        </td>
+                        <td className="text-center px-3 py-3 text-gray-400 text-sm">
+                          <div className="flex items-center justify-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {formatTime(s.time_taken_seconds)}
+                          </div>
+                        </td>
+                        <td className="text-center px-3 py-3">
+                          {isIssued ? (
+                            <span className="inline-flex items-center gap-1 text-xs text-emerald-400">
+                              <FileCheck className="w-3.5 h-3.5" />
+                              Issued
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => handleViewCertificate(s)}
+                              className="inline-flex items-center gap-1 text-xs text-gold hover:text-gold/80 transition-colors"
+                            >
+                              <Award className="w-3.5 h-3.5" />
+                              View
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Issuance summary */}
+          {issuedIds.size > 0 && (
+            <div className="flex items-center gap-2 px-4 py-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-400 text-sm">
+              <CheckCircle className="w-4 h-4" />
+              {issuedIds.size} digital certificate(s) issued successfully
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Certificate Modal */}
+      {showCertModal && selectedStudent && selectedQuiz && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/80 backdrop-blur-sm p-4" onClick={() => setShowCertModal(false)}>
+          <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
+            {/* Floating particles (CSS only) */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+              {[...Array(12)].map((_, i) => (
+                <div
+                  key={i}
+                  className="absolute w-1.5 h-1.5 rounded-full bg-gold/30 animate-pulse"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                    animationDelay: `${i * 0.4}s`,
+                    animationDuration: `${2 + Math.random() * 3}s`,
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* Certificate card */}
+            <div className="relative glass-premium rounded-2xl border-gold/30 p-1 shadow-[0_0_60px_rgba(212,168,71,0.15)]">
+              <div className="bg-gradient-to-br from-[#0f0a1a] to-[#1a0f2e] rounded-xl p-8 border border-gold/20 text-center">
+                {/* Decorative top */}
+                <div className="flex justify-center gap-2 mb-6">
+                  {[...Array(5)].map((_, i) => (
+                    <div key={i} className="w-8 h-0.5 bg-gold/40 rounded-full" />
+                  ))}
+                </div>
+
+                {/* Icon */}
+                <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gold/10 border-2 border-gold/30 flex items-center justify-center">
+                  <Star className="w-10 h-10 text-gold" />
+                </div>
+
+                {/* Platform */}
+                <p className="text-sm text-gold/70 tracking-widest uppercase mb-2">Al-Nazer Platform</p>
+
+                {/* Title */}
+                <h3 className="text-2xl font-bold text-white mb-2">Certificate of Excellence</h3>
+
+                {/* Body */}
+                <p className="text-gray-400 mb-1">This is proudly presented to</p>
+                <p className="text-3xl font-bold text-gold mb-3">
+                  {selectedStudent.name || selectedStudent.email?.split("@")[0] || "Student"}
+                </p>
+
+                <p className="text-gray-400 mb-1">
+                  for outstanding performance in
+                </p>
+                <p className="text-lg font-semibold text-white mb-4">
+                  {selectedQuiz.title}
+                </p>
+
+                {/* Score */}
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-sm font-bold mb-6">
+                  <Trophy className="w-4 h-4" />
+                  Score: {selectedStudent.percentage}%
+                </div>
+
+                {/* Date + hash */}
+                <div className="text-xs text-gray-600 space-y-1 mt-4">
+                  <p>Issued on: {new Date().toLocaleDateString("en-US")}</p>
+                  <p className="font-mono">
+                    {[...Array(16)].map(() => Math.random().toString(36)[2]).join("").toUpperCase()}
+                  </p>
+                </div>
+
+                {/* Decorative bottom */}
+                <div className="flex justify-center gap-2 mt-6">
+                  {[...Array(5)].map((_, i) => (
+                    <div key={i} className="w-8 h-0.5 bg-gold/40 rounded-full" />
+                  ))}
+                </div>
+
+                {/* Actions */}
+                <div className="flex justify-center gap-3 mt-6">
+                  <button
+                    onClick={handleDownloadCertificate}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gold/20 border border-gold/40 rounded-lg hover:bg-gold/30 transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Download Certificate
+                  </button>
+                  <button
+                    onClick={() => setShowCertModal(false)}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-400 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

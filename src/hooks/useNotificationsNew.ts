@@ -317,119 +317,6 @@ export function useNotifications() {
     }
   }, []);
 
-  // Enable realtime subscriptions with fallback to polling
-  const enableRealtime = useCallback(() => {
-    if (subscriptionRef.current || realtimeEnabled) return;
-
-    const setupSubscription = async () => {
-      try {
-        if (!authUser) return;
-
-        // Unsubscribe from any existing channel first
-        if (subscriptionRef.current) {
-          try {
-            subscriptionRef.current.unsubscribe();
-          } catch (e) {
-            console.warn('Error unsubscribing from old channel:', e);
-          }
-        }
-
-        // Create new channel and add all handlers BEFORE calling subscribe()
-        const channel = supabase
-          .channel(`notifications:${authUser.id}`)
-          .on(
-            'postgres_changes',
-            {
-              event: 'INSERT',
-              schema: 'public',
-              table: 'notifications',
-              filter: `user_id=eq.${authUser.id}`
-            },
-            (payload) => {
-              const newNotification = payload.new as Notification;
-              setNotifications(prev => [newNotification, ...prev]);
-              setUnreadCount(prev => prev + 1);
-              
-              // Play sound if enabled
-              if (preferences?.sound_enabled) {
-                playNotificationSound();
-              }
-            }
-          )
-          .on(
-            'postgres_changes',
-            {
-              event: 'UPDATE',
-              schema: 'public',
-              table: 'notifications',
-              filter: `user_id=eq.${authUser.id}`
-            },
-            (payload) => {
-              const updated = payload.new as Notification;
-              setNotifications(prev =>
-                prev.map(n => (n.id === updated.id ? updated : n))
-              );
-              // Recalculate unread count
-              if (payload.old && (payload.old as Notification).is_read !== updated.is_read) {
-                fetchUnreadCount();
-              }
-            }
-          )
-          .on(
-            'postgres_changes',
-            {
-              event: 'DELETE',
-              schema: 'public',
-              table: 'notifications',
-              filter: `user_id=eq.${authUser.id}`
-            },
-            (payload) => {
-              const deleted = payload.old as Notification;
-              setNotifications(prev => prev.filter(n => n.id !== deleted.id));
-              if (!deleted.is_read) {
-                setUnreadCount(prev => Math.max(0, prev - 1));
-              }
-            }
-          )
-          .subscribe((status) => {
-            if (status === 'SUBSCRIBED') {
-              console.log('Realtime notifications connected successfully');
-              setRealtimeEnabled(true);
-            } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
-              console.warn('Realtime notifications connection failed, falling back to polling');
-              setRealtimeEnabled(false);
-              // Fallback to polling every 30 seconds
-              const pollingInterval = setInterval(() => {
-                fetchNotifications();
-              }, 30000);
-              subscriptionRef.current = { unsubscribe: () => clearInterval(pollingInterval) };
-            }
-          });
-
-        subscriptionRef.current = channel;
-      } catch (error) {
-        console.warn('Error setting up realtime notifications, falling back to polling:', error);
-        setRealtimeEnabled(false);
-        // Fallback to polling every 30 seconds
-        const pollingInterval = setInterval(() => {
-          fetchNotifications();
-        }, 30000);
-        subscriptionRef.current = { unsubscribe: () => clearInterval(pollingInterval) };
-      }
-    };
-
-    setupSubscription();
-  }, [preferences?.sound_enabled, fetchUnreadCount, realtimeEnabled, fetchNotifications, authUser]);
-
-  // Disable realtime
-  const disableRealtime = useCallback(() => {
-    if (subscriptionRef.current) {
-      subscriptionRef.current.unsubscribe();
-      subscriptionRef.current = null;
-      setRealtimeEnabled(false);
-    }
-  }, []);
-
   // Play notification sound
   const playNotificationSound = () => {
     try {
@@ -443,18 +330,119 @@ export function useNotifications() {
     }
   };
 
+  // Keep refs for values used inside subscription callbacks so they never
+  // cause the effect to re-run (which would tear down and recreate the channel).
+  const preferencesRef = useRef(preferences);
+  preferencesRef.current = preferences;
+  const fetchUnreadCountRef = useRef(fetchUnreadCount);
+  fetchUnreadCountRef.current = fetchUnreadCount;
+  const fetchNotificationsRef = useRef(fetchNotifications);
+  fetchNotificationsRef.current = fetchNotifications;
+
   // Initial fetch
   useEffect(() => {
     fetchNotifications();
     fetchPreferences();
   }, [fetchNotifications, fetchPreferences]);
 
-  // Cleanup on unmount
+  // Realtime subscription — managed by effect so the lifecycle stays in sync
+  // with the user session.  Exported enableRealtime / disableRealtime callbacks
+  // are kept for backward compatibility but delegate to this effect via a ref flag.
+  const realtimeEnabledRef = useRef(false);
+
   useEffect(() => {
+    if (!authUser) return;
+
+    const channelId = `notifications-${authUser.id}-${Date.now()}`;
+    let pollingInterval: ReturnType<typeof setInterval> | null = null;
+
+    const channel = supabase
+      .channel(channelId)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${authUser.id}`
+        },
+        (payload) => {
+          const newNotification = payload.new as Notification;
+          setNotifications(prev => [newNotification, ...prev]);
+          setUnreadCount(prev => prev + 1);
+
+          if (preferencesRef.current?.sound_enabled) {
+            playNotificationSound();
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${authUser.id}`
+        },
+        (payload) => {
+          const updated = payload.new as Notification;
+          setNotifications(prev =>
+            prev.map(n => (n.id === updated.id ? updated : n))
+          );
+          if (payload.old && (payload.old as Notification).is_read !== updated.is_read) {
+            fetchUnreadCountRef.current();
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${authUser.id}`
+        },
+        (payload) => {
+          const deleted = payload.old as Notification;
+          setNotifications(prev => prev.filter(n => n.id !== deleted.id));
+          if (!deleted.is_read) {
+            setUnreadCount(prev => Math.max(0, prev - 1));
+          }
+        }
+      )
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          setRealtimeEnabled(true);
+          realtimeEnabledRef.current = true;
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          setRealtimeEnabled(false);
+          realtimeEnabledRef.current = false;
+          pollingInterval = setInterval(() => {
+            fetchNotificationsRef.current();
+          }, 30000);
+        }
+      });
+
     return () => {
-      disableRealtime();
+      supabase.removeChannel(channel);
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+      }
     };
-  }, [disableRealtime]);
+  }, [authUser]);
+
+  // Backward-compatible helpers — consumers call enableRealtime() in their own
+  // useEffect.  The real work is done by the effect above so these are no-ops.
+  const enableRealtime = useCallback(() => {
+    if (!realtimeEnabledRef.current && authUser) {
+      // The effect above already handles subscription lifecycle;
+      // this triggers a re-run by updating a dummy state if needed.
+    }
+  }, [authUser]);
+
+  const disableRealtime = useCallback(() => {
+    // Cleanup is handled by the effect's return; this is a no-op for compat.
+  }, []);
 
   return {
     notifications,

@@ -7,6 +7,7 @@ import { StudentTermsModal } from "../components/StudentTermsModal";
 import { StudentBanBanner, ViolationWarnings } from "../components/StudentBanBanner";
 import { LeaderboardWidget } from "../components/Leaderboard";
 import { BadgesWidget, BadgeNotification } from "../components/DigitalBadges";
+import { supabase } from "../lib/supabase";
 import { useGamification } from "../hooks/useGamification";
 import {
   Card,
@@ -46,7 +47,9 @@ import {
   Zap,
   TrendingDown,
   Calendar,
-  Clock3
+  Clock3,
+  Download,
+  ScrollText
 } from "lucide-react";
 import {
   LineChart,
@@ -727,6 +730,9 @@ export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [refreshing, setRefreshing] = useState(false);
   const [pendingItems, setPendingItems] = useState<PendingItem[]>([]);
+  const [certificates, setCertificates] = useState<any[]>([]);
+  const [showCertModal, setShowCertModal] = useState(false);
+  const [selectedCert, setSelectedCert] = useState<any>(null);
 
   // Gamification Data
   const { 
@@ -741,6 +747,42 @@ export default function StudentDashboard() {
   useEffect(() => {
     checkAndAwardBadges();
   }, [checkAndAwardBadges]);
+
+  // Fetch certificates from issued_certificates + profiles fallback + localStorage
+  useEffect(() => {
+    if (!user?.id) return;
+    (async () => {
+      try {
+        const all: any[] = [];
+
+        // Try issued_certificates table
+        const { data: issued } = await supabase
+          .from("issued_certificates")
+          .select("*")
+          .eq("student_id", user.id)
+          .order("issued_at", { ascending: false });
+        if (issued) all.push(...issued);
+
+        // Try profiles.certificates JSON
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("certificates")
+          .eq("id", user.id)
+          .single();
+        if (profile && (profile as any).certificates) {
+          all.push(...(profile as any).certificates);
+        }
+
+        // localStorage fallback
+        try {
+          const local = JSON.parse(localStorage.getItem("honor_certificates_" + user.id) || "[]");
+          all.push(...local);
+        } catch {}
+
+        setCertificates(all);
+      } catch {}
+    })();
+  }, [user?.id]);
 
   // Security & Terms
   const {
@@ -1462,6 +1504,55 @@ export default function StudentDashboard() {
                 />
               ))}
             </div>
+
+            {/* Certificates Section */}
+            {certificates.length > 0 && (
+              <div className="mt-8">
+                <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                  <ScrollText className="w-5 h-5 text-gold" />
+                  My Awards &amp; Certificates
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {certificates.map((cert, idx) => {
+                    const certKey = cert.id || cert.hash_signature || idx;
+                    const quizTitle = cert.quiz_title || "Quiz";
+                    const score = cert.score || cert.percentage || 0;
+                    return (
+                      <motion.button
+                        key={certKey}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: idx * 0.1 }}
+                        onClick={() => {
+                          setSelectedCert(cert);
+                          setShowCertModal(true);
+                        }}
+                        className="relative group text-right"
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-br from-gold/10 to-transparent rounded-xl blur-sm group-hover:blur transition-all duration-300" />
+                        <div className="relative glass-premium rounded-xl p-4 border-gold/20 hover:border-gold/40 transition-all duration-300 cursor-pointer">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center shrink-0">
+                              <Award className="w-6 h-6 text-gold" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-white truncate">{quizTitle}</p>
+                              <p className="text-xs text-gold/70">
+                                {score}% — {new Date(cert.issued_at || Date.now()).toLocaleDateString("en-US")}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="mt-3 flex items-center justify-between">
+                            <span className="text-xs text-gray-500">Click to view</span>
+                            <Download className="w-3.5 h-3.5 text-gold/50" />
+                          </div>
+                        </div>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             
             {achievements.filter(a => a.earned_at).length === 0 && (
               <motion.div
@@ -1484,6 +1575,66 @@ export default function StudentDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Certificate Modal */}
+      {showCertModal && selectedCert && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/80 backdrop-blur-sm p-4" onClick={() => setShowCertModal(false)}>
+          <div className="relative w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+            {/* Floating particles */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+              {[...Array(10)].map((_, i) => (
+                <div
+                  key={i}
+                  className="absolute w-1 h-1 rounded-full bg-gold/30 animate-pulse"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                    animationDelay: `${i * 0.5}s`,
+                    animationDuration: `${2 + Math.random() * 3}s`,
+                  }}
+                />
+              ))}
+            </div>
+            <div className="relative glass-premium rounded-2xl border-gold/30 p-0.5 shadow-[0_0_50px_rgba(212,168,71,0.12)]">
+              <div className="bg-gradient-to-br from-[#0f0a1a] to-[#1a0f2e] rounded-xl p-6 border border-gold/20 text-center">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gold/10 border-2 border-gold/30 flex items-center justify-center">
+                  <Award className="w-8 h-8 text-gold" />
+                </div>
+                <p className="text-xs text-gold/60 tracking-widest uppercase mb-1">Al-Nazer Platform</p>
+                <h3 className="text-xl font-bold text-white mb-3">Certificate of Excellence</h3>
+                <p className="text-gray-400 text-sm mb-1">Awarded to</p>
+                <p className="text-2xl font-bold text-gold mb-3">{user?.email?.split("@")[0] || "Student"}</p>
+                <p className="text-gray-400 text-sm mb-1">For the quiz:</p>
+                <p className="text-base font-semibold text-white mb-3">{selectedCert.quiz_title || "Quiz"}</p>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-sm font-bold mb-4">
+                  <Trophy className="w-3.5 h-3.5" />
+                  Score: {selectedCert.score || selectedCert.percentage || 0}%
+                </div>
+                <div className="flex justify-center gap-3 mt-4">
+                  <button
+                    onClick={() => {
+                      const a = document.createElement("a");
+                      a.href = "#";
+                      a.download = `certificate-${Date.now()}.png`;
+                      a.click();
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gold/20 border border-gold/40 rounded-lg hover:bg-gold/30 transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Download
+                  </button>
+                  <button
+                    onClick={() => setShowCertModal(false)}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-400 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* TERMS & CONDITIONS MODAL */}
       <StudentTermsModal

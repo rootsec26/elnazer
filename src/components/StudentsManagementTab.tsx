@@ -5,12 +5,13 @@ import {
   BrainCircuit, Play, FileText, BarChart3, Trophy,
   X, CheckCircle2, AlertCircle, Clock, BookOpen,
   Film, Download, TrendingUp, Activity,
-  Sparkles, ChevronDown
+  Sparkles, ChevronDown, Smartphone,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useStudentDetailedAnalytics } from "../hooks/useStudentDetailedAnalytics";
 import { VirtualList } from "./VirtualList";
+import { StudentOverrideHub } from "./StudentOverrideHub";
 import type {
   StudentDetailedAnalytics,
   StudentAggregateStats,
@@ -352,16 +353,20 @@ const StudentRow = memo(function StudentRow({
   profile,
   stats,
   isSuperAdmin,
+  isAdmin,
   totalCounts,
   expandedStudentId,
   handleAnalyze,
+  handleOverride,
 }: {
   profile: StudentProfile;
   stats?: StudentAggregateStats;
   isSuperAdmin: boolean;
+  isAdmin: boolean;
   totalCounts: { totalQuizzes: number; totalVideos: number; totalFiles: number };
   expandedStudentId: string | null;
   handleAnalyze: (id: string) => void;
+  handleOverride?: (profile: StudentProfile) => void;
 }) {
   return (
     <div
@@ -423,7 +428,7 @@ const StudentRow = memo(function StudentRow({
         )}
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex justify-center gap-1.5">
         {isSuperAdmin ? (
           <button
             onClick={() => handleAnalyze(profile.user_id)}
@@ -440,8 +445,19 @@ const StudentRow = memo(function StudentRow({
               <><BarChart3 className="w-3.5 h-3.5" /> Full Analysis</>
             )}
           </button>
-        ) : (
-          <span className="text-[10px] text-gray-600 italic">Super Admin only</span>
+        ) : null}
+        {isAdmin && handleOverride && (
+          <button
+            onClick={() => handleOverride(profile)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-purple-500/10 hover:text-purple-400 hover:border-purple-500/30"
+            title="Student override options"
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+            Override
+          </button>
+        )}
+        {!isSuperAdmin && !isAdmin && (
+          <span className="text-[10px] text-gray-600 italic">No actions</span>
         )}
       </div>
     </div>
@@ -449,9 +465,10 @@ const StudentRow = memo(function StudentRow({
 });
 
 export function StudentsManagementTab() {
-  const { adminRole } = useAuth();
+  const { adminRole, isRoot } = useAuth();
   const isSuperAdmin = adminRole === "super_admin";
   const isAdmin = adminRole === "admin" || adminRole === "super_admin";
+  const [overrideTarget, setOverrideTarget] = useState<StudentProfile | null>(null);
 
   const {
     fetchDetailedAnalytics,
@@ -566,6 +583,10 @@ export function StudentsManagementTab() {
   const handleCloseAnalytics = useCallback(() => {
     setExpandedStudentId(null);
     setExpandedAnalytics(null);
+  }, []);
+
+  const handleOverride = useCallback((profile: StudentProfile) => {
+    setOverrideTarget(profile);
   }, []);
 
   const handleAnalyze = useCallback(async (studentId: string) => {
@@ -831,9 +852,11 @@ export function StudentsManagementTab() {
                   profile={profile}
                   stats={stats}
                   isSuperAdmin={isSuperAdmin}
+                  isAdmin={isAdmin}
                   totalCounts={totalCounts}
                   expandedStudentId={expandedStudentId}
                   handleAnalyze={handleAnalyze}
+                  handleOverride={handleOverride}
                 />
               )}
             />
@@ -849,6 +872,21 @@ export function StudentsManagementTab() {
             loading={analyticsLoading}
             onClose={handleCloseAnalytics}
           />
+        </div>
+      )}
+
+      {/* Student Override Hub Modal */}
+      {overrideTarget && isAdmin && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-premium rounded-2xl border border-white/[0.06] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+            <button
+              onClick={() => setOverrideTarget(null)}
+              className="absolute top-4 right-4 p-1.5 text-gray-500 hover:text-red-400 transition-colors rounded-lg hover:bg-red-500/10"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <StudentOverrideHub initialStudentId={overrideTarget.user_id} initialStudentEmail={overrideTarget.email} />
+          </div>
         </div>
       )}
     </div>

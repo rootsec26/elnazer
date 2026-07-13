@@ -7,8 +7,6 @@ export interface Question {
   id: string;
   question_text: string;
   options: string[];
-  correct_option: number;
-  explanation?: string;
   image_url?: string;
   points: number;
   order_index: number;

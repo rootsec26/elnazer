@@ -22,6 +22,8 @@ import {
   Video,
   FileText,
   Megaphone,
+  BrainCircuit,
+  Bell,
 } from "lucide-react";
 
 interface MenuItem {
@@ -53,13 +55,17 @@ const menuItems: MenuItem[] = [
   { key: "global_banner", label: "Global Banner", icon: Megaphone, roles: ["doctor", "super_admin", "admin"], section: "tools" },
   { key: "quizzes", label: "Quizzes", icon: HelpCircle, roles: ["doctor", "super_admin", "admin"], section: "tools" },
   { key: "monthly_leaderboard", label: "Monthly Leaderboard", icon: Trophy, roles: ["super_admin"], section: "tools" },
+  { key: "honor_roll", label: "Honor Roll", icon: Trophy, roles: ["doctor", "super_admin"], section: "tools" },
   { key: "analytics", label: "Analytics", icon: BarChart3, roles: ["doctor", "super_admin"], section: "tools" },
+  { key: "analytics_hub", label: "Diagnostic Insights", icon: BrainCircuit, roles: ["doctor", "super_admin"], section: "tools" },
+  { key: "notifications", label: "Notifications", icon: Bell, roles: ["super_admin", "admin"], section: "tools" },
   { key: "page_management", label: "Page Management", icon: Layout, roles: ["doctor", "super_admin", "admin"], section: "tools" },
   { key: "admin_management", label: "Super Admin Panel", icon: Crown, roles: ["super_admin"], section: "system" },
   { key: "super_analytics", label: "Super Analytics", icon: BarChart3, roles: ["super_admin"], section: "system" },
   { key: "security", label: "Security", icon: ShieldAlert, roles: ["super_admin", "admin"], section: "system" },
   { key: "secret_room", label: "Secret Room", icon: Lock, roles: ["doctor", "super_admin", "admin"], section: "system" },
   { key: "critical_unban", label: "Critical Unban", icon: Unlock, roles: ["super_admin"], section: "system" },
+  { key: "staff_management", label: "Staff Infrastructure", icon: ShieldAlert, roles: ["super_admin"], section: "system" },
 ];
 
 const sectionLabels: Record<string, string> = {

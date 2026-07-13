@@ -19,6 +19,7 @@ import {
   Users,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { StudentOverrideHub } from "./StudentOverrideHub";
 
 const ROLE_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string; badge: string }> = {
   super_admin: {
@@ -51,7 +52,7 @@ export function SuperAdminPanel() {
   const navigate = useNavigate();
   const { admins, loading, error, refreshAdmins, removeAdmin, updateRole } =
     useSuperAdminAdmins();
-  const { user, adminRole } = useAuth();
+  const { user, adminRole, isRoot } = useAuth();
 
   const [editingAdmin, setEditingAdmin] = useState<string | null>(null);
   const [editRole, setEditRole] = useState("");
@@ -130,6 +131,11 @@ export function SuperAdminPanel() {
         <p className="mt-4 text-gray-600 dark:text-gray-400">Loading admin panel...</p>
       </div>
     );
+  }
+
+  // Non-root super admins see the Student Override Hub instead of admin management
+  if (!isRoot) {
+    return <StudentOverrideHub />;
   }
 
   return (
