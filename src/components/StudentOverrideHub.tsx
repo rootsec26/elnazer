@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabase";
+import { isDeveloperEmail } from "../constants/developer";
 import {
   Search, CheckCircle2, AlertCircle, X,
   RotateCcw, BookOpen, Lock, Smartphone,
@@ -87,6 +88,10 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
 
   const resetQuizAttempts = async () => {
     if (!selectedStudent) return;
+    if (selectedStudent && isDeveloperEmail(selectedStudent.email)) {
+      console.warn("Unauthorized: Developer account quiz reset is strictly protected.");
+      return;
+    }
     setProcessingAction("quiz");
     setMessage(null);
     try {
@@ -106,6 +111,10 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
 
   const grantCourseAccess = async () => {
     if (!selectedStudent) return;
+    if (selectedStudent && isDeveloperEmail(selectedStudent.email)) {
+      console.warn("Unauthorized: Developer account course access grant is strictly protected.");
+      return;
+    }
     setProcessingAction("course");
     setMessage(null);
     try {
@@ -128,6 +137,10 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
 
   const clearDeviceLock = async () => {
     if (!selectedStudent) return;
+    if (selectedStudent && isDeveloperEmail(selectedStudent.email)) {
+      console.warn("Unauthorized: Developer account device lock clear is strictly protected.");
+      return;
+    }
     setProcessingAction("device");
     setMessage(null);
     try {
@@ -199,7 +212,7 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
               </div>
               {s.academic_level && (
                 <span className="px-2 py-0.5 bg-blue-500/10 text-blue-300 rounded text-[10px] font-medium border border-blue-500/20 shrink-0">
-                  {s.academic_level}
+                  {isDeveloperEmail(s.email) ? 'Developer' : s.academic_level}
                 </span>
               )}
             </button>
@@ -248,6 +261,15 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
             </div>
           )}
 
+          {isDeveloperEmail(selectedStudent.email) ? (
+            <div className="flex flex-col items-center justify-center p-6 rounded-xl bg-[#0a0a0a] border border-purple-500/20 text-center">
+              <div className="p-3 rounded-full bg-purple-500/10 mb-3">
+                <Lock className="w-6 h-6 text-purple-400" />
+              </div>
+              <p className="text-sm font-medium text-white">Developer Account — Protected</p>
+              <p className="text-xs text-gray-500 mt-1">Override actions are disabled for the developer account.</p>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Reset Quiz Attempts */}
             <button
@@ -303,6 +325,7 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
               )}
             </button>
           </div>
+          )}
         </div>
       )}
 

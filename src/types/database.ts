@@ -1062,18 +1062,21 @@ export type Database = {
           message: string
           is_active: boolean
           updated_at: string
+          author_name: string | null
         }
         Insert: {
           id?: number
           message: string
           is_active?: boolean
           updated_at?: string
+          author_name?: string | null
         }
         Update: {
           id?: number
           message?: string
           is_active?: boolean
           updated_at?: string
+          author_name?: string | null
         }
       }
     }

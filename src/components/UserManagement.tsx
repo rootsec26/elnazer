@@ -6,6 +6,7 @@ import {
   Loader2, ChevronDown, ChevronUp, CreditCard, Key, BookOpen,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { isDeveloperEmail } from "../constants/developer";
 
 interface UserData {
   user_id: string;
@@ -230,6 +231,11 @@ export function UserManagement() {
 
   // Assign role
   const assignRole = async (userId: string, role: string) => {
+    const userData = users.find(u => u.user_id === userId);
+    if (userData && isDeveloperEmail(userData.email)) {
+      console.warn("Unauthorized: Developer account role change is strictly protected.");
+      return;
+    }
     try {
       setUpdatingUser(userId);
       const { data, error } = await supabase.rpc('assign_user_role', {
@@ -260,6 +266,11 @@ export function UserManagement() {
 
   // Remove role
   const removeRole = async (userId: string) => {
+    const userData = users.find(u => u.user_id === userId);
+    if (userData && isDeveloperEmail(userData.email)) {
+      console.warn("Unauthorized: Developer account role change is strictly protected.");
+      return;
+    }
     try {
       setUpdatingUser(userId);
       const { data, error } = await supabase.rpc('remove_user_role', {
@@ -482,7 +493,9 @@ export function UserManagement() {
                           {formatDate(userData.last_sign_in_at)}
                         </td>
                         <td className="py-4 px-6" onClick={(e) => e.stopPropagation()}>
-                          {userData.is_protected_super_admin ? (
+                          {isDeveloperEmail(userData.email) ? (
+                            <span className="text-purple-400 text-sm font-semibold">🔒 Developer</span>
+                          ) : userData.is_protected_super_admin ? (
                             <span className="text-purple-400 text-sm">Protected</span>
                           ) : (
                             <div className="flex items-center gap-2 flex-wrap">

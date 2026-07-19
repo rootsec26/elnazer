@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ClipboardCheck, Sparkles, Plus, Trash2, Clock, HelpCircle, X, ExternalLink, Lock } from "lucide-react";
+import { ClipboardCheck, Sparkles, Plus, Trash2, Clock, HelpCircle, X, Lock, Award, Play } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../../contexts/AuthContext";
 import { toast } from "react-hot-toast";
@@ -218,7 +218,7 @@ export default function QuizzesTab({
 
       {/* Quizzes List */}
       {quizzes.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {quizzes.map((quiz) => {
             const lockKey = `quiz-${quiz.id}`;
             const lockStatus = contentLockStatus[lockKey];
@@ -227,100 +227,154 @@ export default function QuizzesTab({
             const isCompleted = progress?.is_completed || false;
             const quizScore = progress?.quiz_score || 0;
 
+            const handleNavigate = () => {
+              if (!user) {
+                navigate(`/login?redirect=${encodeURIComponent(`/quiz-exam/${quiz.id}`)}`);
+                return;
+              }
+
+              if (isLocked) {
+                toast.error(lockStatus?.lockReason || 'Content is locked. Complete the previous content first.');
+                return;
+              }
+
+              navigate(`/quiz-exam/${quiz.id}`);
+            };
+
             return (
               <div
                 key={quiz.id}
-                onClick={() => {
-                  if (!user) {
-                    navigate(`/login?redirect=${encodeURIComponent(`/quiz-exam/${quiz.id}`)}`);
-                    return;
-                  }
-
-                  if (isLocked) {
-                    toast.error(lockStatus?.lockReason || 'Content is locked. Complete the previous content first.');
-                    return;
-                  }
-
-                  navigate(`/quiz-exam/${quiz.id}`);
-                }}
-                className={`group relative bg-white dark:bg-gray-800 rounded-xl border p-5 transition-all duration-200 ${
-                  isLocked 
-                    ? 'border-gray-300 dark:border-gray-600 opacity-60 cursor-not-allowed' 
-                    : 'border-gray-200 dark:border-gray-700 hover:shadow-lg hover:border-purple-300 dark:hover:border-purple-600 cursor-pointer'
+                onClick={handleNavigate}
+                className={`group relative bg-zinc-900/40 backdrop-blur-xl border rounded-2xl overflow-hidden transition-all duration-300 ${
+                  isLocked
+                    ? 'border-zinc-800/50 opacity-60 cursor-not-allowed'
+                    : 'border-zinc-800/50 hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] cursor-pointer'
                 }`}
               >
                 {/* Delete Button (admin only) */}
                 {isSuperAdmin && (
                   <button
-                    onClick={(e) => handleDeleteQuiz(quiz.id, e)}
-                    className="absolute top-3 right-3 p-1.5 rounded-lg bg-red-100 dark:bg-red-900/30 text-red-500 opacity-0 group-hover:opacity-100 hover:bg-red-200 dark:hover:bg-red-900/50 transition-all duration-200"
+                    onClick={(e) => { e.stopPropagation(); handleDeleteQuiz(quiz.id, e); }}
+                    className="absolute top-3 right-3 z-20 p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors bg-black/50 backdrop-blur-sm opacity-0 group-hover:opacity-100"
+                    title="Delete quiz"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 )}
 
-                {/* Lock Icon for locked quizzes */}
+                {/* Lock Icon */}
                 {isLocked && (
-                  <div className="absolute top-3 left-3 z-10">
-                    <Lock className="h-5 w-5 text-gray-400" />
+                  <div className="absolute top-3 left-3 z-20 bg-black/50 backdrop-blur-sm p-2 rounded-lg">
+                    <Lock className="w-5 h-5 text-slate-400" />
                   </div>
                 )}
 
                 {/* Completion Badge */}
                 {isCompleted && (
-                  <div className="absolute top-3 left-3 z-10 bg-emerald-500 text-white text-xs px-2 py-0.5 rounded-full font-medium">
-                    ✓ Completed — {Math.round(quizScore)}%
+                  <div className="absolute top-3 left-3 z-20 bg-emerald-500/90 text-white text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm shadow-lg">
+                    ✓ {Math.round(quizScore)}%
                   </div>
                 )}
 
-                {/* Status Badge */}
-                <div className="flex items-center gap-2 mb-3">
-                  <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      quiz.status === "published"
-                        ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-                        : quiz.status === "draft"
-                        ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
-                        : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
-                    }`}
-                  >
-                    {quiz.status}
-                  </span>
+                {/* ─── Top Header Section ─── */}
+                <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center">
+                  <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shadow-lg shadow-amber-500/10 group-hover:scale-110 transition-transform duration-300">
+                    <Award className="w-10 h-10 text-amber-400" />
+                  </div>
                 </div>
 
-                {/* Title */}
-                <h4 className={`font-semibold mb-2 line-clamp-2 ${isLocked ? 'text-gray-400' : 'text-gray-900 dark:text-white'}`}>
-                  {quiz.title}
-                </h4>
+                {/* ─── Content Section ─── */}
+                <div className="p-5">
+                  {/* Status Badge */}
+                  <div className="flex items-center gap-2 mb-3">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        quiz.status === "published"
+                          ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                          : quiz.status === "draft"
+                          ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                          : "bg-slate-500/10 text-slate-400 border border-slate-500/20"
+                      }`}
+                    >
+                      {quiz.status}
+                    </span>
+                  </div>
 
-                {/* Meta Info */}
-                <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                  {quiz.duration_seconds && (
-                    <div className="flex items-center gap-1">
-                      <Clock className="h-4 w-4" />
-                      <span>{Math.floor(quiz.duration_seconds / 60)} min</span>
+                  {/* Title + Quiz Badge */}
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <h4 className={`text-base font-bold leading-snug line-clamp-2 ${
+                      isLocked ? 'text-slate-500' : 'text-white group-hover:text-amber-300 transition-colors'
+                    }`}>
+                      {quiz.title}
+                    </h4>
+                    <span className="shrink-0 inline-block bg-amber-500/10 text-amber-400 text-xs px-2 py-0.5 rounded-full border border-amber-500/20 font-medium">
+                      Quiz
+                    </span>
+                  </div>
+
+                  {/* ─── Metadata Badges ─── */}
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {quiz.question_count != null && quiz.question_count > 0 && (
+                      <span className="inline-flex items-center gap-1 text-slate-400 text-xs bg-slate-800/40 px-2.5 py-1 rounded-md">
+                        <HelpCircle className="w-3.5 h-3.5" />
+                        {quiz.question_count} Qs
+                      </span>
+                    )}
+                    {quiz.duration_seconds && (
+                      <span className="inline-flex items-center gap-1 text-slate-400 text-xs bg-slate-800/40 px-2.5 py-1 rounded-md">
+                        <Clock className="w-3.5 h-3.5" />
+                        {Math.floor(quiz.duration_seconds / 60)} Mins
+                      </span>
+                    )}
+                    {isCompleted && (
+                      <span className="inline-flex items-center gap-1 text-emerald-400 text-xs bg-emerald-500/10 px-2.5 py-1 rounded-md">
+                        <Award className="w-3.5 h-3.5" />
+                        {Math.round(quizScore)}% Score
+                      </span>
+                    )}
+                  </div>
+
+                  {/* ─── Conditional Description ─── */}
+                  {quiz.description && quiz.description !== "No description provided" && (
+                    <p className="text-slate-400 text-sm leading-relaxed line-clamp-2 mb-4">
+                      {quiz.description}
+                    </p>
+                  )}
+
+                  {/* ─── Action Button ─── */}
+                  {!isLocked ? (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); handleNavigate(); }}
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl font-semibold text-sm shadow-lg shadow-amber-500/10 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                    >
+                      <Play className="w-4 h-4" />
+                      Start Quiz
+                    </button>
+                  ) : (
+                    <div className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800/30 text-slate-500 rounded-xl text-sm border border-slate-700/50">
+                      <Lock className="w-4 h-4" />
+                      Locked
                     </div>
                   )}
-                  <div className="flex items-center gap-1">
-                    <HelpCircle className="h-4 w-4" />
-                    <span>{quiz.question_count || 0} questions</span>
-                  </div>
+
+                  {/* ─── Admin Footer ─── */}
+                  {isSuperAdmin && (
+                    <div className="mt-4 pt-3 border-t border-zinc-800/60 flex gap-2">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); /* Edit handler */ }}
+                        className="flex-1 text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleDeleteQuiz(quiz.id, e); }}
+                        className="flex-1 text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
                 </div>
-
-                {/* Click to play hint */}
-                {!isLocked && (
-                  <div className="mt-3 flex items-center gap-1 text-xs text-purple-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ExternalLink className="h-3 w-3" />
-                    <span>Click to play quiz</span>
-                  </div>
-                )}
-
-                {isLocked && (
-                  <div className="mt-3 flex items-center gap-1 text-xs text-gray-400">
-                    <Lock className="h-3 w-3" />
-                    <span>Complete previous content to unlock</span>
-                  </div>
-                )}
               </div>
             );
           })}

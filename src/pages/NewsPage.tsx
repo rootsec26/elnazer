@@ -23,7 +23,7 @@ interface NewsPageProps {
 }
 
 function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, adminRole } = useAuth();
   const { notifyAdmins, notifyAllUsers } = useNotifications();
   const {
     news,
@@ -173,7 +173,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
         </div>
 
         <div className="flex items-center gap-4 mt-6 relative z-10">
-          {user ? (
+          {adminRole === "admin" || adminRole === "super_admin" ? (
             <button
               onClick={() => setShowAddNews(true)}
               className="flex items-center gap-2 backdrop-blur-xl bg-white/5 border border-white/10 hover:bg-brand-gold/20 hover:border-brand-gold/40 px-4 py-2.5 rounded-xl text-sm font-medium text-white hover:text-brand-gold transition-all duration-300 shadow-lg"
@@ -181,14 +181,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
               <Plus className="w-4 h-4" />
               <span>Add important news</span>
             </button>
-          ) : (
-            <button
-              onClick={() => _onNavigate("login")}
-              className="flex items-center gap-2 backdrop-blur-xl bg-white/5 border border-white/10 hover:bg-brand-gold/20 hover:border-brand-gold/40 px-4 py-2.5 rounded-xl text-sm font-medium text-white hover:text-brand-gold transition-all duration-300 shadow-lg"
-            >
-              Login to add news
-            </button>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -323,7 +316,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                       <span>Appeal</span>
                     </button>
 
-                    {isAdmin && (
+                    {(adminRole === "admin" || adminRole === "super_admin") && (
                       <button
                         onClick={() => deleteNews(item.id)}
                         className="flex items-center gap-1.5 text-brand-gray hover:text-red-400 text-xs font-medium transition-colors"

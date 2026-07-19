@@ -362,18 +362,18 @@ CREATE TABLE IF NOT EXISTS public.news (
 ALTER TABLE public.news ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.news FORCE ROW LEVEL SECURITY;
 
--- Admins can delete any news
+-- Admins can delete any news (admin/super_admin only)
 DROP POLICY IF EXISTS "Only admins can delete news" ON public.news;
 CREATE POLICY "Only admins can delete news" ON public.news
     FOR DELETE USING (
-        EXISTS (SELECT 1 FROM public.admins a WHERE a.user_id = auth.uid())
+        EXISTS (SELECT 1 FROM public.admins a WHERE a.user_id = auth.uid() AND a.role IN ('admin', 'super_admin'))
     );
 
--- Admins can manage all news
+-- Admins can manage all news (admin/super_admin only)
 DROP POLICY IF EXISTS "Only admins can manage news" ON public.news;
 CREATE POLICY "Only admins can manage news" ON public.news
     FOR ALL USING (
-        EXISTS (SELECT 1 FROM public.admins a WHERE a.user_id = auth.uid())
+        EXISTS (SELECT 1 FROM public.admins a WHERE a.user_id = auth.uid() AND a.role IN ('admin', 'super_admin'))
     );
 
 -- ============================================
@@ -386,7 +386,8 @@ CREATE INDEX IF NOT EXISTS idx_course_files_course_id ON public.course_files(cou
 CREATE INDEX IF NOT EXISTS idx_course_summaries_course_id ON public.course_summaries(course_id);
 CREATE INDEX IF NOT EXISTS idx_units_secondary_level ON public.units(secondary_level);
 CREATE INDEX IF NOT EXISTS idx_enrollments_course_id ON public.enrollments(course_id);
-CREATE INDEX IF NOT EXISTS idx_enrollments_user_id ON public.enrollments(user_id);
+DROP INDEX IF EXISTS idx_enrollments_user_id;
+CREATE INDEX IF NOT EXISTS idx_enrollments_student_id ON public.enrollments(student_id);
 CREATE INDEX IF NOT EXISTS idx_summaries_user_id ON public.summaries(user_id);
 CREATE INDEX IF NOT EXISTS idx_quizzes_user_id ON public.quizzes(user_id);
 

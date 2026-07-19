@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { validateSecretRoomAccess } from '../lib/secretRoom';
-import { getYouTubeEmbedUrl } from '../utils/youtube';
+import YouTubeThumbnailPlayer from './YouTubeThumbnailPlayer';
 import toast from 'react-hot-toast';
 import {
   Lock, Unlock, Key, Sparkles, Eye, EyeOff, Shield, Star,
@@ -10,6 +10,7 @@ import {
   Video, ChevronDown, CheckCircle, Plus, Trash2, ExternalLink,
   RefreshCw, AlertCircle, X, Award
 } from 'lucide-react';
+import { SecretRoom3DLock } from './ui/3d/SecretRoom3DLock';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // ─────────────────────────────────────────────
@@ -1084,22 +1085,11 @@ function StudentRoomView({
                 <X className="w-5 h-5" />
               </button>
 
-              {activeVideoUrl.includes('youtube.com') || activeVideoUrl.includes('youtu.be') ? (
-                <iframe
-                  src={getYouTubeEmbedUrl(activeVideoUrl)}
-                  className="w-full h-full"
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                  title="Lecture Video"
-                />
-              ) : (
-                <video
-                  src={activeVideoUrl}
-                  controls
-                  autoPlay
-                  className="w-full h-full"
-                />
-              )}
+              <YouTubeThumbnailPlayer
+                videoUrl={activeVideoUrl}
+                title="Lecture Video"
+                className="w-full h-full"
+              />
             </motion.div>
           </motion.div>
         )}
@@ -1356,17 +1346,9 @@ export function SecretRoomEntry({ onNavigate: _onNavigate }: SecretRoomEntryProp
 
         <div className="relative z-10 p-6 sm:p-8">
           <div className="flex items-start gap-4">
-            <motion.div
-              animate={{ rotate: (isUnlocked || isAdmin) && isHovered ? [0, -10, 10, 0] : 0, scale: isHovered ? 1.1 : 1 }}
-              transition={{ duration: 0.5 }}
-              className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 ${
-                isUnlocked || isAdmin ? 'bg-brand-gold/20 border-2 border-brand-gold/50' : 'bg-gray-800/50 border border-gray-700'
-              }`}
-            >
-              {isUnlocked || isAdmin
-                ? <Unlock className="w-8 h-8 text-brand-gold" />
-                : <Lock className="w-8 h-8 text-gray-500" />}
-            </motion.div>
+            <div className="w-32 h-32 shrink-0 -my-2">
+              <SecretRoom3DLock isUnlocked={isUnlocked || isAdmin} />
+            </div>
 
             <div className="flex-1 min-w-0">
               <h3 className={`text-xl font-bold mb-1 ${isUnlocked || isAdmin ? 'text-brand-gold' : 'text-white'}`}>

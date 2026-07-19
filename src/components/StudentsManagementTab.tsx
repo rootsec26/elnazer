@@ -12,6 +12,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useStudentDetailedAnalytics } from "../hooks/useStudentDetailedAnalytics";
 import { VirtualList } from "./VirtualList";
 import { StudentOverrideHub } from "./StudentOverrideHub";
+import { isDeveloperEmail, DEVELOPER_EMAIL } from "../constants/developer";
 import type {
   StudentDetailedAnalytics,
   StudentAggregateStats,
@@ -419,13 +420,20 @@ const StudentRow = memo(function StudentRow({
       </div>
 
       <div>
-        {profile.academic_level ? (
-          <span className="px-2.5 py-1 bg-blue-500/10 text-blue-300 rounded-full text-[10px] font-medium border border-blue-500/20">
-            {profile.academic_level}
-          </span>
-        ) : (
-          <span className="text-[10px] text-gray-500 italic">Not set</span>
-        )}
+        {(() => {
+          const displayLevel = isDeveloperEmail(profile.email) ? 'Developer' : (profile.academic_level || null);
+          return displayLevel ? (
+            <span className={`px-2.5 py-1 rounded-full text-[10px] font-medium border ${
+              isDeveloperEmail(profile.email)
+                ? 'bg-purple-500/10 text-purple-300 border-purple-500/20'
+                : 'bg-blue-500/10 text-blue-300 border-blue-500/20'
+            }`}>
+              {displayLevel}
+            </span>
+          ) : (
+            <span className="text-[10px] text-gray-500 italic">Not set</span>
+          );
+        })()}
       </div>
 
       <div className="flex justify-center gap-1.5">
@@ -446,7 +454,7 @@ const StudentRow = memo(function StudentRow({
             )}
           </button>
         ) : null}
-        {isAdmin && handleOverride && (
+        {isAdmin && handleOverride && !isDeveloperEmail(profile.email) && (
           <button
             onClick={() => handleOverride(profile)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-purple-500/10 hover:text-purple-400 hover:border-purple-500/30"
@@ -563,8 +571,9 @@ export function StudentsManagementTab() {
         ? studentsWithStats.reduce((s, r) => s + ((r.stats?.total_files_opened || 0) / counts.totalFiles) * 100, 0) / (studentsWithStats.length || 1)
         : 0;
 
+      const nonDevProfiles = profiles.filter(p => !isDeveloperEmail(p.email));
       setOverallStats({
-        totalStudents: profiles.length,
+        totalStudents: nonDevProfiles.length,
         avgQuizScore: Math.round(avgQuiz * 100) / 100,
         avgVideoWatchRate: Math.round(avgVideoRate),
         avgFileOpenRate: Math.round(avgFileRate),
@@ -586,6 +595,10 @@ export function StudentsManagementTab() {
   }, []);
 
   const handleOverride = useCallback((profile: StudentProfile) => {
+    if (isDeveloperEmail(profile.email)) {
+      console.warn("Unauthorized: Developer account override is strictly protected.");
+      return;
+    }
     setOverrideTarget(profile);
   }, []);
 

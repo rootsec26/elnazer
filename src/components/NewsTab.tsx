@@ -24,7 +24,7 @@ export function NewsTab({
   onSetShowAddNews,
   onDeleteNews,
 }: NewsTabProps) {
-  const { isAdmin } = useAuth();
+  const { isAdmin, adminRole } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "all" | "active" | "inactive"
@@ -215,7 +215,7 @@ export function NewsTab({
                   >
                     {item.is_active ? "Deactivate" : "Activate"}
                   </button>
-                  {isAdmin && (
+                  {(adminRole === "admin" || adminRole === "super_admin") && (
                     <button
                       onClick={() => onDeleteNews(item.id)}
                       className="btn-danger-luxury px-3 py-1.5 rounded-lg text-xs font-medium"

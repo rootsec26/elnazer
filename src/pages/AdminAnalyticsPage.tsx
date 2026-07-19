@@ -14,6 +14,7 @@ import {
   Clock,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
+import { isDeveloperEmail } from "../constants/developer";
 
 interface AdminAnalyticsPageProps {
   onNavigate: (page: string) => void;
@@ -459,7 +460,8 @@ export const AdminAnalyticsPage = ({
       if (statsResult.error) throw statsResult.error;
       if (usersResult.error) throw usersResult.error;
       if (profilesResult.error) throw profilesResult.error;
-      setStats(statsResult.data as PlatformStats);
+      const rawStats = statsResult.data as PlatformStats;
+      setStats(rawStats);
 
       // Build profile lookup by user id (academic_level, points, streak_days live on profiles, not on all_users_view)
       const profileMap = new Map<string, { academic_level: string | null; points: number | null; streak_days: number | null }>();
@@ -498,7 +500,12 @@ export const AdminAnalyticsPage = ({
             : false,
         };
       });
-      setUsers(processedUsers);
+      const filteredUsers = processedUsers.filter((u) => !isDeveloperEmail(u.email));
+      const devExcluded = filteredUsers.length !== processedUsers.length;
+      if (devExcluded && rawStats.total_students > 0) {
+        setStats({ ...rawStats, total_students: rawStats.total_students - 1 });
+      }
+      setUsers(filteredUsers);
 
       // Fetch cheating report
       const { data: cheatData } = await supabase

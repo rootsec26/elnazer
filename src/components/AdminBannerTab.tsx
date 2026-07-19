@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { Megaphone, Save, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useGlobalBanner } from "../hooks/useGlobalBanner";
+import { useAuth } from "../contexts/AuthContext";
 import toast from "react-hot-toast";
 
 export function AdminBannerTab() {
   const { banner, loading, updateBanner } = useGlobalBanner();
+  const { displayName } = useAuth();
   const [message, setMessage] = useState("");
   const [isActive, setIsActive] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -40,6 +42,7 @@ export function AdminBannerTab() {
       await updateBanner({
         message: message.trim(),
         is_active: isActive,
+        author_name: displayName || 'mr.mido',
       });
       setHasChanges(false);
       toast.success("Global banner updated successfully");
@@ -81,12 +84,15 @@ export function AdminBannerTab() {
           <div className="text-xs text-zinc-500 mb-2 font-medium uppercase tracking-wider">
             Live Preview
           </div>
-          <div className="w-full bg-gradient-to-r from-amber-600/90 via-amber-500/90 to-orange-500/90 backdrop-blur-md border border-amber-400/30 rounded-xl shadow-[0_4px_20px_rgba(245,158,11,0.15)]">
+          <div className="w-full bg-gradient-to-r from-[#0B132B] via-[#1C2541] to-[#3A506B] border border-blue-500/30 rounded-xl">
             <div className="flex items-center gap-3 px-4 py-3">
-              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 border border-white/20 shrink-0">
-                <Megaphone className="w-4 h-4 text-white" />
+              <span className="font-['foda'] font-black italic tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.7)] animate-pulse shrink-0">
+                {banner?.author_name || 'mr.mido'}
+              </span>
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 border border-white/20 shrink-0">
+                <Megaphone className="w-4 h-4 text-blue-300" />
               </div>
-              <p className="text-sm font-semibold text-white truncate">
+              <p className="text-sm font-semibold text-blue-100 truncate">
                 {message}
               </p>
             </div>

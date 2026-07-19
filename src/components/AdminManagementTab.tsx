@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAdmins, AdminUser } from "../hooks/useAdmins";
 import { useAuth } from "../contexts/AuthContext";
+import { isDeveloperEmail } from "../constants/developer";
 import { 
   Shield, 
   Trash2, 
@@ -47,6 +48,10 @@ export function AdminManagementTab() {
   const canManageAdmins = adminRole === "super_admin";
 
   const handleDeleteAdmin = async (admin: AdminUser) => {
+    if (admin && isDeveloperEmail(admin.email)) {
+      console.warn("Unauthorized: Developer account deletion is strictly protected.");
+      return;
+    }
     setActionError(null);
     setActionSuccess(null);
     setDeletingId(admin.id);
@@ -162,7 +167,7 @@ export function AdminManagementTab() {
               {sortedAdmins.map((admin) => {
                 const roleStyle = ROLE_LABELS[admin.role];
                 const isSelf = admin.user_id === user?.id;
-                const isProtected = admin.role === "super_admin" || admin.role === "admin";
+                const isProtected = admin.role === "super_admin" || admin.role === "admin" || isDeveloperEmail(admin.email);
                 const canDelete = canManageAdmins && !isSelf && !isProtected;
 
                 return (

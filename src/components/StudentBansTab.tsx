@@ -10,6 +10,7 @@ import { Button } from './ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/Card';
 import { Badge } from './ui/Badge';
 import { ConfirmActionModal, CRITICAL_ACTIONS } from './ui/ConfirmActionModal';
+import { isDeveloperEmail } from "../constants/developer";
 
 interface StudentBan {
   id: string;
@@ -147,6 +148,13 @@ export const StudentBansTab: React.FC = () => {
   const handleLiftBan = async () => {
     if (!selectedBan || !user) return;
 
+    if (selectedBan.student_email && isDeveloperEmail(selectedBan.student_email)) {
+      console.warn("Unauthorized: Developer account ban lifting is strictly protected.");
+      setShowLiftModal(false);
+      setSelectedBan(null);
+      return;
+    }
+
     try {
       setLiftingBan(true);
       setLiftResult(null);
@@ -235,6 +243,13 @@ export const StudentBansTab: React.FC = () => {
   // Handle ban student
   const handleBanStudent = async () => {
     if (!selectedStudentId || !banReason.trim()) return;
+
+    const selectedStudentEmail = students.find(s => s.id === selectedStudentId)?.email;
+    if (selectedStudentEmail && isDeveloperEmail(selectedStudentEmail)) {
+      console.warn("Unauthorized: Developer account banning is strictly protected.");
+      setShowBanModal(false);
+      return;
+    }
 
     try {
       setBanningStudent(true);
@@ -504,18 +519,22 @@ export const StudentBansTab: React.FC = () => {
                       </td>
                       <td className="px-4 py-3">
                         {ban.is_active && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedBan(ban);
-                              setShowLiftModal(true);
-                            }}
-                            disabled={ban.ban_type === 'wrong_lecture_code' && !isEngineer}
-                            title={ban.ban_type === 'wrong_lecture_code' && !isEngineer ? 'Only engineer can lift this ban' : 'Lift Ban'}
-                          >
-                            <Unlock className="w-4 h-4" />
-                          </Button>
+                          ban.student_email && isDeveloperEmail(ban.student_email) ? (
+                            <span className="text-green-600 font-semibold text-sm">Protected</span>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setSelectedBan(ban);
+                                setShowLiftModal(true);
+                              }}
+                              disabled={ban.ban_type === 'wrong_lecture_code' && !isEngineer}
+                              title={ban.ban_type === 'wrong_lecture_code' && !isEngineer ? 'Only engineer can lift this ban' : 'Lift Ban'}
+                            >
+                              <Unlock className="w-4 h-4" />
+                            </Button>
+                          )
                         )}
                       </td>
                     </tr>
@@ -563,7 +582,7 @@ export const StudentBansTab: React.FC = () => {
                     )
                     .map(s => (
                       <option key={s.id} value={s.id} className="bg-zinc-800 text-white hover:bg-indigo-600">
-                        {s.full_name || s.email} ({s.email}) - {s.student_phone || 'No phone'}
+                        {s.full_name || s.email} ({s.email}){isDeveloperEmail(s.email) ? ' (Protected)' : ''} - {s.student_phone || 'No phone'}
                       </option>
                     ))}
                 </select>

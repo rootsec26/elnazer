@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { motion } from "framer-motion";
-import { getYouTubeEmbedUrl, isYouTubeUrl } from "../utils/youtube";
+import YouTubeThumbnailPlayer from "../components/YouTubeThumbnailPlayer";
 import {
   X,
   Plus,
@@ -247,25 +247,9 @@ export default function CourseDetailPage() {
     },
   ];
 
-  const renderVideo = (v: ContentItem) => {
-    if (isYouTubeUrl(v.url)) {
-      return (
-        <iframe
-          src={getYouTubeEmbedUrl(v.url!)}
-          title={v.title}
-          className="w-full h-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-        />
-      );
-    }
-    return (
-      <video controls className="w-full h-full object-cover">
-        <source src={v.url} type="video/mp4" />
-        Your browser does not support the video tag.
-      </video>
-    );
-  };
+  const renderVideo = (v: ContentItem) => (
+    <YouTubeThumbnailPlayer videoUrl={v.url!} title={v.title} />
+  );
 
   if (loading) {
     return (
@@ -480,9 +464,7 @@ export default function CourseDetailPage() {
                     whileHover={{ scale: 1.02, transition: { type: "spring", stiffness: 400, damping: 25 } }}
                     className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(59,130,246,0.15)] transition-all duration-300"
                   >
-                  <div className="h-56 w-full bg-zinc-900 relative overflow-hidden">
-                    {renderVideo(v)}
-                  </div>
+                  {renderVideo(v)}
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
@@ -495,10 +477,8 @@ export default function CourseDetailPage() {
                         Video
                       </span>
                     </div>
-                    {v.description ? (
+                    {v.description && v.description !== "No description provided" && (
                       <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{v.description}</p>
-                    ) : (
-                      <p className="text-zinc-500 text-sm italic">No description provided.</p>
                     )}
                   </div>
                 </motion.div>
@@ -602,28 +582,22 @@ export default function CourseDetailPage() {
                     whileHover={{ scale: 1.02, transition: { type: "spring", stiffness: 400, damping: 25 } }}
                     className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] transition-all duration-300"
                   >
-                  <div className="h-56 w-full bg-gradient-to-br from-zinc-900 to-zinc-800 relative flex items-center justify-center">
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.08)_0%,transparent_70%)]" />
-                    <div className="relative w-24 h-24 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-amber-500/10">
-                      <Award className="w-12 h-12 text-amber-400" />
+                  <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center">
+                    <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-amber-500/10">
+                      <Award className="w-10 h-10 text-amber-400" />
                     </div>
                   </div>
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-2">
-                        <Award className="w-4 h-4 text-amber-400 shrink-0" />
-                        <h3 className="text-base font-bold text-white leading-snug group-hover:text-amber-300 transition-colors">
-                          {q.title}
-                        </h3>
-                      </div>
-                      <span className="inline-block bg-amber-500/10 text-amber-400 text-xs px-2 py-0.5 rounded-full border border-amber-500/20 font-medium shrink-0">
+                      <h3 className="text-base font-bold text-white leading-snug group-hover:text-amber-300 transition-colors">
+                        {q.title}
+                      </h3>
+                      <span className="shrink-0 inline-block bg-amber-500/10 text-amber-400 text-xs px-2 py-0.5 rounded-full border border-amber-500/20 font-medium">
                         Quiz
                       </span>
                     </div>
-                    {q.description ? (
+                    {q.description && q.description !== "No description provided" && (
                       <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{q.description}</p>
-                    ) : (
-                      <p className="text-zinc-500 text-sm italic">No description provided.</p>
                     )}
                     <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
                       <button
@@ -633,7 +607,7 @@ export default function CourseDetailPage() {
                           e.stopPropagation();
                           navigate(`/quiz-exam/${q.id}`);
                         }}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl transition font-semibold text-sm shadow-lg shadow-amber-500/20 hover:from-amber-400 hover:to-orange-400"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl font-semibold text-sm shadow-lg shadow-amber-500/10 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                       >
                         <Play className="w-4 h-4" />
                         Start Quiz

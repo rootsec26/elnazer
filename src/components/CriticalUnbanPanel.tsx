@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabase";
-import { Unlock, Search, AlertTriangle, CheckCircle, XCircle, User, RefreshCw } from "lucide-react";
+import { Unlock, Search, AlertTriangle, CheckCircle, XCircle, User, RefreshCw, Shield } from "lucide-react";
+import { isDeveloperEmail } from "../constants/developer";
 
 interface BannedUser {
   user_id: string;
@@ -77,6 +78,11 @@ export function CriticalUnbanPanel() {
   }, [loadBannedUsers]);
 
   const handleUnban = async (userId: string) => {
+    const targetUser = bannedUsers.find((u) => u.user_id === userId);
+    if (targetUser && isDeveloperEmail(targetUser.email)) {
+      console.warn("Unauthorized: Developer account cannot be unbanned (already protected).");
+      return;
+    }
     setUnbanning(userId);
     try {
       const { data, error } = await supabase.rpc("unban_student", {
@@ -180,18 +186,25 @@ export function CriticalUnbanPanel() {
                   )}
                 </div>
               </div>
-              <button
-                onClick={() => handleUnban(user.user_id)}
-                disabled={unbanning === user.user_id}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
-              >
-                {unbanning === user.user_id ? (
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Unlock className="w-4 h-4" />
-                )}
-                {unbanning === user.user_id ? "Unbanning..." : "Unban"}
-              </button>
+              {isDeveloperEmail(user.email) ? (
+                <span className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-500 bg-gray-100 dark:bg-gray-700 rounded-lg shrink-0">
+                  <Shield className="w-4 h-4" />
+                  Protected
+                </span>
+              ) : (
+                <button
+                  onClick={() => handleUnban(user.user_id)}
+                  disabled={unbanning === user.user_id}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
+                >
+                  {unbanning === user.user_id ? (
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Unlock className="w-4 h-4" />
+                  )}
+                  {unbanning === user.user_id ? "Unbanning..." : "Unban"}
+                </button>
+              )}
             </div>
           ))}
         </div>

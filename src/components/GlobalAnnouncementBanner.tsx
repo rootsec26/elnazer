@@ -40,22 +40,25 @@ export function GlobalAnnouncementBanner() {
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: -60, opacity: 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="w-full bg-gradient-to-r from-amber-600/90 via-amber-500/90 to-orange-500/90 backdrop-blur-md border-b border-amber-400/30 shadow-[0_4px_20px_rgba(245,158,11,0.15)] relative z-[60]"
+        className="w-full bg-gradient-to-r from-[#0B132B] via-[#1C2541] to-[#3A506B] border-b border-blue-500/30 relative z-[60]"
       >
         <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 border border-white/20 shrink-0">
-              <Megaphone className="w-4 h-4 text-white" />
+          <span className="font-['foda'] font-black italic tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.7)] animate-pulse shrink-0">
+            {banner?.author_name || 'mr.mido'}
+          </span>
+          <div className="flex items-center gap-3 min-w-0 flex-1 justify-center">
+            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 border border-white/20 shrink-0">
+              <Megaphone className="w-4 h-4 text-blue-300" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-white truncate">
+              <p className="text-sm font-semibold text-blue-100 truncate">
                 {banner?.message}
               </p>
             </div>
           </div>
           <button
             onClick={() => setDismissed(true)}
-            className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-all duration-200 shrink-0"
+            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-cyan-400 transition-colors shrink-0"
             aria-label="Dismiss announcement"
           >
             <X className="w-4 h-4" />

@@ -15,6 +15,7 @@ import {
   FileCheck,
   Star,
 } from "lucide-react";
+import { isDeveloperEmail } from "../constants/developer";
 
 interface Quiz {
   id: string;
@@ -657,7 +658,7 @@ export function HonorRoll() {
                                 {s.name || s.email?.split("@")[0] || "Student"}
                               </p>
                               {s.academic_level && (
-                                <p className="text-[10px] text-gray-500">{s.academic_level}</p>
+                                <p className="text-[10px] text-gray-500">{isDeveloperEmail(s.email) ? 'Developer' : s.academic_level}</p>
                               )}
                             </div>
                           </div>

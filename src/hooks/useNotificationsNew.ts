@@ -181,7 +181,7 @@ export function useNotifications() {
   const markAsRead = useCallback(async (notificationId: string) => {
     try {
       const { error } = await supabase.rpc('mark_notification_read', {
-        p_notification_id: notificationId
+        notification_id: notificationId
       });
 
       if (error) throw error;

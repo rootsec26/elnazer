@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
-import { PlayCircle, Lock, Trash2, Plus, Upload, Link as LinkIcon, X } from "lucide-react";
+import { Play, Lock, Trash2, Plus, Upload, Link as LinkIcon, X } from "lucide-react";
+import { getYouTubeVideoId, isYouTubeUrl } from "../../../utils/youtube";
 import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../../contexts/AuthContext";
 import { toast } from "react-hot-toast";
@@ -256,15 +257,40 @@ export default function VideosTab({
                   className={`aspect-video bg-slate-100 dark:bg-slate-900 relative video-protected-container overflow-hidden ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                   onClick={() => !isLocked && handleVideoClick(video)}
                 >
+                  {/* YouTube Thumbnail */}
+                  {video.video_url && isYouTubeUrl(video.video_url) && (
+                    <img
+                      src={`https://img.youtube.com/vi/${getYouTubeVideoId(video.video_url)}/maxresdefault.jpg`}
+                      alt=""
+                      className="absolute inset-0 w-full h-full object-cover"
+                      onError={(e) => {
+                        const img = e.target as HTMLImageElement;
+                        if (!img.src.includes("hqdefault")) {
+                          const id = getYouTubeVideoId(video.video_url);
+                          if (id) img.src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+                        }
+                      }}
+                      loading="lazy"
+                    />
+                  )}
+
+                  {/* Dark Hover Overlay */}
+                  {!isLocked && (
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300" />
+                  )}
+
+                  {/* Play Button */}
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 group-hover:bg-white/30 shadow-lg shadow-black/20">
                       {contentAccessStatus[`video-${video.id}`]?.requiresCode && !verifiedCodes.has(`video-${video.id}`) ? (
                         <Lock className="w-8 h-8 text-white" />
                       ) : (
-                        <PlayCircle className="w-8 h-8 text-white" />
+                        <Play className="w-8 h-8 text-white ml-0.5" />
                       )}
                     </div>
                   </div>
+
+                  {/* Access Code Overlay */}
                   {contentAccessStatus[`video-${video.id}`]?.requiresCode && !verifiedCodes.has(`video-${video.id}`) && (
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                       <div className="text-center text-white">
@@ -273,6 +299,8 @@ export default function VideosTab({
                       </div>
                     </div>
                   )}
+
+                  {/* Duration Badge */}
                   {video.duration && (
                     <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
                       {formatDuration(video.duration)}
@@ -296,7 +324,7 @@ export default function VideosTab({
                   <h3 className={`font-semibold mb-1 transition-colors ${isLocked ? 'text-gray-400' : 'text-slate-900 dark:text-white group-hover:text-brand-blue'}`}>
                     {video.title}
                   </h3>
-                  {video.description && (
+                  {video.description && video.description !== "No description provided" && (
                     <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
                       {video.description}
                     </p>

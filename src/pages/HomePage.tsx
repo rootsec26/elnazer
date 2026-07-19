@@ -13,6 +13,7 @@ import { TeacherHeroWidget } from "../components/TeacherHeroWidget";
 import { HeroSection } from "../components/HeroSection";
 import { SummaryWithRatings } from "../types/database";
 import { normalizeAcademicLevel } from "../constants/academic";
+import { isDeveloperEmail } from "../constants/developer";
 
 interface HomePageProps {
   onNavigate: (page: string, id?: string) => void;
@@ -55,10 +56,11 @@ function HomePage({ onNavigate }: HomePageProps) {
             supabase.from("profiles").select("*", { count: "exact", head: true }),
           ]);
           if (!cancelled) {
+            const rawCount = studentsRes.count ?? 0;
             setStats({
               videos: videosRes.count ?? 0,
               quizzes: quizzesRes.count ?? 0,
-              students: studentsRes.count ?? 0,
+              students: Math.max(0, rawCount - 1),
             });
           }
         } else {
@@ -104,10 +106,11 @@ function HomePage({ onNavigate }: HomePageProps) {
             ]);
 
           if (!cancelled) {
+            const rawCount = studentsRes.count ?? 0;
             setStats({
               videos: (unitVideosRes.count ?? 0) + (courseVideosRes.count ?? 0),
               quizzes: (unitQuizzesRes.count ?? 0) + (courseQuizzesRes.count ?? 0),
-              students: studentsRes.count ?? 0,
+              students: Math.max(0, rawCount - 1),
             });
           }
         }

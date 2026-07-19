@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { MonthlyLeaderboard } from '../components/MonthlyLeaderboard';
-import { Trophy, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import { Leaderboard3DTrophy } from '../components/ui/3d/Leaderboard3DTrophy';
 
 export function MonthlyLeaderboardPage() {
   return (
@@ -71,19 +72,9 @@ export function MonthlyLeaderboardPage() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.5 }}
+              className="w-48 h-48"
             >
-              <div className="relative">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center shadow-xl shadow-amber-500/30">
-                  <Trophy className="w-10 h-10 text-black" />
-                </div>
-                <motion.div
-                  className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center"
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-white" />
-                </motion.div>
-              </div>
+              <Leaderboard3DTrophy />
             </motion.div>
           </div>
         </motion.div>

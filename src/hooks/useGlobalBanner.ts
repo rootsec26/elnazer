@@ -17,7 +17,7 @@ export function useGlobalBanner() {
 
       const { data, error: fetchError } = await supabase
         .from("global_banner")
-        .select("id, message, is_active, updated_at")
+        .select("id, message, is_active, updated_at, author_name")
         .eq("id", 1)
         .maybeSingle();
 
@@ -39,7 +39,7 @@ export function useGlobalBanner() {
   }, []);
 
   const updateBanner = useCallback(
-    async (updates: { message?: string; is_active?: boolean }) => {
+    async (updates: { message?: string; is_active?: boolean; author_name?: string | null }) => {
       try {
         setError(null);
 

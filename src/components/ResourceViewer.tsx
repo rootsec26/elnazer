@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { getYouTubeEmbedUrl } from '../utils/youtube';
+import YouTubeThumbnailPlayer from './YouTubeThumbnailPlayer';
 
 /**
  * ResourceViewer – Renders a single content item based on its type.
@@ -25,23 +25,21 @@ export const ResourceViewer: React.FC<{
   };
 
   if (item.type === 'video') {
-    const src = item.embed_code?.trim()
-      ? `data:text/html;charset=utf-8,${encodeURIComponent(item.embed_code)}`
-      : getYouTubeEmbedUrl(item.url || '');
-
     return (
       <div className="my-4">
         <h3 className="text-lg font-medium mb-2">{item.title}</h3>
-        {src ? (
-          <div className="aspect-w-16 aspect-h-9">
+        {item.embed_code?.trim() ? (
+          <div className="aspect-video w-full rounded overflow-hidden">
             <iframe
-              src={src}
+              src={`data:text/html;charset=utf-8,${encodeURIComponent(item.embed_code)}`}
               title={item.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
-              className="w-full h-full rounded"
+              className="w-full h-full"
             />
           </div>
+        ) : item.url ? (
+          <YouTubeThumbnailPlayer videoUrl={item.url} title={item.title} />
         ) : (
           <p className="text-red-600">No video source provided.</p>
         )}

@@ -1,10 +1,24 @@
-import { useState, useEffect } from 'react';
-import { Bell, Send, Users, Mail, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { Bell, Send, Users, Mail, Loader2, CheckCircle, AlertCircle, Trash2, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 
 type Audience = 'all_students' | 'specific' | 'all_staff';
+
+interface NotificationLog {
+  id: string;
+  title: string;
+  message: string;
+  type: string;
+  created_at: string;
+  sender_id: string | null;
+  sender_name: string | null;
+  sender_role: string | null;
+  user_id: string;
+  user_email: string;
+  related_content_title: string | null;
+}
 
 export function AdminNotifications() {
   const { user, adminRole } = useAuth();
@@ -12,74 +26,175 @@ export function AdminNotifications() {
   const [message, setMessage] = useState('');
   const [audience, setAudience] = useState<Audience>('all_students');
   const [specificInput, setSpecificInput] = useState('');
-  const [sending, setSending] = useState(false);
-  const [sendResult, setSendResult] = useState<{ success: number; total: number } | null>(null);
 
-  // Reset result when form changes
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  const [history, setHistory] = useState<NotificationLog[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const senderName = user?.email?.split('@')[0] || 'Admin';
+
   useEffect(() => {
-    setSendResult(null);
+    if (submitSuccess || submitError) {
+      setSubmitSuccess(false);
+      setSubmitError(null);
+    }
   }, [title, message, audience, specificInput]);
 
+  const fetchHistory = useCallback(async () => {
+    setHistoryLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('id, title, message, type, created_at, sender_id, sender_name, sender_role, user_id, user_email, related_content_title')
+        .not('sender_id', 'is', null)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        console.error('Failed to fetch notification history:', error);
+        return;
+      }
+
+      setHistory((data as NotificationLog[]) || []);
+    } catch (err) {
+      console.error('Failed to fetch notification history:', err);
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchHistory();
+  }, [fetchHistory]);
+
   const handleSend = async () => {
-    if (!title.trim() || !message.trim()) {
-      toast.error('Please fill in both title and message');
+    setSubmitError(null);
+    setSubmitSuccess(false);
+
+    if (!title.trim()) {
+      const msg = 'Notification title is required';
+      setSubmitError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    if (!message.trim()) {
+      const msg = 'Message body is required';
+      setSubmitError(msg);
+      toast.error(msg);
       return;
     }
 
     if (audience === 'specific' && !specificInput.trim()) {
-      toast.error('Please enter a student email or ID');
+      const msg = 'Please enter a student email or ID';
+      setSubmitError(msg);
+      toast.error(msg);
       return;
     }
 
-    setSending(true);
-    setSendResult(null);
+    setIsSubmitting(true);
 
     try {
       let successCount = 0;
-      let totalCount = 0;
 
       if (audience === 'all_students') {
-        const { data, error } = await supabase.rpc('notify_all_active_students', {
+        const payload = {
           p_title: title.trim(),
           p_message: message.trim(),
           p_type: 'custom',
           p_priority: 'normal',
           p_action_url: null,
           p_sender_id: user?.id || null,
-          p_sender_name: user?.email?.split('@')[0] || 'Admin'
-        });
+          p_sender_name: senderName,
+          p_related_content_title: 'all_students'
+        };
 
-        if (error) throw error;
-        successCount = data || 0;
-        totalCount = data || 0;
-      } else if (audience === 'specific') {
-        const input = specificInput.trim();
-        let targetUser;
+        console.log('===[NOTIFICATION DISPATCH DEBUG]===');
+        console.log('Audience: All Students');
+        console.log('Payload sent:', payload);
 
-        if (input.includes('@')) {
-          const { data } = await supabase
-            .from('profiles')
-            .select('id, email')
-            .eq('email', input)
-            .maybeSingle();
-          targetUser = data;
-        } else {
-          const { data } = await supabase
-            .from('profiles')
-            .select('id, email')
-            .eq('id', input)
-            .maybeSingle();
-          targetUser = data;
+        const { data, error } = await supabase.rpc('notify_all_active_students', payload);
+
+        if (error) {
+          console.error('Supabase Error Context:', error);
+          throw error;
         }
 
-        if (!targetUser) {
-          toast.error('Student not found. Check the email or ID.');
-          setSending(false);
+        successCount = data || 0;
+        console.log('Result:', { recipientsNotified: successCount });
+
+      } else if (audience === 'specific') {
+        const input = specificInput.trim();
+        const isEmail = input.includes('@');
+
+        console.log('===[NOTIFICATION DISPATCH DEBUG]===');
+        console.log('Audience: Specific Student');
+        console.log('Lookup input:', input);
+        console.log('Lookup by:', isEmail ? 'email' : 'id');
+
+        let targetId: string | null = null;
+        let targetEmail: string | null = null;
+
+        if (!isEmail) {
+          targetId = input;
+          targetEmail = null;
+        }
+
+        if (isEmail) {
+          const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('id, email')
+            .eq('email', input.toLowerCase())
+            .maybeSingle();
+
+          if (profileError) {
+            console.error('Supabase Error Context (profile lookup):', profileError);
+            throw profileError;
+          }
+
+          if (profile) {
+            targetId = profile.id;
+            targetEmail = profile.email;
+            console.log('Resolved via profiles:', { userId: targetId, email: targetEmail });
+          }
+
+          if (!targetId) {
+            console.log('Not found in profiles, trying all_users_view fallback...');
+            const { data: viewResult, error: viewError } = await supabase
+              .from('all_users_view')
+              .select('user_id, email')
+              .eq('email', input.toLowerCase())
+              .maybeSingle();
+
+            if (viewError) {
+              console.error('Supabase Error Context (view lookup):', viewError);
+            }
+
+            if (viewResult) {
+              targetId = viewResult.user_id;
+              targetEmail = viewResult.email;
+              console.log('Resolved via all_users_view:', { userId: targetId, email: targetEmail });
+            }
+          }
+        }
+
+        if (!targetId) {
+          const msg = isEmail
+            ? 'Student email not found.'
+            : 'Student ID not found.';
+          console.log('Student lookup returned no match for:', input);
+          setSubmitError(msg);
+          toast.error(msg);
+          setIsSubmitting(false);
           return;
         }
 
-        const { data, error } = await supabase.rpc('create_notification', {
-          p_user_id: targetUser.id,
+        const payload = {
+          p_user_id: targetId,
           p_title: title.trim(),
           p_message: message.trim(),
           p_type: 'custom',
@@ -88,31 +203,52 @@ export function AdminNotifications() {
           p_action_type: 'navigate',
           p_related_content_type: null,
           p_related_content_id: null,
-          p_related_content_title: null,
+          p_related_content_title: input,
           p_sender_id: user?.id || null,
-          p_sender_name: user?.email?.split('@')[0] || 'Admin',
+          p_sender_name: senderName,
           p_icon_type: 'default',
           p_image_url: null
-        });
+        };
 
-        if (error) throw error;
+        console.log('Payload sent:', payload);
+
+        const { data, error } = await supabase.rpc('create_notification', payload);
+
+        if (error) {
+          console.error('Supabase Error Context:', error);
+          throw error;
+        }
+
         successCount = data ? 1 : 0;
-        totalCount = 1;
+        console.log('Result:', { notificationId: data });
+
       } else if (audience === 'all_staff') {
-        const { data: staffUsers } = await supabase
+        console.log('===[NOTIFICATION DISPATCH DEBUG]===');
+        console.log('Audience: All Staff');
+
+        const { data: staffUsers, error: staffError } = await supabase
           .from('admins')
           .select('user_id');
 
+        if (staffError) {
+          console.error('Supabase Error Context (staff lookup):', staffError);
+          throw staffError;
+        }
+
+        console.log('Staff users found:', staffUsers?.length || 0);
+
         if (!staffUsers || staffUsers.length === 0) {
-          toast.error('No staff members found');
-          setSending(false);
+          const msg = 'No staff members found';
+          console.log('No admin records exist in the admins table.');
+          setSubmitError(msg);
+          toast.error(msg);
+          setIsSubmitting(false);
           return;
         }
 
         const userIds = staffUsers.map(a => a.user_id);
-        totalCount = userIds.length;
 
-        const { data, error } = await supabase.rpc('send_bulk_notification', {
+        const payload = {
           p_user_ids: userIds,
           p_title: title.trim(),
           p_message: message.trim(),
@@ -120,27 +256,106 @@ export function AdminNotifications() {
           p_priority: 'normal',
           p_action_url: null,
           p_sender_id: user?.id || null,
-          p_sender_name: user?.email?.split('@')[0] || 'Admin'
-        });
+          p_sender_name: senderName,
+          p_related_content_title: 'all_staff'
+        };
 
-        if (error) throw error;
+        console.log('Payload sent:', payload);
+
+        const { data, error } = await supabase.rpc('send_bulk_notification', payload);
+
+        if (error) {
+          console.error('Supabase Error Context:', error);
+          throw error;
+        }
+
         successCount = data || 0;
+        console.log('Result:', { recipientsNotified: successCount });
       }
 
-      setSendResult({ success: successCount, total: totalCount });
+      setSubmitSuccess(true);
       toast.success(`Notification sent to ${successCount} recipient(s)`);
+
       setTitle('');
       setMessage('');
       setSpecificInput('');
+
+      fetchHistory();
+
     } catch (error: any) {
-      toast.error(error?.message || 'Failed to send notification');
+      console.log('===[NOTIFICATION DISPATCH DEBUG]===');
+      console.error('Supabase Error Context:', error);
+      const msg = error?.message || 'Failed to send notification. Check console for details.';
+      setSubmitError(msg);
+      toast.error(msg);
     } finally {
-      setSending(false);
+      setIsSubmitting(false);
     }
+  };
+
+  const handleDelete = async (notificationId: string) => {
+    setDeletingId(notificationId);
+    const previous = history;
+
+    setHistory(prev => prev.filter(n => n.id !== notificationId));
+
+    try {
+      const { error } = await supabase
+        .from('notifications')
+        .delete()
+        .eq('id', notificationId);
+
+      if (error) {
+        setHistory(previous);
+        console.error('Delete error:', error);
+        toast.error('Failed to delete notification');
+        return;
+      }
+
+      toast.success('Notification deleted');
+    } catch (err: any) {
+      setHistory(previous);
+      toast.error('Failed to delete notification');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const getAudienceLabel = (log: NotificationLog) => {
+    const rct = log.related_content_title;
+    if (rct === 'all_students') return { label: 'All Students', variant: 'blue' as const };
+    if (rct === 'all_staff') return { label: 'All Staff', variant: 'purple' as const };
+    if (rct && rct.includes('@')) return { label: `Specific: ${rct}`, variant: 'amber' as const };
+    return { label: 'Custom', variant: 'gray' as const };
+  };
+
+  const audienceOptions: { value: Audience; label: string; icon: typeof Users }[] = [
+    { value: 'all_students', label: 'All Students', icon: Users },
+    { value: 'specific', label: 'Specific Student', icon: Mail },
+    { value: 'all_staff', label: 'All Staff', icon: Users },
+  ];
+
+  const badgeStyles: Record<string, string> = {
+    blue: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
+    purple: 'bg-violet-500/10 text-violet-400 border-violet-500/20',
+    amber: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+    gray: 'bg-white/5 text-gray-400 border-white/10',
+  };
+
+  const formatTimeAgo = (dateStr: string) => {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    const days = Math.floor(hrs / 24);
+    return `${days}d ago`;
   };
 
   return (
     <div className="space-y-6">
+      {/* ── Send Notification Form ── */}
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-gold/20 border border-gold/30 flex items-center justify-center">
           <Bell className="w-5 h-5 text-gold" />
@@ -152,7 +367,6 @@ export function AdminNotifications() {
       </div>
 
       <div className="space-y-4">
-        {/* Title */}
         <div>
           <label className="block text-xs font-medium text-gray-500 mb-1.5">
             Notification Title
@@ -162,12 +376,11 @@ export function AdminNotifications() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Important Announcement"
-            className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/30 transition-colors"
+            className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/30 transition-colors"
             maxLength={200}
           />
         </div>
 
-        {/* Message */}
         <div>
           <label className="block text-xs font-medium text-gray-500 mb-1.5">
             Message Body
@@ -177,23 +390,18 @@ export function AdminNotifications() {
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Write your notification message..."
             rows={4}
-            className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/30 transition-colors resize-none"
+            className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/30 transition-colors resize-none"
             maxLength={1000}
           />
           <p className="text-xs text-gray-600 mt-1 text-right">{message.length}/1000</p>
         </div>
 
-        {/* Audience */}
         <div>
           <label className="block text-xs font-medium text-gray-500 mb-1.5">
             Target Audience
           </label>
           <div className="grid grid-cols-3 gap-2">
-            {([
-              { value: 'all_students' as const, label: 'All Students', icon: Users },
-              { value: 'specific' as const, label: 'Specific Student', icon: Mail },
-              { value: 'all_staff' as const, label: 'All Staff', icon: Users },
-            ]).map((opt) => {
+            {audienceOptions.map((opt) => {
               const Icon = opt.icon;
               const isActive = audience === opt.value;
               return (
@@ -202,8 +410,8 @@ export function AdminNotifications() {
                   onClick={() => setAudience(opt.value)}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-sm font-medium transition-all ${
                     isActive
-                      ? 'bg-gold/10 border-gold/40 text-gold'
-                      : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-gray-200'
+                      ? 'bg-amber-500/15 border-amber-500/50 text-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.15)]'
+                      : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-gray-200 hover:border-white/20'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -214,7 +422,6 @@ export function AdminNotifications() {
           </div>
         </div>
 
-        {/* Specific input */}
         {audience === 'specific' && (
           <div>
             <label className="block text-xs font-medium text-gray-500 mb-1.5">
@@ -225,21 +432,34 @@ export function AdminNotifications() {
               value={specificInput}
               onChange={(e) => setSpecificInput(e.target.value)}
               placeholder="student@example.com or UUID"
-              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/30 transition-colors"
+              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/30 transition-colors"
             />
           </div>
         )}
 
-        {/* Send button */}
+        {submitError && (
+          <div className="flex items-center gap-2 p-3 rounded-xl text-sm bg-red-500/10 border border-red-500/20 text-red-400">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
+        {submitSuccess && (
+          <div className="flex items-center gap-2 p-3 rounded-xl text-sm bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+            <CheckCircle className="w-4 h-4 shrink-0" />
+            <span>Notification sent successfully</span>
+          </div>
+        )}
+
         <button
           onClick={handleSend}
-          disabled={sending || !title.trim() || !message.trim()}
-          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-black bg-gradient-to-r from-gold to-gold/80 rounded-xl hover:from-gold/90 hover:to-gold/70 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-[0_0_20px_rgba(226,183,85,0.15)]"
+          disabled={isSubmitting || !title.trim() || !message.trim()}
+          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-black bg-gradient-to-r from-amber-500 to-amber-500/80 rounded-xl hover:from-amber-500/90 hover:to-amber-500/70 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-[0_0_20px_rgba(245,158,11,0.15)]"
         >
-          {sending ? (
+          {isSubmitting ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Sending...
+              Sending Alert...
             </>
           ) : (
             <>
@@ -248,24 +468,87 @@ export function AdminNotifications() {
             </>
           )}
         </button>
+      </div>
 
-        {/* Result banner */}
-        {sendResult && (
-          <div className={`flex items-center gap-2 p-3 rounded-xl text-sm ${
-            sendResult.success > 0
-              ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
-              : 'bg-red-500/10 border border-red-500/20 text-red-400'
-          }`}>
-            {sendResult.success > 0 ? (
-              <CheckCircle className="w-4 h-4 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 shrink-0" />
-            )}
-            <span>
-              {sendResult.success > 0
-                ? `Successfully sent to ${sendResult.success} of ${sendResult.total} recipient(s)`
-                : 'No notifications were sent'}
-            </span>
+      {/* ── Divider ── */}
+      <div className="border-t border-white/5" />
+
+      {/* ── Sent Notifications History ── */}
+      <div>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+            <Clock className="w-5 h-5 text-gray-400" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-white">Sent Notifications History</h3>
+            <p className="text-sm text-gray-400">Recently dispatched alerts</p>
+          </div>
+        </div>
+
+        {historyLoading && history.length === 0 && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-5 h-5 animate-spin text-gray-500" />
+          </div>
+        )}
+
+        {!historyLoading && history.length === 0 && (
+          <div className="text-center py-12">
+            <Bell className="w-8 h-8 text-gray-600 mx-auto mb-2" />
+            <p className="text-sm text-gray-500">No notifications sent yet</p>
+          </div>
+        )}
+
+        {history.length > 0 && (
+          <div className="space-y-2">
+            {history.map((log) => {
+              const target = getAudienceLabel(log);
+              const badgeClass = badgeStyles[target.variant];
+              const isDeleting = deletingId === log.id;
+
+              return (
+                <div
+                  key={log.id}
+                  className={`group relative flex items-start gap-3 p-4 rounded-xl border transition-all ${
+                    isDeleting ? 'opacity-40 pointer-events-none' : ''
+                  } bg-white/[0.03] border-white/10 hover:bg-white/[0.06] hover:border-white/20`}
+                >
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-semibold text-slate-200 truncate max-w-[280px]">
+                        {log.title}
+                      </span>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${badgeClass}`}>
+                        {target.label}
+                      </span>
+                    </div>
+
+                    <p className="text-sm text-slate-400 leading-relaxed line-clamp-2">
+                      {log.message}
+                    </p>
+
+                    <div className="flex items-center gap-3 text-[11px] text-gray-500 pt-1">
+                      <span className="flex items-center gap-1">
+                        Sent by: <span className="text-gray-300">{log.sender_name || 'Unknown'}</span>
+                      </span>
+                      <span className="text-white/10">|</span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {formatTimeAgo(log.created_at)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => handleDelete(log.id)}
+                    disabled={deletingId !== null}
+                    className="shrink-0 p-2 rounded-lg text-rose-500/60 hover:text-rose-400 hover:bg-rose-500/10 transition-colors disabled:opacity-30"
+                    title="Delete notification"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

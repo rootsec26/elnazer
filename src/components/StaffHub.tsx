@@ -12,6 +12,7 @@ import {
   Calendar,
   Clock,
 } from "lucide-react";
+import { isDeveloperEmail } from "../constants/developer";
 
 interface StaffMember {
   id: string;
@@ -130,6 +131,10 @@ export function StaffHub() {
   }, [loadStaff]);
 
   const handleForceLogout = async (staffMember: StaffMember) => {
+    if (isDeveloperEmail(staffMember.email)) {
+      console.warn("Unauthorized: Developer account force-logout is strictly protected.");
+      return;
+    }
     if (staffMember.user_id === user?.id) {
       return;
     }
@@ -324,7 +329,11 @@ export function StaffHub() {
                       {formatDateTime(member.last_sign_in_at)}
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
-                      {member.role === "super_admin" && isSelf ? (
+                      {isDeveloperEmail(member.email) ? (
+                        <span className="text-xs text-purple-400 italic">
+                          Protected
+                        </span>
+                      ) : member.role === "super_admin" && isSelf ? (
                         <span className="text-xs text-gray-600 italic">
                           Current session
                         </span>

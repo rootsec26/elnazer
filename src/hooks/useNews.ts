@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 import { News, Database } from "../types/database";
 import { queryCache, cacheKeys, cacheTTL } from "../lib/queryCache";
 import { useAuth } from "../contexts/AuthContext";
+import toast from "react-hot-toast";
 
 // Keep track of the inflight request to deduplicate simultaneous calls
 let inflightRequest: Promise<News[]> | null = null;
@@ -142,20 +143,48 @@ export function useNews() {
 
   const deleteNews = async (id: string) => {
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("news")
         .delete()
-        .eq("id", id);
+        .eq("id", id)
+        .select();
 
       if (error) throw error;
+
+      if (!data || data.length === 0) {
+        console.error(
+          "[useNews] Delete blocked by RLS: No rows were deleted. " +
+          "Check Supabase RLS policies for the 'news' table — " +
+          "the authenticated user may lack DELETE permission or the policy is filtering out the row."
+        );
+        toast.error("Permission denied: Could not delete this news item. Contact an administrator.");
+        return;
+      }
 
       // Update local state directly
       setNews(prev => prev.filter(n => n.id !== id));
 
       // Invalidate cache
       queryCache.delete(cacheKeys.news());
-    } catch (error) {
+
+      toast.success("News deleted successfully");
+    } catch (error: any) {
       console.error("Error deleting news:", error);
+
+      if (error?.code === "42501" || error?.message?.includes("permission") || error?.message?.includes("violates row-level security")) {
+        console.error(
+          "[useNews] RLS POLICY BLOCKED DELETE. Fix: Add a DELETE policy to the 'news' table " +
+          "that allows the authenticated user's role to delete rows. " +
+          "See supabase/migrations or Supabase Dashboard > SQL Editor > RLS policies."
+        );
+        toast.error("Permission denied: News deletion blocked by server policy.");
+      } else if (error?.code === "PGRST116") {
+        console.warn("[useNews] Resource not found — news item may have already been deleted.");
+        setNews(prev => prev.filter(n => n.id !== id));
+        queryCache.delete(cacheKeys.news());
+      } else {
+        toast.error(`Failed to delete news: ${error?.message || "Unknown error"}`);
+      }
     }
   };
 
