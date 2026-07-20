@@ -49,7 +49,8 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'supabase-vendor': ['@supabase/supabase-js'],
-          'ui-vendor': ['lucide-react']
+          'ui-vendor': ['lucide-react'],
+          'three-vendor': ['three', '@react-three/fiber', '@react-three/drei']
         }
       }
     },
@@ -57,27 +58,16 @@ export default defineConfig({
     minify: 'terser',
     terserOptions: {
       compress: {
-        drop_console: true, // Remove ALL console.* in production (log, warn, error, info, debug)
+        drop_console: true,
         drop_debugger: true,
-        passes: 3, // More passes for better compression
-        unsafe: true, // Enable unsafe optimizations
-        unsafe_comps: true, // Optimize comparisons
-        unsafe_Function: true, // Optimize function calls
-        unsafe_math: true, // Optimize math operations
-        unsafe_symbols: true, // Optimize property access
-        unsafe_methods: true, // Optimize method calls
-        unsafe_proto: true, // Optimize prototype access
-        unsafe_regexp: true, // Optimize regular expressions
-        unsafe_undefined: true, // Optimize undefined checks
+        passes: 3,
+        unsafe: false,
       },
       mangle: {
-        safari10: true, // Fix Safari 10/11 bugs
-        properties: {
-          regex: /^_[A-Za-z]/, // Mangle private properties
-        },
+        safari10: true,
       },
       format: {
-        comments: false, // Remove all comments
+        comments: false,
       }
     },
     // Optimize CSS

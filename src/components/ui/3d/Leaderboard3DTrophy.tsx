@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState, Suspense } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -108,15 +108,44 @@ function TrophyMesh() {
   );
 }
 
+function supportsWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl') || c.getContext('webgl2'));
+  } catch {
+    return false;
+  }
+}
+
 export function Leaderboard3DTrophy() {
+  const [isMounted, setIsMounted] = useState(false);
+  const [webglSupported, setWebglSupported] = useState(true);
+
+  useEffect(() => {
+    setIsMounted(true);
+    setWebglSupported(supportsWebGL());
+  }, []);
+
+  if (!isMounted) {
+    return <div className="w-full h-full bg-transparent" />;
+  }
+
+  if (!webglSupported) {
+    return (
+      <div className="w-full h-full rounded-full bg-gradient-to-br from-amber-500/20 via-yellow-500/10 to-amber-500/5" />
+    );
+  }
+
   return (
-    <div className="w-full h-full">
+    <div className="relative w-full h-full">
       <Canvas camera={{ position: [0, 0, 3], fov: 38 }}>
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[5, 5, 5]} intensity={1.5} />
-        <pointLight position={[-3, 3, 3]} intensity={0.6} color="#fbbf24" />
-        <WebGLGuard />
-        <TrophyMesh />
+        <Suspense fallback={null}>
+          <ambientLight intensity={0.7} />
+          <directionalLight position={[5, 5, 5]} intensity={1.5} />
+          <pointLight position={[-3, 3, 3]} intensity={0.6} color="#fbbf24" />
+          <WebGLGuard />
+          <TrophyMesh />
+        </Suspense>
       </Canvas>
     </div>
   );

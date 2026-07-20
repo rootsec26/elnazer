@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, Suspense } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
@@ -124,15 +124,44 @@ function LockMesh({ isUnlocked }: { isUnlocked: boolean }) {
   );
 }
 
+function supportsWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl') || c.getContext('webgl2'));
+  } catch {
+    return false;
+  }
+}
+
 export function SecretRoom3DLock({ isUnlocked = false }: SecretRoom3DLockProps) {
+  const [isMounted, setIsMounted] = useState(false);
+  const [webglSupported, setWebglSupported] = useState(true);
+
+  useEffect(() => {
+    setIsMounted(true);
+    setWebglSupported(supportsWebGL());
+  }, []);
+
+  if (!isMounted) {
+    return <div className="w-full h-full bg-transparent" />;
+  }
+
+  if (!webglSupported) {
+    return (
+      <div className="w-full h-full rounded-xl bg-gradient-to-br from-amber-600/20 via-yellow-600/10 to-amber-600/5" />
+    );
+  }
+
   return (
-    <div className="w-full h-full">
+    <div className="relative w-full h-full">
       <Canvas camera={{ position: [0, 0, 2.5], fov: 40 }}>
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[5, 5, 5]} intensity={1.5} />
-        <pointLight position={[-2, 2, 2]} intensity={0.5} color="#fbbf24" />
-        <WebGLGuard />
-        <LockMesh isUnlocked={isUnlocked} />
+        <Suspense fallback={null}>
+          <ambientLight intensity={0.7} />
+          <directionalLight position={[5, 5, 5]} intensity={1.5} />
+          <pointLight position={[-2, 2, 2]} intensity={0.5} color="#fbbf24" />
+          <WebGLGuard />
+          <LockMesh isUnlocked={isUnlocked} />
+        </Suspense>
       </Canvas>
     </div>
   );
