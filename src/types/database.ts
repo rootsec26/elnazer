@@ -179,8 +179,8 @@ export type Database = {
       appeals: {
         Row: {
           id: string
-          content_id: string
-          content_type: string
+          content_id: string | null
+          content_type: string | null
           reason: string
           description: string | null
           status: string | null
@@ -189,11 +189,13 @@ export type Database = {
           updated_at: string | null
           content_title: string | null
           reviewed_by: string | null
+          appeal_type: string | null
+          user_id: string | null
         }
         Insert: {
           id?: string
-          content_id: string
-          content_type: string
+          content_id?: string | null
+          content_type?: string | null
           reason: string
           description?: string | null
           status?: string | null
@@ -202,11 +204,13 @@ export type Database = {
           updated_at?: string | null
           content_title?: string | null
           reviewed_by?: string | null
+          appeal_type?: string | null
+          user_id?: string | null
         }
         Update: {
           id?: string
-          content_id?: string
-          content_type?: string
+          content_id?: string | null
+          content_type?: string | null
           reason?: string
           description?: string | null
           status?: string | null
@@ -215,6 +219,8 @@ export type Database = {
           updated_at?: string | null
           content_title?: string | null
           reviewed_by?: string | null
+          appeal_type?: string | null
+          user_id?: string | null
         }
       }
       quizzes: {
@@ -1056,6 +1062,35 @@ export type Database = {
           updated_at?: string
         }
       }
+      course_access_codes: {
+        Row: {
+          id: string
+          course_id: string
+          code: string
+          is_used: boolean
+          used_by: string | null
+          created_at: string
+          used_at: string | null
+        }
+        Insert: {
+          id?: string
+          course_id: string
+          code: string
+          is_used?: boolean
+          used_by?: string | null
+          created_at?: string
+          used_at?: string | null
+        }
+        Update: {
+          id?: string
+          course_id?: string
+          code?: string
+          is_used?: boolean
+          used_by?: string | null
+          created_at?: string
+          used_at?: string | null
+        }
+      }
       global_banner: {
         Row: {
           id: number
@@ -1077,6 +1112,67 @@ export type Database = {
           is_active?: boolean
           updated_at?: string
           author_name?: string | null
+        }
+      }
+      user_content_restrictions: {
+        Row: {
+          id: string
+          user_id: string
+          content_id: string
+          content_type: 'video' | 'quiz' | 'file' | 'summary' | 'course'
+          restricted_by: string
+          is_blocked: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          content_id: string
+          content_type: 'video' | 'quiz' | 'file' | 'summary' | 'course'
+          restricted_by: string
+          is_blocked?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          content_id?: string
+          content_type?: 'video' | 'quiz' | 'file' | 'summary' | 'course'
+          restricted_by?: string
+          is_blocked?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      system_settings: {
+        Row: {
+          id: string
+          key: string
+          value: any
+          label: string | null
+          description: string | null
+          updated_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          key: string
+          value?: any
+          label?: string | null
+          description?: string | null
+          updated_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          key?: string
+          value?: any
+          label?: string | null
+          description?: string | null
+          updated_by?: string | null
+          updated_at?: string
         }
       }
     }
@@ -1276,3 +1372,15 @@ export type UnitAnnouncementUpdate = Database['public']['Tables']['unit_announce
 export type GlobalBanner = Database['public']['Tables']['global_banner']['Row'];
 export type GlobalBannerInsert = Database['public']['Tables']['global_banner']['Insert'];
 export type GlobalBannerUpdate = Database['public']['Tables']['global_banner']['Update'];
+
+export type CourseAccessCode = Database['public']['Tables']['course_access_codes']['Row'];
+export type CourseAccessCodeInsert = Database['public']['Tables']['course_access_codes']['Insert'];
+export type CourseAccessCodeUpdate = Database['public']['Tables']['course_access_codes']['Update'];
+
+export type UserContentRestriction = Database['public']['Tables']['user_content_restrictions']['Row'];
+export type UserContentRestrictionInsert = Database['public']['Tables']['user_content_restrictions']['Insert'];
+export type UserContentRestrictionUpdate = Database['public']['Tables']['user_content_restrictions']['Update'];
+
+export type SystemSetting = Database['public']['Tables']['system_settings']['Row'];
+export type SystemSettingInsert = Database['public']['Tables']['system_settings']['Insert'];
+export type SystemSettingUpdate = Database['public']['Tables']['system_settings']['Update'];

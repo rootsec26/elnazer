@@ -43,12 +43,13 @@ export function useAppeals() {
       inflightRequest = (async () => {
         const { data, error } = await supabase
           .from("appeals")
-          .select("id,created_by,content_id,content_type,reason,status,reviewed_by,created_at")
+          .select("*")
+          .eq("appeal_type", "content")
           .order("created_at", { ascending: false })
           .limit(30);
 
         if (error) throw error;
-        return data || [];
+        return (data || []) as unknown as Appeal[];
       })();
 
       const appealsData = await inflightRequest;

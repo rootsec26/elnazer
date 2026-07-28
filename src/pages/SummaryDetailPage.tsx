@@ -5,6 +5,7 @@ import {
   Calendar,
   User,
   Download,
+  Eye,
   FileText,
   Flag,
   Edit,
@@ -16,6 +17,7 @@ import { useAnalytics } from "../hooks/useAnalytics";
 import { Summary, Quiz } from "../types/database";
 import { AppealFormModal } from "../components/AppealFormModal";
 import { ReviewSection } from "../components/ReviewSection";
+import PdfPreviewModal from "../components/PdfPreviewModal";
 import { SUBJECT_ICONS } from "../constants/subjects";
 
 interface SummaryDetailPageProps {
@@ -38,6 +40,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showAppealForm, setShowAppealForm] = useState(false);
+  const [previewPdfUrl, setPreviewPdfUrl] = useState<string | null>(null);
   const [summaryImages, setSummaryImages] = useState<string[]>([]);
   const [cleanContent, setCleanContent] = useState("");
   const [linkedQuiz, setLinkedQuiz] = useState<Quiz | null>(null);
@@ -231,25 +234,40 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
                     PDF Available
                   </p>
                   <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Download the summary as PDF to study anytime
+                    Preview or download the summary as PDF
                   </p>
                 </div>
               </div>
-              <a
-                href={summary.pdf_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => {
-                  if (!user) {
-                    e.preventDefault();
-                    window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
-                  }
-                }}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-blue text-white px-8 py-3 rounded-xl font-bold hover:bg-brand-blue/80 shadow-lg shadow-brand-blue/25 transition-all duration-300"
-              >
-                <Download className="w-5 h-5" />
-                <span>Download Now</span>
-              </a>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    if (!user) {
+                      window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
+                      return;
+                    }
+                    setPreviewPdfUrl(summary.pdf_url!);
+                  }}
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-700 shadow-lg shadow-emerald-600/25 transition-all duration-300"
+                >
+                  <Eye className="w-5 h-5" />
+                  <span>Preview</span>
+                </button>
+                <a
+                  href={summary.pdf_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    if (!user) {
+                      e.preventDefault();
+                      window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
+                    }
+                  }}
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-blue text-white px-6 py-3 rounded-xl font-bold hover:bg-brand-blue/80 shadow-lg shadow-brand-blue/25 transition-all duration-300"
+                >
+                  <Download className="w-5 h-5" />
+                  <span>Download</span>
+                </a>
+              </div>
             </div>
           )}
 
@@ -373,6 +391,22 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
         contentId={summary.id}
         contentType="summary"
         contentTitle={summary.title}
+      />
+
+      <PdfPreviewModal
+        isOpen={!!previewPdfUrl}
+        onClose={() => setPreviewPdfUrl(null)}
+        pdfUrl={previewPdfUrl || ''}
+        title={summary.title}
+        student={
+          user
+            ? {
+                name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Unknown',
+                phone: user.user_metadata?.student_phone || '',
+                email: user.email || '',
+              }
+            : null
+        }
       />
     </div>
   );

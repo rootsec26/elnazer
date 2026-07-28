@@ -108,10 +108,47 @@ export function useContentLock() {
     }
   }, [user]);
 
+  const checkRestriction = useCallback(async (
+    contentType: string,
+    contentId: string
+  ): Promise<{ isBlocked: boolean; message: string | null }> => {
+    if (!user) {
+      return { isBlocked: false, message: null };
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('user_content_restrictions')
+        .select('is_blocked')
+        .eq('user_id', user.id)
+        .eq('content_id', contentId)
+        .eq('content_type', contentType)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Error checking content restriction:', error);
+        return { isBlocked: false, message: null };
+      }
+
+      if (data?.is_blocked) {
+        return {
+          isBlocked: true,
+          message: 'Access to this specific lesson has been restricted by Admin.',
+        };
+      }
+
+      return { isBlocked: false, message: null };
+    } catch (error) {
+      console.error('Error checking content restriction:', error);
+      return { isBlocked: false, message: null };
+    }
+  }, [user]);
+
   return {
     checkAccess,
     updateProgress,
     getProgress,
+    checkRestriction,
   };
 }
 

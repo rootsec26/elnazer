@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { motion } from "framer-motion";
 import YouTubeThumbnailPlayer from "../components/YouTubeThumbnailPlayer";
+import PdfPreviewModal from "../components/PdfPreviewModal";
 import {
   X,
   Plus,
@@ -12,6 +13,7 @@ import {
   HelpCircle,
   Play,
   Download,
+  Eye,
   Award,
   Layers,
   ArrowRight,
@@ -40,6 +42,8 @@ export default function CourseDetailPage() {
   const [contentItems, setContentItems] = useState<ContentItem[]>([]);
   const [activeTab, setActiveTab] = useState<"videos" | "files" | "quizzes">("videos");
   const [loading, setLoading] = useState(true);
+  const [previewPdfUrl, setPreviewPdfUrl] = useState<string | null>(null);
+  const [previewPdfTitle, setPreviewPdfTitle] = useState("");
 
   // Access control state
   const [hasCourseAccess, setHasCourseAccess] = useState(false);
@@ -538,14 +542,24 @@ export default function CourseDetailPage() {
                       <p className="text-zinc-500 text-sm italic">No description provided.</p>
                     )}
                     <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
+                      <button
+                        onClick={() => {
+                          setPreviewPdfUrl(f.url || '');
+                          setPreviewPdfTitle(f.title);
+                        }}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl transition font-medium text-sm"
+                      >
+                        <Eye className="w-4 h-4" />
+                        Preview File
+                      </button>
                       <a
                         href={f.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl transition font-medium text-sm"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-zinc-800/50 hover:bg-zinc-700/50 text-zinc-400 hover:text-zinc-200 border border-zinc-700/50 rounded-xl transition font-medium text-xs"
                       >
-                        <Download className="w-4 h-4" />
-                        Download File
+                        <Download className="w-3.5 h-3.5" />
+                        Download
                       </a>
                     </div>
                   </div>
@@ -629,6 +643,22 @@ export default function CourseDetailPage() {
           </motion.div>
         )}
       </div>
+
+      <PdfPreviewModal
+        isOpen={!!previewPdfUrl}
+        onClose={() => setPreviewPdfUrl(null)}
+        pdfUrl={previewPdfUrl || ''}
+        title={previewPdfTitle}
+        student={
+          user
+            ? {
+                name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Unknown',
+                phone: user.user_metadata?.student_phone || '',
+                email: user.email || '',
+              }
+            : null
+        }
+      />
     </div>
   );
 }

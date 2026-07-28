@@ -24,6 +24,8 @@ import {
   Megaphone,
   BrainCircuit,
   Bell,
+  Swords,
+  Clock,
 } from "lucide-react";
 
 interface MenuItem {
@@ -51,6 +53,7 @@ const menuItems: MenuItem[] = [
   { key: "enrollments", label: "Payments", icon: CreditCard, roles: ["doctor", "super_admin", "admin"], section: "users" },
   { key: "appeals", label: "Appeals", icon: Flag, roles: [], section: "users" },
   { key: "student_bans", label: "Student Bans", icon: Ban, roles: ["super_admin"], section: "users" },
+  { key: "inactive_backlog", label: "Inactive & Backlog Radar", icon: Clock, roles: ["super_admin"], section: "users" },
   { key: "news", label: "News", icon: Newspaper, roles: ["doctor", "super_admin", "admin"], section: "tools" },
   { key: "global_banner", label: "Global Banner", icon: Megaphone, roles: ["doctor", "super_admin", "admin"], section: "tools" },
   { key: "quizzes", label: "Quizzes", icon: HelpCircle, roles: ["doctor", "super_admin", "admin"], section: "tools" },
@@ -66,6 +69,7 @@ const menuItems: MenuItem[] = [
   { key: "secret_room", label: "Secret Room", icon: Lock, roles: ["doctor", "super_admin", "admin"], section: "system" },
   { key: "critical_unban", label: "Critical Unban", icon: Unlock, roles: ["super_admin"], section: "system" },
   { key: "staff_management", label: "Staff Infrastructure", icon: ShieldAlert, roles: ["super_admin"], section: "system" },
+  { key: "super_control", label: "Super Control", icon: Swords, roles: ["super_admin"], section: "system" },
 ];
 
 const sectionLabels: Record<string, string> = {

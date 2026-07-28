@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useSummaries } from "../hooks/useSummaries";
 import { useNews } from "../hooks/useNews";
-import { useAppeals } from "../hooks/useAppeals";
+
 import { useQuizzes } from "../hooks/useQuizzes";
 import { AddNewsModal } from "../components/AddNewsModal";
 import { EditSummaryModal } from "../components/EditSummaryModal";
@@ -46,6 +46,8 @@ const AdminBannerTab = lazy(() => import("../components/AdminBannerTab").then(m 
 const StaffHub = lazy(() => import("../components/StaffHub").then(m => ({ default: m.StaffHub })));
 const AnalyticsHub = lazy(() => import("../components/AnalyticsHub").then(m => ({ default: m.AnalyticsHub })));
 const HonorRoll = lazy(() => import("../components/HonorRoll").then(m => ({ default: m.HonorRoll })));
+const SuperAdminControlPanel = lazy(() => import("../components/SuperAdminControlPanel").then(m => ({ default: m.SuperAdminControlPanel })));
+const InactiveBacklogRadar = lazy(() => import("../components/InactiveBacklogRadar").then(m => ({ default: m.InactiveBacklogRadar })));
 
 const TabFallback = () => (
   <div className="flex items-center justify-center py-12">
@@ -78,6 +80,8 @@ const MemoizedAdminBannerTab = memo(AdminBannerTab);
 const MemoizedStaffHub = memo(StaffHub);
 const MemoizedAnalyticsHub = memo(AnalyticsHub);
 const MemoizedHonorRoll = memo(HonorRoll);
+const MemoizedSuperAdminControlPanel = memo(SuperAdminControlPanel);
+const MemoizedInactiveBacklogRadar = memo(InactiveBacklogRadar);
 
 export function AdminDashboard() {
   const navigate = useNavigate();
@@ -104,7 +108,7 @@ export function AdminDashboard() {
       "students", "appeals", "student_bans", "enrollments",
       "analytics", "page_management", "global_banner",
       "admin_management", "super_analytics", "security", "secret_room",
-      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications"
+      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog"
     ];
     if (tabParam && validTabs.includes(tabParam)) {
       return tabParam;
@@ -127,7 +131,7 @@ export function AdminDashboard() {
     
     if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard", "global_banner", "notifications"].includes(tabParam)) {
       // Route protection: prevent admins from accessing super_admin tabs via URL
-      const restrictedTabs = ["critical_unban", "admin_management", "super_analytics"];
+      const restrictedTabs = ["critical_unban", "admin_management", "super_analytics", "super_control"];
       if (restrictedTabs.includes(tabParam) && adminRole !== "super_admin") {
         setSearchParams({ tab: "courses" }, { replace: true });
         return;
@@ -142,7 +146,6 @@ export function AdminDashboard() {
 
   const summariesHook = useSummaries();
   const newsHook = useNews();
-  const appealsHook = useAppeals();
   const [quizSearchTerm, setQuizSearchTerm] = useState("");
   const [quizCourseFilter, setQuizCourseFilter] = useState("");
   const quizzesHook = useQuizzes({ page: 1, searchTerm: quizSearchTerm, courseFilter: quizCourseFilter });
@@ -181,49 +184,14 @@ export function AdminDashboard() {
     });
   }, [quizzesHook.quizzes, globalFilters]);
 
-  const filteredAppeals = useMemo(() => {
-    return appealsHook.appeals.filter((a) => {
-      let content: any = null;
-      if (a.content_type === "summary") {
-        content = summariesHook.summaries.find((s) => s.id === a.content_id);
-      } else if (a.content_type === "news") {
-        content = newsHook.news.find((n) => n.id === a.content_id);
-      }
-
-      if (content) {
-        const matchSubject =
-          !globalFilters.subject || content.subject === globalFilters.subject;
-        const matchDepartment =
-          !globalFilters.department ||
-          content.department === globalFilters.department;
-        const matchYear =
-          !globalFilters.year || content.year === globalFilters.year;
-        return matchSubject && matchDepartment && matchYear;
-      }
-
-      return (
-        !globalFilters.subject &&
-        !globalFilters.department &&
-        !globalFilters.year
-      );
-    });
-  }, [
-    appealsHook.appeals,
-    summariesHook.summaries,
-    newsHook.news,
-    globalFilters,
-  ]);
-
   const isLoading = useMemo(
     () =>
       summariesHook.loading ||
       newsHook.loading ||
-      appealsHook.loading ||
       quizzesHook.loading,
     [
       summariesHook.loading,
       newsHook.loading,
-      appealsHook.loading,
       quizzesHook.loading,
     ]
   );
@@ -291,14 +259,7 @@ export function AdminDashboard() {
           />
         );
       case "appeals":
-        return (
-          <MemoizedAppealsTab
-            appeals={filteredAppeals}
-            onAcceptAppeal={appealsHook.acceptAppeal}
-            onRejectAppeal={appealsHook.rejectAppeal}
-            onDeleteAppeal={appealsHook.deleteAppeal}
-          />
-        );
+        return <MemoizedAppealsTab />;
       case "quizzes":
         return (
           <MemoizedQuizzesTab
@@ -358,6 +319,22 @@ export function AdminDashboard() {
         ) : (
           <div className="p-8 text-center text-gray-500">
             Only super admins can access detailed analytics
+          </div>
+        );
+      case "super_control":
+        return adminRole === "super_admin" ? (
+          <MemoizedSuperAdminControlPanel />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            Only super admins can access the master control panel
+          </div>
+        );
+      case "inactive_backlog":
+        return adminRole === "super_admin" ? (
+          <MemoizedInactiveBacklogRadar />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            Only super admins can access the Inactive & Backlog Radar
           </div>
         );
       case "students":

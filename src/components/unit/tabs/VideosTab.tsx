@@ -159,10 +159,35 @@ export default function VideosTab({
     }
   };
 
-  const handleVideoClick = (video: CourseVideo) => {
+  const [restrictionCheckIds, setRestrictionCheckIds] = useState<Set<string>>(new Set());
+
+  const handleVideoClick = async (video: CourseVideo) => {
     if (!user) {
       window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
       return;
+    }
+
+    // Check admin content restrictions (user_content_restrictions table)
+    const checkKey = `video-${video.id}`;
+    if (!restrictionCheckIds.has(checkKey)) {
+      try {
+        const { data: restriction } = await supabase
+          .from('user_content_restrictions')
+          .select('is_blocked')
+          .eq('user_id', user.id)
+          .eq('content_id', video.id)
+          .eq('content_type', 'video')
+          .eq('is_blocked', true)
+          .maybeSingle();
+
+        if (restriction) {
+          toast.error('Access to this specific lesson has been restricted by Admin.');
+          return;
+        }
+        setRestrictionCheckIds(prev => new Set(prev).add(checkKey));
+      } catch {
+        // If restriction check fails, allow access (fail open)
+      }
     }
 
     const lockKey = `video-${video.id}`;

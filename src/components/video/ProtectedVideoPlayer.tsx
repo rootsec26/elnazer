@@ -165,7 +165,32 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
 
     const init = async () => {
       setState(prev => ({ ...prev, isLoading: true }));
-      
+
+      // Check admin content restrictions before allowing playback
+      if (user && videoId) {
+        try {
+          const { data: restriction } = await supabase
+            .from('user_content_restrictions')
+            .select('is_blocked')
+            .eq('user_id', user.id)
+            .eq('content_id', videoId)
+            .eq('content_type', 'video')
+            .eq('is_blocked', true)
+            .maybeSingle();
+
+          if (restriction) {
+            setState(prev => ({
+              ...prev,
+              isLoading: false,
+              error: 'Access to this specific lesson has been restricted by Admin.',
+            }));
+            return;
+          }
+        } catch {
+          // If restriction check fails, allow playback (fail open)
+        }
+      }
+
       await setupWatermark();
       
       const url = await getSignedURL();

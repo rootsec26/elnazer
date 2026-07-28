@@ -1,18 +1,67 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Ban, LogOut, MessageCircle } from 'lucide-react';
+import { Ban, LogOut, MessageCircle, Send, CheckCircle, Clock } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { supabase } from '../lib/supabase';
+import toast from 'react-hot-toast';
 
 export function BannedPage() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [appealText, setAppealText] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [existingAppeal, setExistingAppeal] = useState<{ status: string; created_at: string } | null>(null);
+  const [checkingAppeal, setCheckingAppeal] = useState(true);
 
-  // If no user is logged in, redirect to login
   useEffect(() => {
     if (!user) {
       navigate('/login', { replace: true });
+      return;
     }
+    checkExistingAppeal();
   }, [user, navigate]);
+
+  const checkExistingAppeal = async () => {
+    if (!user) return;
+    setCheckingAppeal(true);
+    try {
+      const { data } = await supabase
+        .from('appeals')
+        .select('status, created_at')
+        .eq('user_id', user.id)
+        .eq('appeal_type', 'ban')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+      if (data) setExistingAppeal(data);
+    } catch {
+      // No existing appeal or error
+    } finally {
+      setCheckingAppeal(false);
+    }
+  };
+
+  const handleSubmitAppeal = async () => {
+    if (!user || !appealText.trim() || submitting) return;
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from('appeals').insert({
+        user_id: user.id,
+        reason: appealText.trim(),
+        status: 'pending',
+        appeal_type: 'ban',
+        created_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+      toast.success('Your appeal has been submitted successfully');
+      setExistingAppeal({ status: 'pending', created_at: new Date().toISOString() });
+      setAppealText('');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to submit appeal');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -23,43 +72,100 @@ export function BannedPage() {
     }
   };
 
-  // WhatsApp contact links
   const whatsappMido = 'https://wa.me/201003157008';
   const whatsappNada = 'https://wa.me/201095071752';
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#0a0a0a] via-[#111111] to-[#0a0a0a] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        {/* Main Card */}
         <div className="bg-[#111111] border border-red-500/20 rounded-3xl p-8 shadow-[0_32px_64px_rgba(0,0,0,0.5)] text-center">
-          {/* Icon */}
           <div className="w-20 h-20 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-6">
             <Ban className="w-10 h-10 text-red-500" />
           </div>
 
-          {/* Title */}
           <h1 className="text-2xl font-bold text-white mb-3">
             Account Suspended
           </h1>
 
-          {/* Explanation */}
           <p className="text-gray-400 text-sm leading-relaxed mb-8">
             Your account has been restricted due to violation of platform terms.
             <br />
             <span className="text-gray-500 text-xs mt-2 block">
-              If you believe this is a mistake, please contact our support team.
+              You may submit an appeal below to request reinstatement.
             </span>
           </p>
 
-          {/* Divider */}
+          {checkingAppeal ? (
+            <div className="flex items-center justify-center py-4">
+              <Clock className="w-5 h-5 animate-spin text-gray-500" />
+            </div>
+          ) : existingAppeal ? (
+            <div className="space-y-4 mb-8">
+              <div className={`p-4 rounded-xl border ${
+                existingAppeal.status === 'pending'
+                  ? 'bg-yellow-500/10 border-yellow-500/30'
+                  : existingAppeal.status === 'approved'
+                  ? 'bg-emerald-500/10 border-emerald-500/30'
+                  : 'bg-red-500/10 border-red-500/30'
+              }`}>
+                <div className="flex items-center gap-3 mb-2">
+                  {existingAppeal.status === 'pending' ? (
+                    <Clock className="w-5 h-5 text-yellow-400" />
+                  ) : existingAppeal.status === 'approved' ? (
+                    <CheckCircle className="w-5 h-5 text-emerald-400" />
+                  ) : (
+                    <Ban className="w-5 h-5 text-red-400" />
+                  )}
+                  <span className={`text-sm font-semibold ${
+                    existingAppeal.status === 'pending'
+                      ? 'text-yellow-300'
+                      : existingAppeal.status === 'approved'
+                      ? 'text-emerald-300'
+                      : 'text-red-300'
+                  }`}>
+                    {existingAppeal.status === 'pending'
+                      ? 'Appeal Under Review'
+                      : existingAppeal.status === 'approved'
+                      ? 'Appeal Approved'
+                      : 'Appeal Rejected'}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-400">
+                  Your appeal has been submitted and is currently under review by Admin. You will be notified once a decision is made.
+                </p>
+                <p className="text-[10px] text-gray-500 mt-2">
+                  Submitted: {new Date(existingAppeal.created_at).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                  })}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4 mb-8">
+              <textarea
+                value={appealText}
+                onChange={(e) => setAppealText(e.target.value)}
+                placeholder="Write your appeal explaining why you believe your account should be reinstated..."
+                rows={4}
+                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500/50 text-sm resize-none transition-all"
+              />
+              <button
+                onClick={handleSubmitAppeal}
+                disabled={!appealText.trim() || submitting}
+                className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold transition-all"
+              >
+                <Send className="w-4 h-4" />
+                {submitting ? 'Submitting...' : 'Submit Appeal / إرسال التماس'}
+              </button>
+            </div>
+          )}
+
           <div className="h-px bg-gradient-to-r from-transparent via-red-500/20 to-transparent mb-8" />
 
-          {/* Contact Section */}
           <div className="space-y-4 mb-8">
             <p className="text-sm text-gray-400 font-medium">
               Contact Support
             </p>
-
             <div className="grid grid-cols-2 gap-3">
               <a
                 href={whatsappMido}
@@ -70,7 +176,6 @@ export function BannedPage() {
                 <MessageCircle className="w-4 h-4" />
                 Contact Mr. Mido
               </a>
-
               <a
                 href={whatsappNada}
                 target="_blank"
@@ -83,10 +188,8 @@ export function BannedPage() {
             </div>
           </div>
 
-          {/* Divider */}
           <div className="h-px bg-gradient-to-r from-transparent via-gray-700 to-transparent mb-8" />
 
-          {/* Logout Button */}
           <button
             onClick={handleLogout}
             className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 hover:border-red-500/50 transition-all font-semibold"
@@ -95,8 +198,6 @@ export function BannedPage() {
             Logout
           </button>
         </div>
-
-        {/* Footer text */}
         <p className="text-center text-xs text-gray-600 mt-6">
           Platform Terms & Conditions apply
         </p>

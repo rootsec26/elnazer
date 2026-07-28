@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
 import YouTubeThumbnailPlayer from './YouTubeThumbnailPlayer';
+import PdfPreviewModal from './PdfPreviewModal';
 
 /**
  * ResourceViewer – Renders a single content item based on its type.
@@ -19,6 +21,27 @@ export const ResourceViewer: React.FC<{
   };
 }> = ({ item }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [studentInfo, setStudentInfo] = useState<{ name: string; phone: string; email: string } | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('full_name, student_phone, email')
+        .eq('id', user.id)
+        .single();
+      if (profile) {
+        setStudentInfo({
+          name: profile.full_name || profile.email?.split('@')[0] || 'Unknown',
+          phone: profile.student_phone || '',
+          email: profile.email || '',
+        });
+      }
+    })();
+  }, [user]);
 
   const handleQuiz = () => {
     navigate(`/quiz-exam/${item.id}`);
@@ -53,7 +76,24 @@ export const ResourceViewer: React.FC<{
       <div className="my-4">
         <h3 className="text-lg font-medium mb-2">{item.title}</h3>
         {isPdf ? (
-          <embed src={item.url} type="application/pdf" className="w-full h-96 rounded" />
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <button
+                onClick={() => setPreviewUrl(item.url!)}
+                className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 text-sm font-medium transition-colors"
+              >
+                Preview PDF
+              </button>
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 bg-zinc-700 text-zinc-200 rounded hover:bg-zinc-600 text-sm font-medium transition-colors inline-block"
+              >
+                Download
+              </a>
+            </div>
+          </div>
         ) : (
           <a
             href={item.url}
@@ -63,6 +103,13 @@ export const ResourceViewer: React.FC<{
             Download File
           </a>
         )}
+        <PdfPreviewModal
+          isOpen={!!previewUrl}
+          onClose={() => setPreviewUrl(null)}
+          pdfUrl={previewUrl || ''}
+          title={item.title}
+          student={studentInfo}
+        />
       </div>
     );
   }
