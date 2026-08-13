@@ -294,7 +294,7 @@ export default function FilesTab({
                 onClick={() => handleFileClick(file)}
                 className="block w-full text-right"
               >
-                <div className="flex items-start gap-4">
+                <div className="flex items-start gap-4 flex-row-reverse">
                   <div className="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden">
                     {file.image_url ? (
                       <img src={file.image_url} alt="" className="w-full h-full object-cover" loading="lazy" />

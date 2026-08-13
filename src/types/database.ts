@@ -1302,7 +1302,9 @@ export type SummaryInsert = Database['public']['Tables']['summaries']['Insert'];
 export type SummaryUpdate = Database['public']['Tables']['summaries']['Update'];
 
 export type Quiz = Database['public']['Tables']['quizzes']['Row'];
-export type QuizWithRatings = Database['public']['Views']['quizzes_with_ratings']['Row'];
+export type QuizWithRatings = Database['public']['Views']['quizzes_with_ratings']['Row'] & {
+  image_url?: string | null;
+};
 export type QuizInsert = Database['public']['Tables']['quizzes']['Insert'];
 export type QuizUpdate = Database['public']['Tables']['quizzes']['Update'];
 

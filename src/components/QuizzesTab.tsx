@@ -640,7 +640,7 @@ export function QuizzesTab({
                 key={quiz.id}
                 className="bg-white rounded-2xl p-5 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgba(124,58,237,0.08)] hover:border-purple-200 transition-all duration-300 group"
               >
-                <div className="flex flex-col gap-2 md:flex-row md:justify-between items-start mb-3">
+                <div className="flex flex-col gap-2 md:flex-row-reverse md:justify-between items-start mb-3">
                   {quiz.image_url && (
                     <img
                       src={quiz.image_url}

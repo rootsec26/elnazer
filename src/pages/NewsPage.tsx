@@ -42,6 +42,9 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
     contentId: string;
     contentTitle: string;
   }>({ isOpen: false, contentId: "", contentTitle: "" });
+  const [sortOrder, setSortOrder] = useState<"latest" | "oldest">("latest");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const canAddNews = adminRole === "admin" || adminRole === "super_admin";
 
   const categories = [
     { id: "all", label: "All", icon: Newspaper },
@@ -66,7 +69,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
 
   useEffect(() => {
     filterNews();
-  }, [news, selectedCategory, searchTerm]);
+  }, [news, selectedCategory, searchTerm, sortOrder]);
 
   const filterNews = () => {
     let filtered = news;
@@ -83,7 +86,13 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
       );
     }
 
-    setFilteredNews(filtered);
+    const sorted = [...filtered].sort((a, b) => {
+      const da = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const db = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return sortOrder === "latest" ? db - da : da - db;
+    });
+
+    setFilteredNews(sorted);
   };
 
   const handleAddNewsItem = async (
@@ -166,9 +175,14 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
             Stay up to date with everything that matters in your academic journey ✨
           </p>
           <div className="pt-3">
-             <button className="inline-flex items-center gap-2 bg-[#0F172A] hover:bg-black text-white font-semibold text-sm px-7 py-3.5 rounded-2xl shadow transition-all cursor-pointer hover:scale-105">
-               ✦ + Add important news
-             </button>
+            {canAddNews && (
+              <button
+                onClick={() => setShowAddNews(true)}
+                className="inline-flex items-center gap-2 bg-[#0F172A] hover:bg-black text-white font-semibold text-sm px-7 py-3.5 rounded-2xl shadow transition-all cursor-pointer hover:scale-105"
+              >
+                ✦ + Add important news
+              </button>
+            )}
           </div>
         </div>
 
@@ -238,13 +252,37 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <select className="bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl focus:outline-none cursor-pointer">
-              <option>Latest</option>
-              <option>Oldest</option>
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value as "latest" | "oldest")}
+              className="bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl focus:outline-none cursor-pointer"
+            >
+              <option value="latest">Latest</option>
+              <option value="oldest">Oldest</option>
             </select>
             <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60">
-              <button className="p-1.5 bg-white text-purple-700 rounded-lg shadow-2xs font-bold">≡</button>
-              <button className="p-1.5 text-slate-400 hover:text-slate-700">::: </button>
+              <button
+                onClick={() => setViewMode("grid")}
+                aria-label="Grid view"
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  viewMode === "grid"
+                    ? "bg-white text-purple-700 shadow-2xs font-bold"
+                    : "text-slate-400 hover:text-slate-700"
+                }`}
+              >
+                ≡
+              </button>
+              <button
+                onClick={() => setViewMode("list")}
+                aria-label="List view"
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  viewMode === "list"
+                    ? "bg-white text-purple-700 shadow-2xs font-bold"
+                    : "text-slate-400 hover:text-slate-700"
+                }`}
+              >
+                :::
+              </button>
             </div>
           </div>
         </div>
@@ -271,7 +309,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
           <p className="text-xs font-medium text-slate-500 max-w-sm">
             Try changing your search criteria or be the first to add important news
           </p>
-          {(adminRole === "admin" || adminRole === "super_admin") && (
+          {canAddNews && (
             <button
               onClick={() => setShowAddNews(true)}
               className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs px-6 py-3 rounded-full shadow-md shadow-purple-500/20 transition-all cursor-pointer mt-2"
@@ -281,7 +319,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
           )}
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className={viewMode === "grid" ? "grid gap-6 md:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-4"}>
           {filteredNews.map((item) => {
             const style = badgeStyles[item.type] || { bg: "bg-brand-gold/10", text: "text-brand-gold", border: "border-brand-gold/20" };
             return (
