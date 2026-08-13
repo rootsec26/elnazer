@@ -519,46 +519,45 @@ export function QuizzesTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+      <div className="flex items-center justify-between pt-2">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-gold/20 to-gold/5 border border-gold/20 flex items-center justify-center">
-            <BookOpen className="w-4 h-4 text-gold" />
+          <div className="w-12 h-12 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 shadow-sm">
+            <BookOpen className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-semibold text-white">
-            Quiz Management <span className="text-gray-500 font-normal">({filteredQuizzes.length} of {quizzes.length})</span>
+          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">
+            Quiz Management <span className="text-purple-600 text-xl md:text-2xl font-bold ml-2">({filteredQuizzes.length} of {quizzes.length})</span>
           </h2>
         </div>
         {(adminRole === "admin" || adminRole === "super_admin") && (
           <button
             onClick={() => setShowCreateQuiz(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-gold to-amber-600 text-black hover:from-gold/90 hover:to-amber-600/90 transition-all shadow-lg shadow-gold/20"
+            className="flex items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-purple-500/25 transition transform active:scale-95 text-base"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-5 h-5" />
             Create New Quiz
           </button>
         )}
       </div>
 
       {quizzes.length === 0 ? (
-        <div className="glass-premium rounded-2xl p-12 text-center border-white/[0.06]">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
-            <BookOpen className="w-8 h-8 text-gray-600" />
+        <div className="bg-white border border-slate-100 rounded-3xl p-16 md:p-20 flex flex-col items-center justify-center text-center shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
+          <div className="w-32 h-32 rounded-full bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 mb-6 shadow-sm relative">
+            <BookOpen className="w-14 h-14" />
+            <span className="absolute -top-2 -right-2 text-purple-400 text-lg">✨</span>
           </div>
-          <h3 className="text-lg font-medium text-gray-300 mb-2">
-            No Quizzes Yet
-          </h3>
-          <p className="text-gray-500">
+          <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">No Quizzes Yet</h3>
+          <p className="text-sm md:text-base text-slate-400 max-w-md">
             Click "Create New Quiz" above to add your first quiz
           </p>
         </div>
       ) : (
         <>
       {/* Search and Filters */}
-      <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
+      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search by title or description..."
@@ -568,7 +567,7 @@ export function QuizzesTab({
                   onSearch?.(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="gold-input w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
               />
             </div>
           </div>
@@ -580,11 +579,11 @@ export function QuizzesTab({
                 onCourseFilter?.(e.target.value);
                 setCurrentPage(1);
               }}
-              className="gold-select w-full px-3 py-2.5 rounded-lg text-sm"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
             >
-              <option value="" className="bg-zinc-900 text-zinc-100">All Courses</option>
+              <option value="">All Courses</option>
               {courses.map((course) => (
-                <option key={course.id} value={course.id.toString()} className="bg-zinc-900 text-zinc-100">
+                <option key={course.id} value={course.id.toString()}>
                   {course.title}
                 </option>
               ))}
@@ -594,15 +593,15 @@ export function QuizzesTab({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="gold-select w-full px-3 py-2.5 rounded-lg text-sm"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
             >
-              <option value="date" className="bg-zinc-900 text-zinc-100">Sort by Date</option>
-              <option value="title" className="bg-zinc-900 text-zinc-100">Sort by Title</option>
+              <option value="date">Sort by Date</option>
+              <option value="title">Sort by Title</option>
             </select>
           </div>
           <button
             onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-            className="flex items-center gap-2 px-3 py-2.5 gold-select rounded-lg text-sm text-gray-400 hover:text-gold transition-all duration-300"
+            className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-slate-500 hover:text-purple-600 border border-slate-200 hover:border-purple-300 transition-all duration-300"
           >
             {sortOrder === "asc" ? (
               <SortAsc className="w-4 h-4" />
@@ -615,13 +614,13 @@ export function QuizzesTab({
 
       {/* Quizzes List */}
       <div className="space-y-3">
-        {currentQuizzes.length === 0 ? (
-          <div className="glass-premium rounded-2xl p-12 text-center border-white/[0.06]">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
-              <Eye className="w-8 h-8 text-gray-600" />
+        {          currentQuizzes.length === 0 ? (
+          <div className="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600">
+              <Eye className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-medium text-gray-300 mb-2">No Results</h3>
-            <p className="text-gray-500">No quizzes match the selected search criteria</p>
+            <h3 className="text-lg font-bold text-slate-900 mb-1">No Results</h3>
+            <p className="text-sm text-slate-400">No quizzes match the selected search criteria</p>
           </div>
         ) : (
           currentQuizzes.map((quiz) => {
@@ -639,19 +638,28 @@ export function QuizzesTab({
             return (
               <div
                 key={quiz.id}
-                className="glass-premium rounded-xl p-5 border-white/[0.06] hover:border-gold/[0.12] transition-all duration-300 group"
+                className="bg-white rounded-2xl p-5 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgba(124,58,237,0.08)] hover:border-purple-200 transition-all duration-300 group"
               >
                 <div className="flex flex-col gap-2 md:flex-row md:justify-between items-start mb-3">
+                  {quiz.image_url && (
+                    <img
+                      src={quiz.image_url}
+                      alt=""
+                      className="w-20 h-20 rounded-xl object-cover border border-slate-100 flex-shrink-0"
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                      loading="lazy"
+                    />
+                  )}
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className={`status-dot ${
+                      <span className={`w-2 h-2 rounded-full ${
                         quiz.status === "approved"
-                          ? "approved"
+                          ? "bg-emerald-500"
                           : quiz.status === "rejected"
-                          ? "rejected"
-                          : "pending"
+                          ? "bg-red-500"
+                          : "bg-amber-500"
                       }`} />
-                      <h3 className="text-base font-semibold text-white">
+                      <h3 className="text-base font-semibold text-slate-900">
                         {quiz.title}
                       </h3>
                     </div>
@@ -661,41 +669,41 @@ export function QuizzesTab({
                         try {
                           const parsed = JSON.parse(raw);
                           if (parsed && typeof parsed === 'object' && parsed.description) {
-                            return <p className="text-gray-400 mb-3 text-sm leading-relaxed">{parsed.description}</p>;
+                            return <p className="text-slate-500 mb-3 text-sm leading-relaxed">{parsed.description}</p>;
                           }
-                          return null; // Hide JSON metadata dumps
+                          return null;
                         } catch (e) {
-                          return <p className="text-gray-400 mb-3 text-sm leading-relaxed">{raw}</p>;
+                          return <p className="text-slate-500 mb-3 text-sm leading-relaxed">{raw}</p>;
                         }
                       }
-                      return <p className="text-gray-400 mb-3 text-sm leading-relaxed">{raw}</p>;
+                      return <p className="text-slate-500 mb-3 text-sm leading-relaxed">{raw}</p>;
                     })()}
                     <div className="flex flex-wrap gap-2 text-xs">
                       {quiz.subject && (
-                        <span className="px-2.5 py-1 bg-gold/[0.08] text-gold rounded-full border border-gold/20">
+                        <span className="px-2.5 py-1 bg-purple-50 text-purple-600 rounded-full border border-purple-100">
                           {quiz.subject}
                         </span>
                       )}
                       {quiz.department && (
-                        <span className="px-2.5 py-1 bg-blue-500/[0.08] text-blue-400 rounded-full border border-blue-500/20">
+                        <span className="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-full border border-blue-100">
                           {quiz.department}
                         </span>
                       )}
                       {(quiz as any).secondary_level && (
-                        <span className="px-2.5 py-1 bg-purple-500/[0.08] text-purple-400 rounded-full border border-purple-500/20">
+                        <span className="px-2.5 py-1 bg-indigo-50 text-indigo-600 rounded-full border border-indigo-100">
                           {(quiz as any).secondary_level}
                         </span>
                       )}
                       {(quiz as any).unit_name && (
-                        <span className="px-2.5 py-1 bg-emerald-500/[0.08] text-emerald-400 rounded-full border border-emerald-500/20">
+                        <span className="px-2.5 py-1 bg-emerald-50 text-emerald-600 rounded-full border border-emerald-100">
                           Unit: {(quiz as any).unit_name}
                         </span>
                       )}
-                      <span className="px-2.5 py-1 bg-white/[0.04] text-gray-400 rounded-full border border-white/[0.06]">
+                      <span className="px-2.5 py-1 bg-slate-50 text-slate-500 rounded-full border border-slate-100">
                         Source: {quiz.source_type === 'manual' ? 'Manual' : 'AI Generated'}
                       </span>
                       {quiz.avg_rating > 0 && (
-                        <span className="flex items-center gap-1 px-2.5 py-1 bg-amber-500/[0.08] text-amber-400 rounded-full border border-amber-500/20">
+                        <span className="flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-600 rounded-full border border-amber-100">
                           <Star className="w-3 h-3 fill-amber-400" />
                           {quiz.avg_rating} ({quiz.reviews_count})
                         </span>
@@ -715,7 +723,7 @@ export function QuizzesTab({
                           }
                           navigate(`/quiz-exam/${quiz.id}`);
                         }}
-                        className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300"
+                        className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/20 hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300"
                       >
                         <Play className="w-3.5 h-3.5" />
                         Start Quiz
@@ -725,14 +733,14 @@ export function QuizzesTab({
                       <>
                         <button
                           onClick={() => onUpdateStatus(quiz.id, "approved")}
-                          className="btn-success-luxury px-3 py-1.5 rounded-lg text-xs font-medium"
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 transition-colors"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5 inline mr-1" />
                           Approve
                         </button>
                         <button
                           onClick={() => onUpdateStatus(quiz.id, "rejected")}
-                          className="btn-danger-luxury px-3 py-1.5 rounded-lg text-xs font-medium"
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors"
                         >
                           <XCircle className="w-3.5 h-3.5 inline mr-1" />
                           Reject
@@ -746,8 +754,8 @@ export function QuizzesTab({
                         disabled={releasingQuizId === quiz.id || isReleased}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
                           isReleased
-                            ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                            : "bg-emerald-600 text-white hover:bg-emerald-700 shadow-lg shadow-emerald-500/25 active:scale-[0.98]"
+                            ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                            : "bg-emerald-600 text-white hover:bg-emerald-700 shadow-md shadow-emerald-500/20 active:scale-[0.98]"
                         }`}
                         title={isReleased ? "Results already published" : "Publish results to students"}
                       >
@@ -761,15 +769,15 @@ export function QuizzesTab({
                     )}
                     {/* Live Controls - Quick Status & Actions */}
                     {(isManualMode || isDelayedMode) && (
-                      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-100">
                         <div className="flex items-center gap-2">
                           <div className={`w-2 h-2 rounded-full ${isReleased ? "bg-emerald-400" : "bg-amber-400 animate-pulse"}`} />
-                          <span className="text-xs font-medium text-gray-300">
+                          <span className="text-xs font-medium text-slate-600">
                             {isReleased ? "Results Published" : isDelayedMode ? "Scheduled Release" : "Pending Release"}
                           </span>
                         </div>
                         {isDelayedMode && !isReleased && settings?.results_visible_at && (
-                          <span className="text-[10px] text-gray-500">
+                          <span className="text-[10px] text-slate-400">
                             ({new Date(settings.results_visible_at).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })})
                           </span>
                         )}
@@ -777,7 +785,7 @@ export function QuizzesTab({
                     )}
                     <button
                       onClick={() => setActiveQuizIdForQuestions(quiz.id)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-gradient-to-r from-amber-600/20 to-gold/10 border border-amber-500/30 text-gold hover:from-amber-600/30 hover:to-gold/20 transition-all"
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-100 transition-colors"
                     >
                       <HelpCircle className="w-3.5 h-3.5" />
                       Manage Questions
@@ -786,8 +794,8 @@ export function QuizzesTab({
                       onClick={() => editingControlsId === quiz.id ? setEditingControlsId(null) : startEditingControls(quiz)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors ${
                         editingControlsId === quiz.id
-                          ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                          : "btn-gold-outline"
+                          ? "bg-purple-50 text-purple-600 border border-purple-200"
+                          : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
                       }`}
                     >
                       <Settings className="w-3.5 h-3.5" />
@@ -798,7 +806,7 @@ export function QuizzesTab({
                         setPendingDeleteQuizId(quiz.id);
                         setPendingDeleteQuizTitle(quiz.title || "Untitled Quiz");
                       }}
-                      className="btn-danger-luxury px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -808,58 +816,58 @@ export function QuizzesTab({
 
                 {/* Quiz Controls Panel */}
                 {editingControlsId === quiz.id && (
-                  <div className="mt-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.08] space-y-4">
+                  <div className="mt-3 p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-4">
                     <div className="flex items-center gap-2 mb-3">
-                      <Settings className="w-4 h-4 text-amber-400" />
-                      <span className="text-sm font-semibold text-white">Quiz Controls</span>
+                      <Settings className="w-4 h-4 text-purple-500" />
+                      <span className="text-sm font-semibold text-slate-900">Quiz Controls</span>
                     </div>
 
                     {/* Timer & Scheduling */}
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 mb-2">
-                        <Timer className="w-3.5 h-3.5 text-blue-400" />
-                        <span className="text-xs font-semibold text-gray-300 uppercase tracking-wider">Timer &amp; Scheduling</span>
+                        <Timer className="w-3.5 h-3.5 text-blue-500" />
+                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Timer &amp; Scheduling</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-xs font-medium text-gray-400 mb-1.5">Duration (seconds)</label>
+                          <label className="block text-xs font-medium text-slate-500 mb-1.5">Duration (seconds)</label>
                           <input
                             type="number"
                             min={0}
                             value={controlsDraft[quiz.id]?.duration_seconds ?? ""}
                             onChange={(e) => updateControlsDraft(quiz.id, "duration_seconds", e.target.value)}
-                            className="gold-input w-full px-3 py-2 rounded-lg text-sm"
+                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
                             placeholder="e.g. 600 (10 min)"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-gray-400 mb-1.5">Expiration Date</label>
+                          <label className="block text-xs font-medium text-slate-500 mb-1.5">Expiration Date</label>
                           <input
                             type="datetime-local"
                             lang="en"
                             value={controlsDraft[quiz.id]?.expires_at || ""}
                             onChange={(e) => updateControlsDraft(quiz.id, "expires_at", e.target.value)}
-                            className="gold-input w-full px-3 py-2 rounded-lg text-sm"
+                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-gray-400 mb-1.5">Auto-Delete Date</label>
+                          <label className="block text-xs font-medium text-slate-500 mb-1.5">Auto-Delete Date</label>
                           <input
                             type="datetime-local"
                             lang="en"
                             value={controlsDraft[quiz.id]?.delete_at || ""}
                             onChange={(e) => updateControlsDraft(quiz.id, "delete_at", e.target.value)}
-                            className="gold-input w-full px-3 py-2 rounded-lg text-sm"
+                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
                           />
                         </div>
                       </div>
                     </div>
 
                     {/* Anti-Cheat Restrictions */}
-                    <div className="space-y-2 pt-3 border-t border-white/[0.06]">
+                    <div className="space-y-2 pt-3 border-t border-slate-100">
                       <div className="flex items-center gap-2 mb-2">
-                        <CopyX className="w-3.5 h-3.5 text-red-400" />
-                        <span className="text-xs font-semibold text-gray-300 uppercase tracking-wider">Anti-Cheat Restrictions</span>
+                        <CopyX className="w-3.5 h-3.5 text-red-500" />
+                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Anti-Cheat Restrictions</span>
                       </div>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -869,12 +877,12 @@ export function QuizzesTab({
                             ...prev,
                             [quiz.id]: { ...prev[quiz.id], anti_cheat_disable_copy: e.target.checked }
                           }))}
-                          className="w-3.5 h-3.5 rounded text-amber-500"
+                          className="w-3.5 h-3.5 rounded text-purple-600"
                         />
-                        <span className="text-xs text-gray-300">Disable copy-pasting text</span>
+                        <span className="text-xs text-slate-600">Disable copy-pasting text</span>
                       </label>
                       <div>
-                        <label className="block text-xs font-medium text-gray-400 mb-1 mt-2">
+                        <label className="block text-xs font-medium text-slate-500 mb-1 mt-2">
                           Tab Focus Switcher Limit (0 = unlimited)
                         </label>
                         <input
@@ -882,13 +890,13 @@ export function QuizzesTab({
                           min={0}
                           value={controlsDraft[quiz.id]?.anti_cheat_tab_switch_limit ?? ""}
                           onChange={(e) => updateControlsDraft(quiz.id, "anti_cheat_tab_switch_limit", e.target.value)}
-                          className="gold-input w-full px-3 py-2 rounded-lg text-sm"
+                          className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
                           placeholder="e.g. 3 = auto-submit after 3 switches"
                         />
-                        <p className="text-[10px] text-gray-500 mt-1">When exceeded, quiz auto-submits with current answers.</p>
+                        <p className="text-[10px] text-slate-400 mt-1">When exceeded, quiz auto-submits with current answers.</p>
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-400 mb-1 mt-2">
+                        <label className="block text-xs font-medium text-slate-500 mb-1 mt-2">
                           Max Allowed Attempts (empty = unlimited)
                         </label>
                         <input
@@ -896,18 +904,18 @@ export function QuizzesTab({
                           min={1}
                           value={controlsDraft[quiz.id]?.max_attempts ?? ""}
                           onChange={(e) => updateControlsDraft(quiz.id, "max_attempts", e.target.value)}
-                          className="gold-input w-full px-3 py-2 rounded-lg text-sm"
+                          className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
                           placeholder="e.g. 3"
                         />
-                        <p className="text-[10px] text-gray-500 mt-1">Leave empty for unlimited attempts.</p>
+                        <p className="text-[10px] text-slate-400 mt-1">Leave empty for unlimited attempts.</p>
                       </div>
                     </div>
 
                     {/* Question Shuffling */}
-                    <div className="space-y-2 pt-3 border-t border-white/[0.06]">
+                    <div className="space-y-2 pt-3 border-t border-slate-100">
                       <div className="flex items-center gap-2 mb-2">
-                        <Shuffle className="w-3.5 h-3.5 text-purple-400" />
-                        <span className="text-xs font-semibold text-gray-300 uppercase tracking-wider">Question Shuffling</span>
+                        <Shuffle className="w-3.5 h-3.5 text-purple-500" />
+                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Question Shuffling</span>
                       </div>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -917,36 +925,36 @@ export function QuizzesTab({
                             ...prev,
                             [quiz.id]: { ...prev[quiz.id], shuffle_questions: e.target.checked }
                           }))}
-                          className="w-3.5 h-3.5 rounded text-amber-500"
+                          className="w-3.5 h-3.5 rounded text-purple-600"
                         />
-                        <span className="text-xs text-gray-300">Randomize question order per student</span>
+                        <span className="text-xs text-slate-600">Randomize question order per student</span>
                       </label>
                     </div>
 
                     {/* Results Visibility */}
-                    <div className="space-y-2 pt-3 border-t border-white/[0.06]">
+                    <div className="space-y-2 pt-3 border-t border-slate-100">
                       <div className="flex items-center gap-2 mb-2">
-                        <Eye className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="text-xs font-semibold text-gray-300 uppercase tracking-wider">Review &amp; Release Rules</span>
+                        <Eye className="w-3.5 h-3.5 text-emerald-500" />
+                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Review &amp; Release Rules</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-xs font-medium text-zinc-300 mb-1.5">Results Visibility</label>
+                          <label className="block text-xs font-medium text-slate-500 mb-1.5">Results Visibility</label>
                           <select
                             value={controlsDraft[quiz.id]?.results_visibility_mode || "immediate"}
                             onChange={(e) => updateControlsDraft(quiz.id, "results_visibility_mode", e.target.value)}
-                            className="gold-select w-full px-3 py-2 rounded-lg text-sm"
+                            className="appearance-none w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
                           >
-                            <option value="immediate" className="bg-zinc-900 text-zinc-100">Immediate Release</option>
-                            <option value="delayed" className="bg-zinc-900 text-zinc-100">Delayed Release</option>
-                            <option value="manual" className="bg-zinc-900 text-zinc-100">Manual Release</option>
+                            <option value="immediate">Immediate Release</option>
+                            <option value="delayed">Delayed Release</option>
+                            <option value="manual">Manual Release</option>
                           </select>
                         </div>
                       </div>
 
                       {controlsDraft[quiz.id]?.results_visibility_mode === "delayed" && (
                         <div className="mt-3">
-                          <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                          <label className="block text-xs font-medium text-slate-500 mb-1.5">
                             Release Date &amp; Time
                           </label>
                           <div className="flex gap-2">
@@ -955,7 +963,7 @@ export function QuizzesTab({
                               lang="en"
                               value={controlsDraft[quiz.id]?.results_visible_at || ""}
                               onChange={(e) => updateControlsDraft(quiz.id, "results_visible_at", e.target.value)}
-                              className="gold-input flex-1 px-3 py-2 rounded-lg text-sm"
+                              className="flex-1 px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
                               placeholder="When should results be available?"
                             />
                             <button
@@ -965,14 +973,14 @@ export function QuizzesTab({
                                 }
                               }}
                               disabled={!controlsDraft[quiz.id]?.results_visible_at}
-                              className="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="px-3 py-2 bg-purple-600 text-white rounded-lg text-xs font-medium hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               Update Time
                             </button>
                           </div>
-                          <p className="text-[10px] text-gray-500 mt-1">Students can view results after this date/time. Click "Update Time" to save changes.</p>
+                          <p className="text-[10px] text-slate-400 mt-1">Students can view results after this date/time. Click "Update Time" to save changes.</p>
                           {settings?.results_visible_at && (
-                            <p className="text-[10px] text-blue-400 mt-1">
+                            <p className="text-[10px] text-purple-500 mt-1">
                               Current scheduled time: {new Date(settings.results_visible_at).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                             </p>
                           )}
@@ -988,9 +996,9 @@ export function QuizzesTab({
                               ...prev,
                               [quiz.id]: { ...prev[quiz.id], show_score_only: e.target.checked }
                             }))}
-                            className="w-3.5 h-3.5 rounded text-amber-500"
+                            className="w-3.5 h-3.5 rounded text-purple-600"
                           />
-                          <span className="text-xs text-gray-300">Show Score Only</span>
+                          <span className="text-xs text-slate-600">Show Score Only</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
@@ -1000,9 +1008,9 @@ export function QuizzesTab({
                               ...prev,
                               [quiz.id]: { ...prev[quiz.id], show_full_answers: e.target.checked }
                             }))}
-                            className="w-3.5 h-3.5 rounded text-amber-500"
+                            className="w-3.5 h-3.5 rounded text-purple-600"
                           />
-                          <span className="text-xs text-gray-300">Show Full Answers &amp; Explanations</span>
+                          <span className="text-xs text-slate-600">Show Full Answers &amp; Explanations</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
@@ -1012,9 +1020,9 @@ export function QuizzesTab({
                               ...prev,
                               [quiz.id]: { ...prev[quiz.id], send_notification_on_release: e.target.checked }
                             }))}
-                            className="w-3.5 h-3.5 rounded text-amber-500"
+                            className="w-3.5 h-3.5 rounded text-purple-600"
                           />
-                          <span className="text-xs text-gray-300">Send Notification on Release</span>
+                          <span className="text-xs text-slate-600">Send Notification on Release</span>
                         </label>
                       </div>
                     </div>
@@ -1023,7 +1031,7 @@ export function QuizzesTab({
                       <button
                         onClick={() => handleSaveControls(quiz.id)}
                         disabled={savingControlsId === quiz.id}
-                        className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors disabled:opacity-50"
                       >
                         {savingControlsId === quiz.id ? (
                           <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
@@ -1036,8 +1044,8 @@ export function QuizzesTab({
                   </div>
                 )}
 
-                <div className="divider-gold my-2" />
-                <div className="flex items-center gap-4 text-xs text-gray-500">
+                <div className="my-2 border-t border-slate-100" />
+                <div className="flex items-center gap-4 text-xs text-slate-400">
                   <span>
                     Created:{" "}
                     {new Date(quiz.created_at).toLocaleDateString("en-US")}
@@ -1045,18 +1053,18 @@ export function QuizzesTab({
                   <span
                     className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${
                       quiz.status === "approved"
-                        ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                        ? "bg-emerald-50 text-emerald-600 border border-emerald-100"
                         : quiz.status === "rejected"
-                        ? "bg-red-500/10 text-red-400 border border-red-500/20"
-                        : "bg-gold/10 text-gold border border-gold/20"
+                        ? "bg-red-50 text-red-600 border border-red-100"
+                        : "bg-amber-50 text-amber-600 border border-amber-100"
                     }`}
                   >
-                    <span className={`status-dot ${
+                    <span className={`w-1.5 h-1.5 rounded-full ${
                       quiz.status === "approved"
-                        ? "approved"
+                        ? "bg-emerald-500"
                         : quiz.status === "rejected"
-                        ? "rejected"
-                        : "pending"
+                        ? "bg-red-500"
+                        : "bg-amber-500"
                     }`} />
                     {quiz.status === "approved"
                       ? "Approved"
@@ -1072,9 +1080,9 @@ export function QuizzesTab({
 
         {/* Pagination */}
         {effectiveTotalPages > 1 && (
-          <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
+          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-400">
+              <div className="text-sm text-slate-500">
                 {useServerPagination ? (
                   <>
                     Showing {startIndex + 1}-
@@ -1098,11 +1106,11 @@ export function QuizzesTab({
                     }
                   }}
                   disabled={effectiveCurrentPage === 1}
-                  className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 hover:text-gold"
+                  className="p-2 rounded-lg border border-slate-200 bg-white hover:border-purple-300 hover:text-purple-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-slate-400"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
-                <span className="text-sm text-gray-400 px-2">
+                <span className="text-sm text-slate-500 px-2">
                   Page {effectiveCurrentPage} of {effectiveTotalPages}
                 </span>
                 <button
@@ -1115,7 +1123,7 @@ export function QuizzesTab({
                     }
                   }}
                   disabled={effectiveCurrentPage === effectiveTotalPages}
-                  className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 hover:text-gold"
+                  className="p-2 rounded-lg border border-slate-200 bg-white hover:border-purple-300 hover:text-purple-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-slate-400"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -1126,8 +1134,8 @@ export function QuizzesTab({
         {/* Loading indicator */}
         {isLoading && (
           <div className="flex items-center justify-center py-8">
-            <div className="w-6 h-6 border-2 border-gold/30 border-t-gold rounded-full animate-spin" />
-            <span className="ml-3 text-sm text-gray-400">Loading quizzes...</span>
+            <div className="w-6 h-6 border-2 border-purple-200 border-t-purple-600 rounded-full animate-spin" />
+            <span className="ml-3 text-sm text-slate-400">Loading quizzes...</span>
           </div>
         )}
       </div>

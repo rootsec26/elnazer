@@ -12,14 +12,14 @@ export const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
 
     const variantClasses = {
       default:
-        "border-transparent bg-brand-blue text-white hover:bg-brand-blue-bright shadow-[0_0_20px_rgba(96,165,250,0.4)]",
+        "border-transparent bg-indigo-500 text-white hover:bg-indigo-600 shadow-sm",
       secondary:
-        "border-transparent bg-white/[0.04] text-gray-300 border border-white/[0.08]",
+        "border-transparent bg-slate-100 text-slate-600",
       destructive:
-        "border-transparent bg-red-600 text-white hover:bg-red-500 shadow-[0_0_20px_rgba(239,68,68,0.4)]",
-      outline: "text-gold border border-gold/30 hover:border-gold/60 hover:bg-gold/10 hover:shadow-[0_0_20px_rgba(226,183,85,0.15)]",
-      gold: "border-transparent bg-gold text-obsidian hover:bg-gold-light shadow-[0_0_20px_rgba(226,183,85,0.3)]",
-      superadmin: "border border-gold/50 bg-gold/15 text-gold-light hover:bg-gold/25 shadow-[0_0_25px_rgba(226,183,85,0.25)]",
+        "border-transparent bg-red-50 text-red-600 hover:bg-red-100",
+      outline: "border-purple-200 text-purple-600 hover:bg-purple-50",
+      gold: "border-transparent bg-amber-50 text-amber-600",
+      superadmin: "border border-amber-200 bg-amber-50 text-amber-700",
     };
 
     return (

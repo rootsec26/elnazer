@@ -110,38 +110,38 @@ function computeActiveUsersBuckets(users: UserView[]) {
 const LoadingSkeleton = () => (
   <div className="space-y-6 animate-pulse">
     <div className="flex items-center gap-3">
-      <div className="w-10 h-10 rounded-xl bg-white/5" />
+      <div className="w-10 h-10 rounded-xl bg-slate-200" />
       <div className="space-y-2">
-        <div className="h-5 w-48 bg-white/5 rounded" />
-        <div className="h-3 w-32 bg-white/5 rounded" />
+        <div className="h-5 w-48 bg-slate-200 rounded" />
+        <div className="h-3 w-32 bg-slate-200 rounded" />
       </div>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="glass-premium rounded-xl p-5 border-white/[0.06] space-y-3">
-          <div className="h-3 w-20 bg-white/5 rounded" />
-          <div className="h-8 w-16 bg-white/5 rounded" />
-          <div className="h-2 w-28 bg-white/5 rounded" />
+        <div key={i} className="bg-white rounded-2xl p-5 border border-slate-100 space-y-3">
+          <div className="h-3 w-20 bg-slate-200 rounded" />
+          <div className="h-8 w-16 bg-slate-200 rounded" />
+          <div className="h-2 w-28 bg-slate-200 rounded" />
         </div>
       ))}
     </div>
-    <div className="glass-premium rounded-xl p-5 border-white/[0.06] space-y-3">
-      <div className="h-4 w-40 bg-white/5 rounded" />
-      <div className="h-8 w-full bg-white/5 rounded" />
-      <div className="h-8 w-full bg-white/5 rounded" />
-      <div className="h-8 w-full bg-white/5 rounded" />
+    <div className="bg-white rounded-2xl p-5 border border-slate-100 space-y-3">
+      <div className="h-4 w-40 bg-slate-200 rounded" />
+      <div className="h-8 w-full bg-slate-200 rounded" />
+      <div className="h-8 w-full bg-slate-200 rounded" />
+      <div className="h-8 w-full bg-slate-200 rounded" />
     </div>
   </div>
 );
 
 const ErrorState = ({ error, onRetry }: { error: string; onRetry: () => void }) => (
   <div className="flex flex-col items-center justify-center py-16 gap-4">
-    <div className="p-4 rounded-full bg-red-500/10">
-      <span className="text-red-400 text-sm">{error}</span>
+    <div className="p-4 rounded-full bg-red-50">
+      <span className="text-red-500 text-sm">{error}</span>
     </div>
     <button
       onClick={onRetry}
-      className="px-5 py-2 rounded-lg text-sm font-medium border border-gold/30 text-gold hover:bg-gold/10 transition-colors"
+      className="px-5 py-2 rounded-xl text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
     >
       Retry
     </button>
@@ -152,37 +152,37 @@ const MetricCard = ({ label, value, icon: Icon, iconBg, iconColor, desc }: {
   label: string; value: number; icon: React.ComponentType<{ className?: string }>;
   iconBg: string; iconColor: string; desc: string;
 }) => (
-  <div className="glass-premium rounded-xl p-5 border-white/[0.06]">
+  <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
     <div className="flex items-center justify-between mb-3">
-      <span className="text-xs text-gray-400 font-medium">{label}</span>
-      <div className={`p-2 rounded-lg ${iconBg} border ${iconColor.replace('text-', 'border-').replace('-400', '-500')}/20`}>
+      <span className="text-xs text-slate-500 font-medium">{label}</span>
+      <div className={`p-2 rounded-lg ${iconBg}`}>
         <Icon className={`w-4 h-4 ${iconColor}`} />
       </div>
     </div>
-    <div className="text-2xl font-bold text-white">{value}</div>
-    <div className="text-[10px] text-gray-500 mt-1">{desc}</div>
+    <div className="text-2xl font-bold text-slate-800">{value}</div>
+    <div className="text-[10px] text-slate-400 mt-1">{desc}</div>
   </div>
 );
 
 const LevelDistribution = ({ levels }: { levels: { label: string; count: number; pct: number }[] }) => (
-  <div className="glass-premium rounded-xl p-5 border-white/[0.06]">
-    <h2 className="text-base font-semibold text-white mb-4 flex items-center gap-2">
-      <div className="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-[0_0_6px_rgba(96,165,250,0.5)]" />
+  <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+    <h2 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+      <div className="w-1.5 h-1.5 rounded-full bg-purple-500" />
       Academic Level Distribution
     </h2>
     {levels.length === 0 ? (
-      <p className="text-gray-500 text-center py-4 text-sm">No student data available</p>
+      <p className="text-slate-400 text-center py-4 text-sm">No student data available</p>
     ) : (
       <div className="space-y-3">
         {levels.map(({ label, count, pct }) => (
           <div key={label}>
             <div className="flex justify-between text-sm mb-1">
-              <span className="text-gray-300">{label}</span>
-              <span className="text-gray-400">{count} ({pct.toFixed(1)}%)</span>
+              <span className="text-slate-600">{label}</span>
+              <span className="text-slate-400">{count} ({pct.toFixed(1)}%)</span>
             </div>
-            <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-700"
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-700"
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -194,25 +194,25 @@ const LevelDistribution = ({ levels }: { levels: { label: string; count: number;
 );
 
 const StreakLeadersWidget = ({ leaders }: { leaders: UserView[] }) => (
-  <div className="glass-premium rounded-xl p-5 border-white/[0.06]">
-    <h2 className="text-base font-semibold text-white mb-4 flex items-center gap-2">
-      <Trophy className="w-4 h-4 text-gold" />
-Streak Leaders
+  <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+    <h2 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+      <Trophy className="w-4 h-4 text-amber-500" />
+      Streak Leaders
     </h2>
     {leaders.length === 0 ? (
-      <p className="text-gray-500 text-center py-4 text-sm">No streak data available yet</p>
+      <p className="text-slate-400 text-center py-4 text-sm">No streak data available yet</p>
     ) : (
       <div className="space-y-2">
         {leaders.map((user, i) => (
           <div
             key={user.user_id}
-            className="flex items-center gap-3 p-3 rounded-lg bg-white/[0.02] hover:bg-white/[0.04] transition-colors"
+            className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
           >
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-              i === 0 ? "bg-gold/20 text-gold" :
-              i === 1 ? "bg-gray-300/20 text-gray-300" :
-              i === 2 ? "bg-amber-600/20 text-amber-600" :
-              "bg-white/5 text-gray-400"
+              i === 0 ? "bg-amber-100 text-amber-600" :
+              i === 1 ? "bg-slate-100 text-slate-600" :
+              i === 2 ? "bg-amber-50 text-amber-700" :
+              "bg-slate-50 text-slate-500"
             }`}>
               {i === 0 ? <Trophy className="w-4 h-4" /> :
                i === 1 ? <Medal className="w-4 h-4" /> :
@@ -220,15 +220,15 @@ Streak Leaders
                `#${i + 1}`}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-white truncate">{user.full_name || user.email || "Unknown"}</p>
-              <p className="text-xs text-gray-500">{user.academic_year || "N/A"}</p>
+              <p className="text-sm font-medium text-slate-700 truncate">{user.full_name || user.email || "Unknown"}</p>
+              <p className="text-xs text-slate-400">{user.academic_year || "N/A"}</p>
             </div>
             <div className="flex items-center gap-3 text-xs">
-              <span className="flex items-center gap-1 text-amber-400">
+              <span className="flex items-center gap-1 text-amber-500">
                 <TrendingUp className="w-3 h-3" />
                 {user.streak_days || 0}d
               </span>
-              <span className="text-gold font-medium">{user.points || 0} XP</span>
+              <span className="text-purple-600 font-medium">{user.points || 0} XP</span>
             </div>
           </div>
         ))}
@@ -238,31 +238,31 @@ Streak Leaders
 );
 
 const CheatingReportWidget = ({ report }: { report: { user_name: string; quiz_title: string; violations: number }[] }) => (
-  <div className="glass-premium rounded-xl p-5 border-white/[0.06]">
-    <h2 className="text-base font-semibold text-white flex items-center gap-2 mb-4">
-      <Activity className="w-4 h-4 text-rose-400" />
+  <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+    <h2 className="text-base font-semibold text-slate-800 flex items-center gap-2 mb-4">
+      <Activity className="w-4 h-4 text-red-500" />
       Cheating Report
-      <span className="text-xs font-normal text-gray-500">({report.length} student{report.length !== 1 ? "s" : ""})</span>
+      <span className="text-xs font-normal text-slate-400">({report.length} student{report.length !== 1 ? "s" : ""})</span>
     </h2>
     {report.length === 0 ? (
-      <p className="text-gray-500 text-center py-4 text-sm">✅ No cheating detected</p>
+      <p className="text-slate-400 text-center py-4 text-sm">No cheating detected</p>
     ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/[0.06]">
-              <th className="text-left py-3 px-2 text-gray-400 font-medium">Student Name</th>
-              <th className="text-left py-3 px-2 text-gray-400 font-medium">Quiz Title</th>
-              <th className="text-center py-3 px-2 text-gray-400 font-medium">Violations</th>
+            <tr className="border-b border-slate-100">
+              <th className="text-left py-3 px-2 text-slate-500 font-medium">Student Name</th>
+              <th className="text-left py-3 px-2 text-slate-500 font-medium">Quiz Title</th>
+              <th className="text-center py-3 px-2 text-slate-500 font-medium">Violations</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.04]">
+          <tbody className="divide-y divide-slate-100">
             {report.map((r, i) => (
-              <tr key={i} className="hover:bg-white/[0.02] transition-colors">
-                <td className="py-3 px-2 text-white">{r.user_name}</td>
-                <td className="py-3 px-2 text-gray-300">{r.quiz_title}</td>
+              <tr key={i} className="hover:bg-slate-50 transition-colors">
+                <td className="py-3 px-2 text-slate-700">{r.user_name}</td>
+                <td className="py-3 px-2 text-slate-600">{r.quiz_title}</td>
                 <td className="py-3 px-2 text-center">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-xs font-semibold">
                     {r.violations} violation{r.violations !== 1 ? "s" : ""}
                   </span>
                 </td>
@@ -280,18 +280,18 @@ const UserDirectoryTable = ({ users, userTab, onTabChange }: {
   userTab: "all" | "new";
   onTabChange: (tab: "all" | "new") => void;
 }) => (
-  <div className="glass-premium rounded-xl p-5 border-white/[0.06]">
+  <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-      <h2 className="text-base font-semibold text-white flex items-center gap-2">
-        <Users className="w-4 h-4 text-blue-400" />
+      <h2 className="text-base font-semibold text-slate-800 flex items-center gap-2">
+        <Users className="w-4 h-4 text-purple-500" />
         Unified User Directory
-        <span className="text-xs font-normal text-gray-500">({users.length} users)</span>
+        <span className="text-xs font-normal text-slate-400">({users.length} users)</span>
       </h2>
-      <div className="flex gap-1 bg-white/5 rounded-lg p-1">
+      <div className="flex gap-1 bg-slate-100 rounded-lg p-1">
         <button
           onClick={() => onTabChange("all")}
           className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-            userTab === "all" ? "bg-gold/20 text-gold shadow-sm" : "text-gray-400 hover:text-white"
+            userTab === "all" ? "bg-white text-purple-600 shadow-sm" : "text-slate-500 hover:text-slate-700"
           }`}
         >
           All Users
@@ -299,7 +299,7 @@ const UserDirectoryTable = ({ users, userTab, onTabChange }: {
         <button
           onClick={() => onTabChange("new")}
           className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-            userTab === "new" ? "bg-gold/20 text-gold shadow-sm" : "text-gray-400 hover:text-white"
+            userTab === "new" ? "bg-white text-purple-600 shadow-sm" : "text-slate-500 hover:text-slate-700"
           }`}
         >
           New Users (Last 7 hours)
@@ -307,45 +307,45 @@ const UserDirectoryTable = ({ users, userTab, onTabChange }: {
       </div>
     </div>
     {users.length === 0 ? (
-      <p className="text-gray-500 text-center py-6 text-sm">
+      <p className="text-slate-400 text-center py-6 text-sm">
         {userTab === "new" ? "No new users joined in the last 7 hours" : "No users found"}
       </p>
     ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/[0.06]">
-              <th className="text-left py-3 px-2 text-gray-400 font-medium">Name</th>
-              <th className="text-left py-3 px-2 text-gray-400 font-medium">Email</th>
-              <th className="text-left py-3 px-2 text-gray-400 font-medium">Level</th>
-              <th className="text-center py-3 px-2 text-gray-400 font-medium">Streak</th>
-              <th className="text-center py-3 px-2 text-gray-400 font-medium">XP</th>
-              <th className="text-center py-3 px-2 text-gray-400 font-medium">Status</th>
+            <tr className="border-b border-slate-100">
+              <th className="text-left py-3 px-2 text-slate-500 font-medium">Name</th>
+              <th className="text-left py-3 px-2 text-slate-500 font-medium">Email</th>
+              <th className="text-left py-3 px-2 text-slate-500 font-medium">Level</th>
+              <th className="text-center py-3 px-2 text-slate-500 font-medium">Streak</th>
+              <th className="text-center py-3 px-2 text-slate-500 font-medium">XP</th>
+              <th className="text-center py-3 px-2 text-slate-500 font-medium">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.04]">
+          <tbody className="divide-y divide-slate-100">
             {users.map((u) => (
-              <tr key={u.user_id} className="hover:bg-white/[0.02] transition-colors">
+              <tr key={u.user_id} className="hover:bg-slate-50 transition-colors">
                 <td className="py-3 px-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-white font-medium truncate max-w-[140px]">{u.full_name || "—"}</span>
+                    <span className="text-slate-700 font-medium">{u.full_name || u.email?.split('@')[0] || "N/A"}</span>
                     {u.is_new_7h === true && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-[0_0_8px_rgba(52,211,153,0.15)]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                         New – 7h
                       </span>
                     )}
                   </div>
                 </td>
-                <td className="py-3 px-2 text-gray-400 text-xs truncate max-w-[160px]">{u.email || "—"}</td>
-                <td className="py-3 px-2 text-gray-300 text-xs">{u.academic_year || u.academic_level || "—"}</td>
+                <td className="py-3 px-2 text-slate-500 text-xs">{u.email || "No Email"}</td>
+                <td className="py-3 px-2 text-slate-600 text-xs">{u.academic_level || u.academic_year || "Not Specified"}</td>
                 <td className="py-3 px-2 text-center">
-                  <span className="text-amber-400 text-xs font-medium">{u.streak_days || 0}d</span>
+                  <span className="text-amber-500 text-xs font-medium">{u.streak_days || 0}d</span>
                 </td>
-                <td className="py-3 px-2 text-center text-gold text-xs font-medium">{u.points || 0}</td>
+                <td className="py-3 px-2 text-center text-purple-600 text-xs font-medium">{u.points || 0}</td>
                 <td className="py-3 px-2 text-center">
-                  <span className={`inline-flex items-center gap-1 text-[10px] ${u.is_new_7h === true ? "text-emerald-400" : "text-gray-500"}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${u.is_new_7h === true ? "bg-emerald-400" : "bg-gray-500"}`} />
+                  <span className={`inline-flex items-center gap-1 text-[10px] ${u.is_new_7h === true ? "text-emerald-600" : "text-slate-400"}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${u.is_new_7h === true ? "bg-emerald-500" : "bg-slate-300"}`} />
                     {u.is_new_7h === true ? "New" : "Existing"}
                   </span>
                 </td>
@@ -368,46 +368,46 @@ const ActiveUsersModal = ({ isOpen, onClose, users }: {
 
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="glass-premium rounded-2xl border border-white/[0.08] w-full max-w-2xl max-h-[80vh] flex flex-col shadow-[0_32px_64px_rgba(0,0,0,0.6)]" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between p-5 border-b border-white/[0.06] shrink-0">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm" onClick={onClose}>
+      <div className="bg-white rounded-2xl border border-slate-200 w-full max-w-2xl max-h-[80vh] flex flex-col shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between p-5 border-b border-slate-100 shrink-0">
           <div className="flex items-center gap-2">
-            <Activity className="w-5 h-5 text-emerald-400" />
-            <h2 className="text-lg font-bold text-white">Activity Details (Last 24 hours)</h2>
+            <Activity className="w-5 h-5 text-emerald-500" />
+            <h2 className="text-lg font-bold text-slate-800">Activity Details (Last 24 hours)</h2>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/5 text-gray-400 hover:text-white transition-colors">
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
         <div className="overflow-y-auto p-5 space-y-5">
           {empty ? (
-            <p className="text-gray-500 text-center py-8 text-sm">No active users in the last 24 hours</p>
+            <p className="text-slate-400 text-center py-8 text-sm">No active users in the last 24 hours</p>
           ) : buckets.map((bucket) => (
             <div key={bucket.key} className="space-y-2">
-              <h3 className="text-sm font-semibold text-gray-300 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                 {bucket.key === "now" ? (
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_rgba(52,211,153,0.5)]" />
-                ) : <Clock className="w-4 h-4 text-gray-500" />}
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                ) : <Clock className="w-4 h-4 text-slate-400" />}
                 {bucket.label}
-                <span className="text-xs font-normal text-gray-500">({bucket.users.length})</span>
+                <span className="text-xs font-normal text-slate-400">({bucket.users.length})</span>
               </h3>
               {bucket.users.length === 0 ? (
-                <p className="text-gray-500 text-sm py-2 px-3 rounded-lg bg-white/[0.02]">No users in this period</p>
+                <p className="text-slate-400 text-sm py-2 px-3 rounded-lg bg-slate-50">No users in this period</p>
               ) : (
                 <div className="space-y-1">
                   {bucket.users.map((u) => {
                     const signInTime = new Date(u.last_sign_in_at!).getTime();
                     const diff = isNaN(signInTime) ? Infinity : Date.now() - signInTime;
                     return (
-                      <div key={u.user_id} className="flex items-center justify-between p-3 rounded-lg bg-white/[0.02] hover:bg-white/[0.04] transition-colors">
+                      <div key={u.user_id} className="flex items-center justify-between p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors">
                         <div className="flex items-center gap-3 min-w-0">
-                          {bucket.key === "now" && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />}
+                          {bucket.key === "now" && <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />}
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-white truncate">{u.full_name || "—"}</p>
-                            <p className="text-xs text-gray-500 truncate">{u.email || "—"}</p>
+                            <p className="text-sm font-medium text-slate-700 truncate">{u.full_name || "—"}</p>
+                            <p className="text-xs text-slate-400 truncate">{u.email || "—"}</p>
                           </div>
                         </div>
-                        <span className="text-[11px] text-emerald-400/80 shrink-0 ml-2">{bucket.relativeLabel(diff)}</span>
+                        <span className="text-[11px] text-emerald-600 shrink-0 ml-2">{bucket.relativeLabel(diff)}</span>
                       </div>
                     );
                   })}
@@ -416,8 +416,8 @@ const ActiveUsersModal = ({ isOpen, onClose, users }: {
             </div>
           ))}
         </div>
-        <div className="p-4 border-t border-white/[0.06] flex justify-center shrink-0">
-          <button onClick={onClose} className="px-6 py-2 rounded-lg text-sm font-medium border border-white/10 text-gray-300 hover:text-white hover:border-white/20 transition-colors">
+        <div className="p-4 border-t border-slate-100 flex justify-center shrink-0">
+          <button onClick={onClose} className="px-6 py-2 rounded-lg text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
             Close
           </button>
         </div>
@@ -477,6 +477,8 @@ export const AdminAnalyticsPage = ({
       const processedUsers = rawUsers.map((u) => {
         const first = u.first_name != null ? String(u.first_name) : "";
         const last = u.last_name != null ? String(u.last_name) : "";
+        const meta = (u.user_metadata ?? u.raw_user_meta_data ?? {}) as Record<string, unknown>;
+        const metaFullName = meta.full_name != null ? String(meta.full_name) : "";
         const regAt = (u.registered_at ?? u.created_at ?? "") as string;
         const userId = String(u.user_id ?? u.id ?? "");
         const profile = profileMap.get(userId);
@@ -485,8 +487,8 @@ export const AdminAnalyticsPage = ({
           email: u.email != null ? String(u.email) : null,
           full_name: u.full_name
             ? String(u.full_name)
-            : first || last
-              ? `${first} ${last}`.trim()
+            : metaFullName || first || last
+              ? `${metaFullName || first} ${!metaFullName && last ? last : ""}`.trim()
               : null,
           role: String(u.user_role ?? u.role ?? ""),
           academic_year: profile?.academic_level ?? (u.academic_year != null ? String(u.academic_year) : u.year != null ? String(u.year) : null),
@@ -570,32 +572,32 @@ export const AdminAnalyticsPage = ({
   return (
     <div className="space-y-6" dir="ltr">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold/20 to-gold/5 border border-gold/20 flex items-center justify-center">
-          <Sparkles className="w-5 h-5 text-gold" />
+        <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+          <Sparkles className="w-5 h-5" />
         </div>
         <div>
-          <h1 className="text-xl font-bold text-white">Admin Analytics Dashboard</h1>
-          <p className="text-sm text-gray-500">Live platform metrics powered by Supabase</p>
+          <h1 className="text-xl font-bold text-slate-800">Admin Analytics Dashboard</h1>
+          <p className="text-sm text-slate-400">Live platform metrics powered by Supabase</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <button
           onClick={() => setActiveDetailsOpen(true)}
-          className="glass-premium rounded-xl p-5 border-white/[0.06] cursor-pointer hover:scale-[102%] transition-all duration-200 active:scale-95 text-left w-full"
+          className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm cursor-pointer hover:shadow-md transition-all duration-200 active:scale-[98%] text-left w-full"
         >
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs text-gray-400 font-medium">Active Users (24h)</span>
-            <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-              <Activity className="w-4 h-4 text-emerald-400" />
+            <span className="text-xs text-slate-500 font-medium">Active Users (24h)</span>
+            <div className="p-2 rounded-lg bg-emerald-50">
+              <Activity className="w-4 h-4 text-emerald-500" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-white">{stats?.active_today ?? 0}</div>
-          <div className="text-[10px] text-gray-500 mt-1">Users active in the last 24 hours</div>
+          <div className="text-2xl font-bold text-slate-800">{stats?.active_today ?? 0}</div>
+          <div className="text-[10px] text-slate-400 mt-1">Users active in the last 24 hours</div>
         </button>
-        <MetricCard label="Total Students" value={stats?.total_students ?? 0} icon={GraduationCap} iconBg="bg-blue-500/10" iconColor="text-blue-400" desc="Registered student profiles" />
-        <MetricCard label="Platform Engagement" value={stats?.total_points_awarded ?? 0} icon={Zap} iconBg="bg-purple-500/10" iconColor="text-purple-400" desc="Total XP awarded to students" />
-        <MetricCard label="AI Assistant Messages" value={stats?.total_messages ?? 0} icon={Sparkles} iconBg="bg-gold/10" iconColor="text-gold" desc="Total AI chat interactions" />
+        <MetricCard label="Total Students" value={stats?.total_students ?? 0} icon={GraduationCap} iconBg="bg-purple-50" iconColor="text-purple-600" desc="Registered student profiles" />
+        <MetricCard label="Platform Engagement" value={stats?.total_points_awarded ?? 0} icon={Zap} iconBg="bg-amber-50" iconColor="text-amber-600" desc="Total XP awarded to students" />
+        <MetricCard label="AI Assistant Messages" value={stats?.total_messages ?? 0} icon={Sparkles} iconBg="bg-indigo-50" iconColor="text-indigo-600" desc="Total AI chat interactions" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -609,7 +611,7 @@ export const AdminAnalyticsPage = ({
       <ActiveUsersModal isOpen={isActiveDetailsOpen} onClose={handleCloseModal} users={users} />
 
       <div className="flex justify-center">
-        <button onClick={() => onNavigate("home")} className="px-6 py-2.5 rounded-lg text-sm font-medium flex items-center gap-2 border border-gold/30 text-gold hover:bg-gold/10 transition-colors">
+        <button onClick={() => onNavigate("home")} className="px-6 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
           <Home className="w-4 h-4" />
           Return to Home
         </button>

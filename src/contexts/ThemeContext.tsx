@@ -15,8 +15,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const saved = localStorage.getItem('theme') as Theme | null;
     if (saved) return saved;
     
-    // Default to dark mode (prestigious platform style)
-    return 'dark';
+    // Default to light mode (bright, modern platform style)
+    return 'light';
   });
 
   useEffect(() => {

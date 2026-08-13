@@ -1,68 +1,67 @@
 // Supabase Error Handler Utility
-// Phase 7: Enhanced Error Handling
+// Production-hardened: NEVER exposes raw error messages, DB codes, or stack traces to clients
 
-export const handleSupabaseError = (error: any): string => {
-  console.error('Supabase Error:', {
-    message: error.message,
-    details: error.details,
-    hint: error.hint,
-    code: error.code,
-    fullError: error
-  });
-
-  // Custom error messages in Arabic and English
-  const errorMessages: { [key: string]: { ar: string; en: string } } = {
-    '23505': { 
-      ar: 'هذا السجل موجود بالفعل', 
-      en: 'This record already exists' 
-    },
-    '42501': { 
-      ar: 'لا تملك صلاحيات كافية', 
-      en: 'Insufficient permissions' 
-    },
-    'PGRST116': { 
-      ar: 'لم يتم العثور على البيانات', 
-      en: 'Data not found' 
-    },
-    'PGRST301': { 
-      ar: 'خطأ في طلب البيانات', 
-      en: 'Error in data request' 
-    },
-    '22P02': { 
-      ar: 'تنسيق البيانات غير صحيح', 
-      en: 'Invalid data format' 
-    },
-  };
-
-  const lang = 'en'; // Default to English
-  const errorCode = error.code || '';
-  
-  if (errorMessages[errorCode]) {
-    return errorMessages[errorCode][lang];
-  }
-
-  // Default error message
-  return error.message || 'An unexpected error occurred';
+/**
+ * Sanitized error message mapping by PostgreSQL error code.
+ * Returns only generic user-facing messages — no internal details.
+ */
+const SAFE_ERROR_MESSAGES: Record<string, string> = {
+  '23505': 'This record already exists',
+  '42501': 'Insufficient permissions',
+  'PGRST116': 'Data not found',
+  'PGRST301': 'Error in data request',
+  '22P02': 'Invalid data format',
+  '23503': 'This record is referenced by other data',
+  '23502': 'Required field is missing',
+  '42P01': 'Internal error',
+  'PGRST204': 'No data found',
 };
 
+/**
+ * Returns a safe, generic error message for display to users.
+ * NEVER returns raw error.message, error.details, error.hint, or error.code.
+ */
+export const handleSupabaseError = (error: any): string => {
+  // Log full error details server-side only (stripped from production by Terser)
+  if (import.meta.env.DEV) {
+    console.error('Supabase Error:', {
+      message: error?.message,
+      details: error?.details,
+      hint: error?.hint,
+      code: error?.code,
+    });
+  }
+
+  const errorCode = error?.code || '';
+
+  // Map known PostgreSQL/PostgREST codes to safe messages
+  if (SAFE_ERROR_MESSAGES[errorCode]) {
+    return SAFE_ERROR_MESSAGES[errorCode];
+  }
+
+  // Never expose raw error.message — always return a generic fallback
+  return 'An error occurred while processing your request';
+};
+
+/**
+ * Logs error context for debugging (stripped from production builds by Terser/esbuild).
+ */
 export const logError = (context: string, error: any) => {
-  console.error(`[${context}]`, {
-    timestamp: new Date().toISOString(),
-    error: {
-      message: error.message,
-      code: error.code,
-      details: error.details,
-      hint: error.hint
-    }
-  });
+  if (import.meta.env.DEV) {
+    console.error(`[${context}]`, {
+      timestamp: new Date().toISOString(),
+      code: error?.code,
+      // Intentionally omit message, details, hint to prevent accidental exposure
+    });
+  }
 };
 
 export const isNetworkError = (error: any): boolean => {
-  return !error.code && !error.message;
+  return !error?.code && !error?.message;
 };
 
 export const isAuthError = (error: any): boolean => {
-  return error.code === 'PGRST301' || 
-         error.message?.includes('JWT') ||
-         error.message?.includes('auth');
+  return error?.code === 'PGRST301' ||
+         error?.message?.includes('JWT') ||
+         error?.message?.includes('auth');
 };

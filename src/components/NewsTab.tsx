@@ -78,26 +78,31 @@ export function NewsTab({
     return (
       <div className="space-y-4">
         <div className="flex justify-between items-center">
-          <h2 className="text-lg font-semibold text-white">
-            News & Announcements
-          </h2>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+              <Newspaper className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-bold text-slate-800">
+              News & Announcements
+            </h2>
+          </div>
           <button
             onClick={() => onSetShowAddNews(true)}
-            className="btn-gold-primary flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg"
+            className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-purple-100 transition-all"
           >
             <Plus className="w-4 h-4" />
             Add News
           </button>
         </div>
 
-        <div className="glass-premium rounded-2xl p-12 text-center border-white/[0.06]">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
-            <Newspaper className="w-8 h-8 text-gray-600" />
+        <div className="bg-slate-50/40 border border-slate-100 rounded-2xl p-12 text-center">
+          <div className="bg-purple-50 text-purple-600 p-6 rounded-full inline-block mb-4 shadow-sm">
+            <Newspaper className="w-8 h-8" />
           </div>
-          <h3 className="text-lg font-medium text-zinc-300 mb-2">
+          <h3 className="text-xl font-bold text-slate-800 mb-2">
             No News Yet
           </h3>
-          <p className="text-zinc-500">
+          <p className="text-sm text-slate-400 mt-1">
             No news has been added yet
           </p>
         </div>
@@ -110,16 +115,16 @@ export function NewsTab({
       {/* Header */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-gold/20 to-gold/5 border border-gold/20 flex items-center justify-center">
-            <Newspaper className="w-4 h-4 text-gold" />
+          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <Newspaper className="w-5 h-5" />
           </div>
-          <h2 className="text-lg font-semibold text-white">
-            News & Announcements <span className="text-zinc-500 font-normal">({filteredNews.length} of {news.length})</span>
+          <h2 className="text-xl font-bold text-slate-800">
+            News & Announcements <span className="text-purple-600 font-semibold">({filteredNews.length} of {news.length})</span>
           </h2>
         </div>
         <button
           onClick={() => onSetShowAddNews(true)}
-          className="btn-gold-primary flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg"
+          className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-purple-100 transition-all"
         >
           <Plus className="w-4 h-4" />
           Add News
@@ -127,18 +132,18 @@ export function NewsTab({
       </div>
 
       {/* Search and Filters */}
-      <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
+      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
         <div className="flex flex-col sm:flex-row gap-4">
           {/* Search */}
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search by title, content, or type..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="gold-input w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
               />
             </div>
           </div>
@@ -148,11 +153,11 @@ export function NewsTab({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 w-full px-3 py-2.5 rounded-lg text-sm"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
             >
-              <option value="all" className="bg-zinc-900 text-zinc-100">All Statuses</option>
-              <option value="active" className="bg-zinc-900 text-zinc-100">Active</option>
-              <option value="inactive" className="bg-zinc-900 text-zinc-100">Inactive</option>
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
             </select>
           </div>
         </div>
@@ -161,14 +166,14 @@ export function NewsTab({
       {/* News List */}
       <div className="space-y-3">
         {currentNews.length === 0 ? (
-          <div className="glass-premium rounded-2xl p-12 text-center border-white/[0.06]">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
-              <Newspaper className="w-8 h-8 text-gray-600" />
+          <div className="bg-slate-50/40 border border-slate-100 rounded-2xl p-12 text-center">
+            <div className="bg-purple-50 text-purple-600 p-6 rounded-full inline-block mb-4 shadow-sm">
+              <Newspaper className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-medium text-zinc-300 mb-2">
+            <h3 className="text-xl font-bold text-slate-800 mb-2">
               No Results
             </h3>
-            <p className="text-zinc-500">
+            <p className="text-sm text-slate-400">
               No news matches the selected search criteria
             </p>
           </div>
@@ -176,41 +181,41 @@ export function NewsTab({
           currentNews.map((item) => (
             <div
               key={item.id}
-              className="glass-premium rounded-xl p-5 border-white/[0.06] hover:border-gold/[0.12] transition-all duration-300 group"
+              className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-purple-200 transition-all duration-200 group"
             >
               <div className="flex flex-col gap-2 md:flex-row md:justify-between items-start mb-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-base font-semibold text-white">
+                    <h3 className="text-base font-semibold text-slate-800">
                       {item.title}
                     </h3>
                     <span
                       className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${
                         item.is_active
-                          ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                          : "bg-gray-500/10 text-gray-400 border border-gray-500/20"
+                          ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                          : "bg-slate-100 text-slate-500 border border-slate-200"
                       }`}
                     >
                       <span className={`status-dot ${item.is_active ? 'approved' : 'inactive'}`} />
                       {item.is_active ? "Active" : "Inactive"}
                     </span>
                   </div>
-                  <p className="text-zinc-300 mb-3 text-sm leading-relaxed">
+                  <p className="text-slate-500 mb-3 text-sm leading-relaxed">
                     {item.content.length > 200
                       ? `${item.content.substring(0, 200)}...`
                       : item.content}
                   </p>
-                  <div className="flex gap-2 text-xs text-zinc-500">
+                  <div className="flex gap-2 text-xs text-slate-400">
                     <span>Type: {item.type}</span>
                   </div>
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row sm:gap-2 ml-0 sm:ml-4">
                   <button
                     onClick={() => onToggleStatus(item.id, !item.is_active)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
                       item.is_active
-                        ? "btn-danger-luxury"
-                        : "btn-success-luxury"
+                        ? "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100"
+                        : "bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100"
                     }`}
                   >
                     {item.is_active ? "Deactivate" : "Activate"}
@@ -218,15 +223,15 @@ export function NewsTab({
                   {(adminRole === "admin" || adminRole === "super_admin") && (
                     <button
                       onClick={() => onDeleteNews(item.id)}
-                      className="btn-danger-luxury px-3 py-1.5 rounded-lg text-xs font-medium"
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors"
                     >
                       <Trash className="w-3.5 h-3.5 inline mr-1" /> Delete
                     </button>
                   )}
                 </div>
               </div>
-              <div className="divider-gold my-2" />
-              <div className="text-xs text-zinc-500">
+              <div className="h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent my-2" />
+              <div className="text-xs text-slate-400">
                 Published:{" "}
                 {item.created_at
                   ? new Date(item.created_at).toLocaleDateString("en-US")
@@ -238,9 +243,9 @@ export function NewsTab({
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
+          <div className="bg-white rounded-xl p-4 border border-slate-100 shadow-sm">
             <div className="flex items-center justify-between">
-              <div className="text-sm text-zinc-300">
+              <div className="text-sm text-slate-500">
                 Showing {startIndex + 1}-{Math.min(endIndex, filteredNews.length)}{" "}
                 of {filteredNews.length} items
               </div>
@@ -250,7 +255,7 @@ export function NewsTab({
                     setCurrentPage((prev) => Math.max(prev - 1, 1))
                   }
                   disabled={currentPage === 1}
-                  className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 hover:text-gold"
+                  className="p-2 rounded-lg border border-slate-200 hover:border-purple-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 text-slate-400 hover:text-purple-600 hover:bg-purple-50"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -272,10 +277,10 @@ export function NewsTab({
                       <button
                         key={pageNum}
                         onClick={() => setCurrentPage(pageNum)}
-                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 ${
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                           currentPage === pageNum
-                            ? "bg-gold/20 text-gold border border-gold/30 shadow-[0_0_12px_rgba(226,183,85,0.08)]"
-                            : "border border-white/[0.06] text-gray-400 hover:text-gold hover:border-gold/30 hover:bg-gold/5"
+                            ? "bg-purple-600 text-white border border-purple-600 shadow-sm"
+                            : "border border-slate-200 text-slate-500 hover:text-purple-600 hover:border-purple-300 hover:bg-purple-50"
                         }`}
                       >
                         {pageNum}
@@ -289,7 +294,7 @@ export function NewsTab({
                     setCurrentPage((prev) => Math.min(prev + 1, totalPages))
                   }
                   disabled={currentPage === totalPages}
-                  className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 hover:text-gold"
+                  className="p-2 rounded-lg border border-slate-200 hover:border-purple-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 text-slate-400 hover:text-purple-600 hover:bg-purple-50"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>

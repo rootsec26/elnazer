@@ -1069,8 +1069,13 @@ export type Database = {
           code: string
           is_used: boolean
           used_by: string | null
+          used_by_email: string | null
+          device_id: string | null
+          expires_at: string | null
           created_at: string
           used_at: string | null
+          created_by_name: string | null
+          created_by_email: string | null
         }
         Insert: {
           id?: string
@@ -1078,8 +1083,13 @@ export type Database = {
           code: string
           is_used?: boolean
           used_by?: string | null
+          used_by_email?: string | null
+          device_id?: string | null
+          expires_at?: string | null
           created_at?: string
           used_at?: string | null
+          created_by_name?: string | null
+          created_by_email?: string | null
         }
         Update: {
           id?: string
@@ -1087,8 +1097,13 @@ export type Database = {
           code?: string
           is_used?: boolean
           used_by?: string | null
+          used_by_email?: string | null
+          device_id?: string | null
+          expires_at?: string | null
           created_at?: string
           used_at?: string | null
+          created_by_name?: string | null
+          created_by_email?: string | null
         }
       }
       global_banner: {
@@ -1321,8 +1336,9 @@ export type AISummary = Database['public']['Tables']['ai_summaries']['Row'];
 export type MessageWithSender = Message & {
   sender: {
     id: string;
-    email: string;
-    raw_user_meta_data: any;
+    email: string | null;
+    full_name: string | null;
+    avatar_url?: string | null;
   } | null;
 };
 

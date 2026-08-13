@@ -120,7 +120,7 @@ export default async function handler(req: any, res: any) {
     const data = await response.json();
 
     if (!response.ok) {
-      return res.status(response.status).json({ error: data.msg || data.error || data.message || 'Failed to create user via Admin API' });
+      return res.status(response.status).json({ error: 'Registration failed. Please try again.' });
     }
 
     return res.status(200).json({ user: data });

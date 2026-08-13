@@ -451,43 +451,43 @@ export function AdminDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-obsidian flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
-            <div className="animate-spin rounded-full h-14 w-14 border-2 border-gold/30 border-t-gold" />
+            <div className="animate-spin rounded-full h-14 w-14 border-2 border-purple-200 border-t-purple-600" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-gold" />
+              <Sparkles className="w-5 h-5 text-purple-600" />
             </div>
           </div>
-          <div className="text-sm text-gray-400">Loading admin dashboard...</div>
+          <div className="text-sm text-slate-500">Loading admin dashboard...</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6" dir="ltr">
+    <div className="min-h-screen bg-slate-50/80 text-slate-800 p-6" dir="ltr">
       {/* Premium Header */}
-      <div className="glass-premium rounded-2xl p-6 border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+      <div className="bg-white border border-slate-100 shadow-sm rounded-3xl p-6 md:p-8 mb-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold/20 to-gold/5 border border-gold/20 flex items-center justify-center shadow-[0_0_20px_rgba(226,183,85,0.08)]">
-              <Shield className="w-6 h-6 text-gold" />
+            <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+              <Shield className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">
                 Admin Dashboard
               </h1>
-              <p className="text-sm text-gray-400 mt-0.5">
+              <p className="text-sm text-slate-500 mt-0.5">
                 Manage and review content, news, and quizzes
               </p>
             </div>
           </div>
 
-          {/* Premium Filter Bar */}
-          <div className="flex flex-wrap gap-2 bg-white/[0.03] p-3 rounded-xl border border-white/[0.06] shadow-inner">
-            <div className="flex items-center gap-2 text-sm font-medium text-gray-400 mr-2">
-              <Filter className="w-4 h-4 text-gold/60" />
+          {/* Filter Bar */}
+          <div className="flex flex-wrap gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <div className="flex items-center gap-2 text-sm font-medium text-slate-500 mr-2">
+              <Filter className="w-4 h-4 text-purple-500" />
               <span>Filter:</span>
             </div>
 
@@ -496,7 +496,7 @@ export function AdminDashboard() {
               onChange={(e) =>
                 setGlobalFilters((prev) => ({ ...prev, year: e.target.value }))
               }
-              className="gold-select text-sm px-3 py-2 rounded-lg"
+              className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
             >
               <option value="">All Levels</option>
               {ACADEMIC_LEVELS.map((level) => (
@@ -514,7 +514,7 @@ export function AdminDashboard() {
                   department: e.target.value,
                 }))
               }
-              className="gold-select text-sm px-3 py-2 rounded-lg"
+              className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
             >
               <option value="">All Departments</option>
               {DEPARTMENTS.map((dept) => (
@@ -532,7 +532,7 @@ export function AdminDashboard() {
                   subject: e.target.value,
                 }))
               }
-              className="gold-select text-sm px-3 py-2 rounded-lg"
+              className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
             >
               <option value="">All Subjects</option>
               <option value="English">English</option>
@@ -545,7 +545,7 @@ export function AdminDashboard() {
                 onClick={() =>
                   setGlobalFilters({ subject: "", department: "", year: "" })
                 }
-                className="p-1.5 text-gray-500 hover:text-red-400 transition-colors rounded-lg hover:bg-red-500/10"
+                className="p-1.5 text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
                 title="Clear Filters"
               >
                 <X className="w-4 h-4" />
@@ -566,11 +566,11 @@ export function AdminDashboard() {
           canAccessCourses={canAccessCourses}
         />
 
-        <div className="flex-1 min-w-0 glass-premium rounded-2xl p-4 sm:p-6 border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.3)] transition-colors">
+        <div className="flex-1 min-w-0 bg-white border border-slate-100 shadow-sm rounded-3xl p-4 sm:p-6 transition-colors">
           {/* Assistant Admin Mode badge */}
           {adminRole === "admin" && (
             <div className="mb-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gold bg-gold/[0.08] border border-gold/20 rounded-full shadow-[0_0_12px_rgba(226,183,85,0.06)]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full">
                 <Shield className="w-3 h-3" />
                 Assistant Admin Mode — Limited Access
               </span>

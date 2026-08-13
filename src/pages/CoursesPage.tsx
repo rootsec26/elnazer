@@ -1,18 +1,8 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { supabase } from "../lib/supabase";
-import { useAuth } from "../contexts/AuthContext";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Button,
-  Badge,
-} from "../components/ui";
-import { GraduationCap, Users, Star, Search } from "lucide-react";
-import { normalizeAcademicLevel } from "../constants/academic";
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
+import { normalizeAcademicLevel } from '../constants/academic';
 
 interface Course {
   id: string;
@@ -26,6 +16,73 @@ interface Course {
   instructor_name?: string;
   average_rating?: number;
   total_students?: number;
+  lessons_count?: number;
+  is_enrolled?: boolean;
+}
+
+const GRADIENT_POOL = [
+  'from-purple-900 to-indigo-900',
+  'from-slate-900 to-purple-950',
+  'from-blue-950 to-slate-900',
+  'from-indigo-900 to-blue-950',
+  'from-violet-900 to-purple-950',
+];
+
+function SkeletonCard() {
+  return (
+    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden animate-pulse">
+      <div className="h-44 bg-slate-200" />
+      <div className="p-6 space-y-4">
+        <div className="h-4 bg-slate-200 rounded-full w-1/3" />
+        <div className="h-5 bg-slate-200 rounded-full w-3/4" />
+        <div className="space-y-2">
+          <div className="h-3 bg-slate-100 rounded-full w-full" />
+          <div className="h-3 bg-slate-100 rounded-full w-2/3" />
+        </div>
+        <div className="flex justify-between pt-3 border-t border-slate-100">
+          <div className="h-3 bg-slate-100 rounded-full w-1/4" />
+          <div className="h-3 bg-slate-100 rounded-full w-1/4" />
+          <div className="h-3 bg-slate-100 rounded-full w-1/4" />
+        </div>
+        <div className="h-10 bg-slate-200 rounded-2xl w-full" />
+      </div>
+    </div>
+  );
+}
+
+function SkeletonPage() {
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
+      <div className="w-full rounded-3xl bg-gradient-to-r from-[#0d0722] via-[#150a35] to-[#200c4d] min-h-[260px] md:min-h-[300px] animate-pulse relative overflow-hidden border border-purple-900/20">
+        <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-4 items-center p-6 md:p-10 relative z-10">
+          <div className="md:col-span-7 lg:col-span-8 space-y-3.5">
+            <div className="h-5 bg-white/10 rounded-full w-48" />
+            <div className="h-8 bg-white/10 rounded-full w-80" />
+            <div className="h-3 bg-white/10 rounded-full w-64" />
+          </div>
+          <div className="md:col-span-5 lg:col-span-4 flex justify-end">
+            <div className="w-full max-w-[280px] md:max-w-none h-[200px] md:h-[250px] rounded-2xl bg-white/5" />
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm animate-pulse flex items-center justify-between">
+            <div className="space-y-2">
+              <div className="h-3 bg-slate-200 rounded-full w-28" />
+              <div className="h-7 bg-slate-200 rounded-full w-32" />
+            </div>
+            <div className="w-12 h-12 bg-slate-100 rounded-2xl" />
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {[1, 2, 3].map((i) => (
+          <SkeletonCard key={i} />
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function CoursesPage() {
@@ -33,67 +90,106 @@ export default function CoursesPage() {
   const { user, isAdmin } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [totalStudents, setTotalStudents] = useState(0);
+  const [welcomeToast, setWelcomeToast] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) {
-      setCourses([]);
-      setLoading(false);
-      return;
-    }
+    if (!welcomeToast) return;
+    const timer = setTimeout(() => setWelcomeToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [welcomeToast]);
 
+  useEffect(() => {
     let cancelled = false;
 
-    const fetchCourses = async () => {
+    const fetchAll = async () => {
       try {
         setLoading(true);
 
-        let query = supabase.from("courses").select("*");
+        let query = supabase.from('courses').select('*');
 
         if (!isAdmin) {
-          query = query.eq("is_published", true);
+          query = query.eq('is_published', true);
 
           const rawLevel = user?.user_metadata?.academic_level;
           const normalizedLevel = normalizeAcademicLevel(rawLevel);
           if (normalizedLevel) {
-            query = query.or(`academic_level.eq.${normalizedLevel},academic_level.is.null`);
+            query = query.or(
+              `academic_level.eq.${normalizedLevel},academic_level.is.null`
+            );
           }
         }
 
-        const { data: coursesData, error } = await query.order("created_at", { ascending: false });
+        const { data: coursesData, error: coursesError } = await query.order(
+          'created_at',
+          { ascending: false }
+        );
 
-        if (error) throw error;
+        if (coursesError) throw coursesError;
 
-        if (coursesData && !cancelled) {
-          const processedCourses = coursesData.map((course) => {
-            const priceNumber =
-              typeof course.price === "number"
-                ? course.price
-                : typeof course.price === "string"
-                  ? Number(course.price)
-                  : 0;
-            return {
-              ...course,
-              price: Number.isFinite(priceNumber) ? priceNumber : 0,
-              instructor_name: "Instructor",
-              average_rating: 0,
-              total_students: 0,
-            };
-          });
+        let enrolledCourseIds: string[] = [];
+        if (user) {
+          const { data: subData } = await supabase
+            .from('enrollments')
+            .select('course_id')
+            .eq('student_id', user.id)
+            .eq('status', 'active');
 
-          setCourses(processedCourses);
+          if (subData) {
+            enrolledCourseIds = subData.map(
+              (s: { course_id: string }) => s.course_id
+            );
+          }
         }
-      } catch (error) {
+
+        const { count: studentCount } = await supabase
+          .from('profiles')
+          .select('id', { count: 'exact', head: true });
+
         if (!cancelled) {
-          console.error("Error fetching courses:", error);
-          setCourses([]);
+          setTotalStudents(studentCount || 0);
+
+          const formatted: Course[] = (coursesData || []).map(
+            (c: Record<string, unknown>) => {
+              const priceNumber =
+                typeof c.price === 'number'
+                  ? c.price
+                  : typeof c.price === 'string'
+                    ? Number(c.price)
+                    : 0;
+              return {
+                id: c.id as string,
+                title: (c.title as string) || 'Untitled Course',
+                description:
+                  (c.description as string) || 'No description provided.',
+                price: Number.isFinite(priceNumber) ? priceNumber : 0,
+                course_image: (c.course_image as string) || null,
+                academic_level: (c.academic_level as string) || null,
+                is_published: (c.is_published as boolean) ?? false,
+                created_at: (c.created_at as string) || '',
+                instructor_name:
+                  (c.instructor_name as string) || 'Instructor',
+                average_rating: (c.average_rating as number) || 0,
+                total_students: (c.total_students as number) || 0,
+                lessons_count: (c.lessons_count as number) || 0,
+                is_enrolled: enrolledCourseIds.includes(c.id as string),
+              };
+            }
+          );
+
+          setCourses(formatted);
         }
+      } catch (err) {
+        console.error('Error fetching courses:', err);
+        if (!cancelled) setCourses([]);
       } finally {
         if (!cancelled) setLoading(false);
       }
     };
 
-    fetchCourses();
+    fetchAll();
 
     return () => {
       cancelled = true;
@@ -101,144 +197,282 @@ export default function CoursesPage() {
   }, [user, isAdmin]);
 
   const filteredCourses = courses.filter((course) => {
-    if (!searchTerm) return true;
-    const term = searchTerm.toLowerCase();
-    return (
-      course.title.toLowerCase().includes(term) ||
-      course.description?.toLowerCase().includes(term)
-    );
+    const matchesSearch =
+      !searchQuery ||
+      course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      course.description?.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesSearch;
   });
 
-  const renderStars = (rating: number) => {
-    return (
-      <div className="flex items-center">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            className={`w-4 h-4 ${
-              star <= rating ? "text-brand-gold fill-brand-gold" : "text-gray-700"
-            }`}
-          />
-        ))}
-        <span className="text-sm text-brand-gray mr-2">
-          ({rating.toFixed(1)})
-        </span>
-      </div>
-    );
-  };
+  const publishedCount = courses.filter((c) => c.is_published).length;
+  const totalLessons = courses.reduce(
+    (sum, c) => sum + (c.lessons_count || 0),
+    0
+  );
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-gold mx-auto mb-4"></div>
-          <p className="text-brand-gray">Loading courses...</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <SkeletonPage />;
 
   return (
-    <div className="max-w-7xl mx-auto p-6">
-      <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold text-white mb-4">Available Courses</h1>
-        <p className="text-xl text-brand-gray">Browse and enroll in our available courses</p>
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8 relative">
+      {/* Welcome Toast */}
+      {welcomeToast && (
+        <div className="fixed top-6 right-6 z-50 animate-in slide-in-from-top-4 fade-in duration-300">
+          <div className="bg-emerald-600 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
+            <span className="text-2xl">✅</span>
+            <div>
+              <p className="font-bold text-sm">Welcome to the course!</p>
+              <p className="text-emerald-100 text-xs">{welcomeToast}</p>
+            </div>
+            <button
+              onClick={() => setWelcomeToast(null)}
+              className="ml-2 text-emerald-200 hover:text-white cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Hero Banner Component */}
+      <div className="w-full rounded-3xl bg-gradient-to-r from-[#0d0722] via-[#150a35] to-[#200c4d] overflow-hidden shadow-xl border border-purple-900/20 relative min-h-[260px] md:min-h-[300px] flex items-center">
+        <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-4 items-center p-6 md:p-10 relative z-10">
+          {/* Left Column: Content */}
+          <div className="md:col-span-7 lg:col-span-7 space-y-3.5 text-left">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-[10px] md:text-xs uppercase tracking-wider">
+              ✦ ACADEMIC COURSES & BUNDLES
+            </div>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-snug">
+              Master English With <br className="hidden sm:block" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-pink-200 to-amber-200">
+                Premium Courses 🎓
+              </span>
+            </h1>
+            <p className="text-purple-200/80 text-xs md:text-sm font-medium leading-relaxed max-w-xl">
+              Explore interactive masterclasses, curriculum bundles, and exam
+              prep courses designed specifically for secondary school success.
+            </p>
+          </div>
+
+          {/* Right Column: Instructor Frame with Animated Rotating Green Light Border */}
+          <div className="md:col-span-5 lg:col-span-5 flex justify-center md:justify-end items-center relative">
+            <div className="relative p-[3px] rounded-2xl overflow-hidden shadow-[0_0_25px_rgba(34,197,94,0.35)] group">
+              <div className="absolute inset-[-100%] bg-[conic-gradient(from_0deg,#22c55e,#10b981,transparent_40%,transparent_60%,#22c55e)] animate-[spin_4s_linear_infinite]" />
+              <div className="relative w-full max-w-[320px] sm:max-w-[360px] md:max-w-none h-[270px] sm:h-[300px] md:h-[330px] rounded-[14px] overflow-hidden bg-[#0d0722] z-10">
+                <img
+                  src="/courses.ai.mido.png"
+                  alt="Mohamed Abdelnabi"
+                  className="w-full h-full object-cover object-[center_top] scale-[1.08]"
+                />
+                <div className="absolute inset-0 bg-radial from-emerald-500/20 via-transparent to-transparent pointer-events-none animate-[pulse_3s_ease-in-out_infinite]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0d0722]/50 via-transparent to-transparent pointer-events-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Background Glow Accents */}
+        <div className="absolute -top-24 -left-24 w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4 mb-8">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-brand-gray" />
+      {/* Stats Dashboard */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              Available Courses
+            </p>
+            <h3 className="text-2xl font-black text-slate-900 mt-1">
+              {publishedCount || courses.length} Bundles
+            </h3>
+          </div>
+          <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 font-bold text-xl">
+            📚
+          </div>
+        </div>
+
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              Active Enrolments
+            </p>
+            <h3 className="text-2xl font-black text-emerald-600 mt-1">
+              {totalStudents.toLocaleString()} Students
+            </h3>
+          </div>
+          <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 font-bold text-xl">
+            👥
+          </div>
+        </div>
+
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              Total Lessons
+            </p>
+            <h3 className="text-2xl font-black text-amber-500 mt-1">
+              {totalLessons} Lessons
+            </h3>
+          </div>
+          <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-500 font-bold text-xl">
+            📖
+          </div>
+        </div>
+      </div>
+
+      {/* Search Bar */}
+      <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
+        <div className="relative flex-1">
+          <svg
+            className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
           <input
             type="text"
-            placeholder="Search courses..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-zinc-800 rounded-lg bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+            placeholder="Search courses, grammar topics, or bundles..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-white transition-all"
           />
         </div>
       </div>
 
+      {/* Course Grid */}
       {filteredCourses.length === 0 ? (
-        <div className="text-center py-12 rounded-xl bg-[#111111] border border-gray-800">
-          <GraduationCap className="w-16 h-16 text-brand-gray mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-white mb-2">No courses available</h3>
-          <p className="text-brand-gray">
-            {searchTerm ? "Try changing your search criteria" : "New courses will be added soon!"}
+        <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm space-y-4">
+          <div className="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto text-3xl">
+            🎓
+          </div>
+          <h3 className="text-xl font-extrabold text-slate-800">
+            No Courses Available
+          </h3>
+          <p className="text-slate-500 text-sm max-w-md mx-auto">
+            {searchQuery
+              ? "We couldn't find any courses matching your search. Try different keywords!"
+              : 'New courses will be added soon — check back later!'}
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCourses.map((course) => (
-            <Card
-              key={course.id}
-              className="cursor-pointer bg-[#111111] border-gray-800 hover:border-brand-gold/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.1)] transition-all duration-300 overflow-hidden"
-              onClick={() => navigate(`/courses/${course.id}`)}
-            >
-              {course.course_image && (
-                <div className="h-48 overflow-hidden">
-                  <img
-                    src={course.course_image}
-                    alt={course.title}
-                    className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                  />
-                </div>
-              )}
-              <CardHeader>
-                <div className="flex justify-between items-start mb-2">
-                  <Badge
-                    variant={course.price === 0 ? "secondary" : "default"}
-                    className={
-                      course.price === 0
-                        ? "bg-brand-gold/10 text-brand-gold border-brand-gold/30"
-                        : "bg-brand-blue/10 text-brand-blue border-brand-blue/30"
-                    }
-                  >
-                    {course.price === 0 ? "Free" : `${course.price} EGP`}
-                  </Badge>
-                </div>
-                <CardTitle className="text-xl line-clamp-2 text-white">
-                  {course.title}
-                </CardTitle>
-                <CardDescription className="line-clamp-3 text-brand-gray">
-                  {course.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {course.average_rating > 0 && renderStars(course.average_rating)}
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="text-sm text-brand-gray">
-                      {course.academic_level || "All Levels"}
-                    </span>
-                    <Button size="sm">View Details</Button>
+          {filteredCourses.map((course, idx) => {
+            const gradient =
+              GRADIENT_POOL[idx % GRADIENT_POOL.length];
+            return (
+              <div
+                key={course.id}
+                onClick={() => navigate(`/courses/${course.id}`)}
+                className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
+              >
+                {course.course_image ? (
+                  <div className="h-44 overflow-hidden">
+                    <img
+                      src={course.course_image}
+                      alt={course.title}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
                   </div>
+                ) : (
+                  <div
+                    className={`h-44 bg-gradient-to-br ${gradient} p-6 relative flex flex-col justify-between text-white`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="bg-white/20 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/20">
+                        {course.academic_level || 'All Levels'}
+                      </span>
+                      <span
+                        className={`text-[11px] font-black px-3 py-1 rounded-full shadow-sm ${
+                          course.price === 0
+                            ? 'bg-emerald-400/90 text-emerald-950'
+                            : 'bg-amber-400/90 text-amber-950'
+                        }`}
+                      >
+                        {course.price === 0
+                          ? '✦ Free'
+                          : `${course.price} EGP`}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-black leading-snug line-clamp-1 group-hover:text-amber-300 transition-colors">
+                        {course.title}
+                      </h3>
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span
+                        className={`text-[11px] font-black px-3 py-1 rounded-full ${
+                          course.price === 0
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        }`}
+                      >
+                        {course.price === 0
+                          ? 'Free'
+                          : `${course.price} EGP`}
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-purple-700 transition-colors">
+                      {course.title}
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
+                      {course.description}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-500 pt-3 border-t border-slate-100">
+                    <span className="flex items-center gap-1">
+                      📖 {course.lessons_count || 0} Lessons
+                    </span>
+                    <span className="flex items-center gap-1">
+                      🎓 {course.academic_level || 'All Levels'}
+                    </span>
+                    <span className="flex items-center gap-1 text-amber-600">
+                      ⭐ {course.average_rating || '—'}
+                    </span>
+                  </div>
+
+                  {course.is_enrolled ? (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setWelcomeToast('You now have full access to all lessons in this course.');
+                        setTimeout(() => navigate(`/courses/${course.id}`), 800);
+                      }}
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3.5 rounded-2xl shadow transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02]"
+                    >
+                      <span>Continue Learning</span>
+                      <span>➔</span>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/courses/${course.id}`);
+                      }}
+                      className="w-full bg-[#0F172A] hover:bg-black text-white font-bold text-xs py-3.5 rounded-2xl shadow transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02]"
+                    >
+                      <span>View Course Details</span>
+                      <span>➔</span>
+                    </button>
+                  )}
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              </div>
+            );
+          })}
         </div>
       )}
-
-      <div className="mt-12 bg-[#111111] border border-gray-800 rounded-xl p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-          <div>
-            <div className="text-2xl font-bold text-brand-gold mb-1">{courses.length}</div>
-            <div className="text-brand-gray">Available Courses</div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-brand-blue mb-1">
-              {courses.filter((c) => c.price === 0).length}
-            </div>
-            <div className="text-brand-gray">Free Courses</div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-brand-gold mb-1">
-              {courses.reduce((sum, c) => sum + (c.total_students || 0), 0)}
-            </div>
-            <div className="text-brand-gray">Enrolled Students</div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

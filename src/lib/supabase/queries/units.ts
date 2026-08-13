@@ -95,7 +95,9 @@ async function getUnitContentCounts(unitId: string): Promise<{
   announcements_count: number;
 }> {
   try {
-    // Fetch all counts in parallel
+    // Primary counts come from the dedicated unit content tables keyed on unit_id.
+    // We use allSettled so a missing table / RLS 403 (e.g. legacy deployments that
+    // only populate `content_items`) never blocks the other counts.
     const [videosCount, filesCount, vocabularyCount, quizzesCount, announcementsCount] = await Promise.all([
       supabase.from('unit_videos').select('id', { count: 'exact', head: true }).eq('unit_id', unitId),
       supabase.from('unit_files').select('id', { count: 'exact', head: true }).eq('unit_id', unitId),
@@ -104,11 +106,28 @@ async function getUnitContentCounts(unitId: string): Promise<{
       supabase.from('unit_announcements').select('id', { count: 'exact', head: true }).eq('unit_id', unitId),
     ]);
 
+    // Fallback/complement: the legacy content_items table (type video/file/quiz)
+    // is still used by the routed UnitPage and the AddVideo/AddFile/AddQuiz forms.
+    let contentItems: { unit_id: string | null; type: string }[] = [];
+    try {
+      const { data, error } = await supabase
+        .from('content_items')
+        .select('unit_id, type')
+        .eq('unit_id', unitId);
+      if (!error && data) contentItems = data;
+    } catch (err) {
+      console.warn('Error fetching content_items counts:', err);
+    }
+
+    const countType = (type: string) => contentItems.filter((i) => i.type === type).length;
+
     return {
-      videos_count: videosCount.count || 0,
-      files_count: filesCount.count || 0,
+      // Merge the two sources without double counting identical content:
+      // use the larger count when both storage models are populated.
+      videos_count: Math.max(videosCount.count || 0, countType('video')),
+      files_count: Math.max(filesCount.count || 0, countType('file')),
+      quizzes_count: Math.max(quizzesCount.count || 0, countType('quiz')),
       vocabulary_count: vocabularyCount.count || 0,
-      quizzes_count: quizzesCount.count || 0,
       announcements_count: announcementsCount.count || 0,
     };
   } catch (error) {

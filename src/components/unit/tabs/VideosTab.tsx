@@ -12,6 +12,7 @@ interface CourseVideo {
   title: string;
   description: string | null;
   video_url: string;
+  image_url?: string | null;
   language?: "ar" | "en";
   duration: number | null;
   order_index: number;
@@ -70,6 +71,7 @@ export default function VideosTab({
     title: "",
     description: "",
     video_url: "",
+    image_url: "",
     language: "en" as "ar" | "en",
     lecture_code_id: ""
   });
@@ -131,7 +133,7 @@ export default function VideosTab({
 
       toast.success("Video added successfully");
       setShowAddModal(false);
-      setNewVideo({ title: "", description: "", video_url: "", language: "en", lecture_code_id: "" });
+      setNewVideo({ title: "", description: "", video_url: "", image_url: "", language: "en", lecture_code_id: "" });
       setVideoUploadMode("upload");
       setUploadedVideoFileName("");
       setContentTarget(defaultContentTarget);
@@ -159,35 +161,10 @@ export default function VideosTab({
     }
   };
 
-  const [restrictionCheckIds, setRestrictionCheckIds] = useState<Set<string>>(new Set());
-
-  const handleVideoClick = async (video: CourseVideo) => {
+  const handleVideoClick = (video: CourseVideo) => {
     if (!user) {
       window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
       return;
-    }
-
-    // Check admin content restrictions (user_content_restrictions table)
-    const checkKey = `video-${video.id}`;
-    if (!restrictionCheckIds.has(checkKey)) {
-      try {
-        const { data: restriction } = await supabase
-          .from('user_content_restrictions')
-          .select('is_blocked')
-          .eq('user_id', user.id)
-          .eq('content_id', video.id)
-          .eq('content_type', 'video')
-          .eq('is_blocked', true)
-          .maybeSingle();
-
-        if (restriction) {
-          toast.error('Access to this specific lesson has been restricted by Admin.');
-          return;
-        }
-        setRestrictionCheckIds(prev => new Set(prev).add(checkKey));
-      } catch {
-        // If restriction check fails, allow access (fail open)
-      }
     }
 
     const lockKey = `video-${video.id}`;
@@ -282,8 +259,15 @@ export default function VideosTab({
                   className={`aspect-video bg-slate-100 dark:bg-slate-900 relative video-protected-container overflow-hidden ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                   onClick={() => !isLocked && handleVideoClick(video)}
                 >
-                  {/* YouTube Thumbnail */}
-                  {video.video_url && isYouTubeUrl(video.video_url) && (
+                  {/* Cover Image / YouTube Thumbnail */}
+                  {video.image_url ? (
+                    <img
+                      src={video.image_url}
+                      alt=""
+                      className="absolute inset-0 w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : video.video_url && isYouTubeUrl(video.video_url) ? (
                     <img
                       src={`https://img.youtube.com/vi/${getYouTubeVideoId(video.video_url)}/maxresdefault.jpg`}
                       alt=""
@@ -297,7 +281,7 @@ export default function VideosTab({
                       }}
                       loading="lazy"
                     />
-                  )}
+                  ) : null}
 
                   {/* Dark Hover Overlay */}
                   {!isLocked && (
@@ -492,6 +476,17 @@ export default function VideosTab({
                     />
                   </div>
                 )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-zinc-300 mb-1">Cover Image URL (optional)</label>
+                <input
+                  type="text"
+                  value={newVideo.image_url}
+                  onChange={(e) => setNewVideo({ ...newVideo, image_url: e.target.value })}
+                  className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                  placeholder="https://example.com/video-cover.jpg"
+                />
+                <p className="text-xs text-zinc-500 mt-1">Paste an external image link. Empty = no image.</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-zinc-300 mb-1">Language</label>

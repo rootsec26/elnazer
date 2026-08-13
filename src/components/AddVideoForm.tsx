@@ -13,6 +13,7 @@ interface AddVideoFormProps {
 export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: AddVideoFormProps) {
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,10 +30,10 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
         // Course mode: insert into course_videos
         const { error } = await supabase
           .from("course_videos")
-          .insert({ course_id: courseId, title, video_url: processedUrl });
+          .insert({ course_id: courseId, title, video_url: processedUrl, image_url: imageUrl.trim() || null });
         if (error) {
           console.error("Database error inserting course video:", error);
-          setError(error.message);
+          setError("Failed to save video. Please try again.");
         } else {
           onSuccess();
           onClose();
@@ -41,10 +42,10 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
         // Unit mode: insert into content_items
         const { error } = await supabase
           .from("content_items")
-          .insert({ unit_id: unitId, type: "video", title, url: processedUrl });
+          .insert({ unit_id: unitId, type: "video", title, url: processedUrl, image_url: imageUrl.trim() || null });
         if (error) {
           console.error("Database error inserting video:", error);
-          setError(error.message);
+          setError("Failed to save video. Please try again.");
         } else {
           onSuccess();
           onClose();
@@ -105,6 +106,20 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
               required
               className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-neutral-300 mb-1.5">
+              Cover Image URL (optional)
+            </label>
+            <input
+              type="text"
+              placeholder="https://example.com/video-thumbnail.jpg"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+            />
+            <p className="text-[10px] text-neutral-400 mt-1">Paste an external image link. Empty = no image.</p>
           </div>
 
           {error && (

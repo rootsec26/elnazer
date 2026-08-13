@@ -22,6 +22,12 @@ import AddQuizForm from "../components/AddQuizForm";
 import { CursorSpotlight } from "../components/CursorSpotlight";
 import { SmartInsightCard } from "../components/SmartInsightCard";
 
+const LEVEL_ID_MAP: Record<string, string> = {
+  "1": "1st Secondary",
+  "2": "2nd Secondary",
+  "3": "3rd Secondary",
+};
+
 interface ContentItem {
   id: string;
   title: string;
@@ -42,6 +48,19 @@ export default function UnitPage() {
   const [showAddVideo, setShowAddVideo] = useState(false);
   const [showAddFile, setShowAddFile] = useState(false);
   const [showAddQuiz, setShowAddQuiz] = useState(false);
+
+  const levelName = LEVEL_ID_MAP[levelId || ""] || `Level ${levelId}`;
+  const unitNumber = unit?.order_index ?? unit?.id ?? "?";
+  const videosCount = contentItems.filter((c) => c.type === "video").length;
+  const totalContent = contentItems.length;
+  const unitProgress = totalContent > 0 ? Math.round((videosCount / Math.max(1, totalContent)) * 100) : 0;
+  const dynamicUnitTitle =
+    unit?.title ||
+    unit?.name ||
+    unit?.unit_title ||
+    unit?.title_en ||
+    unit?.title_ar ||
+    "Unit Details";
 
   useEffect(() => {
     if (!unitId) return;
@@ -115,31 +134,59 @@ export default function UnitPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-2xl border border-zinc-800/50 bg-zinc-900/40 backdrop-blur-xl"
+          className="w-full rounded-3xl bg-gradient-to-r from-[#0F0C20] via-[#1A1638] to-[#2D1B4E] text-white p-6 md:p-8 relative overflow-hidden shadow-lg mb-6 border border-purple-900/40"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black" />
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500" />
           <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4" />
 
-          <div className="relative z-10 p-8">
+          <div className="relative z-10">
             <button
               onClick={() => navigate(`/level/${levelId}`)}
-              className="flex items-center gap-2 text-sm text-zinc-500 hover:text-amber-400 transition-colors mb-6 group"
+              className="flex items-center gap-2 text-sm text-slate-400 hover:text-amber-400 transition-colors mb-6 group"
             >
               <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
               Back to Units
             </button>
 
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/30 flex items-center justify-center shadow-lg shadow-amber-500/10 shrink-0">
-                <Layers className="w-7 h-7 text-amber-400" />
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div className="flex-1">
+                <span className="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-bold px-3 py-0.5 rounded-full">
+                  CURRENT UNIT
+                </span>
+                <h1 className="text-2xl md:text-3xl font-extrabold mt-2">
+                  {dynamicUnitTitle}
+                </h1>
+                <p className="text-slate-300 text-xs mt-1">
+                  {unit.description || "Master persuasive writing and rhetorical techniques"}
+                </p>
+                <div className="text-xs text-slate-400 mt-4 flex items-center gap-2">
+                  <span>{levelName}</span>
+                  <span>•</span>
+                  <span>Unit {unitNumber}</span>
+                  <span>•</span>
+                  <span>{videosCount} Lessons</span>
+                </div>
               </div>
-              <div>
-                <h1 className="text-3xl sm:text-4xl font-bold text-white">{unit.title}</h1>
-                {unit.description && (
-                  <p className="mt-1 text-zinc-400 text-sm">{unit.description}</p>
-                )}
+              {/* Right Side - 3D Illustration Graphic Layout */}
+              <div className="hidden md:flex relative items-center justify-center w-72 h-44 pr-4">
+                <div className="absolute w-48 h-48 bg-purple-500/30 rounded-full blur-3xl -z-0 pointer-events-none animate-pulse" />
+                <div className="absolute w-56 h-28 border border-purple-400/20 rounded-full rotate-[-12deg] pointer-events-none" />
+                <div className="absolute left-2 top-6 w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-500 p-0.5 shadow-lg shadow-purple-900/50 flex items-center justify-center text-white text-sm z-10 animate-bounce [animation-duration:3s]">
+                  💬
+                </div>
+                <div className="relative z-10 flex flex-col items-center justify-center filter drop-shadow-[0_15px_25px_rgba(147,51,234,0.35)] hover:scale-105 transition-transform duration-300">
+                  <div className="text-7xl select-none leading-none relative">
+                    📖
+                    <span className="absolute -top-3 right-0 text-5xl transform rotate-12 filter drop-shadow-md">
+                      🪶
+                    </span>
+                  </div>
+                  <div className="w-36 h-4 bg-gradient-to-r from-purple-500/0 via-purple-400/40 to-purple-500/0 rounded-full blur-sm mt-1" />
+                </div>
+                <div className="absolute right-2 top-8 w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-500 to-cyan-400 p-0.5 shadow-lg shadow-cyan-900/50 flex items-center justify-center text-white text-sm z-10 animate-bounce [animation-duration:4s]">
+                  🎯
+                </div>
               </div>
             </div>
           </div>
@@ -152,28 +199,25 @@ export default function UnitPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex flex-wrap gap-3"
+          className="flex flex-wrap items-center gap-3 mb-6"
         >
           <button
             onClick={() => setShowAddVideo(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-sky-500 text-white font-medium rounded-xl shadow-md shadow-blue-500/20 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/30 transition-all text-sm"
+            className="flex items-center gap-2 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-purple-200/80 transition-all shadow-2xs cursor-pointer"
           >
-            <Video className="w-4 h-4" />
-            Add Video
+            <span className="text-sm">🎥</span> Add Video
           </button>
           <button
             onClick={() => setShowAddFile(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-medium rounded-xl shadow-md shadow-emerald-500/20 hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/30 transition-all text-sm"
+            className="flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-emerald-200/80 transition-all shadow-2xs cursor-pointer"
           >
-            <FileText className="w-4 h-4" />
-            Add File
+            <span className="text-sm">📄</span> Add File
           </button>
           <button
             onClick={() => setShowAddQuiz(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-500 text-white font-medium rounded-xl shadow-md shadow-amber-500/20 hover:scale-105 hover:shadow-lg hover:shadow-amber-500/30 transition-all text-sm"
+            className="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-amber-200/80 transition-all shadow-2xs cursor-pointer"
           >
-            <Award className="w-4 h-4" />
-            Add Quiz
+            <span className="text-sm">🏆</span> Add Quiz
           </button>
         </motion.div>
       )}
@@ -183,26 +227,26 @@ export default function UnitPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.2 }}
-        className="flex gap-1 bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-xl p-1"
+        className="bg-slate-100/90 border border-slate-200/70 p-1.5 rounded-2xl flex items-center mb-6"
       >
         {tabConfig.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
+            className={`flex items-center gap-2 py-2 px-6 text-xs font-semibold transition-all rounded-xl ${
               activeTab === tab.key
-                ? "bg-zinc-800/80 text-white border border-zinc-700/60 shadow-lg"
-                : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/30"
+                ? "bg-[#1E1B4B] text-white shadow-md"
+                : "text-slate-500 hover:text-slate-800"
             }`}
           >
             {tab.icon}
             {tab.label}
             {tab.count > 0 && (
               <span
-                className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
                   activeTab === tab.key
-                    ? "bg-amber-500/15 text-amber-400 border border-amber-500/20"
-                    : "bg-zinc-800 text-zinc-500"
+                    ? "bg-purple-500/30 text-purple-200"
+                    : "bg-slate-200 text-slate-600"
                 }`}
               >
                 {tab.count}
@@ -212,11 +256,12 @@ export default function UnitPage() {
         ))}
       </motion.div>
 
-      {/* Smart Insight Card */}
+      {/* Smart Insight & Progress Card */}
       <SmartInsightCard
-        unitTitle={unit?.title}
+        unitTitle={dynamicUnitTitle}
         videoCount={filtered.videos.length}
         quizCount={filtered.quizzes.length}
+        unitProgress={unitProgress}
       />
 
       {/* Tab Content */}
@@ -267,12 +312,14 @@ export default function UnitPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 border-dashed">
-                <div className="w-20 h-20 rounded-2xl bg-blue-500/5 border border-blue-500/10 flex items-center justify-center mb-4">
-                  <Video className="w-10 h-10 text-blue-500/30" />
+              <div className="col-span-full w-full bg-slate-50/50 border-2 border-dashed border-purple-200/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 text-purple-600 flex items-center justify-center text-2xl shadow-inner">
+                  🎥
                 </div>
-                <p className="text-zinc-400 text-center font-medium">No videos uploaded yet.</p>
-                <p className="text-zinc-500 text-sm text-center mt-1">
+                <h4 className="text-base font-extrabold text-[#1E1B4B]">
+                  No videos uploaded yet
+                </h4>
+                <p className="text-xs text-slate-500 font-medium max-w-sm">
                   {isAdmin ? "Add the first video to get started." : "Check back soon for new content."}
                 </p>
               </div>
@@ -345,12 +392,14 @@ export default function UnitPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 border-dashed">
-                <div className="w-20 h-20 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 flex items-center justify-center mb-4">
-                  <FileText className="w-10 h-10 text-emerald-500/30" />
+              <div className="col-span-full w-full bg-slate-50/50 border-2 border-dashed border-purple-200/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 text-purple-600 flex items-center justify-center text-2xl shadow-inner">
+                  📄
                 </div>
-                <p className="text-zinc-400 text-center font-medium">No files uploaded yet.</p>
-                <p className="text-zinc-500 text-sm text-center mt-1">
+                <h4 className="text-base font-extrabold text-[#1E1B4B]">
+                  No files uploaded yet
+                </h4>
+                <p className="text-xs text-slate-500 font-medium max-w-sm">
                   {isAdmin ? "Add the first file to get started." : "Check back soon for new content."}
                 </p>
               </div>
@@ -424,12 +473,14 @@ export default function UnitPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 border-dashed">
-                <div className="w-20 h-20 rounded-2xl bg-amber-500/5 border border-amber-500/10 flex items-center justify-center mb-4">
-                  <Award className="w-10 h-10 text-amber-500/30" />
+              <div className="col-span-full w-full bg-slate-50/50 border-2 border-dashed border-purple-200/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 text-purple-600 flex items-center justify-center text-2xl shadow-inner">
+                  🏆
                 </div>
-                <p className="text-zinc-400 text-center font-medium">No quizzes linked yet.</p>
-                <p className="text-zinc-500 text-sm text-center mt-1">
+                <h4 className="text-base font-extrabold text-[#1E1B4B]">
+                  No quizzes linked yet
+                </h4>
+                <p className="text-xs text-slate-500 font-medium max-w-sm">
                   {isAdmin ? "Add the first quiz to get started." : "Check back soon for new content."}
                 </p>
               </div>

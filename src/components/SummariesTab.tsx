@@ -110,14 +110,14 @@ export function SummariesTab({
   if (summaries.length === 0) {
     return (
       <div className="space-y-4">
-        <div className="glass-premium rounded-2xl p-12 text-center border-white/[0.06]">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
-            <BookOpen className="w-8 h-8 text-gray-600" />
+        <div className="bg-slate-50/40 border border-slate-100 rounded-2xl p-12 text-center">
+          <div className="bg-purple-50 text-purple-600 p-6 rounded-full inline-block mb-4 shadow-sm">
+            <BookOpen className="w-8 h-8" />
           </div>
-          <h3 className="text-lg font-medium text-gray-300 mb-2">
+          <h3 className="text-xl font-bold text-slate-800 mb-2">
             No Summaries Found
           </h3>
-          <p className="text-gray-500">
+          <p className="text-sm text-slate-400">
             No summaries available in this category
           </p>
         </div>
@@ -130,16 +130,16 @@ export function SummariesTab({
       {/* Header with title and clear button */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-gold/20 to-gold/5 border border-gold/20 flex items-center justify-center">
-            <BookOpen className="w-4 h-4 text-gold" />
+          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <BookOpen className="w-5 h-5" />
           </div>
-          <h2 className="text-lg font-semibold text-white">
-            Summaries Management <span className="text-gray-500 font-normal">({filteredSummaries.length} of {summaries.length})</span>
+          <h2 className="text-xl font-bold text-slate-800">
+            Summaries Management <span className="text-purple-600 font-semibold">({filteredSummaries.length} of {summaries.length})</span>
           </h2>
         </div>
         <button
           onClick={onClearAllSummaries}
-          className="btn-danger-luxury flex items-center gap-2 px-4 py-2 text-sm rounded-lg"
+          className="flex items-center gap-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 px-4 py-2 text-sm font-medium rounded-xl transition-colors"
         >
           <Trash2 className="w-4 h-4" />
           <span>Delete All</span>
@@ -147,18 +147,18 @@ export function SummariesTab({
       </div>
 
       {/* Search and Filters */}
-      <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
+      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
         <div className="flex flex-col lg:flex-row gap-4">
           {/* Search */}
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search by title, content, subject, or contributor name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="gold-input w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
               />
             </div>
           </div>
@@ -168,7 +168,7 @@ export function SummariesTab({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="gold-select w-full px-3 py-2.5 rounded-lg text-sm"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
             >
               <option value="all">All Statuses</option>
               <option value="pending">Pending Review</option>
@@ -182,7 +182,7 @@ export function SummariesTab({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="gold-select w-full px-3 py-2.5 rounded-lg text-sm"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
             >
               <option value="date">Sort by Date</option>
               <option value="title">Sort by Title</option>
@@ -193,7 +193,7 @@ export function SummariesTab({
           {/* Sort Order */}
           <button
             onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-            className="flex items-center gap-2 px-3 py-2.5 gold-select rounded-lg text-sm text-gray-400 hover:text-gold transition-all duration-300"
+            className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm border border-slate-200 text-slate-500 hover:text-purple-600 hover:border-purple-300 hover:bg-purple-50 transition-all duration-200"
           >
             {sortOrder === "asc" ? (
               <SortAsc className="w-4 h-4" />
@@ -207,14 +207,14 @@ export function SummariesTab({
       {/* Summaries List */}
       <div className="space-y-3">
         {currentSummaries.length === 0 ? (
-          <div className="glass-premium rounded-2xl p-12 text-center border-white/[0.06]">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
-              <Eye className="w-8 h-8 text-gray-600" />
+          <div className="bg-slate-50/40 border border-slate-100 rounded-2xl p-12 text-center">
+            <div className="bg-purple-50 text-purple-600 p-6 rounded-full inline-block mb-4 shadow-sm">
+              <Eye className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-medium text-gray-300 mb-2">
+            <h3 className="text-xl font-bold text-slate-800 mb-2">
               No Results
             </h3>
-            <p className="text-gray-500">
+            <p className="text-sm text-slate-400">
               No summaries match the selected search criteria
             </p>
           </div>
@@ -226,37 +226,37 @@ export function SummariesTab({
             return (
             <div
               key={summary.id}
-              className="glass-premium rounded-xl p-5 border-white/[0.06] hover:border-gold/[0.12] transition-all duration-300 group"
+              className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-purple-200 transition-all duration-200 group"
             >
               <div className="flex flex-col gap-2 md:flex-row md:justify-between items-start mb-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-base font-semibold text-white">
+                    <h3 className="text-base font-semibold text-slate-800">
                       Summary: {summary.title}
                     </h3>
                     {canEdit && onEditSummary && (
                       <button
                         onClick={() => onEditSummary(summary)}
-                        className="text-gray-500 hover:text-gold p-1 rounded transition-colors"
+                        className="text-slate-400 hover:text-purple-600 p-1 rounded transition-colors"
                         title="Edit Summary"
                       >
                         <Edit size={14} />
                       </button>
                     )}
                   </div>
-                  <p className="text-gray-400 mb-3 text-sm leading-relaxed">
+                  <p className="text-slate-500 mb-3 text-sm leading-relaxed">
                     {summary.content.length > 200
                       ? `${summary.content.substring(0, 200)}...`
                       : summary.content}
                   </p>
-                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 text-xs text-gray-500">
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 text-xs text-slate-400">
                     <span>
                       By: {summary.contributor_name || "Unknown User"}
                     </span>
                     <span>Subject: {summary.subject}</span>
                     {summary.avg_rating > 0 && (
-                      <span className="flex items-center gap-1 text-gold">
-                        <Star className="w-3 h-3 fill-gold" />
+                      <span className="flex items-center gap-1 text-amber-600">
+                        <Star className="w-3 h-3 fill-amber-400" />
                         {summary.avg_rating} ({summary.reviews_count})
                       </span>
                     )}
@@ -267,14 +267,14 @@ export function SummariesTab({
                     <>
                       <button
                         onClick={() => onUpdateStatus(summary.id, "approved")}
-                        className="btn-success-luxury px-3 py-1.5 rounded-lg text-xs font-medium"
+                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 transition-colors"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 inline mr-1" />
                         Approve
                       </button>
                       <button
                         onClick={() => onUpdateStatus(summary.id, "rejected")}
-                        className="btn-danger-luxury px-3 py-1.5 rounded-lg text-xs font-medium"
+                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors"
                       >
                         <XCircle className="w-3.5 h-3.5 inline mr-1" />
                         Reject
@@ -284,7 +284,7 @@ export function SummariesTab({
                   {canDelete && (
                     <button
                       onClick={() => onDeleteSummary(summary.id)}
-                      className="btn-danger-luxury px-3 py-1.5 rounded-lg text-xs font-medium"
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5 inline mr-1" />
                       Delete
@@ -293,7 +293,7 @@ export function SummariesTab({
                 </div>
               </div>
 
-              <div className="divider-gold my-2" />
+              <div className="h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent my-2" />
 
               <div className="flex items-center gap-4 text-xs text-gray-500">
                 <span>

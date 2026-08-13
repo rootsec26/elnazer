@@ -207,8 +207,8 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
   if (loading) {
     return (
       <div className="py-12 text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-        <p className="text-gray-600 dark:text-gray-400">Loading requests...</p>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+        <p className="text-slate-500">Loading requests...</p>
       </div>
     );
   }
@@ -217,13 +217,13 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
         <div className="relative w-full md:w-96">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
           <input
             type="text"
             placeholder="Search by student name or course..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pr-10 pl-4 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700"
+            className="w-full pr-10 pl-4 py-2 border border-slate-200 rounded-lg bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
           />
         </div>
         <div className="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
@@ -247,8 +247,8 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
         {filteredEnrollments.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center">
-              <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600 dark:text-gray-400">No matching enrollment requests</p>
+              <Users className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+              <p className="text-slate-500">No matching enrollment requests</p>
             </CardContent>
           </Card>
         ) : (
@@ -259,14 +259,14 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
                   <div className="flex-1 min-w-0 w-full">
                     <div className="flex justify-between items-start mb-2">
                       <div>
-                        <h3 className="text-lg font-bold text-gray-900 dark:text-white truncate">
+                        <h3 className="text-lg font-bold text-slate-800 truncate">
                           {enrollment.student_name}
                         </h3>
                       </div>
                       {getStatusBadge(enrollment.status)}
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                      <span className="font-medium text-blue-600 dark:text-blue-400">
+                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                      <span className="font-medium text-purple-600">
                         {enrollment.course_title}
                       </span>
                       <span>•</span>

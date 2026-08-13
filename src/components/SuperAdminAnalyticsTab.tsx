@@ -178,8 +178,8 @@ export function SuperAdminAnalyticsTab() {
     });
     
     if (error) {
-      console.error("[SuperAdminAnalytics] RPC error:", error);
-      toast.error(`Failed to load quiz results: ${error.message}`);
+      console.error("[SuperAdminAnalytics] RPC error:", error.code);
+      toast.error("Failed to load quiz results. Please try again.");
     } else if (data) {
       setQuizResults(data);
     }
@@ -321,11 +321,11 @@ export function SuperAdminAnalyticsTab() {
             <select
               value={selectedCourse}
               onChange={(e) => setSelectedCourse(e.target.value)}
-              className="px-4 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+              className="bg-white text-slate-900 border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-lg px-4 py-2 font-medium shadow-sm"
             >
-              <option value="" className="bg-zinc-900 text-zinc-100">Select a Course</option>
+              <option value="">Select a Course</option>
               {courses.map((course) => (
-                <option key={course.id} value={course.id} className="bg-zinc-900 text-zinc-100">
+                <option key={course.id} value={course.id}>
                   {course.title}
                 </option>
               ))}
@@ -395,11 +395,11 @@ export function SuperAdminAnalyticsTab() {
             <select
               value={selectedQuiz}
               onChange={(e) => setSelectedQuiz(e.target.value)}
-              className="px-4 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+              className="bg-white text-slate-900 border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-lg px-4 py-2 font-medium shadow-sm"
             >
-              <option value="" className="bg-zinc-900 text-zinc-100">Select a Quiz</option>
+              <option value="">Select a Quiz</option>
               {quizzes.map((quiz) => (
-                <option key={quiz.id} value={quiz.id} className="bg-zinc-900 text-zinc-100">
+                <option key={quiz.id} value={quiz.id}>
                   {quiz.title} ({quiz.subject})
                 </option>
               ))}

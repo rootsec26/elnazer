@@ -4,6 +4,12 @@ import { Button, Input } from '../ui';
 import { useAccessCodes } from '../../hooks/useAccessCodes';
 import toast from 'react-hot-toast';
 
+function escapeHtml(str: string): string {
+  const div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+
 interface AccessCodeGeneratorProps {
   contentType: 'lecture' | 'video' | 'quiz' | 'file' | 'summary';
   contentId: string;
@@ -121,7 +127,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
       <html lang="en">
       <head>
         <meta charset="UTF-8">
-        <title>Access Codes - ${contentTitle}</title>
+        <title>Access Codes - ${escapeHtml(contentTitle)}</title>
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
           * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -232,9 +238,9 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
         </div>
 
         <div class="content-info">
-          <p><strong>${contentTypeArabic} Title:</strong> ${contentTitle}</p>
-          ${courseName ? `<p><strong>Course:</strong> ${courseName}</p>` : ''}
-          ${unitName ? `<p><strong>Unit:</strong> ${unitName}</p>` : ''}
+          <p><strong>${escapeHtml(contentTypeArabic)} Title:</strong> ${escapeHtml(contentTitle)}</p>
+          ${courseName ? `<p><strong>Course:</strong> ${escapeHtml(courseName)}</p>` : ''}
+          ${unitName ? `<p><strong>Unit:</strong> ${escapeHtml(unitName)}</p>` : ''}
           <p><strong>Number of uses:</strong> ${maxUses}</p>
           ${expiryDays > 0 ? `<p><strong>Code validity:</strong> ${expiryDays} day(s)</p>` : '<p><strong>Code validity:</strong> Unlimited</p>'}
         </div>
@@ -262,8 +268,8 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
             ${generatedCodes.map((code, index) => `
               <tr>
                 <td>${index + 1}</td>
-                <td><strong>${code.studentName || 'Student'}</strong></td>
-                <td><span class="code-cell">${code.code}</span></td>
+                <td><strong>${escapeHtml(code.studentName || 'Student')}</strong></td>
+                <td><span class="code-cell">${escapeHtml(code.code)}</span></td>
               </tr>
             `).join('')}
           </tbody>

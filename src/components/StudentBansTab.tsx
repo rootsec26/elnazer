@@ -339,14 +339,18 @@ export const StudentBansTab: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <Ban className="w-6 h-6 text-red-600" />
-            Student Bans Management
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400">
-            Manage automatic and manual bans. Only engineers can lift wrong-lecture-code bans.
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+            <Ban className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-800">
+              Student Bans Management
+            </h2>
+            <p className="text-sm text-slate-400">
+              Manage automatic and manual bans. Only engineers can lift wrong-lecture-code bans.
+            </p>
+          </div>
         </div>
         <div className="flex gap-2">
           <Button 
@@ -373,13 +377,13 @@ export const StudentBansTab: React.FC = () => {
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search by student name or email..."
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
                 />
               </div>
             </div>
@@ -387,23 +391,23 @@ export const StudentBansTab: React.FC = () => {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                className="appearance-none px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
               >
-                <option value="all" className="bg-zinc-900 text-zinc-100">All Types</option>
-                <option value="account_switching" className="bg-zinc-900 text-zinc-100">Account Switching</option>
-                <option value="wrong_lecture_code" className="bg-zinc-900 text-zinc-100">Wrong Lecture Code</option>
-                <option value="device_switching" className="bg-zinc-900 text-zinc-100">Device Switching</option>
-                <option value="code_sharing" className="bg-zinc-900 text-zinc-100">Code Sharing</option>
-                <option value="manual" className="bg-zinc-900 text-zinc-100">Manual</option>
+                <option value="all">All Types</option>
+                <option value="account_switching">Account Switching</option>
+                <option value="wrong_lecture_code">Wrong Lecture Code</option>
+                <option value="device_switching">Device Switching</option>
+                <option value="code_sharing">Code Sharing</option>
+                <option value="manual">Manual</option>
               </select>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                className="appearance-none px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
               >
-                <option value="active" className="bg-zinc-900 text-zinc-100">Active Only</option>
-                <option value="expired" className="bg-zinc-900 text-zinc-100">Expired/Lifted</option>
-                <option value="all" className="bg-zinc-900 text-zinc-100">All Status</option>
+                <option value="active">Active Only</option>
+                <option value="expired">Expired/Lifted</option>
+                <option value="all">All Status</option>
               </select>
             </div>
           </div>

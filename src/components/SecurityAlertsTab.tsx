@@ -150,28 +150,28 @@ export function SecurityAlertsTab() {
       title: "Critical Alerts",
       value: stats?.unresolved_critical || 0,
       icon: <ShieldX className="w-5 h-5" />,
-      color: "text-red-400 bg-red-500/20 border-red-500/30",
+      color: "text-red-600 bg-red-50 border-red-200",
       trend: criticalCount > 0 ? "+" + criticalCount : "0",
     },
     {
       title: "High Alerts",
       value: stats?.unresolved_high || 0,
       icon: <ShieldAlert className="w-5 h-5" />,
-      color: "text-orange-400 bg-orange-500/20 border-orange-500/30",
+      color: "text-orange-600 bg-orange-50 border-orange-200",
       trend: highCount > 0 ? "+" + highCount : "0",
     },
     {
       title: "Suspicious Attempts",
       value: stats?.suspicious_logins || 0,
       icon: <AlertTriangle className="w-5 h-5" />,
-      color: "text-amber-400 bg-amber-500/20 border-amber-500/30",
+      color: "text-amber-600 bg-amber-50 border-amber-200",
       trend: undefined,
     },
     {
       title: "Brute Force Attacks",
       value: stats?.brute_force_attempts || 0,
       icon: <Lock className="w-5 h-5" />,
-      color: "text-purple-400 bg-purple-500/20 border-purple-500/30",
+      color: "text-purple-600 bg-purple-50 border-purple-200",
       trend: undefined,
     },
   ];
@@ -230,10 +230,10 @@ export function SecurityAlertsTab() {
                   resolved: showResolved || undefined,
                 });
               }}
-              className="appearance-none border border-zinc-800 bg-zinc-900 text-zinc-100 px-4 py-2 pr-10 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+              className="appearance-none border border-slate-200 bg-white text-slate-700 px-4 py-2 pr-10 rounded-lg text-sm hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400"
             >
               {ALERT_TYPES.map((type) => (
-                <option key={type.value} value={type.value} className="bg-zinc-900 text-zinc-100">
+                <option key={type.value} value={type.value}>
                   {type.label}
                 </option>
               ))}
@@ -253,15 +253,15 @@ export function SecurityAlertsTab() {
                   resolved: showResolved || undefined,
                 });
               }}
-              className="appearance-none border border-zinc-800 bg-zinc-900 text-zinc-100 px-4 py-2 pr-10 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+              className="appearance-none border border-slate-200 bg-white text-slate-700 px-4 py-2 pr-10 rounded-lg text-sm hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400"
             >
               {SEVERITY_OPTIONS.map((sev) => (
-                <option key={sev.value} value={sev.value} className="bg-zinc-900 text-zinc-100">
+                <option key={sev.value} value={sev.value}>
                   {sev.label}
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-4 h-4 text-slate-600 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           {/* Show Resolved Toggle */}
@@ -276,8 +276,8 @@ export function SecurityAlertsTab() {
             }}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors ${
               showResolved
-                ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30"
-                : "bg-white dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-800"
+                ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
             }`}
           >
             {showResolved ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -315,13 +315,13 @@ export function SecurityAlertsTab() {
       <div className="space-y-3">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <RefreshCw className="w-8 h-8 text-blue-400 animate-spin" />
+            <RefreshCw className="w-8 h-8 text-purple-500 animate-spin" />
           </div>
         ) : filteredAlerts.length === 0 ? (
           <div className="text-center py-12">
-            <ShieldCheck className="w-16 h-16 text-emerald-600 dark:text-emerald-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">No Security Alerts Found</h3>
-            <p className="text-slate-600 dark:text-slate-400">The system is operating normally with no security threats detected</p>
+            <ShieldCheck className="w-16 h-16 text-emerald-500 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-slate-800 mb-2">No Security Alerts Found</h3>
+            <p className="text-slate-500">The system is operating normally with no security threats detected</p>
           </div>
         ) : (
           <AnimatePresence mode="popLayout">
@@ -334,12 +334,12 @@ export function SecurityAlertsTab() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 className={`relative overflow-hidden rounded-xl border ${
                   alert.is_resolved
-                    ? "border-slate-200/60 dark:border-slate-700/30 bg-white/80 dark:bg-slate-900/50"
+                    ? "border-slate-100 bg-white"
                     : alert.severity === "critical"
-                    ? "border-red-200/60 dark:border-red-500/30 bg-red-50/80 dark:bg-red-900/10"
+                    ? "border-red-200 bg-red-50"
                     : alert.severity === "high"
-                    ? "border-orange-200/60 dark:border-orange-500/30 bg-orange-50/80 dark:bg-orange-900/10"
-                    : "border-slate-200/60 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80"
+                    ? "border-orange-200 bg-orange-50"
+                    : "border-slate-100 bg-white"
                 }`}
               >
                 <div className="p-4">
@@ -348,14 +348,14 @@ export function SecurityAlertsTab() {
                     <div
                       className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center ${
                         alert.is_resolved
-                          ? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                          ? "bg-slate-100 text-slate-500"
                           : alert.severity === "critical"
-                          ? "bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400"
+                          ? "bg-red-100 text-red-600"
                           : alert.severity === "high"
-                          ? "bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-400"
+                          ? "bg-orange-100 text-orange-600"
                           : alert.severity === "medium"
-                          ? "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400"
-                          : "bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400"
+                          ? "bg-amber-100 text-amber-600"
+                          : "bg-blue-100 text-blue-600"
                       }`}
                     >
                       {getAlertTypeIcon(alert.alert_type)}
@@ -365,15 +365,15 @@ export function SecurityAlertsTab() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h4 className={`font-semibold ${alert.is_resolved ? "text-slate-600 dark:text-slate-400" : "text-slate-900 dark:text-white"}`}>
+                          <h4 className={`font-semibold ${alert.is_resolved ? "text-slate-500" : "text-slate-800"}`}>
                             {alert.title}
                             {alert.is_resolved && (
-                              <span className="mr-2 px-2 py-0.5 text-xs bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 rounded-full">
+                              <span className="mr-2 px-2 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded-full">
                                 Resolved
                               </span>
                             )}
                           </h4>
-                          <p className={`text-sm mt-1 ${alert.is_resolved ? "text-slate-500 dark:text-slate-500" : "text-slate-600 dark:text-slate-400"}`}>
+                          <p className={`text-sm mt-1 ${alert.is_resolved ? "text-slate-400" : "text-slate-600"}`}>
                             {alert.description}
                           </p>
                         </div>
@@ -381,7 +381,7 @@ export function SecurityAlertsTab() {
                           {getSeverityBadge(alert.severity)}
                           <button
                             onClick={() => setExpandedAlert(expandedAlert === alert.id ? null : alert.id)}
-                            className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                            className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
                           >
                             {expandedAlert === alert.id ? (
                               <ChevronUp className="w-4 h-4" />
@@ -393,7 +393,7 @@ export function SecurityAlertsTab() {
                       </div>
 
                       {/* Meta info */}
-                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-500">
+                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-400">
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {new Date(alert.created_at).toLocaleString("en-US")}
@@ -423,11 +423,11 @@ export function SecurityAlertsTab() {
                               placeholder="Resolution notes..."
                               value={resolutionNotes}
                               onChange={(e) => setResolutionNotes(e.target.value)}
-                              className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 w-48"
+                              className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 w-48"
                             />
                             <button
                               onClick={() => handleResolve(alert.id)}
-                              className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition-colors"
+                              className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
                             >
                               <CheckCircle className="w-4 h-4" />
                             </button>
@@ -436,7 +436,7 @@ export function SecurityAlertsTab() {
                                 setResolvingAlert(null);
                                 setResolutionNotes("");
                               }}
-                              className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:bg-slate-700 transition-colors"
+                              className="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors"
                             >
                               <X className="w-4 h-4" />
                             </button>
@@ -444,7 +444,7 @@ export function SecurityAlertsTab() {
                         ) : (
                           <button
                             onClick={() => setResolvingAlert(alert.id)}
-                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition-colors text-sm"
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors text-sm"
                           >
                             <CheckCircle className="w-4 h-4" />
                             Resolve Alert

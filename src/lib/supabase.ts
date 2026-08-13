@@ -39,13 +39,13 @@ export async function checkSupabaseConnection(): Promise<{ ok: boolean; error?: 
     // Try a simple health check by getting the current session
     const { data, error } = await supabase.auth.getSession();
     if (error) {
-      console.error("Supabase connection check failed:", error.message);
-      return { ok: false, error: `Auth connection failed: ${error.message}` };
+      console.error("Supabase connection check failed:", error.code);
+      return { ok: false, error: 'Connection failed' };
     }
     return { ok: true };
   } catch (err: any) {
     console.error("Supabase connection check error:", err);
-    return { ok: false, error: `Connection error: ${err.message}` };
+    return { ok: false, error: 'Connection error' };
   }
 }
 
@@ -202,13 +202,32 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
   async getChatMessages(chatId: string, limit = 50, offset = 0) {
     const { data, error } = await supabase
       .from('messages')
-      .select("id, chat_id, sender_id, content, created_at, sender:auth.users!messages_sender_id_fkey(id, email, raw_user_meta_data)")
+      .select("id, chat_id, sender_id, content, created_at")
       .eq('chat_id', chatId)
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);
 
     if (error) throw error;
-    return data.reverse(); // Reverse to show oldest first
+
+    const messages = (data || []).reverse(); // Reverse to show oldest first
+
+    // Resolve sender names/emails through profiles (never query auth.users directly)
+    const senderIds = Array.from(new Set(messages.map((m: any) => m.sender_id).filter(Boolean)));
+    const senderMap = new Map<string, any>();
+    if (senderIds.length > 0) {
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select("id, email, full_name, avatar_url")
+        .in('id', senderIds);
+      if (!profilesError && profiles) {
+        profiles.forEach((p: any) => senderMap.set(p.id, p));
+      }
+    }
+
+    return messages.map((m: any) => ({
+      ...m,
+      sender: m.sender_id ? senderMap.get(m.sender_id) || null : null,
+    }));
   },
 
   // Get user's chats
@@ -230,11 +249,30 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
   async getChatParticipants(chatId: string) {
     const { data, error } = await supabase
       .from('chat_participants')
-      .select("user_id, joined_at, user:auth.users!chat_participants_user_id_fkey(id, email, raw_user_meta_data)")
+      .select("user_id, joined_at")
       .eq('chat_id', chatId);
 
     if (error) throw error;
-    return data;
+
+    const participants = data || [];
+
+    // Resolve participant names/emails through profiles (never query auth.users directly)
+    const userIds = Array.from(new Set(participants.map((p: any) => p.user_id).filter(Boolean)));
+    const userMap = new Map<string, any>();
+    if (userIds.length > 0) {
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select("id, email, full_name, avatar_url")
+        .in('id', userIds);
+      if (!profilesError && profiles) {
+        profiles.forEach((p: any) => userMap.set(p.id, p));
+      }
+    }
+
+    return participants.map((p: any) => ({
+      ...p,
+      user: p.user_id ? userMap.get(p.user_id) || null : null,
+    }));
   },
 
   // Add participant to group chat
@@ -549,7 +587,7 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
       return { success: true, token };
     } catch (error: any) {
       console.error('Error in createPasswordResetToken:', error);
-      return { success: false, error: error.message || 'An unexpected error occurred' };
+      return { success: false, error: 'An unexpected error occurred' };
     }
   },
 
@@ -636,18 +674,24 @@ export const realtimeHelpers = {
           filter: `chat_id=eq.${chatId}`,
         },
         async (payload: any) => {
-          // Fetch the complete message with sender info
+          // Fetch the complete message, then resolve sender via profiles
           const { data: message, error } = await supabase
             .from('messages')
-            .select(`
-              *,
-              sender:profiles!messages_sender_id_fkey(id, email, raw_user_meta_data)
-            `)
+            .select("*")
             .eq('id', payload.new.id)
             .single();
 
           if (!error && message) {
-            callback(message as MessageWithSender);
+            let sender: any = null;
+            if (message.sender_id) {
+              const { data: profile } = await supabase
+                .from('profiles')
+                .select("id, email, full_name, avatar_url")
+                .eq('id', message.sender_id)
+                .single();
+              sender = profile || null;
+            }
+            callback({ ...message, sender } as MessageWithSender);
           }
         }
       )

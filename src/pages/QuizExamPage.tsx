@@ -52,6 +52,8 @@ function QuizExamContent() {
   const cheatViolationsRef = useRef(0);
   const submitQuizRef = useRef<() => Promise<void>>();
   const isInitializingAttemptRef = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
 
   useQuizInspectionGuard(isQuizActive);
 
@@ -326,16 +328,66 @@ function QuizExamContent() {
   // Submit quiz via server-side RPC (secure grading)
   const handleSubmitQuiz = useCallback(async () => {
     if (!user || !quizId) return;
+    // Guard against double submissions: time-up + manual click + anti-cheat lock.
+    if (submittingRef.current || showResults) return;
+    submittingRef.current = true;
+    setIsSubmitting(true);
 
     const endTime = Date.now();
     const takenSeconds = Math.floor((endTime - startTime) / 1000);
 
-    try {
-      const answersArray = Object.entries(state.answers).map(([question_id, selected_option]) => ({
-        question_id,
-        selected_option,
-      }));
+    let finalScore = 0;
+    let saved = false;
+    let detailed: {
+      questionId: string;
+      questionText: string;
+      options: string[];
+      userAnswer: number | undefined;
+      correctAnswer?: number;
+      isCorrect: boolean;
+      points: number;
+      image_url: string | null;
+    }[] = [];
 
+    const answersArray = Object.entries(state.answers).map(([question_id, selected_option]) => ({
+      question_id,
+      selected_option,
+    }));
+
+    // Answer keys are fetched only after the exam is over (review + local fallback).
+    const correctMap: Record<string, number> = {};
+    try {
+      const { data: cq, error: cqe } = await supabase
+        .from("quiz_questions")
+        .select("id, correct_option")
+        .eq("quiz_id", quizId);
+      if (!cqe && cq) {
+        cq.forEach((c: any) => {
+          correctMap[c.id] = c.correct_option;
+        });
+      }
+    } catch {
+      // Ignore — the review degrades gracefully when answer keys are missing.
+    }
+
+    const buildDetailed = (
+      results: { question_id: string; selected_option: number | null; is_correct: boolean; points_earned?: number }[]
+    ) =>
+      results.map((r) => {
+        const q = questions.find((q) => q.id === r.question_id);
+        return {
+          questionId: r.question_id,
+          questionText: q?.question_text || "",
+          options: q?.options || [],
+          userAnswer: r.selected_option ?? undefined,
+          correctAnswer: correctMap[r.question_id],
+          isCorrect: r.is_correct,
+          points: r.points_earned ?? (r.is_correct ? 1 : 0),
+          image_url: q?.image_url || null,
+        };
+      });
+
+    try {
       const { data, error } = await supabase.rpc('submit_quiz_attempt', {
         p_quiz_id: quizId,
         p_answers: JSON.parse(JSON.stringify(answersArray)),
@@ -354,49 +406,88 @@ function QuizExamContent() {
         results: { question_id: string; selected_option: number | null; is_correct: boolean; points_earned: number }[];
       };
 
-      setTimeTaken(takenSeconds);
+      saved = true;
+      finalScore = result.score ?? 0;
       setAttemptId(result.attempt_id);
-      setFinalScore(result.score);
-
-      const detailed = result.results.map((r) => {
-        const q = questions.find((q) => q.id === r.question_id);
-        return {
-          questionId: r.question_id,
-          questionText: q?.question_text || '',
-          options: q?.options || [],
-          userAnswer: r.selected_option ?? undefined,
-          isCorrect: r.is_correct,
-          points: r.points_earned,
-          image_url: q?.image_url || null,
-        };
-      });
-      setDetailedResults(detailed);
-      setShowResults(true);
-      setShowShield(false);
+      detailed = buildDetailed(result.results ?? []);
     } catch (err: any) {
-      console.error("[QuizExam] Server-side grading error:", err);
-      toast.error("Failed to submit quiz. Please try again.");
+      console.error("[QuizExam] Server-side grading failed — using local fallback:", err);
+      try {
+        // Local grading against correct keys fetched above.
+        const graded = answersArray.map((a) => {
+          const correct = correctMap[a.question_id];
+          const isCorrect = correct != null && Number(a.selected_option) === Number(correct);
+          return { ...a, is_correct: isCorrect, points_earned: isCorrect ? 1 : 0 };
+        });
+        finalScore = graded.filter((a) => a.is_correct).length;
+        detailed = buildDetailed(graded);
+
+        // Persist into the in-progress attempt if there is one, otherwise insert.
+        const updatePayload = {
+          score: finalScore,
+          total_questions: questions.length,
+          answers: answersArray,
+          finished_at: new Date(endTime).toISOString(),
+          time_taken_seconds: takenSeconds,
+        };
+        let persistError: any = null;
+        if (attemptId) {
+          const { error: upErr } = await supabase
+            .from("quiz_attempts")
+            .update(updatePayload)
+            .eq("id", attemptId);
+          persistError = upErr;
+        }
+        if (!attemptId || persistError) {
+          const { data: inserted, error: insErr } = await supabase
+            .from("quiz_attempts")
+            .insert({ ...updatePayload, quiz_id: quizId, user_id: user.id })
+            .select("id")
+            .single();
+          persistError = persistError || insErr;
+          if (inserted?.id) setAttemptId(inserted.id);
+        }
+        if (!persistError) saved = true;
+      } catch (fallbackErr) {
+        console.error("[QuizExam] Fallback grading/persist also failed:", fallbackErr);
+      }
     }
-  }, [user, quizId, questions, state.answers, startTime]);
+
+    setTimeTaken(takenSeconds);
+    setFinalScore(finalScore);
+    setDetailedResults(detailed);
+    setShowResults(true);
+    setShowShield(false);
+
+    submittingRef.current = false;
+    setIsSubmitting(false);
+
+    if (!saved) {
+      console.warn("[QuizExam] Attempt could not be persisted to the database.");
+      toast.error("We couldn't save your attempt. Please check your connection and try again.");
+    }
+  }, [user, quizId, questions, state.answers, startTime, attemptId, showResults]);
 
   // Keep ref in sync so visibility handler always calls latest version
   submitQuizRef.current = handleSubmitQuiz;
 
   // Handle time up - defined AFTER handleSubmitQuiz
   const handleTimeUp = useCallback(() => {
+    if (submittingRef.current || showResults) return;
     toast.error("Time's up! Submitting your quiz...");
     handleSubmitQuiz();
-  }, [handleSubmitQuiz]);
+  }, [handleSubmitQuiz, showResults]);
 
   // Handle Review and Submit - defined AFTER handleSubmitQuiz
   const handleReviewSubmit = useCallback(() => {
+    if (submittingRef.current || showResults) return;
     const confirmed = window.confirm(
       "Are you sure you want to submit the quiz? You won't be able to change your answers."
     );
     if (confirmed) {
       handleSubmitQuiz();
     }
-  }, [handleSubmitQuiz]);
+  }, [handleSubmitQuiz, showResults]);
 
   // Handle exit
   const handleExit = useCallback(() => {
@@ -485,7 +576,7 @@ function QuizExamContent() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-brand-navy flex flex-col">
       {/* Header */}
-      <QuizHeader onReviewSubmit={handleReviewSubmit} onExit={handleExit} />
+      <QuizHeader onReviewSubmit={handleReviewSubmit} onExit={handleExit} isSubmitting={isSubmitting} />
 
       {/* Desktop Layout: 3-column grid (lg screens and up) */}
       <div className="hidden lg:flex flex-1">
@@ -503,7 +594,7 @@ function QuizExamContent() {
 
         {/* Right Sidebar - Timer & Overview */}
         <div className="w-72 flex-shrink-0 p-4 border-l border-gray-200 dark:border-white/[0.06] bg-white dark:bg-[#070A0F] overflow-y-auto space-y-4">
-          <QuizTimer onTimeUp={handleTimeUp} />
+          {!showResults && <QuizTimer onTimeUp={handleTimeUp} />}
           <QuizOverview />
         </div>
       </div>
@@ -512,7 +603,7 @@ function QuizExamContent() {
       <div className="lg:hidden flex-1 flex flex-col">
         {/* Top Bar - Timer, Progress, Review & Submit (sticky) */}
         <div className="sticky top-0 z-20 bg-white dark:bg-[#070A0F] border-b border-gray-200 dark:border-white/[0.06] p-3">
-          <QuizTimer onTimeUp={handleTimeUp} compact />
+          {!showResults && <QuizTimer onTimeUp={handleTimeUp} compact />}
         </div>
 
         {/* Middle/Main Area - Question Content */}

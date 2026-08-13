@@ -1,6 +1,28 @@
 import React, { useMemo } from 'react';
+import DOMPurify from 'dompurify';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+
+// KaTeX-safe DOMPurify config: allow KaTeX-generated elements while stripping dangerous attributes
+const KATEX_PURIFY_CONFIG: DOMPurify.Config = {
+  ALLOWED_TAGS: [
+    'span', 'math', 'semantics', 'annotation', 'mrow', 'mi', 'mo', 'mn',
+    'msup', 'msub', 'mfrac', 'msqrt', 'mroot', 'mtext', 'mpadded',
+    'menclose', 'mspace', 'mglyph', 'msubsup', 'munder', 'mover',
+    'munderover', 'none', 'mprescripts', 'mtable', 'mtr', 'mtd',
+    'dlimit', 'table', 'nobr',
+  ],
+  ALLOWED_ATTR: [
+    'class', 'style', 'dir', 'id', 'data-*',
+    'mathvariant', 'mathsize', 'mathcolor', 'mathbackground',
+    'accent', 'accentunder', 'stretchy', 'symmetric', 'maxsize', 'minsize',
+    'lspace', 'rspace', 'form', 'fence', 'separator',
+    'open', 'close', 'depth', 'height', 'width', 'linethickness',
+    'numalign', 'denalign', 'bevelled', 'mrowsing',
+  ],
+  ALLOW_DATA_ATTR: false,
+  SANITIZE_DOM: true,
+};
 
 interface LatexRendererProps {
   text: string;
@@ -34,10 +56,11 @@ export const LatexRenderer: React.FC<LatexRendererProps> = ({ text, className = 
         else if (part.startsWith('\\[')) math = part.slice(2, -2);
 
         try {
-          const html = katex.renderToString(math, {
+          const rawHtml = katex.renderToString(math, {
             throwOnError: false,
             displayMode: isBlockMath,
           });
+          const html = DOMPurify.sanitize(rawHtml, KATEX_PURIFY_CONFIG);
           return (
             <span
               key={index}

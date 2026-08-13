@@ -56,7 +56,7 @@ export function AdminBannerTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-gold/50" />
+        <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
       </div>
     );
   }
@@ -65,14 +65,14 @@ export function AdminBannerTab() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/20 flex items-center justify-center">
-          <Megaphone className="w-4 h-4 text-amber-400" />
+        <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+          <Megaphone className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-xl font-bold text-slate-800">
             Global Announcement Banner
           </h2>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-slate-400">
             Control the top banner visible across the entire application
           </p>
         </div>
@@ -80,19 +80,19 @@ export function AdminBannerTab() {
 
       {/* Preview */}
       {isActive && message.trim() && (
-        <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
-          <div className="text-xs text-zinc-500 mb-2 font-medium uppercase tracking-wider">
+        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+          <div className="text-xs text-slate-400 mb-2 font-medium uppercase tracking-wider">
             Live Preview
           </div>
-          <div className="w-full bg-gradient-to-r from-[#0B132B] via-[#1C2541] to-[#3A506B] border border-blue-500/30 rounded-xl">
+          <div className="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 border border-indigo-500/30 rounded-xl">
             <div className="flex items-center gap-3 px-4 py-3">
-              <span className="font-['foda'] font-black italic tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.7)] animate-pulse shrink-0">
+              <span className="font-bold text-sm text-white shrink-0">
                 {banner?.author_name || 'mr.mido'}
               </span>
-              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 border border-white/20 shrink-0">
-                <Megaphone className="w-4 h-4 text-blue-300" />
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/20 shrink-0">
+                <Megaphone className="w-4 h-4 text-white" />
               </div>
-              <p className="text-sm font-semibold text-blue-100 truncate">
+              <p className="text-sm font-semibold text-white truncate">
                 {message}
               </p>
             </div>
@@ -101,36 +101,36 @@ export function AdminBannerTab() {
       )}
 
       {/* Controls */}
-      <div className="glass-premium rounded-xl p-6 border-white/[0.06] space-y-5">
+      <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-5">
         {/* Message Input */}
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
+          <label className="block text-sm font-medium text-slate-700 mb-2">
             Banner Message
           </label>
           <textarea
             value={message}
             onChange={(e) => handleMessageChange(e.target.value)}
-            className="gold-input w-full px-4 py-2.5 rounded-lg text-sm min-h-[80px] resize-none"
+            className="w-full px-4 py-2.5 rounded-xl text-sm min-h-[80px] resize-none border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
             placeholder="Enter announcement message (e.g. Exam schedule updated - check details NOW)"
           />
-          <p className="text-xs text-zinc-500 mt-1.5">
+          <p className="text-xs text-slate-400 mt-1.5">
             Keep it short and impactful. This appears at the very top of every page.
           </p>
         </div>
 
         {/* Toggle */}
-        <div className="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+        <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-100">
           <div className="flex items-center gap-3">
             {isActive ? (
-              <Eye className="w-5 h-5 text-amber-400" />
+              <Eye className="w-5 h-5 text-purple-600" />
             ) : (
-              <EyeOff className="w-5 h-5 text-zinc-500" />
+              <EyeOff className="w-5 h-5 text-slate-400" />
             )}
             <div>
-              <p className="text-sm font-medium text-white">
+              <p className="text-sm font-medium text-slate-700">
                 {isActive ? "Banner Active" : "Banner Inactive"}
               </p>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-slate-400">
                 {isActive
                   ? "Students can see the banner right now"
                   : "Banner is hidden from all users"}
@@ -139,10 +139,10 @@ export function AdminBannerTab() {
           </div>
           <button
             onClick={handleToggleActive}
-            className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40 ${
+            className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-purple-500/40 ${
               isActive
-                ? "bg-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.3)]"
-                : "bg-zinc-700"
+                ? "bg-purple-600"
+                : "bg-slate-300"
             }`}
           >
             <span
@@ -155,15 +155,15 @@ export function AdminBannerTab() {
 
         {/* Save Button */}
         <div className="flex items-center justify-between pt-2">
-          <div className="text-xs text-zinc-500">
+          <div className="text-xs text-slate-400">
             {hasChanges && (
-              <span className="text-amber-400">Unsaved changes</span>
+              <span className="text-amber-600">Unsaved changes</span>
             )}
           </div>
           <button
             onClick={handleSave}
             disabled={saving || !hasChanges}
-            className="btn-gold-primary flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-purple-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -176,11 +176,11 @@ export function AdminBannerTab() {
       </div>
 
       {/* Info Box */}
-      <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
+      <div className="bg-slate-50/40 rounded-2xl p-4 border border-slate-100">
         <div className="flex items-start gap-3">
-          <div className="w-2 h-2 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-          <div className="text-xs text-zinc-500 leading-relaxed">
-            <p className="font-medium text-zinc-400 mb-1">How it works</p>
+          <div className="w-2 h-2 rounded-full bg-purple-500 mt-1.5 shrink-0" />
+          <div className="text-xs text-slate-500 leading-relaxed">
+            <p className="font-medium text-slate-600 mb-1">How it works</p>
             <ul className="space-y-1 list-disc list-inside">
               <li>The banner appears at the very top of the screen across all pages</li>
               <li>Changes take effect in real-time for all connected users</li>

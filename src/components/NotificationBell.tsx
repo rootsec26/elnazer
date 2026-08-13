@@ -106,9 +106,9 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2.5 rounded-xl bg-[#111111] border border-gray-800 hover:border-brand-gold/50 transition-all duration-300 group"
+        className="relative p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400/60 hover:text-blue-600 text-slate-500 transition-all duration-300 group dark:bg-[#111111] dark:border-gray-800 dark:text-brand-gray dark:hover:border-brand-gold/50 dark:hover:text-brand-gold"
       >
-        <Bell className="w-5 h-5 text-brand-gray group-hover:text-brand-gold transition-colors" />
+        <Bell className="w-5 h-5 group-hover:text-blue-600 dark:group-hover:text-brand-gold transition-colors" />
 
         {/* Unread Badge */}
         <AnimatePresence>

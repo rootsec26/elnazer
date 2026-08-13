@@ -118,15 +118,7 @@ export function useTeacherStudents(
 
       let query = supabase
         .from('student_analytics')
-        .select(`
-          *,
-          student:auth.users!student_id(
-            id, 
-            email, 
-            raw_user_meta_data->full_name,
-            raw_user_meta_data->avatar_url
-          )
-        `)
+        .select('*')
         .eq('teacher_id', user.id);
 
       // Apply filters
@@ -150,28 +142,45 @@ export function useTeacherStudents(
         query = query.lte('overall_grade', filters.maxGrade);
       }
 
-      // Sorting
+      // Sorting (server-side for analytics columns; name is sorted client-side
+      // after merging profiles since it no longer lives on student_analytics)
       const sortColumn = {
-        name: 'student->full_name',
         overallGrade: 'overall_grade',
         riskScore: 'risk_score',
         lastActive: 'last_active_at',
         trend: 'trend_percentage'
-      }[sortBy] || 'risk_score';
+      }[sortBy];
 
-      query = query.order(sortColumn, { ascending: sortOrder === 'asc' });
+      if (sortColumn) {
+        query = query.order(sortColumn, { ascending: sortOrder === 'asc' });
+      }
 
       const { data, error: queryError } = await query;
 
       if (queryError) throw queryError;
 
+      // Resolve student names/emails/avatars from profiles (never query auth.users directly)
+      const studentIds = Array.from(new Set((data || []).map((r: any) => r.student_id).filter(Boolean)));
+      const profileMap = new Map<string, any>();
+      if (studentIds.length > 0) {
+        const { data: profiles, error: profilesError } = await supabase
+          .from('profiles')
+          .select('id, email, full_name, avatar_url')
+          .in('id', studentIds);
+        if (!profilesError && profiles) {
+          profiles.forEach((p: any) => profileMap.set(p.id, p));
+        }
+      }
+
       // Format data
-      const formattedStudents: StudentProgress[] = (data || []).map((item: any) => ({
-        studentId: item.student_id,
-        name: item.student?.raw_user_meta_data?.full_name || 'Unknown',
-        email: item.student?.email,
-        avatar: item.student?.raw_user_meta_data?.avatar_url,
-        overallGrade: item.overall_grade || 0,
+      const formattedStudents: StudentProgress[] = (data || []).map((item: any) => {
+        const profile = item.student_id ? profileMap.get(item.student_id) : undefined;
+        return {
+          studentId: item.student_id,
+          name: profile?.full_name || 'Unknown',
+          email: profile?.email,
+          avatar: profile?.avatar_url,
+          overallGrade: item.overall_grade || 0,
         previousGrade: item.previous_grade,
         trend: item.trend_direction || 'stable',
         trendPercentage: item.trend_percentage || 0,
@@ -188,7 +197,16 @@ export function useTeacherStudents(
         predictionConfidence: item.prediction_confidence,
         isMonitored: item.is_monitored ?? true,
         teacherNotes: item.notes,
-      }));
+      };
+      });
+
+      // Apply client-side name sorting (server couldn't order by name)
+      if (sortBy === 'name') {
+        formattedStudents.sort((a, b) => {
+          const cmp = a.name.localeCompare(b.name);
+          return sortOrder === 'desc' ? -cmp : cmp;
+        });
+      }
 
       // Text search filtering
       let filteredStudents = formattedStudents;
@@ -273,14 +291,7 @@ export function useTeacherAlerts(filters?: AlertFilter) {
 
       let query = supabase
         .from('teacher_alerts')
-        .select(`
-          *,
-          student:auth.users!student_id(
-            id,
-            raw_user_meta_data->full_name,
-            raw_user_meta_data->avatar_url
-          )
-        `)
+        .select('*')
         .eq('teacher_id', user.id)
         .eq('is_dismissed', false)
         .order('created_at', { ascending: false });
@@ -310,12 +321,27 @@ export function useTeacherAlerts(filters?: AlertFilter) {
 
       if (queryError) throw queryError;
 
-      const formattedAlerts: TeacherAlert[] = (data || []).map((item: any) => ({
-        id: item.id,
-        teacherId: item.teacher_id,
-        studentId: item.student_id,
-        studentName: item.student?.raw_user_meta_data?.full_name,
-        studentAvatar: item.student?.raw_user_meta_data?.avatar_url,
+      // Resolve student names/avatars from profiles (never query auth.users directly)
+      const studentIds = Array.from(new Set((data || []).map((a: any) => a.student_id).filter(Boolean)));
+      const profileMap = new Map<string, any>();
+      if (studentIds.length > 0) {
+        const { data: profiles, error: profilesError } = await supabase
+          .from('profiles')
+          .select('id, email, full_name, avatar_url')
+          .in('id', studentIds);
+        if (!profilesError && profiles) {
+          profiles.forEach((p: any) => profileMap.set(p.id, p));
+        }
+      }
+
+      const formattedAlerts: TeacherAlert[] = (data || []).map((item: any) => {
+        const profile = item.student_id ? profileMap.get(item.student_id) : undefined;
+        return {
+          id: item.id,
+          teacherId: item.teacher_id,
+          studentId: item.student_id,
+          studentName: profile?.full_name,
+          studentAvatar: profile?.avatar_url,
         type: item.type,
         message: item.message,
         severity: item.severity,
@@ -327,7 +353,8 @@ export function useTeacherAlerts(filters?: AlertFilter) {
         readAt: item.read_at,
         metadata: item.metadata || {},
         createdAt: item.created_at,
-      }));
+      };
+      });
 
       setAlerts(formattedAlerts);
     } catch (err) {
@@ -645,19 +672,23 @@ export function useStudentAnalytics(studentId: string | undefined) {
       // Fetch core analytics
       const { data: analyticsData, error: analyticsError } = await supabase
         .from('student_analytics')
-        .select(`
-          *,
-          student:auth.users!student_id(
-            id,
-            email,
-            raw_user_meta_data
-          )
-        `)
+        .select('*')
         .eq('student_id', studentId)
         .eq('teacher_id', user.id)
         .single();
 
       if (analyticsError) throw analyticsError;
+
+      // Resolve student name/email/avatar from profiles (never query auth.users directly)
+      let studentProfile: any = null;
+      if (studentId) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('id, email, full_name, avatar_url')
+          .eq('id', studentId)
+          .single();
+        studentProfile = profile || null;
+      }
 
       // Fetch grade history
       const { data: gradeHistory, error: historyError } = await supabase
@@ -683,9 +714,9 @@ export function useStudentAnalytics(studentId: string | undefined) {
       // Compile data
       const formattedAnalytics: StudentProgress = {
         studentId: analyticsData.student_id,
-        name: analyticsData.student?.raw_user_meta_data?.full_name || 'Unknown',
-        email: analyticsData.student?.email,
-        avatar: analyticsData.student?.raw_user_meta_data?.avatar_url,
+        name: studentProfile?.full_name || 'Unknown',
+        email: studentProfile?.email,
+        avatar: studentProfile?.avatar_url,
         overallGrade: analyticsData.overall_grade || 0,
         previousGrade: analyticsData.previous_grade,
         trend: analyticsData.trend_direction || 'stable',

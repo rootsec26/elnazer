@@ -1600,7 +1600,7 @@ export default function StudentDashboard() {
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gold/10 border-2 border-gold/30 flex items-center justify-center">
                   <Award className="w-8 h-8 text-gold" />
                 </div>
-                <p className="text-xs text-gold/60 tracking-widest uppercase mb-1">Al-Nazer Platform</p>
+                <p className="text-xs text-gold/60 tracking-widest uppercase mb-1">Al-Nazir Platform</p>
                 <h3 className="text-xl font-bold text-white mb-3">Certificate of Excellence</h3>
                 <p className="text-gray-400 text-sm mb-1">Awarded to</p>
                 <p className="text-2xl font-bold text-gold mb-3">{user?.email?.split("@")[0] || "Student"}</p>

@@ -77,6 +77,8 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
         {
           id: user.id,
           academic_level: selectedLevel,
+          email: user.email,
+          full_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0],
           updated_at: new Date().toISOString(),
         },
         { onConflict: "id" }
@@ -133,7 +135,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
             </motion.div>
             <h2 className="text-2xl font-bold text-white mb-2">
               Welcome to{" "}
-              <span className="text-brand-gold">Al-Nazer</span>!
+              <span className="font-extrabold tracking-tight bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm font-sans">Al-Nazir</span>!
             </h2>
             <p className="text-brand-gray text-sm leading-relaxed">
               Before getting started, please select your academic year so we can show you the right content

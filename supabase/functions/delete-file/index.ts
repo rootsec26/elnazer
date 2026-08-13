@@ -64,6 +64,45 @@ Deno.serve(async (req: Request) => {
             )
         }
 
+        // SECURITY: Verify file ownership or admin role before deletion
+        // Check if the user owns this file or is an admin
+        const { data: fileRecord, error: fileLookupError } = await supabaseClient
+            .from('files')
+            .select('id, user_id')
+            .eq('cloudinary_public_id', publicId)
+            .single()
+
+        const isAdmin = await (async () => {
+            try {
+                const { data } = await supabaseClient.rpc('is_admin', { user_uuid: user.id })
+                return !!data
+            } catch {
+                return false
+            }
+        })()
+
+        // If file is tracked in DB, verify ownership or admin
+        if (!fileLookupError && fileRecord) {
+            if (fileRecord.user_id !== user.id && !isAdmin) {
+                return new Response(
+                    JSON.stringify({ error: 'Access denied - you do not own this file' }),
+                    {
+                        status: 403,
+                        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+                    }
+                )
+            }
+        } else if (!isAdmin) {
+            // File not in DB and user is not admin — deny deletion of untracked files
+            return new Response(
+                JSON.stringify({ error: 'Access denied - file not found and you are not an admin' }),
+                {
+                    status: 403,
+                    headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+                }
+            )
+        }
+
         // Get Cloudinary credentials from environment
         const cloudName = Deno.env.get('CLOUDINARY_CLOUD_NAME')
         const apiKey = Deno.env.get('CLOUDINARY_API_KEY')
@@ -105,12 +144,11 @@ Deno.serve(async (req: Request) => {
         const result = await cloudinaryResponse.json()
 
         if (!cloudinaryResponse.ok || result.result !== 'ok') {
-            console.error('Cloudinary delete failed:', result)
+            console.error('Cloudinary delete failed:', cloudinaryResponse.status)
             return new Response(
                 JSON.stringify({
                     success: false,
-                    error: result.error?.message || 'Cloudinary deletion failed',
-                    details: result
+                    error: 'File deletion failed'
                 }),
                 {
                     status: 400,
@@ -131,9 +169,9 @@ Deno.serve(async (req: Request) => {
         )
 
     } catch (error: any) {
-        console.error('Delete error:', error)
+        console.error('Delete error:', error.message)
         return new Response(
-            JSON.stringify({ error: 'Internal server error', details: error.message }),
+            JSON.stringify({ error: 'Internal server error' }),
             {
                 status: 500,
                 headers: { ...corsHeaders, 'Content-Type': 'application/json' }

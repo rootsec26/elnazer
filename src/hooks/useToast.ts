@@ -30,12 +30,20 @@ function showToast(message: string, type: 'success' | 'error' | 'info') {
     'bg-blue-500 text-white'
   }`;
 
-  toastElement.innerHTML = `
-    <div class="flex items-center">
-      <span>${message}</span>
-      <button class="ml-4 text-white hover:text-gray-200" onclick="this.parentElement.parentElement.remove()">×</button>
-    </div>
-  `;
+  const wrapper = document.createElement('div');
+  wrapper.className = 'flex items-center';
+
+  const messageSpan = document.createElement('span');
+  messageSpan.textContent = message;
+  wrapper.appendChild(messageSpan);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'ml-4 text-white hover:text-gray-200';
+  closeBtn.textContent = '\u00d7';
+  closeBtn.addEventListener('click', () => toastElement.remove());
+  wrapper.appendChild(closeBtn);
+
+  toastElement.appendChild(wrapper);
 
   // Add to container
   toastContainer.appendChild(toastElement);

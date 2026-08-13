@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, Fragment } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useStudentDetailedAnalytics } from '../hooks/useStudentDetailedAnalytics';
 import {
-  Search, Shield, User, UserCheck, GraduationCap, Crown, Trash2,
+  Search, Shield, User, UserCheck, GraduationCap, Crown,
   Loader2, ChevronDown, ChevronUp, CreditCard, Key, BookOpen,
+  BarChart3, Mail,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { isDeveloperEmail } from "../constants/developer";
@@ -20,6 +22,11 @@ interface UserData {
   first_name: string;
   last_name: string;
   phone: string;
+  full_name: string | null;
+  academic_level: string | null;
+  // Quiz stats (merged client-side from quiz_attempts)
+  quiz_avg: number | null;
+  quizzes_taken: number;
   // Enrollment & access code data (merged client-side)
   enrollments: EnrollmentInfo[];
   accessCodes: AccessCodeInfo[];
@@ -41,22 +48,6 @@ interface AccessCodeInfo {
   used_at: string | null;
 }
 
-const roleIcons: Record<string, React.ComponentType<{ className?: string }>> = {
-  super_admin: Crown,
-  admin: Shield,
-  doctor: UserCheck,
-  viewer: User,
-  student: GraduationCap,
-};
-
-const roleColors: Record<string, string> = {
-  super_admin: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-  admin: 'bg-red-500/20 text-red-400 border-red-500/30',
-  doctor: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  viewer: 'bg-gray-500/20 text-gray-400 border-gray-500/30',
-  student: 'bg-green-500/20 text-green-400 border-green-500/30',
-};
-
 const availableRoles = [
   { value: 'super_admin', label: 'Super Admin', icon: Crown },
   { value: 'admin', label: 'Admin', icon: Shield },
@@ -67,6 +58,7 @@ const availableRoles = [
 
 export function UserManagement() {
   const { user, session, loading: authLoading } = useAuth();
+  const { fetchAllStudentsAggregateStats } = useStudentDetailedAnalytics();
   const [users, setUsers] = useState<UserData[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -80,7 +72,188 @@ export function UserManagement() {
   const [searchTerm, setSearchTerm] = useState('');
   const itemsPerPage = 20;
 
-  // Fetch users with server-side pagination
+  const fetchUsers = async (signal?: AbortSignal) => {
+    try {
+      setLoading(true);
+      setMessage(null);
+
+      // 1. Secure admin RPC: full student directory (id, full_name, email,
+      //    academic_level, created_at). Runs as SECURITY DEFINER so admins can
+      //    read every student's real email/name/level without RLS "N/A" values.
+      //    Falls back to a direct profiles query if the RPC is unavailable.
+      let allProfiles: any[] = [];
+
+      const { data: directoryData, error: directoryError } = await supabase
+        .rpc('get_admin_students_directory');
+
+      if (directoryError || !directoryData) {
+        const { data: profilesData, error: profilesError } = await supabase
+          .from('profiles')
+          .select('id, full_name, email, academic_level, created_at')
+          .order('created_at', { ascending: false });
+
+        if (signal?.aborted) return;
+        if (profilesError) throw profilesError;
+        allProfiles = (profilesData || []) as any[];
+      } else {
+        allProfiles = directoryData as any[];
+      }
+
+      if (signal?.aborted) return;
+
+      // Client-side search + pagination (the RPC returns the full directory)
+      const term = searchTerm.trim().toLowerCase();
+      const filteredProfiles = term
+        ? allProfiles.filter(
+            (p: any) =>
+              (p.full_name || '').toLowerCase().includes(term) ||
+              (p.email || '').toLowerCase().includes(term)
+          )
+        : allProfiles;
+
+      setTotalCount(filteredProfiles.length);
+
+      const from = (currentPage - 1) * itemsPerPage;
+      const pageProfiles = filteredProfiles.slice(from, from + itemsPerPage);
+
+      if (pageProfiles.length === 0) {
+        setUsers([]);
+        return;
+      }
+
+      const userIds = pageProfiles.map((p: any) => p.id);
+
+      // 1b. Fetch auth user data (roles, sign-in metadata via all_users_view)
+      const { data: authUsersData, error: authUsersError } = await supabase
+        .from('all_users_view')
+        .select(
+          'user_id, email, first_name, last_name, academic_level, user_role, registered_at, last_sign_in_at, is_email_confirmed, is_protected_super_admin, phone'
+        )
+        .in('user_id', userIds);
+
+      const authUsersMap: Record<string, any> = {};
+      if (!authUsersError && authUsersData) {
+        authUsersData.forEach((u: any) => {
+          authUsersMap[u.user_id] = u;
+        });
+      }
+
+      // 1c. Fetch aggregate quiz stats (average score + quizzes taken) for all users.
+      //     Never let analytics failures (empty/blocked quiz_attempts) crash the directory.
+      let aggregateStats: Map<string, any> = new Map();
+      try {
+        aggregateStats = await fetchAllStudentsAggregateStats();
+      } catch (statsError) {
+        console.warn('Quiz analytics unavailable, continuing with directory only:', statsError);
+      }
+
+      // 2. Fetch active enrollments with course titles
+      const { data: enrollmentsData } = await supabase
+        .from('enrollments')
+        .select('id, student_id, course_id, status, created_at')
+        .in('student_id', userIds)
+        .in('status', ['active', 'pending']);
+
+      // 3. Fetch course_access_codes with course titles
+      const { data: codesData } = await supabase
+        .from('course_access_codes')
+        .select('id, code, course_id, used_by, used_at')
+        .in('used_by', userIds);
+
+      if (signal?.aborted) return;
+
+      // 4. Fetch course titles for all referenced courses
+      const allCourseIds = new Set<string>();
+      (enrollmentsData || []).forEach((e: any) => allCourseIds.add(e.course_id));
+      (codesData || []).forEach((c: any) => allCourseIds.add(c.course_id));
+
+      let coursesMap: Record<string, string> = {};
+      if (allCourseIds.size > 0) {
+        const { data: coursesData } = await supabase
+          .from('courses')
+          .select('id, title')
+          .in('id', [...allCourseIds]);
+
+        if (coursesData) {
+          coursesData.forEach((c: any) => {
+            coursesMap[c.id] = c.title;
+          });
+        }
+      }
+
+      if (signal?.aborted) return;
+
+      // 5. Map RPC directory + auth view data into UserData.
+      //    Name/Email/Level come straight from the SECURITY DEFINER RPC, so
+      //    they are guaranteed real values (never "N/A").
+      const enrichedUsers: UserData[] = pageProfiles.map((p: any) => {
+        const authUser = authUsersMap[p.id];
+        const metadataFullName =
+          authUser?.first_name || authUser?.last_name
+            ? `${authUser.first_name || ''} ${authUser.last_name || ''}`.trim()
+            : null;
+
+        const userEnrollments: EnrollmentInfo[] = (enrollmentsData || [])
+          .filter((e: any) => e.student_id === p.id)
+          .map((e: any) => ({
+            enrollment_id: e.id,
+            course_id: e.course_id,
+            course_title: coursesMap[e.course_id] || 'Unknown Course',
+            status: e.status,
+            created_at: e.created_at,
+          }));
+
+        const userCodes: AccessCodeInfo[] = (codesData || [])
+          .filter((c: any) => c.used_by === p.id)
+          .map((c: any) => ({
+            code_id: c.id,
+            code: c.code,
+            course_id: c.course_id,
+            course_title: coursesMap[c.course_id] || 'Unknown Course',
+            used_at: c.used_at,
+          }));
+
+        const stats = aggregateStats.get(p.id);
+
+        return {
+          user_id: p.id,
+          email: p.email || authUser?.email || 'No Email',
+          registered_at: p.created_at || authUser?.registered_at,
+          last_sign_in_at: authUser?.last_sign_in_at || null,
+          is_email_confirmed: authUser?.is_email_confirmed ?? false,
+          user_role: authUser?.user_role || 'student',
+          is_admin: authUser?.is_admin === true ||
+            (authUser?.user_role === 'admin' || authUser?.user_role === 'super_admin'),
+          is_protected_super_admin: authUser?.is_protected_super_admin === true,
+          first_name: authUser?.first_name || '',
+          last_name: authUser?.last_name || '',
+          phone: authUser?.phone || '',
+          full_name: p.full_name || metadataFullName || 'Unnamed Student',
+          academic_level: p.academic_level || null,
+          quiz_avg: stats?.average_quiz_score != null ? Math.round(stats.average_quiz_score) : null,
+          quizzes_taken: stats?.total_quizzes_taken || 0,
+          enrollments: userEnrollments,
+          accessCodes: userCodes,
+        };
+      });
+
+      setUsers(enrichedUsers);
+    } catch (error: any) {
+      if (error?.name === 'AbortError' || signal?.aborted) return;
+
+      console.error('Error fetching users:', error);
+      setMessage({
+        type: 'error',
+        text: error?.message?.includes('Failed to fetch')
+          ? 'Network error - check your connection'
+          : `Failed to load users: ${error?.message || 'Unknown error'}`,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Initial fetch + refetch on pagination/search changes
   useEffect(() => {
     if (authLoading) return;
     if (!session?.access_token) {
@@ -92,142 +265,39 @@ export function UserManagement() {
     const controller = new AbortController();
     abortRef.current = controller;
 
-    const fetchUsers = async () => {
-      try {
-        setLoading(true);
-        setMessage(null);
-
-        // Calculate range for server-side pagination
-        const from = (currentPage - 1) * itemsPerPage;
-        const to = from + itemsPerPage - 1;
-
-        // 1. Fetch users with pagination
-        let query = supabase
-          .from('all_users_view')
-          .select('*', { count: 'exact' })
-          .order('is_protected_super_admin', { ascending: false })
-          .order('is_admin', { ascending: false })
-          .order('registered_at', { ascending: false });
-
-        // Apply search filter
-        if (searchTerm) {
-          query = query.or(`email.ilike.%${searchTerm}%,first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%`);
-        }
-
-        const { data: usersData, error: usersError, count } = await query.range(from, to);
-
-        if (controller.signal.aborted) return;
-        if (usersError) throw usersError;
-
-        const allUsers = usersData || [];
-        setTotalCount(count || 0);
-
-        const userIds = allUsers.map((u: any) => u.user_id);
-
-        if (userIds.length === 0) {
-          setUsers([]);
-          return;
-        }
-
-        // 2. Fetch active enrollments with course titles
-        const { data: enrollmentsData } = await supabase
-          .from('enrollments')
-          .select('id, student_id, course_id, status, created_at')
-          .in('student_id', userIds)
-          .in('status', ['active', 'pending']);
-
-        // 3. Fetch course_access_codes with course titles
-        const { data: codesData } = await supabase
-          .from('course_access_codes')
-          .select('id, code, course_id, used_by, used_at')
-          .in('used_by', userIds);
-
-        if (controller.signal.aborted) return;
-
-        // 4. Fetch course titles for all referenced courses
-        const allCourseIds = new Set<string>();
-        (enrollmentsData || []).forEach((e: any) => allCourseIds.add(e.course_id));
-        (codesData || []).forEach((c: any) => allCourseIds.add(c.course_id));
-
-        let coursesMap: Record<string, string> = {};
-        if (allCourseIds.size > 0) {
-          const { data: coursesData } = await supabase
-            .from('courses')
-            .select('id, title')
-            .in('id', [...allCourseIds]);
-
-          if (coursesData) {
-            coursesData.forEach((c: any) => {
-              coursesMap[c.id] = c.title;
-            });
-          }
-        }
-
-        if (controller.signal.aborted) return;
-
-        // 5. Merge data client-side
-        const enrichedUsers: UserData[] = allUsers.map((u: any) => {
-          const userEnrollments: EnrollmentInfo[] = (enrollmentsData || [])
-            .filter((e: any) => e.student_id === u.user_id)
-            .map((e: any) => ({
-              enrollment_id: e.id,
-              course_id: e.course_id,
-              course_title: coursesMap[e.course_id] || 'Unknown Course',
-              status: e.status,
-              created_at: e.created_at,
-            }));
-
-          const userCodes: AccessCodeInfo[] = (codesData || [])
-            .filter((c: any) => c.used_by === u.user_id)
-            .map((c: any) => ({
-              code_id: c.id,
-              code: c.code,
-              course_id: c.course_id,
-              course_title: coursesMap[c.course_id] || 'Unknown Course',
-              used_at: c.used_at,
-            }));
-
-          return {
-            user_id: u.user_id,
-            email: u.email,
-            registered_at: u.registered_at,
-            last_sign_in_at: u.last_sign_in_at,
-            is_email_confirmed: u.is_email_confirmed,
-            user_role: u.user_role,
-            is_admin: u.is_admin,
-            is_protected_super_admin: u.is_protected_super_admin,
-            first_name: u.first_name,
-            last_name: u.last_name,
-            phone: u.phone,
-            enrollments: userEnrollments,
-            accessCodes: userCodes,
-          };
-        });
-
-        setUsers(enrichedUsers);
-      } catch (error: any) {
-        if (error?.name === 'AbortError' || controller.signal.aborted) return;
-
-        console.error('Error fetching users:', error);
-        setMessage({
-          type: 'error',
-          text: error?.message?.includes('Failed to fetch')
-            ? 'Network error - check your connection'
-            : `Failed to load users: ${error?.message || 'Unknown error'}`,
-        });
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchUsers();
+    fetchUsers(controller.signal);
 
     return () => {
       controller.abort();
     };
   }, [session?.access_token, authLoading, currentPage, searchTerm]);
+
+  // Real-time subscription: listen for new profiles and refetch
+  useEffect(() => {
+    if (authLoading || !session?.access_token) return;
+
+    const channel = supabase
+      .channel('user-management-profiles')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'profiles' },
+        () => {
+          fetchUsers();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'profiles' },
+        () => {
+          fetchUsers();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [session?.access_token, authLoading]);
 
   // Assign role
   const assignRole = async (userId: string, role: string) => {
@@ -257,7 +327,7 @@ export function UserManagement() {
       }
     } catch (error: any) {
       console.error('Error assigning role:', error);
-      setMessage({ type: 'error', text: error.message || 'Failed to update role' });
+      setMessage({ type: 'error', text: 'Failed to update role. Please try again.' });
     } finally {
       setUpdatingUser(null);
       setTimeout(() => setMessage(null), 3000);
@@ -291,11 +361,21 @@ export function UserManagement() {
       }
     } catch (error: any) {
       console.error('Error removing role:', error);
-      setMessage({ type: 'error', text: error.message || 'Failed to remove role' });
+      setMessage({ type: 'error', text: 'Failed to remove role. Please try again.' });
     } finally {
       setUpdatingUser(null);
       setTimeout(() => setMessage(null), 3000);
     }
+  };
+
+  const displayName = (userData: UserData): string => {
+    const full = (userData.full_name || '').trim();
+    if (full.toLowerCase().startsWith('unnamed')) {
+      const emailPrefix = (userData.email || '').split('@')[0]?.trim();
+      if (emailPrefix && !/^no\s?email$/i.test(emailPrefix)) return emailPrefix;
+      return 'Student';
+    }
+    return full || 'Student';
   };
 
   // Filter users by search
@@ -303,7 +383,8 @@ export function UserManagement() {
     (u) =>
       u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
       u.first_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      u.last_name?.toLowerCase().includes(searchQuery.toLowerCase())
+      u.last_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      u.full_name?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const formatDate = (date: string | null) => {
@@ -365,7 +446,7 @@ export function UserManagement() {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+        <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
         <input
           type="text"
           placeholder="Search by email or name..."
@@ -375,266 +456,263 @@ export function UserManagement() {
             setSearchTerm(e.target.value);
             setCurrentPage(1);
           }}
-          className="w-full bg-[#111111] border border-gray-800 rounded-xl py-3 pr-12 pl-4 text-white placeholder-gray-500 focus:border-brand-gold focus:outline-none transition-colors"
+          className="bg-white text-slate-900 placeholder:text-slate-400 border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 font-medium shadow-sm w-full"
         />
       </div>
 
       {/* Users Table */}
-      <div className="bg-[#111111] border border-gray-800 rounded-2xl overflow-hidden">
+      <div className="w-full overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-sm">
         {loading ? (
           <div className="p-12 text-center">
-            <Loader2 className="w-8 h-8 text-brand-gold animate-spin mx-auto mb-4" />
-            <p className="text-brand-gray">Loading users...</p>
+            <Loader2 className="w-8 h-8 text-amber-500 animate-spin mx-auto mb-4" />
+            <p className="text-slate-500">Loading users...</p>
           </div>
         ) : users.length === 0 ? (
           <div className="p-12 text-center">
-            <User className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-            <p className="text-brand-gray">No users found</p>
+            <User className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+            <p className="text-slate-500">No users found</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-[#0a0a0a] border-b border-gray-800">
-                <tr>
-                  <th className="text-right py-4 px-6 text-sm font-semibold text-brand-gray">User</th>
-                  <th className="text-right py-4 px-6 text-sm font-semibold text-brand-gray">Status</th>
-                  <th className="text-right py-4 px-6 text-sm font-semibold text-brand-gray">Role</th>
-                  <th className="text-right py-4 px-6 text-sm font-semibold text-brand-gray">Registered</th>
-                  <th className="text-right py-4 px-6 text-sm font-semibold text-brand-gray">Last Login</th>
-                  <th className="text-right py-4 px-6 text-sm font-semibold text-brand-gray">Manage</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-800">
-                {users.map((userData) => {
-                  const RoleIcon = roleIcons[userData.user_role] || User;
-                  const isUpdating = updatingUser === userData.user_id;
-                  const isPaid = userData.enrollments.length > 0;
-                  const isExpanded = expandedUser === userData.user_id;
+          <table className="w-full table-fixed border-collapse min-w-[960px]">
+            <colgroup>
+              <col className="w-[22%]" />
+              <col className="w-[24%]" />
+              <col className="w-[14%]" />
+              <col className="w-[16%]" />
+              <col className="w-[24%]" />
+            </colgroup>
+            <thead className="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th className="px-6 py-4 text-left text-slate-700 font-bold text-xs uppercase tracking-wider">
+                  <div className="flex items-center gap-1.5">
+                    <GraduationCap className="w-3.5 h-3.5" />
+                    Student
+                  </div>
+                </th>
+                <th className="px-6 py-4 text-left text-slate-700 font-bold text-xs uppercase tracking-wider">
+                  <div className="flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5" />
+                    Email
+                  </div>
+                </th>
+                <th className="px-6 py-4 text-center text-slate-700 font-bold text-xs uppercase tracking-wider">
+                  <div className="flex items-center justify-center gap-1.5">
+                    <BarChart3 className="w-3.5 h-3.5" />
+                    Quiz Avg / Stats
+                  </div>
+                </th>
+                <th className="px-6 py-4 text-left text-slate-700 font-bold text-xs uppercase tracking-wider">
+                  Level
+                </th>
+                <th className="px-6 py-4 text-left text-slate-700 font-bold text-xs uppercase tracking-wider">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 bg-white">
+              {users.map((userData) => {
+                const isPaid = userData.enrollments.length > 0;
+                const isExpanded = expandedUser === userData.user_id;
 
-                  return (
-                    <Fragment key={userData.user_id}>
-                      <tr
-                        className={`hover:bg-white/5 transition-colors cursor-pointer ${
-                          userData.is_protected_super_admin ? 'bg-purple-500/5' : ''
-                        }`}
-                        onClick={() => isPaid && toggleExpand(userData.user_id)}
-                      >
-                        <td className="py-4 px-6">
-                          <div className="flex items-center gap-3">
-                            <div
-                              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                                userData.is_protected_super_admin
-                                  ? 'bg-purple-500/20'
-                                  : userData.is_admin
-                                  ? 'bg-brand-gold/20'
-                                  : 'bg-gray-800'
-                              }`}
-                            >
-                              <RoleIcon
-                                className={`w-5 h-5 ${
-                                  userData.is_protected_super_admin
-                                    ? 'text-purple-400'
-                                    : userData.is_admin
-                                    ? 'text-brand-gold'
-                                    : 'text-gray-400'
-                                }`}
-                              />
-                            </div>
-                            <div>
-                              <div className="font-medium text-white">{userData.email}</div>
-                              {userData.first_name && (
-                                <div className="text-sm text-brand-gray">
-                                  {userData.first_name} {userData.last_name}
-                                </div>
+                return (
+                  <Fragment key={userData.user_id}>
+                    <tr
+                      className={`hover:bg-slate-50 transition-colors cursor-pointer ${
+                        userData.is_protected_super_admin ? 'bg-purple-50' : ''
+                      }`}
+                      onClick={() => isPaid && toggleExpand(userData.user_id)}
+                    >
+                      {/* STUDENT */}
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="bg-gradient-to-tr from-amber-500 to-orange-500 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center shrink-0">
+                            <span className="text-sm">
+                              {displayName(userData)[0]?.toUpperCase()}
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="block font-semibold text-slate-900 text-sm truncate"
+                                title={userData.full_name || undefined}
+                              >
+                                {displayName(userData)}
+                              </span>
+                              {isPaid && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleExpand(userData.user_id);
+                                  }}
+                                  className="shrink-0 text-slate-500 hover:text-slate-800"
+                                  title={isExpanded ? 'Collapse details' : 'View enrollments'}
+                                >
+                                  {isExpanded ? (
+                                    <ChevronUp className="w-4 h-4" />
+                                  ) : (
+                                    <ChevronDown className="w-4 h-4" />
+                                  )}
+                                </button>
                               )}
-                              {userData.is_protected_super_admin && (
-                                <div className="text-xs text-purple-400 mt-1">Protected - Main Super Admin</div>
-                              )}
                             </div>
-                            {isPaid && (
-                              <div className="mr-2">
-                                {isExpanded ? (
-                                  <ChevronUp className="w-4 h-4 text-emerald-400" />
-                                ) : (
-                                  <ChevronDown className="w-4 h-4 text-emerald-400" />
-                                )}
+                            {userData.is_protected_super_admin && (
+                              <div className="text-xs text-purple-700 mt-0.5 font-medium">
+                                Protected - Main Super Admin
                               </div>
                             )}
                           </div>
-                        </td>
-                        <td className="py-4 px-6">
-                          {isPaid ? (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
-                              <CreditCard className="w-3.5 h-3.5" />
-                              Paid Course User
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-gray-500/10 border border-gray-500/30 text-gray-400">
-                              <User className="w-3.5 h-3.5" />
-                              Regular User
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-4 px-6">
-                          <span
-                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium border ${
-                              roleColors[userData.user_role] || roleColors.student
-                            }`}
-                          >
-                            <RoleIcon className="w-4 h-4" />
-                            {availableRoles.find((r) => r.value === userData.user_role)?.label ||
-                              userData.user_role}
-                          </span>
-                        </td>
-                        <td className="py-4 px-6 text-brand-gray text-sm">
-                          {formatDate(userData.registered_at)}
-                        </td>
-                        <td className="py-4 px-6 text-brand-gray text-sm">
-                          {formatDate(userData.last_sign_in_at)}
-                        </td>
-                        <td className="py-4 px-6" onClick={(e) => e.stopPropagation()}>
-                          {isDeveloperEmail(userData.email) ? (
-                            <span className="text-purple-400 text-sm font-semibold">🔒 Developer</span>
-                          ) : userData.is_protected_super_admin ? (
-                            <span className="text-purple-400 text-sm">Protected</span>
-                          ) : (
-                            <div className="flex items-center gap-2 flex-wrap">
-                              {availableRoles.map((role) => (
-                                <button
-                                  key={role.value}
-                                  onClick={() => assignRole(userData.user_id, role.value)}
-                                  disabled={isUpdating || userData.user_role === role.value}
-                                  className={`p-2 rounded-lg transition-all ${
-                                    userData.user_role === role.value
-                                      ? 'bg-brand-gold/20 text-brand-gold'
-                                      : 'bg-gray-800 text-gray-400 hover:bg-brand-gold/10 hover:text-brand-gold'
-                                  } ${isUpdating ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                  title={`Set as ${role.label}`}
-                                >
-                                  {isUpdating ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                  ) : (
-                                    <role.icon className="w-4 h-4" />
-                                  )}
-                                </button>
-                              ))}
-                              {userData.is_admin && (
-                                <button
-                                  onClick={() => removeRole(userData.user_id)}
-                                  disabled={isUpdating}
-                                  className="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all"
-                                  title="Remove role"
-                                >
-                                  {isUpdating ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                  ) : (
-                                    <Trash2 className="w-4 h-4" />
-                                  )}
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </td>
-                      </tr>
+                        </div>
+                      </td>
 
-                      {/* Expanded Paid User Details */}
-                      <AnimatePresence>
-                        {isExpanded && isPaid && (
-                          <tr>
-                            <td colSpan={6} className="p-0">
-                              <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.2 }}
-                                className="overflow-hidden"
-                              >
-                                <div className="bg-emerald-500/5 border-y border-emerald-500/10 px-6 py-4">
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {/* Enrollments */}
-                                    <div>
-                                      <h4 className="text-sm font-semibold text-emerald-400 mb-3 flex items-center gap-2">
-                                        <BookOpen className="w-4 h-4" />
-                                        Enrolled Courses ({userData.enrollments.length})
-                                      </h4>
+                      {/* EMAIL */}
+                      <td className="px-6 py-4 overflow-hidden">
+                        <span className="block text-slate-700 font-mono text-sm truncate" title={userData.email}>
+                          {userData.email}
+                        </span>
+                      </td>
+
+                      {/* QUIZ AVG / STATS */}
+                      <td className="px-6 py-4 text-center">
+                        <div className="text-slate-900 font-bold text-sm">
+                          {userData.quiz_avg != null ? `${userData.quiz_avg}%` : '—'}
+                        </div>
+                        <div className="text-xs text-slate-600">
+                          {userData.quizzes_taken} {userData.quizzes_taken === 1 ? 'quiz' : 'quizzes'}
+                        </div>
+                      </td>
+
+                      {/* LEVEL */}
+                      <td className="px-6 py-4 overflow-hidden">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                          {userData.academic_level || 'Not Specified'}
+                        </span>
+                      </td>
+
+                      {/* ACTIONS */}
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={userData.user_role}
+                            disabled={updatingUser === userData.user_id || userData.is_protected_super_admin}
+                            onChange={(e) => assignRole(userData.user_id, e.target.value)}
+                            className="bg-white text-slate-900 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-medium focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 disabled:opacity-60"
+                          >
+                            {availableRoles.map((role) => (
+                              <option key={role.value} value={role.value}>
+                                {role.label}
+                              </option>
+                            ))}
+                          </select>
+                          {userData.user_role !== 'student' && (
+                            <button
+                              onClick={() => removeRole(userData.user_id)}
+                              disabled={updatingUser === userData.user_id || userData.is_protected_super_admin}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-700 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors disabled:opacity-60"
+                            >
+                              Make Student
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+
+                    {/* Expanded Paid User Details */}
+                    <AnimatePresence>
+                      {isExpanded && isPaid && (
+                        <tr>
+                          <td colSpan={5} className="p-0">
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="bg-emerald-50 border-y border-emerald-100 px-6 py-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  {/* Enrollments */}
+                                  <div>
+                                    <h4 className="text-sm font-semibold text-emerald-800 mb-3 flex items-center gap-2">
+                                      <BookOpen className="w-4 h-4" />
+                                      Enrolled Courses ({userData.enrollments.length})
+                                    </h4>
+                                    <div className="space-y-2">
+                                      {userData.enrollments.map((enrollment) => (
+                                        <div
+                                          key={enrollment.enrollment_id}
+                                          className="flex items-center justify-between bg-white rounded-lg px-4 py-3 border border-emerald-100"
+                                        >
+                                          <div>
+                                            <div className="text-slate-900 font-medium text-sm">
+                                              {enrollment.course_title}
+                                            </div>
+                                            <div className="text-xs text-slate-600 mt-0.5">
+                                              Enrolled: {formatDate(enrollment.created_at)}
+                                            </div>
+                                          </div>
+                                          <span
+                                            className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                                              enrollment.status === 'active'
+                                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                                : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                            }`}
+                                          >
+                                            {enrollment.status}
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                  {/* Access Codes */}
+                                  <div>
+                                    <h4 className="text-sm font-semibold text-emerald-800 mb-3 flex items-center gap-2">
+                                      <Key className="w-4 h-4" />
+                                      Redemption Codes ({userData.accessCodes.length})
+                                    </h4>
+                                    {userData.accessCodes.length > 0 ? (
                                       <div className="space-y-2">
-                                        {userData.enrollments.map((enrollment) => (
+                                        {userData.accessCodes.map((codeInfo) => (
                                           <div
-                                            key={enrollment.enrollment_id}
-                                            className="flex items-center justify-between bg-[#0a0a0a] rounded-lg px-4 py-3 border border-emerald-500/10"
+                                            key={codeInfo.code_id}
+                                            className="flex items-center justify-between bg-white rounded-lg px-4 py-3 border border-emerald-100"
                                           >
                                             <div>
-                                              <div className="text-white font-medium text-sm">
-                                                {enrollment.course_title}
+                                              <div className="text-slate-900 font-mono font-medium text-sm tracking-wider">
+                                                {codeInfo.code}
                                               </div>
-                                              <div className="text-xs text-brand-gray mt-0.5">
-                                                Enrolled: {formatDate(enrollment.created_at)}
+                                              <div className="text-xs text-slate-600 mt-0.5">
+                                                Course: {codeInfo.course_title}
                                               </div>
                                             </div>
-                                            <span
-                                              className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                                enrollment.status === 'active'
-                                                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                                  : 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20'
-                                              }`}
-                                            >
-                                              {enrollment.status}
-                                            </span>
+                                            <div className="text-xs text-slate-600 text-left">
+                                              {codeInfo.used_at ? (
+                                                <span>Redeemed: {formatDate(codeInfo.used_at)}</span>
+                                              ) : (
+                                                <span className="text-emerald-700">Active</span>
+                                              )}
+                                            </div>
                                           </div>
                                         ))}
                                       </div>
-                                    </div>
-
-                                    {/* Access Codes */}
-                                    <div>
-                                      <h4 className="text-sm font-semibold text-emerald-400 mb-3 flex items-center gap-2">
-                                        <Key className="w-4 h-4" />
-                                        Redemption Codes ({userData.accessCodes.length})
-                                      </h4>
-                                      {userData.accessCodes.length > 0 ? (
-                                        <div className="space-y-2">
-                                          {userData.accessCodes.map((codeInfo) => (
-                                            <div
-                                              key={codeInfo.code_id}
-                                              className="flex items-center justify-between bg-[#0a0a0a] rounded-lg px-4 py-3 border border-emerald-500/10"
-                                            >
-                                              <div>
-                                                <div className="text-white font-mono font-medium text-sm tracking-wider">
-                                                  {codeInfo.code}
-                                                </div>
-                                                <div className="text-xs text-brand-gray mt-0.5">
-                                                  Course: {codeInfo.course_title}
-                                                </div>
-                                              </div>
-                                              <div className="text-xs text-brand-gray text-left">
-                                                {codeInfo.used_at ? (
-                                                  <span>Redeemed: {formatDate(codeInfo.used_at)}</span>
-                                                ) : (
-                                                  <span className="text-emerald-400">Active</span>
-                                                )}
-                                              </div>
-                                            </div>
-                                          ))}
-                                        </div>
-                                      ) : (
-                                        <div className="text-sm text-brand-gray bg-[#0a0a0a] rounded-lg px-4 py-3 border border-gray-800">
-                                          No redemption codes found
-                                        </div>
-                                      )}
-                                    </div>
+                                    ) : (
+                                      <div className="text-sm text-slate-600 bg-white rounded-lg px-4 py-3 border border-slate-200">
+                                        No redemption codes found
+                                      </div>
+                                    )}
                                   </div>
                                 </div>
-                              </motion.div>
-                            </td>
-                          </tr>
-                        )}
-                      </AnimatePresence>
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                              </div>
+                            </motion.div>
+                          </td>
+                        </tr>
+                      )}
+                    </AnimatePresence>
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
         )}
       </div>
 

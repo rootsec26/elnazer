@@ -13,6 +13,7 @@ interface CourseFile {
   file_url: string;
   file_type: string;
   file_size: number | null;
+  image_url?: string | null;
   order_index: number;
   secondary_level?: string | null;
   unit_name?: string | null;
@@ -78,6 +79,7 @@ export default function FilesTab({
     title: "",
     description: "",
     file_url: "",
+    image_url: "",
     file_type: "pdf"
   });
 
@@ -142,7 +144,7 @@ export default function FilesTab({
 
       toast.success("File added successfully");
       setShowAddModal(false);
-      setNewFile({ title: "", description: "", file_url: "", file_type: "pdf" });
+      setNewFile({ title: "", description: "", file_url: "", image_url: "", file_type: "pdf" });
       setFileUploadMode("url");
       setUploadedFileName("");
       setContentTarget(defaultContentTarget);
@@ -293,8 +295,12 @@ export default function FilesTab({
                 className="block w-full text-right"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-6 h-6 text-green-600" />
+                  <div className="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {file.image_url ? (
+                      <img src={file.image_url} alt="" className="w-full h-full object-cover" loading="lazy" />
+                    ) : (
+                      <FileText className="w-6 h-6 text-green-600" />
+                    )}
                   </div>
                   <div className="flex-1 min-w-0 pr-8">
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-1 group-hover:text-brand-blue transition-colors">
@@ -456,6 +462,17 @@ export default function FilesTab({
                   <option value="image" className="bg-zinc-900 text-zinc-100">Image</option>
                   <option value="other" className="bg-zinc-900 text-zinc-100">Other</option>
                 </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-zinc-300 mb-1">Cover Image URL (optional)</label>
+                <input
+                  type="text"
+                  value={newFile.image_url}
+                  onChange={(e) => setNewFile({ ...newFile, image_url: e.target.value })}
+                  className="gold-input w-full px-3 py-2 rounded-lg bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500"
+                  placeholder="https://example.com/file-cover.jpg"
+                />
+                <p className="text-xs text-zinc-500 mt-1">Paste an external image link. Empty = no image.</p>
               </div>
 
               {/* Unit/Course Toggle - Only show if showCourseSelection is enabled */}

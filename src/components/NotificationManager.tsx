@@ -308,8 +308,8 @@ function ToggleSwitch({ checked, onChange, disabled = false }: { checked: boolea
       onClick={() => !disabled && onChange(!checked)}
       disabled={disabled}
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 ${
-        checked ? 'bg-brand-gold' : 'bg-gray-700'
-      } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:ring-2 hover:ring-brand-gold/30'}`}
+        checked ? 'bg-blue-600' : 'bg-slate-200'
+      } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:ring-2 hover:ring-blue-300'}`}
     >
       <span
         className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-all duration-300 ${
@@ -331,7 +331,6 @@ export function NotificationSettings() {
     quizReminders: true,
     securityAlerts: true,
   });
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
 
   useEffect(() => {
     // Load settings from localStorage
@@ -366,80 +365,80 @@ export function NotificationSettings() {
       title: 'New Summaries',
       description: 'Get notified when new study materials are added',
       icon: FileText,
-      color: 'brand-blue',
-      bgColor: 'bg-brand-blue/10',
-      borderColor: 'border-brand-blue/30',
-      iconColor: 'text-brand-blue'
+      bgColor: 'bg-blue-50/50',
+      borderColor: 'border-blue-100/60',
+      iconBg: 'bg-blue-100',
+      iconColor: 'text-blue-600'
     },
     {
       key: 'newNews' as const,
       title: 'Platform News',
       description: 'Important announcements and updates',
       icon: Newspaper,
-      color: 'brand-gold',
-      bgColor: 'bg-brand-gold/10',
-      borderColor: 'border-brand-gold/30',
-      iconColor: 'text-brand-gold'
+      bgColor: 'bg-amber-50/50',
+      borderColor: 'border-amber-100/60',
+      iconBg: 'bg-amber-100',
+      iconColor: 'text-amber-600'
     },
     {
       key: 'quizReminders' as const,
       title: 'Quiz Reminders',
       description: 'Reminders for upcoming quizzes and exams',
       icon: Clock,
-      color: 'purple',
-      bgColor: 'bg-purple-500/10',
-      borderColor: 'border-purple-500/30',
-      iconColor: 'text-purple-400'
+      bgColor: 'bg-purple-50/50',
+      borderColor: 'border-purple-100/60',
+      iconBg: 'bg-purple-100',
+      iconColor: 'text-purple-600'
     },
     {
       key: 'appeals' as const,
       title: 'Appeals & Support',
       description: 'Updates on your support tickets and appeals',
       icon: MessageSquare,
-      color: 'emerald',
-      bgColor: 'bg-emerald-500/10',
-      borderColor: 'border-emerald-500/30',
-      iconColor: 'text-emerald-400'
+      bgColor: 'bg-emerald-50/50',
+      borderColor: 'border-emerald-100/60',
+      iconBg: 'bg-emerald-100',
+      iconColor: 'text-emerald-600'
     },
     {
       key: 'securityAlerts' as const,
       title: 'Security Alerts',
       description: 'Login notifications and security warnings',
       icon: Shield,
-      color: 'rose',
-      bgColor: 'bg-rose-500/10',
-      borderColor: 'border-rose-500/30',
-      iconColor: 'text-rose-400'
+      bgColor: 'bg-rose-50/50',
+      borderColor: 'border-rose-100/60',
+      iconBg: 'bg-rose-100',
+      iconColor: 'text-rose-600'
     },
     {
       key: 'systemUpdates' as const,
       title: 'System Updates',
       description: 'New features and platform improvements',
       icon: Zap,
-      color: 'cyan',
-      bgColor: 'bg-cyan-500/10',
-      borderColor: 'border-cyan-500/30',
-      iconColor: 'text-cyan-400'
+      bgColor: 'bg-slate-50',
+      borderColor: 'border-slate-200/60',
+      iconBg: 'bg-slate-200',
+      iconColor: 'text-slate-600'
     }
   ];
 
   return (
     <div className="space-y-6">
       {/* Master Toggle */}
-      <div className="flex items-center justify-between p-4 bg-[#0a0a0a] border border-gray-800 rounded-xl">
+      <div className="flex items-center justify-between p-4 bg-emerald-50/60 border border-emerald-100 rounded-xl">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-lg ${permission === 'granted' ? 'bg-emerald-500/20' : 'bg-gray-700'} flex items-center justify-center transition-all`}>
+          <div className={`w-10 h-10 rounded-lg ${permission === 'granted' ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-200 text-slate-600'} flex items-center justify-center transition-all`}>
             {permission === 'granted' ? (
-              <Bell className="w-5 h-5 text-emerald-400" />
+              <Bell className="w-5 h-5" />
             ) : (
-              <BellOff className="w-5 h-5 text-gray-400" />
+              <BellOff className="w-5 h-5" />
             )}
           </div>
           <div>
-            <h4 className="font-semibold text-white">
+            <h4 className="font-semibold text-slate-800">
               {permission === 'granted' ? 'Notifications Enabled' : 'Notifications Disabled'}
             </h4>
-            <p className="text-sm text-brand-gray">
+            <p className="text-sm text-slate-500">
               {permission === 'granted' ? 'You are receiving notifications' : 'Enable to get updates'}
             </p>
           </div>
@@ -450,7 +449,6 @@ export function NotificationSettings() {
             if (checked) {
               await requestPermission();
             } else {
-              // Show info on how to disable in browser
               alert('To disable notifications, please use your browser settings:\n\nChrome: Click the lock icon in the address bar → Site Settings → Notifications\nFirefox: Click the lock icon → Permissions → Notifications\nSafari: Preferences → Websites → Notifications');
             }
           }}
@@ -461,7 +459,7 @@ export function NotificationSettings() {
       {permission !== 'granted' && (
         <button
           onClick={requestPermission}
-          className="w-full py-3 bg-brand-gold text-black font-bold rounded-xl hover:bg-brand-gold-bright transition-all shadow-lg shadow-brand-gold/20"
+          className="w-full py-3 bg-blue-50 hover:bg-blue-100 text-blue-600 font-medium rounded-xl transition-all"
         >
           Enable Notifications
         </button>
@@ -469,36 +467,33 @@ export function NotificationSettings() {
 
       {/* Notification Types Grid */}
       {permission === 'granted' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {notificationTypes.map((type) => {
             const Icon = type.icon;
-            const isHovered = hoveredCard === type.key;
             const isEnabled = settings[type.key];
 
             return (
               <div
                 key={type.key}
-                onMouseEnter={() => setHoveredCard(type.key)}
-                onMouseLeave={() => setHoveredCard(null)}
-                className={`relative p-4 rounded-xl border transition-all duration-300 cursor-pointer ${
+                className={`relative p-3.5 rounded-xl border transition-all duration-300 cursor-pointer ${
                   isEnabled
-                    ? `${type.bgColor} ${type.borderColor} ${isHovered ? 'ring-2 ring-opacity-50 ' + type.iconColor.replace('text-', 'ring-') : ''}`
-                    : 'bg-[#0a0a0a] border-gray-800 hover:border-gray-700'
+                    ? `${type.bgColor} ${type.borderColor}`
+                    : 'bg-slate-50 border-slate-200/60'
                 }`}
                 onClick={() => updateSetting(type.key, !isEnabled)}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
                     <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${
-                      isEnabled ? type.bgColor : 'bg-gray-800'
+                      isEnabled ? `${type.iconBg} ${type.iconColor}` : 'bg-slate-200 text-slate-600'
                     }`}>
-                      <Icon className={`w-5 h-5 transition-colors ${isEnabled ? type.iconColor : 'text-gray-500'}`} />
+                      <Icon className="w-5 h-5" />
                     </div>
                     <div>
-                      <h5 className={`font-semibold text-sm transition-colors ${isEnabled ? 'text-white' : 'text-gray-500'}`}>
+                      <h5 className={`font-semibold text-sm transition-colors ${isEnabled ? 'text-slate-800' : 'text-slate-500'}`}>
                         {type.title}
                       </h5>
-                      <p className={`text-xs mt-0.5 transition-colors ${isEnabled ? 'text-brand-gray' : 'text-gray-600'}`}>
+                      <p className={`text-xs mt-0.5 transition-colors ${isEnabled ? 'text-slate-500' : 'text-slate-400'}`}>
                         {type.description}
                       </p>
                     </div>
@@ -508,11 +503,6 @@ export function NotificationSettings() {
                     onChange={(value) => updateSetting(type.key, value)}
                   />
                 </div>
-
-                {/* Active indicator line */}
-                {isEnabled && (
-                  <div className={`absolute bottom-0 left-4 right-4 h-0.5 rounded-full ${type.iconColor.replace('text-', 'bg-')} opacity-50`} />
-                )}
               </div>
             );
           })}
@@ -520,7 +510,7 @@ export function NotificationSettings() {
       )}
 
       {/* Info Footer */}
-      <div className="flex items-center gap-2 text-xs text-gray-500">
+      <div className="flex items-center gap-2 text-xs text-slate-400">
         <Info className="w-4 h-4" />
         <p>Click on any card to toggle notification type</p>
       </div>

@@ -118,7 +118,7 @@ export function AppealsTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <RefreshCw className="w-8 h-8 animate-spin text-amber-500" />
+        <RefreshCw className="w-8 h-8 animate-spin text-purple-500" />
       </div>
     );
   }
@@ -127,17 +127,17 @@ export function AppealsTab() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Flag className="w-6 h-6 text-amber-500" />
+          <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+            <Flag className="w-6 h-6 text-purple-500" />
             Appeals Management
           </h2>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-slate-400 mt-1">
             Review and manage student ban appeals
           </p>
         </div>
         <button
           onClick={fetchAppeals}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -145,21 +145,21 @@ export function AppealsTab() {
       </div>
 
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <input
           type="text"
           placeholder="Search by student name, email, or appeal reason..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/50 transition-all"
+          className="w-full pl-11 pr-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-700 placeholder:text-slate-400 bg-white hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition-all"
         />
       </div>
 
       {filteredAppeals.length === 0 ? (
-        <div className="text-center py-16 border border-dashed border-white/10 rounded-2xl">
-          <Shield className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-          <p className="text-gray-400 font-medium text-lg">No Pending Appeals</p>
-          <p className="text-sm text-gray-500 mt-1">
+        <div className="text-center py-16 border border-dashed border-slate-200 rounded-2xl">
+          <Shield className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+          <p className="text-slate-500 font-medium text-lg">No Pending Appeals</p>
+          <p className="text-sm text-slate-400 mt-1">
             {appeals.length === 0
               ? "No ban appeals have been submitted yet"
               : "No appeals match your search"}
@@ -172,32 +172,29 @@ export function AppealsTab() {
             return (
               <div
                 key={appeal.id}
-                className="rounded-2xl border border-white/10 overflow-hidden"
-                style={{
-                  background: "linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))",
-                }}
+                className="rounded-2xl border border-slate-100 overflow-hidden bg-white"
               >
                 <div className="p-6">
                   <div className="flex flex-col lg:flex-row lg:items-start gap-6">
                     <div className="flex-1 space-y-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0 border border-amber-500/20">
-                          <User className="w-6 h-6 text-amber-400" />
+                        <div className="w-12 h-12 rounded-full bg-purple-50 flex items-center justify-center shrink-0 border border-purple-100">
+                          <User className="w-6 h-6 text-purple-500" />
                         </div>
                         <div>
-                          <h3 className="text-base font-bold text-white">
+                          <h3 className="text-base font-bold text-slate-800">
                             {profile?.full_name || "Unknown Student"}
                           </h3>
                           <div className="flex flex-wrap gap-2 mt-1">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-500/20 text-gray-400 border border-white/5">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
                               <Mail className="w-3 h-3" />
                               {profile?.email || "No email"}
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-500/20 text-gray-400 border border-white/5">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
                               <Phone className="w-3 h-3" />
                               {profile?.phone || "N/A"}
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-500/20 text-gray-400 border border-white/5">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
                               <GraduationCap className="w-3 h-3" />
                               {profile?.academic_level || "N/A"}
                             </span>
@@ -205,12 +202,12 @@ export function AppealsTab() {
                         </div>
                       </div>
 
-                      <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-                        <p className="text-xs text-gray-400 mb-1.5 font-medium uppercase tracking-wider">Appeal Reason</p>
-                        <p className="text-sm text-gray-200 leading-relaxed">{appeal.reason}</p>
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                        <p className="text-xs text-slate-400 mb-1.5 font-medium uppercase tracking-wider">Appeal Reason</p>
+                        <p className="text-sm text-slate-600 leading-relaxed">{appeal.reason}</p>
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs text-gray-500">
+                      <div className="flex items-center gap-2 text-xs text-slate-400">
                         <Clock className="w-3.5 h-3.5" />
                         Submitted: {new Date(appeal.created_at).toLocaleDateString("en-US", {
                           year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
@@ -222,7 +219,7 @@ export function AppealsTab() {
                       <button
                         onClick={() => handleApprove(appeal)}
                         disabled={actionLoading === appeal.id}
-                        className="flex-1 lg:w-48 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
+                        className="flex-1 lg:w-48 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
                       >
                         {actionLoading === appeal.id ? (
                           <RefreshCw className="w-4 h-4 animate-spin" />
@@ -236,7 +233,7 @@ export function AppealsTab() {
                       <button
                         onClick={() => handleReject(appeal)}
                         disabled={actionLoading === appeal.id}
-                        className="flex-1 lg:w-48 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-red-600/80 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
+                        className="flex-1 lg:w-48 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-red-500 hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
                       >
                         <X className="w-4 h-4" />
                         Reject

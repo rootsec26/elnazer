@@ -6,6 +6,12 @@ import { AccessCodeGenerator } from './AccessCodeGenerator';
 import { ConfirmActionModal, CRITICAL_ACTIONS } from '../ui/ConfirmActionModal';
 import toast from 'react-hot-toast';
 
+function escapeHtml(str: string): string {
+  const div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+
 interface ContentItem {
   id: string;
   title: string;
@@ -117,7 +123,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
       <html lang="en">
       <head>
         <meta charset="UTF-8">
-        <title>Access Codes - ${contentTitle}</title>
+        <title>Access Codes - ${escapeHtml(contentTitle)}</title>
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
           * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -151,9 +157,9 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
           <div style="color: #64748b; margin-top: 5px;">${new Date().toLocaleDateString('ar-EG')}</div>
         </div>
         <div class="content-info">
-          <p><strong>${contentTypeArabic} Title:</strong> ${contentTitle}</p>
-          ${courseName ? `<p><strong>Course:</strong> ${courseName}</p>` : ''}
-          ${unitName ? `<p><strong>Unit:</strong> ${unitName}</p>` : ''}
+          <p><strong>${escapeHtml(contentTypeArabic)} Title:</strong> ${escapeHtml(contentTitle)}</p>
+          ${courseName ? `<p><strong>Course:</strong> ${escapeHtml(courseName)}</p>` : ''}
+          ${unitName ? `<p><strong>Unit:</strong> ${escapeHtml(unitName)}</p>` : ''}
         </div>
         <div class="instructions">
           <h4>Important Instructions for Students:</h4>
@@ -177,8 +183,8 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
             ${codes.map((code, index) => `
               <tr>
                 <td>${index + 1}</td>
-                <td><strong>${code.studentName || 'Student'}</strong></td>
-                <td><span class="code-cell">${code.code}</span></td>
+                <td><strong>${escapeHtml(code.studentName || 'Student')}</strong></td>
+                <td><span class="code-cell">${escapeHtml(code.code)}</span></td>
                 <td><span class="status-badge ${code.isActive ? 'status-active' : 'status-inactive'}">${code.isActive ? 'Active' : 'Inactive'}</span></td>
               </tr>
             `).join('')}

@@ -13,8 +13,11 @@ import { supabase } from "../lib/supabase";
 import { chatHelpers } from "../lib/supabase";
 import { getCurrentUser, clearCurrentUserCache } from "../lib/currentUser";
 import { getDetailedFingerprint } from "../utils/deviceFingerprint";
+import { checkRateLimit, resetRateLimit } from "../utils/rateLimiter";
 
-const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
+const ADMIN_IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes for admins
+const USER_IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000; // 2 hours for regular users
+const SESSION_WARNING_BEFORE_MS = 5 * 60 * 1000; // warn 5 minutes before expiry
 const IDLE_CHECK_INTERVAL_MS = 60 * 1000; // check every 1 minute
 const ACTIVITY_EVENTS = ["mousedown", "keydown", "scroll", "touchstart"];
 
@@ -39,6 +42,8 @@ interface AuthContextType {
   isRoot: boolean;
   displayName: string | null;
   avatarUrl: string | null;
+  // Server-verified academic level (from profiles table via RPC — NOT tamperable client-side)
+  academicLevelVerified: string | null;
   // Ban System
   banStatus: BanStatus | null;
   checkBanStatus: () => Promise<BanStatus | null>;
@@ -46,14 +51,20 @@ interface AuthContextType {
   updateAvatar: (file: File) => Promise<void>;
   refreshAdminStatus: () => Promise<boolean>;
   signIn: (email: string, password: string) => Promise<{ requires2FA: false; banStatus?: BanStatus }>;
-  signUp: (email: string, password: string, metadata?: { first_name?: string, last_name?: string, student_phone?: string, parent_phone?: string, academic_level?: string, full_name?: string }) => Promise<any>;
+  signUp: (email: string, password: string, metadata?: { first_name?: string; last_name?: string; student_phone?: string; parent_phone?: string; academic_level?: string; full_name?: string }) => Promise<any>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
+  // Session security
+  showSessionWarning: boolean;
+  dismissSessionWarning: () => void;
   // Dev-only impersonation (localhost only)
   impersonatedUser: User | null;
   isImpersonating: boolean;
   impersonateUser: (target: { id: string; email?: string | null; full_name?: string | null; academic_level?: string | null }) => void;
   stopImpersonating: () => void;
+  // Dev role override (ADMIN ↔ STUDENT toggle)
+  devRoleOverride: "admin" | "student" | null;
+  toggleDevRole: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -68,11 +79,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [adminRole, setAdminRole] = useState<"super_admin" | "admin" | "doctor" | "viewer" | null>(null);
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  // Server-verified academic level from profiles (source of truth for onboarding)
+  const [academicLevelVerified, setAcademicLevelVerified] = useState<string | null>(null);
   const [isRoot, setIsRoot] = useState(false);
   // Dev-only impersonation (localhost)
   const [impersonatedUser, setImpersonatedUser] = useState<User | null>(null);
+  // Dev role override (ADMIN ↔ STUDENT toggle)
+  const [devRoleOverride, setDevRoleOverride] = useState<"admin" | "student" | null>(null);
   // Ban status
   const [banStatus, setBanStatus] = useState<BanStatus | null>(null);
+  // Session expiry warning
+  const [showSessionWarning, setShowSessionWarning] = useState(false);
 
   // Helper to extract display name from user metadata or email
   const getDisplayName = useCallback((u: User) => {
@@ -89,6 +106,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     {}
   );
 
+  // Clear all session storage, local storage tokens, and memory references
+  const clearAllSessionData = useCallback(() => {
+    try {
+      // Clear Supabase auth tokens from localStorage
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && (key.startsWith('sb-') || key.includes('supabase') || key.includes('auth') || key.startsWith('rate_limit_'))) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((key) => localStorage.removeItem(key));
+
+      // Clear sessionStorage entirely on logout
+      sessionStorage.clear();
+
+      // Clear any Supabase cookies (best-effort)
+      document.cookie.split(';').forEach((cookie) => {
+        const eqPos = cookie.indexOf('=');
+        const name = eqPos > -1 ? cookie.substring(0, eqPos).trim() : cookie.trim();
+        if (name.startsWith('sb-') || name.includes('supabase') || name.includes('auth')) {
+          document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+          document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=${window.location.hostname}`;
+        }
+      });
+    } catch {
+      // Storage clearing is best-effort
+    }
+  }, []);
+
+  const dismissSessionWarning = useCallback(() => {
+    setShowSessionWarning(false);
+  }, []);
+
   // Centralized function to verify admin status with caching
   // Uses a single batched RPC call instead of 4+ separate queries
   const verifyAdminStatus = useCallback(
@@ -96,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!u) {
         setIsAdmin(false);
         setIsAdminLoading(false);
+        setAcademicLevelVerified(null);
         return { isAdmin: false, banStatus: null };
       }
 
@@ -105,48 +157,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       
       const promise = (async () => {
-        // 1. Immediate check from metadata (Fastest - no network)
-        const userMetadataRole = u.user_metadata?.admin_role || u.user_metadata?.role;
-        const appMetadataRole = u.app_metadata?.admin_role || u.app_metadata?.role;
-        
-        const checkRole = (role: any) => {
-          if (!role) return false;
-          if (Array.isArray(role)) {
-            return role.some(r => r === "admin" || r === "super_admin" || r === "doctor" || r === "viewer");
-          }
-          return role === "admin" || role === "super_admin" || role === "doctor" || role === "viewer";
-        };
-
-        const isAdminInMetadata = checkRole(userMetadataRole) || checkRole(appMetadataRole);
-
-        // Check memory cache first for instant response
-        // Only use cache for non-admin users (admin role may change, always verify from DB)
-        if (!forceRefresh && adminCache[u.id] !== undefined) {
-          const cached = adminCache[u.id];
-          // If cached as non-admin and metadata doesn't contradict, trust the cache
-          if (!cached.isAdmin && !isAdminInMetadata) {
-            setIsAdmin(false);
-            setAdminRole(null);
-            setIsAdminLoading(false);
-            return { isAdmin: false, banStatus: null };
-          }
-          // If cached as admin, still proceed to RPC to get the LATEST role
-          // (role may have been upgraded, e.g., admin -> super_admin)
-        }
-
-        if (isAdminInMetadata) {
-          setIsAdmin(true);
-          const roles = Array.isArray(userMetadataRole) ? userMetadataRole : [userMetadataRole];
-          if (roles.includes("super_admin")) setAdminRole("super_admin");
-          else if (roles.includes("admin")) setAdminRole("admin");
-          else if (roles.includes("doctor")) setAdminRole("doctor");
-          else if (roles.includes("viewer")) setAdminRole("viewer");
-        }
-
-        // 2. Single batched RPC call (replaces 4+ separate queries)
-        // Fetches profile, role, and ban status in ONE database trip
+        // SECURITY: Admin status is ONLY determined by server-side RPC.
+        // Never trust client-modifiable user_metadata for authorization.
         setIsAdminLoading(true);
 
+        // Single batched RPC call (replaces 4+ separate queries)
+        // Fetches profile, role, and ban status in ONE database trip
         try {
           const { data: initialData, error: rpcError } = await supabase.rpc(
             "get_user_initial_data",
@@ -154,10 +170,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           );
 
           if (rpcError) {
-            // Graceful fallback: rely on metadata if RPC fails
-            setIsAdmin(isAdminInMetadata);
-            setAdminRole(isAdminInMetadata ? (userMetadataRole as any) : null);
-            return { isAdmin: isAdminInMetadata, banStatus: null };
+            // On RPC failure, deny admin access — never fall back to client metadata
+            setIsAdmin(false);
+            setAdminRole(null);
+            // Fail closed on onboarding too — without DB verification we can't trust the client
+            setAcademicLevelVerified(null);
+            return { isAdmin: false, banStatus: null };
           }
 
           // Parse the batched response
@@ -180,30 +198,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setBanStatus(detectedBanStatus);
           }
 
-          // Update admin state
-          setIsAdmin(isDbAdmin || isAdminInMetadata);
+          // Update admin state — ONLY from DB RPC result
+          setIsAdmin(isDbAdmin);
           if (role) setAdminRole(role);
-          else if (isAdminInMetadata) {
-            const roles = Array.isArray(userMetadataRole) ? userMetadataRole : [userMetadataRole];
-            if (roles.includes("super_admin")) setAdminRole("super_admin");
-            else if (roles.includes("admin")) setAdminRole("admin");
-            else if (roles.includes("doctor")) setAdminRole("doctor");
-            else if (roles.includes("viewer")) setAdminRole("viewer");
-          }
 
           // Update profile-derived state
           if (profile?.display_name) setDisplayName(profile.display_name);
           if (profile?.avatar_url) setAvatarUrl(profile.avatar_url);
+          // Server-verified academic_level — source of truth for onboarding.
+          // Read from profiles table via RPC (SECURITY DEFINER) so it can't be
+          // spoofed by editing user_metadata in localStorage.
+          setAcademicLevelVerified(
+            (profile?.academic_level as string) || null
+          );
 
           // Cache the result
-          const finalIsAdmin = isDbAdmin || isAdminInMetadata;
-          setAdminCache((prev) => ({ ...prev, [u.id]: { isAdmin: finalIsAdmin, role } }));
+          setAdminCache((prev) => ({ ...prev, [u.id]: { isAdmin: isDbAdmin, role } }));
 
-          return { isAdmin: finalIsAdmin, banStatus: detectedBanStatus };
+          return { isAdmin: isDbAdmin, banStatus: detectedBanStatus };
         } catch {
-          setIsAdmin(isAdminInMetadata);
-          setAdminRole(isAdminInMetadata ? (userMetadataRole as any) : null);
-          return { isAdmin: isAdminInMetadata, banStatus: null };
+          // On exception, deny admin access — never fall back to client metadata
+          setIsAdmin(false);
+          setAdminRole(null);
+          // Fail closed on onboarding too
+          setAcademicLevelVerified(null);
+          return { isAdmin: false, banStatus: null };
         } finally {
           setIsAdminLoading(false);
         }
@@ -296,6 +315,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setAvatarUrl(currentUser.user_metadata?.avatar_url ?? null);
         } else {
           setAvatarUrl(null);
+          setAcademicLevelVerified(null);
         }
 
         if (currentUser) {
@@ -315,9 +335,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             // If user is banned (detected by verifyAdminStatus), force sign out
             if (result.banStatus?.is_banned) {
               await supabase.auth.signOut({ scope: "local" });
+              clearAllSessionData();
               setUser(null);
+              setSession(null);
               setDisplayName(null);
               setAvatarUrl(null);
+              setAcademicLevelVerified(null);
               setIsAdmin(false);
               setIsAdminLoading(false);
               setAdminRole(null);
@@ -378,6 +401,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         } else {
           clearCurrentUserCache();
+          clearAllSessionData();
           // Clear admin cache on sign out
           setIsAdmin(false);
           setIsAdminLoading(false);
@@ -408,42 +432,65 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ============================================
-  // IDLE SESSION TIMEOUT (15 minutes for admins)
+  // IDLE SESSION TIMEOUT (15 min admins, 2 hours users) with soft warning
   // ============================================
   useEffect(() => {
-    if (!isAdmin || !user) return;
+    if (!user) {
+      setShowSessionWarning(false);
+      return;
+    }
 
+    const timeoutMs = isAdmin ? ADMIN_IDLE_TIMEOUT_MS : USER_IDLE_TIMEOUT_MS;
+    const warningMs = timeoutMs - SESSION_WARNING_BEFORE_MS;
     let lastActivityTime = Date.now();
+    let warningShown = false;
     let checkInterval: ReturnType<typeof setInterval>;
 
     const resetActivityTimer = () => {
       lastActivityTime = Date.now();
+      // Reset warning state when user becomes active again
+      if (warningShown) {
+        warningShown = false;
+        setShowSessionWarning(false);
+      }
+    };
+
+    const performLogout = async (reason: string) => {
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+        clearAllSessionData();
+        setUser(null);
+        setSession(null);
+        setDisplayName(null);
+        setAvatarUrl(null);
+        setAcademicLevelVerified(null);
+        setIsAdmin(false);
+        setIsAdminLoading(false);
+        setAdminRole(null);
+        setBanStatus(null);
+        setShowSessionWarning(false);
+        clearCurrentUserCache();
+        navigate("/login", {
+          replace: true,
+          state: { flashMessage: reason },
+        });
+      } catch {
+        // Sign out failed silently
+      }
     };
 
     const checkIdleTimeout = () => {
       const elapsed = Date.now() - lastActivityTime;
-      if (elapsed >= IDLE_TIMEOUT_MS) {
-        // Admin has been idle for 15 minutes — force sign out
-        (async () => {
-          try {
-            await supabase.auth.signOut({ scope: "local" });
-            setUser(null);
-            setDisplayName(null);
-            setAvatarUrl(null);
-            setIsAdmin(false);
-            setIsAdminLoading(false);
-            setAdminRole(null);
-            setBanStatus(null);
-            clearCurrentUserCache();
-            navigate("/login", {
-              replace: true,
-              state: { flashMessage: "Session expired for security" },
-            });
-          } catch {
-            // Sign out failed silently
-          }
-        })();
-        return;
+
+      // Show warning 5 minutes before timeout
+      if (!warningShown && elapsed >= warningMs) {
+        warningShown = true;
+        setShowSessionWarning(true);
+      }
+
+      // Force logout at timeout
+      if (elapsed >= timeoutMs) {
+        performLogout("Session expired due to inactivity");
       }
     };
 
@@ -461,7 +508,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       clearInterval(checkInterval);
     };
-  }, [isAdmin, user, navigate]);
+  }, [user, isAdmin, navigate, clearAllSessionData]);
 
   const updateDisplayName = async (name: string) => {
     if (!user) throw new Error("No user logged in");
@@ -565,12 +612,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string): Promise<{ requires2FA: false; banStatus?: BanStatus }> => {
+    // Client-side rate limit: 5 attempts per minute
+    const rateCheck = checkRateLimit('login', 5, 60 * 1000);
+    if (!rateCheck.allowed) {
+      throw new Error(`Too many login attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`);
+    }
+
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
     
     if (error) throw error;
+
+    // Clear rate limit on successful login
+    resetRateLimit('login');
     
     // Check if user is banned (before 2FA check)
     if (data.user) {
@@ -590,8 +646,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         
         setBanStatus(status);
         
-        // Sign out immediately - don't allow login
+        // Sign out immediately and clear all session data - don't allow login
         await supabase.auth.signOut({ scope: 'local' });
+        clearAllSessionData();
         
         // Return ban status to show error message
         return { requires2FA: false, banStatus: status };
@@ -635,6 +692,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = async (email: string, password: string, metadata?: { full_name?: string, academic_level?: string }) => {
     try {
+      // Client-side rate limit: 3 attempts per 5 minutes
+      const rateCheck = checkRateLimit('signup', 3, 5 * 60 * 1000);
+      if (!rateCheck.allowed) {
+        throw new Error(`Too many registration attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`);
+      }
+
       let res: Response;
       try {
         res = await fetch('/api/signup', {
@@ -744,15 +807,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       chatHelpers
         .recordAnalytics({
           userId: user.id,
-          actionType: "view", // Valid: 'view', 'click', 'download', 'share', 'enroll', 'quiz_attempt'
-          contentType: "course", // Valid: 'summary', 'quiz', 'course', 'video', 'file', 'news'
+          actionType: "view",
+          contentType: "course",
           metadata: { event: "user_logout" },
         })
         .catch(console.error);
     }
     const { error } = await supabase.auth.signOut();
+    clearAllSessionData();
+    setShowSessionWarning(false);
     if (error) throw error;
-  }, [user]);
+  }, [user, clearAllSessionData]);
 
   const impersonateUser = useCallback((target: { id: string; email?: string | null; full_name?: string | null; academic_level?: string | null }) => {
     const fakeUser = {
@@ -774,10 +839,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setImpersonatedUser(null);
   }, []);
 
+  const toggleDevRole = useCallback(() => {
+    setDevRoleOverride((prev) => {
+      if (prev === null) return "student"; // default to student when first toggling
+      if (prev === "student") return "admin";
+      return null; // back to real role
+    });
+  }, []);
+
   const isImpersonating = !!impersonatedUser;
   const effectiveUser = import.meta.env.DEV && impersonatedUser ? impersonatedUser : user;
-  const effectiveIsAdmin = import.meta.env.DEV && impersonatedUser ? false : isAdmin;
-  const effectiveAdminRole = import.meta.env.DEV && impersonatedUser ? null : adminRole;
+
+  // Dev role override logic: when devRoleOverride is set, it takes precedence over impersonation
+  const effectiveIsAdmin = import.meta.env.DEV
+    ? devRoleOverride === "admin"
+      ? true
+      : devRoleOverride === "student"
+        ? false
+        : impersonatedUser
+          ? false
+          : isAdmin
+    : isAdmin;
+
+  const effectiveAdminRole = import.meta.env.DEV
+    ? devRoleOverride === "admin"
+      ? adminRole
+      : devRoleOverride === "student"
+        ? null
+        : impersonatedUser
+          ? null
+          : adminRole
+    : adminRole;
+
   const effectiveIsRoot = (effectiveUser?.id === ROOT_OWNER_ID);
   const effectiveDisplayName = import.meta.env.DEV && impersonatedUser
     ? (impersonatedUser.user_metadata?.full_name as string) || impersonatedUser.email?.split('@')[0] || 'Impersonated User'
@@ -795,6 +888,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isRoot: effectiveIsRoot,
         displayName: effectiveDisplayName,
         avatarUrl,
+        academicLevelVerified,
         // Ban System
         banStatus,
         checkBanStatus,
@@ -805,11 +899,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUp,
         signInWithGoogle,
         signOut,
+        // Session security
+        showSessionWarning,
+        dismissSessionWarning,
         // Dev-only impersonation
         impersonatedUser,
         isImpersonating,
         impersonateUser,
         stopImpersonating,
+        // Dev role override
+        devRoleOverride,
+        toggleDevRole,
       }}
     >
       {children}

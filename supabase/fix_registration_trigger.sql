@@ -21,7 +21,7 @@ RETURNS TRIGGER AS $$
 BEGIN
     -- 1. Insert into public.profiles (general profile data)
     -- Use email as username if not provided, combine first_name and last_name for full_name
-    INSERT INTO public.profiles (id, username, full_name, avatar_url)
+    INSERT INTO public.profiles (id, username, full_name, email, academic_level, avatar_url)
     VALUES (
         NEW.id,
         COALESCE(
@@ -38,11 +38,15 @@ BEGIN
             END,
             NEW.email
         ),
+        NEW.email,
+        NEW.raw_user_meta_data->>'academic_level',
         NEW.raw_user_meta_data->>'avatar_url'
     )
     ON CONFLICT (id) DO UPDATE SET
         username = EXCLUDED.username,
         full_name = EXCLUDED.full_name,
+        email = COALESCE(EXCLUDED.email, profiles.email),
+        academic_level = COALESCE(EXCLUDED.academic_level, profiles.academic_level),
         avatar_url = EXCLUDED.avatar_url,
         updated_at = NOW();
 
@@ -104,3 +108,23 @@ SELECT
     routine_type
 FROM information_schema.routines
 WHERE routine_name = 'handle_new_user' AND routine_schema = 'public';
+
+-- ============================================
+-- BACKFILL: Fix existing users missing academic_level in profiles
+-- ============================================
+-- Copy academic_level from user_metadata to profiles for all users
+UPDATE public.profiles p
+SET academic_level = u.raw_user_meta_data->>'academic_level'
+FROM auth.users u
+WHERE p.id = u.id
+  AND (p.academic_level IS NULL OR p.academic_level = '')
+  AND u.raw_user_meta_data->>'academic_level' IS NOT NULL
+  AND u.raw_user_meta_data->>'academic_level' != '';
+
+-- Also backfill email for profiles that are missing it
+UPDATE public.profiles p
+SET email = u.email
+FROM auth.users u
+WHERE p.id = u.id
+  AND (p.email IS NULL OR p.email = '')
+  AND u.email IS NOT NULL;

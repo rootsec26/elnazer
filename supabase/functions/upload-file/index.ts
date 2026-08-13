@@ -168,22 +168,10 @@ Deno.serve(async (req: Request) => {
         })
 
         if (!cloudName || !apiKey || !apiSecret || !uploadPreset) {
-            console.error('❌ Missing Cloudinary credentials:', {
-                cloudName: !!cloudName,
-                apiKey: !!apiKey,
-                apiSecret: !!apiSecret,
-                uploadPreset: !!uploadPreset
-            })
+            console.error('❌ Missing Cloudinary credentials')
             return new Response(
                 JSON.stringify({
-                    error: 'Server configuration error: Missing Cloudinary credentials',
-                    details: 'Please check that all Cloudinary environment variables are set in Supabase Edge Functions',
-                    debug: {
-                        cloudName: !!cloudName,
-                        apiKey: !!apiKey,
-                        apiSecret: !!apiSecret,
-                        uploadPreset: !!uploadPreset
-                    }
+                    error: 'Server configuration error'
                 }),
                 {
                     status: 500,
@@ -263,19 +251,11 @@ Deno.serve(async (req: Request) => {
                 errorData = { message: 'Failed to parse error response' }
             }
 
-            console.error('Cloudinary upload failed:', {
-                status: cloudinaryResponse.status,
-                statusText: cloudinaryResponse.statusText,
-                error: errorData,
-                rawResponse: errorText.substring(0, 500) // First 500 chars for debugging
-            })
+            console.error('Cloudinary upload failed:', cloudinaryResponse.status)
 
             return new Response(
                 JSON.stringify({
-                    error: 'Upload failed',
-                    details: errorData,
-                    status: cloudinaryResponse.status,
-                    message: errorData.message || errorData.error?.message || 'Unknown error'
+                    error: 'Upload failed'
                 }),
                 {
                     status: 500,
@@ -319,19 +299,11 @@ Deno.serve(async (req: Request) => {
         )
 
     } catch (error: any) {
-        console.error('Upload error:', {
-            message: error.message,
-            stack: error.stack,
-            name: error.name,
-            cause: error.cause
-        })
+        console.error('Upload error:', error.message)
 
         return new Response(
             JSON.stringify({
-                error: 'Internal server error',
-                details: error.message || 'An unexpected error occurred',
-                timestamp: new Date().toISOString(),
-                type: error.name || 'Error'
+                error: 'Internal server error'
             }),
             {
                 status: 500,

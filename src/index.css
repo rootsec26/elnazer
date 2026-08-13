@@ -1035,3 +1035,91 @@ select option:checked {
     height: calc(100vh - 64px); /* Adjust based on header height */
   }
 }
+
+/* ===== PREMIUM LANDING SHOWCASE UTILITIES ===== */
+
+/* Luxury gold gradient text */
+.text-gradient-gold {
+  background: linear-gradient(180deg, #7a4a00 0%, #d97706 55%, #92400e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Glassmorphism showcase card (light luxury) */
+.glass-showcase {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+/* Diagonal luxury sheen sweep on hover */
+.sheen {
+  position: relative;
+  overflow: hidden;
+}
+.sheen::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.9s ease;
+  pointer-events: none;
+}
+.sheen:hover::after {
+  left: 135%;
+}
+
+/* Soft continuous float */
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+.float-soft { animation: float-soft 5s ease-in-out infinite; }
+
+/* Glowing gold pulsing badge (LOCKED) */
+.locked-glow {
+  animation: lockedGlow 2.2s ease-in-out infinite;
+}
+@keyframes lockedGlow {
+  0%, 100% {
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3), 0 0 0 rgba(217, 119, 6, 0);
+  }
+  50% {
+    box-shadow: 0 6px 22px rgba(217, 119, 6, 0.55), 0 0 42px rgba(217, 119, 6, 0.22);
+  }
+}
+
+/* Silver aluminum metallic surface */
+.silver-surface {
+  background: linear-gradient(180deg, #ffffff 0%, #e6e7eb 35%, #c9cbd2 65%, #a3a5ad 100%);
+}
+
+/* Slow undulating wave drift for hero light layers */
+@keyframes wave-drift {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-30px) translateY(8px); }
+  100% { transform: translateX(0) translateY(0); }
+}
+@keyframes wave-drift-reverse {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(28px) translateY(-6px); }
+  100% { transform: translateX(0) translateY(0); }
+}
+.animate-wave-slow { animation: wave-drift 9s ease-in-out infinite; }
+.animate-wave-slow-reverse { animation: wave-drift-reverse 11s ease-in-out infinite; }
+
+/* Apple-quality soft ambient shadow */
+.shadow-apple {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -8px rgba(16, 24, 40, 0.1),
+    0 24px 60px -24px rgba(16, 24, 40, 0.16);
+}
+.shadow-apple-lg {
+  box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 16px 40px -12px rgba(16, 24, 40, 0.12),
+    0 48px 90px -30px rgba(16, 24, 40, 0.2);
+}

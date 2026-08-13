@@ -65,10 +65,10 @@ function TrophyMesh() {
 
   const cupMat = (
     <meshStandardMaterial
-      color="#fbbf24"
+      color="#F59E0B"
       metalness={0.9}
       roughness={0.1}
-      emissive="#b45309"
+      emissive="#FCD34D"
       emissiveIntensity={0.2}
     />
   );

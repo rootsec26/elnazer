@@ -10,20 +10,20 @@ interface SubjectsGridProps {
 export function SubjectsGrid({ onSubjectClick, showOnlyOnHome = false }: SubjectsGridProps) {
   const { subjects, loading } = useSubjects();
 
-  const filteredSubjects = showOnlyOnHome 
+  const filteredSubjects = showOnlyOnHome
     ? subjects.filter(s => s.show_on_home)
     : subjects;
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {Array.from({ length: 8 }).map((_, index) => (
           <div
             key={index}
-            className="modern-card p-6 animate-pulse"
+            className="bg-white border border-slate-200/80 rounded-3xl p-6 animate-pulse"
           >
-            <div className="w-12 h-12 bg-slate-200 dark:bg-slate-800 rounded-2xl mx-auto mb-4"></div>
-            <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded-full mx-auto w-3/4"></div>
+            <div className="w-16 h-16 rounded-2xl bg-slate-100 mx-auto mb-4"></div>
+            <div className="h-4 bg-slate-100 rounded-full mx-auto w-3/4"></div>
           </div>
         ))}
       </div>
@@ -31,37 +31,39 @@ export function SubjectsGrid({ onSubjectClick, showOnlyOnHome = false }: Subject
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-        {filteredSubjects.map((subject) => {
-          const IconComponent = SUBJECT_ICONS[subject.name] || BookOpen;
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      {filteredSubjects.map((subject) => {
+        const IconComponent = SUBJECT_ICONS[subject.name] || BookOpen;
 
-          return (
-            <div
-              key={subject.id}
-              onClick={() => onSubjectClick?.(subject.name)}
-              className="modern-card p-6 cursor-pointer group hover:border-brand-blue/50 transition-all duration-300"
-            >
-              <div className="text-center">
-                <div className="w-14 h-14 bg-brand-blue/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-brand-blue/20 group-hover:scale-110 transition-all duration-300">
-                  <IconComponent className="w-7 h-7 text-brand-blue" />
-                </div>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-brand-blue transition-colors line-clamp-2">
-                  {subject.name}
-                </h3>
-              </div>
+        return (
+          <div
+            key={subject.id}
+            onClick={() => onSubjectClick?.(subject.name)}
+            className="bg-white border border-slate-200/80 hover:border-purple-300 rounded-3xl p-6 flex flex-col items-center text-center space-y-3 cursor-pointer shadow-2xs hover:shadow-md transition-all duration-300 group"
+          >
+            <div className="w-16 h-16 rounded-2xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              <IconComponent className="w-7 h-7" />
             </div>
-          );
-        })}
-      </div>
+
+            <h3 className="text-base font-extrabold text-[#1E1B4B]">
+              {subject.name}
+            </h3>
+
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-purple-600 bg-purple-50 border border-purple-100 px-3 py-1 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+              Explore Materials
+            </span>
+          </div>
+        );
+      })}
 
       {filteredSubjects.length === 0 && (
-        <div className="text-center py-12">
-          <BookOpen className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+        <div className="col-span-full text-center py-12">
+          <BookOpen className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+          <h3 className="text-lg font-extrabold text-[#1E1B4B] mb-2">
             No Subjects Available
           </h3>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-xs text-slate-500 font-medium">
             English learning materials will be added soon
           </p>
         </div>

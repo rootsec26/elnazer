@@ -110,10 +110,9 @@ Deno.serve(async (req: Request) => {
     )
 
     if (!cloudinaryResponse.ok) {
-      const errorData = await cloudinaryResponse.json()
-      console.error('Cloudinary upload failed:', errorData)
+      console.error('Cloudinary upload failed:', cloudinaryResponse.status)
       return new Response(
-        JSON.stringify({ error: 'Upload failed', details: errorData }),
+        JSON.stringify({ error: 'Upload failed' }),
         {
           status: 500,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -155,9 +154,9 @@ Deno.serve(async (req: Request) => {
     )
 
   } catch (error: any) {
-    console.error('Upload error:', error)
+    console.error('Upload error:', error.message)
     return new Response(
-      JSON.stringify({ error: 'Internal server error', details: error.message }),
+      JSON.stringify({ error: 'Internal server error' }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }

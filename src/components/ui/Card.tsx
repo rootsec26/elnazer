@@ -9,11 +9,11 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     return (
       <div
         ref={ref}
-        className={`rounded-xl border border-white/[0.06] bg-[#070A0F] text-white transition-all duration-300 hover:border-gold/40 hover:shadow-[0_0_30px_rgba(226,183,85,0.08)] relative overflow-hidden group ${className}`}
+        className={`rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:border-purple-200 hover:shadow-md relative overflow-hidden group ${className}`}
         {...props}
       >
         {/* Subtle gradient overlay on hover */}
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-brand-gold/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out" />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-50/30 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out" />
         {/* Content */}
         <div className="relative z-10">
           {children}
@@ -54,7 +54,7 @@ export const CardTitle = React.forwardRef<HTMLParagraphElement, CardTitleProps>(
     return (
       <h3
         ref={ref}
-        className={`text-2xl font-semibold leading-none tracking-tight ${className}`}
+        className={`text-2xl font-semibold leading-none tracking-tight text-slate-800 ${className}`}
         {...props}
       >
         {children}
@@ -77,7 +77,7 @@ export const CardDescription = React.forwardRef<
   return (
     <p
       ref={ref}
-      className={`text-sm text-muted-foreground ${className}`}
+      className={`text-sm text-slate-500 ${className}`}
       {...props}
     >
       {children}

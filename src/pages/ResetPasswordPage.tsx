@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Lock, ArrowLeft, EyeOff } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
+import { checkRateLimit } from "../utils/rateLimiter";
 
 interface ResetPasswordPageProps {
   onNavigate: (page: string) => void;
@@ -50,6 +51,12 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
     setLoading(true);
 
     try {
+      // Client-side rate limit: 3 attempts per 5 minutes
+      const rateCheck = checkRateLimit('reset-password', 3, 5 * 60 * 1000);
+      if (!rateCheck.allowed) {
+        throw new Error(`Too many reset attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`);
+      }
+
       // Get reset token from URL
       const resetToken = searchParams.get("token");
       if (!resetToken) {

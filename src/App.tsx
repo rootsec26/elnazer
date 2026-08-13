@@ -22,11 +22,13 @@ import { SplashScreen } from "./components/SplashScreen";
 import { DeviceProtectionWrapper } from "./components/DeviceProtectionWrapper";
 import { SmartWelcomeNotification, useShouldShowWelcome } from "./components/SmartWelcomeNotification";
 const DevImpersonationBanner = import.meta.env.DEV ? lazy(() => import("./components/DevImpersonationBanner").then(m => ({ default: m.DevImpersonationBanner }))) : () => null;
+
 import { ToastContainer } from "./components/ui/Toast";
-import { supabase } from "./lib/supabase";
 import { useBanGuard } from "./hooks/useBanGuard";
 import { useRoutePersistence, loadSavedRoute, isExcludedRoute, ONE_HOUR_MS } from "./hooks/useRoutePersistence";
 import { useSessionTracker } from "./hooks/useSessionTracker";
+import { useContentProtection } from "./hooks/useContentProtection";
+import { useDevToolsBlocker } from "./hooks/useDevToolsBlocker";
 
 // Eager load critical pages, lazy load others for better performance
 import HomePage from "./pages/HomePage";
@@ -45,6 +47,7 @@ const NoInternetPage = lazy(() => import("./pages/NoInternetPage"));
 const NewsPage = lazy(() => import("./pages/NewsPage"));
 const SubjectsPage = lazy(() => import("./pages/SubjectsPage"));
 const SubjectSummariesPage = lazy(() => import("./pages/SubjectSummariesPage"));
+const SummariesListPage = lazy(() => import("./pages/SummariesListPage"));
 const QuizDashboardPage = lazy(() => import("./pages/QuizDashboardPage"));
 const QuizPlayPage = lazy(() => import("./pages/QuizPlayPage"));
 const QuizExamPage = lazy(() => import("./pages/QuizExamPage"));
@@ -69,6 +72,7 @@ const MonthlyLeaderboardPage = lazy(() => import("./pages/MonthlyLeaderboardPage
 const StudentNotebook = lazy(() => import("./pages/StudentNotebook"));
 const WeakPointsDashboard = lazy(() => import("./components/WeakPointsDashboard"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
+const MistakeReviewHub = lazy(() => import("./components/MistakeReviewHub").then(m => ({ default: m.MistakeReviewHub })));
 
 // Lazy load non-essential components (deferred to after main UI)
 const SecurityNotifications = lazy(() => import("./components/SecurityNotifications"));
@@ -90,9 +94,9 @@ function ProtectedRoute({
 }
 
 function AppContent() {
+  // 1. ALL HOOKS MUST BE DECLARED FIRST AT THE VERY TOP
   useSessionTracker();
-  const authContext = useAuth();
-  const { user, loading } = authContext;
+  const { user, loading, academicLevelVerified, isAdminLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -116,24 +120,14 @@ function AppContent() {
   const { toggleGlossary } = useGlossaryContext();
   const [deferredLoad, setDeferredLoad] = useState(false);
   const hasRestoredRef = useRef(false);
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false);
+  }, []);
 
   // Persist the current route on every navigation (tracking only — restoration is synchronous below)
   useRoutePersistence();
 
-  // ---- Synchronous route restoration (fires during render, BEFORE splash/default route) ----
-  if (!hasRestoredRef.current) {
-    hasRestoredRef.current = true;
-    if (!isExcludedRoute(location.pathname)) {
-      const saved = loadSavedRoute();
-      if (saved && Date.now() - saved.timestamp < ONE_HOUR_MS) {
-        // If we already happen to be on the saved path, no redirect needed
-        const fullCurrent = location.pathname + location.search;
-        if (fullCurrent !== saved.path) {
-          return <Navigate to={saved.path} replace />;
-        }
-      }
-    }
-  }
+  // Move useEffects UP here after the initial hooks
 
   // Defer non-essential data loading until after main UI is painted
   useEffect(() => {
@@ -165,18 +159,26 @@ function AppContent() {
 
   // Check if user needs onboarding
   useEffect(() => {
-    if (user && !loading) {
-      const academicLevel = user.user_metadata?.academic_level;
-
-      if (!academicLevel) {
-        setShowOnboarding(true);
-      } else {
-        setShowOnboarding(false);
-      }
-    } else {
+    if (!user || loading) {
       setShowOnboarding(false);
+      return;
     }
-  }, [user, loading]);
+
+    // Wait for the server-side verification (get_user_initial_data RPC) to finish.
+    // Without it, academicLevelVerified is still null and we'd flash the modal
+    // for users who have already completed onboarding.
+    if (isAdminLoading) return;
+
+    // SERVER-VERIFIED source of truth (profiles table via SECURITY DEFINER RPC).
+    // user_metadata is NEVER trusted here — it lives in localStorage and can be
+    // edited via DevTools to bypass onboarding.
+    if (academicLevelVerified) {
+      setShowOnboarding(false);
+    } else {
+      // Fail closed: no verified academic level on the server → force onboarding
+      setShowOnboarding(true);
+    }
+  }, [user, loading, isAdminLoading, academicLevelVerified]);
 
   // Scroll to top on route change
   useEffect(() => {
@@ -199,6 +201,13 @@ function AppContent() {
   // Global ban guard — checks is_banned and subscribes to realtime enforcement
   useBanGuard();
 
+  // Content protection on sensitive pages (quizzes, courses) — disables right-click, text selection, dev tools shortcuts
+  const isSensitiveRoute = /^\/(quizzes|quiz-play\/|quiz-exam\/|courses)/.test(location.pathname);
+  useContentProtection(isSensitiveRoute);
+
+  // Global React DevTools neutralizer (production only)
+  useDevToolsBlocker();
+
   // Clean up URL auth params after session is established (prevents white screen on refresh)
   // AuthCallbackPage handles its own redirect after code exchange, so we only
   // clean up stray params on non-callback routes to avoid competing navigations.
@@ -213,21 +222,31 @@ function AppContent() {
     }
   }, [navigate]);
 
-  const handleSplashComplete = useCallback(() => {
-    setShowSplash(false);
-  }, []);
-
-  // Show splash screen on initial load
+  // ---- Synchronous route restoration (fires during render, BEFORE splash/default route) ----
+  if (!hasRestoredRef.current) {
+    hasRestoredRef.current = true;
+    if (!isExcludedRoute(location.pathname)) {
+      const saved = loadSavedRoute();
+      if (saved && Date.now() - saved.timestamp < ONE_HOUR_MS) {
+        // If we already happen to be on the saved path, no redirect needed
+        const fullCurrent = location.pathname + location.search;
+        if (fullCurrent !== saved.path) {
+          return <Navigate to={saved.path} replace />;
+        }
+      }
+    }
+  }
+  
   if (showSplash) {
     return <SplashScreen onComplete={handleSplashComplete} />;
   }
-
+  
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-gold mx-auto"></div>
-          <p className="mt-4 text-brand-gray">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-slate-500">
             Loading...
           </p>
         </div>
@@ -241,14 +260,14 @@ function AppContent() {
         <Layout>
           <Suspense
           fallback={
-            <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+            <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
               <div className="text-center">
                 <div className="animate-pulse">
-                  <div className="w-12 h-12 bg-brand-gold/20 rounded-full mx-auto mb-4"></div>
-                  <div className="h-4 bg-gray-800 rounded w-32 mx-auto mb-2"></div>
-                  <div className="h-3 bg-gray-800 rounded w-24 mx-auto"></div>
+                  <div className="w-12 h-12 bg-blue-600/20 rounded-full mx-auto mb-4"></div>
+                  <div className="h-4 bg-slate-200 rounded w-32 mx-auto mb-2"></div>
+                  <div className="h-3 bg-slate-200 rounded w-24 mx-auto"></div>
                 </div>
-                <p className="mt-4 text-xs text-brand-gray">
+                <p className="mt-4 text-xs text-slate-500">
                   Loading page...
                 </p>
               </div>
@@ -349,8 +368,20 @@ function AppContent() {
             <Route
               path="/add"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute adminOnly>
                   <AddSummaryPage
+                    onNavigate={(page: string, id?: string) => {
+                      navigate(id ? `/${page}/${id}` : `/${page}`);
+                    }}
+                  />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/summaries"
+              element={
+                <ProtectedRoute>
+                  <SummariesListPage
                     onNavigate={(page: string, id?: string) => {
                       navigate(id ? `/${page}/${id}` : `/${page}`);
                     }}
@@ -432,7 +463,11 @@ function AppContent() {
             />
             <Route
               path="/admin/add-lesson"
-              element={<AddLessonPage />}
+              element={
+                <ProtectedRoute adminOnly>
+                  <AddLessonPage />
+                </ProtectedRoute>
+              }
             />
             <Route
               path="/admin/courses/:courseId"
@@ -516,6 +551,14 @@ function AppContent() {
                       navigate(id ? `/${page}/${id}` : `/${page}`);
                     }}
                   />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/mistakes"
+              element={
+                <ProtectedRoute>
+                  <MistakeReviewHub />
                 </ProtectedRoute>
               }
             />

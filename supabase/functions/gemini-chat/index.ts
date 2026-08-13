@@ -336,8 +336,8 @@ Deno.serve(async (req) => {
       }), {
         status: 429,
         headers: {
+          ...corsHeaders,
           'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
           'Retry-After': retryAfterSeconds.toString()
         }
       })
@@ -372,8 +372,8 @@ Deno.serve(async (req) => {
           }), {
             status: 403,
             headers: {
-              'Content-Type': 'application/json',
-              'Access-Control-Allow-Origin': '*'
+              ...corsHeaders,
+              'Content-Type': 'application/json'
             }
           })
         }
@@ -386,8 +386,8 @@ Deno.serve(async (req) => {
         }), {
           status: 403,
           headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*'
+            ...corsHeaders,
+            'Content-Type': 'application/json'
           }
         })
       }
@@ -411,8 +411,8 @@ Deno.serve(async (req) => {
 
     return new Response(JSON.stringify({ response }), {
       headers: {
+        ...corsHeaders,
         'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
         'X-Content-Type-Options': 'nosniff',
         'X-Frame-Options': 'DENY',
         'X-XSS-Protection': '1; mode=block',
@@ -421,16 +421,15 @@ Deno.serve(async (req) => {
     })
 
   } catch (error) {
-    console.error('Edge Function Error:', error)
+    console.error('Edge Function Error:', error.message)
 
     return new Response(JSON.stringify({
-      error: 'Internal server error',
-      details: error.message
+      error: 'Internal server error'
     }), {
       status: 500,
       headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
+        ...corsHeaders,
+        'Content-Type': 'application/json'
       }
     })
   }

@@ -12,6 +12,7 @@ interface AddFileFormProps {
 export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: AddFileFormProps) {
   const [title, setTitle] = useState("");
   const [fileUrl, setFileUrl] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,10 +26,10 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
         // Course mode: insert into course_files
         const { error } = await supabase
           .from("course_files")
-          .insert({ course_id: courseId, title, file_url: fileUrl, file_type: "pdf", file_size: 0 });
+          .insert({ course_id: courseId, title, file_url: fileUrl, file_type: "pdf", file_size: 0, image_url: imageUrl.trim() || null });
         if (error) {
           console.error("Database error inserting course file:", error);
-          setError(error.message);
+          setError("Failed to save file. Please try again.");
         } else {
           onSuccess();
           onClose();
@@ -37,10 +38,10 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
         // Unit mode: insert into content_items
         const { error } = await supabase
           .from("content_items")
-          .insert({ unit_id: unitId, type: "file", title, url: fileUrl });
+          .insert({ unit_id: unitId, type: "file", title, url: fileUrl, image_url: imageUrl.trim() || null });
         if (error) {
           console.error("Database error inserting file:", error);
-          setError(error.message);
+          setError("Failed to save file. Please try again.");
         } else {
           onSuccess();
           onClose();
@@ -54,21 +55,24 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
     }
   };
 
+  const inputClass =
+    "w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-50">
-      <div className="bg-[#18181b] border border-neutral-800 rounded-2xl p-6 w-full max-w-md shadow-2xl shadow-black/50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-2xl p-6 sm:p-8 max-w-2xl w-full text-slate-900 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-              <FileText className="w-5 h-5 text-blue-400" />
-            </div>
-            <h2 className="text-xl font-bold text-white">Add File</h2>
-          </div>
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <span className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
+              <FileText className="w-5 h-5 text-amber-500" />
+            </span>
+            Add File
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition-all"
+            className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-all"
           >
             <X className="w-4 h-4" />
           </button>
@@ -76,7 +80,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-neutral-300 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
               Title
             </label>
             <input
@@ -85,12 +89,12 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-neutral-300 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
               File URL
             </label>
             <input
@@ -99,13 +103,27 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
               value={fileUrl}
               onChange={(e) => setFileUrl(e.target.value)}
               required
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className={inputClass}
             />
           </div>
 
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              Cover Image URL (optional)
+            </label>
+            <input
+              type="text"
+              placeholder="https://example.com/file-cover.jpg"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              className={inputClass}
+            />
+            <p className="text-[10px] text-slate-500 mt-1">Paste an external image link. Empty = no image.</p>
+          </div>
+
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
-              <p className="text-red-400 text-sm">{error}</p>
+            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+              <p className="text-red-600 text-sm">{error}</p>
             </div>
           )}
 
@@ -113,14 +131,14 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 bg-neutral-800 text-neutral-300 rounded-xl hover:bg-neutral-700 hover:text-white transition-all font-medium text-sm border border-neutral-700"
+              className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || !title.trim() || !fileUrl.trim()}
-              className="flex-1 px-4 py-2.5 bg-amber-500 text-black font-semibold rounded-xl hover:bg-amber-600 transition-all font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="flex-1 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? (
                 <>

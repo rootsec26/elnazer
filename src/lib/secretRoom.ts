@@ -72,14 +72,14 @@ export async function generateSecretRoomCodes(
       .select('code');
 
     if (error) {
-      console.error('[SecretRoom] generateSecretRoomCodes insert failed:', { academicYear, count, code: error.code, message: error.message, details: error.details });
-      return { success: false, error: error.message };
+      console.error('[SecretRoom] generateSecretRoomCodes insert failed:', error.code);
+      return { success: false, error: 'Failed to generate codes' };
     }
 
     return { success: true, codes: data.map((row: { code: string }) => row.code) };
   } catch (err: any) {
-    console.error('[SecretRoom] generateSecretRoomCodes unexpected error:', { academicYear, count, message: err?.message, stack: err?.stack });
-    return { success: false, error: err?.message || 'Unknown error generating codes' };
+    console.error('[SecretRoom] generateSecretRoomCodes unexpected error');
+    return { success: false, error: 'Failed to generate codes' };
   }
 }
 
@@ -118,12 +118,12 @@ export async function deleteSecretRoomCode(codeId: string): Promise<{ success: b
       .eq('id', codeId);
 
     if (error) {
-      return { success: false, error: error.message };
+      return { success: false, error: 'Failed to delete code' };
     }
 
     return { success: true };
   } catch (err: any) {
-    return { success: false, error: err?.message || 'Failed to delete code' };
+    return { success: false, error: 'Failed to delete code' };
   }
 }
 
@@ -174,12 +174,12 @@ export async function updateSecretRoomPassword(
       );
 
     if (error) {
-      console.error('[SecretRoom] updateSecretRoomPassword failed:', { academicYear, code: error.code, message: error.message, details: error.details });
-      return { success: false, error: error.message };
+      console.error('[SecretRoom] updateSecretRoomPassword failed:', error.code);
+      return { success: false, error: 'Failed to update password' };
     }
     return { success: true };
   } catch (err: any) {
-    console.error('[SecretRoom] updateSecretRoomPassword unexpected error:', { academicYear, message: err?.message, stack: err?.stack });
-    return { success: false, error: err?.message || 'Unknown error updating password' };
+    console.error('[SecretRoom] updateSecretRoomPassword unexpected error');
+    return { success: false, error: 'Failed to update password' };
   }
 }

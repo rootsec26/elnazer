@@ -336,10 +336,10 @@ export function AdminNotifications() {
   ];
 
   const badgeStyles: Record<string, string> = {
-    blue: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
-    purple: 'bg-violet-500/10 text-violet-400 border-violet-500/20',
-    amber: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-    gray: 'bg-white/5 text-gray-400 border-white/10',
+    blue: 'bg-purple-50 text-purple-600 border-purple-200',
+    purple: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+    amber: 'bg-amber-50 text-amber-600 border-amber-200',
+    gray: 'bg-slate-100 text-slate-500 border-slate-200',
   };
 
   const formatTimeAgo = (dateStr: string) => {
@@ -357,18 +357,18 @@ export function AdminNotifications() {
     <div className="space-y-6">
       {/* ── Send Notification Form ── */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gold/20 border border-gold/30 flex items-center justify-center">
-          <Bell className="w-5 h-5 text-gold" />
+        <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+          <Bell className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-white">Send Notification</h2>
-          <p className="text-sm text-gray-400">Send alerts to students or staff</p>
+          <h2 className="text-xl font-bold text-slate-800">Send Notification</h2>
+          <p className="text-sm text-slate-400">Send alerts to students or staff</p>
         </div>
       </div>
 
-      <div className="space-y-4">
+      <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-4">
         <div>
-          <label className="block text-xs font-medium text-gray-500 mb-1.5">
+          <label className="block text-xs font-medium text-slate-500 mb-1.5">
             Notification Title
           </label>
           <input
@@ -376,13 +376,13 @@ export function AdminNotifications() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Important Announcement"
-            className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/30 transition-colors"
+            className="w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
             maxLength={200}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-500 mb-1.5">
+          <label className="block text-xs font-medium text-slate-500 mb-1.5">
             Message Body
           </label>
           <textarea
@@ -390,14 +390,14 @@ export function AdminNotifications() {
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Write your notification message..."
             rows={4}
-            className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/30 transition-colors resize-none"
+            className="w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition resize-none"
             maxLength={1000}
           />
-          <p className="text-xs text-gray-600 mt-1 text-right">{message.length}/1000</p>
+          <p className="text-xs text-slate-400 mt-1 text-right">{message.length}/1000</p>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-500 mb-1.5">
+          <label className="block text-xs font-medium text-slate-500 mb-1.5">
             Target Audience
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -410,8 +410,8 @@ export function AdminNotifications() {
                   onClick={() => setAudience(opt.value)}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-sm font-medium transition-all ${
                     isActive
-                      ? 'bg-amber-500/15 border-amber-500/50 text-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.15)]'
-                      : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-gray-200 hover:border-white/20'
+                      ? 'bg-purple-50 border-purple-200 text-purple-600'
+                      : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-700'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -424,7 +424,7 @@ export function AdminNotifications() {
 
         {audience === 'specific' && (
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1.5">
+            <label className="block text-xs font-medium text-slate-500 mb-1.5">
               Student Email or ID
             </label>
             <input
@@ -432,20 +432,20 @@ export function AdminNotifications() {
               value={specificInput}
               onChange={(e) => setSpecificInput(e.target.value)}
               placeholder="student@example.com or UUID"
-              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/30 transition-colors"
+              className="w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
             />
           </div>
         )}
 
         {submitError && (
-          <div className="flex items-center gap-2 p-3 rounded-xl text-sm bg-red-500/10 border border-red-500/20 text-red-400">
+          <div className="flex items-center gap-2 p-3 rounded-xl text-sm bg-red-50 border border-red-200 text-red-600">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{submitError}</span>
           </div>
         )}
 
         {submitSuccess && (
-          <div className="flex items-center gap-2 p-3 rounded-xl text-sm bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+          <div className="flex items-center gap-2 p-3 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-600">
             <CheckCircle className="w-4 h-4 shrink-0" />
             <span>Notification sent successfully</span>
           </div>
@@ -454,7 +454,7 @@ export function AdminNotifications() {
         <button
           onClick={handleSend}
           disabled={isSubmitting || !title.trim() || !message.trim()}
-          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-black bg-gradient-to-r from-amber-500 to-amber-500/80 rounded-xl hover:from-amber-500/90 hover:to-amber-500/70 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-[0_0_20px_rgba(245,158,11,0.15)]"
+          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-md shadow-purple-100"
         >
           {isSubmitting ? (
             <>
@@ -471,30 +471,30 @@ export function AdminNotifications() {
       </div>
 
       {/* ── Divider ── */}
-      <div className="border-t border-white/5" />
+      <div className="h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
 
       {/* ── Sent Notifications History ── */}
       <div>
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
-            <Clock className="w-5 h-5 text-gray-400" />
+          <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
+            <Clock className="w-5 h-5 text-slate-500" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-white">Sent Notifications History</h3>
-            <p className="text-sm text-gray-400">Recently dispatched alerts</p>
+            <h3 className="text-lg font-bold text-slate-800">Sent Notifications History</h3>
+            <p className="text-sm text-slate-400">Recently dispatched alerts</p>
           </div>
         </div>
 
         {historyLoading && history.length === 0 && (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-5 h-5 animate-spin text-gray-500" />
+            <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
           </div>
         )}
 
         {!historyLoading && history.length === 0 && (
           <div className="text-center py-12">
-            <Bell className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-            <p className="text-sm text-gray-500">No notifications sent yet</p>
+            <Bell className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+            <p className="text-sm text-slate-400">No notifications sent yet</p>
           </div>
         )}
 
@@ -510,11 +510,11 @@ export function AdminNotifications() {
                   key={log.id}
                   className={`group relative flex items-start gap-3 p-4 rounded-xl border transition-all ${
                     isDeleting ? 'opacity-40 pointer-events-none' : ''
-                  } bg-white/[0.03] border-white/10 hover:bg-white/[0.06] hover:border-white/20`}
+                  } bg-white border-slate-100 hover:bg-slate-50 hover:border-slate-200`}
                 >
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-semibold text-slate-200 truncate max-w-[280px]">
+                      <span className="text-sm font-semibold text-slate-700 truncate max-w-[280px]">
                         {log.title}
                       </span>
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${badgeClass}`}>
@@ -522,15 +522,15 @@ export function AdminNotifications() {
                       </span>
                     </div>
 
-                    <p className="text-sm text-slate-400 leading-relaxed line-clamp-2">
+                    <p className="text-sm text-slate-500 leading-relaxed line-clamp-2">
                       {log.message}
                     </p>
 
-                    <div className="flex items-center gap-3 text-[11px] text-gray-500 pt-1">
+                    <div className="flex items-center gap-3 text-[11px] text-slate-400 pt-1">
                       <span className="flex items-center gap-1">
-                        Sent by: <span className="text-gray-300">{log.sender_name || 'Unknown'}</span>
+                        Sent by: <span className="text-slate-600">{log.sender_name || 'Unknown'}</span>
                       </span>
-                      <span className="text-white/10">|</span>
+                      <span className="text-slate-200">|</span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {formatTimeAgo(log.created_at)}
@@ -541,7 +541,7 @@ export function AdminNotifications() {
                   <button
                     onClick={() => handleDelete(log.id)}
                     disabled={deletingId !== null}
-                    className="shrink-0 p-2 rounded-lg text-rose-500/60 hover:text-rose-400 hover:bg-rose-500/10 transition-colors disabled:opacity-30"
+                    className="shrink-0 p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors disabled:opacity-30"
                     title="Delete notification"
                   >
                     <Trash2 className="w-4 h-4" />

@@ -84,7 +84,7 @@ serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
     if (!supabaseUrl || !serviceKey) {
-      throw new Error(`Supabase env missing: URL=${!!supabaseUrl}, KEY=${!!serviceKey}`);
+      throw new Error('Server configuration error');
     }
 
     const supabase = createClient(supabaseUrl, serviceKey);
@@ -138,7 +138,7 @@ serve(async (req) => {
     });
 
     if (insertError) {
-      throw new Error(`Database error: ${insertError.message}`);
+      throw new Error('Database error');
     }
 
     await sendPasswordResetEmail(email, resetToken);
@@ -156,7 +156,7 @@ serve(async (req) => {
     );
   } catch (err) {
     console.error("request-password-reset error:", err);
-    return new Response(JSON.stringify({ error: err.message || "Internal server error" }), {
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

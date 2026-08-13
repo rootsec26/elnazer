@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { FileText, Calendar, User, Video, FolderOpen, ClipboardList, Play } from "lucide-react";
+import { FileText, Calendar, User, Video, FolderOpen, ClipboardList, Play, Search } from "lucide-react";
 import { useSummaries } from "../hooks/useSummaries";
 import { useAuth } from "../contexts/AuthContext";
 import { useAnalytics } from "../hooks/useAnalytics";
@@ -25,6 +25,7 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
   const [activeVideoLang, setActiveVideoLang] = useState<"ar" | "en">("ar");
   const [subjectQuizzes, setSubjectQuizzes] = useState<Quiz[]>([]);
   const [quizzesLoading, setQuizzesLoading] = useState(false);
+  const [summarySearchTerm, setSummarySearchTerm] = useState("");
 
   // Decode subject name from URL
   const subjectName = subjectId ? decodeURIComponent(subjectId) : "";
@@ -49,13 +50,24 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
       );
     }
 
+    // Apply search filter
+    if (summarySearchTerm) {
+      const term = summarySearchTerm.toLowerCase();
+      subjectSummaries = subjectSummaries.filter(
+        (summary) =>
+          summary.title.toLowerCase().includes(term) ||
+          summary.content.toLowerCase().includes(term) ||
+          (summary.contributor_name && summary.contributor_name.toLowerCase().includes(term))
+      );
+    }
+
     subjectSummaries = subjectSummaries.sort(
       (a, b) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
 
     setFilteredSummaries(subjectSummaries);
-  }, [summariesHook.summaries, normalizedSubjectName, normalizedLevel]);
+  }, [summariesHook.summaries, normalizedSubjectName, normalizedLevel, summarySearchTerm]);
 
   useEffect(() => {
     const fetchSubjectQuizzes = async () => {
@@ -236,14 +248,28 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
       {/* Tab Content */}
       {activeTab === "summaries" && (
         <>
+          {/* Search Bar */}
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <input
+              type="text"
+              placeholder="Search summaries by title, content, or contributor..."
+              value={summarySearchTerm}
+              onChange={(e) => setSummarySearchTerm(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
+            />
+          </div>
+
           {filteredSummaries.length === 0 ? (
             <div className="modern-card p-12 text-center">
               <FileText className="w-20 h-20 text-slate-200 dark:text-slate-800 mx-auto mb-6" />
               <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                No Summaries Yet
+                {summarySearchTerm ? "No Matching Summaries" : "No Summaries Yet"}
               </h2>
               <p className="text-slate-500 dark:text-slate-400">
-                No summaries available for this subject yet. Be the first to contribute!
+                {summarySearchTerm
+                  ? "No summaries match your search. Try a different term."
+                  : "No summaries available for this subject yet. Be the first to contribute!"}
               </p>
             </div>
           ) : (

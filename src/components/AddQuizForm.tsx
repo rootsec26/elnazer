@@ -71,7 +71,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
           .eq("id", selectedQuizId);
         if (error) {
           console.error("Database error linking quiz to course:", error);
-          setError(error.message);
+          setError("Failed to link quiz. Please try again.");
         } else {
           onSuccess();
           onClose();
@@ -85,7 +85,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
           .insert({ unit_id: unitId, type: "quiz", title, url: quizUrl });
         if (error) {
           console.error("Database error inserting quiz:", error);
-          setError(error.message);
+          setError("Failed to save quiz. Please try again.");
         } else {
           onSuccess();
           onClose();

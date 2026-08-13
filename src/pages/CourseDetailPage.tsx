@@ -19,10 +19,41 @@ import {
   ArrowRight,
   Lock,
   Key,
+  Smartphone,
 } from "lucide-react";
 import { CursorSpotlight } from "../components/CursorSpotlight";
 import { SmartInsightCard } from "../components/SmartInsightCard";
 import { Button } from "../components/ui";
+
+// Device fingerprinting for single-device lock
+function generateDeviceFingerprint(): string {
+  const components = [
+    navigator.userAgent,
+    navigator.language,
+    screen.colorDepth.toString(),
+    `${screen.width}x${screen.height}`,
+    new Date().getTimezoneOffset().toString(),
+    navigator.hardwareConcurrency?.toString() || "",
+    navigator.platform || "",
+  ];
+  let hash = 0;
+  const str = components.join("|||");
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash |= 0;
+  }
+  return "DEV-" + Math.abs(hash).toString(36).toUpperCase().padStart(8, "0");
+}
+
+function getDeviceId(): string {
+  let deviceId = localStorage.getItem("masarx_device_id");
+  if (!deviceId) {
+    deviceId = generateDeviceFingerprint();
+    localStorage.setItem("masarx_device_id", deviceId);
+  }
+  return deviceId;
+}
 
 interface ContentItem {
   id: string;
@@ -60,6 +91,8 @@ export default function CourseDetailPage() {
     );
   };
 
+  const [deviceMismatch, setDeviceMismatch] = useState(false);
+
   const checkCourseAccess = useCallback(async () => {
     if (!user || !courseId) {
       setHasCourseAccess(false);
@@ -79,7 +112,45 @@ export default function CourseDetailPage() {
     }
 
     try {
-      const { data, error } = await supabase
+      // Check enrollment first (highest priority)
+      const { data: enrollmentData } = await supabase
+        .from("enrollments")
+        .select("status")
+        .eq("student_id", user.id)
+        .eq("course_id", courseId)
+        .maybeSingle();
+
+      if (enrollmentData?.status === "active") {
+        setHasCourseAccess(true);
+        return;
+      }
+
+      // Check course_access_codes with device lock
+      const currentDeviceId = getDeviceId();
+      const { data: codeData, error: codeError } = await supabase
+        .from("course_access_codes")
+        .select("*")
+        .eq("course_id", courseId)
+        .eq("is_used", true)
+        .eq("used_by", user.id)
+        .maybeSingle();
+
+      if (codeError) throw codeError;
+
+      if (codeData) {
+        // Code exists and is used by this user - check device lock
+        if (codeData.device_id && codeData.device_id !== currentDeviceId) {
+          // Different device - block access
+          setDeviceMismatch(true);
+          setHasCourseAccess(false);
+          return;
+        }
+        setHasCourseAccess(true);
+        return;
+      }
+
+      // Also check content-level access codes for backward compatibility
+      const { data: contentAccessData } = await supabase
         .from("access_codes")
         .select("*")
         .eq("content_type", "course")
@@ -88,17 +159,12 @@ export default function CourseDetailPage() {
         .eq("is_active", true)
         .maybeSingle();
 
-      if (error) throw error;
+      if (contentAccessData) {
+        setHasCourseAccess(true);
+        return;
+      }
 
-      const { data: enrollmentData } = await supabase
-        .from("enrollments")
-        .select("status")
-        .eq("student_id", user.id)
-        .eq("course_id", courseId)
-        .maybeSingle();
-
-      const hasAccess = !!data || enrollmentData?.status === "active";
-      setHasCourseAccess(hasAccess);
+      setHasCourseAccess(false);
     } catch (err) {
       console.error("Error checking course access:", err);
       setHasCourseAccess(false);
@@ -198,15 +264,19 @@ export default function CourseDetailPage() {
     if (!accessCodeInput.trim() || !course) return;
     setRedeemingCode(true);
     try {
+      const currentDeviceId = getDeviceId();
       const { data, error } = await supabase.rpc("redeem_course_access_code", {
         p_code: accessCodeInput.trim().toUpperCase(),
         p_course_id: course.id,
+        p_device_id: currentDeviceId,
+        p_email: user?.email || null,
       });
       if (error) throw error;
       if (data?.success) {
         const toast = (await import("react-hot-toast")).default;
         toast.success(data.message);
         setAccessCodeInput("");
+        setDeviceMismatch(false);
         setHasCourseAccess(true);
       } else {
         const toast = (await import("react-hot-toast")).default;
@@ -296,70 +366,130 @@ export default function CourseDetailPage() {
                 <Lock className="w-10 h-10 text-emerald-400" />
               </div>
 
-              <h2 className="text-2xl font-bold text-white mb-4 leading-relaxed">
-                To access this course, please pay the subscription fee
-              </h2>
+              {deviceMismatch ? (
+                /* Device Mismatch Warning */
+                <>
+                  <div className="w-16 h-16 bg-gradient-to-br from-red-400/20 to-orange-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-red-500/30">
+                    <Smartphone className="w-8 h-8 text-red-400" />
+                  </div>
+                  <h2 className="text-2xl font-bold text-white mb-3 leading-relaxed">
+                    Device Mismatch Detected
+                  </h2>
+                  <p className="text-gray-400 text-sm mb-6 leading-relaxed">
+                    This course access code is locked to a different device. For security reasons, the code can only be used from the original device where it was first redeemed.
+                  </p>
+                  <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6">
+                    <p className="text-red-300/80 text-xs leading-relaxed">
+                      If you believe this is an error, please contact technical support for assistance.
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-center gap-3">
+                    <a
+                      href="https://wa.me/201000000000"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 bg-[#25D366] hover:bg-[#1da851] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition-all"
+                    >
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                      </svg>
+                      WhatsApp Support
+                    </a>
+                  </div>
+                </>
+              ) : (
+                /* Normal Paywall */
+                <>
+                  <h2 className="text-2xl font-bold text-white mb-4 leading-relaxed">
+                    To access this course, please pay the subscription fee
+                  </h2>
 
-              <div className="inline-block bg-white/5 rounded-2xl px-8 py-4 mb-6 border border-white/10">
-                <p className="text-gray-400 text-sm mb-1">Course Price</p>
-                <p className="text-3xl font-bold text-white">
-                  {course.price} <span className="text-lg text-emerald-400">EGP</span>
-                </p>
-              </div>
+                  <div className="inline-block bg-white/5 rounded-2xl px-8 py-4 mb-6 border border-white/10">
+                    <p className="text-gray-400 text-sm mb-1">Course Price</p>
+                    <p className="text-3xl font-bold text-white">
+                      {course.price} <span className="text-lg text-emerald-400">EGP</span>
+                    </p>
+                  </div>
 
-              <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-2xl p-4 border border-amber-500/20 mb-6">
-                <p className="text-amber-200/90 text-center leading-relaxed text-sm mb-3">
-                  For details, please contact technical support:
-                </p>
-                <div className="flex items-center justify-center gap-3">
-                  <span className="italic font-medium text-blue-400 tracking-wide text-base font-serif">
-                    Mr. Mido
-                  </span>
-                  <span className="text-amber-400/60">or</span>
-                  <span className="italic font-medium text-blue-400 tracking-wide text-base font-serif">
-                    Ms. Nada
-                  </span>
-                </div>
-              </div>
+                  <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-2xl p-4 border border-amber-500/20 mb-6">
+                    <p className="text-amber-200/90 text-center leading-relaxed text-sm mb-3">
+                      For details, please contact technical support:
+                    </p>
+                    <div className="flex items-center justify-center gap-3 mb-4">
+                      <span className="italic font-medium text-blue-400 tracking-wide text-base font-serif">
+                        Mr. Mido
+                      </span>
+                      <span className="text-amber-400/60">or</span>
+                      <span className="italic font-medium text-blue-400 tracking-wide text-base font-serif">
+                        Ms. Nada
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-center gap-3">
+                      <a
+                        href="https://wa.me/201000000000"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 bg-[#25D366] hover:bg-[#1da851] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition-all"
+                      >
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                        </svg>
+                        WhatsApp
+                      </a>
+                      <a
+                        href="https://t.me/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 bg-[#0088cc] hover:bg-[#006daa] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition-all"
+                      >
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                        </svg>
+                        Telegram
+                      </a>
+                    </div>
+                  </div>
 
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2 text-center">
-                    Access Code
-                  </label>
-                  <input
-                    type="text"
-                    value={accessCodeInput}
-                    onChange={(e) => setAccessCodeInput(e.target.value.toUpperCase())}
-                    placeholder="XXXX-XXXX-XXXX"
-                    className="w-full p-4 bg-white/5 backdrop-blur-sm border border-white/20 text-white placeholder-gray-500 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-center font-mono text-lg tracking-widest transition-all"
-                    dir="ltr"
-                    maxLength={20}
-                  />
-                </div>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2 text-center">
+                        Access Code
+                      </label>
+                      <input
+                        type="text"
+                        value={accessCodeInput}
+                        onChange={(e) => setAccessCodeInput(e.target.value.toUpperCase())}
+                        placeholder="XXXX-XXXX-XXXX"
+                        className="w-full p-4 bg-white/5 backdrop-blur-sm border border-white/20 text-white placeholder-gray-500 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-center font-mono text-lg tracking-widest transition-all"
+                        dir="ltr"
+                        maxLength={20}
+                      />
+                    </div>
 
-                <Button
-                  onClick={handleRedeemCode}
-                  disabled={!accessCodeInput.trim() || redeemingCode}
-                  className="w-full bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-emerald-500/30 transition-all"
-                >
-                  {redeemingCode ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Verifying...
-                    </span>
-                  ) : (
-                    <span className="flex items-center justify-center gap-2">
-                      <Key className="w-4 h-4" />
-                      Activate Code
-                    </span>
-                  )}
-                </Button>
+                    <Button
+                      onClick={handleRedeemCode}
+                      disabled={!accessCodeInput.trim() || redeemingCode}
+                      className="w-full bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-emerald-500/30 transition-all"
+                    >
+                      {redeemingCode ? (
+                        <span className="flex items-center justify-center gap-2">
+                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          Verifying...
+                        </span>
+                      ) : (
+                        <span className="flex items-center justify-center gap-2">
+                          <Key className="w-4 h-4" />
+                          Activate Code
+                        </span>
+                      )}
+                    </Button>
 
-                <p className="text-xs text-gray-500 text-center">
-                  The code is linked to your account and cannot be used from another account
-                </p>
-              </div>
+                    <p className="text-xs text-gray-500 text-center">
+                      The code is locked to this device and cannot be used from another device
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

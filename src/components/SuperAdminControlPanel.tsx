@@ -68,7 +68,7 @@ function getInitials(name: string): string {
 }
 
 export function SuperAdminControlPanel() {
-  const { user, adminRole } = useAuth();
+  const { user, adminRole, displayName } = useAuth();
   const isSuperAdmin = adminRole === "super_admin" || isDeveloperEmail(user?.email || null);
 
   // Student search
@@ -191,7 +191,7 @@ export function SuperAdminControlPanel() {
     const { data, error } = await query.limit(20);
 
     if (error) {
-      toast.error("Search failed: " + error.message);
+      toast.error("Search failed. Please try again.");
       setSearching(false);
       return;
     }
@@ -514,12 +514,16 @@ export function SuperAdminControlPanel() {
     setGeneratedCodes([]);
     const course = allCourses.find((c) => c.id === codeCourseId);
     const courseTitle = course?.title || "selected course";
+    const adminName = displayName || user?.user_metadata?.full_name || "Admin";
+    const adminEmail = user?.email || null;
 
     try {
       const { data, error } = await supabase
         .rpc("batch_generate_course_access_codes", {
           p_course_id: codeCourseId,
           p_count: codeCount,
+          p_created_by_name: adminName,
+          p_created_by_email: adminEmail,
         });
 
       if (error) throw error;
@@ -665,14 +669,14 @@ export function SuperAdminControlPanel() {
           {/* Search */}
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                 placeholder="Search by name, email, or UUID..."
-                className="w-full pl-10 pr-4 py-2.5 bg-white/[0.05] border border-white/[0.1] rounded-xl text-white text-sm placeholder-gray-500 focus:outline-none focus:border-gold/40 focus:ring-1 focus:ring-gold/20 transition-all"
+                className="bg-white text-slate-900 placeholder:text-slate-400 border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pl-10 font-medium shadow-sm w-full text-sm"
               />
             </div>
             <button

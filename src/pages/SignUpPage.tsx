@@ -27,7 +27,7 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
     <div className="min-h-screen flex items-center justify-center bg-[linear-gradient(180deg,#050505_0%,#111827_45%,#172554_100%)] p-4">
       <div className="w-full max-w-md rounded-2xl border border-blue-500/30 bg-black/90 p-8 shadow-[0_0_40px_rgba(59,130,246,0.25)]">
         <h1 className="text-3xl font-bold text-blue-400 text-center drop-shadow-[0_0_10px_rgba(59,130,246,0.8)]">Create your account</h1>
-        <p className="mt-2 text-center text-blue-100/60 text-sm">Join Al-Nazer for your English learning journey</p>
+        <p className="mt-2 text-center text-blue-100/60 text-sm">Join Al-Nazir for your English learning journey</p>
 
         {error && (
           <div className="mt-5 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-center text-sm text-red-300">

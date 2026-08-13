@@ -1,79 +1,136 @@
-import { Link } from "react-router-dom";
-import { BookOpen, Play, FileText, Award } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface UnitCardProps {
-  unit: any;
-  levelId: string | undefined;
-  backgroundImageUrl?: string;
+  unit: {
+    id: string | number;
+    unit_number?: number | string;
+    number?: number | string;
+    title?: string;
+    name?: string;
+    unit_title?: string;
+    title_en?: string;
+    title_ar?: string;
+    label?: string;
+    description?: string;
+    desc?: string;
+    overview?: string;
+    details?: string;
+    status?: string;
+    videos_count?: number;
+    booklets_count?: number;
+    quizzes_count?: number;
+    est_time?: string;
+  };
+  index?: number;
+  levelId?: string;
 }
 
-export default function UnitCard({ unit, levelId, backgroundImageUrl }: UnitCardProps) {
-  const stats = {
-    videos: unit.video_count || 0,
-    files: unit.file_count || 0,
-    quizzes: unit.quiz_count || 0,
+export const UnitCard: React.FC<UnitCardProps> = ({ unit, index = 0, levelId }) => {
+  const navigate = useNavigate();
+
+  const unitNumber = String(unit.unit_number || unit.number || index + 1).padStart(2, "0");
+
+  const title =
+    unit.title ||
+    unit.name ||
+    unit.unit_title ||
+    unit.title_en ||
+    unit.title_ar ||
+    unit.label ||
+    unit.unit_name ||
+    "Untitled Unit";
+
+  const description =
+    unit.description ||
+    unit.desc ||
+    unit.overview ||
+    unit.details ||
+    "No description provided.";
+
+  const status = unit.status || "Not Started";
+  const videosCount = unit.videos_count ?? 0;
+  const bookletsCount = unit.booklets_count ?? 0;
+  const quizzesCount = unit.quizzes_count ?? 0;
+  const estTime = unit.est_time || "-";
+
+  const handleNavigate = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (levelId) {
+      navigate(`/level/${levelId}/unit/${unit.id}`);
+    } else {
+      navigate(`/unit/${unit.id}`);
+    }
+  };
+
+  const handleCardClick = () => {
+    if (levelId) {
+      navigate(`/level/${levelId}/unit/${unit.id}`);
+    } else {
+      navigate(`/unit/${unit.id}`);
+    }
   };
 
   return (
-    <Link
-      to={`/level/${levelId}/unit/${unit?.id}`}
-      className="flex flex-col h-full group"
+    <div
+      onClick={handleCardClick}
+      className="w-full rounded-3xl bg-white border border-purple-100/80 shadow-sm hover:shadow-xl hover:border-purple-200 transition-all duration-300 overflow-hidden mb-6 cursor-pointer group"
     >
-      <div className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/60 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:bg-zinc-900/60 hover:border-indigo-500/40 hover:shadow-[0_0_30px_rgba(99,102,241,0.1)] h-full flex flex-col">
-        {/* Unit Icon */}
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-violet-500/10 border border-indigo-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-          <BookOpen className="w-7 h-7 text-indigo-400" />
+      <div className="p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
+        <div className="w-24 h-24 rounded-full bg-gradient-to-b from-purple-100/60 to-indigo-100/40 border border-purple-200/60 flex items-center justify-center shrink-0 shadow-inner relative group-hover:scale-105 transition-transform duration-300">
+          <div className="absolute inset-0 bg-purple-300/30 rounded-full blur-md" />
+          <span className="text-3xl relative z-10">📖</span>
         </div>
 
-        {/* Title & Badge */}
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <h3 className="text-zinc-100 font-bold text-xl leading-snug group-hover:text-white transition-colors">
-            {unit.title}
-          </h3>
-          <span className="inline-block bg-indigo-500/10 text-indigo-400 text-xs px-2.5 py-1 rounded-full border border-indigo-500/20 font-medium shrink-0">
-            Unit
+        <div className="flex-1 space-y-1.5 text-center md:text-left">
+          <span className="text-[10px] font-black text-purple-700 bg-purple-50 border border-purple-200/60 px-3 py-0.5 rounded-full tracking-wider uppercase">
+            ✦ UNIT {unitNumber}
           </span>
+          <h3 className="text-2xl font-extrabold text-[#1E1B4B] group-hover:text-purple-600 transition-colors">
+            {title}
+          </h3>
+          <p className="text-xs text-slate-500 font-medium leading-relaxed max-w-md">
+            {description}
+          </p>
         </div>
 
-        {/* Description */}
-        {unit.description ? (
-          <p className="text-zinc-400 text-sm leading-relaxed flex-grow line-clamp-2">
-            {unit.description}
-          </p>
-        ) : (
-          <p className="text-zinc-500 text-sm italic flex-grow">
-            No description provided.
-          </p>
-        )}
-
-        {/* Stats Bar */}
-        <div className="flex items-center gap-3 mt-5 pt-4 border-t border-zinc-800/60">
-          <div className="flex items-center gap-1.5">
-            <div className="p-1.5 rounded-lg bg-blue-500/10">
-              <Play className="w-3.5 h-3.5 text-blue-400" />
-            </div>
-            <span className="text-xs text-zinc-400 font-medium">
-              {stats.videos} Videos
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="p-1.5 rounded-lg bg-emerald-500/10">
-              <FileText className="w-3.5 h-3.5 text-emerald-400" />
-            </div>
-            <span className="text-xs text-zinc-400 font-medium">
-              {stats.files} Booklets
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="p-1.5 rounded-lg bg-amber-500/10">
-              <Award className="w-3.5 h-3.5 text-amber-400" />
-            </div>
-            <span className="text-xs text-zinc-400 font-medium">
-              {stats.quizzes} Quizzes
-            </span>
-          </div>
+        <div className="flex items-center gap-4 shrink-0">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 bg-slate-100 px-3.5 py-1 rounded-full">
+            <span className="w-2 h-2 rounded-full bg-purple-500" /> {status}
+          </span>
+          <button
+            onClick={handleNavigate}
+            className="w-10 h-10 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-600 hover:text-purple-600 hover:bg-purple-50 flex items-center justify-center transition-all group-hover:translate-x-1"
+          >
+            ➔
+          </button>
         </div>
       </div>
-    </Link>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 border-t border-slate-100 bg-slate-50/40 divide-x divide-slate-100 py-3 px-6 text-center">
+        <div className="flex items-center justify-center gap-2 py-1">
+          <div className="w-7 h-7 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs">▶</div>
+          <span className="text-xs font-bold text-[#1E1B4B]">{videosCount}</span>
+          <span className="text-[11px] text-slate-400 font-medium">Videos</span>
+        </div>
+
+        <div className="flex items-center justify-center gap-2 py-1">
+          <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">📄</div>
+          <span className="text-xs font-bold text-[#1E1B4B]">{bookletsCount}</span>
+          <span className="text-[11px] text-slate-400 font-medium">Booklets</span>
+        </div>
+
+        <div className="flex items-center justify-center gap-2 py-1">
+          <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs">🏆</div>
+          <span className="text-xs font-bold text-[#1E1B4B]">{quizzesCount}</span>
+          <span className="text-[11px] text-slate-400 font-medium">Quizzes</span>
+        </div>
+
+        <div className="flex items-center justify-center gap-2 py-1">
+          <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">⏰</div>
+          <span className="text-xs font-bold text-[#1E1B4B]">{estTime}</span>
+          <span className="text-[11px] text-slate-400 font-medium">Est. Time</span>
+        </div>
+      </div>
+    </div>
   );
-}
+};

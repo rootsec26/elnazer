@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     
     if (authError || !user) {
       return new Response(
-        JSON.stringify({ error: 'Unauthorized', details: authError?.message }),
+        JSON.stringify({ error: 'Unauthorized' }),
         {
           status: 401,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
 
     if (quizError || !quiz) {
       return new Response(
-        JSON.stringify({ error: 'Quiz not found', details: quizError?.message }),
+        JSON.stringify({ error: 'Quiz not found' }),
         {
           status: 404,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -166,7 +166,7 @@ Deno.serve(async (req) => {
 
     if (questionsError) {
       return new Response(
-        JSON.stringify({ error: 'Failed to fetch questions', details: questionsError.message }),
+        JSON.stringify({ error: 'Failed to fetch questions' }),
         {
           status: 500,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -254,9 +254,9 @@ Deno.serve(async (req) => {
       .single();
 
     if (attemptError) {
-      console.error('[GRADING] Failed to save attempt:', attemptError);
+      console.error('[GRADING] Failed to save attempt:', attemptError.message);
       return new Response(
-        JSON.stringify({ error: 'Failed to save quiz attempt', details: attemptError.message }),
+        JSON.stringify({ error: 'Failed to save quiz attempt' }),
         {
           status: 500,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -3,10 +3,29 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import viteCompression from 'vite-plugin-compression';
 
+// Production-only plugin: strip data-testid and React debugging attributes from HTML
+function stripTestAttributes() {
+  return {
+    name: 'strip-test-attributes',
+    enforce: 'post' as const,
+    transformIndexHtml(html: string) {
+      if (process.env.NODE_ENV !== 'production') return html;
+      return html
+        .replace(/\s*data-testid="[^"]*"/g, '')
+        .replace(/\s*data-test="[^"]*"/g, '')
+        .replace(/\s*data-cy="[^"]*"/g, '')
+        .replace(/\s*data-qa="[^"]*"/g, '')
+        .replace(/\s*data-reactroot="[^"]*"/g, '')
+        .replace(/\s*data-reactid="[^"]*"/g, '');
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     react(),
+    stripTestAttributes(),
     viteCompression({
       algorithm: 'gzip',
       ext: '.gz',
@@ -54,6 +73,11 @@ export default defineConfig({
         }
       }
     },
+    // Belt-and-suspenders: esbuild drops console/debugger BEFORE Terser minifies
+    esbuild: {
+      drop: ['console', 'debugger'],
+      pure: ['console.log', 'console.debug', 'console.warn', 'console.info'],
+    },
     // Enable minification and compression
     minify: 'terser',
     terserOptions: {
@@ -72,8 +96,8 @@ export default defineConfig({
     },
     // Optimize CSS
     cssMinify: true,
-    // Reduce bundle size
-    sourcemap: false, // Disable sourcemaps in production for smaller bundles
+    // Disable sourcemaps in production — no source code exposure
+    sourcemap: false,
     // Additional optimizations
     reportCompressedSize: false, // Don't report compressed sizes to speed up build
   },
@@ -100,6 +124,11 @@ export default defineConfig({
   },
   // Ensure .env files are loaded from project root
   envPrefix: 'VITE_',
+
+  // Strip dev-only globals from production builds
+  define: {
+    __DEV__: JSON.stringify(false),
+  },
 
   // Development server configuration
   server: {

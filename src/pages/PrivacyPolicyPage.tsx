@@ -39,7 +39,7 @@ export default function PrivacyPolicyPage() {
                 </h2>
                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                   This Privacy Policy explains how we collect, use, and protect your information 
-                  when you use the Al-Nazer English Platform. We are committed to protecting your privacy 
+                  when you use the Al-Nazir English Platform. We are committed to protecting your privacy 
                   and ensuring the security of your personal data.
                 </p>
               </div>

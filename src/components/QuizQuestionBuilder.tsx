@@ -190,23 +190,30 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
 
   const optionLabels = ["A", "B", "C", "D"];
 
+  const inputClass =
+    "w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+  const selectClass =
+    "w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none cursor-pointer appearance-none";
+  const textareaClass =
+    "w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-6 pb-6 overflow-y-auto bg-black/70 backdrop-blur-sm">
-      <div className="relative w-full max-w-3xl mx-4 bg-[#121214] border border-white/[0.08] rounded-2xl shadow-2xl shadow-black/60 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-6 pb-6 overflow-y-auto bg-slate-900/60 backdrop-blur-sm">
+      <div className="relative w-full max-w-3xl mx-4 bg-white rounded-2xl border border-slate-100 shadow-2xl shadow-black/20 overflow-hidden">
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-[#121214] border-b border-white/[0.06] px-6 py-4 flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-gold/20 to-gold/5 border border-gold/20 flex items-center justify-center">
-              <Award className="w-5 h-5 text-gold" />
+            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
+              <Award className="w-5 h-5 text-amber-500" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-white">Manage Questions</h2>
-              <p className="text-xs text-zinc-500 mt-0.5">{quizTitle}</p>
+              <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">Manage Questions</h2>
+              <p className="text-xs text-slate-500 mt-0.5">{quizTitle}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/[0.04] border border-white/[0.06] text-gray-500 hover:text-white hover:bg-white/[0.08] transition-all"
+            className="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-all"
           >
             <X className="w-4 h-4" />
           </button>
@@ -214,7 +221,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
 
         <div className="p-6 space-y-5">
           {error && (
-            <div className="px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+            <div className="px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm">
               {error}
             </div>
           )}
@@ -222,16 +229,16 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
           {/* Question List */}
           {loading ? (
             <div className="flex items-center justify-center py-16">
-              <div className="w-6 h-6 border-2 border-gold/30 border-t-gold rounded-full animate-spin" />
+              <div className="w-6 h-6 border-2 border-amber-500/30 border-t-amber-500 rounded-full animate-spin" />
             </div>
           ) : questions.length === 0 && !showForm ? (
-            <div className="glass-premium rounded-xl p-10 text-center border-white/[0.06]">
-              <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
-                <HelpCircle className="w-7 h-7 text-gray-600" />
+            <div className="bg-slate-50 rounded-xl p-10 text-center border border-slate-100">
+              <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-white border border-slate-200 flex items-center justify-center">
+                <HelpCircle className="w-7 h-7 text-slate-400" />
               </div>
-              <h3 className="text-base font-medium text-gray-300 mb-1">No Questions Yet</h3>
-              <p className="text-sm text-zinc-500 mb-5">This quiz has no questions. Add one below.</p>
-              <button onClick={handleAddNew} className="btn-gold-luxury px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 mx-auto">
+              <h3 className="text-base font-semibold text-slate-900 mb-1">No Questions Yet</h3>
+              <p className="text-sm text-slate-500 mb-5">This quiz has no questions. Add one below.</p>
+              <button onClick={handleAddNew} className="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer mx-auto">
                 <Plus className="w-4 h-4" />
                 Add First Question
               </button>
@@ -243,20 +250,20 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                 return (
                   <div
                     key={q.id}
-                    className="group glass-premium rounded-xl p-4 border-white/[0.06] hover:border-gold/[0.12] transition-all duration-300"
+                    className="group bg-slate-50 rounded-xl p-4 border border-slate-100 hover:border-amber-200 transition-all duration-300"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-gold/10 border border-gold/20 flex items-center justify-center text-xs font-bold text-gold mt-0.5">
+                      <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-amber-100 border border-amber-200 flex items-center justify-center text-xs font-bold text-amber-700 mt-0.5">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-white leading-relaxed">
+                            <p className="text-sm font-medium text-slate-900 leading-relaxed">
                               {q.question_text}
                             </p>
                             {(q as any).image_url && (
-                              <p className="text-xs text-blue-400 flex items-center gap-1 mt-1">
+                              <p className="text-xs text-blue-600 flex items-center gap-1 mt-1">
                                 <Image className="w-3 h-3" />
                                 Image attached
                               </p>
@@ -265,14 +272,14 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                           <div className="flex gap-1.5 flex-shrink-0">
                             <button
                               onClick={() => handleEdit(q)}
-                              className="p-1.5 rounded-lg text-gray-500 hover:text-gold hover:bg-gold/10 transition-all"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-all"
                               title="Edit"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleDelete(q.id)}
-                              className="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-all"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
                               title="Delete"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -285,21 +292,21 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                               key={oi}
                               className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs ${
                                 oi === q.correct_option
-                                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                  : "bg-white/[0.03] text-gray-400 border border-white/[0.05]"
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  : "bg-white text-slate-600 border border-slate-200"
                               }`}
                             >
-                              <span className={`font-bold ${oi === q.correct_option ? "text-emerald-400" : "text-gray-500"}`}>
+                              <span className={`font-bold ${oi === q.correct_option ? "text-emerald-700" : "text-slate-500"}`}>
                                 {optionLabels[oi]}
                               </span>
                               <span className="truncate">{opt}</span>
                               {oi === q.correct_option && (
-                                <span className="ml-auto flex-shrink-0 w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                <span className="ml-auto flex-shrink-0 w-1.5 h-1.5 rounded-full bg-emerald-500" />
                               )}
                             </div>
                           ))}
                         </div>
-                        <div className="flex items-center gap-3 mt-2 text-[11px] text-zinc-500">
+                        <div className="flex items-center gap-3 mt-2 text-[11px] text-slate-500">
                           {(q as any).points > 0 && (
                             <span className="flex items-center gap-1">
                               <Award className="w-3 h-3" />
@@ -325,7 +332,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
           {!showForm && questions.length > 0 && (
             <button
               onClick={handleAddNew}
-              className="w-full py-3 rounded-xl border-2 border-dashed border-white/[0.08] text-gray-500 hover:text-gold hover:border-gold/30 hover:bg-gold/[0.03] transition-all text-sm font-medium flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl border-2 border-dashed border-slate-200 text-slate-500 hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50 transition-all text-sm font-semibold flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
               Add Question
@@ -334,29 +341,29 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
 
           {/* Add / Edit Form */}
           {showForm && (
-            <div className="glass-premium rounded-xl p-5 border-white/[0.08] space-y-4">
+            <div className="bg-slate-50 rounded-xl p-5 border border-slate-100 space-y-4">
               <div className="flex items-center gap-2 mb-1">
-                <Sparkles className="w-4 h-4 text-gold" />
-                <span className="text-sm font-semibold text-white">
+                <Sparkles className="w-4 h-4 text-amber-500" />
+                <span className="text-sm font-bold text-slate-900">
                   {editingId ? "Edit Question" : "New Question"}
                 </span>
               </div>
 
               {/* Question Text */}
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">Question Text</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Question Text</label>
                 <textarea
                   value={formData.question_text}
                   onChange={(e) => setFormData((p) => ({ ...p, question_text: e.target.value }))}
                   rows={3}
-                  className="bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 w-full px-3 py-2.5 rounded-lg text-sm resize-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                  className={`${textareaClass} resize-none`}
                   placeholder="Enter the question..."
                 />
               </div>
 
               {/* Image URL */}
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5 flex items-center gap-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1.5">
                   <Image className="w-3 h-3" />
                   Image URL (optional)
                 </label>
@@ -364,15 +371,15 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                   type="text"
                   value={formData.image_url}
                   onChange={(e) => setFormData((p) => ({ ...p, image_url: e.target.value }))}
-                  className="bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 w-full px-3 py-2.5 rounded-lg text-sm focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                  className={inputClass}
                   placeholder="https://example.com/image.jpg"
                 />
                 {/* Live Image Preview */}
                 {formData.image_url.trim() && (
                   <div className="mt-3">
                     <div className="flex items-center gap-2 mb-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-xs font-medium text-emerald-400">Live Preview</span>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                      <span className="text-xs font-semibold text-emerald-600">Live Preview</span>
                     </div>
                     <QuizImage
                       src={formData.image_url}
@@ -388,7 +395,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {optionLabels.map((label, idx) => (
                   <div key={label}>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                       Option {label}
                     </label>
                     <input
@@ -405,7 +412,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                           return upd;
                         });
                       }}
-                      className="bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 w-full px-3 py-2.5 rounded-lg text-sm focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                      className={inputClass}
                       placeholder={`Enter option ${label}`}
                     />
                   </div>
@@ -415,23 +422,23 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
               {/* Correct Answer & Points Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">Correct Answer</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Correct Answer</label>
                   <div className="relative">
                     <select
                       value={formData.correct_option}
                       onChange={(e) => setFormData((p) => ({ ...p, correct_option: parseInt(e.target.value) }))}
-                      className="border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 w-full px-3 py-2.5 rounded-lg text-sm appearance-none"
+                      className={selectClass}
                     >
-                      <option value={0} className="bg-zinc-900 text-zinc-100">A — {formData.option_a || "(empty)"}</option>
-                      <option value={1} className="bg-zinc-900 text-zinc-100">B — {formData.option_b || "(empty)"}</option>
-                      <option value={2} className="bg-zinc-900 text-zinc-100">C — {formData.option_c || "(empty)"}</option>
-                      <option value={3} className="bg-zinc-900 text-zinc-100">D — {formData.option_d || "(empty)"}</option>
+                      <option value={0} className="bg-white text-slate-900">A — {formData.option_a || "(empty)"}</option>
+                      <option value={1} className="bg-white text-slate-900">B — {formData.option_b || "(empty)"}</option>
+                      <option value={2} className="bg-white text-slate-900">C — {formData.option_c || "(empty)"}</option>
+                      <option value={3} className="bg-white text-slate-900">D — {formData.option_d || "(empty)"}</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500 pointer-events-none" />
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5 flex items-center gap-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1.5">
                     <Award className="w-3 h-3" />
                     Score Weight (points)
                   </label>
@@ -441,19 +448,19 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                     max={100}
                     value={formData.points}
                     onChange={(e) => setFormData((p) => ({ ...p, points: Math.max(1, parseInt(e.target.value) || 1) }))}
-                    className="bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 w-full px-3 py-2.5 rounded-lg text-sm focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                    className={inputClass}
                   />
                 </div>
               </div>
 
               {/* Explanation */}
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">Explanation (shown after quiz review)</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Explanation (shown after quiz review)</label>
                 <textarea
                   value={formData.explanation}
                   onChange={(e) => setFormData((p) => ({ ...p, explanation: e.target.value }))}
                   rows={2}
-                  className="bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 w-full px-3 py-2.5 rounded-lg text-sm resize-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                  className={`${textareaClass} resize-none`}
                   placeholder="Explain why the correct answer is right..."
                 />
               </div>
@@ -462,17 +469,17 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
               <div className="flex justify-end gap-3 pt-1">
                 <button
                   onClick={handleCancelForm}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white bg-white/[0.04] border border-white/[0.06] hover:bg-white/[0.08] transition-all"
+                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-gold to-amber-600 text-black hover:from-gold/90 hover:to-amber-600/90 transition-all disabled:opacity-50"
+                  className="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {saving ? (
-                    <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                   ) : (
                     <Save className="w-4 h-4" />
                   )}

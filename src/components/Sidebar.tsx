@@ -91,12 +91,12 @@ export const Sidebar = React.memo(function Sidebar() {
         >
           <img
             src="/alnazer_logo.png.jpeg"
-            alt="Al-Nazer"
+            alt="Al-Nazir"
             className="w-12 h-12 object-contain"
           />
           <div className="hidden lg:block">
-            <h1 className="text-lg font-black uppercase tracking-wider text-white">
-              Al-Nazer
+            <h1 className="text-lg font-extrabold uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm font-sans">
+              Al-Nazir
             </h1>
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6B7280]">
               English Platform

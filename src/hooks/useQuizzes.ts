@@ -115,7 +115,7 @@ export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
                 if (error.code === "42501" || error.message?.includes("violates row-level security")) {
                     alert("Permission denied. You need admin access to delete quizzes. Run the RLS fix SQL in your Supabase Dashboard.");
                 } else {
-                    alert(`Failed to delete quiz: ${error.message}`);
+                    alert("Failed to delete quiz. Please try again.");
                 }
                 return;
             }
@@ -124,7 +124,7 @@ export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
             queryCache.delete("admin_quizzes_v3_page_1__");
             await fetchQuizzes(true);
         } catch (error: any) {
-            alert(`Error deleting quiz: ${error?.message || "Unknown error"}`);
+            alert("Failed to delete quiz. Please try again.");
         }
     };
 
@@ -141,7 +141,7 @@ export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
             queryCache.delete("admin_quizzes_v3_page_1__");
             await fetchQuizzes(true);
         } catch (error: any) {
-            alert(`Failed to update quiz status: ${error?.message || "Unknown error"}`);
+            alert("Failed to update quiz status. Please try again.");
         }
     };
 

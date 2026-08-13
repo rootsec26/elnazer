@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Sparkles, BookOpen } from "lucide-react";
+import { BookOpen, ChevronDown } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { QuizzesTab } from "../components/QuizzesTab";
@@ -65,7 +65,6 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
     try {
       setLoading(true);
 
-      // Calculate range for server-side pagination
       const from = (currentPage - 1) * ITEMS_PER_PAGE;
       const to = from + ITEMS_PER_PAGE - 1;
 
@@ -85,7 +84,6 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
         query = query.eq("unit_id", selectedUnitId);
       }
 
-      // Apply search filter
       if (searchTerm) {
         query = query.or(`title.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`);
       }
@@ -117,7 +115,6 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
     try {
       const { error } = await supabase.from("quizzes").delete().eq("id", id);
       if (error) throw error;
-      // Refetch to get accurate count
       loadQuizzes();
     } catch (error) {
       console.error("Error deleting quiz:", error);
@@ -135,11 +132,11 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-obsidian flex items-center justify-center">
+      <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center">
         <div className="relative">
-          <div className="animate-spin rounded-full h-14 w-14 border-2 border-gold/30 border-t-gold" />
+          <div className="animate-spin rounded-full h-14 w-14 border-2 border-purple-200 border-t-purple-600" />
           <div className="absolute inset-0 flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-gold" />
+            <BookOpen className="w-5 h-5 text-purple-600" />
           </div>
         </div>
       </div>
@@ -147,45 +144,79 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-obsidian">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="glass-premium rounded-2xl p-6 border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.3)] mb-6">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold/20 to-gold/5 border border-gold/20 flex items-center justify-center shadow-[0_0_20px_rgba(226,183,85,0.08)]">
-              <BookOpen className="w-6 h-6 text-gold" />
+    <div className="min-h-screen bg-[#f8fafc] p-6 md:p-10 font-sans text-slate-800">
+      <div className="max-w-6xl mx-auto space-y-6">
+
+        {/* TOP HERO CONTAINER */}
+        <div className="relative overflow-hidden bg-white rounded-3xl p-6 md:p-8 lg:p-10 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.03)] flex flex-col md:flex-row justify-between items-start md:items-center min-h-[280px] md:min-h-[340px]">
+          {/* Ambient glow effects */}
+          <div className="absolute top-1/2 -right-20 -translate-y-1/2 w-[500px] h-[500px] bg-purple-100/40 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-1/4 w-80 h-80 bg-indigo-50/50 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-purple-50/60 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 space-y-6 max-w-lg">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 shadow-sm">
+                <BookOpen className="w-8 h-8" />
+              </div>
+              <div>
+                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Quizzes</h1>
+                <p className="text-sm md:text-base text-slate-500 mt-0.5">Browse, take, and manage your quizzes ({totalCount} total)</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                Quizzes
-              </h1>
-              <p className="text-sm text-gray-400 mt-0.5">
-                Browse, take, and manage your quizzes ({totalCount} total)
-              </p>
+
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wider">Grade</label>
+                <div className="relative">
+                  <select
+                    value={selectedGradeId}
+                    onChange={(e) => { setSelectedGradeId(e.target.value); setCurrentPage(1); }}
+                    className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px]"
+                  >
+                    <option value="">All Grades</option>
+                    {grades.map((g) => (
+                      <option key={g.id} value={g.id}>{g.name}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-purple-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wider">Unit</label>
+                <div className="relative">
+                  <select
+                    value={selectedUnitId}
+                    onChange={(e) => { setSelectedUnitId(e.target.value); setCurrentPage(1); }}
+                    disabled={!selectedGradeId}
+                    className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px] disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <option value="">All Units</option>
+                    {filteredUnits.map((u) => (
+                      <option key={u.id} value={u.id}>{u.unit_name}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-purple-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-4">
-            <div className="w-full sm:w-56">
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Grade</label>
-              <select value={selectedGradeId} onChange={(e) => { setSelectedGradeId(e.target.value); setCurrentPage(1); }} className="w-full px-3 py-2 rounded-lg text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
-                <option className="bg-zinc-900 text-zinc-100" value="">All Grades</option>
-                {grades.map((g) => (
-                  <option className="bg-zinc-900 text-zinc-100" key={g.id} value={g.id}>{g.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="w-full sm:w-56">
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Unit</label>
-              <select value={selectedUnitId} onChange={(e) => { setSelectedUnitId(e.target.value); setCurrentPage(1); }} disabled={!selectedGradeId} className="w-full px-3 py-2 rounded-lg text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
-                <option className="bg-zinc-900 text-zinc-100" value="">All Units</option>
-                {filteredUnits.map((u) => (
-                  <option className="bg-zinc-900 text-zinc-100" key={u.id} value={u.id}>{u.unit_name}</option>
-                ))}
-              </select>
+          <div className="relative z-10 mt-8 md:mt-0 flex justify-end items-center">
+            <div className="relative">
+              {/* Glow effect behind image */}
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-300/40 via-violet-200/30 to-indigo-200/40 rounded-full blur-3xl scale-125" />
+              <img
+                src="/Screenshot 2026-08-03 055438 asdff.jpg"
+                alt="Quizzes Dashboard Banner"
+                className="relative w-[320px] h-auto md:w-[480px] lg:w-[560px] object-contain drop-shadow-2xl rounded-3xl border-4 border-white/60 shadow-[0_8px_40px_rgba(167,139,250,0.35)] hover:scale-[1.03] transition-transform duration-500"
+              />
             </div>
           </div>
         </div>
 
+        {/* QUIZ LIST SECTION */}
         <QuizzesTab
           quizzes={quizzes}
           totalCount={totalCount}

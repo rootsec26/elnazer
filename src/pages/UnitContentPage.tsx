@@ -396,29 +396,7 @@ export default function UnitContentPage() {
     }
   };
 
-  const checkRestriction = useCallback(async (contentType: string, contentId: string): Promise<boolean> => {
-    if (!user) return false;
-    try {
-      const { data: restriction } = await supabase
-        .from('user_content_restrictions')
-        .select('is_blocked')
-        .eq('user_id', user.id)
-        .eq('content_id', contentId)
-        .eq('content_type', contentType)
-        .eq('is_blocked', true)
-        .maybeSingle();
-      if (restriction) {
-        toast.error('Access to this specific lesson has been restricted by Admin.');
-        return true;
-      }
-    } catch {}
-    return false;
-  }, [user]);
-
-  const handleQuizClick = async (quizId: string, quizTitle?: string) => {
-    const isRestricted = await checkRestriction('quiz', quizId);
-    if (isRestricted) return;
-
+  const handleQuizClick = (quizId: string, quizTitle?: string) => {
     const lockKey = `quiz-${quizId}`;
     const lockStatus = contentLockStatus[lockKey];
     
@@ -432,10 +410,7 @@ export default function UnitContentPage() {
     });
   };
 
-  const handleVideoClick = async (video: CourseVideo) => {
-    const isRestricted = await checkRestriction('video', video.id);
-    if (isRestricted) return;
-
+  const handleVideoClick = (video: CourseVideo) => {
     const lockKey = `video-${video.id}`;
     const lockStatus = contentLockStatus[lockKey];
     

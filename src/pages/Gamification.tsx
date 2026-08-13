@@ -314,8 +314,8 @@ const GamificationHero: React.FC = () => {
       {/* Floating Stats */}
       <div className="relative z-10 mt-8 flex flex-wrap gap-4 justify-center md:justify-start">
         {[
-          { icon: Users, label: 'Active Competitors', value: '500+' },
-          { icon: Medal, label: 'Badges to Earn', value: '50+' },
+          { icon: Users, label: 'Active Competitors', value: '--' },
+          { icon: Medal, label: 'Badges to Earn', value: '--' },
           { icon: Zap, label: 'Weekly Rewards', value: 'Unlimited' }
         ].map((stat, index) => (
           <motion.div

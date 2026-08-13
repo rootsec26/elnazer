@@ -247,24 +247,46 @@ serve(async (req) => {
     
     // Route: POST /generate - Generate new signed URL
     if (path.endsWith('/generate') && req.method === 'POST') {
-      const body = await req.json();
+      // SECURITY: Validate Bearer token and extract authenticated user ID
+      const authHeader = req.headers.get('Authorization')
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return new Response(
+          JSON.stringify({ error: 'Missing or invalid Authorization header' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+
+      const token = authHeader.substring(7)
+      const { data: { user }, error: authError } = await supabase.auth.getUser(token)
+
+      if (authError || !user) {
+        return new Response(
+          JSON.stringify({ error: 'Invalid or expired token' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+
+      const body = await req.json()
       
       // Validate required fields
-      if (!body.contentId || !body.userId || !body.userIP) {
+      if (!body.contentId || !body.userIP) {
         return new Response(
-          JSON.stringify({ error: 'Missing required fields: contentId, userId, userIP' }),
+          JSON.stringify({ error: 'Missing required fields: contentId, userIP' }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        )
       }
-      
+
+      // SECURITY: Override client-provided userId with authenticated user ID
+      const authenticatedUserId = user.id
+
       const request: SignedURLRequest = {
         contentType: body.contentType || 'video',
         contentId: body.contentId,
-        userId: body.userId,
+        userId: authenticatedUserId,
         userIP: body.userIP,
         filePath: body.filePath,
         quality: body.quality,
-      };
+      }
       
       // Rate limit check
       const allowed = await checkRateLimit(request.userId, request.userIP);
@@ -317,11 +339,30 @@ serve(async (req) => {
       );
     }
     
-    // Route: GET /refresh - Refresh an existing URL (for long videos)
+    // Route: POST /refresh - Refresh an existing URL (for long videos)
     if (path.endsWith('/refresh') && req.method === 'POST') {
+      // SECURITY: Validate Bearer token and extract authenticated user ID
+      const authHeaderRefresh = req.headers.get('Authorization')
+      if (!authHeaderRefresh || !authHeaderRefresh.startsWith('Bearer ')) {
+        return new Response(
+          JSON.stringify({ error: 'Missing or invalid Authorization header' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+
+      const refreshToken = authHeaderRefresh.substring(7)
+      const { data: { user: refreshUser }, error: refreshAuthError } = await supabase.auth.getUser(refreshToken)
+
+      if (refreshAuthError || !refreshUser) {
+        return new Response(
+          JSON.stringify({ error: 'Invalid or expired token' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+
       const body = await req.json();
       
-      if (!body.token || !body.userId || !body.userIP) {
+      if (!body.token || !body.userIP) {
         return new Response(
           JSON.stringify({ error: 'Missing required fields' }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -341,12 +382,20 @@ serve(async (req) => {
           { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
+
+      // SECURITY: Verify the requesting user owns the original token
+      if (oldToken.user_id !== refreshUser.id) {
+        return new Response(
+          JSON.stringify({ error: 'Access denied - token belongs to another user' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
       
-      // Generate new URL
+      // Generate new URL using authenticated user ID
       const result = await generateSignedURL({
         contentType: oldToken.content_type,
         contentId: oldToken.content_id,
-        userId: body.userId,
+        userId: refreshUser.id,
         userIP: body.userIP,
       });
       
@@ -365,8 +414,7 @@ serve(async (req) => {
     
     return new Response(
       JSON.stringify({ 
-        error: 'Internal server error',
-        message: error instanceof Error ? error.message : 'Unknown error'
+        error: 'Internal server error'
       }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );

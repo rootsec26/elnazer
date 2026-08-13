@@ -72,10 +72,10 @@ function getInactivityLabel(lastSignIn: string | null): { days: number; label: s
 }
 
 function getInactiveColor(days: number): string {
-  if (days >= 60) return "bg-red-500/20 text-red-400 border-red-500/30";
-  if (days >= 30) return "bg-orange-500/20 text-orange-400 border-orange-500/30";
-  if (days >= 14) return "bg-amber-500/20 text-amber-400 border-amber-500/30";
-  return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+  if (days >= 60) return "bg-red-50 text-red-600 border-red-200";
+  if (days >= 30) return "bg-orange-50 text-orange-600 border-orange-200";
+  if (days >= 14) return "bg-amber-50 text-amber-600 border-amber-200";
+  return "bg-yellow-50 text-yellow-600 border-yellow-200";
 }
 
 export function InactiveBacklogRadar() {
@@ -342,11 +342,11 @@ export function InactiveBacklogRadar() {
   if (!isSuperAdmin) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-red-500/20 to-red-500/5 border border-red-500/20 flex items-center justify-center mb-6">
+        <div className="w-20 h-20 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center mb-6">
           <Ban className="w-10 h-10 text-red-400" />
         </div>
-        <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-        <p className="text-gray-400 max-w-md">Only Super Administrators can access the Inactive Students & Backlog Radar.</p>
+        <h2 className="text-2xl font-bold text-slate-800 mb-2">Access Denied</h2>
+        <p className="text-slate-500 max-w-md">Only Super Administrators can access the Inactive Students & Backlog Radar.</p>
       </div>
     );
   }
@@ -359,45 +359,45 @@ export function InactiveBacklogRadar() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-2">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500/20 to-red-500/5 border border-red-500/20 flex items-center justify-center shadow-[0_0_20px_rgba(239,68,68,0.08)]">
-          <AlertTriangle className="w-6 h-6 text-red-400" />
+        <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center">
+          <AlertTriangle className="w-6 h-6 text-red-500" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-white tracking-tight">Inactive Students & Backlog Radar</h2>
-          <p className="text-sm text-gray-400">Students inactive for &gt;7 days — رادار الطلبة الغائبين والمراكمات</p>
+          <h2 className="text-xl font-bold text-slate-800 tracking-tight">Inactive Students & Backlog Radar</h2>
+          <p className="text-sm text-slate-400">Students inactive for &gt;7 days — رادار الطلبة الغائبين والمراكمات</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4">
-          <p className="text-xs text-gray-500 mb-1">Inactive Students</p>
-          <p className="text-2xl font-bold text-red-400">{stats.totalInactive}</p>
+        <div className="bg-white border border-slate-100 rounded-xl p-4">
+          <p className="text-xs text-slate-500 mb-1">Inactive Students</p>
+          <p className="text-2xl font-bold text-red-500">{stats.totalInactive}</p>
         </div>
-        <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4">
-          <p className="text-xs text-gray-500 mb-1">Unwatched Course Videos</p>
-          <p className="text-2xl font-bold text-amber-400">{stats.totalBacklogVideos}</p>
+        <div className="bg-white border border-slate-100 rounded-xl p-4">
+          <p className="text-xs text-slate-500 mb-1">Unwatched Course Videos</p>
+          <p className="text-2xl font-bold text-amber-500">{stats.totalBacklogVideos}</p>
         </div>
-        <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4">
-          <p className="text-xs text-gray-500 mb-1">Untouched Free Content</p>
-          <p className="text-2xl font-bold text-purple-400">{stats.totalBacklogFree}</p>
+        <div className="bg-white border border-slate-100 rounded-xl p-4">
+          <p className="text-xs text-slate-500 mb-1">Untouched Free Content</p>
+          <p className="text-2xl font-bold text-purple-500">{stats.totalBacklogFree}</p>
         </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name or email..."
-            className="w-full pl-10 pr-4 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold/40 transition-colors"
+            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-700 placeholder:text-slate-400 bg-white hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition-colors"
           />
         </div>
         <select
           value={gradeFilter}
           onChange={(e) => setGradeFilter(e.target.value as GradeFilter)}
-          className="px-3 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-sm text-white focus:outline-none focus:border-gold/40 transition-colors"
+          className="px-3 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-700 bg-white hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition-colors"
         >
           <option value="">All Grades</option>
           {ACADEMIC_LEVELS.map((level) => (
@@ -407,7 +407,7 @@ export function InactiveBacklogRadar() {
         <select
           value={sortKey}
           onChange={(e) => setSortKey(e.target.value as SortKey)}
-          className="px-3 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-sm text-white focus:outline-none focus:border-gold/40 transition-colors"
+          className="px-3 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-700 bg-white hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition-colors"
         >
           <option value="inactivity">Most Inactive First</option>
           <option value="backlog">Highest Backlog First</option>
@@ -415,7 +415,7 @@ export function InactiveBacklogRadar() {
         <button
           onClick={() => { fetchStudents(); }}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.05] border border-white/[0.08] rounded-lg text-sm text-gray-300 hover:bg-white/[0.08] hover:text-white transition-all disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-600 bg-white hover:bg-slate-50 transition-all disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -424,20 +424,20 @@ export function InactiveBacklogRadar() {
 
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-gold/30 border-t-gold" />
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-purple-200 border-t-purple-600" />
         </div>
       ) : error ? (
-        <div className="text-center py-12 text-red-400">
+        <div className="text-center py-12 text-red-500">
           <AlertTriangle className="w-12 h-12 mx-auto mb-3" />
           <p>{error}</p>
         </div>
       ) : filteredStudents.length === 0 ? (
         <div className="text-center py-20">
-          <Users className="w-16 h-16 text-gray-700 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-gray-300 mb-2">
+          <Users className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-slate-600 mb-2">
             {searchQuery || gradeFilter ? "No students match your filters" : "All students are active!"}
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-400">
             {searchQuery || gradeFilter ? "Try adjusting your search or filter criteria" : "Every student has logged in within the last 7 days."}
           </p>
         </div>
@@ -452,19 +452,19 @@ export function InactiveBacklogRadar() {
             return (
               <div
                 key={s.user_id}
-                className="bg-white/[0.03] border border-white/[0.06] rounded-xl overflow-hidden hover:border-white/[0.12] transition-all"
+                className="bg-white border border-slate-100 rounded-xl overflow-hidden hover:border-slate-200 transition-all"
               >
                 <div
                   className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 cursor-pointer"
                   onClick={() => toggleExpand(s.user_id)}
                 >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500/20 to-red-500/5 border border-red-500/20 flex items-center justify-center text-red-400 font-bold text-sm shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-red-50 border border-red-100 flex items-center justify-center text-red-500 font-bold text-sm shrink-0">
                       {name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-white font-semibold text-sm truncate">{name}</p>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500">
+                      <p className="text-slate-800 font-semibold text-sm truncate">{name}</p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-400">
                         <span className="flex items-center gap-1"><Mail className="w-3 h-3" />{s.email || '—'}</span>
                         {s.phone && (
                           <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{s.phone}</span>
@@ -475,7 +475,7 @@ export function InactiveBacklogRadar() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     {s.academic_level && (
-                      <span className="flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full">
+                      <span className="flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-purple-600 bg-purple-50 border border-purple-200 rounded-full">
                         <GraduationCap className="w-3 h-3" />
                         {s.academic_level}
                       </span>
@@ -487,14 +487,14 @@ export function InactiveBacklogRadar() {
                     </span>
 
                     {backlog.totalUnwatched > 0 && (
-                      <span className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-full">
+                      <span className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-amber-600 bg-amber-50 border border-amber-200 rounded-full">
                         <Film className="w-3 h-3" />
                         {backlog.totalUnwatched} Muraakam
                       </span>
                     )}
 
                     {backlog.totalUntouchedFree > 0 && (
-                      <span className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-purple-400 bg-purple-500/10 border border-purple-500/20 rounded-full">
+                      <span className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-purple-600 bg-purple-50 border border-purple-200 rounded-full">
                         <BookOpen className="w-3 h-3" />
                         {backlog.totalUntouchedFree} Free
                       </span>

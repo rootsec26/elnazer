@@ -1,38 +1,33 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
-import { validateSecretRoomAccess } from '../lib/secretRoom';
 import YouTubeThumbnailPlayer from './YouTubeThumbnailPlayer';
 import toast from 'react-hot-toast';
 import {
-  Lock, Unlock, Key, Sparkles, Eye, EyeOff, Shield, Star,
-  Zap, Trophy, ChevronRight, Flame, Play, FileText, Brain,
-  Video, ChevronDown, CheckCircle, Plus, Trash2, ExternalLink,
-  RefreshCw, AlertCircle, X, Award
+  Shield, Star, Zap, Trophy, Flame, Play, Brain, Video, CheckCircle, Plus, Trash2, X, Award
 } from 'lucide-react';
-import { SecretRoom3DLock } from './ui/3d/SecretRoom3DLock';
+import { getYouTubeEmbedUrl } from '../utils/youtube';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // ─────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────
-function getGradeId(level: string | undefined): string | null {
+export function getGradeId(level: string | undefined): string | null {
   if (level === '1st Secondary') return 'Grade10';
   if (level === '2nd Secondary') return 'Grade11';
   if (level === '3rd Secondary') return 'Grade12';
   return null;
 }
 
-function getGradeLabel(level: string | undefined): string {
+export function getGradeLabel(level: string | undefined): string {
   if (level === '1st Secondary') return '1st Secondary';
   if (level === '2nd Secondary') return '2nd Secondary';
   if (level === '3rd Secondary') return '3rd Secondary';
   return 'Not Specified';
 }
 
-const SESSION_KEY = 'secret_room_unlocked_grade';
+export const SESSION_KEY = 'secret_room_unlocked_grade';
 
-interface SecretRoomContentItem {
+export interface SecretRoomContentItem {
   id: string;
   title: string;
   description: string | null;
@@ -48,14 +43,13 @@ interface SecretRoomContentItem {
   created_at: string;
 }
 
-interface SecretTipItem {
+export interface SecretTipItem {
   id: string;
   tip_text: string;
   academic_year: string;
   created_at: string;
   created_by: string | null;
 }
-
 // ─────────────────────────────────────────────
 // Sub-Components
 // ─────────────────────────────────────────────
@@ -815,7 +809,7 @@ function TeacherAdminPanel({
 }
 
 // Student Room View
-function StudentRoomView({
+export function StudentRoomView({
   gradeId,
   isAdmin,
   onClose,
@@ -1095,454 +1089,5 @@ function StudentRoomView({
         )}
       </AnimatePresence>
     </motion.div>
-  );
-}
-
-// ─────────────────────────────────────────────
-// MAIN EXPORT
-// ─────────────────────────────────────────────
-interface SecretRoomEntryProps {
-  onNavigate?: (page: string) => void;
-}
-
-export function SecretRoomEntry({ onNavigate: _onNavigate }: SecretRoomEntryProps) {
-  const { user, adminRole, loading: authLoading } = useAuth();
-
-  const academicLevel = user?.user_metadata?.academic_level;
-  const gradeId = getGradeId(academicLevel);
-  const gradeLabel = getGradeLabel(academicLevel);
-  const isAdmin = adminRole === 'super_admin' || adminRole === 'admin';
-
-  const [showLockScreen, setShowLockScreen] = useState(false);
-  const [isUnlocked, setIsUnlocked] = useState(false);
-  const [showRoomContent, setShowRoomContent] = useState(false);
-
-  const [password, setPassword] = useState('');
-  const [accessCode, setAccessCode] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [isHovered, setIsHovered] = useState(false);
-
-  // Gamification states
-  const [studentPoints, setStudentPoints] = useState(0);
-  const [studentLevel, setStudentLevel] = useState(1);
-  const [studentStreak, setStudentStreak] = useState(0);
-
-  // Content feeds
-  const [allContent, setAllContent] = useState<SecretRoomContentItem[]>([]);
-  const [secretTips, setSecretTips] = useState<SecretTipItem[]>([]);
-  const [completedQuizzes, setCompletedQuizzes] = useState<string[]>([]);
-
-  // Load student stats
-  const fetchProfileStats = async () => {
-    if (!user) return;
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('points, level, streak_days')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    if (!error && data) {
-      setStudentPoints(data.points || 0);
-      setStudentLevel(data.level || 1);
-      setStudentStreak(data.streak_days || 0);
-    }
-  };
-
-  // Fetch content
-  const fetchSecretRoomContent = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('secret_room_content')
-        .select('*')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setAllContent(data || []);
-    } catch (err: any) {
-      console.error('Error fetching content:', err);
-    }
-  };
-
-  // Fetch secret tips
-  const fetchSecretTips = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('secret_tips')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setSecretTips(data || []);
-    } catch (err: any) {
-      console.error('Error fetching secret tips:', err);
-    }
-  };
-
-  const handleRefreshAll = () => {
-    fetchSecretRoomContent();
-    fetchSecretTips();
-    fetchProfileStats();
-  };
-
-  // Load on mount
-  useEffect(() => {
-    fetchSecretRoomContent();
-    fetchSecretTips();
-  }, []);
-
-  // Load stats when user is loaded
-  useEffect(() => {
-    if (user) {
-      fetchProfileStats();
-    }
-  }, [user]);
-
-  // Restore session unlock
-  useEffect(() => {
-    if (!authLoading && user) {
-      const saved = sessionStorage.getItem(SESSION_KEY);
-      if (saved && saved === gradeId) setIsUnlocked(true);
-    }
-  }, [user, authLoading, gradeId]);
-
-  const handleCardClick = () => {
-    if (!user) return;
-    if (isAdmin) { setShowRoomContent(true); return; }
-    if (isUnlocked) { setShowRoomContent(true); return; }
-    setShowLockScreen(true);
-  };
-
-  const handleValidate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!gradeId) { 
-      setError('Please select your academic year from your profile settings first.'); 
-      return; 
-    }
-    if (!password.trim() || !accessCode.trim()) { 
-      setError('Please enter both the access code and room password.'); 
-      return; 
-    }
-    setLoading(true);
-    setError('');
-    try {
-      const result = await validateSecretRoomAccess(gradeId, accessCode.trim(), password.trim());
-      if (result.success) {
-        sessionStorage.setItem(SESSION_KEY, gradeId!);
-        setIsUnlocked(true);
-        setShowLockScreen(false);
-        setShowRoomContent(true);
-      } else {
-        setError(result.message || 'Incorrect access code or password.');
-      }
-    } catch {
-      setError('An error occurred during verification. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleAwardPoints = async (pointsToAward: number, quizTitle: string) => {
-    if (!user) return;
-    const currentQuiz = allContent.find(c => c.title === quizTitle || (c.content_type === 'quiz' && c.title === quizTitle));
-    if (!currentQuiz) return;
-
-    // Guard: already completed
-    if (completedQuizzes.includes(currentQuiz.id)) return;
-
-    // Update local state instantly
-    const newPoints = studentPoints + pointsToAward;
-    const newLevel = Math.max(1, Math.floor(Math.sqrt(newPoints) / 10) + 1);
-    setStudentPoints(newPoints);
-    setStudentLevel(newLevel);
-
-    // Save state
-    const newCompleted = [...completedQuizzes, currentQuiz.id];
-    setCompletedQuizzes(newCompleted);
-
-    try {
-      // 1. Update profiles table
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .update({
-          points: newPoints,
-          level: newLevel
-        })
-        .eq('id', user.id);
-
-      if (profileError) throw profileError;
-
-      // 2. Log activity
-      await supabase
-        .from('gamification_activity')
-        .insert({
-          student_id: user.id,
-          activity_type: 'points_earned',
-          description: `Completed Secret Room Quiz: ${quizTitle}`,
-          points_change: pointsToAward
-        });
-    } catch (err) {
-      console.error('Error awarding quiz points:', err);
-    }
-  };
-
-  if (authLoading) return null;
-
-  // ── Show full room content ──
-  if (showRoomContent) {
-    return (
-      <StudentRoomView
-        gradeId={isAdmin ? 'Grade12' : (gradeId || 'Grade10')}
-        isAdmin={isAdmin}
-        onClose={() => setShowRoomContent(false)}
-        allContent={allContent}
-        secretTips={secretTips}
-        onRefresh={handleRefreshAll}
-        completedQuizzes={completedQuizzes}
-        onAwardPoints={handleAwardPoints}
-        studentPoints={studentPoints}
-        studentLevel={studentLevel}
-        studentStreak={studentStreak}
-        user={user}
-      />
-    );
-  }
-
-  // ── Entry card ──
-  return (
-    <>
-      <motion.div
-        onHoverStart={() => setIsHovered(true)}
-        onHoverEnd={() => setIsHovered(false)}
-        onClick={handleCardClick}
-        className={`relative overflow-hidden rounded-2xl cursor-pointer transition-all duration-500 ${
-          isUnlocked || isAdmin
-            ? 'border-2 border-brand-gold/50 shadow-lg shadow-brand-gold/10'
-            : 'border border-gray-800 hover:border-gray-600'
-        }`}
-        style={{
-          background: isUnlocked || isAdmin
-            ? 'linear-gradient(135deg, rgba(245,158,11,0.15), rgba(17,17,17,1))'
-            : 'linear-gradient(135deg, #111111, #0a0a0a)',
-          boxShadow: isUnlocked || isAdmin ? '0 0 40px rgba(245,158,11,0.08)' : 'none'
-        }}
-      >
-        <motion.div
-          animate={{ opacity: isUnlocked || isAdmin ? [0.3, 0.6, 0.3] : 0, scale: isHovered ? 1.1 : 1 }}
-          transition={{ duration: 3, repeat: Infinity }}
-          className="absolute -top-20 -right-20 w-60 h-60 bg-brand-gold/20 rounded-full blur-3xl pointer-events-none"
-        />
-        {(isUnlocked || isAdmin) && [...Array(5)].map((_, i) => (
-          <motion.div
-            key={i}
-            animate={{ y: [-20, -45], opacity: [0, 1, 0], scale: [0.5, 1, 0.5] }}
-            transition={{ duration: 2, repeat: Infinity, delay: i * 0.4 }}
-            className="absolute w-1.5 h-1.5 bg-brand-gold rounded-full pointer-events-none"
-            style={{ left: `${18 + i * 14}%`, top: '62%' }}
-          />
-        ))}
-
-        <div className="relative z-10 p-6 sm:p-8">
-          <div className="flex items-start gap-4">
-            <div className="w-32 h-32 shrink-0 -my-2">
-              <SecretRoom3DLock isUnlocked={isUnlocked || isAdmin} />
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <h3 className={`text-xl font-bold mb-1 ${isUnlocked || isAdmin ? 'text-brand-gold' : 'text-white'}`}>
-                Secret Room
-              </h3>
-              <p className="text-brand-gray text-sm mb-3">
-                {isAdmin ? 'Admin Direct Access — Click to enter'
-                  : isUnlocked ? 'Room Unlocked! Click to view exclusive content'
-                  : 'Exclusive Content — Enter access code and password to enter'}
-              </p>
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm ${
-                isUnlocked || isAdmin
-                  ? 'bg-brand-gold/20 border border-brand-gold/30'
-                  : 'bg-gray-800/50 border border-gray-700'
-              }`}>
-                {isUnlocked || isAdmin
-                  ? <><Sparkles className="w-4 h-4 text-brand-gold" /><span className="text-brand-gold font-medium font-mono">UNLOCKED</span></>
-                  : <><Lock className="w-4 h-4 text-gray-500" /><span className="text-gray-400 font-mono">LOCKED</span></>}
-              </span>
-              {!user && <span className="text-xs text-brand-gray ml-2">Please log in first</span>}
-            </div>
-
-            <motion.div animate={{ x: isHovered ? 5 : 0 }} className={`shrink-0 self-center ${isUnlocked || isAdmin ? 'text-brand-gold' : 'text-gray-600'}`}>
-              <ChevronRight className="w-6 h-6" />
-            </motion.div>
-          </div>
-        </div>
-
-        {!isUnlocked && !isAdmin && (
-          <div className="absolute inset-0 opacity-5 pointer-events-none" style={{
-            backgroundImage: 'repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(255,255,255,0.03) 10px,rgba(255,255,255,0.03) 20px)'
-          }} />
-        )}
-      </motion.div>
-
-      {/* ── CYBERPUNK LOCK SCREEN MODAL ── */}
-      <AnimatePresence>
-        {showLockScreen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            style={{ background: 'rgba(0,0,0,0.95)' }}
-            onClick={() => setShowLockScreen(false)}
-          >
-            {/* Scanline */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              <motion.div
-                animate={{ y: ['-100%', '200%'] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
-                className="w-full h-1 bg-gradient-to-r from-transparent via-brand-gold/20 to-transparent"
-              />
-            </div>
-
-            <motion.div
-              initial={{ scale: 0.85, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.85, opacity: 0, y: 20 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-              onClick={e => e.stopPropagation()}
-              className="relative w-full max-w-md overflow-hidden"
-              style={{
-                background: 'linear-gradient(135deg, #0a0a1a, #111111, #0a0a0a)',
-                border: '1px solid rgba(245,158,11,0.4)',
-                borderRadius: '16px',
-                boxShadow: '0 0 60px rgba(245,158,11,0.15), inset 0 1px 0 rgba(245,158,11,0.1)'
-              }}
-            >
-              {/* Corner accents */}
-              {['top-0 left-0 border-t-2 border-l-2', 'top-0 right-0 border-t-2 border-r-2',
-                'bottom-0 left-0 border-b-2 border-l-2', 'bottom-0 right-0 border-b-2 border-r-2'].map((cls, i) => (
-                <div key={i} className={`absolute w-5 h-5 border-brand-gold/60 ${cls}`} />
-              ))}
-
-              {/* Top strip */}
-              <div className="flex items-center gap-2 px-6 py-3 border-b border-brand-gold/20 bg-brand-gold/5">
-                <Shield className="w-4 h-4 text-brand-gold" />
-                <span className="text-brand-gold text-xs font-mono tracking-wider uppercase">SECURE ACCESS REQUIRED</span>
-                <div className="ml-auto flex gap-1">
-                  {[0, 1, 2].map(i => (
-                    <motion.div key={i}
-                      animate={{ opacity: [1, 0.2, 1] }}
-                      transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.4 }}
-                      className="w-1.5 h-1.5 rounded-full bg-brand-gold"
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-6">
-                <div className="text-center mb-6">
-                  <motion.div
-                    animate={{ boxShadow: ['0 0 20px rgba(245,158,11,0.3)', '0 0 40px rgba(245,158,11,0.6)', '0 0 20px rgba(245,158,11,0.3)'] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-brand-gold/20 to-brand-gold/5 border-2 border-brand-gold/50 flex items-center justify-center"
-                  >
-                    <Lock className="w-10 h-10 text-brand-gold" />
-                  </motion.div>
-                  <h2 className="text-xl font-bold text-white mb-1">Secret Room</h2>
-                  <p className="text-brand-gray text-sm">
-                    {gradeId ? `Gated for ${gradeLabel}` : 'Please select your academic year first'}
-                  </p>
-                </div>
-
-                {gradeId ? (
-                  <form onSubmit={handleValidate} className="space-y-4">
-                    {/* Access Code */}
-                    <div>
-                      <label className="block text-xs font-mono text-zinc-300 mb-2 uppercase tracking-wider">
-                        Personal Access Code
-                      </label>
-                      <div className="relative">
-                        <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                        <input
-                          type="text"
-                          placeholder="SR-XX-XXXXXXXX"
-                          value={accessCode}
-                          onChange={e => { setAccessCode(e.target.value.toUpperCase()); setError(''); }}
-                          className="w-full pl-10 pr-4 py-3 rounded-lg font-mono text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
-                          autoComplete="off" spellCheck={false}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Password */}
-                    <div>
-                      <label className="block text-xs font-mono text-zinc-300 mb-2 uppercase tracking-wider">
-                        Room Password
-                      </label>
-                      <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                        <input
-                          type={showPassword ? 'text' : 'password'}
-                          placeholder="Enter password"
-                          value={password}
-                          onChange={e => { setPassword(e.target.value); setError(''); }}
-                          className="w-full pl-10 pr-10 py-3 rounded-lg text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
-                        />
-                        <button type="button" onClick={() => setShowPassword(v => !v)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-gray hover:text-white transition-colors">
-                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                      </div>
-                    </div>
-
-                    <AnimatePresence>
-                      {error && (
-                        <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                          className="p-3 rounded-lg text-sm text-red-400 text-center"
-                          style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)' }}>
-                          {error}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    <motion.button
-                      type="submit" disabled={loading} whileTap={{ scale: 0.97 }}
-                      className="w-full py-3 font-bold text-black rounded-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-                      style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
-                      {loading ? (
-                        <>
-                          <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                            className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full" />
-                          Verifying...
-                        </>
-                      ) : (
-                        <><Unlock className="w-5 h-5" /> Unlock Secret Room</>
-                      )}
-                    </motion.button>
-
-                    <p className="text-center text-xs text-brand-gray">
-                      Don't have a code?{' '}
-                      <span className="text-brand-gold cursor-pointer hover:underline">
-                        Contact your teacher to get your access code
-                      </span>
-                    </p>
-                  </form>
-                ) : (
-                  <div className="text-center space-y-4">
-                    <div className="p-4 rounded-lg" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)' }}>
-                      <p className="text-red-400 text-sm">Please select your academic year in your profile settings first</p>
-                    </div>
-                    <button onClick={() => setShowLockScreen(false)}
-                      className="w-full py-3 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors">
-                      Close
-                    </button>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
   );
 }

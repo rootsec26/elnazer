@@ -120,6 +120,24 @@ function LockMesh({ isUnlocked }: { isUnlocked: boolean }) {
         <circleGeometry args={[0.07, 12]} />
         <meshStandardMaterial color="#1a1a2e" />
       </mesh>
+
+      {/* Metallic Gold Circular Disc Base */}
+      <mesh position={[0, -0.38, 0]}>
+        <cylinderGeometry args={[0.7, 0.75, 0.1, 32]} />
+        <meshStandardMaterial
+          color="#f59e0b"
+          metalness={0.9}
+          roughness={0.15}
+        />
+      </mesh>
+      <mesh position={[0, -0.32, 0]}>
+        <cylinderGeometry args={[0.58, 0.62, 0.04, 32]} />
+        <meshStandardMaterial
+          color="#fbbf24"
+          metalness={0.95}
+          roughness={0.1}
+        />
+      </mesh>
     </group>
   );
 }

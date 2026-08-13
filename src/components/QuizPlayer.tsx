@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import {
+  Check,
   CheckCircle,
   XCircle,
   ArrowRight,
@@ -15,6 +16,7 @@ import { useAnalytics } from "../hooks/useAnalytics";
 import { LatexRenderer } from "./LatexRenderer";
 import { QuizImage } from "./quiz/QuizImage";
 import { supabase } from "../lib/supabase";
+import { toast } from "react-hot-toast";
 
 interface QuizPlayerProps {
   quizId: string;
@@ -51,6 +53,8 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
   } | null>(null);
   const endTimeMsRef = useRef<number | null>(null);
   const finishingRef = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [correctAnswers, setCorrectAnswers] = useState<Record<string, number> | null>(null);
 
   const formatTime = (totalSeconds: number) => {
     const s = Math.max(0, totalSeconds);
@@ -154,7 +158,9 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
       setTimeLeftSeconds(remaining);
       if (remaining === 0) {
         window.clearInterval(interval);
-        finishQuiz(true);
+        // Use the ref so the timer never submits a stale closure
+        // (empty answers / null startTime from the initial render).
+        finishQuizRef.current(true);
       }
     }, 1000);
 
@@ -217,8 +223,10 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
   };
 
   const finishQuiz = async (timeout = false) => {
+    // Hard guard against double submissions (button taps, timer + manual click).
     if (finishingRef.current) return;
     finishingRef.current = true;
+    setIsSubmitting(true);
 
     if (timeout) setEndedByTimeout(true);
 
@@ -228,14 +236,24 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
     setTimeTakenSeconds(takenSeconds);
 
-    let finalScore = score;
+    let finalScore = 0;
+    let finalResults: { question_id: string; selected_option: number | null; is_correct: boolean }[] | null = null;
+    let saved = false;
 
-    // Server-side grading via RPC
+    // Answers payload is just { question_id, selected_option } — correctness is
+    // decided server-side (secure grading) or by the local fallback below.
+    const answersPayload = answers.map((a: any) => ({
+      question_id: a.question_id,
+      selected_option: a.selected_option,
+    }));
+
+    // 1) Preferred path: server-side grading via RPC (SECURITY DEFINER, keeps
+    //    answer keys off the client) which persists the attempt into quiz_attempts.
     if (user) {
       try {
-        const { data, error } = await supabase.rpc('submit_quiz_attempt', {
+        const { data, error } = await supabase.rpc("submit_quiz_attempt", {
           p_quiz_id: quizId,
-          p_answers: JSON.parse(JSON.stringify(answers)),
+          p_answers: JSON.parse(JSON.stringify(answersPayload)),
           p_started_at: startTime ? new Date(startTime).toISOString() : null,
           p_finished_at: new Date().toISOString(),
           p_time_taken_seconds: takenSeconds,
@@ -244,19 +262,84 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
         if (error) throw error;
 
-        const result = data as {
-          attempt_id: string;
-          score: number;
-          total: number;
-        };
-
-        finalScore = result.score;
+        saved = true;
+        finalScore = data?.score ?? 0;
+        finalResults = data?.results ?? null;
       } catch (err) {
-        console.error("[QuizPlayer] Server-side grading error:", err);
+        console.warn("[QuizPlayer] Secure grading RPC failed — using local fallback:", err);
       }
     }
 
+    // Fetch correct answer keys once the exam is over: needed for the local
+    // grading fallback AND to render the answer review accurately.
+    const correctMap: Record<string, number> = {};
+    try {
+      const { data: cq, error: cqe } = await supabase
+        .from("quiz_questions")
+        .select("id, correct_option")
+        .eq("quiz_id", quizId);
+      if (!cqe && cq) {
+        cq.forEach((c: any) => {
+          correctMap[c.id] = c.correct_option;
+        });
+      }
+    } catch {
+      // Ignore — the review degrades gracefully when correct answers are missing.
+    }
+    if (Object.keys(correctMap).length > 0) setCorrectAnswers(correctMap);
+
+    // 2) Fallback path: grade locally and persist directly into quiz_attempts,
+    //    so a temporary RPC outage never blocks completion.
+    if (!saved && user) {
+      try {
+        const graded = answersPayload.map((a) => {
+          const correct = correctMap[a.question_id];
+          const isCorrect = correct != null && Number(a.selected_option) === Number(correct);
+          return { ...a, is_correct: isCorrect };
+        });
+        finalScore = graded.filter((a) => a.is_correct).length;
+        finalResults = graded;
+
+        const { error: insertError } = await supabase
+          .from("quiz_attempts")
+          .insert({
+            quiz_id: quizId,
+            user_id: user.id,
+            score: finalScore,
+            total_questions: questions.length,
+            answers: answersPayload,
+            started_at: startTime ? new Date(startTime).toISOString() : null,
+            finished_at: new Date().toISOString(),
+            time_taken_seconds: takenSeconds,
+          });
+        if (insertError) throw insertError;
+        saved = true;
+        console.log("[QuizPlayer] Submission persisted via direct insert fallback");
+      } catch (err) {
+        console.error("[QuizPlayer] Fallback submission also failed — attempt not saved:", err);
+        toast.error("We couldn't save your attempt. Please check your connection and try again.");
+      }
+    }
+
+    // Merge per-question grading results into the local answers for the review.
+    if (finalResults) {
+      const resById = new Map(finalResults.map((r) => [r.question_id, r]));
+      setAnswers((prev) =>
+        prev.map((a: any) => {
+          const r = resById.get(a.question_id);
+          return r ? { ...a, selected_option: r.selected_option, is_correct: r.is_correct } : a;
+        })
+      );
+    }
+
     setScore(finalScore);
+
+    // Kill the running timer and transition to the post-submission view.
+    // The interval effect tears down when either endTimeMsRef becomes null or
+    // showResults flips to true, so no timers leak after submission.
+    endTimeMsRef.current = null;
+    setTimeLeftSeconds(null);
+    setIsSubmitting(false);
     setShowResults(true);
 
     trackEvent("quiz_completed", {
@@ -264,30 +347,40 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
       score: finalScore,
       total: questions.length,
       ended_by_timeout: timeout,
+      saved,
     });
 
-    if (onComplete) onComplete(finalScore);
+    if (onComplete) {
+      onComplete(finalScore);
+    } else if (!saved && user) {
+      toast.warning("Your attempt could not be saved.");
+    }
 
     // Mark quiz completion in content_progress for sequential unlocking
     if (user && quiz) {
       const percentage = questions.length > 0 ? Math.round((finalScore / questions.length) * 100) : 0;
-      const courseId = (quiz as any).course_id || '';
+      const courseId = (quiz as any).course_id || "";
       if (courseId) {
         try {
-          await supabase.rpc('update_content_progress', {
+          await supabase.rpc("update_content_progress", {
             p_user_id: user.id,
-            p_content_type: 'quiz',
+            p_content_type: "quiz",
             p_content_id: quizId,
             p_course_id: courseId,
             p_completion_percentage: percentage,
             p_quiz_score: percentage,
           });
         } catch (err) {
-          console.error('[QuizPlayer] Failed to mark quiz completion:', err);
+          console.error("[QuizPlayer] Failed to mark quiz completion:", err);
         }
       }
     }
   };
+
+  // Keep the latest closure in a ref so the timer effect can always submit the
+  // most recent answers/state instead of the initial render's values.
+  const finishQuizRef = useRef<typeof finishQuiz>(() => {});
+  finishQuizRef.current = finishQuiz;
 
   if (loading) {
     return (
@@ -520,22 +613,17 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
             <div className="space-y-3">
               {questions.map((question: any, idx: number) => {
                 const answer = answers[idx];
-                if (!answer) return null;
+                const correctIdx = correctAnswers ? correctAnswers[question.id] : undefined;
 
-                const normalize = (v: unknown): string => {
-                  if (v === null || v === undefined) return "";
-                  const s = String(v).trim().toLowerCase();
-                  if (s === "true" || s === "t" || s === "a") return "0";
-                  if (s === "false" || s === "f" || s === "b") return "1";
-                  const n = Number(s);
-                  if (Number.isFinite(n)) return String(n);
-                  return s;
-                };
-
-                const correctRaw = question.correct_option ?? (question as any).correct_answer;
-                const isCorrect = normalize(answer.selected_option) === normalize(correctRaw);
-                const chosenOption = question.options[answer.selected_option] || "No answer";
-                const correctOption = question.options[correctRaw] || "Unknown";
+                // Correctness comes from the grading step (server RPC or local
+                // fallback), so this stays accurate without exposing correct
+                // answer keys during the exam itself.
+                const isCorrect = !!answer?.is_correct;
+                const chosenOption = answer
+                  ? question.options?.[answer.selected_option] || "No answer"
+                  : "Not answered";
+                const correctOption =
+                  correctIdx != null ? question.options?.[correctIdx] ?? "Unknown" : "Unknown";
 
                 return (
                   <div
@@ -571,7 +659,10 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
                       </div>
                     )}
                     <div className="text-xs space-y-1">
-                      {!isCorrect && (
+                      {!answer && (
+                        <p className="text-zinc-400">You did not answer this question.</p>
+                      )}
+                      {!isCorrect && answer && (
                         <p className="text-rose-300">
                           Your answer: <span className="line-through">{chosenOption}</span> ✗
                         </p>
@@ -597,6 +688,8 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
               setShowResults(false);
               setIsAnswered(false);
               setSelectedOption(null);
+              setCorrectAnswers(null);
+              setIsSubmitting(false);
               finishingRef.current = false;
             }}
             className="flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg active:scale-[0.98]"
@@ -646,6 +739,23 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
             )}
           </div>
           <div className="flex items-center gap-3 flex-shrink-0">
+            <button
+              onClick={() => finishQuiz()}
+              disabled={isSubmitting}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-emerald-600 to-green-600 text-white hover:from-emerald-500 hover:to-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-emerald-600/20"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <Check className="w-4 h-4" />
+                  Finish Quiz
+                </>
+              )}
+            </button>
             <span className="text-xs text-zinc-400 font-medium">
               {currentQuestionIndex + 1} / {questions.length}
             </span>
@@ -763,14 +873,24 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
             ) : (
               <button
                 onClick={handleNextQuestion}
-                className="flex items-center gap-3 px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg transform active:scale-[0.98]"
+                disabled={isSubmitting}
+                className="flex items-center gap-3 px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg transform active:scale-[0.98]"
               >
-                <span>
-                  {currentQuestionIndex === questions.length - 1
-                    ? "View Results"
-                    : "Next Question"}
-                </span>
-                <ArrowRight className="w-4 h-4" />
+                {isSubmitting ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      {currentQuestionIndex === questions.length - 1
+                        ? "Submit Quiz"
+                        : "Next Question"}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
               </button>
             )}
           </div>

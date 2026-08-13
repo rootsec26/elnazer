@@ -9,6 +9,7 @@ interface Quiz {
   id: string;
   title: string;
   description: string | null;
+  image_url?: string | null;
   secondary_level: string | null;
   unit_name: string | null;
   status: string;
@@ -52,6 +53,7 @@ export default function QuizzesTab({
     title: "",
     durationMinutes: "",
     totalSteps: "",
+    imageUrl: "",
     status: "draft" as "draft" | "published",
   });
 
@@ -86,6 +88,7 @@ export default function QuizzesTab({
       const payload: Record<string, any> = {
         title: formData.title.trim(),
         description: null,
+        image_url: formData.imageUrl.trim() || null,
         user_id: user.id,
         status: formData.status,
         duration_seconds: durationSeconds,
@@ -128,6 +131,7 @@ export default function QuizzesTab({
         title: "",
         durationMinutes: "",
         totalSteps: "",
+        imageUrl: "",
         status: "draft",
       });
 
@@ -277,10 +281,22 @@ export default function QuizzesTab({
                 )}
 
                 {/* ─── Top Header Section ─── */}
-                <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center">
-                  <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shadow-lg shadow-amber-500/10 group-hover:scale-110 transition-transform duration-300">
-                    <Award className="w-10 h-10 text-amber-400" />
-                  </div>
+                <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center overflow-hidden">
+                  {quiz.image_url ? (
+                    <img
+                      src={quiz.image_url}
+                      alt=""
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = "none";
+                      }}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shadow-lg shadow-amber-500/10 group-hover:scale-110 transition-transform duration-300">
+                      <Award className="w-10 h-10 text-amber-400" />
+                    </div>
+                  )}
                 </div>
 
                 {/* ─── Content Section ─── */}
@@ -460,6 +476,21 @@ export default function QuizzesTab({
                 <p className="mt-1 text-xs text-gray-400">
                   You can add questions after creating the quiz
                 </p>
+              </div>
+
+              {/* Cover Image URL */}
+              <div>
+                <label className="block text-sm font-medium text-zinc-300 mb-1.5">
+                  Cover Image URL (optional)
+                </label>
+                <input
+                  type="text"
+                  value={formData.imageUrl}
+                  onChange={(e) => handleInputChange("imageUrl", e.target.value)}
+                  placeholder="https://example.com/quiz-cover.jpg"
+                  className="w-full px-4 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+                />
+                <p className="mt-1 text-xs text-gray-400">Paste an external image link. Empty = no image.</p>
               </div>
 
               {/* Status */}

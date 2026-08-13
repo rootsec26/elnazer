@@ -229,7 +229,7 @@ serve(async (req) => {
     console.error('Error in summarize-chat function:', error)
     return new Response(
       JSON.stringify({
-        error: error.message || 'حدث خطأ في معالجة الطلب',
+        error: 'An error occurred while processing your request',
         success: false
       }),
       {
