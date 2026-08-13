@@ -93,7 +93,7 @@ export function Footer() {
                   href={whatsappMido}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 hover:from-emerald-900 hover:to-teal-900 text-amber-200 border border-amber-500/40 text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:shadow-lg transition-all"
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 hover:from-emerald-900 hover:to-teal-900 text-amber-200 border border-amber-500/40 text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:shadow-lg cursor-pointer transition-all duration-200 hover:scale-105"
                 >
                   <span className="text-emerald-400" aria-hidden="true">💬</span>
                   <span>Contact Us</span>
@@ -106,7 +106,7 @@ export function Footer() {
                   href={whatsappNada}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 hover:from-emerald-900 hover:to-teal-900 text-amber-200 border border-amber-500/40 text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:shadow-lg transition-all"
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 hover:from-emerald-900 hover:to-teal-900 text-amber-200 border border-amber-500/40 text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:shadow-lg cursor-pointer transition-all duration-200 hover:scale-105"
                 >
                   <span className="text-emerald-400" aria-hidden="true">💬</span>
                   <span>Contact Us</span>
