@@ -92,7 +92,7 @@ export function Footer() {
                 <a
                   href={whatsappMido}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 hover:from-emerald-900 hover:to-teal-900 text-amber-200 border border-amber-500/40 text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:shadow-lg transition-all"
                 >
                   <span className="text-emerald-400" aria-hidden="true">💬</span>
@@ -105,7 +105,7 @@ export function Footer() {
                 <a
                   href={whatsappNada}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 hover:from-emerald-900 hover:to-teal-900 text-amber-200 border border-amber-500/40 text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:shadow-lg transition-all"
                 >
                   <span className="text-emerald-400" aria-hidden="true">💬</span>

@@ -18,10 +18,10 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
   return (
     <div className="space-y-8">
       {/* Hero Banner with exact matching background */}
-      <div className="w-full bg-[#13102c] rounded-3xl p-6 md:p-10 mb-8 relative overflow-hidden shadow-xl border border-purple-900/30 flex items-center justify-between min-h-[240px]">
+      <div className="w-full bg-[#13102c] rounded-3xl p-6 md:p-10 mb-8 relative overflow-hidden shadow-xl border border-purple-900/30 grid grid-cols-1 md:grid-cols-2 md:items-center gap-6">
 
         {/* Left Section Text & CTA */}
-        <div className="max-w-md z-10 space-y-4">
+        <div className="max-w-md z-10 space-y-4 order-1">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-purple-300 bg-purple-900/50 border border-purple-500/30 px-3 py-1 rounded-full uppercase tracking-wider">
             ✦ Explore &amp; Learn
           </span>
@@ -44,26 +44,26 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
           </div>
         </div>
 
-        {/* Right Side - Seamless Edge-to-Edge Photo with Fade Mask */}
-        <div className="hidden md:flex absolute right-0 top-0 bottom-0 w-1/2 h-full items-center justify-end overflow-hidden rounded-r-3xl pointer-events-none pr-4">
+        {/* Right Side - Seamless Photo (below text on mobile, right side on md+) */}
+        <div className="relative z-10 w-full h-52 sm:h-64 md:h-[300px] overflow-hidden rounded-2xl md:rounded-r-3xl">
           
           {/* Masked Wrapper for Smooth Edge Fade */}
-          <div 
+          <div
             className="h-full w-full flex items-center justify-end"
             style={{
-              WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%)',
-              maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%)',
+              WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%)',
+              maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%)',
             }}
           >
-            <img 
-              src="/news.png" 
-              alt="User Sunset Portrait with Mosque" 
-              className="h-full w-full object-cover object-right z-0"
+            <img
+              src="/news.png"
+              alt="User Sunset Portrait with Mosque"
+              className="w-full h-full object-cover object-right"
             />
           </div>
           
           {/* Ambient Purple Glow Behind Masked Image (optional, for extra depth) */}
-          <div className="absolute right-10 top-1/2 -translate-y-1/2 w-56 h-56 bg-purple-600/15 rounded-full blur-3xl -z-10" />
+          <div className="absolute right-10 top-1/2 -translate-y-1/2 w-56 h-56 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
 
         </div>
 

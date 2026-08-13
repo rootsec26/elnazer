@@ -152,10 +152,10 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
   return (
     <div className="space-y-6">
       {/* News Hero Banner - Optimized Image Focus & Framing */}
-      <div className="w-full bg-[#F4F5F7] rounded-3xl p-8 md:p-10 mb-10 relative overflow-hidden shadow-sm border border-slate-100 flex items-center justify-between min-h-[340px]">
-        
+      <div className="w-full bg-[#F4F5F7] rounded-3xl p-8 md:p-10 mb-10 relative overflow-hidden shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-2 md:items-center gap-6">
+
         {/* Left Content Container */}
-        <div className="max-w-xl z-20 space-y-3">
+        <div className="max-w-xl z-20 space-y-3 order-1">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-100 px-4 py-1 rounded-full uppercase tracking-wider border border-amber-200">
             ✦ STAY UPDATED
           </span>
@@ -172,26 +172,23 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
           </div>
         </div>
 
-
-        {/* Right Side Image - Focused Specifically on the Face/Head */}
-        <div 
-          className="hidden md:block absolute right-0 top-0 bottom-0 h-full w-[65%] z-10 overflow-hidden"
+        {/* Right Side Image - responsive (below text on mobile, right column on md+) */}
+        <div
+          className="relative z-10 w-full h-56 sm:h-72 md:h-[340px] overflow-hidden rounded-2xl md:rounded-none"
           style={{
-            WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%)',
-            maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%)',
+            WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%)',
+            maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%)',
           }}
         >
-          <img 
-            src="/ChatGPT Image Aug 3, 2026, 02_42_05 AM.png" 
-            alt="News & Announcements Banner" 
-            className="h-full w-full object-cover object-[70%_15%]" 
+          <img
+            src="/ChatGPT Image Aug 3, 2026, 02_42_05 AM.png"
+            alt="News &amp; Announcements Banner"
+            className="w-full h-full object-cover object-[70%_15%]"
           />
         </div>
 
-
         {/* Ambient Transition Overlay */}
         <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#F4F5F7] to-transparent z-10 pointer-events-none" />
-
 
       </div>
 
