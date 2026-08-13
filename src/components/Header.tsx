@@ -119,7 +119,7 @@ export const Header = React.memo(function Header() {
             <>
               <button
                 onClick={() => handleNavigate("add")}
-                className="hidden sm:flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-purple-600 bg-slate-50 hover:bg-purple-50 px-3.5 py-1.5 rounded-full border border-slate-200/60 transition-all cursor-pointer"
+                className="hidden md:flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-purple-600 bg-slate-50 hover:bg-purple-50 px-3.5 py-1.5 rounded-full border border-slate-200/60 transition-all cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Summary
@@ -128,7 +128,7 @@ export const Header = React.memo(function Header() {
               {isAdmin && (
                 <button
                   onClick={() => handleNavigate("admin")}
-                  className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-purple-600 bg-slate-50 hover:bg-purple-50 px-3.5 py-1.5 rounded-full border border-slate-200/60 transition-all cursor-pointer"
+                  className="hidden lg:flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-purple-600 bg-slate-50 hover:bg-purple-50 px-3.5 py-1.5 rounded-full border border-slate-200/60 transition-all cursor-pointer"
                 >
                   🛡️ Admin
                 </button>
@@ -136,7 +136,7 @@ export const Header = React.memo(function Header() {
 
               <button
                 onClick={() => handleNavigate("profile")}
-                className="flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-full transition-all cursor-pointer"
+                className="hidden lg:flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-full transition-all cursor-pointer"
               >
                 👤 Profile
               </button>
@@ -144,7 +144,7 @@ export const Header = React.memo(function Header() {
               {/* Mistakes Tracker Badge */}
               <button
                 onClick={() => navigate("/mistakes")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 text-xs font-bold transition-all shadow-sm cursor-pointer"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 text-xs font-bold transition-all shadow-sm cursor-pointer"
                 title="View Pending Mistakes"
               >
                 <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
@@ -154,7 +154,7 @@ export const Header = React.memo(function Header() {
 
               <button
                 onClick={handleSignOut}
-                className="flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3.5 py-1.5 rounded-full border border-rose-100 transition-all cursor-pointer"
+                className="hidden md:flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3.5 py-1.5 rounded-full border border-rose-100 transition-all cursor-pointer"
               >
                 ➔ Logout
               </button>
@@ -163,14 +163,14 @@ export const Header = React.memo(function Header() {
             <>
               <button
                 onClick={() => handleNavigate("signup")}
-                className="flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-700 active:scale-95 text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-amber-500/25 transition-all cursor-pointer"
+                className="hidden md:flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-700 active:scale-95 text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-amber-500/25 transition-all cursor-pointer"
               >
                 <span>Sign Up</span>
                 <span className="text-sm">👤⁺</span>
               </button>
               <button
                 onClick={() => handleNavigate("login")}
-                className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-full border border-slate-200/60 transition-colors cursor-pointer"
+                className="hidden md:flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-full border border-slate-200/60 transition-colors cursor-pointer"
               >
                 <span className="text-slate-400">👤</span> Log In
               </button>
@@ -256,19 +256,17 @@ export const Header = React.memo(function Header() {
                 <span>Subjects</span>
               </button>
 
-              {isAdmin && adminRole === "doctor" && (
-                <button
-                  onClick={() => handleNavigate("courses")}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
-                    currentPage === "courses"
-                      ? "bg-purple-50 text-purple-700"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <span className="text-xl">🎓</span>
-                  <span>Courses</span>
-                </button>
-              )}
+              <button
+                onClick={() => handleNavigate("courses")}
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
+                  currentPage === "courses"
+                    ? "bg-purple-50 text-purple-700"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                }`}
+              >
+                <span className="text-xl">🎓</span>
+                <span>Courses</span>
+              </button>
 
               <button
                 onClick={() => handleNavigate("quizzes")}
@@ -333,6 +331,19 @@ export const Header = React.memo(function Header() {
                   >
                     <span className="text-xl">👤</span>
                     <span>Profile</span>
+                  </button>
+
+                  <button
+                    onClick={() => navigate("/mistakes")}
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold text-amber-700 hover:text-amber-800 hover:bg-amber-50 transition-all touch-manipulation"
+                  >
+                    <span className="text-xl">⚠️</span>
+                    <span>Mistakes</span>
+                    {mistakesCount > 0 && (
+                      <span className="ml-auto bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                        {mistakesCount}
+                      </span>
+                    )}
                   </button>
 
                   <button
