@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 
 export function Footer() {
-  const phoneNumber = "201000000000";
   const message = encodeURIComponent("Hello! I'm interested in learning more about your English courses and available programs. Can you please provide me with more details about the courses, schedules, and fees? Thank you!");
-  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
+  const whatsappMido = `https://wa.me/201003157008?text=${message}`;
+  const whatsappNada = `https://wa.me/201095071752?text=${message}`;
 
   return (
     <footer id="footer" className="relative bg-[#FAF7F2] border-t-2 border-b-2 border-amber-400/60 py-10 px-6 md:px-12 text-slate-800 overflow-hidden">
@@ -90,7 +90,7 @@ export function Footer() {
               {/* Mr. Mido Button */}
               <div className="flex items-center gap-3">
                 <a
-                  href={whatsappUrl}
+                  href={whatsappMido}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 hover:from-emerald-900 hover:to-teal-900 text-amber-200 border border-amber-500/40 text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:shadow-lg transition-all"
@@ -103,7 +103,7 @@ export function Footer() {
               {/* Mrs. Nada Button */}
               <div className="flex items-center gap-3">
                 <a
-                  href={whatsappUrl}
+                  href={whatsappNada}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 hover:from-emerald-900 hover:to-teal-900 text-amber-200 border border-amber-500/40 text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:shadow-lg transition-all"

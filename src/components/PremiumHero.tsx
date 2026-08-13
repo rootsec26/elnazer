@@ -290,7 +290,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
           <img
             src="/ChatGPT Image Aug 1, 2026, 10_07_44 PM.png"
             alt="Mr. Mohamed Abdelnaby Laptop Showcase"
-            className="w-full max-w-2xl h-auto object-contain mix-blend-multiply bg-transparent border-none outline-none shadow-none"
+            className="w-full max-w-2xl h-auto max-h-[280px] sm:max-h-[450px] object-contain mix-blend-multiply bg-transparent border-none outline-none shadow-none"
           />
         </div>
       </motion.div>

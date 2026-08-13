@@ -92,7 +92,7 @@ export function BanScreen({ daysRemaining, banReason, bannedUntil }: BanScreenPr
               If you believe this is an error, please contact support:
             </p>
             <a
-              href="https://wa.me/1003157008"
+              href="https://wa.me/201003157008"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-block mt-2 text-blue-600 hover:text-blue-700 font-medium"

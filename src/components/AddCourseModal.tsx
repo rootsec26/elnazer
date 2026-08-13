@@ -22,6 +22,7 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
   const [price, setPrice] = useState("");
   const [courseImage, setCourseImage] = useState("");
   const [academicLevel, setAcademicLevel] = useState("");
+  const [isPublished, setIsPublished] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -31,12 +32,14 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
       setPrice(editingCourse.price?.toString() || "");
       setCourseImage(editingCourse.course_image || "");
       setAcademicLevel(editingCourse.academic_level || "");
+      setIsPublished(editingCourse.is_published ?? true);
     } else {
       setTitle("");
       setDescription("");
       setPrice("");
       setCourseImage("");
       setAcademicLevel("");
+      setIsPublished(true);
     }
   }, [editingCourse, showAddCourse]);
 
@@ -61,7 +64,7 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
         price: price ? parseFloat(price) : 0,
         course_image: courseImage.trim() || null,
         academic_level: academicLevel || null,
-        is_published: false, // New courses start as unpublished
+        is_published: isPublished,
       };
 
       // Always set instructor_id for new courses
@@ -218,6 +221,24 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
             <p className="text-xs text-slate-500 mt-1.5">
               Paste a URL for the course thumbnail (optional)
             </p>
+          </div>
+
+          <div className="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50">
+            <input
+              type="checkbox"
+              id="publish-course"
+              checked={isPublished}
+              onChange={(e) => setIsPublished(e.target.checked)}
+              className="w-4 h-4 mt-0.5 text-amber-500 rounded focus:ring-amber-500"
+            />
+            <div>
+              <label htmlFor="publish-course" className="block text-sm font-bold text-slate-800 cursor-pointer">
+                Publish immediately — visible to all students
+              </label>
+              <p className="text-xs text-slate-500 mt-1">
+                Leave unchecked to save as a draft (visible only to you). You can publish/unpublish anytime from the Courses tab.
+              </p>
+            </div>
           </div>
         </div>
 

@@ -126,7 +126,7 @@ export default function PrivacyPolicyPage() {
                 </p>
               </div>
               <a
-                href="https://wa.me/1003157008"
+                href="https://wa.me/201003157008"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-3 px-8 py-4 bg-white text-brand-blue rounded-2xl font-bold hover:bg-slate-50 transition-all shadow-xl shadow-black/10 group/btn"
