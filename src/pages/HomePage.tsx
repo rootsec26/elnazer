@@ -153,17 +153,22 @@ function HomePage({ onNavigate }: HomePageProps) {
 
     const fetchStats = async () => {
       try {
-        const [studentsRes, videosRes, summariesRes, quizzesRes] =
-          await Promise.all([
-            supabase.from("profiles").select("*", { count: "exact", head: true }),
-            supabase.from("unit_videos").select("id", { count: "exact", head: true }),
-            supabase.from("summaries").select("id", { count: "exact", head: true }),
-            supabase.from("quizzes").select("id", { count: "exact", head: true }),
-          ]);
+        const promises: any[] = [
+          supabase.from("profiles").select("*", { count: "exact", head: true }),
+          supabase.from("summaries").select("id", { count: "exact", head: true }),
+          supabase.from("quizzes").select("id", { count: "exact", head: true }),
+        ];
+        if (user) {
+          promises.push(
+            supabase.from("unit_videos").select("id", { count: "exact", head: true })
+          );
+        }
+        const [studentsRes, summariesRes, quizzesRes, videosRes] =
+          await Promise.all(promises);
         if (cancelled) return;
 
         const students = Math.max(0, (studentsRes.count ?? 0) - 1);
-        const videos = videosRes.count ?? 0;
+        const videos = videosRes?.count ?? 0;
         const materials = summariesRes.count ?? 0;
         const quizzes = quizzesRes.count ?? 0;
 
@@ -178,7 +183,7 @@ function HomePage({ onNavigate }: HomePageProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     // Filter summaries by approval status AND subject visibility
