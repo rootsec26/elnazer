@@ -303,7 +303,7 @@ export const WeakPointsDashboard: React.FC = () => {
       // Extract unit number and navigate
       const unitMatch = point.unit_reference.match(/Unit\s+(\d+)/i);
       if (unitMatch) {
-        navigate(`/lessons?unit=${unitMatch[1]}&focus=${encodeURIComponent(point.sub_category || point.category_name)}`);
+        navigate(`/courses?unit=${unitMatch[1]}&focus=${encodeURIComponent(point.sub_category || point.category_name)}`);
       } else {
         navigate('/courses');
       }

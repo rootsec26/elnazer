@@ -7,74 +7,98 @@ import {
   Info,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useLanguage, type TranslationKey } from "../contexts/LanguageContext";
+
+type NecessityId =
+  | "auth"
+  | "personalization"
+  | "content"
+  | "engagement"
+  | "tracking"
+  | "optional";
 
 export default function PrivacyDetailsPage() {
-  const dataTypes = [
+  const { t } = useLanguage();
+
+  const dataTypes: {
+    id: string;
+    icon: string;
+    titleKey: TranslationKey;
+    purposeKey: TranslationKey;
+    necessity: NecessityId;
+    detailKeys: TranslationKey[];
+  }[] = [
     {
-      title: "Full Name and Email Address during Registration",
+      id: "registration",
       icon: "user",
-      purpose: "Authentication and Communication",
-      details: [
-        "Your full name is used to display your identity in your profile and content interactions",
-        "Email address is essential for account authentication and sending important notifications",
-        "All data is encrypted and stored securely in the database with SSL protection",
+      titleKey: "privacy.type1.title",
+      purposeKey: "privacy.type1.purpose",
+      necessity: "auth",
+      detailKeys: [
+        "privacy.type1.detail1",
+        "privacy.type1.detail2",
+        "privacy.type1.detail3",
       ],
-      necessity: "Essential for Auth",
     },
     {
-      title: "Academic Level and Educational Background",
+      id: "academic",
       icon: "graduation",
-      purpose: "Personalizing Learning Experience",
-      details: [
-        "Helps display content appropriate for your academic level",
-        "Facilitates finding study materials related to your specialization",
-        "Improves accuracy of recommendations and suggested content",
+      titleKey: "privacy.type2.title",
+      purposeKey: "privacy.type2.purpose",
+      necessity: "personalization",
+      detailKeys: [
+        "privacy.type2.detail1",
+        "privacy.type2.detail2",
+        "privacy.type2.detail3",
       ],
-      necessity: "Useful for Personalization",
     },
     {
-      title: "Study Materials and Resources You Upload",
+      id: "materials",
       icon: "file-text",
-      purpose: "Knowledge Sharing and Educational Content",
-      details: [
-        "Content you upload is saved to share with other students",
-        "Helps build a comprehensive and useful study library",
-        "All content is verified for quality before being published",
+      titleKey: "privacy.type3.title",
+      purposeKey: "privacy.type3.purpose",
+      necessity: "content",
+      detailKeys: [
+        "privacy.type3.detail1",
+        "privacy.type3.detail2",
+        "privacy.type3.detail3",
       ],
-      necessity: "Essential for Functions",
     },
     {
-      title: "Comments, Ratings, and Content Interactions",
+      id: "interactions",
       icon: "message-circle",
-      purpose: "Improving Content Quality and Engagement",
-      details: [
-        "Helps understand user opinions and improve content",
-        "Builds an interactive and helpful study community",
-        "Helps identify the highest quality and most useful content",
+      titleKey: "privacy.type4.title",
+      purposeKey: "privacy.type4.purpose",
+      necessity: "engagement",
+      detailKeys: [
+        "privacy.type4.detail1",
+        "privacy.type4.detail2",
+        "privacy.type4.detail3",
       ],
-      necessity: "Useful for Improvement",
     },
     {
-      title: "Performance Data in Quizzes and Examinations",
+      id: "performance",
       icon: "bar-chart",
-      purpose: "Tracking Academic Progress",
-      details: [
-        "Helps analyze strengths and weaknesses in different subjects",
-        "Provides useful statistics to improve study methods",
-        "Keeps results confidential and does not share with others",
+      titleKey: "privacy.type5.title",
+      purposeKey: "privacy.type5.purpose",
+      necessity: "tracking",
+      detailKeys: [
+        "privacy.type5.detail1",
+        "privacy.type5.detail2",
+        "privacy.type5.detail3",
       ],
-      necessity: "Useful for Tracking",
     },
     {
-      title: "Profile Picture (if added to your profile)",
+      id: "photo",
       icon: "camera",
-      purpose: "Enhancing Personal Interaction",
-      details: [
-        "Your photo appears in your profile and in comments/interactions",
-        "Helps build a trusted personal identity in the study community",
-        "Can be deleted or changed at any time from profile settings",
+      titleKey: "privacy.type6.title",
+      purposeKey: "privacy.type6.purpose",
+      necessity: "optional",
+      detailKeys: [
+        "privacy.type6.detail1",
+        "privacy.type6.detail2",
+        "privacy.type6.detail3",
       ],
-      necessity: "Optional",
     },
   ];
 
@@ -97,17 +121,17 @@ export default function PrivacyDetailsPage() {
     }
   };
 
-  const getNecessityColor = (necessity: string) => {
+  const getNecessityColor = (necessity: NecessityId) => {
     switch (necessity) {
-      case "Essential for Auth":
+      case "auth":
         return "text-red-600 bg-red-50 dark:bg-red-900/20";
-      case "Essential for Functions":
+      case "content":
         return "text-orange-600 bg-orange-50 dark:bg-orange-900/20";
-      case "Useful for Personalization":
+      case "personalization":
         return "text-blue-600 bg-blue-50 dark:bg-blue-900/20";
-      case "Useful for Improvement":
+      case "engagement":
         return "text-green-600 bg-green-50 dark:bg-green-900/20";
-      case "Useful for Tracking":
+      case "tracking":
         return "text-purple-600 bg-purple-50 dark:bg-purple-900/20";
       default:
         return "text-gray-600 bg-gray-50 dark:bg-gray-900/20";
@@ -123,8 +147,8 @@ export default function PrivacyDetailsPage() {
             to="/privacy"
             className="inline-flex items-center gap-2 text-brand-blue hover:text-brand-blue/80 transition-colors mb-6 font-medium"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Privacy Policy
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+            {t("privacy.details.backLink")}
           </Link>
 
           <div className="text-center">
@@ -132,10 +156,10 @@ export default function PrivacyDetailsPage() {
               <Eye className="w-10 h-10 text-brand-blue" />
             </div>
             <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">
-              Collected Information Details
+              {t("privacy.details.title")}
             </h1>
             <p className="text-lg text-slate-600 dark:text-slate-400 font-medium max-w-3xl mx-auto">
-              A detailed explanation of each type of information we collect and why we collect it
+              {t("privacy.details.subtitle")}
             </p>
           </div>
         </div>
@@ -152,16 +176,18 @@ export default function PrivacyDetailsPage() {
                   {getIcon(dataType.icon)}
                 </div>
                 <div className="flex-1">
-                  <div className="flex items-center gap-4 mb-4">
+                  <div className="flex flex-wrap items-center gap-4 mb-4">
                     <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                      {dataType.title}
+                      {t(dataType.titleKey)}
                     </h2>
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-bold ${getNecessityColor(
                         dataType.necessity
                       )}`}
                     >
-                      {dataType.necessity}
+                      {t(
+                        `privacy.necessity.${dataType.necessity}` as TranslationKey
+                      )}
                     </span>
                   </div>
 
@@ -169,27 +195,27 @@ export default function PrivacyDetailsPage() {
                     <div className="flex items-center gap-2 mb-2">
                       <Info className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                       <span className="font-semibold text-blue-900 dark:text-blue-100">
-                        Purpose of Collection:
+                        {t("privacy.details.purposeLabel")}
                       </span>
                     </div>
                     <p className="text-blue-800 dark:text-blue-200 font-medium">
-                      {dataType.purpose}
+                      {t(dataType.purposeKey)}
                     </p>
                   </div>
 
                   <div>
                     <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                      <ChevronRight className="w-5 h-5 text-brand-blue" />
-                      Details and Explanation:
+                      <ChevronRight className="w-5 h-5 text-brand-blue rtl:rotate-180" />
+                      {t("privacy.details.detailsLabel")}
                     </h3>
                     <ul className="space-y-3">
-                      {dataType.details.map((detail, detailIndex) => (
+                      {dataType.detailKeys.map((detailKey, detailIndex) => (
                         <li
                           key={detailIndex}
                           className="flex items-start gap-3 text-slate-600 dark:text-slate-400 font-medium"
                         >
                           <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
-                          <span>{detail}</span>
+                          <span>{t(detailKey)}</span>
                         </li>
                       ))}
                     </ul>
@@ -208,17 +234,11 @@ export default function PrivacyDetailsPage() {
             </div>
             <div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
-                Our Commitment to Security and Privacy
+                {t("privacy.details.securityTitle")}
               </h3>
               <div className="space-y-2 text-slate-600 dark:text-slate-400">
-                <p>
-                  All collected information is protected with the latest encryption and security technologies. 
-                  We do not use your data for commercial purposes or share it with third parties.
-                </p>
-                <p>
-                  You can request deletion of your data or modify privacy settings at any time 
-                  through your profile page.
-                </p>
+                <p>{t("privacy.details.securityBody1")}</p>
+                <p>{t("privacy.details.securityBody2")}</p>
               </div>
             </div>
           </div>

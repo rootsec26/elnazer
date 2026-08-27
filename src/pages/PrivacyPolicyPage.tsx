@@ -7,8 +7,20 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export default function PrivacyPolicyPage() {
+  const { t } = useLanguage();
+
+  const collectedItems = [
+    t("privacy.item1"),
+    t("privacy.item2"),
+    t("privacy.item3"),
+    t("privacy.item4"),
+    t("privacy.item5"),
+    t("privacy.item6"),
+  ];
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
       <div className="max-w-4xl mx-auto">
@@ -18,10 +30,10 @@ export default function PrivacyPolicyPage() {
             <Shield className="w-10 h-10 text-brand-blue" />
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">
-            Privacy Policy
+            {t("privacy.title")}
           </h1>
           <p className="text-lg text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">
-            We prioritize the privacy of your data and the security of your information.
+            {t("privacy.subtitle")}
           </p>
         </div>
 
@@ -35,12 +47,10 @@ export default function PrivacyPolicyPage() {
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
-                  Introduction
+                  {t("privacy.introTitle")}
                 </h2>
                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                  This Privacy Policy explains how we collect, use, and protect your information 
-                  when you use the Al-Nazir English Platform. We are committed to protecting your privacy 
-                  and ensuring the security of your personal data.
+                  {t("privacy.introBody")}
                 </p>
               </div>
             </div>
@@ -54,21 +64,14 @@ export default function PrivacyPolicyPage() {
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
-                  Information We Collect
+                  {t("privacy.collectTitle")}
                 </h2>
                 <div className="space-y-4">
                   <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                    We collect information that you provide directly when creating an account or using our services:
+                    {t("privacy.collectIntro")}
                   </p>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {[
-                      "Full name and email address during registration",
-                      "Academic level and educational background",
-                      "Study materials and resources you upload",
-                      "Comments, ratings, and content interactions",
-                      "Performance data in quizzes and examinations",
-                      "Profile picture (if added to your account)",
-                    ].map((item, i) => (
+                    {collectedItems.map((item, i) => (
                       <li
                         key={i}
                         className="flex items-center gap-3 text-slate-600 dark:text-slate-400 font-medium"
@@ -83,11 +86,11 @@ export default function PrivacyPolicyPage() {
                       to="/privacy/details"
                       className="inline-flex items-center gap-3 px-6 py-3 bg-brand-blue/10 hover:bg-brand-blue/20 text-brand-blue rounded-xl font-bold transition-all group border border-brand-blue/20 hover:border-brand-blue/40"
                     >
-                      <span>More Details</span>
-                      <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      <span>{t("privacy.moreDetails")}</span>
+                      <ChevronRight className="w-4 h-4 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180 transition-transform" />
                     </Link>
                     <p className="text-sm text-slate-500 dark:text-slate-500 mt-2">
-                      Learn why we collect each type of information and how we use it
+                      {t("privacy.moreDetailsHint")}
                     </p>
                   </div>
                 </div>
@@ -103,13 +106,10 @@ export default function PrivacyPolicyPage() {
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
-                  Data Protection
+                  {t("privacy.protectionTitle")}
                 </h2>
                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                  We use advanced encryption technologies and international security protocols to protect 
-                  your data from unauthorized access. All data is securely stored using Supabase cloud services 
-                  with enterprise-grade security measures including SSL encryption, row-level security (RLS), 
-                  and regular security audits.
+                  {t("privacy.protectionBody")}
                 </p>
               </div>
             </div>
@@ -119,10 +119,10 @@ export default function PrivacyPolicyPage() {
           <section className="bg-brand-blue rounded-[2.5rem] p-10 sm:p-12 text-white relative overflow-hidden group">
             <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:scale-125 transition-transform duration-700" />
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-              <div className="text-center md:text-left">
-                <h2 className="text-3xl font-bold mb-4">Have Any Questions?</h2>
+              <div className="text-center md:text-start">
+                <h2 className="text-3xl font-bold mb-4">{t("privacy.questionsTitle")}</h2>
                 <p className="text-white/80 font-medium max-w-md">
-                  If you have any questions about our privacy policy, please don't hesitate to contact us.
+                  {t("privacy.questionsDesc")}
                 </p>
               </div>
               <a
@@ -148,8 +148,8 @@ export default function PrivacyPolicyPage() {
                     fill="currentColor"
                   ></path>
                 </svg>
-                <span>Contact via WhatsApp</span>
-                <ArrowRight className="w-5 h-5 group-hover/btn:translate-x-1 transition-transform" />
+                <span>{t("privacy.contactWhatsapp")}</span>
+                <ArrowRight className="w-5 h-5 group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1 rtl:rotate-180 transition-transform" />
               </a>
             </div>
           </section>

@@ -5,6 +5,7 @@ import { useAuth } from "../contexts/AuthContext";
 import type { Summary, SummaryWithRatings } from "../types/database";
 import { FileDropzone } from "./FileDropzone";
 import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface EditSummaryModalProps {
   summary: Summary | SummaryWithRatings | null;
@@ -19,6 +20,7 @@ export function EditSummaryModal({
   onClose,
   onSave,
 }: EditSummaryModalProps) {
+  const { language, t, dir } = useLanguage();
   const { user } = useAuth();
   const [formData, setFormData] = useState({
     title: "",
@@ -63,11 +65,17 @@ export function EditSummaryModal({
         try {
           new URL(driveLink.trim());
         } catch {
-          setError("Please enter a valid URL");
+          setError(
+          language === "ar" ? "يرجى إدخال رابط صالح" : "Please enter a valid URL"
+        );
           return;
         }
       } else if (attachmentType === "link" && !driveLink.trim()) {
-        setError("Please enter a Google Drive link or choose to upload a file");
+        setError(
+          language === "ar"
+            ? "يرجى إدخال رابط Google Drive أو اختيار رفع ملف"
+            : "Please enter a Google Drive link or choose to upload a file"
+        );
         return;
       }
 
@@ -107,7 +115,11 @@ export function EditSummaryModal({
       onClose();
     } catch (err) {
       console.error("Error updating summary:", err);
-      setError("An error occurred while updating the summary. Please try again.");
+      setError(
+        language === "ar"
+          ? "حدث خطأ أثناء تحديث الملخص. يرجى المحاولة مرة أخرى."
+          : "An error occurred while updating the summary. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -125,9 +137,13 @@ export function EditSummaryModal({
             </div>
             <div>
               <h2 className="text-lg font-bold text-white">
-                Edit Summary
+                {language === "ar" ? "تعديل الملخص" : "Edit Summary"}
               </h2>
-              <p className="text-xs text-gray-500 mt-0.5">Update summary information</p>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {language === "ar"
+                  ? "تحديث معلومات الملخص"
+                  : "Update summary information"}
+              </p>
             </div>
           </div>
           <button
@@ -147,7 +163,8 @@ export function EditSummaryModal({
 
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
-              Summary Title <span className="text-red-400">*</span>
+              {language === "ar" ? "عنوان الملخص " : "Summary Title "}
+              <span className="text-red-400">*</span>
             </label>
             <input
               type="text"
@@ -163,7 +180,8 @@ export function EditSummaryModal({
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Department <span className="text-red-400">*</span>
+                {language === "ar" ? "القسم " : "Department "}
+                <span className="text-red-400">*</span>
               </label>
               <select
                 required
@@ -173,7 +191,9 @@ export function EditSummaryModal({
                 }
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">Select Department</option>
+                <option value="" className="bg-zinc-900 text-zinc-100">
+                  {language === "ar" ? "اختر القسم" : "Select Department"}
+                </option>
                 {DEPARTMENTS.map((dept) => (
                   <option key={dept} value={dept} className="bg-zinc-900 text-zinc-100">
                     {dept}
@@ -184,7 +204,8 @@ export function EditSummaryModal({
 
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Academic Level <span className="text-red-400">*</span>
+                {language === "ar" ? "المستوى الأكاديمي " : "Academic Level "}
+                <span className="text-red-400">*</span>
               </label>
               <select
                 required
@@ -194,7 +215,9 @@ export function EditSummaryModal({
                 }
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">Select Level</option>
+                <option value="" className="bg-zinc-900 text-zinc-100">
+                  {language === "ar" ? "اختر المستوى" : "Select Level"}
+                </option>
                 {ACADEMIC_LEVELS.map((level) => (
                   <option key={level} value={level} className="bg-zinc-900 text-zinc-100">
                     {level}
@@ -206,7 +229,8 @@ export function EditSummaryModal({
 
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
-              Subject Name <span className="text-red-400">*</span>
+              {language === "ar" ? "اسم المادة " : "Subject Name "}
+              <span className="text-red-400">*</span>
             </label>
             <input
               type="text"
@@ -221,7 +245,8 @@ export function EditSummaryModal({
 
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
-              Summary Content <span className="text-red-400">*</span>
+              {language === "ar" ? "محتوى الملخص " : "Summary Content "}
+              <span className="text-red-400">*</span>
             </label>
             <textarea
               required
@@ -236,7 +261,9 @@ export function EditSummaryModal({
 
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
-              Update Attachments (Optional)
+              {language === "ar"
+                ? "تحديث المرفقات (اختياري)"
+                : "Update Attachments (Optional)"}
             </label>
 
             {/* Attachment type - Luxury toggle */}
@@ -248,7 +275,7 @@ export function EditSummaryModal({
                   attachmentType === "file" ? "tab-active" : "text-gray-400"
                 }`}
               >
-                Upload PDF file
+                {language === "ar" ? "رفع ملف PDF" : "Upload PDF file"}
               </button>
               <button
                 type="button"
@@ -257,7 +284,7 @@ export function EditSummaryModal({
                   attachmentType === "link" ? "tab-active" : "text-gray-400"
                 }`}
               >
-                Google Drive link
+                {language === "ar" ? "رابط Google Drive" : "Google Drive link"}
               </button>
             </div>
 
@@ -265,7 +292,7 @@ export function EditSummaryModal({
             {attachmentType === "file" && (
               <div>
                 <p className="text-xs text-gray-500 mb-2">
-                  Update PDF file
+                  {language === "ar" ? "تحديث ملف PDF" : "Update PDF file"}
                 </p>
                 <FileDropzone
                   onFileSelect={(files) => {
@@ -275,7 +302,11 @@ export function EditSummaryModal({
                         setPdfFile(file);
                         setError("");
                       } else {
-                        setError("Please select a PDF file only");
+                        setError(
+                          language === "ar"
+                            ? "يرجى اختيار ملف PDF فقط"
+                            : "Please select a PDF file only"
+                        );
                         setPdfFile(null);
                       }
                     }
@@ -294,11 +325,11 @@ export function EditSummaryModal({
                         <>
                           <p className="mb-2 text-sm text-gray-400">
                             <span className="font-semibold">
-                              Click to update PDF
+                              {language === "ar" ? "انقر لتحديث PDF" : "Click to update PDF"}
                             </span>
                           </p>
                           <p className="text-xs text-gray-500">
-                            PDF only (up to 10MB)
+                            {language === "ar" ? "PDF فقط (حتى 10 ميجابايت)" : "PDF only (up to 10MB)"}
                           </p>
                         </>
                       )}
@@ -312,7 +343,7 @@ export function EditSummaryModal({
             {attachmentType === "link" && (
               <div>
                 <p className="text-xs text-gray-500 mb-2">
-                  Google Drive link
+                  {language === "ar" ? "رابط Google Drive" : "Google Drive link"}
                 </p>
                 <input
                   type="url"
@@ -322,7 +353,9 @@ export function EditSummaryModal({
                   className="gold-input w-full px-4 py-2.5 rounded-lg text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1.5">
-                  Make sure the link is accessible to everyone (public)
+                  {language === "ar"
+                    ? "تأكد من أن الرابط متاح للجميع (عام)"
+                    : "Make sure the link is accessible to everyone (public)"}
                 </p>
               </div>
             )}
@@ -336,7 +369,7 @@ export function EditSummaryModal({
               onClick={onClose}
               className="flex-1 px-4 py-2.5 rounded-lg border border-white/[0.08] text-gray-400 hover:text-white hover:border-white/20 transition-all duration-300 text-sm font-medium"
             >
-              Cancel
+              {language === "ar" ? "إلغاء" : "Cancel"}
             </button>
             <button
               type="submit"
@@ -346,12 +379,12 @@ export function EditSummaryModal({
               {loading ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-obsidian/30 border-t-obsidian"></div>
-                  <span>Saving...</span>
+                  <span>{language === "ar" ? "جاري الحفظ..." : "Saving..."}</span>
                 </>
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  <span>Save Changes</span>
+                  <span>{language === "ar" ? "حفظ التغييرات" : "Save Changes"}</span>
                 </>
               )}
             </button>

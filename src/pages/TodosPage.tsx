@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface Todo {
   id: string;
@@ -7,6 +8,7 @@ interface Todo {
 }
 
 export default function TodosPage() {
+  const { language, t, dir } = useLanguage();
   const [todos, setTodos] = useState<Todo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -27,8 +29,8 @@ export default function TodosPage() {
     fetchTodos();
   }, []);
 
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error}</div>;
+  if (loading) return <div>{language === 'ar' ? 'جاري التحميل...' : 'Loading...'}</div>;
+  if (error) return <div>{language === 'ar' ? 'خطأ: ' : 'Error: '}{error}</div>;
 
   return (
     <ul>

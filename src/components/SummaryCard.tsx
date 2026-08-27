@@ -3,6 +3,7 @@ import { Download, Eye, Edit } from "lucide-react";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { useAuth } from "../contexts/AuthContext";
 import { openSecureLink } from "../utils/sanitize";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface SummaryCardProps {
   id: string;
@@ -31,6 +32,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   canEdit = false,
   className = "",
 }) => {
+  const { language, t, dir } = useLanguage();
   const { trackSummaryView, trackSummaryClick } = useAnalytics();
   const { user } = useAuth();
   const hasTrackedView = useRef(false);
@@ -108,7 +110,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
               <button
                 onClick={handleEditClick}
                 className="text-brand-blue hover:text-brand-gold-bright p-1 rounded hover:bg-brand-blue/20 transition-all duration-300"
-                title="Edit Summary"
+                title={language === "ar" ? "تعديل الملخص" : "Edit Summary"}
               >
                 <Edit size={16} />
               </button>
@@ -148,7 +150,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
             className="flex items-center gap-2 px-4 py-2 bg-brand-blue text-white rounded-lg hover:bg-brand-blue-bright transition-all shadow-[0_0_20px_rgba(96,165,250,0.4)] hover:shadow-[0_0_30px_rgba(96,165,250,0.6)] border border-brand-blue/50"
           >
             <Download size={16} />
-            Download
+            {language === "ar" ? "تحميل" : "Download"}
           </button>
         )}
 
@@ -157,7 +159,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
           className="flex items-center gap-2 px-4 py-2 border-2 border-brand-gold/40 text-brand-gold rounded-lg hover:bg-brand-gold/10 hover:border-brand-gold hover:text-brand-gold-bright hover:shadow-[0_0_20px_rgba(251,191,36,0.3)] transition-all duration-300"
         >
           <Eye size={16} />
-          View
+          {language === "ar" ? "عرض" : "View"}
         </button>
       </div>
     </div>

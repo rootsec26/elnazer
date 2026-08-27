@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Bell, X, Check, Trash2, Settings, FileText, Newspaper, HelpCircle, Lock, Gift, BookOpen, AlertTriangle, Trophy, Clock, Sparkles, ExternalLink, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNotifications, Notification } from '../hooks/useNotificationsNew';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface NotificationBellProps {
   onNavigate: (page: string, id?: string) => void;
@@ -24,13 +25,14 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 const priorityColors: Record<string, { bg: string; text: string; border: string }> = {
-  urgent: { bg: 'bg-red-500/20', text: 'text-red-400', border: 'border-red-500/30' },
-  high: { bg: 'bg-orange-500/20', text: 'text-orange-400', border: 'border-orange-500/30' },
-  normal: { bg: 'bg-brand-gold/20', text: 'text-brand-gold', border: 'border-brand-gold/30' },
-  low: { bg: 'bg-gray-500/20', text: 'text-gray-400', border: 'border-gray-500/30' }
+  urgent: { bg: 'bg-red-100', text: 'text-red-700', border: 'border-red-200' },
+  high: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-200' },
+  normal: { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-200' },
+  low: { bg: 'bg-slate-100', text: 'text-slate-500', border: 'border-slate-200' }
 };
 
 export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBellProps) {
+  const { language, t, dir } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -72,7 +74,12 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
     }
 
     if (notification.action_url && notification.action_type === 'navigate') {
-      onNavigate(notification.action_url);
+      // action_url is a full path (e.g. "/quiz-play/123"); split it into
+      // page + id segments so the parent handler doesn't build "//..." routes
+      const segments = notification.action_url.split('/').filter(Boolean);
+      if (segments.length > 0) {
+        onNavigate(segments[0], segments.length > 1 ? segments.slice(1).join('/') : undefined);
+      }
       setIsOpen(false);
     } else if (notification.action_url && notification.action_type === 'external') {
       window.open(notification.action_url, '_blank');
@@ -88,11 +95,11 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
 
-    if (minutes < 1) return 'Just now';
-    if (minutes < 60) return `${minutes}m ago`;
-    if (hours < 24) return `${hours}h ago`;
-    if (days < 7) return `${days}d ago`;
-    return date.toLocaleDateString('en-US');
+    if (minutes < 1) return language === "ar" ? "الآن" : "Just now";
+    if (minutes < 60) return language === "ar" ? `منذ ${minutes} دقيقة` : `${minutes}m ago`;
+    if (hours < 24) return language === "ar" ? `منذ ${hours} ساعة` : `${hours}h ago`;
+    if (days < 7) return language === "ar" ? `منذ ${days} يوم` : `${days}d ago`;
+    return date.toLocaleDateString(language === "ar" ? "ar-EG" : "en-US");
   };
 
   const getIcon = (iconType: string) => {
@@ -106,9 +113,9 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400/60 hover:text-blue-600 text-slate-500 transition-all duration-300 group dark:bg-[#111111] dark:border-gray-800 dark:text-brand-gray dark:hover:border-brand-gold/50 dark:hover:text-brand-gold"
+        className="relative p-2.5 rounded-xl bg-white border border-slate-200 hover:border-amber-400/60 hover:text-amber-600 text-slate-500 transition-all duration-300 group"
       >
-        <Bell className="w-5 h-5 group-hover:text-blue-600 dark:group-hover:text-brand-gold transition-colors" />
+        <Bell className="w-5 h-5 group-hover:text-amber-600 transition-colors" />
 
         {/* Unread Badge */}
         <AnimatePresence>
@@ -117,7 +124,7 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="absolute -top-1 -right-1 min-w-[20px] h-5 bg-brand-gold text-black text-xs font-bold rounded-full flex items-center justify-center px-1.5"
+              className="absolute -top-1 -end-1 min-w-[20px] h-5 bg-amber-500 text-white text-xs font-bold rounded-full flex items-center justify-center px-1.5"
             >
               {unreadCount > 99 ? '99+' : unreadCount}
             </motion.div>
@@ -126,7 +133,7 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
 
         {/* Glow effect when unread */}
         {unreadCount > 0 && (
-          <div className="absolute inset-0 rounded-xl bg-brand-gold/20 animate-pulse" />
+          <div className="absolute inset-0 rounded-xl bg-amber-400/20 animate-pulse" />
         )}
       </button>
 
@@ -138,25 +145,27 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="absolute left-1/2 top-full z-[60] mt-3 w-[min(92vw,26rem)] -translate-x-1/2 rounded-3xl border border-gray-800 bg-[#111111] shadow-2xl shadow-black/50 sm:left-auto sm:right-0 sm:translate-x-0"
+            className="absolute left-1/2 top-full z-40 mt-3 w-[min(92vw,26rem)] -translate-x-1/2 rounded-2xl border border-amber-200/60 bg-white/95 backdrop-blur-md shadow-xl sm:start-auto sm:end-0 sm:translate-x-0"
           >
-            <div className="max-h-[82vh] overflow-hidden rounded-3xl">
+            <div className="max-h-[82vh] overflow-hidden rounded-2xl">
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="w-full bg-[#111111]"
+                className="w-full bg-white/95"
               >
                 {/* Header */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800 bg-[#0a0a0a]">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-amber-100 bg-amber-50/50">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-brand-gold/20 flex items-center justify-center">
-                      <Bell className="w-4 h-4 text-brand-gold" />
+                    <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center">
+                      <Bell className="w-4 h-4 text-amber-600" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-white text-sm">Notifications</h3>
+                      <h3 className="font-bold text-slate-800 text-sm">{language === "ar" ? "الإشعارات" : "Notifications"}</h3>
                       {unreadCount > 0 && (
-                        <p className="text-xs text-brand-gold">{unreadCount} unread</p>
+                        <p className="text-xs text-amber-600">
+                          {language === "ar" ? `${unreadCount} غير مقروء` : `${unreadCount} unread`}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -164,8 +173,8 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                     {unreadCount > 0 && (
                       <button
                         onClick={markAllAsRead}
-                        className="p-2 text-brand-gray hover:text-brand-gold hover:bg-brand-gold/10 rounded-lg transition-colors"
-                        title="Mark all as read"
+                        className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                        title={language === "ar" ? "تحديد الكل كمقروء" : "Mark all as read"}
                       >
                         <Check className="w-4 h-4" />
                       </button>
@@ -176,15 +185,15 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                           setIsOpen(false);
                           onOpenSettings();
                         }}
-                        className="p-2 text-brand-gray hover:text-brand-gold hover:bg-brand-gold/10 rounded-lg transition-colors"
-                        title="Notification Settings"
+                        className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                        title={language === "ar" ? "إعدادات الإشعارات" : "Notification Settings"}
                       >
                         <Settings className="w-4 h-4" />
                       </button>
                     )}
                     <button
                       onClick={() => setIsOpen(false)}
-                      className="p-2 text-brand-gray hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                      className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -195,18 +204,18 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                 <div className="max-h-[70vh] overflow-y-auto">
                   {loading ? (
                     <div className="p-8 text-center">
-                      <div className="w-8 h-8 border-2 border-brand-gold/30 border-t-brand-gold rounded-full animate-spin mx-auto mb-3" />
-                      <p className="text-brand-gray text-sm">Loading...</p>
+                      <div className="w-8 h-8 border-2 border-amber-300 border-t-amber-500 rounded-full animate-spin mx-auto mb-3" />
+                      <p className="text-slate-500 text-sm">{language === "ar" ? "جاري التحميل..." : "Loading..."}</p>
                     </div>
                   ) : notifications.length === 0 ? (
                     <div className="p-8 text-center">
-                      <div className="w-16 h-16 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <Bell className="w-8 h-8 text-gray-600" />
+                      <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Bell className="w-8 h-8 text-amber-600" />
                       </div>
-                      <p className="text-brand-gray text-sm">No notifications</p>
+                      <p className="text-slate-600 text-sm">{language === "ar" ? "لا توجد إشعارات" : "No notifications"}</p>
                     </div>
                   ) : (
-                    <div className="divide-y divide-gray-800">
+                    <div className="divide-y divide-amber-100/70">
                       {notifications.map((notification) => {
                         const priorityStyle = priorityColors[notification.priority] || priorityColors.normal;
                         const IconComponent = () => getIcon(notification.icon_type);
@@ -216,8 +225,8 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                             key={notification.id}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className={`group relative p-4 hover:bg-white/5 transition-colors cursor-pointer ${
-                              !notification.is_read ? 'bg-brand-gold/5' : ''
+                            className={`group relative p-4 hover:bg-amber-50/60 transition-colors cursor-pointer ${
+                              !notification.is_read ? 'bg-amber-50/80' : ''
                             }`}
                             onClick={() => handleNotificationClick(notification)}
                           >
@@ -233,24 +242,24 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-start justify-between gap-2">
                                   <h4 className={`font-semibold text-sm truncate ${
-                                    notification.is_read ? 'text-white' : 'text-brand-gold'
+                                    notification.is_read ? 'text-slate-800' : 'text-amber-600'
                                   }`}>
                                     {notification.title}
                                   </h4>
-                                  <span className="text-xs text-brand-gray whitespace-nowrap shrink-0">
+                                  <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">
                                     {formatTime(notification.created_at)}
                                   </span>
                                 </div>
-                                <p className="text-brand-gray text-sm mt-1 line-clamp-2">
+                                <p className="text-slate-500 text-sm mt-1 line-clamp-2">
                                   {notification.message}
                                 </p>
 
                                 {/* Action indicator */}
                                 {notification.action_url && (
-                                  <div className="flex items-center gap-1 mt-2 text-brand-gold text-xs">
+                                  <div className="flex items-center gap-1 mt-2 text-amber-600 text-xs">
                                     <ExternalLink className="w-3 h-3" />
-                                    <span>Click to view</span>
-                                    <ChevronRight className="w-3 h-3" />
+                                    <span>{language === "ar" ? "اضغط للعرض" : "Click to view"}</span>
+                                    <ChevronRight className="w-3 h-3 rtl:-scale-x-100" />
                                   </div>
                                 )}
                               </div>
@@ -261,7 +270,7 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                                   e.stopPropagation();
                                   deleteNotification(notification.id);
                                 }}
-                                className="opacity-0 group-hover:opacity-100 p-1.5 text-brand-gray hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
+                                className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -269,7 +278,7 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
 
                             {/* Unread indicator */}
                             {!notification.is_read && (
-                              <div className="absolute top-4 left-2 w-2 h-2 bg-brand-gold rounded-full" />
+                              <div className="absolute top-4 start-2 w-2 h-2 bg-amber-500 rounded-full" />
                             )}
                           </motion.div>
                         );
@@ -279,15 +288,15 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                 </div>
 
                 {/* Footer */}
-                <div className="px-4 py-3 border-t border-gray-800 bg-[#0a0a0a]">
+                <div className="px-4 py-3 border-t border-amber-100 bg-amber-50/40">
                   <button
                     onClick={() => {
                       setIsOpen(false);
                       onNavigate('notifications');
                     }}
-                    className="w-full py-2 text-center text-brand-gold hover:text-brand-gold-bright text-sm font-medium hover:bg-brand-gold/10 rounded-lg transition-colors"
+                    className="w-full py-2 text-center text-amber-600 hover:text-amber-700 text-sm font-medium bg-amber-50/50 hover:bg-amber-100/60 rounded-lg transition-colors"
                   >
-                    View all notifications
+                    {language === "ar" ? "عرض كل الإشعارات" : "View all notifications"}
                   </button>
                 </div>
               </motion.div>

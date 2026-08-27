@@ -1,84 +1,242 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import { useLanguage } from "../contexts/LanguageContext";
+
+// Fail-safe: if the code exchange hasn't produced a session within this window,
+// force-redirect home so the user is never stuck on this screen.
+const FAIL_SAFE_TIMEOUT_MS = 2500;
+// The account-existence validation must never leave the user stranded; if it
+// hasn't resolved within this window we fail OPEN (redirect home) so legitimate
+// users are not blocked by a slow/transient DB error.
+const VALIDATION_TIMEOUT_MS = 8000;
+
+const AUTH_MODE_KEY = "auth_mode";
 
 export default function AuthCallbackPage() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [status, setStatus] = useState("Completing your sign-in...");
+  const { language, dir } = useLanguage();
+  const [status, setStatus] = useState(
+    language === "ar"
+      ? "جاري إكمال تسجيل الدخول..."
+      : "Completing your sign-in..."
+  );
+  const completedRef = useRef(false);
+  const sessionHandledRef = useRef(false);
 
   useEffect(() => {
-    const errorMessage =
-      searchParams.get("error_description") || searchParams.get("error");
-
-    if (errorMessage) {
-      setStatus("Sign-in failed: " + errorMessage);
-      const timer = window.setTimeout(
-        () => navigate("/login", { replace: true }),
-        3000
-      );
-      return () => window.clearTimeout(timer);
-    }
-
-    let isMounted = true;
-
+    let mounted = true;
+    let failSafeTimer: ReturnType<typeof setTimeout> | null = null;
     let authSubscription: { unsubscribe: () => void } | null = null;
 
-    const checkSession = async () => {
-      // First check if session already exists (auto-exchange may have completed)
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (session) {
-        if (!isMounted) return;
-        setStatus("Sign-in complete. Redirecting...");
-        navigate("/", { replace: true });
+    const goHome = () => {
+      if (!mounted || completedRef.current) return;
+      completedRef.current = true;
+      if (failSafeTimer) clearTimeout(failSafeTimer);
+      if (authSubscription) authSubscription.unsubscribe();
+
+      setStatus(
+        language === "ar"
+          ? "اكتمل تسجيل الدخول. جاري إعادة التوجيه..."
+          : "Sign-in complete. Redirecting..."
+      );
+
+      // Hard navigation guarantees every layer (cookies, middleware, app
+      // bootstrap) reads the freshly-persisted session on a clean load,
+      // which eliminates the "stuck until manual refresh" bug.
+      window.location.replace("/");
+    };
+
+    const clearAuthMode = () => {
+      try {
+        sessionStorage.removeItem(AUTH_MODE_KEY);
+      } catch {
+        // best-effort
+      }
+    };
+
+    // Determine whether this OAuth return originated from /login (signin) or
+    // /signup (signup). sessionStorage is the primary carrier (it survives the
+    // same-tab Google redirect and cannot be stripped by Supabase's URL
+    // cleanup); the redirect URL's `mode` query param is the fallback.
+    // Anything unmarked defaults to "signup" (legacy permissive behavior).
+    const resolveAuthMode = (): "signin" | "signup" => {
+      const urlMode = new URLSearchParams(window.location.search).get("mode");
+      let storedMode: string | null = null;
+      try {
+        storedMode = sessionStorage.getItem(AUTH_MODE_KEY);
+      } catch {
+        // best-effort
+      }
+      if (urlMode === "signin" || storedMode === "signin") return "signin";
+      return "signup";
+    };
+
+    // Is this email a registered platform account? profiles is the platform's
+    // user registry (populated by the on_auth_user_created trigger + the signup
+    // flow below). RLS permits any authenticated user to read profiles. We use
+    // limit(1) (not maybeSingle) so a duplicate-email edge case can't throw
+    // and accidentally bypass the gate.
+    const emailHasProfile = async (user: User): Promise<boolean> => {
+      if (!user.email) return false;
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("email", user.email)
+        .limit(1);
+      if (error) throw error;
+      return !!data?.length;
+    };
+
+    // Defensive profile creation for brand-new Google sign-ups. The DB trigger
+    // normally handles this; the upsert guarantees the record exists even if
+    // the trigger is absent/misbehaving in a given environment.
+    const ensureGoogleProfile = async (user: User) => {
+      const meta: Record<string, any> = user.user_metadata || {};
+      const firstName = meta.first_name as string | undefined;
+      const lastName = meta.last_name as string | undefined;
+      const fullName =
+        (meta.full_name as string) ||
+        (meta.name as string) ||
+        (firstName && lastName ? `${firstName} ${lastName}` : null) ||
+        user.email?.split("@")[0] ||
+        null;
+      const username = user.email?.split("@")[0]?.toLowerCase() || null;
+
+      const { error } = await supabase
+        .from("profiles")
+        .upsert(
+          {
+            id: user.id,
+            email: user.email,
+            username,
+            full_name: fullName,
+            avatar_url: (meta.avatar_url as string) || null,
+          },
+          { onConflict: "id" }
+        );
+      if (error) throw error;
+    };
+
+    // Core gate: after the PKCE/hash exchange lands a session, apply the
+    // strict sign-in vs. sign-up rule BEFORE entering the platform.
+    const handleAuthenticatedSession = async (session: Session) => {
+      if (!session.user || sessionHandledRef.current || completedRef.current) {
+        return;
+      }
+      sessionHandledRef.current = true;
+      // We have a session — the fail-safe is no longer needed; routing is
+      // decided deterministically by the validation below.
+      if (failSafeTimer) {
+        clearTimeout(failSafeTimer);
+        failSafeTimer = null;
+      }
+
+      const mode = resolveAuthMode();
+
+      // Resolve profile existence. A `null` result means the validation/debounce
+      // window elapsed — we FAIL OPEN rather than wrongly blocking a user.
+      let exists = false;
+      try {
+        const resolved = await Promise.race([
+          emailHasProfile(session.user).then((found) => ({ found }) as const),
+          new Promise<null>((resolve) =>
+            setTimeout(() => resolve(null), VALIDATION_TIMEOUT_MS)
+          ),
+        ]);
+        if (resolved === null) {
+          console.warn("Profile validation timed out; allowing sign-in.");
+          clearAuthMode();
+          goHome();
+          return;
+        }
+        exists = resolved.found;
+      } catch {
+        // DB validation failed unexpectedly — fail OPEN so legitimate existing
+        // users are never stranded by a transient error.
+        console.error("Profile existence check failed; allowing sign-in:", session.user?.email || session.user?.id);
+        clearAuthMode();
+        goHome();
         return;
       }
 
-      // Session not ready yet — wait for it via onAuthStateChange
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange((event, newSession) => {
-        if (newSession && isMounted) {
-          setStatus("Sign-in complete. Redirecting...");
-          navigate("/", { replace: true });
+      // Missing profile during a SIGN-IN → abort the sign-in session entirely.
+      if (mode === "signin" && !exists) {
+        setStatus(
+          language === "ar"
+            ? "الحساب غير موجود. جاري تحويلك لإنشاء حساب جديد..."
+            : "Account not found. Redirecting to sign up..."
+        );
+        try {
+          await supabase.auth.signOut();
+        } catch {
+          // Best-effort revoke; cookies are still cleared below by the app.
         }
+        clearAuthMode();
+        window.location.replace("/signup?notRegistered=1");
+        return;
+      }
+
+      if (mode === "signup" && !exists) {
+        try {
+          await ensureGoogleProfile(session.user);
+        } catch (err) {
+          console.error("Failed to create profile for new Google sign-up:", err);
+        }
+      }
+
+      clearAuthMode();
+      goHome();
+    };
+
+    // Fires the moment the PKCE/hash exchange lands a session.
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+      if (
+        session &&
+        (event === "SIGNED_IN" ||
+          event === "INITIAL_SESSION" ||
+          event === "TOKEN_REFRESHED")
+      ) {
+        handleAuthenticatedSession(session);
+      }
+    });
+    authSubscription = subscription;
+
+    // Instant check — covers sessions exchanged before this component mounted.
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        if (!mounted) return;
+        if (session) handleAuthenticatedSession(session);
+      })
+      .catch(() => {
+        // Exchange failure falls through to the fail-safe redirect below.
       });
 
-      authSubscription = subscription;
-    };
-
-    checkSession();
-
-    // Safety timeout: if no session after 10s, go to login with clear message
-    const safetyTimer = window.setTimeout(() => {
-      if (isMounted) {
-        setStatus("Sign-in timed out. Redirecting to login...");
-        setTimeout(() => {
-          if (isMounted) {
-            navigate("/login", { replace: true });
-          }
-        }, 1500);
-      }
-    }, 10000);
+    // Absolute safety net: never leave the user waiting on this screen.
+    failSafeTimer = setTimeout(goHome, FAIL_SAFE_TIMEOUT_MS);
 
     return () => {
-      isMounted = false;
-      window.clearTimeout(safetyTimer);
-      if (authSubscription) {
-        authSubscription.unsubscribe();
-      }
+      mounted = false;
+      if (failSafeTimer) clearTimeout(failSafeTimer);
+      if (authSubscription) authSubscription.unsubscribe();
     };
-  }, [navigate, searchParams]);
+  }, [language]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#050505] text-blue-100">
-      <div className="rounded-2xl border border-blue-500/30 bg-black/90 p-8 text-center shadow-[0_0_30px_rgba(59,130,246,0.25)]">
-        <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-b-2 border-blue-400" />
-        <p className="text-lg font-semibold text-blue-200">{status}</p>
-        <p className="mt-2 text-sm text-blue-300/80">
-          This page will redirect you automatically.
+    <div
+      dir={dir}
+      className="bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 min-h-[calc(100vh-80px)] flex items-center justify-center p-4"
+    >
+      <div className="bg-white/90 backdrop-blur-md border border-amber-200/80 shadow-xl rounded-3xl p-8 max-w-sm w-full text-center flex flex-col items-center gap-4">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-amber-500 border-t-transparent" />
+        <p className="text-lg font-semibold text-amber-900">{status}</p>
+        <p className="text-sm text-amber-700/70">
+          {language === "ar"
+            ? "سيتم إعادة توجيهك تلقائياً."
+            : "This page will redirect you automatically."}
         </p>
       </div>
     </div>

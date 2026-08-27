@@ -4,6 +4,7 @@ import { StickyNote, Plus, Clock, Sparkles, BookOpen } from 'lucide-react';
 import { VideoNoteModal } from './VideoNoteModal';
 import { useVideoNotes } from '../hooks/useVideoNotes';
 import { toast } from 'react-hot-toast';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface VideoNoteButtonProps {
   videoId: string;
@@ -30,6 +31,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
   variant = 'floating',
   className = ''
 }) => {
+  const { language, t, dir } = useLanguage();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const { formatTimestamp, addNote } = useVideoNotes();
@@ -67,7 +69,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
         colorTag: noteData.colorTag
       });
 
-      toast.success('Note saved successfully!', {
+      toast.success(language === 'ar' ? 'تم حفظ الملاحظة بنجاح!' : 'Note saved successfully!', {
         icon: '📝',
         style: {
           background: '#1a1a1a',
@@ -79,9 +81,9 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
       onNoteAdded?.();
     } catch (err) {
       console.error('Error saving note:', err);
-      toast.error('Failed to save note');
+      toast.error(language === 'ar' ? 'فشل حفظ الملاحظة' : 'Failed to save note');
     }
-  }, [addNote, videoId, videoTitle, courseId, courseName, chapterId, chapterName, currentTime, onNoteAdded]);
+  }, [addNote, videoId, videoTitle, courseId, courseName, chapterId, chapterName, currentTime, onNoteAdded, language]);
 
   // Floating variant - Fixed button near video
   if (variant === 'floating') {
@@ -102,7 +104,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
             <StickyNote className="w-5 h-5" />
           </motion.div>
           
-          <span className="hidden sm:inline">Add Note</span>
+          <span className="hidden sm:inline">{language === 'ar' ? 'إضافة ملاحظة' : 'Add Note'}</span>
           
           {/* Timestamp badge */}
           <motion.span
@@ -162,7 +164,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
           className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-800/80 border border-gray-700/50 text-gray-300 hover:text-amber-400 hover:border-amber-500/30 transition-colors ${className}`}
         >
           <Plus className="w-4 h-4 group-hover:text-amber-400" />
-          <span className="text-sm">Note</span>
+          <span className="text-sm">{language === 'ar' ? 'ملاحظة' : 'Note'}</span>
           <span className="text-xs text-gray-500 font-mono border-l border-gray-700 pl-2 ml-1">
             {formattedTime}
           </span>
@@ -187,7 +189,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
         onClick={handleOpenModal}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
-        title={`Add note at ${formattedTime}`}
+        title={language === 'ar' ? `إضافة ملاحظة عند ${formattedTime}` : `Add note at ${formattedTime}`}
         className={`group relative p-2.5 rounded-xl bg-gray-800/80 border border-gray-700/50 text-gray-400 hover:text-amber-400 hover:border-amber-500/50 hover:bg-gray-800 transition-all ${className}`}
       >
         <StickyNote className="w-4 h-4" />
@@ -216,6 +218,7 @@ export const VideoNotesIndicator: React.FC<{
   currentTime: number;
   onNoteClick: (time: number) => void;
 }> = ({ videoId, currentTime, onNoteClick }) => {
+  const { language, t, dir } = useLanguage();
   const [nearbyNotes, setNearbyNotes] = React.useState<number>(0);
   const { getNotesAtTimestamp } = useVideoNotes();
 
@@ -239,7 +242,7 @@ export const VideoNotesIndicator: React.FC<{
       className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-400 text-sm hover:bg-amber-500/30 transition-colors"
     >
       <BookOpen className="w-4 h-4" />
-      <span>{nearbyNotes} note{nearbyNotes > 1 ? 's' : ''} nearby</span>
+      <span>{language === 'ar' ? `${nearbyNotes} ملاحظة قريبة` : `${nearbyNotes} note${nearbyNotes > 1 ? 's' : ''} nearby`}</span>
     </motion.button>
   );
 };

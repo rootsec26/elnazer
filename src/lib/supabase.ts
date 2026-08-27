@@ -526,37 +526,13 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
         .single();
 
       let user: { id: string; email: string | undefined; } | null = userFromProfiles;
-      let userError: any = userFromProfilesError;
 
-      if (userError || !user) {
-        // If not found in profiles, try auth.users table as fallback
-        const { data: authUser, error: authError } = await supabase.auth.admin.getUserByEmail(email);
-        if (authError || !authUser?.user) {
-          return { success: false, error: 'Email not registered in the system' };
-        }
-
-        // Check if user exists in profiles, if not create a basic profile
-        const { data: existingProfile } = await supabase
-          .from('profiles')
-          .select('id')
-          .eq('id', authUser.user.id)
-          .single();
-
-        if (!existingProfile) {
-          // Create basic profile
-          await supabase.from('profiles').insert({
-            id: authUser.user.id,
-            email: authUser.user.email,
-            username: authUser.user.email?.split('@')[0] || 'user'
-          });
-        }
-
-        // Use auth user data for consistency
-        user = { id: authUser.user.id, email: authUser.user.email };
-      }
-
-      if (!user?.id) {
-        return { success: false, error: 'User ID not found' };
+      // NOTE: auth.admin.* (GoTrueAdminApi) requires a service-role key and is
+      // not available on the browser client — calling getUserByEmail() here
+      // throws at runtime. The profiles table is the authoritative lookup
+      // source for email → user resolution from the client.
+      if (userFromProfilesError || !user?.id) {
+        return { success: false, error: 'Email not registered in the system' };
       }
 
       // Generate token and expiry (24 hours from now)

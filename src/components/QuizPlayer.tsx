@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { quizService } from "../lib/quiz";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { LatexRenderer } from "./LatexRenderer";
 import { QuizImage } from "./quiz/QuizImage";
@@ -25,6 +26,7 @@ interface QuizPlayerProps {
 }
 
 export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
+  const { language, t, dir } = useLanguage();
   const { user } = useAuth();
   const { trackEvent } = useAnalytics();
 
@@ -317,7 +319,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
         console.log("[QuizPlayer] Submission persisted via direct insert fallback");
       } catch (err) {
         console.error("[QuizPlayer] Fallback submission also failed — attempt not saved:", err);
-        toast.error("We couldn't save your attempt. Please check your connection and try again.");
+        toast.error(language === "ar" ? "تعذر حفظ محاولتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى." : "We couldn't save your attempt. Please check your connection and try again.");
       }
     }
 
@@ -353,7 +355,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     if (onComplete) {
       onComplete(finalScore);
     } else if (!saved && user) {
-      toast.warning("Your attempt could not be saved.");
+      toast.error(language === "ar" ? "تعذر حفظ محاولتك." : "Your attempt could not be saved.");
     }
 
     // Mark quiz completion in content_progress for sequential unlocking
@@ -390,7 +392,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
           <div className="absolute inset-0 border-4 border-indigo-500 rounded-full border-t-transparent animate-spin"></div>
         </div>
         <p className="text-zinc-400 animate-pulse font-medium">
-          Preparing quiz...
+          {language === "ar" ? "جاري تجهيز الاختبار..." : "Preparing quiz..."}
         </p>
       </div>
     );
@@ -409,20 +411,20 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
           {/* Title */}
           <h2 className="text-2xl font-black text-zinc-50 mb-3">
-            Attempt Limit Reached!
+            {language === "ar" ? "تم الوصول إلى الحد الأقصى للمحاولات!" : "Attempt Limit Reached!"}
           </h2>
 
           {/* Message */}
           <p className="text-zinc-400 mb-4 max-w-sm mx-auto leading-relaxed">
-            You have used all <span className="font-bold text-amber-400">{attemptBlocked.maxAttempts}</span> allowed attempt{attemptBlocked.maxAttempts !== 1 ? 's' : ''} for this quiz.
+            {language === "ar" ? "لقد استخدمت جميع المحاولات المسموحة" : "You have used all"} <span className="font-bold text-amber-400">{attemptBlocked.maxAttempts}</span> {language === "ar" ? "لهذا الاختبار." : `allowed attempt${attemptBlocked.maxAttempts !== 1 ? 's' : ''} for this quiz.`}
           </p>
           <p className="text-zinc-500 text-sm mb-3">
-            Please contact your instructor if you believe this is an error.
+            {language === "ar" ? "يرجى التواصل مع مدرسك إذا كنت تعتقد أن هذا خطأ." : "Please contact your instructor if you believe this is an error."}
           </p>
 
           {/* Attempts Counter */}
           <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-slate-800/60 rounded-xl border border-slate-700/50 mb-8">
-            <span className="text-xs text-zinc-500 uppercase tracking-wider font-medium">Attempts</span>
+            <span className="text-xs text-zinc-500 uppercase tracking-wider font-medium">{language === "ar" ? "المحاولات" : "Attempts"}</span>
             <span className="text-sm font-bold text-zinc-300">{attemptBlocked.attemptsUsed}</span>
             <span className="text-zinc-600">/</span>
             <span className="text-sm font-bold text-zinc-300">{attemptBlocked.maxAttempts}</span>
@@ -434,7 +436,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
               onClick={onClose}
               className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-semibold hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg shadow-indigo-600/25 active:scale-[0.98]"
             >
-              Go Back to Course
+              {language === "ar" ? "العودة إلى الكورس" : "Go Back to Course"}
             </button>
           </div>
         </div>
@@ -447,16 +449,16 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
       <div className="text-center p-12 bg-rose-950/20 rounded-2xl border border-rose-500/30">
         <XCircle className="w-12 h-12 text-rose-400 mx-auto mb-4" />
         <h3 className="text-xl font-bold text-rose-200 mb-2">
-          Failed to Load Quiz
+          {language === "ar" ? "فشل تحميل الاختبار" : "Failed to Load Quiz"}
         </h3>
         <p className="text-rose-300/70 mb-6">
-          {loadError ? `Reason: ${loadError}` : 'An error occurred while loading the quiz. Please try again.'}
+          {loadError ? (language === "ar" ? `السبب: ${loadError}` : `Reason: ${loadError}`) : (language === "ar" ? 'حدث خطأ أثناء تحميل الاختبار. يرجى المحاولة مرة أخرى.' : 'An error occurred while loading the quiz. Please try again.')}
         </p>
         <button
           onClick={loadQuiz}
           className="px-6 py-2 bg-rose-600 text-white rounded-xl hover:bg-rose-500 transition-all active:scale-95"
         >
-          Try Again
+          {language === "ar" ? "إعادة المحاولة" : "Try Again"}
         </button>
       </div>
     );
@@ -495,17 +497,17 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
             <Clock className="w-12 h-12 text-amber-400" />
           </div>
           <h2 className="text-3xl font-black text-zinc-50 mb-2">
-            Your exam has been submitted successfully!
+            {language === "ar" ? "تم إرسال اختبارك بنجاح!" : "Your exam has been submitted successfully!"}
           </h2>
           <p className="text-zinc-400 mb-8 font-medium text-lg">
-            Results will be released by the teacher later.
+            {language === "ar" ? "سيتم إصدار النتائج من قبل المعلم لاحقاً." : "Results will be released by the teacher later."}
           </p>
           {quiz.results_visibility_mode === "delayed" && (displaySettings?.results_visible_at || quiz.results_visible_at) && (
             <div className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 mb-8">
               <Clock className="w-5 h-5 text-amber-400" />
               <span className="text-amber-300 font-semibold">
-                Results will be available on{" "}
-                {new Date(displaySettings?.results_visible_at || quiz.results_visible_at).toLocaleDateString("en-US", {
+                {language === "ar" ? "ستتوفر النتائج يوم" : "Results will be available on"}{" "}
+                {new Date(displaySettings?.results_visible_at || quiz.results_visible_at).toLocaleDateString(language === "ar" ? "ar-EG" : "en-US", {
                   weekday: "long",
                   year: "numeric",
                   month: "long",
@@ -521,7 +523,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
               onClick={onClose}
               className="px-8 py-4 bg-slate-900 text-zinc-200 border border-slate-800 rounded-xl font-medium hover:bg-slate-800 transition-all active:scale-[0.98]"
             >
-              Back to Quizzes
+              {language === "ar" ? "العودة إلى الاختبارات" : "Back to Quizzes"}
             </button>
           </div>
         </div>
@@ -551,13 +553,13 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
             ) : (
               <XCircle className="w-4 h-4" />
             )}
-            {passed ? 'PASSED' : 'FAILED'}
+            {passed ? (language === "ar" ? 'ناجح' : 'PASSED') : (language === "ar" ? 'راسب' : 'FAILED')}
           </div>
           <h2 className="text-3xl font-black text-zinc-50 mb-2">
-            Quiz Complete!
+            {language === "ar" ? "اكتمل الاختبار!" : "Quiz Complete!"}
           </h2>
           <p className="text-zinc-400 font-medium">
-            {endedByTimeout ? "Time's up." : passed ? 'Excellent work! Keep it up.' : 'Keep practicing, you will improve.'}
+            {endedByTimeout ? (language === "ar" ? "انتهى الوقت." : "Time's up.") : passed ? (language === "ar" ? 'عمل رائع! واصل التقدم.' : 'Excellent work! Keep it up.') : (language === "ar" ? 'استمر في الممارسة، سوف تتحسن.' : 'Keep practicing, you will improve.')}
           </p>
         </div>
 
@@ -570,7 +572,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
                 {percentage}%
               </div>
               <div className="text-sm text-zinc-400 mt-2">
-                {score} / {questions.length} correct
+                {score} / {questions.length} {language === "ar" ? "إجابة صحيحة" : "correct"}
               </div>
             </div>
           </div>
@@ -582,7 +584,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
                 {percentage}%
               </div>
               <div className="text-xs text-zinc-400">
-                Accuracy
+                {language === "ar" ? "الدقة" : "Accuracy"}
               </div>
             </div>
             <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-center">
@@ -591,16 +593,16 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
                 {score}/{questions.length}
               </div>
               <div className="text-xs text-zinc-400">
-                Final Score
+                {language === "ar" ? "الدرجة النهائية" : "Final Score"}
               </div>
             </div>
             <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-center">
               <Timer className="w-5 h-5 text-violet-400 mx-auto mb-2" />
               <div className="text-2xl font-black text-zinc-50">
-                {timeTaken}s
+                {timeTaken}{language === "ar" ? " ثانية" : "s"}
               </div>
               <div className="text-xs text-zinc-400">
-                Time Taken
+                {language === "ar" ? "الوقت المستغرق" : "Time Taken"}
               </div>
             </div>
           </div>
@@ -609,7 +611,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
         {/* Interactive Answer Review Section */}
         {!visibilitySettings.showScoreOnly && visibilitySettings.showFullAnswers && (
           <div className="mb-10 text-left">
-            <h3 className="text-lg font-bold text-zinc-50 mb-4">Answer Review</h3>
+            <h3 className="text-lg font-bold text-zinc-50 mb-4">{language === "ar" ? "مراجعة الإجابات" : "Answer Review"}</h3>
             <div className="space-y-3">
               {questions.map((question: any, idx: number) => {
                 const answer = answers[idx];
@@ -620,10 +622,10 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
                 // answer keys during the exam itself.
                 const isCorrect = !!answer?.is_correct;
                 const chosenOption = answer
-                  ? question.options?.[answer.selected_option] || "No answer"
-                  : "Not answered";
+                  ? question.options?.[answer.selected_option] || (language === "ar" ? "لا إجابة" : "No answer")
+                  : (language === "ar" ? "لم تتم الإجابة" : "Not answered");
                 const correctOption =
-                  correctIdx != null ? question.options?.[correctIdx] ?? "Unknown" : "Unknown";
+                  correctIdx != null ? question.options?.[correctIdx] ?? (language === "ar" ? "غير معروف" : "Unknown") : (language === "ar" ? "غير معروف" : "Unknown");
 
                 return (
                   <div
@@ -635,14 +637,14 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
-                      <span className="text-sm font-bold text-zinc-300">Q{idx + 1}</span>
+                      <span className="text-sm font-bold text-zinc-300">{language === "ar" ? `س${idx + 1}` : `Q${idx + 1}`}</span>
                       {isCorrect ? (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
-                          <CheckCircle className="w-3.5 h-3.5" /> Correct
+                          <CheckCircle className="w-3.5 h-3.5" /> {language === "ar" ? "صحيح" : "Correct"}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-400">
-                          <XCircle className="w-3.5 h-3.5" /> Incorrect
+                          <XCircle className="w-3.5 h-3.5" /> {language === "ar" ? "خطأ" : "Incorrect"}
                         </span>
                       )}
                     </div>
@@ -653,22 +655,22 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
                       <div className="mb-2">
                         <QuizImage
                           src={question.image_url}
-                          alt={`Question ${idx + 1} illustration`}
+                          alt={language === "ar" ? `رسم توضيحي للسؤال ${idx + 1}` : `Question ${idx + 1} illustration`}
                           maxHeight="150px"
                         />
                       </div>
                     )}
                     <div className="text-xs space-y-1">
                       {!answer && (
-                        <p className="text-zinc-400">You did not answer this question.</p>
+                        <p className="text-zinc-400">{language === "ar" ? "لم تجب على هذا السؤال." : "You did not answer this question."}</p>
                       )}
                       {!isCorrect && answer && (
                         <p className="text-rose-300">
-                          Your answer: <span className="line-through">{chosenOption}</span> ✗
+                          {language === "ar" ? `إجابتك: ` : "Your answer: "}<span className="line-through">{chosenOption}</span> ✗
                         </p>
                       )}
                       <p className="text-emerald-300">
-                        Correct answer: {correctOption} ✓
+                        {language === "ar" ? `الإجابة الصحيحة: ${correctOption}` : `Correct answer: ${correctOption}`} ✓
                       </p>
                     </div>
                   </div>
@@ -695,13 +697,13 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
             className="flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg active:scale-[0.98]"
           >
             <RefreshCw className="w-5 h-5" />
-            Retake Quiz
+            {language === "ar" ? "إعادة الاختبار" : "Retake Quiz"}
           </button>
           <button
             onClick={onClose}
             className="px-8 py-3 bg-slate-900 text-zinc-200 border border-slate-800 rounded-xl font-medium hover:bg-slate-800 transition-all active:scale-[0.98]"
           >
-            Back to Course
+            {language === "ar" ? "العودة إلى الكورس" : "Back to Course"}
           </button>
         </div>
       </div>
@@ -725,7 +727,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
                 <Target className="w-3.5 h-3.5 text-amber-400" />
                 <span className="text-xs font-semibold text-amber-300">
-                  {quiz.max_attempts - attemptsUsed} of {quiz.max_attempts} attempts left
+                  {quiz.max_attempts - attemptsUsed} {language === "ar" ? "من" : "of"} {quiz.max_attempts} {language === "ar" ? "محاولات متبقية" : "attempts left"}
                 </span>
               </div>
             )}
@@ -747,12 +749,12 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
               {isSubmitting ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Submitting...
+                  {language === "ar" ? "جاري الإرسال..." : "Submitting..."}
                 </>
               ) : (
                 <>
                   <Check className="w-4 h-4" />
-                  Finish Quiz
+                  {language === "ar" ? "إنهاء الاختبار" : "Finish Quiz"}
                 </>
               )}
             </button>
@@ -777,7 +779,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
               {currentQuestionIndex + 1}
             </div>
             <span className="text-sm font-bold text-zinc-400 uppercase tracking-wider">
-              Question {currentQuestionIndex + 1} of {questions.length}
+              {language === "ar" ? `السؤال ${currentQuestionIndex + 1} من ${questions.length}` : `Question ${currentQuestionIndex + 1} of ${questions.length}`}
             </span>
           </div>
 
@@ -794,7 +796,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
             <div className="mb-8">
               <QuizImage
                 src={currentQuestion.image_url}
-                alt="Question illustration"
+                alt={language === "ar" ? "رسم توضيحي للسؤال" : "Question illustration"}
                 maxHeight="400px"
               />
             </div>
@@ -859,7 +861,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
               className="flex items-center gap-2 px-6 py-3 bg-slate-900 text-zinc-200 border border-slate-800 rounded-xl font-medium hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all active:scale-[0.98]"
             >
               <ArrowRight className="w-4 h-4 rotate-180" />
-              <span>Previous</span>
+              <span>{language === "ar" ? "السابق" : "Previous"}</span>
             </button>
 
             {!isAnswered ? (
@@ -868,7 +870,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
                 disabled={selectedOption === null}
                 className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg transform active:scale-[0.98]"
               >
-                Submit Answer
+                {language === "ar" ? "إرسال الإجابة" : "Submit Answer"}
               </button>
             ) : (
               <button
@@ -879,14 +881,14 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
                 {isSubmitting ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Submitting...
+                    {language === "ar" ? "جاري الإرسال..." : "Submitting..."}
                   </>
                 ) : (
                   <>
                     <span>
                       {currentQuestionIndex === questions.length - 1
-                        ? "Submit Quiz"
-                        : "Next Question"}
+                        ? (language === "ar" ? "إرسال الاختبار" : "Submit Quiz")
+                        : (language === "ar" ? "السؤال التالي" : "Next Question")}
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </>

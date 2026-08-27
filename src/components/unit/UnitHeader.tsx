@@ -1,4 +1,5 @@
 import { BookOpen, Lock, ArrowRight } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface UnitHeaderProps {
   unitName: string;
@@ -7,6 +8,7 @@ interface UnitHeaderProps {
 }
 
 export default function UnitHeader({ unitName, levelName, hasAccess }: UnitHeaderProps) {
+  const { language, t, dir } = useLanguage();
   return (
     <div className="relative overflow-hidden rounded-2xl border border-zinc-800/60">
       <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black" />
@@ -17,7 +19,7 @@ export default function UnitHeader({ unitName, levelName, hasAccess }: UnitHeade
       <div className="relative z-10 p-8">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-zinc-500 mb-6">
-          <span className="hover:text-amber-400 cursor-pointer transition-colors">Home</span>
+          <span className="hover:text-amber-400 cursor-pointer transition-colors">{language === "ar" ? "الرئيسية" : "Home"}</span>
           <span className="text-zinc-600">/</span>
           <span className="hover:text-amber-400 cursor-pointer transition-colors">{levelName}</span>
           <span className="text-zinc-600">/</span>
@@ -35,7 +37,7 @@ export default function UnitHeader({ unitName, levelName, hasAccess }: UnitHeade
                 {unitName}
               </h1>
               <p className="text-zinc-400 text-sm">
-                {levelName} &bull; English Subject
+                {levelName} &bull; {language === "ar" ? "مادة اللغة الإنجليزية" : "English Subject"}
               </p>
             </div>
           </div>
@@ -43,7 +45,7 @@ export default function UnitHeader({ unitName, levelName, hasAccess }: UnitHeade
           {!hasAccess && (
             <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl">
               <Lock className="w-4 h-4 text-amber-400" />
-              <span className="text-amber-400 text-sm font-medium">Premium Content</span>
+              <span className="text-amber-400 text-sm font-medium">{language === "ar" ? "محتوى متميز" : "Premium Content"}</span>
             </div>
           )}
         </div>

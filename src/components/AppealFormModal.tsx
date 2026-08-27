@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Flag, X } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage, type TranslationKey } from "../contexts/LanguageContext";
 import { useNotifications } from "../hooks/useNotifications";
 import { AppealInsert } from "../types/database";
 import { sanitizeTextInput, validateSafeText } from "../utils/sanitize";
@@ -22,18 +23,19 @@ export function AppealFormModal({
   contentTitle,
 }: AppealFormModalProps) {
   const { displayName } = useAuth();
+  const { t } = useLanguage();
   const { notifyAdmins } = useNotifications();
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  const appealReasons = [
-    { value: "inaccurate_content", label: "Inaccurate content" },
-    { value: "copyright_violation", label: "Copyright violation" },
-    { value: "inappropriate_content", label: "Inappropriate content" },
-    { value: "spam", label: "Spam or promotional content" },
-    { value: "other", label: "Other reason" },
+  const appealReasons: { value: string; labelKey: TranslationKey }[] = [
+    { value: "inaccurate_content", labelKey: "appeal.reason.inaccurate" },
+    { value: "copyright_violation", labelKey: "appeal.reason.copyright" },
+    { value: "inappropriate_content", labelKey: "appeal.reason.inappropriate" },
+    { value: "spam", labelKey: "appeal.reason.spam" },
+    { value: "other", labelKey: "appeal.reason.other" },
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -78,19 +80,23 @@ export function AppealFormModal({
       if (error) throw error;
 
       // Send notification to admins
-      const appealReasonsMap: { [key: string]: string } = {
-        inaccurate_content: "Inaccurate content",
-        copyright_violation: "Copyright violation",
-        inappropriate_content: "Inappropriate content",
-        spam: "Spam or promotional content",
-        other: "Other reason",
+      const appealReasonsMap: { [key: string]: TranslationKey } = {
+        inaccurate_content: "appeal.reason.inaccurate",
+        copyright_violation: "appeal.reason.copyright",
+        inappropriate_content: "appeal.reason.inappropriate",
+        spam: "appeal.reason.spam",
+        other: "appeal.reason.other",
       };
 
       notifyAdmins(
-        "New content appeal",
-        `An appeal has been submitted on ${
-          contentType === "summary" ? "summary" : "news"
-        } "${contentTitle}" for reason: ${appealReasonsMap[reason] || reason}`,
+        t("appeal.notifyTitle"),
+        t("appeal.notifyBody")
+          .replace("{type}", contentType === "summary" ? t("appeal.typeSummary") : t("appeal.typeNews"))
+          .replace("{title}", contentTitle)
+          .replace(
+            "{reason}",
+            appealReasonsMap[reason] ? t(appealReasonsMap[reason]) : reason
+          ),
         "admin_submission",
         contentId,
         contentType
@@ -116,7 +122,7 @@ export function AppealFormModal({
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <Flag className="w-6 h-6 text-orange-500" />
-              Submit Appeal
+              {t("appeal.title")}
             </h2>
             <button
               onClick={onClose}
@@ -128,17 +134,18 @@ export function AppealFormModal({
 
           <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
             <p className="text-sm text-blue-800 dark:text-blue-200">
-              <strong>Content:</strong> {contentTitle}
+              <strong>{t("appeal.contentLabel")}</strong> {contentTitle}
             </p>
             <p className="text-xs text-blue-600 dark:text-blue-300 mt-1">
-              Content type: {contentType === "summary" ? "Summary" : "News"}
+              {t("appeal.contentTypeLabel")}{" "}
+              {contentType === "summary" ? t("appeal.typeSummary") : t("appeal.typeNews")}
             </p>
           </div>
 
           {displayName && (
             <div className="mb-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
               <p className="text-sm text-green-800 dark:text-green-200">
-                <strong>Note:</strong> The appeal will be submitted under the name:{" "}
+                <strong>{t("appeal.noteLabel")}</strong> {t("appeal.noteName")}{" "}
                 <strong>{displayName}</strong>
               </p>
             </div>
@@ -147,7 +154,7 @@ export function AppealFormModal({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-zinc-300 mb-2">
-                Appeal reason *
+                {t("appeal.reasonLabel")}
               </label>
               <select
                 value={reason}
@@ -155,10 +162,10 @@ export function AppealFormModal({
                 className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100"
                 required
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">Select a reason...</option>
+                <option value="" className="bg-zinc-900 text-zinc-100">{t("appeal.reasonPlaceholder")}</option>
                 {appealReasons.map((appealReason) => (
                   <option key={appealReason.value} value={appealReason.value} className="bg-zinc-900 text-zinc-100">
-                    {appealReason.label}
+                    {t(appealReason.labelKey)}
                   </option>
                 ))}
               </select>
@@ -166,7 +173,7 @@ export function AppealFormModal({
 
             <div>
               <label className="block text-sm font-medium text-zinc-300 mb-2">
-                Problem description (optional)
+                {t("appeal.descriptionLabel")}
               </label>
               <textarea
                 value={description}
@@ -176,7 +183,7 @@ export function AppealFormModal({
                 }}
                 rows={4}
                 className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500"
-                placeholder="Please describe the problem in detail..."
+                placeholder={t("appeal.descriptionPlaceholder")}
                 maxLength={2000}
               />
               {validationError && (
@@ -190,22 +197,21 @@ export function AppealFormModal({
                 disabled={isSubmitting}
                 className="flex-1 bg-orange-600 hover:bg-orange-700 disabled:bg-orange-400 text-white px-6 py-2 rounded-lg font-medium transition-colors"
               >
-                {isSubmitting ? "Submitting..." : "Submit Appeal"}
+                {isSubmitting ? t("appeal.submitting") : t("appeal.submit")}
               </button>
               <button
                 type="button"
                 onClick={onClose}
                 className="px-6 py-2 bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-300 rounded-lg font-medium transition-colors"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
             </div>
           </form>
 
           <div className="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
             <p className="text-xs text-yellow-800 dark:text-yellow-200">
-              <strong>Note:</strong> Your appeal will be reviewed by the admin team.
-              Thank you for helping improve content quality.
+              <strong>{t("appeal.noteLabel")}</strong> {t("appeal.footerNote")}
             </p>
           </div>
         </div>

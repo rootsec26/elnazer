@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { Badge, Button } from './ui';
 import type { VideoNote } from '../hooks/useVideoNotes';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface NoteCardProps {
   note: VideoNote;
@@ -72,6 +73,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   onEdit,
   variant = 'default'
 }) => {
+  const { language, t, dir } = useLanguage();
   const [isExpanded, setIsExpanded] = useState(false);
   const [showActions, setShowActions] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -80,7 +82,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(language === 'ar' ? 'ar' : 'en-US', {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
@@ -200,7 +202,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               className="text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
             >
               <Play className="w-4 h-4 mr-2" />
-              Watch at this time
+              {language === 'ar' ? 'شاهد في هذا الوقت' : 'Watch at this time'}
             </Button>
 
             <div className="flex items-center gap-1">
@@ -286,7 +288,13 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               onClick={() => setIsExpanded(!isExpanded)}
               className="text-xs text-amber-400 hover:text-amber-300 mt-2"
             >
-              {isExpanded ? 'Show less' : 'Read more'}
+              {isExpanded
+                ? language === 'ar'
+                  ? 'عرض أقل'
+                  : 'Show less'
+                : language === 'ar'
+                ? 'اقرأ المزيد'
+                : 'Read more'}
             </button>
           )}
         </div>
@@ -326,7 +334,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-600/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30 transition-colors text-sm font-medium"
           >
             <Play className="w-4 h-4" />
-            <span>Watch</span>
+            <span>{language === 'ar' ? 'شاهد' : 'Watch'}</span>
             <ExternalLink className="w-3 h-3 ml-1" />
           </motion.button>
 
@@ -340,7 +348,15 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                   ? 'text-amber-400 bg-amber-500/20' 
                   : 'text-gray-500 hover:text-amber-400 hover:bg-gray-800'
               }`}
-              title={note.is_pinned ? 'Unpin note' : 'Pin note'}
+              title={
+                  note.is_pinned
+                    ? language === 'ar'
+                      ? 'إزالة التثبيت'
+                      : 'Unpin note'
+                    : language === 'ar'
+                    ? 'تثبيت الملاحظة'
+                    : 'Pin note'
+                }
             >
               <Pin className={`w-4 h-4 ${note.is_pinned ? 'fill-current' : ''}`} />
             </motion.button>
@@ -354,7 +370,15 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                   ? 'text-red-400 bg-red-500/20' 
                   : 'text-gray-500 hover:text-red-400 hover:bg-gray-800'
               }`}
-              title={note.is_important ? 'Remove importance' : 'Mark important'}
+              title={
+                  note.is_important
+                    ? language === 'ar'
+                      ? 'إزالة الأهمية'
+                      : 'Remove importance'
+                    : language === 'ar'
+                    ? 'تحديد كأهم'
+                    : 'Mark important'
+                }
             >
               <Star className={`w-4 h-4 ${note.is_important ? 'fill-current' : ''}`} />
             </motion.button>
@@ -364,7 +388,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               whileTap={{ scale: 0.9 }}
               onClick={() => onEdit?.(note)}
               className="p-2 rounded-lg text-gray-500 hover:text-blue-400 hover:bg-gray-800 transition-colors"
-              title="Edit note"
+              title={language === 'ar' ? 'تعديل الملاحظة' : 'Edit note'}
             >
               <Edit2 className="w-4 h-4" />
             </motion.button>
@@ -374,7 +398,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               whileTap={{ scale: 0.9 }}
               onClick={() => onDelete(note.id)}
               className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-              title="Delete note"
+              title={language === 'ar' ? 'حذف الملاحظة' : 'Delete note'}
             >
               <Trash2 className="w-4 h-4" />
             </motion.button>

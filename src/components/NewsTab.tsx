@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { News } from "../types/database";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
+import { formatDate } from "../lib/formatDate";
 
 interface NewsTabProps {
   news: News[];
@@ -25,6 +27,7 @@ export function NewsTab({
   onDeleteNews,
 }: NewsTabProps) {
   const { isAdmin, adminRole } = useAuth();
+  const { language } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "all" | "active" | "inactive"
@@ -234,7 +237,7 @@ export function NewsTab({
               <div className="text-xs text-slate-400">
                 Published:{" "}
                 {item.created_at
-                  ? new Date(item.created_at).toLocaleDateString("en-US")
+                  ? formatDate(item.created_at, language)
                   : "Unknown"}
               </div>
             </div>

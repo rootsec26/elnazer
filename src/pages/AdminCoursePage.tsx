@@ -2,6 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import { motion } from "framer-motion";
 import YouTubeThumbnailPlayer from "../components/YouTubeThumbnailPlayer";
 import {
@@ -35,6 +36,7 @@ export default function AdminCoursePage() {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
   const { isAdmin } = useAuth();
+  const { language, t, dir } = useLanguage();
 
   const [course, setCourse] = useState<any>(null);
   const [contentItems, setContentItems] = useState<ContentItem[]>([]);
@@ -130,21 +132,21 @@ export default function AdminCoursePage() {
   const tabConfig = [
     {
       key: "videos" as const,
-      label: "Videos",
+      label: language === "ar" ? "الفيديوهات" : "Videos",
       icon: <Video className="w-4 h-4" />,
       count: filtered.videos.length,
       color: "blue",
     },
     {
       key: "files" as const,
-      label: "Files",
+      label: language === "ar" ? "الملفات" : "Files",
       icon: <FileText className="w-4 h-4" />,
       count: filtered.files.length,
       color: "emerald",
     },
     {
       key: "quizzes" as const,
-      label: "Quizzes",
+      label: language === "ar" ? "الاختبارات" : "Quizzes",
       icon: <Award className="w-4 h-4" />,
       count: filtered.quizzes.length,
       color: "amber",
@@ -172,11 +174,11 @@ export default function AdminCoursePage() {
 
           <div className="relative z-10 p-8">
             <button
-              onClick={() => navigate(`/admin/courses`)}
+              onClick={() => navigate(`/admin?tab=courses`)}
               className="flex items-center gap-2 text-sm text-zinc-500 hover:text-amber-400 transition-colors mb-6 group"
             >
               <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
-              Back to Courses
+              {language === "ar" ? "العودة إلى الكورسات" : "Back to Courses"}
             </button>
 
             <div className="flex items-center gap-4">
@@ -207,21 +209,21 @@ export default function AdminCoursePage() {
             className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-sky-500 text-white font-medium rounded-xl shadow-md shadow-blue-500/20 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/30 transition-all text-sm"
           >
             <Video className="w-4 h-4" />
-            Add Video
+            {language === "ar" ? "إضافة فيديو" : "Add Video"}
           </button>
           <button
             onClick={() => setShowAddFile(true)}
             className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-medium rounded-xl shadow-md shadow-emerald-500/20 hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/30 transition-all text-sm"
           >
             <FileText className="w-4 h-4" />
-            Add File
+            {language === "ar" ? "إضافة ملف" : "Add File"}
           </button>
           <button
             onClick={() => setShowAddQuiz(true)}
             className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-500 text-white font-medium rounded-xl shadow-md shadow-amber-500/20 hover:scale-105 hover:shadow-lg hover:shadow-amber-500/30 transition-all text-sm"
           >
             <Award className="w-4 h-4" />
-            Add Quiz
+            {language === "ar" ? "إضافة اختبار" : "Add Quiz"}
           </button>
         </motion.div>
       )}
@@ -298,7 +300,7 @@ export default function AdminCoursePage() {
                         </h3>
                       </div>
                       <span className="inline-block bg-blue-500/10 text-blue-400 text-xs px-2 py-0.5 rounded-full border border-blue-500/20 font-medium shrink-0">
-                        Video
+                        {language === "ar" ? "فيديو" : "Video"}
                       </span>
                     </div>
                     {v.description && v.description !== "No description provided" && (
@@ -306,8 +308,8 @@ export default function AdminCoursePage() {
                     )}
                     {isAdmin && (
                       <div className="flex gap-2 mt-4 pt-3 border-t border-zinc-800/60">
-                        <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">Edit</button>
-                        <button className="flex-grow text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">Delete</button>
+                        <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
+                        <button className="flex-grow text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
                       </div>
                     )}
                   </div>
@@ -319,9 +321,9 @@ export default function AdminCoursePage() {
                 <div className="w-20 h-20 rounded-2xl bg-blue-500/5 border border-blue-500/10 flex items-center justify-center mb-4">
                   <Video className="w-10 h-10 text-blue-500/30" />
                 </div>
-                <p className="text-zinc-400 text-center font-medium">No videos uploaded yet.</p>
+                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لم يتم رفع أي فيديوهات بعد." : "No videos uploaded yet."}</p>
                 <p className="text-zinc-500 text-sm text-center mt-1">
-                  {isAdmin ? "Add the first video to get started." : "Check back soon for new content."}
+                  {isAdmin ? (language === "ar" ? "أضف أول فيديو للبدء." : "Add the first video to get started.") : (language === "ar" ? "تحقق لاحقاً لمحتوى جديد." : "Check back soon for new content.")}
                 </p>
               </div>
             )}
@@ -369,7 +371,7 @@ export default function AdminCoursePage() {
                     {f.description ? (
                       <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{f.description}</p>
                     ) : (
-                      <p className="text-zinc-500 text-sm italic">No description provided.</p>
+                      <p className="text-zinc-500 text-sm italic">{language === "ar" ? "لم يتم تقديم وصف." : "No description provided."}</p>
                     )}
                     <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
                       <a
@@ -379,12 +381,12 @@ export default function AdminCoursePage() {
                         className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl transition font-medium text-sm"
                       >
                         <Download className="w-4 h-4" />
-                        Download File
+                        {language === "ar" ? "تحميل الملف" : "Download File"}
                       </a>
                       {isAdmin && (
                         <div className="flex gap-2">
-                          <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">Edit</button>
-                          <button className="flex-grow text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">Delete</button>
+                          <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
+                          <button className="flex-grow text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
                         </div>
                       )}
                     </div>
@@ -397,9 +399,9 @@ export default function AdminCoursePage() {
                 <div className="w-20 h-20 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 flex items-center justify-center mb-4">
                   <FileText className="w-10 h-10 text-emerald-500/30" />
                 </div>
-                <p className="text-zinc-400 text-center font-medium">No files uploaded yet.</p>
+                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لم يتم رفع أي ملفات بعد." : "No files uploaded yet."}</p>
                 <p className="text-zinc-500 text-sm text-center mt-1">
-                  {isAdmin ? "Add the first file to get started." : "Check back soon for new content."}
+                  {isAdmin ? (language === "ar" ? "أضف أول ملف للبدء." : "Add the first file to get started.") : (language === "ar" ? "تحقق لاحقاً لمحتوى جديد." : "Check back soon for new content.")}
                 </p>
               </div>
             )}

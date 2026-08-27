@@ -70,14 +70,10 @@ export function useSubjects() {
     };
 
     useEffect(() => {
-        if (!user) {
-            console.log("[useSubjects] No user, skipping subject fetch");
-            setSubjects([]);
-            setLoading(false);
-            return;
-        }
-        console.log("[useSubjects] User authenticated, fetching subjects");
-        fetchSubjects();
+        // Subjects are publicly readable (RLS "Subjects are viewable by everyone"),
+        // so we always fetch immediately instead of waiting for the user to be set.
+        // A user change simply refetches (fresh data after login).
+        fetchSubjects(!!user);
     }, [user, fetchSubjects]);
 
     return {

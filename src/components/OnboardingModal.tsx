@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import { GraduationCap, School, BookOpen, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -43,7 +44,16 @@ const GRADE_OPTIONS = [
 ];
 
 export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
+  const { language, t, dir } = useLanguage();
   const { user } = useAuth();
+  const gradeLabelText = (id: string): string =>
+    language === "ar"
+      ? (id === '1st Secondary' ? 'السنة الأولى الثانوية' : id === '2nd Secondary' ? 'السنة الثانية الثانوية' : 'السنة الثالثة الثانوية')
+      : (GRADE_OPTIONS.find(g => g.id === id)?.label ?? id);
+  const gradeSublabelText = (id: string): string =>
+    language === "ar"
+      ? (id === '1st Secondary' ? 'أولى ثانوي' : id === '2nd Secondary' ? 'ثانية ثانوي' : 'ثالثة ثانوي')
+      : (GRADE_OPTIONS.find(g => g.id === id)?.sublabel ?? id);
   const [selectedLevel, setSelectedLevel] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -90,7 +100,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
       window.location.href = "/";
     } catch (err) {
       console.error("Error updating profile:", err);
-      setError("An error occurred while saving. Please try again.");
+      setError(language === "ar" ? "حدث خطأ أثناء الحفظ. يرجى المحاولة مرة أخرى." : "An error occurred while saving. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -134,11 +144,11 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               <span className="text-3xl">🎓</span>
             </motion.div>
             <h2 className="text-2xl font-bold text-white mb-2">
-              Welcome to{" "}
-              <span className="font-extrabold tracking-tight bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm font-sans">Al-Nazir</span>!
+              {language === "ar" ? "مرحباً بك في " : "Welcome to "}
+              <span className="font-extrabold tracking-tight bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm font-sans">{language === "ar" ? "الناظر" : "Al-Nazir"}</span>!
             </h2>
             <p className="text-brand-gray text-sm leading-relaxed">
-              Before getting started, please select your academic year so we can show you the right content
+              {language === "ar" ? "قبل أن تبدأ، اختر سنتك الدراسية حتى نعرض عليك المحتوى المناسب" : "Before getting started, please select your academic year so we can show you the right content"}
             </p>
           </div>
 
@@ -155,7 +165,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-3">
-              <p className="text-sm font-medium text-white mb-3">Select your academic year:</p>
+              <p className="text-sm font-medium text-white mb-3">{language === "ar" ? "اختر سنتك الدراسية:" : "Select your academic year:"}</p>
 
               {GRADE_OPTIONS.map((grade) => {
                 const Icon = grade.icon;
@@ -176,9 +186,9 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     </div>
                     <div className="flex-1 text-right">
                       <p className={`font-bold text-sm ${isSelected ? "text-white" : "text-gray-400"}`}>
-                        {grade.label}
+                        {gradeLabelText(grade.id)}
                       </p>
-                      <p className="text-xs text-brand-gray mt-0.5">{grade.sublabel}</p>
+                      <p className="text-xs text-brand-gray mt-0.5">{gradeSublabelText(grade.id)}</p>
                     </div>
                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
                       isSelected ? "border-brand-gold bg-brand-gold" : "border-gray-600"
@@ -203,18 +213,18 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                       className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full"
                     />
-                    Saving...
+                    {language === "ar" ? "جارٍ الحفظ..." : "Saving..."}
                   </>
                 ) : (
                   <>
-                    Start Learning Now
+                    {language === "ar" ? "ابدأ التعلم الآن" : "Start Learning Now"}
                     <ArrowRight className="w-5 h-5" />
                   </>
                 )}
               </motion.button>
 
               <p className="text-xs text-brand-gray text-center mt-2">
-                You can change your academic year later from your profile settings
+                {language === "ar" ? "يمكنك تغيير سنتك الدراسية لاحقاً من إعدادات ملفك الشخصي" : "You can change your academic year later from your profile settings"}
               </p>
             </form>
           </div>

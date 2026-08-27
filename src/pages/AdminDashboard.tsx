@@ -17,6 +17,7 @@ import { AddCourseModal } from "../components/AddCourseModal";
 import { AdminSidebar } from "../components/AdminSidebar";
 import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import type { SummaryWithRatings } from "../types/database";
 import { AdminNotifications } from "../components/AdminNotifications";
 
@@ -88,11 +89,12 @@ export function AdminDashboard() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { adminRole, isAdmin } = useAuth();
+  const { language, t } = useLanguage();
   
   // Handle unauthorized redirect from SuperAdminRoute
   useEffect(() => {
     if (location.state && (location.state as any).error === "unauthorized") {
-      toast.error("Unauthorized access. You do not have permission to view that page.");
+      toast.error(language === "ar" ? "وصول غير مصرح به. ليس لديك صلاحية لعرض هذه الصفحة." : "Unauthorized access. You do not have permission to view that page.");
       window.history.replaceState({}, document.title);
     }
   }, [location.state]);
@@ -234,13 +236,19 @@ export function AdminDashboard() {
           />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            You don't have permission to manage courses
+            {language === "ar" ? "ليس لديك صلاحية لإدارة الكورسات" : "You don't have permission to manage courses"}
           </div>
         );
       case "units":
-        return <MemoizedUnitsManagementTab />;
+        return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
+          <MemoizedUnitsManagementTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            {language === "ar" ? "ليس لديك صلاحية لإدارة الوحدات" : "You don't have permission to manage units"}
+          </div>
+        );
       case "summaries":
-        return (
+        return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedSummariesTab
             summaries={filteredSummaries}
             onUpdateStatus={handleUpdateSummaryStatus}
@@ -248,20 +256,34 @@ export function AdminDashboard() {
             onEditSummary={handleEditSummary}
             onClearAllSummaries={summariesHook.clearAllSummaries}
           />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            {language === "ar" ? "ليس لديك صلاحية لإدارة الملخصات" : "You don't have permission to manage summaries"}
+          </div>
         );
       case "news":
-        return (
+        return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedNewsTab
             news={filteredNews}
             onToggleStatus={newsHook.toggleNewsStatus}
             onSetShowAddNews={newsHook.setShowAddNews}
             onDeleteNews={newsHook.deleteNews}
           />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            {language === "ar" ? "ليس لديك صلاحية لإدارة الأخبار" : "You don't have permission to manage news"}
+          </div>
         );
       case "appeals":
-        return <MemoizedAppealsTab />;
+        return (adminRole === "super_admin" || adminRole === "admin") ? (
+          <MemoizedAppealsTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            {language === "ar" ? "يمكن للمديرين فقط إدارة الاستئنافات" : "Only admins can manage appeals"}
+          </div>
+        );
       case "quizzes":
-        return (
+        return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedQuizzesTab
             quizzes={quizzesHook.quizzes}
             totalCount={quizzesHook.totalCount}
@@ -274,27 +296,35 @@ export function AdminDashboard() {
             onCourseFilter={setQuizCourseFilter}
             isLoading={quizzesHook.loading}
           />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            {language === "ar" ? "ليس لديك صلاحية لإدارة الاختبارات" : "You don't have permission to manage quizzes"}
+          </div>
         );
       case "enrollments":
         return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedEnrollmentsTab />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            You don't have permission to access payment verifications
+            {language === "ar" ? "ليس لديك صلاحية للوصول إلى التحقق من المدفوعات" : "You don't have permission to access payment verifications"}
           </div>
         );
       case "analytics":
-        return (
+        return (adminRole === "doctor" || adminRole === "super_admin") ? (
           <MemoizedAdminAnalyticsPage
             onNavigate={(page) => navigate(page === "home" ? "/" : `/${page}`)}
           />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            {language === "ar" ? "يمكن للمعلمين ومديري النظام فقط الوصول إلى التحليلات" : "Only teachers and super admins can access analytics"}
+          </div>
         );
       case "analytics_hub":
         return (adminRole === "doctor" || adminRole === "super_admin") ? (
           <MemoizedAnalyticsHub />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only teachers and super admins can access the diagnostic report
+            {language === "ar" ? "يمكن للمعلمين ومديري النظام فقط الوصول إلى التقرير التشخيصي" : "Only teachers and super admins can access the diagnostic report"}
           </div>
         );
       case "page_management":
@@ -302,7 +332,7 @@ export function AdminDashboard() {
           <MemoizedPageManagementTab />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            You don't have permission to manage page settings
+            {language === "ar" ? "ليس لديك صلاحية لإدارة إعدادات الصفحة" : "You don't have permission to manage page settings"}
           </div>
         );
       case "admin_management":
@@ -310,7 +340,7 @@ export function AdminDashboard() {
           <MemoizedSuperAdminPanel />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only super admins can manage other admins
+            {language === "ar" ? "يمكن لمدير النظام فقط إدارة المديرين الآخرين" : "Only super admins can manage other admins"}
           </div>
         );
       case "super_analytics":
@@ -318,7 +348,7 @@ export function AdminDashboard() {
           <MemoizedSuperAdminAnalyticsTab />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only super admins can access detailed analytics
+            {language === "ar" ? "يمكن لمدير النظام فقط الوصول إلى التحليلات التفصيلية" : "Only super admins can access detailed analytics"}
           </div>
         );
       case "super_control":
@@ -326,7 +356,7 @@ export function AdminDashboard() {
           <MemoizedSuperAdminControlPanel />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only super admins can access the master control panel
+            {language === "ar" ? "يمكن لمدير النظام فقط الوصول إلى لوحة التحكم الرئيسية" : "Only super admins can access the master control panel"}
           </div>
         );
       case "inactive_backlog":
@@ -334,19 +364,23 @@ export function AdminDashboard() {
           <MemoizedInactiveBacklogRadar />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only super admins can access the Inactive & Backlog Radar
+            {language === "ar" ? "يمكن لمدير النظام فقط الوصول إلى رادار غير النشطين والمتأخرين" : "Only super admins can access the Inactive & Backlog Radar"}
           </div>
         );
       case "students":
-        return (
+        return (adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedStudentsManagementTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            {language === "ar" ? "يمكن للمديرين فقط إدارة الطلاب" : "Only admins can manage students"}
+          </div>
         );
       case "student_bans":
         return (adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedStudentBansTab />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only admins can manage student bans
+            {language === "ar" ? "يمكن للمديرين فقط إدارة حظر الطلاب" : "Only admins can manage student bans"}
           </div>
         );
       case "security":
@@ -354,7 +388,7 @@ export function AdminDashboard() {
           <MemoizedSecurityAlertsTab />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only admins can access security alerts
+            {language === "ar" ? "يمكن للمديرين فقط الوصول إلى تنبيهات الأمان" : "Only admins can access security alerts"}
           </div>
         );
       case "secret_room":
@@ -362,7 +396,7 @@ export function AdminDashboard() {
           <MemoizedSecretRoomAdminPanel />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only teachers and admins can manage secret room codes
+            {language === "ar" ? "يمكن للمعلمين والمديرين فقط إدارة أكواد الغرفة السرية" : "Only teachers and admins can manage secret room codes"}
           </div>
         );
       case "critical_unban":
@@ -370,7 +404,7 @@ export function AdminDashboard() {
           <MemoizedCriticalUnbanPanel />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only super admins can perform critical unbans
+            {language === "ar" ? "يمكن لمدير النظام فقط تنفيذ عمليات إلغاء الحظر الحرجة" : "Only super admins can perform critical unbans"}
           </div>
         );
       case "staff_management":
@@ -378,7 +412,7 @@ export function AdminDashboard() {
           <MemoizedStaffHub />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only super admins can access staff management
+            {language === "ar" ? "يمكن لمدير النظام فقط الوصول إلى إدارة الموظفين" : "Only super admins can access staff management"}
           </div>
         );
       case "monthly_leaderboard":
@@ -386,7 +420,7 @@ export function AdminDashboard() {
           <MemoizedMonthlyLeaderboard />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only super admins can access the monthly leaderboard
+            {language === "ar" ? "يمكن لمدير النظام فقط الوصول إلى لوحة الصدارة الشهرية" : "Only super admins can access the monthly leaderboard"}
           </div>
         );
       case "honor_roll":
@@ -394,7 +428,7 @@ export function AdminDashboard() {
           <MemoizedHonorRoll />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only teachers and super admins can access the Honor Roll Hub
+            {language === "ar" ? "يمكن للمعلمين ومديري النظام فقط الوصول إلى مركز قائمة الشرف" : "Only teachers and super admins can access the Honor Roll Hub"}
           </div>
         );
       case "manage_videos":
@@ -402,7 +436,7 @@ export function AdminDashboard() {
           <MemoizedManageVideosTab />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only super admins can manage all videos
+            {language === "ar" ? "يمكن لمدير النظام فقط إدارة جميع الفيديوهات" : "Only super admins can manage all videos"}
           </div>
         );
       case "manage_files":
@@ -410,7 +444,7 @@ export function AdminDashboard() {
           <MemoizedManageFilesTab />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only super admins can manage all files
+            {language === "ar" ? "يمكن لمدير النظام فقط إدارة جميع الملفات" : "Only super admins can manage all files"}
           </div>
         );
       case "global_banner":
@@ -418,7 +452,7 @@ export function AdminDashboard() {
           <MemoizedAdminBannerTab />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only admins can manage the global banner
+            {language === "ar" ? "يمكن للمديرين فقط إدارة البانر العام" : "Only admins can manage the global banner"}
           </div>
         );
       case "notifications":
@@ -426,7 +460,7 @@ export function AdminDashboard() {
           <AdminNotifications />
         ) : (
           <div className="p-8 text-center text-gray-500">
-            Only admins and super admins can send notifications
+            {language === "ar" ? "يمكن للمديرين ومديري النظام فقط إرسال الإشعارات" : "Only admins and super admins can send notifications"}
           </div>
         );
       default:
@@ -459,7 +493,7 @@ export function AdminDashboard() {
               <Sparkles className="w-5 h-5 text-purple-600" />
             </div>
           </div>
-          <div className="text-sm text-slate-500">Loading admin dashboard...</div>
+          <div className="text-sm text-slate-500">{language === "ar" ? "جاري تحميل لوحة الإدارة..." : "Loading admin dashboard..."}</div>
         </div>
       </div>
     );
@@ -476,10 +510,10 @@ export function AdminDashboard() {
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">
-                Admin Dashboard
+                {language === "ar" ? "لوحة الإدارة" : "Admin Dashboard"}
               </h1>
               <p className="text-sm text-slate-500 mt-0.5">
-                Manage and review content, news, and quizzes
+                {language === "ar" ? "إدارة ومراجعة المحتوى والأخبار والاختبارات" : "Manage and review content, news, and quizzes"}
               </p>
             </div>
           </div>
@@ -488,7 +522,7 @@ export function AdminDashboard() {
           <div className="flex flex-wrap gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
             <div className="flex items-center gap-2 text-sm font-medium text-slate-500 mr-2">
               <Filter className="w-4 h-4 text-purple-500" />
-              <span>Filter:</span>
+              <span>{language === "ar" ? "تصفية:" : "Filter:"}</span>
             </div>
 
             <select
@@ -498,7 +532,7 @@ export function AdminDashboard() {
               }
               className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
             >
-              <option value="">All Levels</option>
+              <option value="">{language === "ar" ? "جميع المستويات" : "All Levels"}</option>
               {ACADEMIC_LEVELS.map((level) => (
                 <option key={level} value={level}>
                   {level}
@@ -516,7 +550,7 @@ export function AdminDashboard() {
               }
               className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
             >
-              <option value="">All Departments</option>
+              <option value="">{language === "ar" ? "جميع الأقسام" : "All Departments"}</option>
               {DEPARTMENTS.map((dept) => (
                 <option key={dept} value={dept}>
                   {dept}
@@ -534,7 +568,7 @@ export function AdminDashboard() {
               }
               className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
             >
-              <option value="">All Subjects</option>
+              <option value="">{language === "ar" ? "جميع المواد" : "All Subjects"}</option>
               <option value="English">English</option>
             </select>
 
@@ -546,7 +580,7 @@ export function AdminDashboard() {
                   setGlobalFilters({ subject: "", department: "", year: "" })
                 }
                 className="p-1.5 text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
-                title="Clear Filters"
+                title={language === "ar" ? "مسح الفلاتر" : "Clear Filters"}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -572,7 +606,7 @@ export function AdminDashboard() {
             <div className="mb-4">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full">
                 <Shield className="w-3 h-3" />
-                Assistant Admin Mode — Limited Access
+                {language === "ar" ? "وضع مساعد الإدارة — صلاحيات محدودة" : "Assistant Admin Mode — Limited Access"}
               </span>
             </div>
           )}

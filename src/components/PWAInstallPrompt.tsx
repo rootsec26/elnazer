@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Download, X } from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: ReadonlyArray<string>;
@@ -11,6 +12,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 export function PWAInstallPrompt() {
+  const { language, t, dir } = useLanguage();
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
@@ -83,10 +85,12 @@ export function PWAInstallPrompt() {
             </div>
             <div>
               <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                Install App
+                {language === "ar" ? "تثبيت التطبيق" : "Install App"}
               </h3>
               <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                Install Al-Nazir as an app on your device for quick access
+                {language === "ar"
+                  ? "ثبّت الناظر كتطبيق على جهازك للوصول السريع"
+                  : "Install Al-Nazir as an app on your device for quick access"}
               </p>
             </div>
           </div>
@@ -102,13 +106,13 @@ export function PWAInstallPrompt() {
             onClick={handleInstallClick}
             className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-md transition-colors"
           >
-            Install
+            {language === "ar" ? "تثبيت" : "Install"}
           </button>
           <button
             onClick={handleDismiss}
             className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 text-sm font-medium py-2 px-4"
           >
-            Later
+            {language === "ar" ? "لاحقاً" : "Later"}
           </button>
         </div>
       </div>

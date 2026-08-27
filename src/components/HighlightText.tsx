@@ -2,6 +2,7 @@ import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Volume2, BookOpen } from 'lucide-react';
 import { useGlossaryContext } from '../contexts/GlossaryContext';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface GlossaryMatch {
   term: string;
@@ -102,6 +103,7 @@ const GlossaryTooltip: React.FC<{
   definition: string;
   isVisible: boolean;
 }> = ({ term, definition, isVisible }) => {
+  const { t } = useLanguage();
   return (
     <AnimatePresence>
       {isVisible && (
@@ -123,10 +125,10 @@ const GlossaryTooltip: React.FC<{
               <div className="flex items-center gap-2 mb-2">
                 <BookOpen className="w-4 h-4 text-amber-400" />
                 <span className="font-semibold text-amber-400">{term}</span>
-                <Volume2 className="w-3 h-3 text-gray-500 ml-auto" />
+                <Volume2 className="w-3 h-3 text-gray-500 ms-auto" />
               </div>
               <p className="text-sm text-gray-300 line-clamp-3">{definition}</p>
-              <p className="text-xs text-amber-500/80 mt-2">Click to learn more</p>
+              <p className="text-xs text-amber-500/80 mt-2">{t("highlight.clickToLearn")}</p>
             </div>
             
             {/* Decorative corner sparkles */}
@@ -304,6 +306,7 @@ export const GlossarySearchInline: React.FC<{
   className?: string;
 }> = ({ className }) => {
   const { openGlossary, setSearchQuery } = useGlossaryContext();
+  const { t } = useLanguage();
   const [localQuery, setLocalQuery] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -326,16 +329,16 @@ export const GlossarySearchInline: React.FC<{
           type="text"
           value={localQuery}
           onChange={(e) => setLocalQuery(e.target.value)}
-          placeholder="Search glossary..."
-          className="w-full px-4 py-2 pl-10 pr-12 rounded-xl bg-gray-800/50 border border-gray-700/50 text-white placeholder:text-gray-500 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all"
+          placeholder={t("highlight.searchPlaceholder")}
+          className="w-full px-4 py-2 ps-10 pe-12 rounded-xl bg-gray-800/50 border border-gray-700/50 text-white placeholder:text-gray-500 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all"
         />
-        <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+        <BookOpen className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
         
         <motion.button
           type="submit"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 transition-colors"
+          className="absolute end-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 transition-colors"
         >
           <Sparkles className="w-4 h-4" />
         </motion.button>
@@ -350,6 +353,7 @@ export const QuickGlossaryButton: React.FC<{
   className?: string;
 }> = ({ selectedText, className }) => {
   const { openGlossary, setSearchQuery } = useGlossaryContext();
+  const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
 
@@ -406,7 +410,7 @@ export const QuickGlossaryButton: React.FC<{
           }}
         >
           <BookOpen className="w-4 h-4" />
-          <span>Look up in Glossary</span>
+          <span>{t("highlight.lookUp")}</span>
           <Sparkles className="w-3 h-3" />
         </motion.button>
       )}

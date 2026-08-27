@@ -3,6 +3,7 @@ import { Key, Lock, AlertCircle, Check, X, Eye, EyeOff } from 'lucide-react';
 import { Button, Input } from '../ui';
 import { useAccessCodes } from '../../hooks/useAccessCodes';
 import toast from 'react-hot-toast';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface AccessCodeInputProps {
   contentType: 'lecture' | 'video' | 'quiz' | 'file' | 'summary';
@@ -19,23 +20,27 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
   onVerified,
   onCancel,
 }) => {
+  const { language, t, dir } = useLanguage();
   const { verifyCode, loading } = useAccessCodes();
   const [code, setCode] = useState('');
   const [showCode, setShowCode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [verified, setVerified] = useState(false);
 
-  const contentTypeLabels: Record<string, string> = {
-    lecture: 'Lecture',
-    video: 'Video',
-    quiz: 'Quiz',
-    file: 'File',
-    summary: 'Summary',
+  const getTypeLabel = (ct: string) => {
+    const map: Record<string, { en: string; ar: string }> = {
+      lecture: { en: 'Lecture', ar: 'المحاضرة' },
+      video: { en: 'Video', ar: 'الفيديو' },
+      quiz: { en: 'Quiz', ar: 'الاختبار' },
+      file: { en: 'File', ar: 'الملف' },
+      summary: { en: 'Summary', ar: 'الملخص' },
+    };
+    return language === 'ar' ? map[ct].ar : map[ct].en;
   };
 
   const handleVerify = async () => {
     if (!code.trim()) {
-      setError('Please enter the code');
+      setError(language === 'ar' ? 'يرجى إدخال الرمز' : 'Please enter the code');
       return;
     }
 
@@ -44,10 +49,12 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
 
     if (result.canAccess) {
       setVerified(true);
-      toast.success(`Verified successfully! ${result.remainingUses > 0 ? `${result.remainingUses} use(s) remaining` : ''}`);
+      toast.success(language === 'ar'
+        ? `تم التحقق بنجاح!${result.remainingUses > 0 ? ` يتبقى ${result.remainingUses} استخدامات` : ''}`
+        : `Verified successfully!${result.remainingUses > 0 ? ` ${result.remainingUses} use(s) remaining` : ''}`);
       setTimeout(() => onVerified(), 1000);
     } else {
-      setError(result.reason || 'Invalid code');
+      setError(result.reason || (language === 'ar' ? 'رمز غير صالح' : 'Invalid code'));
     }
   };
 
@@ -63,8 +70,8 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <Check className="w-8 h-8 text-green-600" />
         </div>
-        <h3 className="text-xl font-bold text-green-800 mb-2">Verified Successfully!</h3>
-        <p className="text-green-600">Opening {contentTypeLabels[contentType]}...</p>
+        <h3 className="text-xl font-bold text-green-800 mb-2">{language === 'ar' ? 'تم التحقق بنجاح!' : 'Verified Successfully!'}</h3>
+        <p className="text-green-600">{language === 'ar' ? `جاري فتح ${getTypeLabel(contentType)}...` : `Opening ${getTypeLabel(contentType)}...`}</p>
       </div>
     );
   }
@@ -76,7 +83,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
           <Lock className="w-8 h-8 text-blue-600" />
         </div>
         <h3 className="text-xl font-bold text-gray-900 mb-2">
-          {contentTypeLabels[contentType]} is protected by a code
+          {getTypeLabel(contentType)} {language === 'ar' ? 'محمي برمز وصول' : 'is protected by a code'}
         </h3>
         <p className="text-gray-500">{contentTitle}</p>
       </div>
@@ -91,7 +98,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Enter access code
+            {language === 'ar' ? 'أدخل رمز الوصول' : 'Enter access code'}
           </label>
           <div className="relative">
             <Input
@@ -116,7 +123,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
             </button>
           </div>
           <p className="text-xs text-gray-500 mt-2 text-center">
-            The code was sent to your email by the instructor
+            {language === 'ar' ? 'تم إرسال الرمز إلى بريدك الإلكتروني بواسطة المدرّس' : 'The code was sent to your email by the instructor'}
           </p>
         </div>
 
@@ -129,7 +136,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
               disabled={loading}
             >
               <X className="w-4 h-4 mr-2" />
-              Cancel
+              {language === 'ar' ? 'إلغاء' : 'Cancel'}
             </Button>
           )}
           <Button
@@ -140,12 +147,12 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
             {loading ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                Verifying...
+                {language === 'ar' ? 'جاري التحقق...' : 'Verifying...'}
               </>
             ) : (
               <>
                 <Key className="w-4 h-4 mr-2" />
-                Verify Code
+                {language === 'ar' ? 'تحقق من الرمز' : 'Verify Code'}
               </>
             )}
           </Button>
@@ -154,7 +161,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
 
       <div className="mt-6 pt-4 border-t border-gray-200">
         <p className="text-xs text-gray-500 text-center">
-          The code is linked to your email and cannot be used from another account
+          {language === 'ar' ? 'الرمز مرتبط ببريدك الإلكتروني ولا يمكن استخدامه من حساب آخر' : 'The code is linked to your email and cannot be used from another account'}
         </p>
       </div>
     </div>

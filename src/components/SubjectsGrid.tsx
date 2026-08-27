@@ -1,6 +1,7 @@
 import { BookOpen } from "lucide-react";
 import { SUBJECT_ICONS } from "../constants/subjects";
 import { useSubjects } from "../hooks/useSubjects";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface SubjectsGridProps {
   onSubjectClick?: (subjectName: string) => void;
@@ -8,6 +9,7 @@ interface SubjectsGridProps {
 }
 
 export function SubjectsGrid({ onSubjectClick, showOnlyOnHome = false }: SubjectsGridProps) {
+  const { language, t, dir } = useLanguage();
   const { subjects, loading } = useSubjects();
 
   const filteredSubjects = showOnlyOnHome
@@ -51,7 +53,7 @@ export function SubjectsGrid({ onSubjectClick, showOnlyOnHome = false }: Subject
 
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-purple-600 bg-purple-50 border border-purple-100 px-3 py-1 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
-              Explore Materials
+              {language === "ar" ? "استكشف المواد" : "Explore Materials"}
             </span>
           </div>
         );
@@ -61,10 +63,10 @@ export function SubjectsGrid({ onSubjectClick, showOnlyOnHome = false }: Subject
         <div className="col-span-full text-center py-12">
           <BookOpen className="w-16 h-16 text-slate-300 mx-auto mb-4" />
           <h3 className="text-lg font-extrabold text-[#1E1B4B] mb-2">
-            No Subjects Available
+            {language === "ar" ? "لا توجد مواد متاحة" : "No Subjects Available"}
           </h3>
           <p className="text-xs text-slate-500 font-medium">
-            English learning materials will be added soon
+            {language === "ar" ? "ستضاف مواد تعلم الإنجليزية قريباً" : "English learning materials will be added soon"}
           </p>
         </div>
       )}

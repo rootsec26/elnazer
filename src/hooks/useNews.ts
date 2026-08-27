@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 let inflightRequest: Promise<News[]> | null = null;
 
 export function useNews() {
-  const { session } = useAuth();
+  const { user, session } = useAuth();
   const [news, setNews] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddNews, setShowAddNews] = useState(false);
@@ -189,16 +189,11 @@ export function useNews() {
   };
 
   useEffect(() => {
-    // Only fetch when session is established (not null)
-    if (session !== null) {
-      console.log("[useNews] Session established, fetching news");
-      fetchNews();
-    } else {
-      console.log("[useNews] No session, skipping news fetch");
-      setNews([]);
-      setLoading(false);
-    }
-  }, [session, fetchNews]);
+    // News is publicly readable (RLS "Active news viewable by everyone"),
+    // so we always fetch immediately instead of waiting for a session.
+    // A session/user change simply refetches fresh rows (skip stale cache).
+    fetchNews(!!user);
+  }, [session, user, fetchNews]);
 
   return {
     news,

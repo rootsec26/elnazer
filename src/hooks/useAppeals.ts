@@ -99,7 +99,7 @@ export function useAppeals() {
         userId,
         "Your appeal has been accepted!",
         `Your appeal for ${contentTitle} has been accepted. Thank you for your contribution.`,
-        "appeal_status_update",
+        "appeal_update",
         id,
         "appeal"
       );
@@ -129,7 +129,7 @@ export function useAppeals() {
         userId,
         "Your appeal has been rejected.",
         `Your appeal for ${contentTitle} has been rejected. You can review the reason if provided.`,
-        "appeal_status_update",
+        "appeal_update",
         id,
         "appeal"
       );

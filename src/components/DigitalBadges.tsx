@@ -194,6 +194,7 @@ export const BadgeNotification: React.FC<{
   badges: any[];
   onDismiss: () => void;
 }> = ({ badges, onDismiss }) => {
+  const { t } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
@@ -332,7 +333,7 @@ export const DigitalBadges: React.FC<{
       <Card className="bg-gray-900/50 border-gray-700">
         <CardContent className="p-8 text-center">
           <div className="w-8 h-8 border-2 border-amber-500/20 border-t-amber-500 rounded-full animate-spin mx-auto" />
-          <p className="text-gray-400 mt-3">Loading badges...</p>
+          <p className="text-gray-400 mt-3">{t("badges.loading")}</p>
         </CardContent>
       </Card>
     );
@@ -359,15 +360,15 @@ export const DigitalBadges: React.FC<{
                   <Medal className="w-6 h-6 text-black" />
                 </div>
                 <div>
-                  <CardTitle className="text-2xl font-bold text-white">Digital Badges</CardTitle>
+                  <CardTitle className="text-2xl font-bold text-white">{t("badges.title")}</CardTitle>
                   <CardDescription className="text-gray-400">
-                    Earn badges by completing achievements and streaks
+                    {t("badges.subtitle")}
                   </CardDescription>
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-end">
                 <p className="text-3xl font-bold text-amber-400">{studentBadges.length}/{badges.length}</p>
-                <p className="text-sm text-gray-500">Badges Collected</p>
+                <p className="text-sm text-gray-500">{t("badges.collected")}</p>
               </div>
             </div>
           </CardHeader>
@@ -394,7 +395,7 @@ export const DigitalBadges: React.FC<{
                     <Icon className={`w-5 h-5 mx-auto mb-1 ${
                       selectedCategory === cat.id ? 'text-amber-400' : 'text-gray-400'
                     }`} />
-                    <p className="text-xs text-gray-400">{cat.label}</p>
+                    <p className="text-xs text-gray-400">{t(cat.labelKey)}</p>
                     <p className={`text-sm font-bold ${
                       selectedCategory === cat.id ? 'text-amber-400' : 'text-white'
                     }`}>
@@ -423,7 +424,7 @@ export const DigitalBadges: React.FC<{
               }`}
             >
               <Icon className="w-4 h-4" />
-              {cat.label}
+              {t(cat.labelKey)}
             </button>
           );
         })}
@@ -454,7 +455,7 @@ export const DigitalBadges: React.FC<{
         >
           <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <Gem className="w-5 h-5 text-amber-400" />
-            Recently Earned
+            {t("badges.recentlyEarned")}
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {studentBadges.slice(0, 4).map((badge, index) => (
@@ -476,6 +477,7 @@ export const DigitalBadges: React.FC<{
 
 // Compact Badges Widget for Dashboard
 export const BadgesWidget: React.FC = () => {
+  const { t } = useLanguage();
   const { studentBadges, badges, loading } = useGamification();
 
   const recentBadges = studentBadges.slice(0, 4);
@@ -488,7 +490,7 @@ export const BadgesWidget: React.FC = () => {
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
             <Award className="w-5 h-5 text-amber-400" />
-            Your Badges
+            {t("badges.yourBadges")}
           </CardTitle>
           <Badge variant="outline" className="text-xs border-amber-500/30 text-amber-400">
             {studentBadges.length}/{badges.length}
@@ -521,8 +523,8 @@ export const BadgesWidget: React.FC = () => {
             <div className="w-12 h-12 rounded-full bg-gray-800 flex items-center justify-center mx-auto mb-3">
               <Lock className="w-6 h-6 text-gray-600" />
             </div>
-            <p className="text-sm text-gray-500">No badges yet</p>
-            <p className="text-xs text-gray-600 mt-1">Complete quizzes to earn badges</p>
+            <p className="text-sm text-gray-500">{t("badges.noBadges")}</p>
+            <p className="text-xs text-gray-600 mt-1">{t("badges.noBadgesHint")}</p>
           </div>
         )}
       </CardContent>

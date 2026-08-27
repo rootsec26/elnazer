@@ -105,6 +105,7 @@ export const cacheKeys = {
 
 // Default TTL values (in milliseconds)
 export const cacheTTL = {
+    analytics: 60 * 1000,      // 1 minute
     notifications: 30 * 1000,  // 30 seconds
     summaries: 60 * 1000,      // 1 minute
     news: 60 * 1000,           // 1 minute

@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Play, Lock, Trash2, Plus, Upload, Link as LinkIcon, X } from "lucide-react";
+import { Play, PlayCircle, Lock, Trash2, Plus, Upload, Link as LinkIcon, X } from "lucide-react";
 import { getYouTubeVideoId, isYouTubeUrl } from "../../../utils/youtube";
 import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../../contexts/AuthContext";

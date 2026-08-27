@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface SecretPasswordModalProps {
   onSuccess: (password: string) => void;
@@ -6,12 +7,13 @@ interface SecretPasswordModalProps {
 }
 
 export default function SecretPasswordModal({ onSuccess, onCancel }: SecretPasswordModalProps) {
+  const { language, t, dir } = useLanguage();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = () => {
     if (!password.trim()) {
-      setError('Please enter the password');
+      setError(language === "ar" ? 'يرجى إدخال كلمة المرور' : 'Please enter the password');
       return;
     }
     // In a real app you would validate via RPC; here we just forward.
@@ -21,7 +23,7 @@ export default function SecretPasswordModal({ onSuccess, onCancel }: SecretPassw
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={onCancel}>
       <div className="bg-[#111111] border border-gray-800 rounded-2xl p-6 w-full max-w-sm" onClick={e => e.stopPropagation()}>
-        <h3 className="text-xl font-bold text-white mb-4">Secret Room Password</h3>
+        <h3 className="text-xl font-bold text-white mb-4">{language === "ar" ? "كلمة مرور الغرفة السرية" : "Secret Room Password"}</h3>
         <input
           type="password"
           value={password}
@@ -35,14 +37,14 @@ export default function SecretPasswordModal({ onSuccess, onCancel }: SecretPassw
             onClick={onCancel}
             className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded"
           >
-            Cancel
+            {language === "ar" ? "إلغاء" : "Cancel"}
           </button>
           <button
             onClick={handleSubmit}
             className="px-4 py-2 bg-brand-gold text-black font-semibold rounded hover:bg-brand-gold-bright"
           >
-            Confirm
-          </button>
+            {language === "ar" ? "تأكيد" : "Confirm"}
+            </button>
         </div>
       </div>
     </div>

@@ -292,7 +292,7 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
     if (!generateCourse || generatedCodes.length === 0) return;
     const header = "Code,Course,Status,Created At\n";
     const rows = generatedCodes.map((c) =>
-      `${c.code},${generateCourse.title},Available,${new Date(c.created_at).toLocaleString()}`
+      `${c.code},${generateCourse.title},Available,${new Date().toLocaleString()}`
     ).join("\n");
     const blob = new Blob([header + rows], { type: "text/csv" });
     const url = URL.createObjectURL(blob);

@@ -1,4 +1,5 @@
 import { ReactNode, useMemo } from "react";
+import { motion } from "framer-motion";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { PWAInstallPrompt } from "./PWAInstallPrompt";
@@ -41,7 +42,15 @@ export function Layout({ children }: LayoutProps) {
         <GlobalAnnouncementBanner />
         <Header />
         <main className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 flex-grow w-full pb-28">
-          {children}
+          {/* Smooth page entrance on every route change */}
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 18, filter: "blur(5px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {children}
+          </motion.div>
         </main>
         <PWAInstallPrompt />
         <NotificationPrompt />

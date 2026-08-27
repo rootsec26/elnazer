@@ -6,6 +6,23 @@
     <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Al-Nazir English Platform</title>
+    <script>
+      // Sync document lang/dir from persisted language BEFORE first paint (prevents FOUC).
+      // Must stay in sync with LANG_STORAGE_KEY / LEGACY_LANG_STORAGE_KEY in src/contexts/LanguageContext.tsx
+      (function () {
+        try {
+          var lang =
+            localStorage.getItem("platform_lang") ||
+            localStorage.getItem("preferred_lang");
+          if (lang !== "ar" && lang !== "en") lang = "en";
+          var dir = lang === "ar" ? "rtl" : "ltr";
+          document.documentElement.lang = lang;
+          document.documentElement.dir = dir;
+        } catch (e) {
+          /* localStorage unavailable — keep defaults */
+        }
+      })();
+    </script>
     <meta
       name="description"
       content="Al-Nazir English Platform - Premium English learning for secondary school students"

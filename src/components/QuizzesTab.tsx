@@ -25,6 +25,7 @@ import {
   Play,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import { QuizWithRatings } from "../types/database";
 import { supabase } from "../lib/supabase";
 import { toast } from "react-hot-toast";
@@ -73,6 +74,7 @@ export function QuizzesTab({
   onCourseFilter,
   isLoading = false,
 }: QuizzesTabProps) {
+  const { language, t, dir } = useLanguage();
   const { user, adminRole } = useAuth();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
@@ -250,8 +252,10 @@ export function QuizzesTab({
         if (attempts && attempts.length > 0) {
           const notifications = attempts.map((attempt: any) => ({
             user_id: attempt.user_id,
-            title: "Quiz Results Released",
-            message: `Your results for "${quiz.title}" are out! You scored ${attempt.score}/${attempt.total_questions}.`,
+            title: language === "ar" ? "تم إصدار نتائج الاختبار" : "Quiz Results Released",
+            message: language === "ar"
+              ? `نتائجك في "${quiz.title}" ظهرت! درجتك ${attempt.score}/${attempt.total_questions}.`
+              : `Your results for "${quiz.title}" are out! You scored ${attempt.score}/${attempt.total_questions}.`,
             type: "quiz_reminder" as const,
             related_id: quiz.id,
             related_type: "quiz",
@@ -268,13 +272,13 @@ export function QuizzesTab({
       await fetchDisplaySettings();
       toast.success(
         newReleasedState
-          ? `Results published for "${quiz.title}"`
-          : `Results hidden for "${quiz.title}"`,
+          ? (language === "ar" ? `تم إصدار النتائج للاختبار "${quiz.title}"` : `Results published for "${quiz.title}"`)
+          : (language === "ar" ? `تم إخفاء النتائج للاختبار "${quiz.title}"` : `Results hidden for "${quiz.title}"`),
         { duration: 2500 }
       );
     } catch (error) {
       console.error("Error toggling results release:", error);
-      toast.error("Failed to update results visibility. Please try again.");
+      toast.error(language === "ar" ? "فشل تحديث إظهار النتائج. يرجى المحاولة مرة أخرى." : "Failed to update results visibility. Please try again.");
     } finally {
       setReleasingQuizId(null);
     }
@@ -284,7 +288,7 @@ export function QuizzesTab({
   const handleUpdateDelayedReleaseTime = async (quizId: string, newTime: string) => {
     const isoTime = toSafeISO(newTime);
     if (!isoTime) {
-      toast.error("Invalid date/time format");
+      toast.error(language === "ar" ? "صيغة التاريخ/الوقت غير صالحة" : "Invalid date/time format");
       return;
     }
 
@@ -309,10 +313,10 @@ export function QuizzesTab({
         .eq("id", quizId);
 
       await fetchDisplaySettings();
-      toast.success("Release time updated successfully", { duration: 2000 });
+      toast.success(language === "ar" ? "تم تحديث موعد الإصدار بنجاح" : "Release time updated successfully", { duration: 2000 });
     } catch (error) {
       console.error("Error updating release time:", error);
-      toast.error("Failed to update release time. Please try again.");
+      toast.error(language === "ar" ? "فشل تحديث موعد الإصدار. يرجى المحاولة مرة أخرى." : "Failed to update release time. Please try again.");
     }
   };
 
@@ -323,7 +327,7 @@ export function QuizzesTab({
       (quiz as any).results_released === true;
 
     if (currentlyReleased) {
-      toast.success("Results are already published");
+      toast.success(language === "ar" ? "النتائج منشورة بالفعل" : "Results are already published");
       return;
     }
 
@@ -367,8 +371,10 @@ export function QuizzesTab({
         if (attempts && attempts.length > 0) {
           const notifications = attempts.map((attempt: any) => ({
             user_id: attempt.user_id,
-            title: "Quiz Results Published",
-            message: `Your results for "${quiz.title}" have been published! You scored ${attempt.score}/${attempt.total_questions}. Tap to view your results.`,
+            title: language === "ar" ? "تم نشر نتائج الاختبار" : "Quiz Results Published",
+            message: language === "ar"
+              ? `تم نشر نتائجك في "${quiz.title}"! درجتك ${attempt.score}/${attempt.total_questions}. اضغط لعرض نتائجك.`
+              : `Your results for "${quiz.title}" have been published! You scored ${attempt.score}/${attempt.total_questions}. Tap to view your results.`,
             type: "quiz_reminder" as const,
             related_id: quiz.id,
             related_type: "quiz",
@@ -380,18 +386,18 @@ export function QuizzesTab({
 
           if (notifError) throw notifError;
 
-          toast.success(`Results published and ${attempts.length} student(s) notified!`, { duration: 3000 });
+          toast.success(language === "ar" ? `تم نشر النتائج وإخطار ${attempts.length} طالباً` : `Results published and ${attempts.length} student(s) notified!`, { duration: 3000 });
         } else {
-          toast.success("Results published! No students attempted this quiz yet.", { duration: 2500 });
+          toast.success(language === "ar" ? "تم نشر النتائج! لم يقم أي طالب بإجراء هذا الاختبار بعد." : "Results published! No students attempted this quiz yet.", { duration: 2500 });
         }
       } else {
-        toast.success("Results published without notifications", { duration: 2500 });
+        toast.success(language === "ar" ? "تم نشر النتائج بدون إشعارات" : "Results published without notifications", { duration: 2500 });
       }
 
       await fetchDisplaySettings();
     } catch (error) {
       console.error("Error publishing results:", error);
-      toast.error("Failed to publish results. Please try again.");
+      toast.error(language === "ar" ? "فشل نشر النتائج. يرجى المحاولة مرة أخرى." : "Failed to publish results. Please try again.");
     } finally {
       setReleasingQuizId(null);
     }
@@ -508,10 +514,10 @@ export function QuizzesTab({
 
       await fetchDisplaySettings();
       setEditingControlsId(null);
-      alert("Quiz controls saved successfully!");
+      alert(language === "ar" ? "تم حفظ إعدادات الاختبار بنجاح!" : "Quiz controls saved successfully!");
     } catch (error) {
       console.error("Error saving quiz controls:", error);
-      alert("Error saving controls. Please try again.");
+      alert(language === "ar" ? "خطأ في حفظ الإعدادات. يرجى المحاولة مرة أخرى." : "Error saving controls. Please try again.");
     } finally {
       setSavingControlsId(null);
     }
@@ -525,7 +531,7 @@ export function QuizzesTab({
             <BookOpen className="w-6 h-6" />
           </div>
           <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">
-            Quiz Management <span className="text-purple-600 text-xl md:text-2xl font-bold ml-2">({filteredQuizzes.length} of {quizzes.length})</span>
+            {language === "ar" ? "إدارة الاختبارات" : "Quiz Management"} <span className="text-purple-600 text-xl md:text-2xl font-bold ml-2">({filteredQuizzes.length} {language === "ar" ? "من" : "of"} {quizzes.length})</span>
           </h2>
         </div>
         {(adminRole === "admin" || adminRole === "super_admin") && (
@@ -534,7 +540,7 @@ export function QuizzesTab({
             className="flex items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-purple-500/25 transition transform active:scale-95 text-base"
           >
             <Plus className="w-5 h-5" />
-            Create New Quiz
+            {language === "ar" ? "إنشاء اختبار جديد" : "Create New Quiz"}
           </button>
         )}
       </div>
@@ -545,9 +551,9 @@ export function QuizzesTab({
             <BookOpen className="w-14 h-14" />
             <span className="absolute -top-2 -right-2 text-purple-400 text-lg">✨</span>
           </div>
-          <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">No Quizzes Yet</h3>
+          <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">{language === "ar" ? "لا توجد اختبارات بعد" : "No Quizzes Yet"}</h3>
           <p className="text-sm md:text-base text-slate-400 max-w-md">
-            Click "Create New Quiz" above to add your first quiz
+            {language === "ar" ? "انقر فوق \"إنشاء اختبار جديد\" أعلاه لإضافة أول اختبار لك" : 'Click "Create New Quiz" above to add your first quiz'}
           </p>
         </div>
       ) : (
@@ -560,7 +566,7 @@ export function QuizzesTab({
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input
                 type="text"
-                placeholder="Search by title or description..."
+                placeholder={language === "ar" ? "البحث بالعنوان أو الوصف..." : "Search by title or description..."}
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -581,7 +587,7 @@ export function QuizzesTab({
               }}
               className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
             >
-              <option value="">All Courses</option>
+              <option value="">{language === "ar" ? "جميع الكورسات" : "All Courses"}</option>
               {courses.map((course) => (
                 <option key={course.id} value={course.id.toString()}>
                   {course.title}
@@ -595,8 +601,8 @@ export function QuizzesTab({
               onChange={(e) => setSortBy(e.target.value as any)}
               className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
             >
-              <option value="date">Sort by Date</option>
-              <option value="title">Sort by Title</option>
+              <option value="date">{language === "ar" ? "الترتيب حسب التاريخ" : "Sort by Date"}</option>
+              <option value="title">{language === "ar" ? "الترتيب حسب العنوان" : "Sort by Title"}</option>
             </select>
           </div>
           <button
@@ -619,8 +625,8 @@ export function QuizzesTab({
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600">
               <Eye className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900 mb-1">No Results</h3>
-            <p className="text-sm text-slate-400">No quizzes match the selected search criteria</p>
+            <h3 className="text-lg font-bold text-slate-900 mb-1">{language === "ar" ? "لا توجد نتائج" : "No Results"}</h3>
+            <p className="text-sm text-slate-400">{language === "ar" ? "لا توجد اختبارات تطابق معايير البحث المحددة" : "No quizzes match the selected search criteria"}</p>
           </div>
         ) : (
           currentQuizzes.map((quiz) => {
@@ -696,11 +702,11 @@ export function QuizzesTab({
                       )}
                       {(quiz as any).unit_name && (
                         <span className="px-2.5 py-1 bg-emerald-50 text-emerald-600 rounded-full border border-emerald-100">
-                          Unit: {(quiz as any).unit_name}
+                          {language === "ar" ? "الوحدة:" : "Unit:"} {(quiz as any).unit_name}
                         </span>
                       )}
                       <span className="px-2.5 py-1 bg-slate-50 text-slate-500 rounded-full border border-slate-100">
-                        Source: {quiz.source_type === 'manual' ? 'Manual' : 'AI Generated'}
+                        {language === "ar" ? "المصدر:" : "Source:"} {quiz.source_type === 'manual' ? (language === "ar" ? 'يدوي' : 'Manual') : (language === "ar" ? 'ذكي (AI)' : 'AI Generated')}
                       </span>
                       {quiz.avg_rating > 0 && (
                         <span className="flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-600 rounded-full border border-amber-100">
@@ -726,7 +732,7 @@ export function QuizzesTab({
                         className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/20 hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300"
                       >
                         <Play className="w-3.5 h-3.5" />
-                        Start Quiz
+                        {language === "ar" ? "بدء الاختبار" : "Start Quiz"}
                       </button>
                     )}
                     {(quiz.status === "pending" || !quiz.status) && (
@@ -736,14 +742,14 @@ export function QuizzesTab({
                           className="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 transition-colors"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5 inline mr-1" />
-                          Approve
+                          {language === "ar" ? "اعتماد" : "Approve"}
                         </button>
                         <button
                           onClick={() => onUpdateStatus(quiz.id, "rejected")}
                           className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors"
                         >
                           <XCircle className="w-3.5 h-3.5 inline mr-1" />
-                          Reject
+                          {language === "ar" ? "رفض" : "Reject"}
                         </button>
                       </>
                     )}
@@ -757,14 +763,14 @@ export function QuizzesTab({
                             ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
                             : "bg-emerald-600 text-white hover:bg-emerald-700 shadow-md shadow-emerald-500/20 active:scale-[0.98]"
                         }`}
-                        title={isReleased ? "Results already published" : "Publish results to students"}
+                        title={isReleased ? (language === "ar" ? "النتائج منشورة بالفعل" : "Results already published") : (language === "ar" ? "نشر النتائج للطلاب" : "Publish results to students")}
                       >
                         {releasingQuizId === quiz.id ? (
                           <span className="h-3 w-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                         ) : (
                           <CheckCircle2 className="w-3.5 h-3.5" />
                         )}
-                        {isReleased ? "Published" : "Publish Results"}
+                        {isReleased ? (language === "ar" ? "منشور" : "Published") : (language === "ar" ? "نشر النتائج" : "Publish Results")}
                       </button>
                     )}
                     {/* Live Controls - Quick Status & Actions */}
@@ -773,12 +779,12 @@ export function QuizzesTab({
                         <div className="flex items-center gap-2">
                           <div className={`w-2 h-2 rounded-full ${isReleased ? "bg-emerald-400" : "bg-amber-400 animate-pulse"}`} />
                           <span className="text-xs font-medium text-slate-600">
-                            {isReleased ? "Results Published" : isDelayedMode ? "Scheduled Release" : "Pending Release"}
+                            {isReleased ? (language === "ar" ? "النتائج منشورة" : "Results Published") : isDelayedMode ? (language === "ar" ? "إصدار مجدول" : "Scheduled Release") : (language === "ar" ? "إصدار معلق" : "Pending Release")}
                           </span>
                         </div>
                         {isDelayedMode && !isReleased && settings?.results_visible_at && (
                           <span className="text-[10px] text-slate-400">
-                            ({new Date(settings.results_visible_at).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })})
+                            ({new Date(settings.results_visible_at).toLocaleDateString(language === "ar" ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })})
                           </span>
                         )}
                       </div>
@@ -788,7 +794,7 @@ export function QuizzesTab({
                       className="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-100 transition-colors"
                     >
                       <HelpCircle className="w-3.5 h-3.5" />
-                      Manage Questions
+                      {language === "ar" ? "إدارة الأسئلة" : "Manage Questions"}
                     </button>
                     <button
                       onClick={() => editingControlsId === quiz.id ? setEditingControlsId(null) : startEditingControls(quiz)}
@@ -799,17 +805,17 @@ export function QuizzesTab({
                       }`}
                     >
                       <Settings className="w-3.5 h-3.5" />
-                      Controls
+                      {language === "ar" ? "الإعدادات" : "Controls"}
                     </button>
                     <button
                       onClick={() => {
                         setPendingDeleteQuizId(quiz.id);
-                        setPendingDeleteQuizTitle(quiz.title || "Untitled Quiz");
+                        setPendingDeleteQuizTitle(quiz.title || (language === "ar" ? "اختبار بدون عنوان" : "Untitled Quiz"));
                       }}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      Delete
+                      {language === "ar" ? "حذف" : "Delete"}
                     </button>
                   </div>
                 </div>
@@ -819,29 +825,29 @@ export function QuizzesTab({
                   <div className="mt-3 p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-4">
                     <div className="flex items-center gap-2 mb-3">
                       <Settings className="w-4 h-4 text-purple-500" />
-                      <span className="text-sm font-semibold text-slate-900">Quiz Controls</span>
+                      <span className="text-sm font-semibold text-slate-900">{language === "ar" ? "إعدادات الاختبار" : "Quiz Controls"}</span>
                     </div>
 
                     {/* Timer & Scheduling */}
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 mb-2">
                         <Timer className="w-3.5 h-3.5 text-blue-500" />
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Timer &amp; Scheduling</span>
+                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{language === "ar" ? "المؤقت والجدولة" : "Timer & Scheduling"}</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-xs font-medium text-slate-500 mb-1.5">Duration (seconds)</label>
+                          <label className="block text-xs font-medium text-slate-500 mb-1.5">{language === "ar" ? "المدة (بالثواني)" : "Duration (seconds)"}</label>
                           <input
                             type="number"
                             min={0}
                             value={controlsDraft[quiz.id]?.duration_seconds ?? ""}
                             onChange={(e) => updateControlsDraft(quiz.id, "duration_seconds", e.target.value)}
                             className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
-                            placeholder="e.g. 600 (10 min)"
+                            placeholder={language === "ar" ? "مثال: 600 (10 دقائق)" : "e.g. 600 (10 min)"}
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-500 mb-1.5">Expiration Date</label>
+                          <label className="block text-xs font-medium text-slate-500 mb-1.5">{language === "ar" ? "تاريخ الانتهاء" : "Expiration Date"}</label>
                           <input
                             type="datetime-local"
                             lang="en"
@@ -851,7 +857,7 @@ export function QuizzesTab({
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-500 mb-1.5">Auto-Delete Date</label>
+                          <label className="block text-xs font-medium text-slate-500 mb-1.5">{language === "ar" ? "تاريخ الحذف التلقائي" : "Auto-Delete Date"}</label>
                           <input
                             type="datetime-local"
                             lang="en"
@@ -867,7 +873,7 @@ export function QuizzesTab({
                     <div className="space-y-2 pt-3 border-t border-slate-100">
                       <div className="flex items-center gap-2 mb-2">
                         <CopyX className="w-3.5 h-3.5 text-red-500" />
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Anti-Cheat Restrictions</span>
+                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{language === "ar" ? "قواعد مكافحة الغش" : "Anti-Cheat Restrictions"}</span>
                       </div>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -879,11 +885,11 @@ export function QuizzesTab({
                           }))}
                           className="w-3.5 h-3.5 rounded text-purple-600"
                         />
-                        <span className="text-xs text-slate-600">Disable copy-pasting text</span>
+                        <span className="text-xs text-slate-600">{language === "ar" ? "تعطيل النسخ واللصق" : "Disable copy-pasting text"}</span>
                       </label>
                       <div>
                         <label className="block text-xs font-medium text-slate-500 mb-1 mt-2">
-                          Tab Focus Switcher Limit (0 = unlimited)
+                          {language === "ar" ? "حد تبديل الانتباه (0 = غير محدود)" : "Tab Focus Switcher Limit (0 = unlimited)"}
                         </label>
                         <input
                           type="number"
@@ -891,13 +897,13 @@ export function QuizzesTab({
                           value={controlsDraft[quiz.id]?.anti_cheat_tab_switch_limit ?? ""}
                           onChange={(e) => updateControlsDraft(quiz.id, "anti_cheat_tab_switch_limit", e.target.value)}
                           className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
-                          placeholder="e.g. 3 = auto-submit after 3 switches"
+                          placeholder={language === "ar" ? "مثال: 3 = إرسال تلقائي بعد 3 تبديلات" : "e.g. 3 = auto-submit after 3 switches"}
                         />
-                        <p className="text-[10px] text-slate-400 mt-1">When exceeded, quiz auto-submits with current answers.</p>
+                        <p className="text-[10px] text-slate-400 mt-1">{language === "ar" ? "عند تجاوز الحد، يتم إرسال الاختبار تلقائياً بالإجابات الحالية." : "When exceeded, quiz auto-submits with current answers."}</p>
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-slate-500 mb-1 mt-2">
-                          Max Allowed Attempts (empty = unlimited)
+                          {language === "ar" ? "الحد الأقصى للمحاولات (فارغ = غير محدود)" : "Max Allowed Attempts (empty = unlimited)"}
                         </label>
                         <input
                           type="number"
@@ -905,9 +911,9 @@ export function QuizzesTab({
                           value={controlsDraft[quiz.id]?.max_attempts ?? ""}
                           onChange={(e) => updateControlsDraft(quiz.id, "max_attempts", e.target.value)}
                           className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
-                          placeholder="e.g. 3"
+                          placeholder={language === "ar" ? "مثال: 3" : "e.g. 3"}
                         />
-                        <p className="text-[10px] text-slate-400 mt-1">Leave empty for unlimited attempts.</p>
+                        <p className="text-[10px] text-slate-400 mt-1">{language === "ar" ? "اتركه فارغاً للمحاولات غير المحدودة." : "Leave empty for unlimited attempts."}</p>
                       </div>
                     </div>
 
@@ -915,7 +921,7 @@ export function QuizzesTab({
                     <div className="space-y-2 pt-3 border-t border-slate-100">
                       <div className="flex items-center gap-2 mb-2">
                         <Shuffle className="w-3.5 h-3.5 text-purple-500" />
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Question Shuffling</span>
+                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{language === "ar" ? "خلط الأسئلة" : "Question Shuffling"}</span>
                       </div>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -927,7 +933,7 @@ export function QuizzesTab({
                           }))}
                           className="w-3.5 h-3.5 rounded text-purple-600"
                         />
-                        <span className="text-xs text-slate-600">Randomize question order per student</span>
+                        <span className="text-xs text-slate-600">{language === "ar" ? "ترتيب عشوائي للأسئلة لكل طالب" : "Randomize question order per student"}</span>
                       </label>
                     </div>
 
@@ -935,19 +941,19 @@ export function QuizzesTab({
                     <div className="space-y-2 pt-3 border-t border-slate-100">
                       <div className="flex items-center gap-2 mb-2">
                         <Eye className="w-3.5 h-3.5 text-emerald-500" />
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Review &amp; Release Rules</span>
+                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{language === "ar" ? "قواعد المراجعة والإصدار" : "Review & Release Rules"}</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-xs font-medium text-slate-500 mb-1.5">Results Visibility</label>
+                          <label className="block text-xs font-medium text-slate-500 mb-1.5">{language === "ar" ? "إظهار النتائج" : "Results Visibility"}</label>
                           <select
                             value={controlsDraft[quiz.id]?.results_visibility_mode || "immediate"}
                             onChange={(e) => updateControlsDraft(quiz.id, "results_visibility_mode", e.target.value)}
                             className="appearance-none w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
                           >
-                            <option value="immediate">Immediate Release</option>
-                            <option value="delayed">Delayed Release</option>
-                            <option value="manual">Manual Release</option>
+                            <option value="immediate">{language === "ar" ? "إصدار فوري" : "Immediate Release"}</option>
+                            <option value="delayed">{language === "ar" ? "إصدار مؤجل" : "Delayed Release"}</option>
+                            <option value="manual">{language === "ar" ? "إصدار يدوي" : "Manual Release"}</option>
                           </select>
                         </div>
                       </div>
@@ -955,7 +961,7 @@ export function QuizzesTab({
                       {controlsDraft[quiz.id]?.results_visibility_mode === "delayed" && (
                         <div className="mt-3">
                           <label className="block text-xs font-medium text-slate-500 mb-1.5">
-                            Release Date &amp; Time
+                            {language === "ar" ? "تاريخ ووقت الإصدار" : "Release Date & Time"}
                           </label>
                           <div className="flex gap-2">
                             <input
@@ -964,7 +970,7 @@ export function QuizzesTab({
                               value={controlsDraft[quiz.id]?.results_visible_at || ""}
                               onChange={(e) => updateControlsDraft(quiz.id, "results_visible_at", e.target.value)}
                               className="flex-1 px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
-                              placeholder="When should results be available?"
+                              placeholder={language === "ar" ? "متى يجب أن تكون النتائج متاحة؟" : "When should results be available?"}
                             />
                             <button
                               onClick={() => {
@@ -975,13 +981,13 @@ export function QuizzesTab({
                               disabled={!controlsDraft[quiz.id]?.results_visible_at}
                               className="px-3 py-2 bg-purple-600 text-white rounded-lg text-xs font-medium hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                              Update Time
+                              {language === "ar" ? "تحديث الوقت" : "Update Time"}
                             </button>
                           </div>
-                          <p className="text-[10px] text-slate-400 mt-1">Students can view results after this date/time. Click "Update Time" to save changes.</p>
+                          <p className="text-[10px] text-slate-400 mt-1">{language === "ar" ? "يمكن للطلاب عرض النتائج بعد هذا التاريخ/الوقت. انقر على \"تحديث الوقت\" لحفظ التغييرات." : 'Students can view results after this date/time. Click "Update Time" to save changes.'}</p>
                           {settings?.results_visible_at && (
                             <p className="text-[10px] text-purple-500 mt-1">
-                              Current scheduled time: {new Date(settings.results_visible_at).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                              {language === "ar" ? "الوقت المجدول الحالي:" : "Current scheduled time:"} {new Date(settings.results_visible_at).toLocaleDateString(language === "ar" ? "ar-EG" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                             </p>
                           )}
                         </div>
@@ -998,7 +1004,7 @@ export function QuizzesTab({
                             }))}
                             className="w-3.5 h-3.5 rounded text-purple-600"
                           />
-                          <span className="text-xs text-slate-600">Show Score Only</span>
+                          <span className="text-xs text-slate-600">{language === "ar" ? "عرض الدرجة فقط" : "Show Score Only"}</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
@@ -1010,7 +1016,7 @@ export function QuizzesTab({
                             }))}
                             className="w-3.5 h-3.5 rounded text-purple-600"
                           />
-                          <span className="text-xs text-slate-600">Show Full Answers &amp; Explanations</span>
+                          <span className="text-xs text-slate-600">{language === "ar" ? "عرض الإجابات الكاملة والتفسيرات" : "Show Full Answers & Explanations"}</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
@@ -1022,7 +1028,7 @@ export function QuizzesTab({
                             }))}
                             className="w-3.5 h-3.5 rounded text-purple-600"
                           />
-                          <span className="text-xs text-slate-600">Send Notification on Release</span>
+                          <span className="text-xs text-slate-600">{language === "ar" ? "إرسال إشعار عند الإصدار" : "Send Notification on Release"}</span>
                         </label>
                       </div>
                     </div>
@@ -1038,7 +1044,7 @@ export function QuizzesTab({
                         ) : (
                           <Save className="w-4 h-4" />
                         )}
-                        Save Controls
+                        {language === "ar" ? "حفظ الإعدادات" : "Save Controls"}
                       </button>
                     </div>
                   </div>
@@ -1047,8 +1053,8 @@ export function QuizzesTab({
                 <div className="my-2 border-t border-slate-100" />
                 <div className="flex items-center gap-4 text-xs text-slate-400">
                   <span>
-                    Created:{" "}
-                    {new Date(quiz.created_at).toLocaleDateString("en-US")}
+                    {language === "ar" ? "تاريخ الإنشاء:" : "Created:"}{" "}
+                    {new Date(quiz.created_at).toLocaleDateString(language === "ar" ? "ar-EG" : "en-US")}
                   </span>
                   <span
                     className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${
@@ -1067,10 +1073,10 @@ export function QuizzesTab({
                         : "bg-amber-500"
                     }`} />
                     {quiz.status === "approved"
-                      ? "Approved"
+                      ? (language === "ar" ? "معتمد" : "Approved")
                       : quiz.status === "rejected"
-                      ? "Rejected"
-                      : "Pending Review"}
+                      ? (language === "ar" ? "مرفوض" : "Rejected")
+                      : (language === "ar" ? "قيد المراجعة" : "Pending Review")}
                   </span>
                 </div>
               </div>
@@ -1085,13 +1091,15 @@ export function QuizzesTab({
               <div className="text-sm text-slate-500">
                 {useServerPagination ? (
                   <>
-                    Showing {startIndex + 1}-
-                    {Math.min(endIndex, totalCount)} of {totalCount} quizzes
+                    {language === "ar"
+                      ? `عرض ${startIndex + 1}-${Math.min(endIndex, totalCount)} من إجمالي ${totalCount} اختباراً`
+                      : `Showing ${startIndex + 1}-${Math.min(endIndex, totalCount)} of ${totalCount} quizzes`}
                   </>
                 ) : (
                   <>
-                    Showing {startIndex + 1}-
-                    {Math.min(endIndex, quizzes.length)} of {quizzes.length} quizzes
+                    {language === "ar"
+                      ? `عرض ${startIndex + 1}-${Math.min(endIndex, quizzes.length)} من إجمالي ${quizzes.length} اختباراً`
+                      : `Showing ${startIndex + 1}-${Math.min(endIndex, quizzes.length)} of ${quizzes.length} quizzes`}
                   </>
                 )}
               </div>
@@ -1111,7 +1119,7 @@ export function QuizzesTab({
                   <ChevronRight className="w-4 h-4" />
                 </button>
                 <span className="text-sm text-slate-500 px-2">
-                  Page {effectiveCurrentPage} of {effectiveTotalPages}
+                  {language === "ar" ? `صفحة ${effectiveCurrentPage} من ${effectiveTotalPages}` : `Page ${effectiveCurrentPage} of ${effectiveTotalPages}`}
                 </span>
                 <button
                   onClick={() => {
@@ -1135,7 +1143,7 @@ export function QuizzesTab({
         {isLoading && (
           <div className="flex items-center justify-center py-8">
             <div className="w-6 h-6 border-2 border-purple-200 border-t-purple-600 rounded-full animate-spin" />
-            <span className="ml-3 text-sm text-slate-400">Loading quizzes...</span>
+            <span className="ml-3 text-sm text-slate-400">{language === "ar" ? "جاري تحميل الاختبارات..." : "Loading quizzes..."}</span>
           </div>
         )}
       </div>

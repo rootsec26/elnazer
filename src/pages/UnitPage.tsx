@@ -2,6 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import { motion } from "framer-motion";
 import YouTubeThumbnailPlayer from "../components/YouTubeThumbnailPlayer";
 import {
@@ -28,6 +29,12 @@ const LEVEL_ID_MAP: Record<string, string> = {
   "3": "3rd Secondary",
 };
 
+const ARABIC_LEVEL_MAP: Record<string, string> = {
+  "1": "أولى ثانوي",
+  "2": "ثانية ثانوي",
+  "3": "ثالثة ثانوي",
+};
+
 interface ContentItem {
   id: string;
   title: string;
@@ -41,6 +48,7 @@ export default function UnitPage() {
   const { levelId, unitId } = useParams<{ levelId: string; unitId: string }>();
   const navigate = useNavigate();
   const { isAdmin } = useAuth();
+  const { language, t, dir } = useLanguage();
 
   const [unit, setUnit] = useState<any>(null);
   const [contentItems, setContentItems] = useState<ContentItem[]>([]);
@@ -49,7 +57,14 @@ export default function UnitPage() {
   const [showAddFile, setShowAddFile] = useState(false);
   const [showAddQuiz, setShowAddQuiz] = useState(false);
 
-  const levelName = LEVEL_ID_MAP[levelId || ""] || `Level ${levelId}`;
+  const levelName =
+    levelId && LEVEL_ID_MAP[levelId]
+      ? language === "ar"
+        ? ARABIC_LEVEL_MAP[levelId]
+        : LEVEL_ID_MAP[levelId]
+      : language === "ar"
+        ? `المستوى ${levelId}`
+        : `Level ${levelId}`;
   const unitNumber = unit?.order_index ?? unit?.id ?? "?";
   const videosCount = contentItems.filter((c) => c.type === "video").length;
   const totalContent = contentItems.length;
@@ -60,7 +75,7 @@ export default function UnitPage() {
     unit?.unit_title ||
     unit?.title_en ||
     unit?.title_ar ||
-    "Unit Details";
+    (language === "ar" ? "تفاصيل الوحدة" : "Unit Details");
 
   useEffect(() => {
     if (!unitId) return;
@@ -101,21 +116,21 @@ export default function UnitPage() {
   const tabConfig = [
     {
       key: "videos" as const,
-      label: "Videos",
+      label: language === "ar" ? "الفيديوهات" : "Videos",
       icon: <Video className="w-4 h-4" />,
       count: filtered.videos.length,
       color: "blue",
     },
     {
       key: "files" as const,
-      label: "Files",
+      label: language === "ar" ? "الملفات" : "Files",
       icon: <FileText className="w-4 h-4" />,
       count: filtered.files.length,
       color: "emerald",
     },
     {
       key: "quizzes" as const,
-      label: "Quizzes",
+      label: language === "ar" ? "الاختبارات" : "Quizzes",
       icon: <Award className="w-4 h-4" />,
       count: filtered.quizzes.length,
       color: "amber",
@@ -146,26 +161,26 @@ export default function UnitPage() {
               className="flex items-center gap-2 text-sm text-slate-400 hover:text-amber-400 transition-colors mb-6 group"
             >
               <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
-              Back to Units
+              {language === "ar" ? "العودة للوحدات" : "Back to Units"}
             </button>
 
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div className="flex-1">
                 <span className="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-bold px-3 py-0.5 rounded-full">
-                  CURRENT UNIT
+                  {language === "ar" ? "الوحدة الحالية" : "CURRENT UNIT"}
                 </span>
                 <h1 className="text-2xl md:text-3xl font-extrabold mt-2">
                   {dynamicUnitTitle}
                 </h1>
                 <p className="text-slate-300 text-xs mt-1">
-                  {unit.description || "Master persuasive writing and rhetorical techniques"}
+                  {unit.description || (language === "ar" ? "أتقن الكتابة الإقناعية والتقنيات البلاغية" : "Master persuasive writing and rhetorical techniques")}
                 </p>
                 <div className="text-xs text-slate-400 mt-4 flex items-center gap-2">
                   <span>{levelName}</span>
                   <span>•</span>
-                  <span>Unit {unitNumber}</span>
+                  <span>{language === "ar" ? "وحدة" : "Unit"} {unitNumber}</span>
                   <span>•</span>
-                  <span>{videosCount} Lessons</span>
+                  <span>{videosCount} {language === "ar" ? "دروس" : "Lessons"}</span>
                 </div>
               </div>
               {/* Right Side - 3D Illustration Graphic Layout */}
@@ -205,19 +220,19 @@ export default function UnitPage() {
             onClick={() => setShowAddVideo(true)}
             className="flex items-center gap-2 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-purple-200/80 transition-all shadow-2xs cursor-pointer"
           >
-            <span className="text-sm">🎥</span> Add Video
+            <span className="text-sm">🎥</span> {language === "ar" ? "إضافة فيديو" : "Add Video"}
           </button>
           <button
             onClick={() => setShowAddFile(true)}
             className="flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-emerald-200/80 transition-all shadow-2xs cursor-pointer"
           >
-            <span className="text-sm">📄</span> Add File
+            <span className="text-sm">📄</span> {language === "ar" ? "إضافة ملف" : "Add File"}
           </button>
           <button
             onClick={() => setShowAddQuiz(true)}
             className="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-amber-200/80 transition-all shadow-2xs cursor-pointer"
           >
-            <span className="text-sm">🏆</span> Add Quiz
+            <span className="text-sm">🏆</span> {language === "ar" ? "إضافة اختبار" : "Add Quiz"}
           </button>
         </motion.div>
       )}
@@ -295,7 +310,7 @@ export default function UnitPage() {
                         </h3>
                       </div>
                       <span className="inline-block bg-blue-500/10 text-blue-400 text-xs px-2 py-0.5 rounded-full border border-blue-500/20 font-medium shrink-0">
-                        Video
+                        {language === "ar" ? "فيديو" : "Video"}
                       </span>
                     </div>
                     {v.description && v.description !== "No description provided" && (
@@ -303,8 +318,8 @@ export default function UnitPage() {
                     )}
                     {isAdmin && (
                       <div className="flex gap-2 mt-4 pt-3 border-t border-zinc-800/60">
-                        <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">Edit</button>
-                        <button className="flex-grow text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">Delete</button>
+                        <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
+                        <button className="flex-grow text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
                       </div>
                     )}
                   </div>
@@ -317,10 +332,16 @@ export default function UnitPage() {
                   🎥
                 </div>
                 <h4 className="text-base font-extrabold text-[#1E1B4B]">
-                  No videos uploaded yet
+                  {language === "ar" ? "لم يتم رفع فيديوهات بعد" : "No videos uploaded yet"}
                 </h4>
                 <p className="text-xs text-slate-500 font-medium max-w-sm">
-                  {isAdmin ? "Add the first video to get started." : "Check back soon for new content."}
+                  {isAdmin
+                    ? language === "ar"
+                      ? "أضف أول فيديو للبدء."
+                      : "Add the first video to get started."
+                    : language === "ar"
+                      ? "ترقب محتوى جديد قريباً."
+                      : "Check back soon for new content."}
                 </p>
               </div>
             )}
@@ -368,7 +389,7 @@ export default function UnitPage() {
                     {f.description ? (
                       <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{f.description}</p>
                     ) : (
-                      <p className="text-zinc-500 text-sm italic">No description provided.</p>
+                      <p className="text-zinc-500 text-sm italic">{language === "ar" ? "لم يتم تقديم وصف." : "No description provided."}</p>
                     )}
                     <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
                       <a
@@ -378,12 +399,12 @@ export default function UnitPage() {
                         className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl transition font-medium text-sm"
                       >
                         <Download className="w-4 h-4" />
-                        Download File
+                        {language === "ar" ? "تحميل الملف" : "Download File"}
                       </a>
                       {isAdmin && (
                         <div className="flex gap-2">
-                          <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">Edit</button>
-                          <button className="flex-grow text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">Delete</button>
+                          <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
+                          <button className="flex-grow text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
                         </div>
                       )}
                     </div>
@@ -397,10 +418,16 @@ export default function UnitPage() {
                   📄
                 </div>
                 <h4 className="text-base font-extrabold text-[#1E1B4B]">
-                  No files uploaded yet
+                  {language === "ar" ? "لم يتم رفع ملفات بعد" : "No files uploaded yet"}
                 </h4>
                 <p className="text-xs text-slate-500 font-medium max-w-sm">
-                  {isAdmin ? "Add the first file to get started." : "Check back soon for new content."}
+                  {isAdmin
+                    ? language === "ar"
+                      ? "أضف أول ملف للبدء."
+                      : "Add the first file to get started."
+                    : language === "ar"
+                      ? "ترقب محتوى جديد قريباً."
+                      : "Check back soon for new content."}
                 </p>
               </div>
             )}
@@ -438,7 +465,7 @@ export default function UnitPage() {
                         {q.title}
                       </h3>
                       <span className="shrink-0 inline-block bg-amber-500/10 text-amber-400 text-xs px-2 py-0.5 rounded-full border border-amber-500/20 font-medium">
-                        Quiz
+                        {language === "ar" ? "اختبار" : "Quiz"}
                       </span>
                     </div>
                     {q.description && q.description !== "No description provided" && (
@@ -459,12 +486,12 @@ export default function UnitPage() {
                         className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl font-semibold text-sm shadow-lg shadow-amber-500/10 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                       >
                         <Play className="w-4 h-4" />
-                        Start Quiz
+                        {language === "ar" ? "ابدأ الاختبار" : "Start Quiz"}
                       </button>
                       {isAdmin && (
                         <div className="flex gap-2">
-                          <button className="flex-1 text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">Edit</button>
-                          <button className="flex-1 text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">Delete</button>
+                          <button className="flex-1 text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
+                          <button className="flex-1 text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
                         </div>
                       )}
                     </div>
@@ -478,10 +505,16 @@ export default function UnitPage() {
                   🏆
                 </div>
                 <h4 className="text-base font-extrabold text-[#1E1B4B]">
-                  No quizzes linked yet
+                  {language === "ar" ? "لم يتم ربط اختبارات بعد" : "No quizzes linked yet"}
                 </h4>
                 <p className="text-xs text-slate-500 font-medium max-w-sm">
-                  {isAdmin ? "Add the first quiz to get started." : "Check back soon for new content."}
+                  {isAdmin
+                    ? language === "ar"
+                      ? "أضف أول اختبار للبدء."
+                      : "Add the first quiz to get started."
+                    : language === "ar"
+                      ? "ترقب محتوى جديد قريباً."
+                      : "Check back soon for new content."}
                 </p>
               </div>
             )}

@@ -9,6 +9,28 @@ import {
 } from 'lucide-react';
 import { Input, Button, Badge, ScrollArea, Separator } from './ui';
 import { sanitizeTextInput, validateSafeText } from '../utils/sanitize';
+import { useLanguage } from '../contexts/LanguageContext';
+
+// Arabic label maps for data-driven values
+const DIFFICULTY_AR: Record<string, string> = {
+  beginner: 'مبتدئ',
+  intermediate: 'متوسط',
+  advanced: 'متقدم',
+};
+
+const POS_AR: Record<string, string> = {
+  noun: 'اسم',
+  verb: 'فعل',
+  adjective: 'صفة',
+  adverb: 'ظرف',
+  phrase: 'عبارة',
+};
+
+const CATEGORY_AR: Record<string, string> = {
+  grammar: 'القواعد',
+  vocabulary: 'المفردات',
+  expressions: 'التعبيرات',
+};
 
 // Categories for filtering
 const CATEGORIES = [
@@ -39,6 +61,7 @@ const SearchResultItem: React.FC<{
   term: GlossaryTerm;
   onClick: () => void;
 }> = ({ term, onClick }) => {
+  const { language, t, dir } = useLanguage();
   const [isHovered, setIsHovered] = useState(false);
   
   return (
@@ -82,7 +105,7 @@ const SearchResultItem: React.FC<{
           </div>
           {term.part_of_speech && (
             <Badge className={`${POS_COLORS[term.part_of_speech] || 'bg-gray-700 text-gray-400'} text-xs`}>
-              {term.part_of_speech}
+              {language === 'ar' ? POS_AR[term.part_of_speech] || term.part_of_speech : term.part_of_speech}
             </Badge>
           )}
         </div>
@@ -92,7 +115,7 @@ const SearchResultItem: React.FC<{
         <div className="flex items-center gap-2 mt-2">
           {term.difficulty_level && (
             <Badge className={`${DIFFICULTY_LEVELS.find(d => d.value === term.difficulty_level)?.color} text-xs border-0`}>
-              {term.difficulty_level}
+              {language === 'ar' ? DIFFICULTY_AR[term.difficulty_level] || term.difficulty_level : term.difficulty_level}
             </Badge>
           )}
           <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-amber-400 ml-auto transition-colors" />
@@ -107,6 +130,7 @@ const ExampleCard: React.FC<{
   example: GlossaryExample;
   term: string;
 }> = ({ example, term }) => {
+  const { language, t, dir } = useLanguage();
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Highlight the term in the example
@@ -179,7 +203,7 @@ const ExampleCard: React.FC<{
           <div className="flex items-center justify-between mt-2">
             {example.source_title && (
               <span className="text-xs text-gray-600">
-                From: {example.source_title}
+                {language === 'ar' ? 'من: ' : 'From: '}{example.source_title}
               </span>
             )}
             {example.translation && (
@@ -187,7 +211,9 @@ const ExampleCard: React.FC<{
                 onClick={() => setIsExpanded(!isExpanded)}
                 className="text-xs text-amber-400 hover:text-amber-300 transition-colors"
               >
-                {isExpanded ? 'Hide translation' : 'Show translation'}
+                {language === 'ar'
+                  ? (isExpanded ? 'إخفاء الترجمة' : 'عرض الترجمة')
+                  : (isExpanded ? 'Hide translation' : 'Show translation')}
               </button>
             )}
           </div>
@@ -201,6 +227,7 @@ const ExampleCard: React.FC<{
 const TermDetailView: React.FC<{
   onBack: () => void;
 }> = ({ onBack }) => {
+  const { language, t, dir } = useLanguage();
   const { selectedTerm, playAudio, toggleFavorite, favorites, addNote, isLoading } = useGlossaryContext();
   const [isFavorite, setIsFavorite] = useState(false);
   const [showNoteInput, setShowNoteInput] = useState(false);
@@ -267,7 +294,7 @@ const TermDetailView: React.FC<{
           className="flex items-center gap-2 text-gray-400 hover:text-amber-400 transition-colors mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span className="text-sm">Back to results</span>
+          <span className="text-sm">{language === 'ar' ? 'العودة إلى النتائج' : 'Back to results'}</span>
         </button>
 
         <div className="flex items-start justify-between">
@@ -312,17 +339,17 @@ const TermDetailView: React.FC<{
         <div className="flex flex-wrap gap-2 mt-4">
           {selectedTerm.part_of_speech && (
             <Badge className={`${POS_COLORS[selectedTerm.part_of_speech] || 'bg-gray-700 text-gray-400'}`}>
-              {selectedTerm.part_of_speech}
+              {language === 'ar' ? POS_AR[selectedTerm.part_of_speech] || selectedTerm.part_of_speech : selectedTerm.part_of_speech}
             </Badge>
           )}
           {selectedTerm.difficulty_level && (
             <Badge className={DIFFICULTY_LEVELS.find(d => d.value === selectedTerm.difficulty_level)?.color}>
-              {selectedTerm.difficulty_level}
+              {language === 'ar' ? DIFFICULTY_AR[selectedTerm.difficulty_level] || selectedTerm.difficulty_level : selectedTerm.difficulty_level}
             </Badge>
           )}
           {selectedTerm.category && (
             <Badge className="bg-gray-800 text-gray-400 border-gray-700">
-              {selectedTerm.category}
+              {language === 'ar' ? CATEGORY_AR[selectedTerm.category] || selectedTerm.category : selectedTerm.category}
             </Badge>
           )}
         </div>
@@ -335,7 +362,7 @@ const TermDetailView: React.FC<{
           <div>
             <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-2">
               <BookOpen className="w-4 h-4" />
-              Definition
+              {language === 'ar' ? 'التعريف' : 'Definition'}
             </h3>
             <p className="text-lg text-white leading-relaxed">
               {selectedTerm.definition}
@@ -351,7 +378,7 @@ const TermDetailView: React.FC<{
                   <div>
                     <h4 className="text-sm font-semibold text-emerald-400 mb-2 flex items-center gap-1">
                       <Sparkles className="w-3 h-3" />
-                      Synonyms
+                      {language === 'ar' ? 'المرادفات' : 'Synonyms'}
                     </h4>
                     <div className="flex flex-wrap gap-2">
                       {selectedTerm.synonyms.map((syn) => (
@@ -366,7 +393,7 @@ const TermDetailView: React.FC<{
                   <div>
                     <h4 className="text-sm font-semibold text-red-400 mb-2 flex items-center gap-1">
                       <X className="w-3 h-3" />
-                      Antonyms
+                      {language === 'ar' ? 'المتضادات' : 'Antonyms'}
                     </h4>
                     <div className="flex flex-wrap gap-2">
                       {selectedTerm.antonyms.map((ant) => (
@@ -388,7 +415,7 @@ const TermDetailView: React.FC<{
               <div>
                 <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                   <Lightbulb className="w-4 h-4" />
-                  Usage Examples
+                  {language === 'ar' ? 'أمثلة استخدام' : 'Usage Examples'}
                 </h3>
                 <div className="space-y-3">
                   {selectedTerm.examples.map((example, index) => (
@@ -412,13 +439,15 @@ const TermDetailView: React.FC<{
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-2">
                 <BookMarked className="w-4 h-4" />
-                Your Notes
+                {language === 'ar' ? 'ملاحظاتك' : 'Your Notes'}
               </h3>
               <button
                 onClick={() => setShowNoteInput(!showNoteInput)}
                 className="text-xs text-amber-400 hover:text-amber-300 transition-colors"
               >
-                {showNoteInput ? 'Cancel' : noteText ? 'Edit' : 'Add note'}
+                {language === 'ar'
+                  ? (showNoteInput ? 'إلغاء' : noteText ? 'تعديل' : 'إضافة ملاحظة')
+                  : (showNoteInput ? 'Cancel' : noteText ? 'Edit' : 'Add note')}
               </button>
             </div>
             
@@ -427,7 +456,7 @@ const TermDetailView: React.FC<{
                 <textarea
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
-                  placeholder="Add your personal notes about this term..."
+                  placeholder={language === 'ar' ? 'أضف ملاحظاتك الشخصية حول هذا المصطلح...' : 'Add your personal notes about this term...'}
                   className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white text-sm placeholder:text-gray-500 focus:border-amber-500/50 focus:outline-none resize-none"
                   rows={3}
                 />
@@ -438,14 +467,14 @@ const TermDetailView: React.FC<{
                     className="text-gray-400 hover:text-white"
                     size="sm"
                   >
-                    Cancel
+                    {language === 'ar' ? 'إلغاء' : 'Cancel'}
                   </Button>
                   <Button
                     onClick={handleSaveNote}
                     className="bg-amber-500 text-black hover:bg-amber-400"
                     size="sm"
                   >
-                    Save Note
+                    {language === 'ar' ? 'حفظ الملاحظة' : 'Save Note'}
                   </Button>
                 </div>
               </div>
@@ -455,7 +484,7 @@ const TermDetailView: React.FC<{
               </div>
             ) : (
               <p className="text-sm text-gray-500 italic">
-                No notes yet. Click "Add note" to create one.
+                {language === 'ar' ? 'لا توجد ملاحظات بعد. انقر على "إضافة ملاحظة" لإنشاء واحدة.' : 'No notes yet. Click "Add note" to create one.'}
               </p>
             )}
           </div>
@@ -490,6 +519,7 @@ const HistoryItem: React.FC<{
 
 // Main Glossary Side Panel Component
 export const GlossarySidePanel: React.FC = () => {
+  const { language, t, dir } = useLanguage();
   const {
     isOpen,
     closeGlossary,
@@ -506,6 +536,13 @@ export const GlossarySidePanel: React.FC = () => {
   } = useGlossaryContext();
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const categoryLabels: Record<string, string> = {
+    all: language === 'ar' ? 'كل المصطلحات' : 'All Terms',
+    grammar: language === 'ar' ? 'القواعد' : 'Grammar',
+    vocabulary: language === 'ar' ? 'المفردات' : 'Vocabulary',
+    expressions: language === 'ar' ? 'التعبيرات' : 'Expressions',
+  };
 
   // Focus search input when panel opens
   useEffect(() => {
@@ -543,8 +580,8 @@ export const GlossarySidePanel: React.FC = () => {
                     <BookOpen className="w-5 h-5 text-black" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-white">Smart Glossary</h2>
-                    <p className="text-xs text-gray-500">Interactive Dictionary</p>
+                    <h2 className="font-bold text-white">{language === 'ar' ? 'المعجم الذكي' : 'Smart Glossary'}</h2>
+                    <p className="text-xs text-gray-500">{language === 'ar' ? 'قاموس تفاعلي' : 'Interactive Dictionary'}</p>
                   </div>
                 </div>
                 <button
@@ -562,7 +599,7 @@ export const GlossarySidePanel: React.FC = () => {
                   ref={searchInputRef}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search for a word or phrase..."
+                  placeholder={language === 'ar' ? 'ابحث عن كلمة أو عبارة...' : 'Search for a word or phrase...'}
                   className="pl-10 pr-10 bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-500 focus:border-amber-500/50 focus:ring-amber-500/20"
                 />
                 {searchQuery && (
@@ -592,7 +629,7 @@ export const GlossarySidePanel: React.FC = () => {
                       }`}
                     >
                       <Icon className="w-3 h-3" />
-                      {cat.label}
+                      {categoryLabels[cat.id] || cat.label}
                     </button>
                   );
                 })}
@@ -627,7 +664,9 @@ export const GlossarySidePanel: React.FC = () => {
                           <>
                             <h3 className="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
                               <Search className="w-4 h-4" />
-                              {isLoading ? 'Searching...' : `Results (${searchResults.length})`}
+                              {language === 'ar'
+                                ? (isLoading ? 'جاري البحث...' : `النتائج (${searchResults.length})`)
+                                : (isLoading ? 'Searching...' : `Results (${searchResults.length})`)}
                             </h3>
                             
                             {isLoading ? (
@@ -651,8 +690,8 @@ export const GlossarySidePanel: React.FC = () => {
                             ) : (
                               <div className="text-center py-8 text-gray-500">
                                 <Search className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                                <p>No results found</p>
-                                <p className="text-sm mt-1">Try a different search term</p>
+                                <p>{language === 'ar' ? 'لا توجد نتائج' : 'No results found'}</p>
+                                <p className="text-sm mt-1">{language === 'ar' ? 'جرّب مصطلح بحث مختلف' : 'Try a different search term'}</p>
                               </div>
                             )}
                           </>
@@ -663,7 +702,7 @@ export const GlossarySidePanel: React.FC = () => {
                           <>
                             <h3 className="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
                               <Clock className="w-4 h-4" />
-                              Recent Searches
+                              {language === 'ar' ? 'عمليات البحث الأخيرة' : 'Recent Searches'}
                             </h3>
                             <div className="space-y-2">
                               {history.slice(0, 5).map((item) => (
@@ -691,10 +730,10 @@ export const GlossarySidePanel: React.FC = () => {
                               <BookOpen className="w-8 h-8 text-amber-400" />
                             </motion.div>
                             <h3 className="text-lg font-semibold text-white mb-2">
-                              Welcome to Smart Glossary
+                              {language === 'ar' ? 'مرحباً بك في المعجم الذكي' : 'Welcome to Smart Glossary'}
                             </h3>
                             <p className="text-sm text-gray-500 max-w-xs mx-auto">
-                              Search for any word or expression to see definitions, examples, and hear pronunciation.
+                              {language === 'ar' ? 'ابحث عن أي كلمة أو عبارة لعرض التعريفات والأمثلة والاستماع إلى النطق.' : 'Search for any word or expression to see definitions, examples, and hear pronunciation.'}
                             </p>
                             
                             {/* Quick Categories */}
@@ -711,7 +750,7 @@ export const GlossarySidePanel: React.FC = () => {
                                     className={`p-3 rounded-xl bg-gradient-to-r ${cat.color} bg-opacity-10 border border-gray-700/50 hover:border-amber-500/30 transition-all text-left group`}
                                   >
                                     <Icon className="w-5 h-5 text-white mb-2" />
-                                    <span className="text-xs font-medium text-white">{cat.label}</span>
+                                    <span className="text-xs font-medium text-white">{categoryLabels[cat.id] || cat.label}</span>
                                   </button>
                                 );
                               })}
@@ -728,8 +767,12 @@ export const GlossarySidePanel: React.FC = () => {
             {/* Panel Footer */}
             <div className="p-3 border-t border-gray-800/50 bg-gray-900/30 text-center">
               <p className="text-xs text-gray-600">
-                Press <kbd className="px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 font-mono">⌘K</kbd> or <kbd className="px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 font-mono">Ctrl+K</kbd> to open glossary
-              </p>
+              {language === 'ar' ? (
+                <>اضغط <kbd className="px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 font-mono">⌘K</kbd> أو <kbd className="px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 font-mono">Ctrl+K</kbd> لفتح المعجم</>
+              ) : (
+                <>Press <kbd className="px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 font-mono">⌘K</kbd> or <kbd className="px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 font-mono">Ctrl+K</kbd> to open glossary</>
+              )}
+            </p>
             </div>
           </motion.div>
         </>

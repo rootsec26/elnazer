@@ -5,12 +5,15 @@ import { useAuth } from "../contexts/AuthContext";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { SummaryWithRatings } from "../types/database";
 import { ACADEMIC_LEVELS } from "../constants/academic";
+import { useLanguage } from "../contexts/LanguageContext";
+import { formatDate } from "../lib/formatDate";
 
 interface SummariesListPageProps {
   onNavigate: (page: string, id?: string) => void;
 }
 
 function SummariesListPage({ onNavigate }: SummariesListPageProps) {
+  const { language, t, dir } = useLanguage();
   const { user } = useAuth();
   const summariesHook = useSummaries();
   const { trackSummaryClick } = useAnalytics();
@@ -65,10 +68,10 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">
-          All Summaries
+          {t("summaries.title")}
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-lg">
-          Browse all available summaries across every subject and academic level
+          {t("summaries.subtitle")}
         </p>
       </div>
 
@@ -81,7 +84,7 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
-                placeholder="Search summaries..."
+                placeholder={t("summaries.searchPlaceholder")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
@@ -96,7 +99,9 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
               onChange={(e) => setSelectedLevel(e.target.value)}
               className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors"
             >
-              <option value="">All Levels</option>
+              <option value="">
+                  {t("summaries.allLevels")}
+                </option>
               {ACADEMIC_LEVELS.map((level) => (
                 <option key={level} value={level}>
                   {level}
@@ -112,7 +117,9 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
               onChange={(e) => setSelectedSubject(e.target.value)}
               className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors"
             >
-              <option value="">All Subjects</option>
+              <option value="">
+                  {t("summaries.allSubjects")}
+                </option>
               {availableSubjects.map((subject) => (
                 <option key={subject} value={subject}>
                   {subject}
@@ -126,10 +133,12 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
         {(searchTerm || selectedLevel || selectedSubject) && (
           <div className="mt-4 flex items-center gap-2 flex-wrap">
             <Filter className="w-4 h-4 text-slate-500" />
-            <span className="text-sm text-slate-500">Active filters:</span>
+            <span className="text-sm text-slate-500">
+              {t("summaries.activeFilters")}
+            </span>
             {searchTerm && (
               <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs font-medium">
-                Search: "{searchTerm}"
+                {t("summaries.searchFilterLabel").replace("{n}", searchTerm)}
               </span>
             )}
             {selectedLevel && (
@@ -150,7 +159,7 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
               }}
               className="text-xs text-red-500 hover:text-red-700 dark:hover:text-red-400 font-medium ml-1"
             >
-              Clear all
+              {t("summaries.clearAll")}
             </button>
           </div>
         )}
@@ -159,7 +168,12 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
       {/* Results count */}
       <div className="flex items-center justify-between px-1">
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          {approvedSummaries.length} summar{approvedSummaries.length === 1 ? "y" : "ies"} found
+          {approvedSummaries.length === 1
+            ? t("summaries.resultsCountOne")
+            : t("summaries.resultsCount").replace(
+                "{n}",
+                String(approvedSummaries.length)
+              )}
         </p>
       </div>
 
@@ -167,18 +181,20 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
       {summariesHook.loading ? (
         <div className="modern-card p-12 text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-slate-500 dark:text-slate-400">Loading summaries...</p>
+          <p className="mt-4 text-slate-500 dark:text-slate-400">
+            {t("summaries.loading")}
+          </p>
         </div>
       ) : approvedSummaries.length === 0 ? (
         <div className="modern-card p-12 text-center">
           <BookOpen className="w-20 h-20 text-slate-200 dark:text-slate-800 mx-auto mb-6" />
           <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-            No Summaries Found
+            {t("summaries.noSummaries")}
           </h2>
           <p className="text-slate-500 dark:text-slate-400">
             {summariesHook.summaries.length === 0
-              ? "No summaries have been published yet."
-              : "No summaries match your search criteria. Try adjusting your filters."}
+              ? t("summaries.emptyAll")
+              : t("summaries.emptyFiltered")}
           </p>
         </div>
       ) : (
@@ -209,6 +225,7 @@ function SummaryListItem({
   trackSummaryClick: (id: string, context: string) => void;
   isAuthenticated: boolean;
 }) {
+  const { language, t, dir } = useLanguage();
   const handleClick = () => {
     if (!isAuthenticated) {
       window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
@@ -259,14 +276,10 @@ function SummaryListItem({
       {/* Footer */}
       <div className="mt-4 flex items-center justify-between">
         <span className="text-xs text-slate-400">
-          {new Date(summary.created_at).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-          })}
+          {formatDate(summary.created_at, language)}
         </span>
         <span className="text-brand-blue text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">
-          Read more →
+          {t("summaries.readMore")}
         </span>
       </div>
     </div>

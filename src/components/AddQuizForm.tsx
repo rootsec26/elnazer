@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
+import { useLanguage } from "../contexts/LanguageContext";
 import { Award, ChevronDown, X, Loader2 } from "lucide-react";
 
 interface AddQuizFormProps {
@@ -15,6 +16,7 @@ interface QuizOption {
 }
 
 export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: AddQuizFormProps) {
+  const { language, t, dir } = useLanguage();
   const [availableQuizzes, setAvailableQuizzes] = useState<QuizOption[]>([]);
   const [selectedQuizId, setSelectedQuizId] = useState("");
   const [loadingQuizzes, setLoadingQuizzes] = useState(true);
@@ -56,7 +58,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
     e.preventDefault();
     if (loading) return;
     if (!selectedQuizId) {
-      setError("Please select a quiz from the list.");
+      setError(language === "ar" ? "يرجى اختيار اختبار من القائمة." : "Please select a quiz from the list.");
       return;
     }
     setLoading(true);
@@ -71,7 +73,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
           .eq("id", selectedQuizId);
         if (error) {
           console.error("Database error linking quiz to course:", error);
-          setError("Failed to link quiz. Please try again.");
+          setError(language === "ar" ? "فشل ربط الاختبار. يرجى المحاولة مرة أخرى." : "Failed to link quiz. Please try again.");
         } else {
           onSuccess();
           onClose();
@@ -79,13 +81,13 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
       } else {
         // Unit mode: insert into content_items
         const title = selectedQuiz!.title;
-        const quizUrl = `/quizzes/attempt/${selectedQuizId}`;
+        const quizUrl = `/quiz-play/${selectedQuizId}`;
         const { error } = await supabase
           .from("content_items")
           .insert({ unit_id: unitId, type: "quiz", title, url: quizUrl });
         if (error) {
           console.error("Database error inserting quiz:", error);
-          setError("Failed to save quiz. Please try again.");
+          setError(language === "ar" ? "فشل حفظ الاختبار. يرجى المحاولة مرة أخرى." : "Failed to save quiz. Please try again.");
         } else {
           onSuccess();
           onClose();
@@ -93,7 +95,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
       }
     } catch (err: any) {
       console.error("Unexpected exception in handleSubmit:", err);
-      setError(err?.message || "An unexpected error occurred.");
+      setError(err?.message || (language === "ar" ? "حدث خطأ غير متوقع." : "An unexpected error occurred."));
     } finally {
       setLoading(false);
     }
@@ -108,7 +110,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
               <Award className="w-5 h-5 text-blue-400" />
             </div>
-            <h2 className="text-xl font-bold text-white">Link a Quiz</h2>
+            <h2 className="text-xl font-bold text-white">{language === "ar" ? "ربط اختبار" : "Link a Quiz"}</h2>
           </div>
           <button
             type="button"
@@ -123,13 +125,13 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
           {/* Quiz Selector Dropdown */}
           <div>
             <label className="block text-sm font-medium text-zinc-300 mb-1.5">
-              Select from Available Quizzes
+              {language === "ar" ? "اختر من الاختبارات المتاحة" : "Select from Available Quizzes"}
             </label>
             <div className="relative">
               {loadingQuizzes ? (
                 <div className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 flex items-center gap-2 text-neutral-500">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span className="text-sm">Loading quizzes...</span>
+                  <span className="text-sm">{language === "ar" ? "جاري تحميل الاختبارات..." : "Loading quizzes..."}</span>
                 </div>
               ) : (
                 <>
@@ -138,7 +140,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
                     onChange={(e) => setSelectedQuizId(e.target.value)}
                     className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 appearance-none focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all cursor-pointer"
                   >
-                    <option value="" className="bg-zinc-900 text-zinc-100">— Choose a quiz —</option>
+                    <option value="" className="bg-zinc-900 text-zinc-100">{language === "ar" ? "— اختر اختباراً —" : "— Choose a quiz —"}</option>
                     {availableQuizzes.map((q) => (
                       <option key={q.id} value={q.id} className="bg-zinc-900 text-zinc-100">
                         {q.title}
@@ -151,7 +153,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
             </div>
             {availableQuizzes.length === 0 && !loadingQuizzes && (
               <p className="text-xs text-amber-400 mt-1.5">
-                No quizzes found. Create one in the Quiz Dashboard first.
+                {language === "ar" ? "لم يتم العثور على اختبارات. أنشئ واحداً في لوحة الاختبارات أولاً." : "No quizzes found. Create one in the Quiz Dashboard first."}
               </p>
             )}
           </div>
@@ -163,7 +165,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
               <div>
                 <p className="text-white text-sm font-medium">{selectedQuiz.title}</p>
                 <p className="text-blue-400 text-xs mt-0.5">
-                  → {courseId ? `Linked to course` : `/quizzes/attempt/${selectedQuiz.id}`}
+                  → {courseId ? (language === "ar" ? "مرتبط بالكورس" : "Linked to course") : `/quiz-play/${selectedQuiz.id}`}
                 </p>
               </div>
             </div>
@@ -182,7 +184,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
               onClick={onClose}
               className="flex-1 px-4 py-2.5 bg-neutral-800 text-neutral-300 rounded-xl hover:bg-neutral-700 hover:text-white transition-all font-medium text-sm border border-neutral-700"
             >
-              Cancel
+              {language === "ar" ? "إلغاء" : "Cancel"}
             </button>
             <button
               type="submit"
@@ -192,10 +194,10 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Saving…
+                  {language === "ar" ? "جاري الحفظ…" : "Saving…"}
                 </>
               ) : (
-                "Link Quiz"
+                language === "ar" ? "ربط الاختبار" : "Link Quiz"
               )}
             </button>
           </div>

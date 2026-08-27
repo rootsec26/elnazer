@@ -430,6 +430,7 @@ export function useBatchFileUpload() {
     const uploadHooks = files.map((file, index) => ({
       file,
       fileId: `${Date.now()}-${index}`,
+      index,
       hook: useLargeFileUpload(),
     }));
 
@@ -441,7 +442,7 @@ export function useBatchFileUpload() {
     const processNext = async () => {
       if (queue.length === 0) return;
 
-      const { file, fileId, hook } = queue.shift()!;
+      const { file, fileId, hook, index } = queue.shift()!;
       
       const uploadPromise = hook.uploadFile(file, {
         ...options,

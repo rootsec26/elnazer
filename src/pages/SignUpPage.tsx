@@ -1,36 +1,90 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
+import { ShieldAlert } from "lucide-react";
 
 interface SignUpPageProps {
   onNavigate: (page: string) => void;
 }
 
+const GoogleIcon = ({ light = false }: { light?: boolean }) => (
+  <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+    {!light && (
+      <>
+        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.57 5.57 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24z" />
+        <path fill="#FBBC05" d="M5.27 14.28A7.19 7.19 0 0 1 4.89 12c0-.79.14-1.56.38-2.28V6.63H1.29a11.97 11.97 0 0 0 0 10.74l3.98-3.09z" />
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.29 6.63l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z" />
+      </>
+    )}
+    {light && (
+      <path
+        fill="currentColor"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.57 5.57 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82zM12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24zM5.27 14.28A7.19 7.19 0 0 1 4.89 12c0-.79.14-1.56.38-2.28V6.63H1.29a11.97 11.97 0 0 0 0 10.74l3.98-3.09zM12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.29 6.63l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"
+      />
+    )}
+  </svg>
+);
+
 function SignUpPage({ onNavigate }: SignUpPageProps) {
   const { signInWithGoogle } = useAuth();
+  const { t } = useLanguage();
+  const [searchParams] = useSearchParams();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Set by AuthCallbackPage when a Google sign-in attempt used an email that
+  // has no account in the platform yet (blocked before entering).
+  const notRegistered = searchParams.get("notRegistered") === "1";
+
+  // Navigation after signup is handled by the auth state listener.
   const handleGoogleSignIn = async () => {
     try {
       setError("");
       setGoogleLoading(true);
-      await signInWithGoogle();
+      await signInWithGoogle("signup");
     } catch (err) {
       console.error("Google sign-in failed:", err);
-      setError("Unable to start Google sign-in. Please try again.");
+      setError(t("auth.googleError"));
     } finally {
       setGoogleLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[linear-gradient(180deg,#050505_0%,#111827_45%,#172554_100%)] p-4">
-      <div className="w-full max-w-md rounded-2xl border border-blue-500/30 bg-black/90 p-8 shadow-[0_0_40px_rgba(59,130,246,0.25)]">
-        <h1 className="text-3xl font-bold text-blue-400 text-center drop-shadow-[0_0_10px_rgba(59,130,246,0.8)]">Create your account</h1>
-        <p className="mt-2 text-center text-blue-100/60 text-sm">Join Al-Nazir for your English learning journey</p>
+    <div className="bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 min-h-[calc(100vh-80px)] flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Decorative background glow blobs */}
+      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 bg-amber-200/40 blur-3xl rounded-full"></div>
+      <div className="pointer-events-none absolute -bottom-32 -right-16 w-[28rem] h-[28rem] bg-orange-200/30 blur-3xl rounded-full"></div>
+      <div className="pointer-events-none absolute top-1/3 right-1/4 w-72 h-72 bg-yellow-100/50 blur-3xl rounded-full hidden sm:block"></div>
+
+      {/* Glass card */}
+      <div className="bg-white/95 backdrop-blur-md border border-amber-200/80 shadow-2xl rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300 hover:shadow-amber-500/10">
+        {/* Logo badge */}
+        <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/25">
+          <svg className="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+
+        <h1 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight text-center mt-4">
+          {t("auth.signUpTitle")}
+        </h1>
+        <p className="text-sm text-slate-500 text-center mb-6 mt-2">
+          {t("auth.joinMessage")}
+        </p>
+
+        {notRegistered && (
+          <div data-testid="not-registered-flash" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-800">
+            <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
+            {t("auth.notRegistered")}
+          </div>
+        )}
 
         {error && (
-          <div className="mt-5 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-center text-sm text-red-300">
+          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 text-center whitespace-pre-line">
             {error}
           </div>
         )}
@@ -40,30 +94,30 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={googleLoading}
-          className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full py-4 px-6 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold rounded-2xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
         >
           {googleLoading ? (
             <span className="flex items-center gap-2">
               <span className="h-5 w-5 animate-spin rounded-full border-b-2 border-white" />
-              Connecting...
+              {t("auth.connecting")}
             </span>
           ) : (
             <>
-              <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#fff" d="M21.805 10.023H12v4.042h5.45c-.23 1.17-.89 2.16-1.89 2.82v2.34h3.05c1.79-1.65 2.82-4.08 2.82-6.99 0-.67-.06-1.32-.19-1.94z" />
-                <path fill="#fff" d="M12 22c2.56 0 4.71-.85 6.28-2.29l-3.05-2.34c-.85.57-1.94.9-3.23.9-2.47 0-4.56-1.67-5.31-3.91H3.56v2.45C5.12 19.66 8.35 22 12 22z" />
-                <path fill="#fff" d="M6.69 13.36A5.98 5.98 0 0 1 6.69 8.64V6.19H3.56a10 10 0 0 0 0 7.45l3.13-2.28z" />
-                <path fill="#fff" d="M12 6.14c1.39 0 2.64.48 3.62 1.42l2.71-2.71C16.71 3.27 14.56 2.2 12 2.2 8.35 2.2 5.12 4.54 3.56 6.19l3.13 2.45C7.44 7.81 9.53 6.14 12 6.14z" />
-              </svg>
-              Continue with Google
+              <GoogleIcon light />
+              <span>{t("auth.continueGoogle")}</span>
             </>
           )}
         </button>
 
-        <p className="mt-5 text-center text-sm text-blue-300/60">
-          Already have an account?{" "}
-          <button type="button" onClick={() => onNavigate("login")} className="font-semibold text-blue-400 hover:text-blue-300 transition-colors">
-            Sign in
+        {/* Footer toggle link */}
+        <p className="mt-6 text-center text-slate-500 text-sm">
+          {t("auth.alreadyHaveAccount")}{" "}
+          <button
+            type="button"
+            onClick={() => onNavigate("login")}
+            className="text-amber-600 hover:text-amber-700 font-bold underline underline-offset-4 transition-colors"
+          >
+            {t("auth.signInLink")}
           </button>
         </p>
       </div>

@@ -5,6 +5,7 @@ import { uploadToCloudinary } from "../lib/cloudinary";
 import { FileDropzone } from "./FileDropzone";
 import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface AddNewsModalProps {
   showAddNews: boolean;
@@ -26,14 +27,15 @@ export function AddNewsModal({
   onSetNewNews,
   onAddNews,
 }: AddNewsModalProps) {
-  if (!showAddNews) return null;
-
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [fileFile, setFileFile] = useState<File | null>(null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [customCategory, setCustomCategory] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  if (!showAddNews) return null;
 
   const removeImage = (index: number) => {
     setImageFiles((prev) => prev.filter((_, i) => i !== index));
@@ -42,7 +44,7 @@ export function AddNewsModal({
   const handleAddNews = async () => {
     // Check authentication first
     if (!user) {
-      setError("You must be logged in to add news");
+      setError(t("admin.news.mustBeLoggedIn"));
       return;
     }
 
@@ -82,7 +84,7 @@ export function AddNewsModal({
       setCustomCategory("");
     } catch (err) {
       console.error("Error uploading files:", err);
-      setError("An error occurred while uploading files. Please try again.");
+      setError(t("admin.news.uploadError"));
     } finally {
       setLoading(false);
     }
@@ -99,9 +101,9 @@ export function AddNewsModal({
               </div>
               <div>
                 <h2 className="text-xl font-bold text-white">
-                  Add New News
+                  {t("admin.news.addTitle")}
                 </h2>
-                <p className="text-xs text-gray-500 mt-0.5">Create a new announcement for students</p>
+                <p className="text-xs text-gray-500 mt-0.5">{t("admin.news.addSubtitle")}</p>
               </div>
             </div>
             <button
@@ -123,7 +125,7 @@ export function AddNewsModal({
           <div className="space-y-5">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Title
+                {t("admin.news.titleLabel")}
               </label>
               <input
                 type="text"
@@ -132,13 +134,13 @@ export function AddNewsModal({
                   onSetNewNews({ ...newNews, title: e.target.value })
                 }
                 className="gold-input w-full px-4 py-2.5 rounded-lg text-sm"
-                placeholder="Enter news title"
+                placeholder={t("admin.news.titlePlaceholder")}
               />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Type
+                {t("admin.news.typeLabel")}
               </label>
               <select
                 value={newNews.type}
@@ -150,31 +152,31 @@ export function AddNewsModal({
                 }
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
-                <option value="announcement" className="bg-zinc-900 text-zinc-100">Announcement</option>
-                <option value="update" className="bg-zinc-900 text-zinc-100">Update</option>
-                <option value="important" className="bg-zinc-900 text-zinc-100">Important</option>
-                <option value="custom" className="bg-zinc-900 text-zinc-100">Custom</option>
+                <option value="announcement" className="bg-zinc-900 text-zinc-100">{t("news.typeAnnouncement")}</option>
+                <option value="update" className="bg-zinc-900 text-zinc-100">{t("news.typeUpdate")}</option>
+                <option value="important" className="bg-zinc-900 text-zinc-100">{t("admin.news.typeImportant")}</option>
+                <option value="custom" className="bg-zinc-900 text-zinc-100">{t("admin.news.typeCustom")}</option>
               </select>
             </div>
 
             {(newNews.type as any) === "custom" && (
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Custom Category
+                  {t("admin.news.customCategoryLabel")}
                 </label>
                 <input
                   type="text"
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
                   className="gold-input w-full px-4 py-2.5 rounded-lg text-sm"
-                  placeholder="Enter custom category (optional)"
+                  placeholder={t("admin.news.customCategoryPlaceholder")}
                 />
               </div>
             )}
 
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Content
+                {t("admin.news.contentLabel")}
               </label>
               <textarea
                 value={newNews.content}
@@ -182,14 +184,14 @@ export function AddNewsModal({
                   onSetNewNews({ ...newNews, content: e.target.value })
                 }
                 className="gold-input w-full px-4 py-2.5 rounded-lg text-sm min-h-[100px]"
-                placeholder="Enter news content"
+                placeholder={t("admin.news.contentPlaceholder")}
               ></textarea>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Level (Optional)
+                  {t("admin.news.levelLabel")}
                 </label>
               <select
                 value={newNews.year || ""}
@@ -198,7 +200,7 @@ export function AddNewsModal({
                 }
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">All Levels</option>
+                <option value="" className="bg-zinc-900 text-zinc-100">{t("summaries.allLevels")}</option>
                 {ACADEMIC_LEVELS.map((level) => (
                   <option key={level} value={level} className="bg-zinc-900 text-zinc-100">
                     {level}
@@ -209,7 +211,7 @@ export function AddNewsModal({
 
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Department (Optional)
+                  {t("admin.news.departmentLabel")}
                 </label>
               <select
                 value={newNews.department || ""}
@@ -221,7 +223,7 @@ export function AddNewsModal({
                 }
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">All Departments</option>
+                <option value="" className="bg-zinc-900 text-zinc-100">{t("admin.news.allDepartments")}</option>
                 {DEPARTMENTS.map((dept) => (
                   <option key={dept} value={dept} className="bg-zinc-900 text-zinc-100">
                     {dept}
@@ -232,7 +234,7 @@ export function AddNewsModal({
 
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Subject (Optional)
+                  {t("admin.news.subjectLabel")}
                 </label>
                 <input
                   type="text"
@@ -244,7 +246,7 @@ export function AddNewsModal({
                     })
                   }
                   className="gold-input w-full px-4 py-2.5 rounded-lg text-sm"
-                  placeholder="Subject name"
+                  placeholder={t("admin.news.subjectPlaceholder")}
                 />
               </div>
             </div>

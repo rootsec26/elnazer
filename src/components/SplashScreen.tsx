@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface SplashScreenProps {
   onComplete: () => void;
 }
 
 export function SplashScreen({ onComplete }: SplashScreenProps) {
+  const { language, t, dir } = useLanguage();
   const [isVisible, setIsVisible] = useState(true);
   const [isFading, setIsFading] = useState(false);
 
@@ -41,17 +43,19 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
           {/* Header */}
           <div className="text-center">
             <h1 className="text-3xl sm:text-4xl font-sans font-extrabold tracking-tight bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm">
-              Welcome to Al-Nazir Platform - mr.mido
+              {language === "ar"
+                ? "مرحباً بك في منصة الناظر - مستر ميدو"
+                : "Welcome to Al-Nazir Platform - mr.mido"}
             </h1>
           </div>
 
           {/* English Subtitle - Pencil Sketch Style */}
           <div className="text-center space-y-2 -mt-4">
             <p className="text-lg font-mono font-light text-slate-500 tracking-wide -rotate-1">
-              Excellence in Education
+              {language === "ar" ? "التميز في التعليم" : "Excellence in Education"}
             </p>
             <p className="text-base font-mono font-light text-slate-500 tracking-wide rotate-[0.5deg]">
-              Mastering English with Ease
+              {language === "ar" ? "إتقان الإنجليزية بسهولة" : "Mastering English with Ease"}
             </p>
           </div>
 
@@ -67,7 +71,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
             <div className="relative w-36 h-36 rounded-full overflow-hidden ring-2 ring-amber-400/40 shadow-[0_0_20px_rgba(234,179,8,0.25)]">
               <img
                 src="/teacher.jpg"
-                alt="Teacher Image"
+                alt={language === "ar" ? "صورة المدرس" : "Teacher Image"}
                 className="w-full h-full object-cover"
               />
             </div>

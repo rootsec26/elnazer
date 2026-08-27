@@ -1,11 +1,13 @@
 import React from "react";
 import { WifiOff, RefreshCcw, Home } from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface NoInternetPageProps {
   onNavigate?: (page: string) => void;
 }
 
 function NoInternetPage({ onNavigate }: NoInternetPageProps) {
+  const { language, t, dir } = useLanguage();
   const handleRetry = () => {
     window.location.reload();
   };
@@ -28,13 +30,13 @@ function NoInternetPage({ onNavigate }: NoInternetPageProps) {
 
         {/* Error Message - Red Text */}
         <h1 className="text-3xl font-bold text-red-600 mb-4">
-          No Internet Connection
+          {language === "ar" ? "لا يوجد اتصال بالإنترنت" : "No Internet Connection"}
         </h1>
         <p className="text-red-500 text-lg mb-2">
-          Unable to connect to the network
+          {language === "ar" ? "تعذر الاتصال بالشبكة" : "Unable to connect to the network"}
         </p>
         <p className="text-red-400 mb-8">
-          Please check your internet connection and try again
+          {language === "ar" ? "يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى" : "Please check your internet connection and try again"}
         </p>
 
         {/* Action Buttons */}
@@ -44,21 +46,21 @@ function NoInternetPage({ onNavigate }: NoInternetPageProps) {
             className="flex items-center justify-center gap-2 px-6 py-4 bg-blue-500 hover:bg-blue-400 text-white rounded-2xl font-bold transition-all shadow-lg shadow-blue-500/30 hover:shadow-blue-400/50"
           >
             <RefreshCcw className="w-5 h-5" />
-            Try Again
+            {language === "ar" ? "إعادة المحاولة" : "Try Again"}
           </button>
           <button
             onClick={handleGoHome}
             className="flex items-center justify-center gap-2 px-6 py-4 bg-white/20 hover:bg-white/30 text-white rounded-2xl font-bold transition-all border border-white/30"
           >
             <Home className="w-5 h-5" />
-            Go Home
+            {language === "ar" ? "العودة للرئيسية" : "Go Home"}
           </button>
         </div>
 
         {/* Additional Help */}
         <div className="mt-8 pt-6 border-t border-white/10">
           <p className="text-blue-200 text-sm">
-            Make sure your Wi-Fi or mobile data is turned on
+            {language === "ar" ? "تأكد من تشغيل الواي فاي أو بيانات الهاتف" : "Make sure your Wi-Fi or mobile data is turned on"}
           </p>
         </div>
       </div>

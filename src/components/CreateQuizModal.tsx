@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
+import { useLanguage } from "../contexts/LanguageContext";
 import { X, Plus, Save } from "lucide-react";
 
 interface Grade {
@@ -27,6 +28,7 @@ interface CreateQuizModalProps {
 }
 
 export function CreateQuizModal({ onClose, onCreated, userId, courseId }: CreateQuizModalProps) {
+  const { language, t, dir } = useLanguage();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -73,9 +75,9 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
   }, [gradeId, grades, units]);
 
   const handleSave = async () => {
-    if (!title.trim()) { setError("Quiz title is required"); return; }
-    if (!gradeId) { setError("Please select a grade"); return; }
-    if (!unitId) { setError("Please select a unit"); return; }
+    if (!title.trim()) { setError(language === "ar" ? "عنوان الاختبار مطلوب" : "Quiz title is required"); return; }
+    if (!gradeId) { setError(language === "ar" ? "يرجى اختيار صف" : "Please select a grade"); return; }
+    if (!unitId) { setError(language === "ar" ? "يرجى اختيار وحدة" : "Please select a unit"); return; }
     if (saving) return;
 
     setError(null);
@@ -138,7 +140,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
       console.error("[CreateQuizModal] Code:", err?.code);
       console.error("[CreateQuizModal] Details:", err?.details);
       console.error("[CreateQuizModal] Hint:", err?.hint);
-      setError(err?.message || "Failed to create quiz");
+      setError(err?.message || (language === "ar" ? "فشل إنشاء الاختبار" : "Failed to create quiz"));
     } finally {
       setSaving(false);
     }
@@ -159,7 +161,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
             <span className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
               <Plus className="w-4 h-4 text-amber-500" />
             </span>
-            Create New Quiz
+            {language === "ar" ? "إنشاء اختبار جديد" : "Create New Quiz"}
           </h2>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-all">
             <X className="w-4 h-4" />
@@ -172,14 +174,14 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Quiz Title <span className="text-red-500">*</span></label>
-            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} placeholder="e.g. Unit 1 Grammar Quiz" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "عنوان الاختبار" : "Quiz Title"} <span className="text-red-500">*</span></label>
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} placeholder={language === "ar" ? "مثال: اختبار قواعد الوحدة 1" : "e.g. Unit 1 Grammar Quiz"} />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Grade <span className="text-red-500">*</span></label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الصف" : "Grade"} <span className="text-red-500">*</span></label>
             <select value={gradeId} onChange={(e) => setGradeId(e.target.value)} className={selectClass}>
-              <option value="" className="bg-white text-slate-900">-- Select Grade --</option>
+              <option value="" className="bg-white text-slate-900">{language === "ar" ? "-- اختر الصف --" : "-- Select Grade --"}</option>
               {grades.map((g) => (
                 <option key={g.id} value={g.id} className="bg-white text-slate-900">{g.name}</option>
               ))}
@@ -187,9 +189,9 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Unit <span className="text-red-500">*</span></label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الوحدة" : "Unit"} <span className="text-red-500">*</span></label>
             <select value={unitId} onChange={(e) => setUnitId(e.target.value)} disabled={!gradeId} className={`${selectClass} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}>
-              <option value="" className="bg-white text-slate-900">-- Select Unit --</option>
+              <option value="" className="bg-white text-slate-900">{language === "ar" ? "-- اختر الوحدة --" : "-- Select Unit --"}</option>
               {filteredUnits.map((u) => (
                 <option key={u.id} value={u.uuid_id} className="bg-white text-slate-900">{u.unit_name}</option>
               ))}
@@ -197,9 +199,9 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Course (optional)</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الكورس (اختياري)" : "Course (optional)"}</label>
             <select value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className={selectClass}>
-              <option value="" className="bg-white text-slate-900">-- No Course --</option>
+              <option value="" className="bg-white text-slate-900">{language === "ar" ? "-- لا يوجد كورس --" : "-- No Course --"}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id.toString()} className="bg-white text-slate-900">{c.title}</option>
               ))}
@@ -207,44 +209,44 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Description (optional)</label>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className={`${textareaClass} resize-none`} placeholder="Brief description..." />
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الوصف (اختياري)" : "Description (optional)"}</label>
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className={`${textareaClass} resize-none`} placeholder={language === "ar" ? "وصف مختصر..." : "Brief description..."} />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Cover Image URL (optional)</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "رابط صورة الغلاف (اختياري)" : "Cover Image URL (optional)"}</label>
             <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className={inputClass} placeholder="https://example.com/quiz-cover.jpg" />
-            <p className="text-[10px] text-slate-500 mt-1">Paste an external image link. This image will show beside the quiz. Empty = no image.</p>
+            <p className="text-[10px] text-slate-500 mt-1">{language === "ar" ? "الصق رابط صورة خارجية. ستظهر هذه الصورة بجوار الاختبار. فارغ = بدون صورة." : "Paste an external image link. This image will show beside the quiz. Empty = no image."}</p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Duration (minutes) — optional</label>
-            <input type="number" min={1} value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} className={inputClass} placeholder="e.g. 30" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "المدة (بالدقائق) — اختياري" : "Duration (minutes) — optional"}</label>
+            <input type="number" min={1} value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} className={inputClass} placeholder={language === "ar" ? "مثال: 30" : "e.g. 30"} />
           </div>
 
           <div className="pt-4 border-t border-slate-100 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700">Anti-Cheat &amp; Behavior</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700">{language === "ar" ? "مكافحة الغش والسلوك" : "Anti-Cheat & Behavior"}</span>
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={antiCheatDisableCopy} onChange={(e) => setAntiCheatDisableCopy(e.target.checked)} className="w-3.5 h-3.5 rounded text-amber-500" />
-              <span className="text-xs font-medium text-slate-700">Disable copy-pasting text</span>
+              <span className="text-xs font-medium text-slate-700">{language === "ar" ? "تعطيل النسخ واللصق" : "Disable copy-pasting text"}</span>
             </label>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Tab Switch Limit (empty = unlimited)</label>
-              <input type="number" min={0} value={antiCheatTabLimit} onChange={(e) => setAntiCheatTabLimit(e.target.value)} className={inputClass} placeholder="e.g. 3" />
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">{language === "ar" ? "حد تبديل التبويب (فارغ = غير محدود)" : "Tab Switch Limit (empty = unlimited)"}</label>
+              <input type="number" min={0} value={antiCheatTabLimit} onChange={(e) => setAntiCheatTabLimit(e.target.value)} className={inputClass} placeholder={language === "ar" ? "مثال: 3" : "e.g. 3"} />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Max Allowed Attempts (empty = unlimited)</label>
-              <input type="number" min={1} value={maxAttempts} onChange={(e) => setMaxAttempts(e.target.value)} className={inputClass} placeholder="e.g. 3" />
-              <p className="text-[10px] text-slate-500 mt-1">Leave empty for unlimited attempts.</p>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">{language === "ar" ? "الحد الأقصى للمحاولات (فارغ = غير محدود)" : "Max Allowed Attempts (empty = unlimited)"}</label>
+              <input type="number" min={1} value={maxAttempts} onChange={(e) => setMaxAttempts(e.target.value)} className={inputClass} placeholder={language === "ar" ? "مثال: 3" : "e.g. 3"} />
+              <p className="text-[10px] text-slate-500 mt-1">{language === "ar" ? "اتركه فارغاً للمحاولات غير المحدودة." : "Leave empty for unlimited attempts."}</p>
             </div>
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={shuffleQuestions} onChange={(e) => setShuffleQuestions(e.target.checked)} className="w-3.5 h-3.5 rounded text-amber-500" />
-              <span className="text-xs font-medium text-slate-700">Shuffle question order per student</span>
+              <span className="text-xs font-medium text-slate-700">{language === "ar" ? "خلط ترتيب الأسئلة لكل طالب" : "Shuffle question order per student"}</span>
             </label>
           </div>
 
           <div className="pt-4 border-t border-slate-100 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700">Results Visibility</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700">{language === "ar" ? "إظهار النتائج" : "Results Visibility"}</span>
             <div className="flex gap-3">
               {(["immediate", "delayed", "manual"] as const).map((mode) => (
                 <label key={mode} className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer border transition-all ${
@@ -253,7 +255,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
                     : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100"
                 }`}>
                   <input type="radio" name="visibility" value={mode} checked={resultsVisibilityMode === mode} onChange={() => setResultsVisibilityMode(mode)} className="sr-only" />
-                  {mode === "immediate" ? "Immediate" : mode === "delayed" ? "Delayed" : "Manual"}
+                  {mode === "immediate" ? (language === "ar" ? "فوري" : "Immediate") : mode === "delayed" ? (language === "ar" ? "مؤجل" : "Delayed") : (language === "ar" ? "يدوي" : "Manual")}
                 </label>
               ))}
             </div>
@@ -261,7 +263,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
 
           <div className="flex justify-end gap-3 pt-2">
             <button onClick={onClose} className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer">
-              Cancel
+              {language === "ar" ? "إلغاء" : "Cancel"}
             </button>
             <button onClick={handleSave} disabled={saving} className="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
               {saving ? (
@@ -269,7 +271,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
               ) : (
                 <Save className="w-4 h-4" />
               )}
-              Create Quiz
+              {language === "ar" ? "إنشاء الاختبار" : "Create Quiz"}
             </button>
           </div>
         </div>

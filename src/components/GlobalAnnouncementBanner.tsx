@@ -2,8 +2,10 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Megaphone, X } from "lucide-react";
 import { useGlobalBanner } from "../hooks/useGlobalBanner";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export function GlobalAnnouncementBanner() {
+  const { language, t, dir } = useLanguage();
   const { banner, loading } = useGlobalBanner();
   const [dismissed, setDismissed] = useState(false);
   const prevIsActiveRef = useRef<boolean | null>(null);
@@ -44,7 +46,7 @@ export function GlobalAnnouncementBanner() {
       >
         <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
           <span className="font-['foda'] font-black italic tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-600 animate-pulse shrink-0">
-            {banner?.author_name || 'mr.mido'}
+            {banner?.author_name || (language === "ar" ? "أ. ميدو" : 'mr.mido')}
           </span>
           <div className="flex items-center gap-3 min-w-0 flex-1 justify-center">
             <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 border border-blue-200 shrink-0">
@@ -59,7 +61,7 @@ export function GlobalAnnouncementBanner() {
           <button
             onClick={() => setDismissed(true)}
             className="p-1.5 rounded-lg bg-white/60 hover:bg-white text-slate-400 hover:text-blue-600 transition-colors shrink-0"
-            aria-label="Dismiss announcement"
+            aria-label={language === "ar" ? "إغلاق الإعلان" : "Dismiss announcement"}
           >
             <X className="w-4 h-4" />
           </button>

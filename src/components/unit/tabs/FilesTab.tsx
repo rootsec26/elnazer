@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { FileText, Trash2, Plus, Upload, Link as LinkIcon, X, BookOpen, Lock } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../../contexts/AuthContext";
+import { useLanguage } from "../../../contexts/LanguageContext";
 import { toast } from "react-hot-toast";
 import { uploadFileToCloudinary } from "../../../utils/cloudinary";
 
@@ -66,6 +67,7 @@ export default function FilesTab({
   courseId = ""
 }: FilesTabProps) {
   const { user, isAdmin, adminRole } = useAuth();
+  const { language, t, dir } = useLanguage();
   const isSuperAdmin = adminRole === "super_admin";
   const [showAddModal, setShowAddModal] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -92,7 +94,7 @@ export default function FilesTab({
     if (!file) return;
 
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("File size must be less than 10MB");
+      toast.error(language === "ar" ? "حجم الملف يجب أن يكون أقل من 10 ميجابايت" : "File size must be less than 10MB");
       return;
     }
 
@@ -107,10 +109,10 @@ export default function FilesTab({
       fileUrlRef.current = fileUrl;
       setNewFile((prev) => ({ ...prev, file_url: fileUrl }));
       setUploadedFileName(file.name);
-      toast.success("File uploaded successfully!");
+      toast.success(language === "ar" ? "تم رفع الملف بنجاح!" : "File uploaded successfully!");
     } catch (error: any) {
       console.error("Error uploading file:", error);
-      toast.error(`Failed to upload file: ${error?.message || "Unknown error"}`);
+      toast.error(language === "ar" ? `تعذر رفع الملف: ${error?.message || "خطأ غير معروف"}` : `Failed to upload file: ${error?.message || "Unknown error"}`);
     } finally {
       setIsUploading(false);
       setUploadProgress(0);
@@ -124,7 +126,7 @@ export default function FilesTab({
     const resolvedFileUrl = fileUrlRef.current || newFile.file_url;
 
     if (!resolvedFileUrl || !resolvedFileUrl.trim()) {
-      toast.error("Please upload a file or provide a URL");
+      toast.error(language === "ar" ? "يرجى رفع ملف أو إدخال رابط" : "Please upload a file or provide a URL");
       return;
     }
 
@@ -142,7 +144,7 @@ export default function FilesTab({
 
       if (error) throw error;
 
-      toast.success("File added successfully");
+      toast.success(language === "ar" ? "تمت إضافة الملف بنجاح" : "File added successfully");
       setShowAddModal(false);
       setNewFile({ title: "", description: "", file_url: "", image_url: "", file_type: "pdf" });
       setFileUploadMode("url");
@@ -152,23 +154,23 @@ export default function FilesTab({
       onFileAdded();
     } catch (error) {
       console.error("Error adding file:", error);
-      toast.error("Failed to add file");
+      toast.error(language === "ar" ? "تعذرت إضافة الملف" : "Failed to add file");
     }
   };
 
   const handleDeleteFile = async (fileId: string) => {
     if (!isSuperAdmin) return;
-    if (!confirm("Are you sure you want to delete this file?")) return;
+    if (!confirm(language === "ar" ? "هل أنت متأكد أنك تريد حذف هذا الملف؟" : "Are you sure you want to delete this file?")) return;
 
     try {
       const { error } = await supabase.from("course_files").delete().eq("id", fileId);
       if (error) throw error;
 
-      toast.success("File deleted successfully");
+      toast.success(language === "ar" ? "تم حذف الملف بنجاح" : "File deleted successfully");
       onFileDeleted();
     } catch (error) {
       console.error("Error deleting file:", error);
-      toast.error("Failed to delete file");
+      toast.error(language === "ar" ? "تعذر حذف الملف" : "Failed to delete file");
     }
   };
 
@@ -193,7 +195,7 @@ export default function FilesTab({
   };
 
   const formatFileSize = (bytes: number | null) => {
-    if (!bytes) return "Unknown size";
+    if (!bytes) return language === "ar" ? "حجم غير معروف" : "Unknown size";
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -209,7 +211,7 @@ export default function FilesTab({
             className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
-            Add File
+            {language === "ar" ? "إضافة ملف" : "Add File"}
           </button>
         </div>
       )}
@@ -218,10 +220,10 @@ export default function FilesTab({
         <div className="modern-card p-12 text-center">
           <BookOpen className="w-16 h-16 text-slate-300 dark:text-slate-700 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
-            No Files Available
+            {language === "ar" ? "لا توجد ملفات متاحة" : "No Files Available"}
           </h3>
           <p className="text-slate-600 dark:text-slate-400">
-            Files and notes for this unit are being prepared.
+            {language === "ar" ? "الملفات والملاحظات لهذه الوحدة قيد الإعداد." : "Files and notes for this unit are being prepared."}
           </p>
         </div>
       ) : (
@@ -240,7 +242,7 @@ export default function FilesTab({
                   <div className="absolute top-3 left-3">
                     <span className="bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full flex items-center gap-1">
                       <Lock className="w-3 h-3" />
-                      Requires Code
+                      {language === "ar" ? "يتطلب كود" : "Requires Code"}
                     </span>
                   </div>
                 )}
@@ -256,7 +258,7 @@ export default function FilesTab({
                       {summary.content.substring(0, 100)}...
                     </p>
                     <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-                      <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded">Note</span>
+                      <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded">{language === "ar" ? "ملاحظة" : "Note"}</span>
                       <span>•</span>
                       <span>{new Date(summary.created_at).toLocaleDateString()}</span>
                     </div>
@@ -277,7 +279,7 @@ export default function FilesTab({
                 <button
                   onClick={() => handleDeleteFile(file.id)}
                   className="absolute top-3 right-3 p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors z-10"
-                  title="Delete file"
+                  title={language === "ar" ? "حذف الملف" : "Delete file"}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -286,7 +288,7 @@ export default function FilesTab({
                 <div className="absolute top-3 left-3">
                   <span className="bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full flex items-center gap-1">
                     <Lock className="w-3 h-3" />
-                    Requires Code
+                    {language === "ar" ? "يتطلب كود" : "Requires Code"}
                   </span>
                 </div>
               )}
@@ -333,7 +335,7 @@ export default function FilesTab({
         <div className="fixed inset-0 bg-black/50 dark:bg-brand-navy/80 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-slate-900 rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Add New File</h3>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{language === "ar" ? "إضافة ملف جديد" : "Add New File"}</h3>
               <button
                 onClick={() => {
                   setShowAddModal(false);
@@ -347,28 +349,28 @@ export default function FilesTab({
             </div>
             <form onSubmit={handleAddFile} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-1">Title *</label>
+                <label className="block text-sm font-medium text-zinc-300 mb-1">{language === "ar" ? "العنوان *" : "Title *"}</label>
                 <input
                   type="text"
                   required
                   value={newFile.title}
                   onChange={(e) => setNewFile({ ...newFile, title: e.target.value })}
                   className="gold-input w-full px-3 py-2 rounded-lg bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500"
-                  placeholder="e.g., Unit 1 Notes"
+                  placeholder={language === "ar" ? "مثال، ملاحظات الوحدة 1" : "e.g., Unit 1 Notes"}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-1">Description</label>
+                <label className="block text-sm font-medium text-zinc-300 mb-1">{language === "ar" ? "الوصف" : "Description"}</label>
                 <textarea
                   value={newFile.description}
                   onChange={(e) => setNewFile({ ...newFile, description: e.target.value })}
                   className="gold-input w-full px-3 py-2 rounded-lg bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500"
                   rows={2}
-                  placeholder="Brief description..."
+                  placeholder={language === "ar" ? "وصف مختصر..." : "Brief description..."}
                 />
               </div>
               <div className="space-y-3">
-                <label className="block text-sm font-medium text-zinc-300">File Source</label>
+                <label className="block text-sm font-medium text-zinc-300">{language === "ar" ? "مصدر الملف" : "File Source"}</label>
                 <div className="inline-flex h-10 items-center justify-center rounded-lg bg-slate-100/50 dark:bg-slate-800/50 p-1 border border-slate-200/60 dark:border-slate-700/60 w-full">
                   <button
                     type="button"
@@ -380,7 +382,7 @@ export default function FilesTab({
                     }`}
                   >
                     <Upload className="w-4 h-4 mr-2" />
-                    Upload from Device
+                    {language === "ar" ? "الرفع من الجهاز" : "Upload from Device"}
                   </button>
                   <button
                     type="button"
@@ -392,7 +394,7 @@ export default function FilesTab({
                     }`}
                   >
                     <LinkIcon className="w-4 h-4 mr-2" />
-                    External File URL
+                    {language === "ar" ? "رابط ملف خارجي" : "External File URL"}
                   </button>
                 </div>
 
@@ -412,7 +414,7 @@ export default function FilesTab({
                       className="w-full flex items-center justify-center gap-2 px-4 py-6 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm font-medium text-slate-500 dark:text-slate-400 hover:border-gold/50 hover:text-gold dark:hover:border-gold/50 dark:hover:text-gold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Upload className="w-5 h-5" />
-                      Choose File from Device (Max 10MB)
+                      {language === "ar" ? "اختر ملفاً من الجهاز (بحد أقصى 10 ميجابايت)" : "Choose File from Device (Max 10MB)"}
                     </button>
                     {isUploading && (
                       <div>
@@ -429,7 +431,7 @@ export default function FilesTab({
                       <div className="flex items-center gap-2 px-3 py-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg">
                         <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                         <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium truncate flex-1">{uploadedFileName}</span>
-                        <span className="text-xs text-emerald-500/70 dark:text-emerald-500/70">Uploaded</span>
+                        <span className="text-xs text-emerald-500/70 dark:text-emerald-500/70">{language === "ar" ? "تم الرفع" : "Uploaded"}</span>
                       </div>
                     )}
                   </div>

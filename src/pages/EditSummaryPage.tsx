@@ -6,12 +6,14 @@ import { useAuth } from "../contexts/AuthContext";
 import { useNotifications as useBrowserNotifications } from "../components/NotificationManager";
 import { useParams } from "react-router-dom";
 import { FileDropzone } from "../components/FileDropzone";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface EditSummaryPageProps {
   onNavigate: (page: string, id?: string) => void;
 }
 
 function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
+  const { language, t, dir } = useLanguage();
   const { summaryId } = useParams<{ summaryId: string }>();
   const { user, isAdmin } = useAuth();
   const { sendNotification } = useBrowserNotifications();
@@ -46,7 +48,11 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
 
         // Check permissions
         if (data.user_id !== user?.id && !isAdmin) {
-          setError("You don't have permission to edit this summary");
+          setError(
+            language === "ar"
+              ? "ليس لديك صلاحية لتعديل هذا الملخص"
+              : "You don't have permission to edit this summary"
+          );
           setLoading(false);
           return;
         }
@@ -61,7 +67,11 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
         setCurrentPdfUrl(data.pdf_url);
       } catch (err) {
         console.error("Error fetching summary:", err);
-        setError("Error loading summary data");
+        setError(
+          language === "ar"
+            ? "خطأ في تحميل بيانات الملخص"
+            : "Error loading summary data"
+        );
       } finally {
         setLoading(false);
       }
@@ -103,18 +113,27 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
 
       setSuccess(true);
 
-      sendNotification("Summary updated successfully!", {
-        body: `Summary "${formData.title}" has been updated`,
-        icon: "/logo.png",
-        tag: "summary-updated",
-      });
+      sendNotification(
+        language === "ar" ? "تم تحديث الملخص بنجاح!" : "Summary updated successfully!",
+        {
+          body: language === "ar"
+            ? `تم تحديث ملخص "${formData.title}"`
+            : `Summary "${formData.title}" has been updated`,
+          icon: "/logo.png",
+          tag: "summary-updated",
+        }
+      );
 
       setTimeout(() => {
         onNavigate("summary", summaryId);
       }, 2000);
     } catch (err) {
       console.error("Error updating summary:", err);
-      setError("Error updating summary. Please try again.");
+      setError(
+        language === "ar"
+          ? "حدث خطأ أثناء تحديث الملخص. يرجى المحاولة مرة أخرى."
+          : "Error updating summary. Please try again."
+      );
     } finally {
       setSaving(false);
     }
@@ -136,10 +155,14 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 sm:p-8 text-center transition-colors">
           <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-600 dark:text-green-400 mx-auto mb-4" />
           <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mb-2">
-            Summary updated successfully!
+            {language === "ar"
+              ? "تم تحديث الملخص بنجاح!"
+              : "Summary updated successfully!"}
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-500">
-            Redirecting to summary page...
+            {language === "ar"
+              ? "جاري التحويل إلى صفحة الملخص..."
+              : "Redirecting to summary page..."}
           </p>
         </div>
       </div>
@@ -157,7 +180,7 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
             <ArrowRight className="w-6 h-6 text-gray-600 dark:text-gray-400" />
           </button>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">
-            Edit Summary
+            {language === "ar" ? "تعديل الملخص" : "Edit Summary"}
           </h1>
         </div>
 
@@ -173,7 +196,8 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
               htmlFor="summary-title"
               className="block text-sm font-medium text-zinc-300 mb-2"
             >
-              Summary Title <span className="text-red-500">*</span>
+              {language === "ar" ? "عنوان الملخص " : "Summary Title "}
+              <span className="text-red-500">*</span>
             </label>
             <input
               id="summary-title"
@@ -195,7 +219,8 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                 htmlFor="summary-department"
                 className="block text-sm font-medium text-zinc-300 mb-2"
               >
-                Department <span className="text-red-500">*</span>
+                {language === "ar" ? "القسم " : "Department "}
+                <span className="text-red-500">*</span>
               </label>
               <select
                 id="summary-department"
@@ -208,11 +233,19 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                 }
                 className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">Select Department</option>
-                <option value="Artificial Intelligence" className="bg-zinc-900 text-zinc-100">Artificial Intelligence ☝</option>
-                <option value="Software Engineering" className="bg-zinc-900 text-zinc-100">Software Engineering</option>
+                <option value="" className="bg-zinc-900 text-zinc-100">
+                  {language === "ar" ? "اختر القسم" : "Select Department"}
+                </option>
+                <option value="Artificial Intelligence" className="bg-zinc-900 text-zinc-100">
+                  {language === "ar" ? "الذكاء الاصطناعي" : "Artificial Intelligence ☝"}
+                </option>
+                <option value="Software Engineering" className="bg-zinc-900 text-zinc-100">
+                  {language === "ar" ? "هندسة البرمجيات" : "Software Engineering"}
+                </option>
                 <option value="Computer Science & Information Systems" className="bg-zinc-900 text-zinc-100">
-                  Computer Science & Information Systems
+                  {language === "ar"
+                    ? "علوم الحاسب ونظم المعلومات"
+                    : "Computer Science & Information Systems"}
                 </option>
               </select>
             </div>
@@ -222,7 +255,8 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                 htmlFor="summary-year"
                 className="block text-sm font-medium text-zinc-300 mb-2"
               >
-                Academic Level <span className="text-red-500">*</span>
+                {language === "ar" ? "المستوى الأكاديمي " : "Academic Level "}
+                <span className="text-red-500">*</span>
               </label>
               <select
                 id="summary-year"
@@ -235,8 +269,12 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                 }
                 className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">Select Level</option>
-                <option value="First Level" className="bg-zinc-900 text-zinc-100">First Level</option>
+                <option value="" className="bg-zinc-900 text-zinc-100">
+                  {language === "ar" ? "اختر المستوى" : "Select Level"}
+                </option>
+                <option value="First Level" className="bg-zinc-900 text-zinc-100">
+                  {language === "ar" ? "المستوى الأول" : "First Level"}
+                </option>
               </select>
             </div>
           </div>
@@ -246,7 +284,8 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
               htmlFor="summary-subject"
               className="block text-sm font-medium text-zinc-300 mb-2"
             >
-              Subject Name <span className="text-red-500">*</span>
+              {language === "ar" ? "اسم المادة " : "Subject Name "}
+              <span className="text-red-500">*</span>
             </label>
             <input
               id="summary-subject"
@@ -267,7 +306,8 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
               htmlFor="summary-content"
               className="block text-sm font-medium text-zinc-300 mb-2"
             >
-              Summary Content <span className="text-red-500">*</span>
+              {language === "ar" ? "محتوى الملخص " : "Summary Content "}
+              <span className="text-red-500">*</span>
             </label>
             <textarea
               id="summary-content"
@@ -285,11 +325,13 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Update PDF file (Optional)
+              {language === "ar" ? "تحديث ملف PDF (اختياري)" : "Update PDF file (Optional)"}
             </label>
             {currentPdfUrl && !pdfFile && (
               <div className="mb-2 text-sm text-blue-600 dark:text-blue-400">
-                A PDF file already exists. Upload a new file to replace it.
+                {language === "ar"
+                  ? "يوجد ملف PDF بالفعل. ارفع ملفاً جديداً لاستبداله."
+                  : "A PDF file already exists. Upload a new file to replace it."}
               </div>
             )}
             <FileDropzone
@@ -300,7 +342,11 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                     setPdfFile(file);
                     setError("");
                   } else {
-                    setError("Please select a PDF file only");
+                    setError(
+                      language === "ar"
+                        ? "يرجى اختيار ملف PDF فقط"
+                        : "Please select a PDF file only"
+                    );
                     setPdfFile(null);
                   }
                 }
@@ -319,11 +365,13 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                     <>
                       <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
                         <span className="font-semibold">
-                          Click or drag to upload a new PDF file
+                          {language === "ar"
+                            ? "انقر أو اسحب لرفع ملف PDF جديد"
+                            : "Click or drag to upload a new PDF file"}
                         </span>
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-500">
-                        PDF only (up to 10MB)
+                        {language === "ar" ? "PDF فقط (حتى 10 ميجابايت)" : "PDF only (up to 10MB)"}
                       </p>
                     </>
                   )}
@@ -340,12 +388,12 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
             {saving ? (
               <>
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                <span>Saving...</span>
+                <span>{language === "ar" ? "جاري الحفظ..." : "Saving..."}</span>
               </>
             ) : (
               <>
                 <Save className="w-5 h-5" />
-                <span>Save Changes</span>
+                <span>{language === "ar" ? "حفظ التغييرات" : "Save Changes"}</span>
               </>
             )}
           </button>

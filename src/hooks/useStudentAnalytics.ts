@@ -60,6 +60,24 @@ export interface RemainingLectures {
   progress_percentage: number;
 }
 
+// Safe defaults so consumers never read undefined numeric/array properties
+const EMPTY_ANALYTICS: StudentAnalytics = {
+  student_id: '',
+  full_name: null,
+  avatar_url: null,
+  points: 0,
+  level: 1,
+  total_study_minutes: 0,
+  streak_days: 0,
+  active_courses: 0,
+  completed_lectures: 0,
+  total_quizzes_taken: 0,
+  average_quiz_score: 0,
+  best_quiz_score: 0,
+  recent_quiz_scores: [],
+  achievements_count: 0,
+};
+
 // ---------- Hook ----------
 export function useStudentAnalytics() {
   const [analytics, setAnalytics] = useState<StudentAnalytics | null>(null);
@@ -94,8 +112,11 @@ export function useStudentAnalytics() {
         .maybeSingle();
 
       if (fetchError) throw fetchError;
-      setAnalytics(data);
-      queryCache.set(cacheKey, data, cacheTTL.analytics);
+      // Merge over safe defaults so partial/missing DB columns never surface
+      // as undefined to consumers (prevents NaN/undefined render crashes).
+      const safeAnalytics = data ? { ...EMPTY_ANALYTICS, ...data } : null;
+      setAnalytics(safeAnalytics);
+      queryCache.set(cacheKey, safeAnalytics, cacheTTL.analytics);
     } catch (err) {
       console.error('Error fetching student analytics:', err);
       setError('Failed to load analytics data');

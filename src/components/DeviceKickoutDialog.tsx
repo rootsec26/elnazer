@@ -1,5 +1,6 @@
 import { AlertTriangle, Smartphone, Shield } from "lucide-react";
 import { Button } from "./ui/Button";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface DeviceKickoutDialogProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface DeviceKickoutDialogProps {
 }
 
 export function DeviceKickoutDialog({ isOpen, message, onClose }: DeviceKickoutDialogProps) {
+  const { language, t, dir } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -19,21 +21,20 @@ export function DeviceKickoutDialog({ isOpen, message, onClose }: DeviceKickoutD
 
         <h1 className="text-2xl font-bold text-white mb-4 flex items-center justify-center gap-2">
           <AlertTriangle className="w-6 h-6 text-amber-400" />
-          Multiple Device Detected
+          {language === "ar" ? "تم اكتشاف جهاز آخر" : "Multiple Device Detected"}
         </h1>
 
         <p className="text-red-200 mb-6 text-lg">
-          {message || "Your account is now active on another device. Multi-device login is prohibited."}
+          {message || (language === "ar" ? "حسابك نشط الآن على جهاز آخر. تسجيل الدخول من عدة أجهزة محظور." : "Your account is now active on another device. Multi-device login is prohibited.")}
         </p>
 
         <div className="bg-red-900/40 border border-red-500/30 rounded-lg p-4 mb-6">
           <div className="flex items-start gap-3 text-left">
             <Shield className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-red-200">
-              <p className="font-semibold mb-1">Session Terminated</p>
+              <p className="font-semibold mb-1">{language === "ar" ? "تم إنهاء الجلسة" : "Session Terminated"}</p>
               <p className="text-red-300/80 text-xs">
-                Your previous session has been logged out. You can only be logged 
-                in on one device at a time for security reasons.
+                {language === "ar" ? "تم تسجيل خروج جلستك السابقة. لأسباب أمنية، يمكنك تسجيل الدخول من جهاز واحد فقط في كل مرة." : "Your previous session has been logged out. You can only be logged in on one device at a time for security reasons."}
               </p>
             </div>
           </div>
@@ -44,7 +45,7 @@ export function DeviceKickoutDialog({ isOpen, message, onClose }: DeviceKickoutD
           variant="primary"
           className="w-full bg-white text-red-900 hover:bg-red-50"
         >
-          Understood
+          {language === "ar" ? "فهمت" : "Understood"}
         </Button>
       </div>
     </div>

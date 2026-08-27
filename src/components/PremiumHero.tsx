@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { supabase } from '../lib/supabase';
 import { validateSecretRoomAccess } from '../lib/secretRoom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -24,6 +25,7 @@ interface PremiumHeroProps {
 }
 
 export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
+  const { language, t, dir } = useLanguage();
   const { user, adminRole, loading: authLoading } = useAuth();
 
   const academicLevel = user?.user_metadata?.academic_level;
@@ -125,11 +127,11 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
   const handleValidate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!gradeId) {
-      setError('Please select your academic year from your profile settings first.');
+      setError(language === "ar" ? 'يرجى اختيار سنتك الدراسية من إعدادات ملفك الشخصي أولاً.' : 'Please select your academic year from your profile settings first.');
       return;
     }
     if (!password.trim() || !accessCode.trim()) {
-      setError('Please enter both the access code and room password.');
+      setError(language === "ar" ? 'يرجى إدخال رمز الدخول وكلمة مرور الغرفة معاً.' : 'Please enter both the access code and room password.');
       return;
     }
     setLoading(true);
@@ -142,10 +144,10 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         setShowLockScreen(false);
         setShowRoomContent(true);
       } else {
-        setError(result.message || 'Incorrect access code or password.');
+        setError(result.message || (language === "ar" ? 'رمز الدخول أو كلمة المرور غير صحيحة.' : 'Incorrect access code or password.'));
       }
     } catch {
-      setError('An error occurred during verification. Please try again.');
+      setError(language === "ar" ? 'حدث خطأ أثناء التحقق. يرجى المحاولة مرة أخرى.' : 'An error occurred during verification. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -237,7 +239,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
             </div>
 
             <p className="text-xs font-semibold text-amber-900/60 tracking-wider uppercase">
-              Premium Learning Platform
+              {language === "ar" ? "منصة تعلم متميزة" : "Premium Learning Platform"}
             </p>
           </div>
 
@@ -261,11 +263,11 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
             {/* 2. Text & Locked Badge */}
             <div className="w-2/3 space-y-2.5 relative z-10">
               <h2 className="text-2xl md:text-3xl font-black text-amber-950 tracking-tight leading-none">
-                Secret Room
+                {language === "ar" ? "الغرفة السرية" : "Secret Room"}
               </h2>
 
               <p className="text-xs font-medium text-amber-900/80 leading-relaxed">
-                Exclusive Content — Enter access code and password to enter
+                {language === "ar" ? "محتوى حصري — أدخل رمز الدخول وكلمة المرور للدخول" : "Exclusive Content — Enter access code and password to enter"}
               </p>
 
               {/* Golden Badge Button */}
@@ -276,7 +278,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 >
                   <Lock className="h-3.5 w-3.5" />
                   <span className="tracking-wider uppercase text-[11px]">
-                    {locked ? 'LOCKED' : 'UNLOCKED'}
+                    {language === "ar" ? (locked ? "مقفلة" : "مفتوحة") : (locked ? 'LOCKED' : 'UNLOCKED')}
                   </span>
                 </button>
               </div>
@@ -289,7 +291,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         <div className="w-full lg:w-[55%] flex justify-center lg:justify-end items-center bg-transparent border-none p-0 shadow-none">
           <img
             src="/ChatGPT Image Aug 1, 2026, 10_07_44 PM.png"
-            alt="Mr. Mohamed Abdelnaby Laptop Showcase"
+            alt={language === "ar" ? "عرض حاسوب الأستاذ محمد عبد النبي المحمول" : "Mr. Mohamed Abdelnaby Laptop Showcase"}
             className="w-full max-w-2xl h-auto max-h-[280px] sm:max-h-[450px] object-contain mix-blend-multiply bg-transparent border-none outline-none shadow-none"
           />
         </div>
@@ -334,9 +336,9 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                   >
                     <Lock className="h-9 w-9 text-amber-300" />
                   </motion.div>
-                  <h2 className="mb-1 text-2xl font-black tracking-tight text-amber-50">Secret Room</h2>
+                  <h2 className="mb-1 text-2xl font-black tracking-tight text-amber-50">{language === "ar" ? "الغرفة السرية" : "Secret Room"}</h2>
                   <p className="text-sm text-amber-200/60">
-                    {gradeId ? `Gated for ${gradeLabel}` : 'Please select your academic year first'}
+                    {gradeId ? (language === "ar" ? `مخصصة لـ ${gradeLabel}` : `Gated for ${gradeLabel}`) : (language === "ar" ? 'يرجى اختيار سنتك الدراسية أولاً' : 'Please select your academic year first')}
                   </p>
                 </div>
 
@@ -344,7 +346,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                   <form onSubmit={handleValidate} className="space-y-4">
                     <div>
                       <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-amber-200/70">
-                        Personal Access Code
+                        {language === "ar" ? "رمز الدخول الشخصي" : "Personal Access Code"}
                       </label>
                       <div className="relative">
                         <Key className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-200/40" />
@@ -361,13 +363,13 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
                     <div>
                       <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-amber-200/70">
-                        Room Password
+                        {language === "ar" ? "كلمة مرور الغرفة" : "Room Password"}
                       </label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-200/40" />
                         <input
                           type={showPassword ? 'text' : 'password'}
-                          placeholder="Enter password"
+                          placeholder={language === "ar" ? "أدخل كلمة المرور" : "Enter password"}
                           value={password}
                           onChange={e => { setPassword(e.target.value); setError(''); }}
                           className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-10 text-sm text-amber-50 placeholder-amber-200/30 backdrop-blur-sm transition-colors focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
@@ -397,28 +399,28 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                         <>
                           <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
                             className="h-5 w-5 rounded-full border-2 border-black/30 border-t-black" />
-                          Verifying...
+                          {language === "ar" ? "جارٍ التحقق..." : "Verifying..."}
                         </>
                       ) : (
-                        <><Unlock className="h-5 w-5" /> Unlock Secret Room</>
+                        <><Unlock className="h-5 w-5" /> {language === "ar" ? "افتح الغرفة السرية" : "Unlock Secret Room"}</>
                       )}
                     </motion.button>
 
                     <p className="text-center text-xs text-amber-200/50">
-                      Don't have a code?{' '}
+                      {language === "ar" ? "لا تملك رمزاً؟" : "Don't have a code?"}{' '}
                       <span className="cursor-pointer font-semibold text-amber-400 hover:underline">
-                        Contact your teacher to get your access code
+                        {language === "ar" ? "تواصل مع معلمك للحصول على رمز الدخول" : "Contact your teacher to get your access code"}
                       </span>
                     </p>
                   </form>
                 ) : (
                   <div className="space-y-4 text-center">
                     <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4">
-                      <p className="text-sm text-red-400">Please select your academic year in your profile settings first</p>
+                      <p className="text-sm text-red-400">{language === "ar" ? "يرجى اختيار سنتك الدراسية في إعدادات ملفك الشخصي أولاً" : "Please select your academic year in your profile settings first"}</p>
                     </div>
                     <button onClick={() => setShowLockScreen(false)}
                       className="w-full rounded-xl bg-white/10 py-3 text-white transition-colors hover:bg-white/15">
-                      Close
+                      {language === "ar" ? "إغلاق" : "Close"}
                     </button>
                   </div>
                 )}

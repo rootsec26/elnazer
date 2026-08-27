@@ -20,10 +20,19 @@ import {
   GraduationCap3DGlass,
   Paper3DGlass,
 } from "../components/ui/3d/Level3DGlassIcons";
+import { AnimatedCounter } from "../components/ui/AnimatedCounter";
+import {
+  fadeUp,
+  staggerContainer,
+  popIn,
+  floatLoop,
+  driftLoop,
+} from "../lib/animations";
 import { supabase } from "../lib/supabase";
 import { useSummaries } from "../hooks/useSummaries";
 import { useSubjects } from "../hooks/useSubjects";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { EditSummaryModal } from "../components/EditSummaryModal";
 import { PremiumHero } from "../components/PremiumHero";
@@ -56,6 +65,34 @@ function TitleSparkle({ className }: { className?: string }) {
         </linearGradient>
       </defs>
     </motion.svg>
+  );
+}
+
+/* Ambient floating gradient blobs drifting slowly behind the whole page */
+function FloatingBlobs() {
+  return (
+    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden>
+      <motion.div
+        className="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-blue-300/20 blur-3xl"
+        animate={{ y: [0, 60, 0], x: [0, 30, 0], scale: [1, 1.15, 1] }}
+        transition={floatLoop(11)}
+      />
+      <motion.div
+        className="absolute top-1/3 -right-32 h-[28rem] w-[28rem] rounded-full bg-amber-200/25 blur-3xl"
+        animate={{ y: [0, -70, 0], x: [0, -40, 0], scale: [1, 1.1, 1] }}
+        transition={floatLoop(13, 1.5)}
+      />
+      <motion.div
+        className="absolute bottom-[-6rem] left-1/4 h-80 w-80 rounded-full bg-emerald-200/20 blur-3xl"
+        animate={{ y: [0, -50, 0], x: [0, 45, 0] }}
+        transition={floatLoop(10, 3)}
+      />
+      <motion.div
+        className="absolute top-2/3 right-1/4 h-64 w-64 rounded-full bg-purple-200/15 blur-3xl"
+        animate={{ rotate: 360 }}
+        transition={driftLoop(24)}
+      />
+    </div>
   );
 }
 
@@ -124,6 +161,7 @@ function FaintArt({ type, color }: { type: string; color: string }) {
 }
 
 function HomePage({ onNavigate }: HomePageProps) {
+  const { language, t } = useLanguage();
   const { user, isAdmin } = useAuth();
   const { summaries, editSummary, loading: summariesLoading } = useSummaries();
   const { subjects, loading: subjectsLoading } = useSubjects();
@@ -144,6 +182,11 @@ function HomePage({ onNavigate }: HomePageProps) {
   const formatStat = (val: number, loading: boolean) => {
     if (loading) return "--";
     if (val === 0) return "0";
+    if (val >= 1000) return `${(val / 1000).toFixed(1)}K+`;
+    return `${val}`;
+  };
+
+  const counterFormat = (val: number) => {
     if (val >= 1000) return `${(val / 1000).toFixed(1)}K+`;
     return `${val}`;
   };
@@ -211,9 +254,9 @@ function HomePage({ onNavigate }: HomePageProps) {
   const levelCards = [
     {
       id: "1",
-      level: "1st Secondary",
-      description: "Begin your English journey with foundational grammar and vocabulary",
-      badge: "Term 1 & 2",
+      level: t("home.level1"),
+      description: t("home.level1Desc"),
+      badge: t("home.level1Badge"),
       badgeClass: "bg-blue-50 text-blue-700 border border-blue-200/80 text-[11px] font-extrabold px-3 py-1 rounded-full",
       icon: School3DGlass,
       glow: "bg-blue-400/40",
@@ -226,9 +269,9 @@ function HomePage({ onNavigate }: HomePageProps) {
     },
     {
       id: "2",
-      level: "2nd Secondary",
-      description: "Advance your skills with literature and complex structures",
-      badge: "Full Syllabus",
+      level: t("home.level2"),
+      description: t("home.level2Desc"),
+      badge: t("home.level2Badge"),
       badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-extrabold px-3 py-1 rounded-full",
       icon: Book3DGlass,
       glow: "bg-emerald-400/40",
@@ -241,9 +284,9 @@ function HomePage({ onNavigate }: HomePageProps) {
     },
     {
       id: "3",
-      level: "3rd Secondary",
-      description: "Master English with advanced composition and analysis",
-      badge: "Thanaweya Amma 🎓",
+      level: t("home.level3"),
+      description: t("home.level3Desc"),
+      badge: t("home.level3Badge") + " 🎓",
       badgeClass: "bg-amber-50 text-amber-800 border border-amber-300/80 text-[11px] font-extrabold px-3 py-1 rounded-full shadow-sm",
       icon: GraduationCap3DGlass,
       glow: "bg-amber-400/40",
@@ -314,7 +357,7 @@ function HomePage({ onNavigate }: HomePageProps) {
       id: "videos",
       icon: Play,
       count: formatStat(liveStats.videos, liveStats.loading),
-      label: "HD Video Lessons For All Levels",
+      label: t("home.featureVideo"),
       iconBox: "bg-gradient-to-br from-blue-500 to-blue-700 shadow-lg shadow-blue-500/30",
       countColor: "text-blue-600",
       buttonBg: "bg-blue-600 shadow-md shadow-blue-600/30",
@@ -323,7 +366,7 @@ function HomePage({ onNavigate }: HomePageProps) {
       id: "materials",
       icon: FileText,
       count: formatStat(liveStats.materials, liveStats.loading),
-      label: "Study Resources & Guides",
+      label: t("home.featureResources"),
       iconBox: "bg-gradient-to-br from-purple-500 to-purple-700 shadow-lg shadow-purple-500/30",
       countColor: "text-purple-600",
       buttonBg: "bg-purple-600 shadow-md shadow-purple-600/30",
@@ -332,7 +375,7 @@ function HomePage({ onNavigate }: HomePageProps) {
       id: "quizzes",
       icon: ClipboardCheck,
       count: formatStat(liveStats.quizzes, liveStats.loading),
-      label: "Interactive Quizzes & Tests",
+      label: t("home.featureQuizzes"),
       iconBox: "bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-lg shadow-emerald-500/30",
       countColor: "text-emerald-600",
       buttonBg: "bg-emerald-600 shadow-md shadow-emerald-600/30",
@@ -343,16 +386,16 @@ function HomePage({ onNavigate }: HomePageProps) {
     {
       id: "progress",
       icon: BarChart3,
-      title: "Progress Tracking",
-      subtitle: "Track your progress and improve step by step",
+      title: t("home.progressTitle"),
+      subtitle: t("home.progressDesc"),
       iconBox: "bg-gradient-to-br from-orange-500 to-orange-700 shadow-lg shadow-orange-500/30",
       buttonBg: "bg-orange-600 shadow-md shadow-orange-600/30",
     },
     {
       id: "support",
       icon: Headphones,
-      title: "Expert Support",
-      subtitle: "Get help from our team anytime you need",
+      title: t("home.supportTitle"),
+      subtitle: t("home.supportDesc"),
       iconBox: "bg-gradient-to-br from-purple-500 to-purple-700 shadow-lg shadow-purple-500/30",
       buttonBg: "bg-purple-600 shadow-md shadow-purple-600/30",
     },
@@ -362,35 +405,41 @@ function HomePage({ onNavigate }: HomePageProps) {
     {
       icon: GraduationCap,
       value: formatStat(liveStats.students, liveStats.loading),
-      label: "Active Students",
-      subtitle: "Learning with us every day",
+      rawValue: liveStats.students,
+      label: t("home.statStudents"),
+      subtitle: t("home.statStudentsSub"),
       iconBg: "bg-gradient-to-br from-blue-500 to-blue-700 shadow-[0_0_20px_rgba(59,130,246,0.5)]",
     },
     {
       icon: Play,
       value: formatStat(liveStats.videos, liveStats.loading),
-      label: "Video Lessons",
-      subtitle: "High-quality content for all levels",
+      rawValue: liveStats.videos,
+      label: t("home.statVideos"),
+      subtitle: t("home.statVideosSub"),
       iconBg: "bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-[0_0_20px_rgba(16,185,129,0.5)]",
     },
     {
       icon: FileText,
       value: formatStat(liveStats.materials, liveStats.loading),
-      label: "Study Materials",
-      subtitle: "PDFs, worksheets and guides",
+      rawValue: liveStats.materials,
+      label: t("home.statMaterials"),
+      subtitle: t("home.statMaterialsSub"),
       iconBg: "bg-gradient-to-br from-purple-500 to-purple-700 shadow-[0_0_20px_rgba(168,85,247,0.5)]",
     },
     {
       icon: Trophy,
       value: formatStat(liveStats.quizzes, liveStats.loading),
-      label: "Interactive Learning",
-      subtitle: "Engaging content for every student",
+      rawValue: liveStats.quizzes,
+      label: t("home.statInteractive"),
+      subtitle: t("home.statInteractiveSub"),
       iconBg: "bg-gradient-to-br from-amber-500 to-amber-700 shadow-[0_0_20px_rgba(245,158,11,0.5)]",
     },
   ];
 
   return (
     <div className="space-y-8 bg-[#FAF8F5]">
+        <FloatingBlobs />
+
         {/* ── 3. TOP 4 QUICK FEATURE CARDS ── */}
         <FeatureCards />
 
@@ -398,83 +447,115 @@ function HomePage({ onNavigate }: HomePageProps) {
         <PremiumHero onNavigate={onNavigate} />
 
         {/* ── 5. BOTTOM SECTION ("ABOUT AL-NAZIR PLATFORM") ── */}
-        <div className="bg-[#FAF9F6] p-6 md:p-10 rounded-[36px] border border-amber-100/60 shadow-xl relative overflow-hidden mt-8">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          className="bg-[#FAF9F6] p-6 md:p-10 rounded-[36px] border border-amber-100/60 shadow-xl relative overflow-hidden mt-8"
+        >
           {/* Two-Column Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start w-full">
             {/* ── LEFT COLUMN: TEXT + MR. MIDO CARD ── */}
-            <div className="lg:col-span-5">
+            <motion.div variants={fadeUp} className="lg:col-span-5">
               {/* Top Badge */}
               <span className="bg-amber-100/80 border border-amber-300/60 text-amber-900 text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5 mb-4">
-                🟡 ABOUT US
+                🟡 {t("home.aboutBadge")}
               </span>
 
               {/* Main Headline */}
               <h2 className="mt-3">
                 <span className="text-4xl lg:text-5xl font-black text-slate-900 block">
-                  About
+                  {t("home.aboutHeading1")}
                 </span>
                 <span className="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm font-sans text-5xl lg:text-6xl font-extrabold tracking-tight block my-1">
-                  Al-Nazir
+                  {t("home.aboutHeading2")}
                 </span>
                 <span className="text-4xl lg:text-5xl font-black text-slate-900 block">
-                  Platform
+                  {t("home.aboutHeading3")}
                 </span>
               </h2>
 
               {/* Description */}
               <p className="mt-6 text-slate-600 text-sm leading-relaxed">
-                Al-Nazir English Platform is an interactive learning space designed to help
-                students master{" "}
-                <span className="text-blue-600 font-semibold">English language skills</span> with
-                confidence. Created by{" "}
-                <strong className="font-bold text-slate-900">Mr. Mohamed Abdelnaby</strong>, the
-                platform provides high-quality video lessons, study materials, quizzes, and tracking
-                tools to support your learning journey.
+                {t("home.aboutDescPart1")}{" "}
+                <span className="text-blue-600 font-semibold">
+                  {t("home.aboutDescHighlight")}
+                </span>{" "}
+                {t("home.aboutDescPart2")}{" "}
+                <strong className="font-bold text-slate-900">
+                  {t("home.aboutDescName")}
+                </strong>
+                {t("home.aboutDescPart3")}
               </p>
 
               {/* Dark Gold Instructor Card (Mr. MIDO) */}
-              <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950/80 rounded-2xl p-4 md:p-5 border border-amber-500/30 shadow-2xl relative overflow-hidden mt-6">
+              <motion.div
+                whileHover={{ scale: 1.02, rotate: -0.5 }}
+                transition={{ type: "spring", stiffness: 260, damping: 18 }}
+                className="bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950/80 rounded-2xl p-4 md:p-5 border border-amber-500/30 shadow-2xl relative overflow-hidden mt-6"
+              >
+                {/* Animated shimmer line across the card top */}
+                <motion.div
+                  className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"
+                  animate={{ opacity: [0.3, 1, 0.3], scaleX: [0.6, 1, 0.6] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                />
                 <div className="flex items-center gap-4">
                   {/* Mr. MIDO Avatar Photo */}
                   <div className="relative w-20 h-20 rounded-full p-[2px] bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-600 shadow-[0_0_15px_rgba(245,158,11,0.4)] flex-shrink-0">
-                    <div className="w-full h-full rounded-full bg-slate-900 border border-amber-400/40 overflow-hidden relative">
+                    <motion.div
+                      animate={{ boxShadow: ["0 0 12px rgba(245,158,11,0.35)", "0 0 26px rgba(245,158,11,0.65)", "0 0 12px rgba(245,158,11,0.35)"] }}
+                      transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                      className="w-full h-full rounded-full bg-slate-900 border border-amber-400/40 overflow-hidden relative"
+                    >
                       <img
                         src="/image.png"
-                        alt="Mr. Mohamed Abdelnaby (Mr. MIDO)"
+                        alt={t("home.instructorName")}
                         className="w-full h-full object-cover object-top transition-transform duration-300 hover:scale-105"
                       />
-                    </div>
+                    </motion.div>
                   </div>
 
                   <div>
                     <h3 className="text-amber-400 text-2xl font-bold font-serif">
-                      Mr. MIDO
+                      {t("home.instructorShortName")}
                     </h3>
                     <span className="bg-amber-500/20 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-500/40 inline-block mt-2">
-                      Founder & English Instructor
+                      {t("home.instructorBadge")}
                     </span>
                   </div>
                 </div>
                 <p className="text-slate-400 text-xs mt-3 flex items-center gap-1.5">
-                  🏆 Empowering Secondary Students for Excellence
+                  🏆 {t("home.instructorTagline")}
                 </p>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
 
             {/* ── RIGHT COLUMN: GLASSMORPHIC FEATURE CARDS ── */}
-            <div className="lg:col-span-7">
+            <motion.div variants={fadeUp} className="lg:col-span-7">
               {/* Row 1: 3 Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {aboutFeatureCards.map((card) => (
-                  <div
+                {aboutFeatureCards.map((card, i) => (
+                  <motion.div
                     key={card.id}
+                    initial={{ opacity: 0, y: 24, scale: 0.94 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true, margin: "-40px" }}
+                    transition={{ delay: i * 0.09, type: "spring", stiffness: 220, damping: 20 }}
+                    whileHover={{ y: -6 }}
+                    whileTap={{ scale: 0.96 }}
                     onClick={() => handleAboutFeatureClick(card.id)}
-                    className="group relative cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-amber-300/60 active:scale-95 bg-white/80 backdrop-blur-md rounded-2xl p-5 border border-slate-100 shadow-lg"
+                    className="group relative cursor-pointer hover:shadow-xl hover:border-amber-300/60 bg-white/80 backdrop-blur-md rounded-2xl p-5 border border-slate-100 shadow-lg"
                   >
                     <div className="flex items-start justify-between">
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${card.iconBox} transition-transform duration-300 group-hover:scale-105`}>
+                      <motion.div
+                        whileHover={{ rotate: [0, -8, 8, 0], scale: 1.12 }}
+                        transition={{ duration: 0.45 }}
+                        className={`w-12 h-12 rounded-2xl flex items-center justify-center ${card.iconBox}`}
+                      >
                         <card.icon className="w-6 h-6 text-white" />
-                      </div>
+                      </motion.div>
                       <div className={`flex h-9 w-9 items-center justify-center rounded-full text-white ${card.buttonBg} transition-transform duration-300 group-hover:translate-x-0.5`}>
                         <ArrowRight className="h-4 w-4" />
                       </div>
@@ -485,22 +566,32 @@ function HomePage({ onNavigate }: HomePageProps) {
                     <p className="mt-1.5 text-xs text-slate-600 font-semibold leading-snug group-hover:text-slate-900 transition-colors">
                       {card.label}
                     </p>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
 
               {/* Row 2: 2 Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                {aboutSupportCards.map((card) => (
-                  <div
+                {aboutSupportCards.map((card, i) => (
+                  <motion.div
                     key={card.id}
+                    initial={{ opacity: 0, y: 24, scale: 0.94 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true, margin: "-40px" }}
+                    transition={{ delay: 0.28 + i * 0.09, type: "spring", stiffness: 220, damping: 20 }}
+                    whileHover={{ y: -6 }}
+                    whileTap={{ scale: 0.96 }}
                     onClick={() => handleAboutFeatureClick(card.id)}
-                    className="group relative cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-amber-300/60 active:scale-95 bg-white/80 backdrop-blur-md rounded-2xl p-5 border border-slate-100 shadow-lg"
+                    className="group relative cursor-pointer hover:shadow-xl hover:border-amber-300/60 bg-white/80 backdrop-blur-md rounded-2xl p-5 border border-slate-100 shadow-lg"
                   >
                     <div className="flex items-start justify-between">
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${card.iconBox} transition-transform duration-300 group-hover:scale-105`}>
+                      <motion.div
+                        whileHover={{ rotate: [0, -8, 8, 0], scale: 1.12 }}
+                        transition={{ duration: 0.45 }}
+                        className={`w-12 h-12 rounded-2xl flex items-center justify-center ${card.iconBox}`}
+                      >
                         <card.icon className="w-6 h-6 text-white" />
-                      </div>
+                      </motion.div>
                       <div className={`flex h-9 w-9 items-center justify-center rounded-full text-white ${card.buttonBg} transition-transform duration-300 group-hover:translate-x-0.5`}>
                         <ArrowRight className="h-4 w-4" />
                       </div>
@@ -511,23 +602,42 @@ function HomePage({ onNavigate }: HomePageProps) {
                     <p className="mt-1 text-xs text-slate-500 font-medium leading-snug">
                       {card.subtitle}
                     </p>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* ── BOTTOM LUXURY STATS BANNER (FULL WIDTH) ── */}
-          <div className="w-full bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 rounded-2xl p-6 md:p-8 border border-amber-500/30 shadow-2xl mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-center">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-40px" }}
+            className="w-full bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 rounded-2xl p-6 md:p-8 border border-amber-500/30 shadow-2xl mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-center relative overflow-hidden"
+          >
+            {/* Slow moving sheen across the dark banner */}
+            <motion.div
+              className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-amber-400/10 to-transparent"
+              animate={{ x: ["-120%", "320%"] }}
+              transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", repeatDelay: 2.5 }}
+            />
             {bannerStats.map((stat) => (
-              <div key={stat.label} className="flex items-center gap-4">
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${stat.iconBg}`}>
+              <motion.div key={stat.label} variants={popIn} className="flex items-center gap-4 relative">
+                <motion.div
+                  whileHover={{ scale: 1.15, rotate: 8 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                  className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${stat.iconBg}`}
+                >
                   <stat.icon className="w-5 h-5 text-white" />
-                </div>
+                </motion.div>
                 <div>
-                  <p className="text-2xl font-extrabold text-white leading-none tabular-nums">
-                    {stat.value}
-                  </p>
+                  <AnimatedCounter
+                    value={stat.rawValue}
+                    loading={liveStats.loading}
+                    format={counterFormat}
+                    className="text-2xl font-extrabold text-white leading-none tabular-nums block"
+                  />
                   <p className="text-xs text-amber-100/70 font-semibold mt-1">
                     {stat.label}
                   </p>
@@ -535,10 +645,10 @@ function HomePage({ onNavigate }: HomePageProps) {
                     {stat.subtitle}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* ── Study Levels Section ── */}
         <div className="relative pt-12 pb-6">
@@ -556,9 +666,9 @@ function HomePage({ onNavigate }: HomePageProps) {
                 <span className="absolute -bottom-2 -left-3 h-2 w-2 rounded-full bg-amber-300/70" />
               </span>
               <h2 className="text-3xl font-black leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[44px]">
-                Choose Your{" "}
+                {t("home.chooseLevel")}{" "}
                 <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent">
-                  Level
+                  {t("home.chooseLevelHighlight")}
                 </span>
               </h2>
               <span className="relative flex-shrink-0">
@@ -568,7 +678,7 @@ function HomePage({ onNavigate }: HomePageProps) {
               </span>
             </div>
             <p className="mx-auto mt-4 max-w-3xl text-base text-slate-500 sm:text-lg">
-              Select your secondary year to access tailored English learning materials
+              {t("home.chooseLevelDesc")}
             </p>
           </div>
 
@@ -589,6 +699,9 @@ function HomePage({ onNavigate }: HomePageProps) {
                 <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/50 blur-2xl" />
                 <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent" />
 
+                {/* Diagonal shine sweep on hover */}
+                <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-[900ms] ease-out bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12" />
+
                 {/* Faint themed background art */}
                 <FaintArt type={card.faint} color={card.faintColor} />
 
@@ -599,14 +712,22 @@ function HomePage({ onNavigate }: HomePageProps) {
                   </span>
                 </div>
 
-                {/* Large 3D glass icon — top center */}
+                {/* Large 3D glass icon — top center (gently floating) */}
                 <div className="relative z-10 mt-2 flex justify-center">
-                  <div className="relative h-40 w-40">
-                    <div className={`absolute inset-3 rounded-full opacity-50 blur-2xl ${card.glow}`} />
+                  <motion.div
+                    animate={{ y: [0, -8, 0] }}
+                    transition={{ duration: 3.5 + index * 0.6, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative h-40 w-40"
+                  >
+                    <motion.div
+                      animate={{ opacity: [0.35, 0.65, 0.35], scale: [1, 1.12, 1] }}
+                      transition={{ duration: 3.5 + index * 0.6, repeat: Infinity, ease: "easeInOut" }}
+                      className={`absolute inset-3 rounded-full blur-2xl ${card.glow}`}
+                    />
                     <div className="relative h-full w-full">
                       <card.icon />
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
 
                 <h3
@@ -624,7 +745,7 @@ function HomePage({ onNavigate }: HomePageProps) {
                     type="button"
                     className={`flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:shadow-xl active:scale-[0.97] ${card.buttonBg}`}
                   >
-                    <span>Access Materials</span>
+                    <span>{t("home.accessMaterials")}</span>
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm">
                       <ArrowRight
                         className={`h-3.5 w-3.5 ${card.arrowColor} transition-transform duration-300 group-hover:translate-x-0.5`}
@@ -639,30 +760,36 @@ function HomePage({ onNavigate }: HomePageProps) {
 
         {/* ── Featured Summaries Section ── */}
         <div className="space-y-4 pt-4">
-          <div className="flex items-center justify-between px-1">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5 }}
+            className="flex items-center justify-between px-1"
+          >
             <div className="flex items-center gap-3">
               <span className="h-8 w-1.5 rounded-full bg-gradient-to-b from-blue-500 to-blue-400 shadow-sm shadow-blue-500/30" />
               <h2 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl md:text-[26px]">
-                Featured Materials
+                {t("home.featuredMaterials")}
               </h2>
             </div>
             <button
               onClick={() => onNavigate("subjects")}
               className="group inline-flex items-center gap-2 text-sm font-bold text-blue-600 transition-colors hover:text-blue-700"
             >
-              View All
+              {t("home.viewAll")}
               <span className="flex h-6 w-6 items-center justify-center rounded-full border border-blue-100 bg-blue-50 transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-blue-100">
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </button>
-          </div>
+          </motion.div>
 
           {summariesLoading || subjectsLoading ? (
             <div className="rounded-[28px] border border-white/70 bg-white/60 p-14 text-center shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] backdrop-blur-xl">
               <div className="mx-auto mb-5 h-24 w-24 animate-pulse opacity-70">
                 <Paper3DGlass />
               </div>
-              <p className="font-medium text-slate-500">Loading summaries...</p>
+              <p className="font-medium text-slate-500">{t("home.loadingSummaries")}</p>
             </div>
           ) : displaySummaries.length === 0 ? (
             <div className="rounded-[28px] border border-white/70 bg-white/60 p-14 text-center shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] backdrop-blur-xl">
@@ -670,22 +797,30 @@ function HomePage({ onNavigate }: HomePageProps) {
                 <Paper3DGlass />
               </div>
               <p className="text-base font-semibold text-slate-600">
-                No approved summaries for active subjects currently
+                {t("home.noSummaries")}
               </p>
               <p className="mt-2 text-sm text-slate-400">
-                New summaries and materials will appear here as soon as they're approved.
+                {t("home.noSummariesDesc")}
               </p>
             </div>
           ) : (
             <div className="rounded-[28px] border border-white/70 bg-white/60 p-6 shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] backdrop-blur-xl sm:p-8">
-              <div className="summary-grid">
+              <motion.div
+                variants={staggerContainer}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-40px" }}
+                className="summary-grid"
+              >
                 {displaySummaries.map((summary: SummaryWithRatings) => {
                   const canEdit = user && (isAdmin || summary.user_id === user.id);
 
                   return (
-                    <div
+                    <motion.div
                       key={summary.id}
-                      className="group rounded-[24px] border border-white/70 bg-white/80 p-5 shadow-sm backdrop-blur-md transition-all duration-300 hover:border-blue-200 hover:shadow-md hover:shadow-blue-500/10"
+                      variants={fadeUp}
+                      whileHover={{ y: -6, transition: { type: "spring", stiffness: 300, damping: 20 } }}
+                      className="group rounded-[24px] border border-white/70 bg-white/80 p-5 shadow-sm backdrop-blur-md transition-colors duration-300 hover:border-blue-200 hover:shadow-md hover:shadow-blue-500/10 cursor-pointer"
                       onClick={() => {
                         trackSummaryClick(summary.id, "trending_click");
                         onNavigate("summary", summary.id);
@@ -702,7 +837,7 @@ function HomePage({ onNavigate }: HomePageProps) {
                               handleEditSummary(summary);
                             }}
                             className="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-blue-50 transition-all"
-                            title="Edit Summary"
+                            title={t("home.editSummary")}
                           >
                             <svg
                               className="w-4 h-4"
@@ -746,10 +881,10 @@ function HomePage({ onNavigate }: HomePageProps) {
                           {summary.content}
                         </p>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
-              </div>
+              </motion.div>
             </div>
           )}
         </div>

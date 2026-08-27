@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface UnitCardProps {
   unit: {
@@ -7,6 +8,7 @@ interface UnitCardProps {
     number?: number | string;
     title?: string;
     name?: string;
+    unit_name?: string;
     unit_title?: string;
     title_en?: string;
     title_ar?: string;
@@ -27,6 +29,7 @@ interface UnitCardProps {
 
 export const UnitCard: React.FC<UnitCardProps> = ({ unit, index = 0, levelId }) => {
   const navigate = useNavigate();
+  const { language, t, dir } = useLanguage();
 
   const unitNumber = String(unit.unit_number || unit.number || index + 1).padStart(2, "0");
 
@@ -38,36 +41,37 @@ export const UnitCard: React.FC<UnitCardProps> = ({ unit, index = 0, levelId }) 
     unit.title_ar ||
     unit.label ||
     unit.unit_name ||
-    "Untitled Unit";
+    (language === "ar" ? "وحدة بدون عنوان" : "Untitled Unit");
 
   const description =
     unit.description ||
     unit.desc ||
     unit.overview ||
     unit.details ||
-    "No description provided.";
+    (language === "ar" ? "لم يتم تقديم وصف." : "No description provided.");
 
-  const status = unit.status || "Not Started";
+  const status = unit.status || (language === "ar" ? "لم يبدأ" : "Not Started");
   const videosCount = unit.videos_count ?? 0;
   const bookletsCount = unit.booklets_count ?? 0;
   const quizzesCount = unit.quizzes_count ?? 0;
   const estTime = unit.est_time || "-";
 
-  const handleNavigate = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const navigateToUnit = () => {
     if (levelId) {
       navigate(`/level/${levelId}/unit/${unit.id}`);
     } else {
-      navigate(`/unit/${unit.id}`);
+      // No level context available - fall back to courses instead of a dead route
+      navigate("/courses");
     }
   };
 
+  const handleNavigate = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigateToUnit();
+  };
+
   const handleCardClick = () => {
-    if (levelId) {
-      navigate(`/level/${levelId}/unit/${unit.id}`);
-    } else {
-      navigate(`/unit/${unit.id}`);
-    }
+    navigateToUnit();
   };
 
   return (
@@ -83,7 +87,7 @@ export const UnitCard: React.FC<UnitCardProps> = ({ unit, index = 0, levelId }) 
 
         <div className="flex-1 space-y-1.5 text-center md:text-left">
           <span className="text-[10px] font-black text-purple-700 bg-purple-50 border border-purple-200/60 px-3 py-0.5 rounded-full tracking-wider uppercase">
-            ✦ UNIT {unitNumber}
+            ✦ {language === "ar" ? "الوحدة" : "UNIT"} {unitNumber}
           </span>
           <h3 className="text-2xl font-extrabold text-[#1E1B4B] group-hover:text-purple-600 transition-colors">
             {title}
@@ -110,25 +114,25 @@ export const UnitCard: React.FC<UnitCardProps> = ({ unit, index = 0, levelId }) 
         <div className="flex items-center justify-center gap-2 py-1">
           <div className="w-7 h-7 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs">▶</div>
           <span className="text-xs font-bold text-[#1E1B4B]">{videosCount}</span>
-          <span className="text-[11px] text-slate-400 font-medium">Videos</span>
+          <span className="text-[11px] text-slate-400 font-medium">{language === "ar" ? "فيديوهات" : "Videos"}</span>
         </div>
 
         <div className="flex items-center justify-center gap-2 py-1">
           <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">📄</div>
           <span className="text-xs font-bold text-[#1E1B4B]">{bookletsCount}</span>
-          <span className="text-[11px] text-slate-400 font-medium">Booklets</span>
+          <span className="text-[11px] text-slate-400 font-medium">{language === "ar" ? "كتيبات" : "Booklets"}</span>
         </div>
 
         <div className="flex items-center justify-center gap-2 py-1">
           <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs">🏆</div>
           <span className="text-xs font-bold text-[#1E1B4B]">{quizzesCount}</span>
-          <span className="text-[11px] text-slate-400 font-medium">Quizzes</span>
+          <span className="text-[11px] text-slate-400 font-medium">{language === "ar" ? "اختبارات" : "Quizzes"}</span>
         </div>
 
         <div className="flex items-center justify-center gap-2 py-1">
           <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">⏰</div>
           <span className="text-xs font-bold text-[#1E1B4B]">{estTime}</span>
-          <span className="text-[11px] text-slate-400 font-medium">Est. Time</span>
+          <span className="text-[11px] text-slate-400 font-medium">{language === "ar" ? "الوقت التقريبي" : "Est. Time"}</span>
         </div>
       </div>
     </div>

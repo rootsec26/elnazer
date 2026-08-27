@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import YouTubeThumbnailPlayer from './YouTubeThumbnailPlayer';
 import PdfPreviewModal from './PdfPreviewModal';
+import { useLanguage } from '../contexts/LanguageContext';
 
 /**
  * ResourceViewer – Renders a single content item based on its type.
@@ -20,6 +21,7 @@ export const ResourceViewer: React.FC<{
     embed_code?: string;
   };
 }> = ({ item }) => {
+  const { language, t, dir } = useLanguage();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export const ResourceViewer: React.FC<{
         .single();
       if (profile) {
         setStudentInfo({
-          name: profile.full_name || profile.email?.split('@')[0] || 'Unknown',
+          name: profile.full_name || profile.email?.split('@')[0] || (language === 'ar' ? 'غير معروف' : 'Unknown'),
           phone: profile.student_phone || '',
           email: profile.email || '',
         });
@@ -64,7 +66,9 @@ export const ResourceViewer: React.FC<{
         ) : item.url ? (
           <YouTubeThumbnailPlayer videoUrl={item.url} title={item.title} />
         ) : (
-          <p className="text-red-600">No video source provided.</p>
+          <p className="text-red-600">
+            {language === 'ar' ? 'لا يوجد مصدر فيديو.' : 'No video source provided.'}
+          </p>
         )}
       </div>
     );
@@ -82,7 +86,7 @@ export const ResourceViewer: React.FC<{
                 onClick={() => setPreviewUrl(item.url!)}
                 className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 text-sm font-medium transition-colors"
               >
-                Preview PDF
+                {language === 'ar' ? 'معاينة PDF' : 'Preview PDF'}
               </button>
               <a
                 href={item.url}
@@ -90,7 +94,7 @@ export const ResourceViewer: React.FC<{
                 rel="noopener noreferrer"
                 className="px-4 py-2 bg-zinc-700 text-zinc-200 rounded hover:bg-zinc-600 text-sm font-medium transition-colors inline-block"
               >
-                Download
+                {language === 'ar' ? 'تحميل' : 'Download'}
               </a>
             </div>
           </div>
@@ -100,7 +104,7 @@ export const ResourceViewer: React.FC<{
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 hover:underline">
-            Download File
+            {language === 'ar' ? 'تحميل الملف' : 'Download File'}
           </a>
         )}
         <PdfPreviewModal
@@ -121,7 +125,7 @@ export const ResourceViewer: React.FC<{
         <button
           onClick={handleQuiz}
           className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">
-          Start Quiz
+          {language === 'ar' ? 'ابدأ الاختبار' : 'Start Quiz'}
         </button>
       </div>
     );

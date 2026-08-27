@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Input, Button, Badge, ScrollArea, Separator, Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui';
 import { VideoNoteModal } from '../components/VideoNoteModal';
+import { useLanguage } from '../contexts/LanguageContext';
 
 // View modes
 const VIEW_MODES = {
@@ -28,6 +29,7 @@ const FILTER_TYPES = {
 } as const;
 
 export const StudentNotebook: React.FC = () => {
+  const { language, t, dir } = useLanguage();
   const navigate = useNavigate();
   const {
     notes,
@@ -52,6 +54,13 @@ export const StudentNotebook: React.FC = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingNote, setEditingNote] = useState<VideoNote | null>(null);
   const [showStats, setShowStats] = useState(true);
+
+  const filterTypeLabels: Record<string, string> = {
+    all: language === 'ar' ? 'الكل' : 'All',
+    pinned: language === 'ar' ? 'المثبتة' : 'Pinned',
+    important: language === 'ar' ? 'المهمة' : 'Important',
+    recent: language === 'ar' ? 'الأخيرة' : 'Recent',
+  };
 
   // Load notes on mount
   useEffect(() => {
@@ -117,10 +126,10 @@ export const StudentNotebook: React.FC = () => {
 
   // Handle delete
   const handleDelete = useCallback(async (noteId: string) => {
-    if (window.confirm('Are you sure you want to delete this note?')) {
+    if (window.confirm(language === 'ar' ? 'هل أنت متأكد أنك تريد حذف هذه الملاحظة؟' : 'Are you sure you want to delete this note?')) {
       await deleteNote(noteId, selectedCourse || undefined, selectedChapter || undefined);
     }
-  }, [deleteNote, selectedCourse, selectedChapter]);
+  }, [deleteNote, selectedCourse, selectedChapter, language]);
 
   // Handle edit
   const handleEdit = useCallback((note: VideoNote) => {
@@ -135,7 +144,7 @@ export const StudentNotebook: React.FC = () => {
       if (note.course_id && !courseMap.has(note.course_id)) {
         courseMap.set(note.course_id, {
           id: note.course_id,
-          name: note.course_name || 'Unknown Course'
+          name: note.course_name || (language === 'ar' ? 'كورس غير معروف' : 'Unknown Course')
         });
       }
     });
@@ -152,7 +161,7 @@ export const StudentNotebook: React.FC = () => {
         if (note.chapter_id && !chapterMap.has(note.chapter_id)) {
           chapterMap.set(note.chapter_id, {
             id: note.chapter_id,
-            name: note.chapter_name || 'Unknown Chapter'
+            name: note.chapter_name || (language === 'ar' ? 'فصل غير معروف' : 'Unknown Chapter')
           });
         }
       });
@@ -208,9 +217,11 @@ export const StudentNotebook: React.FC = () => {
                 <BookOpen className="w-8 h-8 text-black" />
               </motion.div>
               <div>
-                <h1 className="text-3xl font-bold text-white">My Notebook</h1>
+                <h1 className="text-3xl font-bold text-white">{language === 'ar' ? 'دفتر الطالب' : 'My Notebook'}</h1>
                 <p className="text-gray-400 mt-1">
-                  {stats?.total_notes || 0} synchronized video notes across {stats?.courses_with_notes || 0} courses
+                  {language === 'ar'
+                    ? `${stats?.total_notes || 0} ملاحظات فيديو متزامنة عبر ${stats?.courses_with_notes || 0} كورسات`
+                    : `${stats?.total_notes || 0} synchronized video notes across ${stats?.courses_with_notes || 0} courses`}
                 </p>
               </div>
             </div>
@@ -261,25 +272,25 @@ export const StudentNotebook: React.FC = () => {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <StatCard
                   icon={<StickyNote className="w-5 h-5 text-blue-400" />}
-                  label="Total Notes"
+                  label={language === 'ar' ? 'إجمالي الملاحظات' : 'Total Notes'}
                   value={stats.total_notes}
                   color="from-blue-500/20 to-blue-600/10"
                 />
                 <StatCard
                   icon={<Pin className="w-5 h-5 text-amber-400" />}
-                  label="Pinned"
+                  label={language === 'ar' ? 'المثبتة' : 'Pinned'}
                   value={stats.pinned_notes}
                   color="from-amber-500/20 to-amber-600/10"
                 />
                 <StatCard
                   icon={<Star className="w-5 h-5 text-red-400" />}
-                  label="Important"
+                  label={language === 'ar' ? 'المهمة' : 'Important'}
                   value={stats.important_notes}
                   color="from-red-500/20 to-red-600/10"
                 />
                 <StatCard
                   icon={<Calendar className="w-5 h-5 text-emerald-400" />}
-                  label="This Week"
+                  label={language === 'ar' ? 'هذا الأسبوع' : 'This Week'}
                   value={stats.notes_this_week}
                   color="from-emerald-500/20 to-emerald-600/10"
                 />
@@ -295,11 +306,11 @@ export const StudentNotebook: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <GraduationCap className="w-6 h-6 text-amber-400" />
                     <div>
-                      <p className="text-sm text-gray-400">Most Active Course</p>
+                      <p className="text-sm text-gray-400">{language === 'ar' ? 'الكورس الأكثر نشاطاً' : 'Most Active Course'}</p>
                       <p className="text-lg font-semibold text-white">
                         {stats.most_active_course.name}
                         <span className="text-sm text-gray-500 font-normal ml-2">
-                          ({stats.most_active_course.count} notes)
+                          {language === 'ar' ? `(${stats.most_active_course.count} ملاحظات)` : `(${stats.most_active_course.count} notes)`}
                         </span>
                       </p>
                     </div>
@@ -318,7 +329,7 @@ export const StudentNotebook: React.FC = () => {
             <Input
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              placeholder="Search your notes..."
+              placeholder={language === 'ar' ? 'ابحث في ملاحظاتك...' : 'Search your notes...'}
               className="pl-12 pr-4 py-6 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 text-lg focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
             />
             {searchQuery && (
@@ -345,7 +356,7 @@ export const StudentNotebook: React.FC = () => {
                       : 'bg-gray-900/50 text-gray-400 hover:text-white border border-gray-800/50'
                   }`}
                 >
-                  {key.charAt(0).toUpperCase() + key.slice(1)}
+                  {filterTypeLabels[key] || key.charAt(0).toUpperCase() + key.slice(1)}
                 </button>
               ))}
             </div>
@@ -362,7 +373,7 @@ export const StudentNotebook: React.FC = () => {
                 }}
                 className="px-4 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">All Courses</option>
+                <option value="" className="bg-zinc-900 text-zinc-100">{language === 'ar' ? 'كل الكورسات' : 'All Courses'}</option>
                 {courses.map(course => (
                   <option key={course.id} value={course.id} className="bg-zinc-900 text-zinc-100">{course.name}</option>
                 ))}
@@ -376,7 +387,7 @@ export const StudentNotebook: React.FC = () => {
                 onChange={(e) => setSelectedChapter(e.target.value || null)}
                 className="px-4 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">All Chapters</option>
+                <option value="" className="bg-zinc-900 text-zinc-100">{language === 'ar' ? 'كل الفصول' : 'All Chapters'}</option>
                 {chapters.map(chapter => (
                   <option key={chapter.id} value={chapter.id} className="bg-zinc-900 text-zinc-100">{chapter.name}</option>
                 ))}
@@ -411,12 +422,14 @@ export const StudentNotebook: React.FC = () => {
               <BookOpen className="w-12 h-12 text-amber-400" />
             </motion.div>
             <h3 className="text-2xl font-semibold text-white mb-2">
-              {searchQuery ? 'No notes found' : 'Your notebook is empty'}
+              {searchQuery 
+                ? (language === 'ar' ? 'لا توجد ملاحظات مطابقة' : 'No notes found')
+                : (language === 'ar' ? 'دفترك فارغ' : 'Your notebook is empty')}
             </h3>
             <p className="text-gray-400 max-w-md mx-auto">
               {searchQuery 
-                ? 'Try a different search term or clear the filters'
-                : 'Start watching videos and add notes at important moments. Your notes will appear here organized by course.'}
+                ? (language === 'ar' ? 'جرّب مصطلح بحث مختلف أو امسح عوامل التصفية' : 'Try a different search term or clear the filters')
+                : (language === 'ar' ? 'ابدأ بمشاهدة الفيديوهات وأضف ملاحظات في اللحظات المهمة. ستظهر ملاحظاتك هنا منظمة حسب الكورس.' : 'Start watching videos and add notes at important moments. Your notes will appear here organized by course.')}
             </p>
             {searchQuery && (
               <Button
@@ -424,7 +437,7 @@ export const StudentNotebook: React.FC = () => {
                 variant="outline"
                 className="mt-4 border-gray-700 text-gray-400 hover:text-white"
               >
-                Clear Search
+                {language === 'ar' ? 'مسح البحث' : 'Clear Search'}
               </Button>
             )}
           </motion.div>
@@ -433,11 +446,13 @@ export const StudentNotebook: React.FC = () => {
             {/* Results count */}
             <div className="flex items-center justify-between mb-4">
               <p className="text-gray-400">
-                Showing <span className="text-white font-semibold">{filteredNotes.length}</span> notes
+                {language === 'ar'
+                  ? <>عرض <span className="text-white font-semibold">{filteredNotes.length}</span> ملاحظات</>
+                  : <>Showing <span className="text-white font-semibold">{filteredNotes.length}</span> notes</>}
               </p>
               <div className="flex items-center gap-2 text-sm text-gray-500">
                 <Sparkles className="w-4 h-4" />
-                Click any note to jump to that moment in the video
+                {language === 'ar' ? 'انقر على أي ملاحظة للانتقال إلى تلك اللحظة في الفيديو' : 'Click any note to jump to that moment in the video'}
               </div>
             </div>
 
@@ -505,13 +520,13 @@ export const StudentNotebook: React.FC = () => {
                         <GraduationCap className="w-5 h-5 text-black" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-white">{group.courseName || 'Uncategorized'}</h3>
+                        <h3 className="font-semibold text-white">{group.courseName || (language === 'ar' ? 'غير مصنف' : 'Uncategorized')}</h3>
                         {group.chapterName && (
                           <p className="text-sm text-gray-500">{group.chapterName}</p>
                         )}
                       </div>
                       <Badge className="ml-auto bg-gray-800 text-gray-400">
-                        {group.notes.length} notes
+                        {language === 'ar' ? `${group.notes.length} ملاحظات` : `${group.notes.length} notes`}
                       </Badge>
                     </div>
 

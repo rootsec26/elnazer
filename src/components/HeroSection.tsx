@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export function HeroSection() {
+  const { language, t, dir } = useLanguage();
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-950 rounded-3xl">
       {/* Fluid/Liquid Blob Background */}
@@ -188,13 +190,13 @@ export function HeroSection() {
               <div className="w-full h-full rounded-2xl overflow-hidden relative">
                 <img
                   src="/teacher.jpg"
-                  alt="Teacher Image"
+                  alt={language === "ar" ? "صورة المعلم" : "Teacher Image"}
                   className="absolute inset-0 w-full h-full object-cover rounded-xl"
                 />
                 
                 {/* mr.mido Badge - High Contrast */}
                 <div className="absolute top-4 left-4 bg-cyan-500 text-slate-900 px-3 py-1 text-xs rounded-full font-bold shadow-lg">
-                  mr.mido
+                  {language === "ar" ? "أ. ميدو" : "mr.mido"}
                 </div>
               </div>
               
@@ -225,13 +227,13 @@ export function HeroSection() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
           className="text-center lg:text-right"
-          dir="rtl"
+          dir={dir}
         >
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-4 tracking-tight drop-shadow-lg">
-            مع ابن عبدالنبي
+            {language === "ar" ? "مع ابن عبدالنبي" : "With Mr. Abdelnaby"}
           </h1>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-cyan-300 leading-tight tracking-tight drop-shadow-md">
-            ماتخافش من الأجنبي
+            {language === "ar" ? "ماتخافش من الأجنبي" : "Don't be afraid of English"}
           </h2>
           
           {/* Decorative Line */}

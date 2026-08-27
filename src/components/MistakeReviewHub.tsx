@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { CheckCircle, XCircle, RotateCcw, Brain, RefreshCw } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import type { StudentMistake } from "../types/database";
 
 interface MistakeWithQuestion extends StudentMistake {
@@ -12,6 +13,7 @@ interface MistakeWithQuestion extends StudentMistake {
 }
 
 export function MistakeReviewHub() {
+  const { language, t, dir } = useLanguage();
   const { user } = useAuth();
   const [mistakes, setMistakes] = useState<MistakeWithQuestion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -142,10 +144,10 @@ export function MistakeReviewHub() {
           <CheckCircle className="w-8 h-8 text-emerald-500" />
         </div>
         <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-          Awesome! You have zero pending mistakes.
+          {language === "ar" ? "رائع! لا توجد أخطاء معلقة." : "Awesome! You have zero pending mistakes."}
         </h3>
         <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-          Keep up the flawless work! Your knowledge is getting stronger every day.
+          {language === "ar" ? "واصل العمل الممتاز! معرفتك تزداد قوة يوماً بعد يوم." : "Keep up the flawless work! Your knowledge is getting stronger every day."}
         </p>
       </div>
     );
@@ -159,16 +161,16 @@ export function MistakeReviewHub() {
         </div>
         <div className="min-w-0">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            Mistake Review Hub
+            {language === "ar" ? "مركز مراجعة الأخطاء" : "Mistake Review Hub"}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Clear your previous errors and solidify your knowledge.
+            {language === "ar" ? "صحّح أخطاءك السابقة وثبّت معرفتك." : "Clear your previous errors and solidify your knowledge."}
           </p>
         </div>
         <button
           onClick={fetchMistakes}
           className="ml-auto shrink-0 p-2.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
-          title="Refresh"
+          title={language === "ar" ? "تحديث" : "Refresh"}
         >
           <RefreshCw className="w-4 h-4" />
         </button>
@@ -206,11 +208,11 @@ export function MistakeReviewHub() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">
-                    {mistake.question_text || "Question text unavailable"}
+                    {mistake.question_text || (language === "ar" ? "نص السؤال غير متاح" : "Question text unavailable")}
                   </p>
                   {!mistake.question_text && (
                     <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
-                      The original question could not be loaded.
+                      {language === "ar" ? "تعذر تحميل السؤال الأصلي." : "The original question could not be loaded."}
                     </p>
                   )}
                 </div>

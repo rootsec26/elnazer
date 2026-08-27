@@ -1,383 +1,226 @@
-import {
-  Plus,
-  Shield,
-  LogOut,
-  Sun,
-  Moon,
-  User,
-  Menu,
-  X,
-  GraduationCap,
-  FileText,
-  ArrowLeft,
-  Trophy,
-  AlertTriangle,
-} from "lucide-react";
-import React, { useState, useEffect } from "react";
+import React, { useState, useCallback } from 'react';
+import { createPortal } from "react-dom";
 import { useAuth } from "../contexts/AuthContext";
-import { useTheme } from "../contexts/ThemeContext";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLanguage } from "../contexts/LanguageContext";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { BookOpen } from "lucide-react";
+import PlatformQRCodeModal from "../components/PlatformQRCodeModal";
 import { NotificationBell } from "./NotificationBell";
-import { supabase } from "../lib/supabase";
+import { 
+  Globe, 
+  QrCode, 
+  User, 
+  LogOut, 
+  ShieldAlert, 
+  Trophy,
+  Menu,
+  X
+} from "lucide-react";
 
-export const Header = React.memo(function Header() {
-  const { user, isAdmin, isAdminLoading, adminRole, signOut } = useAuth();
-  const { theme, toggleTheme } = useTheme();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mistakesCount, setMistakesCount] = useState<number>(0);
+interface NavbarProps {
+  // Pass your existing props here if needed
+}
+
+export const Header: React.FC<NavbarProps> = () => {
+  const { user, isAdmin, signOut } = useAuth();
+  const { language, dir, toggleLanguage, t, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const currentPage =
-    location.pathname === "/" ? "home" : location.pathname.substring(1);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
-  const handleSignOut = async () => {
-    try {
-      await signOut();
-      navigate("/");
-    } catch (error) {
-      console.error("Error signing out:", error);
-    }
-  };
+  // Bind language toggle to context
+  const handleLanguageToggle = useCallback(() => {
+    const newLang = language === "en" ? "ar" : "en";
+    setLanguage(newLang);
+    document.documentElement.dir = newLang === "ar" ? "rtl" : "ltr";
+    document.documentElement.lang = newLang;
+  }, [language, setLanguage]);
 
-  const fetchMistakesCount = async () => {
-    if (!user) return;
-    try {
-      const { count, error } = await supabase
-        .from("student_mistakes")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", user.id)
-        .eq("resolved", false);
-      if (error) throw error;
-      setMistakesCount(count ?? 0);
-    } catch (err) {
-      console.error("Failed to fetch mistakes count:", err);
-    }
-  };
-
-  useEffect(() => {
-    fetchMistakesCount();
-  }, [user]);
-
-  const handleNavigate = (page: string, id?: string) => {
-    navigate(id ? `/${page}/${id}` : `/${page}`);
-    setIsMobileMenuOpen(false);
-  };
-
-  const navLinkClass = (page: string) => {
-    const isActive = currentPage === page;
-    return `px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
-      isActive
-        ? "bg-white text-purple-700 shadow-sm"
-        : "text-slate-500 hover:text-slate-900"
-    }`;
-  };
+  // Detect active tab based on current pathname
+  const isActiveTab = (path: string) => location.pathname === path || (path === "/" && location.pathname === "/");
 
   return (
-    <header className="w-full max-w-7xl mx-auto px-4 py-3 sticky top-0 z-50">
-      <nav className="bg-white/95 backdrop-blur-md border border-slate-100 rounded-full px-6 py-2.5 shadow-md shadow-purple-900/5 flex items-center justify-between">
-        <div
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2 cursor-pointer"
-        >
-          <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-amber-400 to-amber-200 flex items-center justify-center text-base shadow-sm">
-            📖
+    <header 
+      className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm" 
+      dir={dir}
+    >
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        
+        {/* BRAND LOGO */}
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-amber-400 flex items-center justify-center text-slate-900 shadow-md">
+            <BookOpen className="w-6 h-6"/>
           </div>
-          <div>
-            <span className="font-black text-slate-900 text-sm leading-none block">
-              Al-Nazir
+          <div className="flex flex-col">
+            <span className="text-lg font-black tracking-tight text-slate-900">
+              {t("brandName")}
             </span>
-            <span className="text-[10px] text-slate-400 font-semibold leading-none block">
-              English Platform
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              {t("brandTagline")}
             </span>
           </div>
         </div>
 
-        <div className="hidden lg:flex items-center gap-1 bg-slate-50/80 p-1 rounded-full border border-slate-100">
-          <button onClick={() => handleNavigate("home")} className={navLinkClass("home")}>
-            Home
-          </button>
-          <button onClick={() => handleNavigate("news")} className={navLinkClass("news")}>
-            News
-          </button>
-          <button onClick={() => handleNavigate("subjects")} className={navLinkClass("subjects")}>
-            Subjects
-          </button>
-          <button onClick={() => handleNavigate("courses")} className={navLinkClass("courses")}>
-            Courses
-          </button>
-          <button onClick={() => handleNavigate("quizzes")} className={navLinkClass("quizzes")}>
-            Quizzes
-          </button>
-          <button onClick={() => handleNavigate("monthly-leaderboard")} className={navLinkClass("monthly-leaderboard")}>
-            🏆 Leaderboard
-          </button>
-        </div>
+        {/* MAIN NAV LINKS (Desktop) */}
+        <nav className="hidden xl:flex items-center gap-1 bg-slate-50 border border-slate-200/80 p-1.5 rounded-2xl">
+          <Link to="/" className={isActiveTab("/") ? "px-3 py-1.5 text-xs font-bold rounded-xl bg-white text-slate-900 shadow-sm" : "px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"}>
+            {t("nav.home")}
+          </Link>
+          <Link to="/news" className={isActiveTab("/news") ? "px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm" : "px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"}>
+            {t("nav.news")}
+          </Link>
+          <Link to="/subjects" className={isActiveTab("/subjects") ? "px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm" : "px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"}>
+            {t("nav.subjects")}
+          </Link>
+          <Link to="/courses" className={isActiveTab("/courses") ? "px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm" : "px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"}>
+            {t("nav.courses")}
+          </Link>
+          <Link to="/quizzes" className={isActiveTab("/quizzes") ? "px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm" : "px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"}>
+            {t("nav.quizzes")}
+          </Link>
+          <Link to="/monthly-leaderboard" className={isActiveTab("/monthly-leaderboard") ? "px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm flex items-center gap-1" : "px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1"}>
+            <Trophy className="w-3.5 h-3.5 text-amber-500"/>
+            {t("nav.leaderboard")}
+          </Link>
+        </nav>
 
-        <div className="flex items-center gap-2">
+        {/* ACTION BADGES & USER CONTROLS (lg+) */}
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
+          {/* Summaries link - visible to all */}
+          <Link to="/summaries" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-xs font-bold hover:bg-amber-100 transition">
+            <span className="underline underline-offset-2">{t("nav.summaries")}</span>
+          </Link>
+
+          {/* Language toggle - visible to all */}
+          <button 
+            onClick={handleLanguageToggle} 
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-extrabold hover:bg-indigo-100 transition cursor-pointer"
+          >
+            <Globe className="w-3.5 h-3.5"/>
+            <span>{language === "en" ? "EN" : "عربي"}</span>
+          </button>
+
           {user ? (
             <>
-              <button
-                onClick={() => handleNavigate("add")}
-                className="hidden md:flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-purple-600 bg-slate-50 hover:bg-purple-50 px-3.5 py-1.5 rounded-full border border-slate-200/60 transition-all cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add Summary
+              {/* QR CODE MODAL TRIGGER */}
+              <button className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition" onClick={() => setIsQrModalOpen(true)}>
+                <QrCode className="w-4 h-4"/>
               </button>
 
-              {isAdmin && (
-                <button
-                  onClick={() => handleNavigate("admin")}
-                  className="hidden lg:flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-purple-600 bg-slate-50 hover:bg-purple-50 px-3.5 py-1.5 rounded-full border border-slate-200/60 transition-all cursor-pointer"
-                >
-                  🛡️ Admin
-                </button>
+              {/* NOTIFICATIONS DROPDOWN */}
+              <NotificationBell onNavigate={(page, id) => navigate(id ? `/${page}/${id}` : `/${page}`)} />
+
+              <Link to="/mistakes" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition">
+                <ShieldAlert className="w-3.5 h-3.5"/>
+                <span className="underline underline-offset-2">{t("nav.mistakes")}</span>
+              </Link>
+
+              <Link to="/profile" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold hover:bg-slate-200 transition">
+                <User className="w-3.5 h-3.5"/>
+                <span className="underline underline-offset-2">{t("nav.profile")}</span>
+              </Link>
+
+              {/* Admin Panel Button - Show if user is admin */}
+              {(user?.role === 'admin' || user?.role === 'super_admin' || isAdmin) && (
+                <Link to="/admin" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-xl transition-all shadow-sm">
+                  <ShieldAlert className="w-3.5 h-3.5"/>
+                  <span>{language === "ar" ? "الداشبورد" : "Dashboard"}</span>
+                </Link>
               )}
 
-              <button
-                onClick={() => handleNavigate("profile")}
-                className="hidden lg:flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-full transition-all cursor-pointer"
-              >
-                👤 Profile
-              </button>
-
-              {/* Mistakes Tracker Badge */}
-              <button
-                onClick={() => navigate("/mistakes")}
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 text-xs font-bold transition-all shadow-sm cursor-pointer"
-                title="View Pending Mistakes"
-              >
-                <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                <span>{mistakesCount} Mistakes</span>
-              </button>
-
-              <button
-                onClick={handleSignOut}
-                className="hidden md:flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3.5 py-1.5 rounded-full border border-rose-100 transition-all cursor-pointer"
-              >
-                ➔ Logout
+              <button onClick={signOut} className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition">
+                <LogOut className="w-4 h-4"/>
               </button>
             </>
           ) : (
             <>
-              <button
-                onClick={() => handleNavigate("signup")}
-                className="hidden md:flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-700 active:scale-95 text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-amber-500/25 transition-all cursor-pointer"
-              >
-                <span>Sign Up</span>
-                <span className="text-sm">👤⁺</span>
-              </button>
-              <button
-                onClick={() => handleNavigate("login")}
-                className="hidden md:flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-full border border-slate-200/60 transition-colors cursor-pointer"
-              >
-                <span className="text-slate-400">👤</span> Log In
-              </button>
+              <Link to="/login" className="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+                {t("auth.login")}
+              </Link>
+              <Link to="/signup" className="px-4 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+                {t("auth.signUp")}
+              </Link>
             </>
           )}
-
-          <button className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition-all cursor-pointer">
-            🔔
-          </button>
-          <button
-            onClick={toggleTheme}
-            className="text-slate-400 hover:text-slate-700 text-sm cursor-pointer"
-          >
-            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all duration-300 focus:outline-none cursor-pointer"
-            aria-label="Navigation menu"
-          >
-            {isMobileMenuOpen ? (
-              <X className="w-5 h-5" />
-            ) : (
-              <Menu className="w-5 h-5" />
-            )}
-          </button>
         </div>
-      </nav>
 
-      {isMobileMenuOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-[60] bg-white/95 backdrop-blur-md"
-          onClick={() => setIsMobileMenuOpen(false)}
+        {/* MOBILE MENU TOGGLE */}
+        <button 
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100"
         >
-          <div
-            className="fixed top-0 left-0 right-0 bg-white border-b border-slate-100 max-h-[calc(100vh-3.5rem)] overflow-y-auto animate-in slide-in-from-top duration-300"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex justify-end p-4 pb-0">
-              <button
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all duration-300"
-                aria-label="Close menu"
-              >
-                <X className="w-5 h-5" />
-              </button>
+          {isMobileMenuOpen ? <X className="w-6 h-6"/> : <Menu className="w-6 h-6"/>}
+        </button>
+      </div>
+
+      {/* MOBILE DRAWER */}
+      {isMobileMenuOpen && (
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-3">
+          <div className="flex flex-col gap-2">
+            <Link to="/" className={isActiveTab("/") ? "p-2.5 rounded-xl bg-slate-100 font-bold text-slate-900 text-sm" : "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm"}>
+              {t("nav.home")}
+            </Link>
+            <Link to="/news" className={isActiveTab("/news") ? "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm" : "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm"}>
+              {t("nav.news")}
+            </Link>
+            <Link to="/courses" className={isActiveTab("/courses") ? "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm" : "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm"}>
+              {t("nav.courses")}
+            </Link>
+            <Link to="/quizzes" className={isActiveTab("/quizzes") ? "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm" : "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm"}>
+              {t("nav.quizzes")}
+            </Link>
+            <Link to="/summaries" className={isActiveTab("/summaries") ? "p-2.5 rounded-xl bg-slate-100 font-bold text-slate-900 text-sm" : "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm"}>
+              {t("nav.summaries")}
+            </Link>
+          </div>
+
+          {user && (
+            <div className="flex flex-col gap-2 pt-2 border-t border-slate-100">
+              <Link to="/profile" className="p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm">
+                {t("nav.profile")}
+              </Link>
+              <Link to="/mistakes" className="p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm">
+                {t("nav.mistakes")}
+              </Link>
             </div>
-            <nav className="flex flex-col px-4 pb-4 space-y-1">
-              <button
-                onClick={() => handleNavigate("home")}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
-                  currentPage === "home"
-                    ? "bg-purple-50 text-purple-700"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                }`}
-              >
-                <span className="text-xl">🏠</span>
-                <span>Home</span>
+          )}
+
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+            <button 
+              onClick={handleLanguageToggle} 
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold"
+            >
+              <Globe className="w-4 h-4"/>
+              <span>{language === "en" ? "English" : "العربية"}</span>
+            </button>
+
+            {!user && (
+              <div className="flex items-center gap-2">
+                <Link to="/login" className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                  {t("auth.login")}
+                </Link>
+                <Link to="/signup" className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold">
+                  {t("auth.signUp")}
+                </Link>
+              </div>
+            )}
+
+            {user && (
+              <button onClick={signOut} className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition">
+                <LogOut className="w-4 h-4"/>
               </button>
-
-              <button
-                onClick={() => handleNavigate("news")}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
-                  currentPage === "news"
-                    ? "bg-purple-50 text-purple-700"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                }`}
-              >
-                <span className="text-xl">📰</span>
-                <span>News</span>
-              </button>
-
-              <button
-                onClick={() => handleNavigate("subjects")}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
-                  currentPage === "subjects"
-                    ? "bg-purple-50 text-purple-700"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                }`}
-              >
-                <span className="text-xl">📚</span>
-                <span>Subjects</span>
-              </button>
-
-              <button
-                onClick={() => handleNavigate("courses")}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
-                  currentPage === "courses"
-                    ? "bg-purple-50 text-purple-700"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                }`}
-              >
-                <span className="text-xl">🎓</span>
-                <span>Courses</span>
-              </button>
-
-              <button
-                onClick={() => handleNavigate("quizzes")}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
-                  currentPage === "quizzes"
-                    ? "bg-purple-50 text-purple-700"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                }`}
-              >
-                <span className="text-xl">📝</span>
-                <span>Quizzes</span>
-              </button>
-
-              <button
-                onClick={() => handleNavigate("monthly-leaderboard")}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
-                  currentPage === "monthly-leaderboard"
-                    ? "bg-purple-50 text-purple-700"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                }`}
-              >
-                <span className="text-xl">🏆</span>
-                <span>Leaderboard</span>
-              </button>
-
-              <button
-                onClick={() => handleNavigate("add")}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
-                  currentPage === "add"
-                    ? "bg-purple-50 text-purple-700"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                }`}
-              >
-                <span className="text-xl">➕</span>
-                <span>Add Summary</span>
-              </button>
-
-              {user ? (
-                <>
-                  <div className="h-px bg-slate-100 my-2" />
-                  {isAdmin && (
-                    <button
-                      onClick={() => handleNavigate("admin")}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
-                        currentPage === "admin"
-                          ? "bg-purple-50 text-purple-700"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span className="text-xl">🛡️</span>
-                      <span>Admin</span>
-                    </button>
-                  )}
-
-                  <button
-                    onClick={() => handleNavigate("profile")}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold transition-all touch-manipulation ${
-                      currentPage === "profile"
-                        ? "bg-purple-50 text-purple-700"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                    }`}
-                  >
-                    <span className="text-xl">👤</span>
-                    <span>Profile</span>
-                  </button>
-
-                  <button
-                    onClick={() => navigate("/mistakes")}
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold text-amber-700 hover:text-amber-800 hover:bg-amber-50 transition-all touch-manipulation"
-                  >
-                    <span className="text-xl">⚠️</span>
-                    <span>Mistakes</span>
-                    {mistakesCount > 0 && (
-                      <span className="ml-auto bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-                        {mistakesCount}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    onClick={handleSignOut}
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-all touch-manipulation"
-                  >
-                    <span className="text-xl">🚪</span>
-                    <span>Logout</span>
-                  </button>
-                </>
-              ) : (
-                <>
-                  <div className="h-px bg-slate-100 my-2" />
-                  <button
-                    onClick={() => handleNavigate("signup")}
-                    className="flex items-center gap-3 px-4 py-4 rounded-lg text-base font-bold bg-amber-400 text-black border border-amber-400 transition-all touch-manipulation"
-                  >
-                    <span className="text-xl">📝</span>
-                    <span>Sign Up</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleNavigate("login")}
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-base font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-all touch-manipulation"
-                  >
-                    <span className="text-xl">🔑</span>
-                    <span>Login</span>
-                  </button>
-                </>
-              )}
-            </nav>
+            )}
           </div>
         </div>
       )}
+
+      {/* QR MODAL PORTALED TO BODY (avoids header backdrop-filter clipping fixed positioning) */}
+      {createPortal(
+        <PlatformQRCodeModal isOpen={isQrModalOpen} onClose={() => setIsQrModalOpen(false)} />,
+        document.body
+      )}
     </header>
   );
-});
+};

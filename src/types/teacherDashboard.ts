@@ -167,6 +167,7 @@ export interface VideoRecommendation {
   videoTitle: string;
   videoThumbnail?: string;
   videoDuration?: number;
+  estimatedMinutes?: number;     // Estimated watch/completion time
   courseName?: string;
   difficultyLevel?: 'beginner' | 'intermediate' | 'advanced';
   

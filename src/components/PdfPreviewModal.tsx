@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Loader2, FileWarning } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { fetchPdfArrayBuffer, applyStudentWatermark, checkPdfWatermarkEnabled } from '../utils/pdfWatermark';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface StudentInfo {
   name: string;
@@ -18,6 +19,7 @@ interface PdfPreviewModalProps {
 }
 
 export default function PdfPreviewModal({ isOpen, onClose, pdfUrl, title, student }: PdfPreviewModalProps) {
+  const { language, t, dir } = useLanguage();
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +61,7 @@ export default function PdfPreviewModal({ isOpen, onClose, pdfUrl, title, studen
       } catch (err: any) {
         console.error('[PdfPreviewModal] Error processing PDF:', err);
         if (!cancelled) {
-          setError(err.message || 'Failed to load PDF');
+          setError(err.message || (language === 'ar' ? 'تعذر تحميل ملف PDF' : 'Failed to load PDF'));
           setUseDirectUrl(true);
         }
       } finally {
@@ -97,11 +99,11 @@ export default function PdfPreviewModal({ isOpen, onClose, pdfUrl, title, studen
               <FileWarning className="w-4 h-4 text-red-400" />
             </div>
             <h3 className="text-white font-semibold truncate text-sm">
-              {title || 'PDF Preview'}
+              {title || (language === 'ar' ? 'معاينة PDF' : 'PDF Preview')}
             </h3>
             {student && (
               <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-full">
-                Watermarked
+                {language === 'ar' ? 'علامة مائية' : 'Watermarked'}
               </span>
             )}
           </div>
@@ -117,7 +119,7 @@ export default function PdfPreviewModal({ isOpen, onClose, pdfUrl, title, studen
           {loading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-zinc-400">
               <Loader2 className="w-8 h-8 animate-spin text-amber-400" />
-              <p className="text-sm">Loading PDF...</p>
+              <p className="text-sm">{language === 'ar' ? 'جاري تحميل ملف PDF...' : 'Loading PDF...'}</p>
             </div>
           )}
 
@@ -129,7 +131,7 @@ export default function PdfPreviewModal({ isOpen, onClose, pdfUrl, title, studen
                 onClick={onClose}
                 className="px-4 py-2 bg-zinc-800 rounded-lg text-sm text-zinc-300 hover:bg-zinc-700 transition-colors"
               >
-                Close
+{language === 'ar' ? 'إغلاق' : 'Close'}
               </button>
             </div>
           )}
@@ -154,7 +156,9 @@ export default function PdfPreviewModal({ isOpen, onClose, pdfUrl, title, studen
           {student && !loading && (
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-black/60 backdrop-blur rounded-full border border-zinc-700/50">
               <p className="text-[10px] text-zinc-500 whitespace-nowrap select-none">
-                Licensed to: {student.name} | {student.phone || student.email}
+                {language === 'ar'
+                  ? `مرخص لـ: ${student.name} | ${student.phone || student.email}`
+                  : `Licensed to: ${student.name} | ${student.phone || student.email}`}
               </p>
             </div>
           )}

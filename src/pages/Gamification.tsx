@@ -10,9 +10,12 @@ import {
   Lock, Unlock, ChevronLeft, Gamepad2, Layers
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { getDateLocale } from '../lib/formatDate';
 
 // Rank Progress Card Component
 const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
+  const { language, t, dir } = useLanguage();
   const nextRankScore = studentRank ? Math.ceil(studentRank.weekly_score / 100) * 100 : 100;
   const progress = studentRank ? (studentRank.weekly_score / nextRankScore) * 100 : 0;
   
@@ -23,10 +26,10 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
       <CardHeader className="relative z-10">
         <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
           <Target className="w-5 h-5 text-amber-400" />
-          Your Rank Progress
+          {language === "ar" ? "تقدم ترتيبك" : "Your Rank Progress"}
         </CardTitle>
         <CardDescription className="text-gray-400">
-          Track your position and compete for top ranks
+          {language === "ar" ? "تتبع مركزك وتنافس على الصدارة" : "Track your position and compete for top ranks"}
         </CardDescription>
       </CardHeader>
 
@@ -36,22 +39,22 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-yellow-400" />
-              <span className="text-sm text-gray-300">Weekly Rank</span>
+              <span className="text-sm text-gray-300">{language === "ar" ? "الترتيب الأسبوعي" : "Weekly Rank"}</span>
             </div>
             <span className="text-2xl font-bold text-yellow-400">
-              {studentRank?.weekly_rank ? `#${studentRank.weekly_rank}` : 'Unranked'}
+              {studentRank?.weekly_rank ? `#${studentRank.weekly_rank}` : language === "ar" ? "غير مصنف" : 'Unranked'}
             </span>
           </div>
           {studentRank?.weekly_rank && (
             <div className="flex items-center gap-2 text-xs text-gray-500">
-              <span>Top {studentRank.top_percentage}% of students</span>
+              <span>{language === "ar" ? `ضمن أعلى ${studentRank.top_percentage}% من الطلاب` : `Top ${studentRank.top_percentage}% of students`}</span>
               <TrendingUp className="w-3 h-3 text-emerald-400" />
             </div>
           )}
           <Progress value={progress} className="h-2" />
           <div className="flex justify-between text-xs text-gray-500">
-            <span>{studentRank?.weekly_score || 0} pts</span>
-            <span>{nextRankScore} pts for next rank</span>
+            <span>{studentRank?.weekly_score || 0} {language === "ar" ? "نقطة" : "pts"}</span>
+            <span>{nextRankScore} {language === "ar" ? "نقطة للترتيب التالي" : "pts for next rank"}</span>
           </div>
         </div>
 
@@ -60,15 +63,15 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-blue-400" />
-              <span className="text-sm text-gray-300">Monthly Rank</span>
+              <span className="text-sm text-gray-300">{language === "ar" ? "الترتيب الشهري" : "Monthly Rank"}</span>
             </div>
             <span className="text-xl font-bold text-blue-400">
-              {studentRank?.monthly_rank ? `#${studentRank.monthly_rank}` : 'Unranked'}
+              {studentRank?.monthly_rank ? `#${studentRank.monthly_rank}` : language === "ar" ? "غير مصنف" : 'Unranked'}
             </span>
           </div>
           <Progress value={studentRank ? (studentRank.monthly_score / (Math.ceil(studentRank.monthly_score / 500) * 500 || 500)) * 100 : 0} className="h-2" />
           <div className="flex justify-between text-xs text-gray-500">
-            <span>{studentRank?.monthly_score || 0} pts</span>
+            <span>{studentRank?.monthly_score || 0} {language === "ar" ? "نقطة" : "pts"}</span>
           </div>
         </div>
 
@@ -77,14 +80,14 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Crown className="w-4 h-4 text-purple-400" />
-              <span className="text-sm text-gray-300">All-Time Rank</span>
+              <span className="text-sm text-gray-300">{language === "ar" ? "الترتيب الكلي" : "All-Time Rank"}</span>
             </div>
             <span className="text-xl font-bold text-purple-400">
-              {studentRank?.all_time_rank ? `#${studentRank.all_time_rank}` : 'Unranked'}
+              {studentRank?.all_time_rank ? `#${studentRank.all_time_rank}` : language === "ar" ? "غير مصنف" : 'Unranked'}
             </span>
           </div>
           <div className="flex items-center gap-2 text-xs text-gray-500">
-            <span>{studentRank?.all_time_score?.toLocaleString() || 0} total points</span>
+            <span>{studentRank?.all_time_score?.toLocaleString() || 0} {language === "ar" ? "نقطة إجمالية" : "total points"}</span>
           </div>
         </div>
       </CardContent>
@@ -98,34 +101,35 @@ const StatsOverviewCard: React.FC<{
   activities: any[];
   weeklyLeaderboard: any[];
 }> = ({ studentBadges, activities, weeklyLeaderboard }) => {
+  const { language, t, dir } = useLanguage();
   const legendaryBadges = studentBadges.filter(b => b.rarity === 'legendary').length;
   const epicBadges = studentBadges.filter(b => b.rarity === 'epic').length;
   const totalPoints = activities.reduce((sum, a) => sum + (a.points_change || 0), 0);
 
   const stats = [
     { 
-      label: 'Total Badges', 
+      label: language === "ar" ? 'إجمالي الشارات' : 'Total Badges', 
       value: studentBadges.length, 
       icon: Award,
       color: 'text-amber-400',
       bg: 'bg-amber-500/20'
     },
     { 
-      label: 'Legendary', 
+      label: language === "ar" ? 'أسطورية' : 'Legendary', 
       value: legendaryBadges, 
       icon: Crown,
       color: 'text-purple-400',
       bg: 'bg-purple-500/20'
     },
     { 
-      label: 'Epic Badges', 
+      label: language === "ar" ? 'شارات ملحمية' : 'Epic Badges', 
       value: epicBadges, 
       icon: Star,
       color: 'text-blue-400',
       bg: 'bg-blue-500/20'
     },
     { 
-      label: 'Points Earned', 
+      label: language === "ar" ? 'النقاط المكتسبة' : 'Points Earned', 
       value: totalPoints.toLocaleString(), 
       icon: Gem,
       color: 'text-emerald-400',
@@ -159,6 +163,7 @@ const StatsOverviewCard: React.FC<{
 
 // Recent Activity Component
 const RecentActivity: React.FC<{ activities: any[] }> = ({ activities }) => {
+  const { language, t, dir } = useLanguage();
   const recentActivities = activities.slice(0, 5);
 
   const getActivityIcon = (type: string) => {
@@ -176,7 +181,7 @@ const RecentActivity: React.FC<{ activities: any[] }> = ({ activities }) => {
       <CardHeader>
         <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
           <BarChart3 className="w-5 h-5 text-blue-400" />
-          Recent Activity
+          {language === "ar" ? "النشاط الأخير" : "Recent Activity"}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -198,7 +203,7 @@ const RecentActivity: React.FC<{ activities: any[] }> = ({ activities }) => {
                   <div className="flex-1">
                     <p className="text-sm text-white">{activity.description}</p>
                     <p className="text-xs text-gray-500">
-                      {new Date(activity.created_at).toLocaleDateString('en-US', { 
+                      {new Date(activity.created_at).toLocaleDateString(getDateLocale(language), { 
                         month: 'short', 
                         day: 'numeric',
                         hour: '2-digit',
@@ -218,8 +223,8 @@ const RecentActivity: React.FC<{ activities: any[] }> = ({ activities }) => {
         ) : (
           <div className="text-center py-8 text-gray-500">
             <BarChart3 className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>No recent activity</p>
-            <p className="text-sm mt-1">Complete quizzes to earn points and badges</p>
+            <p>{language === "ar" ? "لا يوجد نشاط حديث" : "No recent activity"}</p>
+            <p className="text-sm mt-1">{language === "ar" ? "أكمل الاختبارات لكسب النقاط والشارات" : "Complete quizzes to earn points and badges"}</p>
           </div>
         )}
       </CardContent>
@@ -229,6 +234,7 @@ const RecentActivity: React.FC<{ activities: any[] }> = ({ activities }) => {
 
 // Hero Section Component
 const GamificationHero: React.FC = () => {
+  const { language, t, dir } = useLanguage();
   return (
     <motion.div 
       className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-gray-700/50 p-8"
@@ -265,7 +271,7 @@ const GamificationHero: React.FC = () => {
           >
             <Badge className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold">
               <Gamepad2 className="w-3 h-3 mr-1" />
-              Gamification Hub
+              {language === "ar" ? "مركز الألعاب التعليمية" : "Gamification Hub"}
             </Badge>
           </motion.div>
           <motion.h1 
@@ -274,10 +280,21 @@ const GamificationHero: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
-            Compete, Earn, &{' '}
-            <span className="bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent">
-              Achieve
-            </span>
+            {language === "ar" ? (
+              <>
+                نافس، اربح، و{' '}
+                <span className="bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent">
+                  حقّق
+                </span>
+              </>
+            ) : (
+              <>
+                Compete, Earn, &{' '}
+                <span className="bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent">
+                  Achieve
+                </span>
+              </>
+            )}
           </motion.h1>
           <motion.p 
             className="text-lg text-gray-400 max-w-xl"
@@ -285,8 +302,7 @@ const GamificationHero: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
           >
-            Climb the leaderboard, collect legendary badges, and prove your mastery. 
-            Every quiz brings you closer to greatness.
+            {language === "ar" ? "تسلق لوحة الصدارة، واجمع الشارات الأسطورية، وأثبت إتقانك. كل اختبار يقرّبك أكثر من التميّز." : "Climb the leaderboard, collect legendary badges, and prove your mastery. Every quiz brings you closer to greatness."}
           </motion.p>
         </div>
 
@@ -314,9 +330,9 @@ const GamificationHero: React.FC = () => {
       {/* Floating Stats */}
       <div className="relative z-10 mt-8 flex flex-wrap gap-4 justify-center md:justify-start">
         {[
-          { icon: Users, label: 'Active Competitors', value: '--' },
-          { icon: Medal, label: 'Badges to Earn', value: '--' },
-          { icon: Zap, label: 'Weekly Rewards', value: 'Unlimited' }
+          { icon: Users, label: language === "ar" ? 'المتنافسون النشطون' : 'Active Competitors', value: '--' },
+          { icon: Medal, label: language === "ar" ? 'الشارات المتاحة' : 'Badges to Earn', value: '--' },
+          { icon: Zap, label: language === "ar" ? 'المكافآت الأسبوعية' : 'Weekly Rewards', value: language === "ar" ? 'غير محدود' : 'Unlimited' }
         ].map((stat, index) => (
           <motion.div
             key={stat.label}
@@ -337,6 +353,7 @@ const GamificationHero: React.FC = () => {
 
 // Main Gamification Page Component
 const Gamification: React.FC = () => {
+  const { language, t, dir } = useLanguage();
   const { user } = useAuth();
   const { 
     badges, 
@@ -363,7 +380,7 @@ const Gamification: React.FC = () => {
             <div className="w-20 h-20 rounded-full border-4 border-amber-500/20 border-t-amber-500 animate-spin mx-auto" />
             <div className="absolute inset-0 w-20 h-20 rounded-full bg-amber-500/10 blur-xl animate-pulse mx-auto" />
           </div>
-          <p className="text-gray-400 mt-6">Loading gamification center...</p>
+          <p className="text-gray-400 mt-6">{language === "ar" ? "جاري تحميل مركز الألعاب..." : "Loading gamification center..."}</p>
         </motion.div>
       </div>
     );
@@ -407,21 +424,21 @@ const Gamification: React.FC = () => {
                 className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
               >
                 <Layers className="w-4 h-4 mr-2" />
-                Overview
+                {language === "ar" ? "نظرة عامة" : "Overview"}
               </TabsTrigger>
               <TabsTrigger
                 value="leaderboard"
                 className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
               >
                 <Trophy className="w-4 h-4 mr-2" />
-                Leaderboard
+                {language === "ar" ? "لوحة الصدارة" : "Leaderboard"}
               </TabsTrigger>
               <TabsTrigger
                 value="badges"
                 className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
               >
                 <Award className="w-4 h-4 mr-2" />
-                Badges
+                {language === "ar" ? "الشارات" : "Badges"}
               </TabsTrigger>
             </TabsList>
 
@@ -450,17 +467,17 @@ const Gamification: React.FC = () => {
                     <div>
                       <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
                         <Trophy className="w-5 h-5 text-amber-400" />
-                        Weekly Leaderboard
+                        {language === "ar" ? "لوحة الصدارة الأسبوعية" : "Weekly Leaderboard"}
                       </CardTitle>
                       <CardDescription className="text-gray-400">
-                        Top 5 performers this week
+                        {language === "ar" ? "أفضل 5 طلاب هذا الأسبوع" : "Top 5 performers this week"}
                       </CardDescription>
                     </div>
                     <button 
                       onClick={() => setActiveTab('leaderboard')}
                       className="flex items-center gap-1 text-sm text-amber-400 hover:text-amber-300 transition-colors"
                     >
-                      View All
+                      {language === "ar" ? "عرض الكل" : "View All"}
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </CardHeader>

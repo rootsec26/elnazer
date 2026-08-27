@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { NOTIFICATION_ACCESSIBILITY } from "../constants/notifications";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface NotificationHeaderProps {
   unreadCount: number;
@@ -14,47 +15,52 @@ export function NotificationHeader({
   onMarkAllAsRead,
   isMarkingAll = false,
 }: NotificationHeaderProps) {
+  const { language, t, dir } = useLanguage();
   return (
-    <div className="p-5 border-b border-gray-200/50 dark:border-gray-700/50 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm">
+    <div className="p-5 border-b border-amber-100/70 bg-amber-50/40 backdrop-blur-sm">
       <div className="flex items-center justify-between flex-row-reverse">
         <button
           onClick={onClose}
-          className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-all duration-200 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-          title={NOTIFICATION_ACCESSIBILITY.closeButton}
-          aria-label={NOTIFICATION_ACCESSIBILITY.closeButton}
+          className="p-2 hover:bg-slate-100 rounded-full transition-all duration-200 text-slate-400 hover:text-slate-600"
+          title={language === "ar" ? "إغلاق قائمة الإشعارات" : NOTIFICATION_ACCESSIBILITY.closeButton}
+          aria-label={language === "ar" ? "إغلاق قائمة الإشعارات" : NOTIFICATION_ACCESSIBILITY.closeButton}
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-3 rtl:space-x-reverse">
+        <div className="flex items-center gap-3">
           {unreadCount > 0 && onMarkAllAsRead && (
             <button
               onClick={onMarkAllAsRead}
               disabled={isMarkingAll}
               className={`text-xs font-bold tracking-wide uppercase transition-all duration-200 rounded-lg px-3 py-1.5 ${
                 isMarkingAll
-                  ? "text-gray-400 cursor-not-allowed bg-gray-100 dark:bg-gray-800"
-                  : "text-blue-600 hover:text-white dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-600 dark:hover:bg-blue-500 shadow-sm hover:shadow-blue-500/25"
+                  ? "text-slate-400 cursor-not-allowed bg-slate-100"
+                  : "text-amber-600 hover:text-white bg-amber-50 hover:bg-amber-600 shadow-sm"
               }`}
-              title="Mark all notifications as read"
-              aria-label={`Mark ${unreadCount} notifications as read`}
+              title={language === "ar" ? "تحديد كل الإشعارات كمقروءة" : "Mark all notifications as read"}
+              aria-label={
+                language === "ar"
+                  ? `تحديد ${unreadCount} إشعارات كمقروءة`
+                  : `Mark ${unreadCount} notifications as read`
+              }
             >
               {isMarkingAll ? (
                 <span className="flex items-center gap-2">
                   <div className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                  Updating...
+                  {language === "ar" ? "جاري التحديث..." : "Updating..."}
                 </span>
               ) : (
-                "Mark All as Read"
+                language === "ar" ? "تحديد الكل كمقروء" : "Mark All as Read"
               )}
             </button>
           )}
         </div>
 
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white flex-shrink-0 tracking-tight">
-          Notifications
+        <h3 className="text-xl font-bold text-slate-800 flex-shrink-0 tracking-tight">
+          {language === "ar" ? "الإشعارات" : "Notifications"}
           {unreadCount > 0 && (
-            <span className="mr-2 text-sm font-medium px-2 py-0.5 bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-full">
+            <span className="ms-2 text-sm font-medium px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full">
               {unreadCount}
             </span>
           )}

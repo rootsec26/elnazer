@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { QuizPerformanceReport } from './QuizPerformanceReport';
 import { useQuizAnalytics } from '../hooks/useQuizAnalytics';
+import { useLanguage } from '../contexts/LanguageContext';
 import { supabase } from '../lib/supabase';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { Button } from './ui';
@@ -44,6 +45,7 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
   onClose
 }) => {
   const navigate = useNavigate();
+  const { language, t, dir } = useLanguage();
   const { fetchPerformanceReport, recordAttemptDetails, report, loading, error } = useQuizAnalytics();
   const [isRecording, setIsRecording] = useState(true);
   const [recordingError, setRecordingError] = useState<string | null>(null);
@@ -72,7 +74,7 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
         setIsRecording(false);
       } catch (err) {
         console.error('Error processing quiz attempt:', err);
-        setRecordingError('Failed to generate performance report');
+        setRecordingError(language === "ar" ? 'فشل إنشاء تقرير الأداء' : 'Failed to generate performance report');
         setIsRecording(false);
       }
     };
@@ -93,17 +95,19 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
   // Handle share results
   const handleShareResults = () => {
     // Create shareable summary
-    const shareText = `I scored ${Math.round((score / totalQuestions) * 100)}% on "${quizTitle}"! 🎓`;
+    const shareText = language === "ar"
+      ? `حصلت على ${Math.round((score / totalQuestions) * 100)}% في "${quizTitle}"! 🎓`
+      : `I scored ${Math.round((score / totalQuestions) * 100)}% on "${quizTitle}"! 🎓`;
     
     if (navigator.share) {
       navigator.share({
-        title: 'Quiz Results',
+        title: language === "ar" ? 'نتائج الاختبار' : 'Quiz Results',
         text: shareText,
         url: window.location.href
       });
     } else {
       navigator.clipboard.writeText(shareText);
-      alert('Results copied to clipboard!');
+      alert(language === "ar" ? 'تم نسخ النتائج إلى الحافظة!' : 'Results copied to clipboard!');
     }
   };
 
@@ -128,10 +132,10 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
           transition={{ duration: 2, repeat: Infinity }}
           className="mt-6 text-lg text-gray-400 font-medium"
         >
-          Analyzing your performance...
+          {language === "ar" ? "جارٍ تحليل أدائك..." : "Analyzing your performance..."}
         </motion.p>
         <p className="mt-2 text-sm text-gray-500">
-          Generating detailed insights and recommendations
+          {language === "ar" ? "جارٍ توليد رؤى وتوصيات مفصلة" : "Generating detailed insights and recommendations"}
         </p>
       </div>
     );
@@ -149,10 +153,10 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
           <AlertCircle className="w-10 h-10 text-red-400" />
         </motion.div>
         <h3 className="text-xl font-semibold text-white mb-2">
-          Couldn't Generate Report
+          {language === "ar" ? "تعذر إنشاء التقرير" : "Couldn't Generate Report"}
         </h3>
         <p className="text-gray-400 text-center mb-6 max-w-md">
-          {recordingError || error || 'An error occurred while analyzing your quiz results.'}
+          {recordingError || error || (language === "ar" ? 'حدث خطأ أثناء تحليل نتائج اختبارك.' : 'An error occurred while analyzing your quiz results.')}
         </p>
         <div className="flex gap-3">
           <Button
@@ -160,13 +164,13 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
             variant="outline"
             className="border-gray-700 text-gray-400 hover:text-white"
           >
-            Try Again
+            {language === "ar" ? "إعادة المحاولة" : "Try Again"}
           </Button>
           <Button
             onClick={onClose}
             className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold"
           >
-            Back to Quizzes
+            {language === "ar" ? "العودة إلى الاختبارات" : "Back to Quizzes"}
           </Button>
         </div>
       </div>

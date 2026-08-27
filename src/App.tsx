@@ -11,6 +11,7 @@ import {
 } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { LanguageProvider } from "./contexts/LanguageContext";
 import { GlossaryProvider, useGlossaryContext } from "./contexts/GlossaryContext";
 import { NotificationProvider } from "./components/NotificationManager";
 import { Layout } from "./components/Layout";
@@ -56,6 +57,7 @@ const QuizResultPage = lazy(() => import("./pages/QuizResultPage"));
 // Secondary Education System Pages
 const LevelPage = lazy(() => import("./pages/LevelPage"));
 import UnitPage from "./pages/UnitPage";
+const UnitContentPage = lazy(() => import("./pages/UnitContentPage"));
 // Course-related pages
 const CoursesPage = lazy(() => import("./pages/CoursesPage"));
 const CourseDetailPage = lazy(() => import("./pages/CourseDetailPage"));
@@ -91,6 +93,23 @@ function ProtectedRoute({
       {children}
     </AuthGuard>
   );
+}
+
+// Instructor route - requires an authorized instructor/admin role
+function InstructorRoute({ children }: { children: JSX.Element }) {
+  return (
+    <AuthGuard requireAuth={true}>
+      <InstructorRoleGate>{children}</InstructorRoleGate>
+    </AuthGuard>
+  );
+}
+
+function InstructorRoleGate({ children }: { children: JSX.Element }) {
+  const { adminRole } = useAuth();
+  if (adminRole !== "doctor" && adminRole !== "super_admin" && adminRole !== "admin") {
+    return <Navigate to="/" replace />;
+  }
+  return children;
 }
 
 function AppContent() {
@@ -302,6 +321,10 @@ function AppContent() {
             <Route path="/level/:levelId" element={<LevelPage />} />
             <Route path="/level/:levelId/unit/:unitId" element={<UnitPage />} />
             <Route
+              path="/level/:levelId/unit/:unitId/content"
+              element={<UnitContentPage />}
+            />
+            <Route
               path="/subjects"
               element={
                 <SubjectsPage
@@ -480,9 +503,9 @@ function AppContent() {
             <Route
               path="/instructor"
               element={
-                <ProtectedRoute>
+                <InstructorRoute>
                   <InstructorDashboard />
-                </ProtectedRoute>
+                </InstructorRoute>
               }
             />
             <Route
@@ -647,11 +670,13 @@ function App() {
         <AuthProvider>
           <DevImpersonationBanner />
           <ThemeProvider>
-            <NotificationProvider>
-              <GlossaryProvider>
-                <AppContent />
-              </GlossaryProvider>
-            </NotificationProvider>
+            <LanguageProvider>
+              <NotificationProvider>
+                <GlossaryProvider>
+                  <AppContent />
+                </GlossaryProvider>
+              </NotificationProvider>
+            </LanguageProvider>
           </ThemeProvider>
         </AuthProvider>
       </BrowserRouter>

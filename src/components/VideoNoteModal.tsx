@@ -7,6 +7,26 @@ import {
 } from 'lucide-react';
 import { Button, Input, Textarea, Badge, ScrollArea } from './ui';
 import { sanitizeTextInput, validateSafeText } from '../utils/sanitize';
+import { useLanguage } from '../contexts/LanguageContext';
+
+const COLOR_AR: Record<string, string> = {
+  blue: 'أزرق',
+  green: 'أخضر',
+  yellow: 'أصفر',
+  orange: 'برتقالي',
+  red: 'أحمر',
+  purple: 'بنفسجي',
+  pink: 'وردي',
+};
+
+const TEMPLATE_AR: Record<string, { label: string; text: string }> = {
+  'Key Point': { label: 'نقطة أساسية', text: 'نقطة أساسية يجب تذكرها: ' },
+  'Question': { label: 'سؤال', text: 'سؤال: ' },
+  'Important': { label: 'مهم', text: 'مهم: ' },
+  'Idea': { label: 'فكرة', text: 'فكرة: ' },
+  'Definition': { label: 'تعريف', text: 'تعريف: ' },
+  'Warning': { label: 'تحذير', text: 'ملاحظة: ' },
+};
 
 interface VideoNoteModalProps {
   isOpen: boolean;
@@ -63,6 +83,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
   videoTitle,
   existingNote
 }) => {
+  const { language, t, dir } = useLanguage();
   const [noteText, setNoteText] = useState('');
   const [noteTitle, setNoteTitle] = useState('');
   const [selectedColor, setSelectedColor] = useState('blue');
@@ -208,7 +229,9 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       <StickyNote className="w-5 h-5 text-white" />
                     </motion.div>
                     <h2 className="text-xl font-bold text-white">
-                      {existingNote ? 'Edit Note' : 'Add Note'}
+                      {language === 'ar'
+                        ? (existingNote ? 'تعديل الملاحظة' : 'إضافة ملاحظة')
+                        : (existingNote ? 'Edit Note' : 'Add Note')}
                     </h2>
                   </div>
                   <p className="text-sm text-gray-400">{videoTitle}</p>
@@ -233,7 +256,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                   {formattedTimestamp}
                 </Badge>
                 <span className="text-xs text-gray-500">
-                  Note will be saved at this timestamp
+                  {language === 'ar' ? 'ستُحفظ الملاحظة عند هذا التوقيت' : 'Note will be saved at this timestamp'}
                 </span>
               </motion.div>
             </div>
@@ -244,12 +267,12 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                 <div>
                   <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
                     <Type className="w-4 h-4" />
-                    Note Title (Optional)
+                    {language === 'ar' ? 'عنوان الملاحظة (اختياري)' : 'Note Title (Optional)'}
                   </label>
                   <Input
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
-                    placeholder="Give your note a title..."
+                    placeholder={language === 'ar' ? 'أضف عنواناً لملاحظتك...' : 'Give your note a title...'}
                     className="bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-600"
                   />
                 </div>
@@ -258,19 +281,22 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                 <div>
                   <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
                     <Sparkles className="w-4 h-4" />
-                    Quick Templates
+                    {language === 'ar' ? 'قوالب سريعة' : 'Quick Templates'}
                   </label>
                   <div className="flex flex-wrap gap-2">
-                    {QUICK_TEMPLATES.map((template) => (
-                      <button
-                        key={template.label}
-                        onClick={() => handleTemplateClick(template.text)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/50 border border-gray-700/50 text-sm text-gray-300 hover:bg-gray-800 hover:border-amber-500/30 transition-colors"
-                      >
-                        <span>{template.icon}</span>
-                        <span>{template.label}</span>
-                      </button>
-                    ))}
+                    {QUICK_TEMPLATES.map((template) => {
+                      const localized = language === 'ar' ? (TEMPLATE_AR[template.label] || template) : template;
+                      return (
+                        <button
+                          key={template.label}
+                          onClick={() => handleTemplateClick(localized.text)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/50 border border-gray-700/50 text-sm text-gray-300 hover:bg-gray-800 hover:border-amber-500/30 transition-colors"
+                        >
+                          <span>{template.icon}</span>
+                          <span>{localized.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -278,18 +304,18 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                 <div>
                   <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
                     <BookOpen className="w-4 h-4" />
-                    Note Content
+                    {language === 'ar' ? 'محتوى الملاحظة' : 'Note Content'}
                   </label>
                   <Textarea
                     value={noteText}
                     onChange={handleTextChange}
-                    placeholder="Write your note here... (Markdown supported)"
+                    placeholder={language === 'ar' ? 'اكتب ملاحظتك هنا... (يدعم Markdown)' : 'Write your note here... (Markdown supported)'}
                     className="min-h-[120px] bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-600 resize-none"
                     autoFocus
                   />
                   <div className="flex justify-between mt-1">
                     <span className="text-xs text-gray-500">
-                      Press Cmd/Ctrl + Enter to save
+                      {language === 'ar' ? 'اضغط Cmd/Ctrl + Enter للحفظ' : 'Press Cmd/Ctrl + Enter to save'}
                     </span>
                     <span className={`text-xs ${charCount > MAX_CHARS * 0.9 ? 'text-amber-400' : 'text-gray-500'}`}>
                       {charCount}/{MAX_CHARS}
@@ -304,7 +330,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                 <div>
                   <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
                     <Palette className="w-4 h-4" />
-                    Note Color
+                    {language === 'ar' ? 'لون الملاحظة' : 'Note Color'}
                   </label>
                   <div className="flex gap-2">
                     {COLOR_OPTIONS.map((color) => (
@@ -318,7 +344,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                             ? `ring-2 ring-white shadow-lg ${color.glow}`
                             : 'opacity-60 hover:opacity-100'
                         }`}
-                        title={color.label}
+                        title={language === 'ar' ? (COLOR_AR[color.value] || color.label) : color.label}
                       >
                         {selectedColor === color.value && (
                           <motion.div
@@ -338,7 +364,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                 <div>
                   <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
                     <Tag className="w-4 h-4" />
-                    Tags
+                    {language === 'ar' ? 'الوسوم' : 'Tags'}
                   </label>
                   <div className="flex gap-2 mb-2 flex-wrap">
                     {tags.map((tag) => (
@@ -361,7 +387,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       value={tagInput}
                       onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
-                      placeholder="Add a tag..."
+                      placeholder={language === 'ar' ? 'أضف وسم...' : 'Add a tag...'}
                       className="flex-1 bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-600"
                     />
                     <Button
@@ -369,7 +395,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       variant="outline"
                       className="border-gray-700 text-gray-300 hover:bg-gray-800"
                     >
-                      Add
+                      {language === 'ar' ? 'إضافة' : 'Add'}
                     </Button>
                   </div>
                 </div>
@@ -378,7 +404,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                 <div className="space-y-3">
                   <label className="flex items-center gap-2 text-sm font-medium text-gray-400">
                     <Bookmark className="w-4 h-4" />
-                    Options
+                    {language === 'ar' ? 'الخيارات' : 'Options'}
                   </label>
                   
                   <div className="flex flex-wrap gap-3">
@@ -392,7 +418,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       }`}
                     >
                       <Pin className={`w-4 h-4 ${isPinned ? 'fill-current' : ''}`} />
-                      Pin to Top
+                      {language === 'ar' ? 'تثبيت في الأعلى' : 'Pin to Top'}
                     </motion.button>
 
                     <motion.button
@@ -405,7 +431,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       }`}
                     >
                       <Star className={`w-4 h-4 ${isImportant ? 'fill-current' : ''}`} />
-                      Important
+                      {language === 'ar' ? 'مهمة' : 'Important'}
                     </motion.button>
 
                     <motion.button
@@ -418,7 +444,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       }`}
                     >
                       <Globe className="w-4 h-4" />
-                      Share Publicly
+                      {language === 'ar' ? 'مشاركة عامة' : 'Share Publicly'}
                     </motion.button>
                   </div>
                 </div>
@@ -433,7 +459,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                   variant="ghost"
                   className="text-gray-400 hover:text-white"
                 >
-                  Cancel
+                  {language === 'ar' ? 'إلغاء' : 'Cancel'}
                 </Button>
                 <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                   <Button
@@ -442,7 +468,9 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                     className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold px-6 hover:shadow-lg hover:shadow-amber-500/30 disabled:opacity-50"
                   >
                     <Save className="w-4 h-4 mr-2" />
-                    {existingNote ? 'Update Note' : 'Save Note'}
+                    {language === 'ar'
+                      ? (existingNote ? 'تحديث الملاحظة' : 'حفظ الملاحظة')
+                      : (existingNote ? 'Update Note' : 'Save Note')}
                   </Button>
                 </motion.div>
               </div>

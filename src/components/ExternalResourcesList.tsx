@@ -1,4 +1,5 @@
 import React from "react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface Resource {
   title: string;
@@ -6,18 +7,43 @@ interface Resource {
   type: string;
 }
 
-// Placeholder data – in a real app this would come from an API or database
-const placeholderResources: Resource[] = [
-  { title: "YouTube Intro", url: "https://www.youtube.com/watch?v=example1", type: "YouTube" },
-  { title: "Google Drive Slides", url: "https://drive.google.com/file/d/example2/view", type: "Drive" },
-  { title: "PDF Handbook", url: "https://example.com/handbook.pdf", type: "PDF" },
-];
-
 export default function ExternalResourcesList() {
+  const { language, t, dir } = useLanguage();
+
+  // Placeholder data – in a real app this would come from an API or database
+  const placeholderResources: Resource[] = [
+    {
+      title: language === "ar" ? "مقدمة يوتيوب" : "YouTube Intro",
+      url: "https://www.youtube.com/watch?v=example1",
+      type: "YouTube",
+    },
+    {
+      title: language === "ar" ? "شرائح جوجل درايف" : "Google Drive Slides",
+      url: "https://drive.google.com/file/d/example2/view",
+      type: "Drive",
+    },
+    {
+      title: language === "ar" ? "دليل PDF" : "PDF Handbook",
+      url: "https://example.com/handbook.pdf",
+      type: "PDF",
+    },
+  ];
+
+  const typeLabel = (type: string) =>
+    type === "YouTube"
+      ? language === "ar"
+        ? "يوتيوب"
+        : "YouTube"
+      : type === "Drive"
+      ? language === "ar"
+        ? "درايف"
+        : "Drive"
+      : "PDF";
+
   return (
     <div className="modern-card p-6">
       <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
-        External Resources
+        {language === "ar" ? "الموارد الخارجية" : "External Resources"}
       </h2>
       <ul className="space-y-2">
         {placeholderResources.map((res, idx) => (
@@ -31,7 +57,7 @@ export default function ExternalResourcesList() {
               {res.title}
             </a>
             <span className="text-sm text-slate-500 dark:text-slate-400">
-              ({res.type})
+              ({typeLabel(res.type)})
             </span>
           </li>
         ))}

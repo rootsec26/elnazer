@@ -7,6 +7,7 @@ import {
   ChevronDown, ChevronUp, RotateCcw, Share2
 } from 'lucide-react';
 import { Button, Badge } from './ui';
+import { useLanguage } from '../contexts/LanguageContext';
 import type { QuizPerformanceReport, CategoryBreakdown, WeakPoint, Strength } from '../hooks/useQuizAnalytics';
 
 interface QuizPerformanceReportProps {
@@ -152,6 +153,7 @@ const CategoryCard: React.FC<{
   category: CategoryBreakdown;
   index: number;
 }> = ({ category, index }) => {
+  const { language, t, dir } = useLanguage();
   const isGood = category.accuracy_percentage >= 70;
   const isWeak = category.accuracy_percentage < 50;
 
@@ -190,7 +192,7 @@ const CategoryCard: React.FC<{
             </div>
             <div>
               <h3 className="font-semibold text-white">{category.category_name}</h3>
-              <p className="text-sm text-gray-400">{category.total_questions} questions</p>
+              <p className="text-sm text-gray-400">{category.total_questions} {language === "ar" ? "سؤالاً" : "questions"}</p>
             </div>
           </div>
           
@@ -219,17 +221,17 @@ const CategoryCard: React.FC<{
         {/* Stats */}
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-400">
-            <span className="text-emerald-400 font-semibold">{category.correct_answers}</span> correct
+            <span className="text-emerald-400 font-semibold">{category.correct_answers}</span> {language === "ar" ? "صحيحة" : "correct"}
           </span>
           <span className="text-gray-400">
-            <span className="text-red-400 font-semibold">{category.total_questions - category.correct_answers}</span> wrong
+            <span className="text-red-400 font-semibold">{category.total_questions - category.correct_answers}</span> {language === "ar" ? "خاطئة" : "wrong"}
           </span>
         </div>
 
         {/* Sub-categories */}
         {category.sub_categories && category.sub_categories.length > 0 && (
           <div className="mt-3 pt-3 border-t border-gray-800/50">
-            <p className="text-xs text-gray-500 mb-2">Topics covered:</p>
+            <p className="text-xs text-gray-500 mb-2">{language === "ar" ? "المواضيع المغطاة:" : "Topics covered:"}</p>
             <div className="flex flex-wrap gap-1">
               {category.sub_categories.slice(0, 3).map((sub, i) => (
                 <span 
@@ -252,6 +254,7 @@ const WeakPointAlert: React.FC<{
   point: WeakPoint;
   index: number;
 }> = ({ point, index }) => {
+  const { language, t, dir } = useLanguage();
   const getPriorityStyle = (priority: string) => {
     switch (priority) {
       case 'critical': return 'bg-red-500/20 border-red-500/50 text-red-400';
@@ -281,7 +284,7 @@ const WeakPointAlert: React.FC<{
           </div>
           <p className="text-sm opacity-90">{point.suggestion}</p>
           <div className="mt-2 flex items-center gap-2">
-            <span className="text-xs opacity-70">Accuracy:</span>
+            <span className="text-xs opacity-70">{language === "ar" ? "الدقة:" : "Accuracy:"}</span>
             <span className="text-xs font-semibold">{point.accuracy}%</span>
           </div>
         </div>
@@ -314,6 +317,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
   onReviewWeakPoints,
   onShareResults
 }) => {
+  const { language, t, dir } = useLanguage();
   const [expandedSection, setExpandedSection] = useState<string | null>('overview');
 
   const overall = report.overall;
@@ -322,10 +326,10 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
   const isPassing = overall.percentage >= 60;
 
   const getScoreMessage = () => {
-    if (isExcellent) return { title: 'Outstanding!', subtitle: 'You mastered this quiz', color: '#10B981', icon: Trophy };
-    if (isGood) return { title: 'Great Job!', subtitle: 'You\'re doing well', color: '#3B82F6', icon: Star };
-    if (isPassing) return { title: 'Good Effort', subtitle: 'Keep practicing to improve', color: '#F59E0B', icon: Target };
-    return { title: 'Keep Trying', subtitle: 'Review your weak areas', color: '#EF4444', icon: BookOpen };
+    if (isExcellent) return { title: language === "ar" ? 'ممتاز!' : 'Outstanding!', subtitle: language === "ar" ? 'لقد أتقنت هذا الاختبار' : 'You mastered this quiz', color: '#10B981', icon: Trophy };
+    if (isGood) return { title: language === "ar" ? 'عمل رائع!' : 'Great Job!', subtitle: language === "ar" ? 'أنت تؤدي بشكل جيد' : 'You\'re doing well', color: '#3B82F6', icon: Star };
+    if (isPassing) return { title: language === "ar" ? 'جهد جيد' : 'Good Effort', subtitle: language === "ar" ? 'واصل الممارسة للتحسن' : 'Keep practicing to improve', color: '#F59E0B', icon: Target };
+    return { title: language === "ar" ? 'واصل المحاولة' : 'Keep Trying', subtitle: language === "ar" ? 'راجع نقاط ضعفك' : 'Review your weak areas', color: '#EF4444', icon: BookOpen };
   };
 
   const scoreMessage = getScoreMessage();
@@ -399,8 +403,8 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
             strokeWidth={16}
             color={scoreMessage.color}
             glowColor={`${scoreMessage.color}80`}
-            label="Overall Score"
-            sublabel={`${overall.score} / ${overall.total_questions} correct`}
+            label={language === "ar" ? "الدرجة الإجمالية" : "Overall Score"}
+            sublabel={language === "ar" ? `${overall.score} / ${overall.total_questions} صحيحة` : `${overall.score} / ${overall.total_questions} correct`}
             icon={<Trophy className="w-6 h-6" />}
             delay={0}
           />
@@ -416,21 +420,21 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
           <div className="text-center">
             <div className="flex items-center gap-2 text-gray-400 mb-1">
               <Clock className="w-4 h-4" />
-              <span className="text-sm">Time Taken</span>
+              <span className="text-sm">{language === "ar" ? "الوقت المستغرق" : "Time Taken"}</span>
             </div>
             <p className="text-2xl font-bold text-white">{Math.round(overall.time_taken_minutes)}m</p>
           </div>
           <div className="text-center">
             <div className="flex items-center gap-2 text-gray-400 mb-1">
               <Target className="w-4 h-4" />
-              <span className="text-sm">Accuracy</span>
+              <span className="text-sm">{language === "ar" ? "الدقة" : "Accuracy"}</span>
             </div>
             <p className="text-2xl font-bold text-white">{Math.round(overall.percentage)}%</p>
           </div>
           <div className="text-center">
             <div className="flex items-center gap-2 text-gray-400 mb-1">
               <CheckCircle className="w-4 h-4" />
-              <span className="text-sm">Correct</span>
+              <span className="text-sm">{language === "ar" ? "صحيحة" : "Correct"}</span>
             </div>
             <p className="text-2xl font-bold text-emerald-400">{overall.score}</p>
           </div>
@@ -454,8 +458,8 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
                   <Brain className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold text-white">Category Breakdown</h2>
-                  <p className="text-sm text-gray-400">Performance by question type</p>
+                  <h2 className="text-xl font-semibold text-white">{language === "ar" ? "تحليل الفئات" : "Category Breakdown"}</h2>
+                  <p className="text-sm text-gray-400">{language === "ar" ? "الأداء حسب نوع السؤال" : "Performance by question type"}</p>
                 </div>
               </div>
               {expandedSection === 'categories' ? (
@@ -502,8 +506,8 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
                     <AlertTriangle className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-semibold text-white">Areas for Improvement</h2>
-                    <p className="text-sm text-gray-400">{report.weak_points.length} topics need attention</p>
+                    <h2 className="text-xl font-semibold text-white">{language === "ar" ? "مجالات للتحسين" : "Areas for Improvement"}</h2>
+                    <p className="text-sm text-gray-400">{language === "ar" ? `${report.weak_points.length} مواضيع تحتاج اهتماماً` : `${report.weak_points.length} topics need attention`}</p>
                   </div>
                 </div>
                 {expandedSection === 'weak' ? (
@@ -549,8 +553,8 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
                     <Zap className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-semibold text-white">Your Strengths</h2>
-                    <p className="text-sm text-gray-400">Topics you excel in</p>
+                    <h2 className="text-xl font-semibold text-white">{language === "ar" ? "نقاط قوتك" : "Your Strengths"}</h2>
+                    <p className="text-sm text-gray-400">{language === "ar" ? "المواضيع التي تتفوق فيها" : "Topics you excel in"}</p>
                   </div>
                 </div>
                 {expandedSection === 'strengths' ? (
@@ -591,7 +595,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
                 <div className="p-2 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-500">
                   <Lightbulb className="w-5 h-5 text-white" />
                 </div>
-                <h2 className="text-xl font-semibold text-white">Personalized Recommendations</h2>
+                <h2 className="text-xl font-semibold text-white">{language === "ar" ? "توصيات مخصصة" : "Personalized Recommendations"}</h2>
               </div>
               <div className="space-y-3">
                 {report.improvement_tips.map((tip, index) => (
@@ -623,7 +627,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
             className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-semibold px-8 py-6 rounded-xl hover:shadow-lg hover:shadow-blue-500/30 transition-all"
           >
             <RotateCcw className="w-5 h-5 mr-2" />
-            Retake Quiz
+            {language === "ar" ? "إعادة الاختبار" : "Retake Quiz"}
           </Button>
 
           {report.weak_points && report.weak_points.length > 0 && (
@@ -633,7 +637,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
               className="border-red-500/50 text-red-400 hover:bg-red-500/10 px-8 py-6 rounded-xl"
             >
               <BookOpen className="w-5 h-5 mr-2" />
-              Review Weak Areas
+              {language === "ar" ? "مراجعة المواضيع الضعيفة" : "Review Weak Areas"}
             </Button>
           )}
 
@@ -643,7 +647,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
             className="border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800 px-8 py-6 rounded-xl"
           >
             <Share2 className="w-5 h-5 mr-2" />
-            Share Results
+            {language === "ar" ? "مشاركة النتائج" : "Share Results"}
           </Button>
         </motion.div>
       </div>

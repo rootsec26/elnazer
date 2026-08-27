@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLeaderboard } from '../hooks/useGamification';
+import { useLanguage } from '../contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Tabs, TabsContent, TabsList, TabsTrigger, Badge, Avatar, AvatarFallback, AvatarImage } from './ui';
 import { Crown, Medal, Trophy, Flame, Target, TrendingUp, Award, ChevronRight, Sparkles, Zap, Star } from 'lucide-react';
 
@@ -61,6 +62,7 @@ const RankBadge: React.FC<{ rank: number }> = ({ rank }) => {
 
 // Top 3 Podium Component
 const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
+  const { language, t, dir } = useLanguage();
   const top3 = entries.slice(0, 3);
   const [first, second, third] = [
     top3.find(e => e.rank === 1),
@@ -89,10 +91,10 @@ const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
           </div>
         </div>
         <div className="w-24 h-24 bg-gradient-to-t from-gray-700/80 to-gray-600/50 rounded-t-lg backdrop-blur-sm border-t-2 border-gray-500 flex flex-col items-center justify-center">
-          <span className="text-xs text-gray-300 mb-1">Score</span>
+          <span className="text-xs text-gray-300 mb-1">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-lg font-bold text-gray-200">{second?.score?.toLocaleString() || '-'}</span>
         </div>
-        <p className="mt-2 text-sm text-gray-300 truncate max-w-[80px]">{second?.display_name || 'TBD'}</p>
+        <p className="mt-2 text-sm text-gray-300 truncate max-w-[80px]">{second?.display_name || (language === "ar" ? "غير محدد" : 'TBD')}</p>
       </motion.div>
 
       {/* 1st Place */}
@@ -126,10 +128,10 @@ const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
         </motion.div>
         <div className="w-28 h-32 bg-gradient-to-t from-amber-600/80 via-amber-500/50 to-yellow-400/30 rounded-t-lg backdrop-blur-sm border-t-2 border-yellow-400 flex flex-col items-center justify-center relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-t from-yellow-500/20 to-transparent animate-pulse" />
-          <span className="text-xs text-yellow-200 mb-1 relative z-10">Score</span>
+          <span className="text-xs text-yellow-200 mb-1 relative z-10">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-2xl font-bold text-white relative z-10">{first?.score?.toLocaleString() || '-'}</span>
         </div>
-        <p className="mt-2 text-sm text-yellow-400 font-semibold truncate max-w-[100px]">{first?.display_name || 'TBD'}</p>
+        <p className="mt-2 text-sm text-yellow-400 font-semibold truncate max-w-[100px]">{first?.display_name || (language === "ar" ? "غير محدد" : 'TBD')}</p>
       </motion.div>
 
       {/* 3rd Place */}
@@ -151,10 +153,10 @@ const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
           </div>
         </div>
         <div className="w-24 h-20 bg-gradient-to-t from-orange-700/80 to-orange-600/50 rounded-t-lg backdrop-blur-sm border-t-2 border-orange-500 flex flex-col items-center justify-center">
-          <span className="text-xs text-orange-200 mb-1">Score</span>
+          <span className="text-xs text-orange-200 mb-1">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-lg font-bold text-orange-100">{third?.score?.toLocaleString() || '-'}</span>
         </div>
-        <p className="mt-2 text-sm text-orange-300 truncate max-w-[80px]">{third?.display_name || 'TBD'}</p>
+        <p className="mt-2 text-sm text-orange-300 truncate max-w-[80px]">{third?.display_name || (language === "ar" ? "غير محدد" : 'TBD')}</p>
       </motion.div>
     </div>
   );
@@ -162,6 +164,7 @@ const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
 
 // Leaderboard Entry Row
 const LeaderboardRow: React.FC<{ entry: any; index: number; isCurrentUser?: boolean }> = ({ entry, index, isCurrentUser }) => {
+  const { language, t, dir } = useLanguage();
   return (
     <motion.div
       initial={{ opacity: 0, x: -20 }}
@@ -186,11 +189,11 @@ const LeaderboardRow: React.FC<{ entry: any; index: number; isCurrentUser?: bool
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <p className={`font-semibold truncate ${isCurrentUser ? 'text-amber-400' : 'text-white'}`}>
-            {entry.display_name || 'Anonymous'}
+            {entry.display_name || (language === "ar" ? 'مجهول' : 'Anonymous')}
           </p>
           {entry.level && (
             <Badge variant="outline" className="text-xs border-gray-600 text-gray-400">
-              Lvl {entry.level}
+              {language === "ar" ? `مستوى ${entry.level}` : `Lvl ${entry.level}`}
             </Badge>
           )}
         </div>
@@ -198,25 +201,26 @@ const LeaderboardRow: React.FC<{ entry: any; index: number; isCurrentUser?: bool
           {entry.current_streak > 0 && (
             <span className="flex items-center gap-1 text-xs text-orange-400">
               <Flame className="w-3 h-3" />
-              {entry.current_streak} day streak
+              {entry.current_streak} {language === "ar" ? "يوم متتالي" : "day streak"}
             </span>
           )}
           <span className="flex items-center gap-1 text-xs text-gray-500">
             <Award className="w-3 h-3" />
-            {entry.badges_count || 0} badges
+            {entry.badges_count || 0} {language === "ar" ? "شارة" : "badges"}
           </span>
         </div>
       </div>
       
       <div className="text-right">
         <p className="text-lg font-bold text-white">{entry.score.toLocaleString()}</p>
-        <p className="text-xs text-gray-500">points</p>
+        <p className="text-xs text-gray-500">{language === "ar" ? "نقطة" : "points"}</p>
       </div>
     </motion.div>
   );
 };
 
 export const Leaderboard: React.FC<LeaderboardProps> = ({ studentId, onClose }) => {
+  const { language, t, dir } = useLanguage();
   const [activeTab, setActiveTab] = useState<'weekly' | 'monthly' | 'all_time'>('weekly');
   const { leaderboard, loading } = useLeaderboard(activeTab, 100);
 
@@ -242,9 +246,9 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ studentId, onClose }) 
                   <Trophy className="w-6 h-6 text-black" />
                 </div>
                 <div>
-                  <CardTitle className="text-2xl font-bold text-white">Leaderboard</CardTitle>
+                  <CardTitle className="text-2xl font-bold text-white">{language === "ar" ? "لوحة الصدارة" : "Leaderboard"}</CardTitle>
                   <CardDescription className="text-gray-400">
-                    Compete with top learners and earn your place
+                    {language === "ar" ? "نافس أفضل المتعلمين واحجز مكانك" : "Compete with top learners and earn your place"}
                   </CardDescription>
                 </div>
               </div>
@@ -269,21 +273,21 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ studentId, onClose }) 
                 className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
               >
                 <Zap className="w-4 h-4 mr-2" />
-                Weekly
+                {language === "ar" ? "الأسبوعي" : "Weekly"}
               </TabsTrigger>
               <TabsTrigger
                 value="monthly"
                 className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
               >
                 <TrendingUp className="w-4 h-4 mr-2" />
-                Monthly
+                {language === "ar" ? "الشهري" : "Monthly"}
               </TabsTrigger>
               <TabsTrigger
                 value="all_time"
                 className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
               >
                 <Star className="w-4 h-4 mr-2" />
-                All Time
+                {language === "ar" ? "الكلي" : "All Time"}
               </TabsTrigger>
             </TabsList>
 
@@ -313,8 +317,8 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ studentId, onClose }) 
                     {listEntries.length === 0 && top3.length === 0 && (
                       <div className="text-center py-12 text-gray-500">
                         <Target className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                        <p>No rankings available yet</p>
-                        <p className="text-sm mt-1">Complete quizzes to appear on the leaderboard</p>
+                        <p>{language === "ar" ? "لا توجد ترتيبات بعد" : "No rankings available yet"}</p>
+                        <p className="text-sm mt-1">{language === "ar" ? "أكمل الاختبارات لتظهر في لوحة الصدارة" : "Complete quizzes to appear on the leaderboard"}</p>
                       </div>
                     )}
                   </div>
@@ -330,6 +334,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ studentId, onClose }) 
 
 // Compact Leaderboard Widget for Dashboard
 export const LeaderboardWidget: React.FC = () => {
+  const { language, t, dir } = useLanguage();
   const { leaderboard } = useLeaderboard('weekly', 5);
 
   return (
@@ -340,10 +345,10 @@ export const LeaderboardWidget: React.FC = () => {
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-400" />
-            Top Performers
+            {language === "ar" ? "أفضل المتعلمين" : "Top Performers"}
           </CardTitle>
           <Badge variant="outline" className="text-xs border-amber-500/30 text-amber-400">
-            Weekly
+            {language === "ar" ? "أسبوعي" : "Weekly"}
           </Badge>
         </div>
       </CardHeader>
@@ -379,7 +384,7 @@ export const LeaderboardWidget: React.FC = () => {
           
           {leaderboard.length === 0 && (
             <div className="text-center py-6 text-gray-500 text-sm">
-              No data available
+              {language === "ar" ? "لا توجد بيانات" : "No data available"}
             </div>
           )}
         </div>

@@ -3,8 +3,10 @@ import { motion } from 'framer-motion';
 import { MonthlyLeaderboard } from '../components/MonthlyLeaderboard';
 import { Sparkles } from 'lucide-react';
 import { Leaderboard3DTrophy } from '../components/ui/3d/Leaderboard3DTrophy';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export function MonthlyLeaderboardPage() {
+  const { language, t, dir } = useLanguage();
   return (
     <div className="min-h-screen bg-white pb-12 relative overflow-hidden">
       {/* Background with subtle gradient and texture */}
@@ -47,7 +49,7 @@ export function MonthlyLeaderboardPage() {
               >
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7]/80 border border-[#F59E0B]/30 text-[#92400E] text-xs font-medium backdrop-blur-sm">
                   <Sparkles className="w-3 h-3" />
-                  Competition Center
+                  {language === "ar" ? "مركز المنافسة" : "Competition Center"}
                 </span>
               </motion.div>
               <motion.h1
@@ -56,10 +58,11 @@ export function MonthlyLeaderboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
               >
-                Monthly{' '}
-                <span className="text-[#F59E0B]">
-                  Leaderboard
-                </span>
+                {language === "ar" ? (
+                <>لوحة الصدارة <span className="text-[#F59E0B]">الشهرية</span></>
+              ) : (
+                <>Monthly{' '}<span className="text-[#F59E0B]">Leaderboard</span></>
+              )}
               </motion.h1>
               <motion.p
                 className="text-base text-[#4B5563] max-w-xl"
@@ -67,8 +70,7 @@ export function MonthlyLeaderboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
               >
-                The top 10 students ranked by average quiz performance this month.
-                Select your stage and see where you stand among your peers.
+                {language === "ar" ? "أفضل 10 طلاب مرتبة حسب متوسط أدائهم في الاختبارات هذا الشهر. اختر مرحلتك وشاهد موقعك بين زملائك." : "The top 10 students ranked by average quiz performance this month. Select your stage and see where you stand among your peers."}
               </motion.p>
             </div>
 

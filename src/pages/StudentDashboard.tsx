@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useStudentAnalytics } from "../hooks/useStudentAnalytics";
 import { useStudentSecurity } from "../hooks/useStudentSecurity";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
+import { formatDate, getDateLocale } from "../lib/formatDate";
 import { StudentTermsModal } from "../components/StudentTermsModal";
 import { StudentBanBanner, ViolationWarnings } from "../components/StudentBanBanner";
 import { LeaderboardWidget } from "../components/Leaderboard";
@@ -317,6 +319,7 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
   points,
   streakDays
 }) => {
+  const { language, t, dir } = useLanguage();
   const nextLevelPoints = Math.pow((level) * 10, 2);
   const progress = Math.min(100, (points / nextLevelPoints) * 100);
 
@@ -373,8 +376,8 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
                 <div className="absolute inset-0 rounded-full border-2 border-amber-400/30 animate-ping" style={{ animationDuration: '2s' }} />
               </motion.div>
               <div>
-                <p className="text-xl font-bold text-white">Level {level}</p>
-                <p className="text-sm text-amber-400 font-medium">{points.toLocaleString()} Points</p>
+                <p className="text-xl font-bold text-white">{language === "ar" ? `المستوى ${level}` : `Level ${level}`}</p>
+                <p className="text-sm text-amber-400 font-medium">{points.toLocaleString()} {language === "ar" ? "نقطة" : "Points"}</p>
               </div>
             </div>
             
@@ -387,7 +390,7 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
                 whileHover={{ scale: 1.05 }}
               >
                 <Flame className="w-5 h-5 text-orange-500 animate-pulse" />
-                <span className="font-bold text-orange-400">{streakDays} Day Streak</span>
+                <span className="font-bold text-orange-400">{streakDays} {language === "ar" ? "يوم متتالي" : "Day Streak"}</span>
               </motion.div>
             )}
           </div>
@@ -395,7 +398,7 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
           {/* Progress to next level */}
           <div className="mt-6">
             <div className="flex justify-between text-sm mb-2">
-              <span className="text-gray-400">Progress to Level {level + 1}</span>
+              <span className="text-gray-400">{language === "ar" ? `التقدم نحو المستوى ${level + 1}` : `Progress to Level ${level + 1}`}</span>
               <span className="text-amber-400 font-semibold">{Math.round(progress)}%</span>
             </div>
             <div className="h-3 bg-gray-800/50 rounded-full overflow-hidden backdrop-blur-sm border border-white/5">
@@ -407,7 +410,7 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
               />
             </div>
             <p className="text-xs text-gray-500 mt-2">
-              {(nextLevelPoints - points).toLocaleString()} points needed for Level {level + 1}
+              {(nextLevelPoints - points).toLocaleString()} {language === "ar" ? "نقطة مطلوبة للمستوى" : "points needed for Level"} {level + 1}
             </p>
           </div>
         </CardContent>
@@ -418,6 +421,7 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
 
 // Achievement Badge with Enhanced Glassmorphism
 const AchievementBadge: React.FC<{ achievement: any; earned: boolean; index: number }> = ({ achievement, earned, index }) => {
+  const { language, t, dir } = useLanguage();
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -449,13 +453,13 @@ const AchievementBadge: React.FC<{ achievement: any; earned: boolean; index: num
       {earned && achievement.earned_at && (
         <p className="text-xs text-amber-400 mt-2 flex items-center gap-1">
           <CheckCircle2 className="w-3 h-3" />
-          Earned {new Date(achievement.earned_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+          {language === "ar" ? `تم الحصول عليها ${new Date(achievement.earned_at).toLocaleDateString(getDateLocale(language), { month: "short", day: "numeric" })}` : `Earned ${new Date(achievement.earned_at).toLocaleDateString(getDateLocale(language), { month: "short", day: "numeric" })}`}
         </p>
       )}
       {!earned && (
         <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
           <Sparkles className="w-3 h-3" />
-          {achievement.points_reward} points
+          {achievement.points_reward} {language === "ar" ? "نقطة" : "points"}
         </p>
       )}
     </motion.div>
@@ -470,6 +474,7 @@ interface SmartAlertsProps {
 }
 
 const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAction }) => {
+  const { language, t, dir } = useLanguage();
   const [currentAlertIndex, setCurrentAlertIndex] = useState(0);
 
   if (pendingItems.length === 0) return null;
@@ -494,9 +499,9 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
   };
 
   const typeLabels = {
-    lesson: 'Lesson',
-    exam: 'Exam',
-    quiz: 'Quiz'
+    lesson: language === "ar" ? 'درس' : 'Lesson',
+    exam: language === "ar" ? 'امتحان' : 'Exam',
+    quiz: language === "ar" ? 'اختبار' : 'Quiz'
   };
 
   return (
@@ -535,17 +540,17 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
                   {currentAlert.deadline && (
                     <span className="text-xs text-gray-400 flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
-                      Due {new Date(currentAlert.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      {language === "ar" ? `مستحق ${new Date(currentAlert.deadline).toLocaleDateString(getDateLocale(language), { month: 'short', day: 'numeric' })}` : `Due ${new Date(currentAlert.deadline).toLocaleDateString(getDateLocale(language), { month: 'short', day: 'numeric' })}`}
                     </span>
                   )}
                 </div>
                 <h3 className="text-lg font-bold text-white mb-1">
-                  {currentAlert.type === 'lesson' ? 'Continue Your Learning' : 
-                   currentAlert.type === 'exam' ? 'Complete Your Exam' : 'Take Your Quiz'}
+                  {currentAlert.type === 'lesson' ? (language === "ar" ? 'واصل تعلمك' : 'Continue Your Learning') :
+                   currentAlert.type === 'exam' ? (language === "ar" ? 'أكمل امتحانك' : 'Complete Your Exam') : (language === "ar" ? 'أدِّ اختبارك' : 'Take Your Quiz')}
                 </h3>
                 <p className="text-sm text-gray-300">
                   <span className="font-semibold text-white">{currentAlert.title}</span>
-                  {' '}in{' '}
+                  {' '}{language === "ar" ? 'في' : 'in'}{' '}
                   <span className="text-amber-400">{currentAlert.courseName}</span>
                 </p>
               </div>
@@ -556,7 +561,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
                 onClick={() => onAction(currentAlert)}
                 className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold hover:shadow-lg hover:shadow-amber-500/30 transition-all"
               >
-                {currentAlert.type === 'lesson' ? 'Watch Now' : 'Start Now'}
+                {currentAlert.type === 'lesson' ? (language === "ar" ? 'شاهد الآن' : 'Watch Now') : (language === "ar" ? 'ابدأ الآن' : 'Start Now')}
                 <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
               <Button
@@ -574,7 +579,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
           {pendingItems.length > 1 && (
             <div className="flex items-center gap-2 mt-4">
               <span className="text-xs text-gray-500">
-                {currentAlertIndex + 1} of {pendingItems.length}
+                {language === "ar" ? `${currentAlertIndex + 1} من ${pendingItems.length}` : `${currentAlertIndex + 1} of ${pendingItems.length}`}
               </span>
               <div className="flex-1 flex gap-1">
                 {pendingItems.map((_, idx) => (
@@ -597,6 +602,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
 
 // Enhanced Charts Components
 const CurriculumCompletionChart: React.FC<{ courseProgress: any[] }> = ({ courseProgress }) => {
+  const { language, t, dir } = useLanguage();
   const data = courseProgress.map(course => ({
     name: course.course_title.length > 15 ? course.course_title.substring(0, 15) + '...' : course.course_title,
     completed: course.completed_content,
@@ -618,7 +624,7 @@ const CurriculumCompletionChart: React.FC<{ courseProgress: any[] }> = ({ course
               borderRadius: '12px',
               backdropFilter: 'blur(10px)',
             }}
-            formatter={(value: number, name: string) => [`${value}%`, 'Progress']}
+            formatter={(value: number, name: string) => [`${value}%`, language === "ar" ? 'التقدم' : 'Progress']}
             labelStyle={{ color: '#F59E0B' }}
           />
           <Bar dataKey="percentage" radius={[0, 4, 4, 0]}>
@@ -636,8 +642,9 @@ const CurriculumCompletionChart: React.FC<{ courseProgress: any[] }> = ({ course
 };
 
 const ExamPerformanceRadar: React.FC<{ scores: number[] }> = ({ scores }) => {
+  const { language, t, dir } = useLanguage();
   // Generate mock subject data if no scores available
-  const subjects = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'History'];
+  const subjects = language === "ar" ? ['الرياضيات', 'الفيزياء', 'الكيمياء', 'الأحياء', 'التاريخ'] : ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'History'];
   const data = subjects.map((subject, idx) => ({
     subject,
     score: scores[idx] || Math.floor(Math.random() * 40) + 60,
@@ -652,7 +659,7 @@ const ExamPerformanceRadar: React.FC<{ scores: number[] }> = ({ scores }) => {
           <PolarAngleAxis dataKey="subject" tick={{ fill: '#9CA3AF', fontSize: 11 }} />
           <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
           <Radar
-            name="Your Performance"
+            name={language === "ar" ? "أداؤك" : "Your Performance"}
             dataKey="score"
             stroke="#F59E0B"
             strokeWidth={2}
@@ -666,7 +673,7 @@ const ExamPerformanceRadar: React.FC<{ scores: number[] }> = ({ scores }) => {
               borderRadius: '12px',
               backdropFilter: 'blur(10px)',
             }}
-            formatter={(value: number) => [`${value}%`, 'Score']}
+            formatter={(value: number) => [`${value}%`, language === "ar" ? 'الدرجة' : 'Score']}
           />
         </RadarChart>
       </ResponsiveContainer>
@@ -675,11 +682,12 @@ const ExamPerformanceRadar: React.FC<{ scores: number[] }> = ({ scores }) => {
 };
 
 const StudyTimeDistribution: React.FC<{ studyMinutes: number }> = ({ studyMinutes }) => {
+  const { language, t, dir } = useLanguage();
   // Mock distribution data
   const data = [
-    { name: 'Videos', value: Math.floor(studyMinutes * 0.6), color: '#F59E0B' },
-    { name: 'Reading', value: Math.floor(studyMinutes * 0.25), color: '#3B82F6' },
-    { name: 'Quizzes', value: Math.floor(studyMinutes * 0.15), color: '#10B981' },
+    { name: language === "ar" ? 'فيديوهات' : 'Videos', value: Math.floor(studyMinutes * 0.6), color: '#F59E0B' },
+    { name: language === "ar" ? 'قراءة' : 'Reading', value: Math.floor(studyMinutes * 0.25), color: '#3B82F6' },
+    { name: language === "ar" ? 'اختبارات' : 'Quizzes', value: Math.floor(studyMinutes * 0.15), color: '#10B981' },
   ];
 
   return (
@@ -706,7 +714,7 @@ const StudyTimeDistribution: React.FC<{ studyMinutes: number }> = ({ studyMinute
               borderRadius: '12px',
               backdropFilter: 'blur(10px)',
             }}
-            formatter={(value: number) => [`${value} min`, 'Time']}
+            formatter={(value: number) => [`${value} min`, language === "ar" ? 'الوقت' : 'Time']}
           />
         </PieChart>
       </ResponsiveContainer>
@@ -724,6 +732,7 @@ const StudyTimeDistribution: React.FC<{ studyMinutes: number }> = ({ studyMinute
 
 // Main Dashboard Component
 export default function StudentDashboard() {
+  const { language, t, dir } = useLanguage();
   const { analytics, courseProgress, achievements, loading, error, refresh } = useStudentAnalytics();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -814,7 +823,7 @@ export default function StudentDashboard() {
           items.push({
             id: `lesson-${course.course_id}`,
             type: 'lesson',
-            title: `Next Lesson in ${course.course_title}`,
+            title: language === "ar" ? `الدرس التالي في ${course.course_title}` : `Next Lesson in ${course.course_title}`,
             courseName: course.course_title,
             priority: course.progress_percentage < 30 ? 'high' : course.progress_percentage < 70 ? 'medium' : 'low'
           });
@@ -829,7 +838,7 @@ export default function StudentDashboard() {
     setRefreshing(true);
     await refresh();
     setRefreshing(false);
-    toast.success("Dashboard updated successfully");
+    toast.success(language === "ar" ? "تم تحديث لوحة المعلومات بنجاح" : "Dashboard updated successfully");
   };
 
   // Handle alert actions
@@ -853,7 +862,7 @@ export default function StudentDashboard() {
         .map((score, index) => ({
           name: `Quiz ${index + 1}`,
           score: Math.round(score.score),
-          date: new Date(score.taken_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+          date: new Date(score.taken_at).toLocaleDateString(getDateLocale(language), { month: "short", day: "numeric" })
         }))
     : [];
 
@@ -880,7 +889,7 @@ export default function StudentDashboard() {
             <div className="absolute inset-0 w-20 h-20 rounded-full bg-amber-500/10 blur-xl animate-pulse mx-auto" />
           </div>
           <p className="text-gray-400 mt-6">
-            {checkingSecurity ? "Verifying security and terms..." : "Loading your dashboard..."}
+            {checkingSecurity ? (language === "ar" ? "جاري التحقق من الأمان والشروط..." : "Verifying security and terms...") : (language === "ar" ? "جاري تحميل لوحة المعلومات..." : "Loading your dashboard...")}
           </p>
         </motion.div>
       </div>
@@ -901,7 +910,7 @@ export default function StudentDashboard() {
           <p className="text-rose-400 text-xl mb-4">{error}</p>
           <Button onClick={handleRefresh} className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold">
             <RefreshCw className="w-4 h-4 mr-2" />
-            Try Again
+            {language === "ar" ? "إعادة المحاولة" : "Try Again"}
           </Button>
         </motion.div>
       </div>
@@ -948,7 +957,7 @@ export default function StudentDashboard() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
               >
-                Welcome back, {analytics?.full_name || "Student"}! Track your progress and achievements
+                {language === "ar" ? `مرحباً بعودتك، ${analytics?.full_name || "طالب"}! تابع تقدمك وإنجازاتك` : `Welcome back, ${analytics?.full_name || "Student"}! Track your progress and achievements`}
               </motion.p>
             </div>
             <motion.div
@@ -962,7 +971,7 @@ export default function StudentDashboard() {
                 className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold hover:shadow-lg hover:shadow-amber-500/30 transition-all"
               >
                 <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
-                Refresh
+                {language === "ar" ? "تحديث" : "Refresh"}
               </Button>
             </motion.div>
           </div>
@@ -1002,7 +1011,7 @@ export default function StudentDashboard() {
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <AlertTriangle className="w-5 h-5 text-yellow-500" />
-                  <h3 className="font-semibold text-yellow-200">Security Warnings</h3>
+                  <h3 className="font-semibold text-yellow-200">{language === "ar" ? "تحذيرات أمنية" : "Security Warnings"}</h3>
                 </div>
                 <ViolationWarnings
                   logoutCount={logoutCount}
@@ -1027,35 +1036,35 @@ export default function StudentDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
           <StatCard
             icon={<BookOpen className="w-6 h-6" />}
-            label="Completed Lectures"
+            label={language === "ar" ? "المحاضرات المكتملة" : "Completed Lectures"}
             value={analytics?.completed_lectures || 0}
-            subvalue={`${courseProgress.reduce((sum, c) => sum + c.completed_content, 0)} total content`}
+            subvalue={`${courseProgress.reduce((sum, c) => sum + c.completed_content, 0)} ${language === "ar" ? "محتوى إجمالي" : "total content"}`}
             color="blue"
             delay={0}
             trend="up"
           />
           <StatCard
             icon={<Clock className="w-6 h-6" />}
-            label="Study Hours"
+            label={language === "ar" ? "ساعات الدراسة" : "Study Hours"}
             value={`${studyHours}:${studyMinutes.toString().padStart(2, "0")}`}
-            subvalue={`${analytics?.total_study_minutes || 0} minutes total`}
+            subvalue={`${analytics?.total_study_minutes || 0} ${language === "ar" ? "دقيقة إجمالاً" : "minutes total"}`}
             color="emerald"
             delay={1}
             trend="up"
           />
           <StatCard
             icon={<Trophy className="w-6 h-6" />}
-            label="Quiz Average"
+            label={language === "ar" ? "متوسط الاختبارات" : "Quiz Average"}
             value={`${Math.round(analytics?.average_quiz_score || 0)}%`}
-            subvalue={`Best: ${Math.round(analytics?.best_quiz_score || 0)}%`}
+            subvalue={`${language === "ar" ? "الأفضل:" : "Best:"} ${Math.round(analytics?.best_quiz_score || 0)}%`}
             color="gold"
             delay={2}
           />
           <StatCard
             icon={<Target className="w-6 h-6" />}
-            label="Active Courses"
+            label={language === "ar" ? "الكورسات النشطة" : "Active Courses"}
             value={analytics?.active_courses || 0}
-            subvalue={`${courseProgress.length > 0 ? courseProgress.length : "No"} courses enrolled`}
+            subvalue={`${courseProgress.length > 0 ? courseProgress.length : language === "ar" ? "لا يوجد" : "No"} ${language === "ar" ? "كورسات مسجلة" : "courses enrolled"}`}
             color="purple"
             delay={3}
           />
@@ -1088,11 +1097,11 @@ export default function StudentDashboard() {
                   <Trophy className="w-5 h-5 text-amber-400" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white">View Full Gamification Center</p>
+                  <p className="text-sm font-semibold text-white">{language === "ar" ? "عرض مركز الألعاب الكامل" : "View Full Gamification Center"}</p>
                   <p className="text-xs text-gray-500">
                     {studentRank?.weekly_rank 
-                      ? `Your weekly rank: #${studentRank.weekly_rank}` 
-                      : 'Compete on the leaderboard and earn badges'}
+                      ? language === "ar" ? `ترتيبك الأسبوعي: #${studentRank.weekly_rank}` : `Your weekly rank: #${studentRank.weekly_rank}`
+                      : language === "ar" ? 'نافس على لوحة الصدارة واكسب الشارات' : 'Compete on the leaderboard and earn badges'}
                   </p>
                 </div>
               </div>
@@ -1117,9 +1126,9 @@ export default function StudentDashboard() {
                   <AlertTriangle className="w-5 h-5 text-red-400" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white">Weak Points Analysis</p>
+                  <p className="text-sm font-semibold text-white">{language === "ar" ? "تحليل نقاط الضعف" : "Weak Points Analysis"}</p>
                   <p className="text-xs text-gray-400">
-                    Identify and improve your weak areas with personalized recommendations
+                    {language === "ar" ? "حدد نقاط ضعفك وحسّنها بتوصيات مخصصة" : "Identify and improve your weak areas with personalized recommendations"}
                   </p>
                 </div>
               </div>
@@ -1136,21 +1145,21 @@ export default function StudentDashboard() {
               className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
             >
               <BarChart3 className="w-4 h-4 mr-2" />
-              Overview
+              {language === "ar" ? "نظرة عامة" : "Overview"}
             </TabsTrigger>
             <TabsTrigger
               value="courses"
               className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
             >
               <GraduationCap className="w-4 h-4 mr-2" />
-              My Courses
+              {language === "ar" ? "كورساتي" : "My Courses"}
             </TabsTrigger>
             <TabsTrigger
               value="achievements"
               className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
             >
               <Award className="w-4 h-4 mr-2" />
-              Achievements
+              {language === "ar" ? "الإنجازات" : "Achievements"}
             </TabsTrigger>
           </TabsList>
 
@@ -1169,17 +1178,17 @@ export default function StudentDashboard() {
                   <CardHeader className="relative z-10">
                     <CardTitle className="text-white flex items-center gap-2">
                       <Target className="w-5 h-5 text-amber-400" />
-                      Curriculum Completion
+                      {language === "ar" ? "إكمال المنهج" : "Curriculum Completion"}
                     </CardTitle>
                     <CardDescription className="text-gray-400">
-                      Overall progress across all enrolled courses
+                      {language === "ar" ? "التقدم الكلي عبر جميع الكورسات المسجلة" : "Overall progress across all enrolled courses"}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="flex justify-center py-8 relative z-10">
                     <CircularProgress
                       percentage={overallProgress}
-                      label="Completion Rate"
-                      sublabel={`${Math.round(overallProgress)}% of content completed`}
+                      label={language === "ar" ? "معدل الإكمال" : "Completion Rate"}
+                      sublabel={`${Math.round(overallProgress)}% ${language === "ar" ? "من المحتوى مكتمل" : "of content completed"}`}
                       variant="gold"
                     />
                   </CardContent>
@@ -1197,10 +1206,10 @@ export default function StudentDashboard() {
                   <CardHeader className="relative z-10">
                     <CardTitle className="text-white flex items-center gap-2">
                       <TrendingUp className="w-5 h-5 text-emerald-400" />
-                      Exam Performance Trend
+                      {language === "ar" ? "منحنى الأداء في الامتحانات" : "Exam Performance Trend"}
                     </CardTitle>
                     <CardDescription className="text-gray-400">
-                      Recent quiz scores showing your progress
+                      {language === "ar" ? "درجات الاختبارات الأخيرة تُظهر تقدمك" : "Recent quiz scores showing your progress"}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="relative z-10">
@@ -1249,14 +1258,14 @@ export default function StudentDashboard() {
                           <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
                             <TrendingUp className="w-8 h-8 text-emerald-400" />
                           </div>
-                          <p className="text-gray-400 font-medium">No quizzes taken yet</p>
-                          <p className="text-sm text-gray-500 mt-1">Quiz data will appear here after your first attempt</p>
+                          <p className="text-gray-400 font-medium">{language === "ar" ? "لم يتم إجراء اختبارات بعد" : "No quizzes taken yet"}</p>
+                          <p className="text-sm text-gray-500 mt-1">{language === "ar" ? "ستظهر بيانات الاختبارات هنا بعد محاولتك الأولى" : "Quiz data will appear here after your first attempt"}</p>
                           <Button 
                             className="mt-4 bg-gradient-to-r from-emerald-500 to-green-600 text-white"
                             onClick={() => navigate('/quizzes')}
                           >
                             <Zap className="w-4 h-4 mr-2" />
-                            Take a Quiz
+                            {language === "ar" ? "إجراء اختبار" : "Take a Quiz"}
                           </Button>
                         </motion.div>
                       </div>
@@ -1279,10 +1288,10 @@ export default function StudentDashboard() {
                   <CardHeader>
                     <CardTitle className="text-white flex items-center gap-2">
                       <BarChart3 className="w-5 h-5 text-blue-400" />
-                      Progress by Course
+                      {language === "ar" ? "التقدم حسب الكورس" : "Progress by Course"}
                     </CardTitle>
                     <CardDescription className="text-gray-400">
-                      Completion percentage for each enrolled course
+                      {language === "ar" ? "نسبة الإكمال لكل كورس مسجل" : "Completion percentage for each enrolled course"}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -1290,7 +1299,7 @@ export default function StudentDashboard() {
                       <CurriculumCompletionChart courseProgress={courseProgress} />
                     ) : (
                       <div className="h-48 flex items-center justify-center text-gray-500">
-                        <p>Enroll in courses to see progress</p>
+                        <p>{language === "ar" ? "سجّل في الكورسات لمشاهدة التقدم" : "Enroll in courses to see progress"}</p>
                       </div>
                     )}
                   </CardContent>
@@ -1307,10 +1316,10 @@ export default function StudentDashboard() {
                   <CardHeader>
                     <CardTitle className="text-white flex items-center gap-2">
                       <Clock className="w-5 h-5 text-purple-400" />
-                      Study Distribution
+                      {language === "ar" ? "توزيع الدراسة" : "Study Distribution"}
                     </CardTitle>
                     <CardDescription className="text-gray-400">
-                      Time spent on different activities
+                      {language === "ar" ? "الوقت المُنفق على الأنشطة المختلفة" : "Time spent on different activities"}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -1338,7 +1347,7 @@ export default function StudentDashboard() {
                         <Award className="w-6 h-6 text-amber-400" />
                       </div>
                       <p className="text-3xl font-bold text-white">{analytics?.achievements_count || 0}</p>
-                      <p className="text-sm text-gray-400">Achievements</p>
+                      <p className="text-sm text-gray-400">{language === "ar" ? "الإنجازات" : "Achievements"}</p>
                     </motion.div>
                     <motion.div 
                       className="space-y-2"
@@ -1348,7 +1357,7 @@ export default function StudentDashboard() {
                         <FileText className="w-6 h-6 text-blue-400" />
                       </div>
                       <p className="text-3xl font-bold text-white">{analytics?.total_quizzes_taken || 0}</p>
-                      <p className="text-sm text-gray-400">Quizzes Taken</p>
+                      <p className="text-sm text-gray-400">{language === "ar" ? "الاختبارات المجراة" : "Quizzes Taken"}</p>
                     </motion.div>
                     <motion.div 
                       className="space-y-2"
@@ -1362,7 +1371,7 @@ export default function StudentDashboard() {
                           ? Math.floor(courseProgress.reduce((sum, c) => sum + c.total_study_seconds, 0) / 3600)
                           : 0}
                       </p>
-                      <p className="text-sm text-gray-400">Learning Hours</p>
+                      <p className="text-sm text-gray-400">{language === "ar" ? "ساعات التعلم" : "Learning Hours"}</p>
                     </motion.div>
                     <motion.div 
                       className="space-y-2"
@@ -1372,7 +1381,7 @@ export default function StudentDashboard() {
                         <Sparkles className="w-6 h-6 text-purple-400" />
                       </div>
                       <p className="text-3xl font-bold text-white">{analytics?.points?.toLocaleString() || 0}</p>
-                      <p className="text-sm text-gray-400">Total Points</p>
+                      <p className="text-sm text-gray-400">{language === "ar" ? "إجمالي النقاط" : "Total Points"}</p>
                     </motion.div>
                   </div>
                 </CardContent>
@@ -1397,7 +1406,7 @@ export default function StudentDashboard() {
                           <div>
                             <h3 className="text-xl font-bold text-white group-hover:text-amber-400 transition-colors">{course.course_title}</h3>
                             <p className="text-sm text-gray-400 mt-1">
-                              with {course.instructor_name || "Instructor"} • {course.total_content} lectures
+                              {language === "ar" ? `مع ${course.instructor_name || "المدرس"} • ${course.total_content} محاضرة` : `with ${course.instructor_name || "Instructor"} • ${course.total_content} lectures`}
                             </p>
                           </div>
                           <Badge 
@@ -1409,14 +1418,14 @@ export default function StudentDashboard() {
                             }
                           >
                             {course.progress_percentage >= 100
-                              ? <><CheckCircle2 className="w-3 h-3 mr-1" /> Completed</>
-                              : `${Math.round(course.progress_percentage)}% Complete`}
+                              ? <><CheckCircle2 className="w-3 h-3 mr-1" /> {language === "ar" ? "مكتمل" : "Completed"}</>
+                              : `${Math.round(course.progress_percentage)}% ${language === "ar" ? "مكتمل" : "Complete"}`}
                           </Badge>
                         </div>
 
                         <ProgressBar
                           percentage={course.progress_percentage}
-                          label="Content Progress"
+                          label={language === "ar" ? "تقدم المحتوى" : "Content Progress"}
                           value={`${course.completed_content}/${course.total_content}`}
                           variant={course.progress_percentage >= 80 ? 'emerald' : 'gold'}
                         />
@@ -1427,23 +1436,23 @@ export default function StudentDashboard() {
                             whileHover={{ scale: 1.02 }}
                           >
                             <p className="text-lg font-bold text-blue-400">{course.completed_videos}</p>
-                            <p className="text-xs text-gray-500">Videos Watched</p>
+                            <p className="text-xs text-gray-500">{language === "ar" ? "فيديوهات تمت مشاهدتها" : "Videos Watched"}</p>
                           </motion.div>
                           <motion.div 
                             className="p-3 rounded-xl bg-emerald-500/10 backdrop-blur-sm border border-emerald-500/20"
                             whileHover={{ scale: 1.02 }}
                           >
                             <p className="text-lg font-bold text-emerald-400">{course.completed_summaries}</p>
-                            <p className="text-xs text-gray-500">Summaries Read</p>
+                            <p className="text-xs text-gray-500">{language === "ar" ? "ملخصات مقروءة" : "Summaries Read"}</p>
                           </motion.div>
                           <motion.div 
                             className="p-3 rounded-xl bg-amber-500/10 backdrop-blur-sm border border-amber-500/20"
                             whileHover={{ scale: 1.02 }}
                           >
                             <p className="text-lg font-bold text-amber-400">
-                              {Math.floor(course.total_study_seconds / 60)}m
+                              {Math.floor(course.total_study_seconds / 60)}{language === "ar" ? "د" : "m"}
                             </p>
-                            <p className="text-xs text-gray-500">Study Time</p>
+                            <p className="text-xs text-gray-500">{language === "ar" ? "وقت الدراسة" : "Study Time"}</p>
                           </motion.div>
                         </div>
 
@@ -1455,7 +1464,7 @@ export default function StudentDashboard() {
                               onClick={() => navigate(`/courses/${course.course_id}`)}
                             >
                               <PlayCircle className="w-4 h-4 mr-2" />
-                              Continue Learning
+                              {language === "ar" ? "متابعة التعلم" : "Continue Learning"}
                               <ChevronRight className="w-4 h-4 ml-2" />
                             </Button>
                           </div>
@@ -1474,16 +1483,16 @@ export default function StudentDashboard() {
                       <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-4">
                         <GraduationCap className="w-10 h-10 text-amber-400" />
                       </div>
-                      <h3 className="text-xl font-bold text-white mb-2">No Courses Enrolled Yet</h3>
+                      <h3 className="text-xl font-bold text-white mb-2">{language === "ar" ? "لم يتم التسجيل في كورسات بعد" : "No Courses Enrolled Yet"}</h3>
                       <p className="text-gray-400 max-w-md mx-auto mb-6">
-                        Start your learning journey by enrolling in available courses and track your progress here
+                        {language === "ar" ? "ابدأ رحلتك التعليمية بالتسجيل في الكورسات المتاحة وتابع تقدمك هنا" : "Start your learning journey by enrolling in available courses and track your progress here"}
                       </p>
                       <Button 
                         className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold"
                         onClick={() => navigate('/courses')}
                       >
                         <Sparkles className="w-4 h-4 mr-2" />
-                        Explore Courses
+                        {language === "ar" ? "استكشف الكورسات" : "Explore Courses"}
                       </Button>
                     </CardContent>
                   </Card>
@@ -1510,12 +1519,12 @@ export default function StudentDashboard() {
               <div className="mt-8">
                 <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                   <ScrollText className="w-5 h-5 text-gold" />
-                  My Awards &amp; Certificates
+                  {language === "ar" ? "جوائزي وشهاداتي" : "My Awards &amp; Certificates"}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {certificates.map((cert, idx) => {
                     const certKey = cert.id || cert.hash_signature || idx;
-                    const quizTitle = cert.quiz_title || "Quiz";
+                    const quizTitle = cert.quiz_title || (language === "ar" ? "اختبار" : "Quiz");
                     const score = cert.score || cert.percentage || 0;
                     return (
                       <motion.button
@@ -1538,12 +1547,12 @@ export default function StudentDashboard() {
                             <div className="min-w-0">
                               <p className="text-sm font-semibold text-white truncate">{quizTitle}</p>
                               <p className="text-xs text-gold/70">
-                                {score}% — {new Date(cert.issued_at || Date.now()).toLocaleDateString("en-US")}
+                                {score}% — {formatDate(cert.issued_at || Date.now(), language)}
                               </p>
                             </div>
                           </div>
                           <div className="mt-3 flex items-center justify-between">
-                            <span className="text-xs text-gray-500">Click to view</span>
+                            <span className="text-xs text-gray-500">{language === "ar" ? "انقر للعرض" : "Click to view"}</span>
                             <Download className="w-3.5 h-3.5 text-gold/50" />
                           </div>
                         </div>
@@ -1564,9 +1573,9 @@ export default function StudentDashboard() {
                     <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-4">
                       <Star className="w-10 h-10 text-amber-400" />
                     </div>
-                    <h3 className="text-lg font-bold text-white mb-2">Start Your Achievement Journey!</h3>
+                    <h3 className="text-lg font-bold text-white mb-2">{language === "ar" ? "ابدأ رحلة إنجازاتك!" : "Start Your Achievement Journey!"}</h3>
                     <p className="text-gray-400 text-sm max-w-md mx-auto">
-                      Complete lectures, take quizzes, and maintain your daily learning streak to earn achievements and points
+                      {language === "ar" ? "أكمل المحاضرات، وأجرِ الاختبارات، وحافظ على تسلسل تعلمك اليومي لكسب الإنجازات والنقاط" : "Complete lectures, take quizzes, and maintain your daily learning streak to earn achievements and points"}
                     </p>
                   </CardContent>
                 </Card>
@@ -1600,15 +1609,15 @@ export default function StudentDashboard() {
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gold/10 border-2 border-gold/30 flex items-center justify-center">
                   <Award className="w-8 h-8 text-gold" />
                 </div>
-                <p className="text-xs text-gold/60 tracking-widest uppercase mb-1">Al-Nazir Platform</p>
-                <h3 className="text-xl font-bold text-white mb-3">Certificate of Excellence</h3>
-                <p className="text-gray-400 text-sm mb-1">Awarded to</p>
-                <p className="text-2xl font-bold text-gold mb-3">{user?.email?.split("@")[0] || "Student"}</p>
-                <p className="text-gray-400 text-sm mb-1">For the quiz:</p>
-                <p className="text-base font-semibold text-white mb-3">{selectedCert.quiz_title || "Quiz"}</p>
+                <p className="text-xs text-gold/60 tracking-widest uppercase mb-1">{language === "ar" ? "منصة الناظر" : "Al-Nazir Platform"}</p>
+                <h3 className="text-xl font-bold text-white mb-3">{language === "ar" ? "شهادة تميّز" : "Certificate of Excellence"}</h3>
+                <p className="text-gray-400 text-sm mb-1">{language === "ar" ? "ممنوحة إلى" : "Awarded to"}</p>
+                <p className="text-2xl font-bold text-gold mb-3">{user?.email?.split("@")[0] || (language === "ar" ? "طالب" : "Student")}</p>
+                <p className="text-gray-400 text-sm mb-1">{language === "ar" ? "عن الاختبار:" : "For the quiz:"}</p>
+                <p className="text-base font-semibold text-white mb-3">{selectedCert.quiz_title || (language === "ar" ? "اختبار" : "Quiz")}</p>
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-sm font-bold mb-4">
                   <Trophy className="w-3.5 h-3.5" />
-                  Score: {selectedCert.score || selectedCert.percentage || 0}%
+                  {language === "ar" ? "الدرجة:" : "Score:"} {selectedCert.score || selectedCert.percentage || 0}%
                 </div>
                 <div className="flex justify-center gap-3 mt-4">
                   <button
@@ -1621,13 +1630,13 @@ export default function StudentDashboard() {
                     className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gold/20 border border-gold/40 rounded-lg hover:bg-gold/30 transition-colors"
                   >
                     <Download className="w-4 h-4" />
-                    Download
+                    {language === "ar" ? "تحميل" : "Download"}
                   </button>
                   <button
                     onClick={() => setShowCertModal(false)}
                     className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-400 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors"
                   >
-                    Close
+                    {language === "ar" ? "إغلاق" : "Close"}
                   </button>
                 </div>
               </div>
@@ -1642,10 +1651,10 @@ export default function StudentDashboard() {
         onAccept={() => {
           setShowTermsModal(false);
           refreshTermsStatus();
-          toast.success("Terms and conditions accepted successfully");
+          toast.success(language === "ar" ? "تم قبول الشروط والأحكام بنجاح" : "Terms and conditions accepted successfully");
         }}
         onDecline={() => {
-          toast.error("You must accept the terms to use the platform");
+          toast.error(language === "ar" ? "يجب عليك قبول الشروط لاستخدام المنصة" : "You must accept the terms to use the platform");
           setTimeout(() => window.location.reload(), 2000);
         }}
       />

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { X, FileText, Loader2 } from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface AddFileFormProps {
   unitId: number;
@@ -10,6 +11,7 @@ interface AddFileFormProps {
 }
 
 export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: AddFileFormProps) {
+  const { language, t, dir } = useLanguage();
   const [title, setTitle] = useState("");
   const [fileUrl, setFileUrl] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -29,7 +31,11 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
           .insert({ course_id: courseId, title, file_url: fileUrl, file_type: "pdf", file_size: 0, image_url: imageUrl.trim() || null });
         if (error) {
           console.error("Database error inserting course file:", error);
-          setError("Failed to save file. Please try again.");
+          setError(
+          language === "ar"
+            ? "تعذر حفظ الملف. يرجى المحاولة مرة أخرى."
+            : "Failed to save file. Please try again."
+        );
         } else {
           onSuccess();
           onClose();
@@ -41,7 +47,11 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
           .insert({ unit_id: unitId, type: "file", title, url: fileUrl, image_url: imageUrl.trim() || null });
         if (error) {
           console.error("Database error inserting file:", error);
-          setError("Failed to save file. Please try again.");
+          setError(
+          language === "ar"
+            ? "تعذر حفظ الملف. يرجى المحاولة مرة أخرى."
+            : "Failed to save file. Please try again."
+        );
         } else {
           onSuccess();
           onClose();
@@ -49,7 +59,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
       }
     } catch (err: any) {
       console.error("Unexpected exception in handleSubmit:", err);
-      setError(err?.message || "An unexpected error occurred.");
+      setError(err?.message || (language === "ar" ? "حدث خطأ غير متوقع." : "An unexpected error occurred."));
     } finally {
       setLoading(false);
     }
@@ -67,7 +77,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
             <span className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
               <FileText className="w-5 h-5 text-amber-500" />
             </span>
-            Add File
+            {language === "ar" ? "إضافة ملف" : "Add File"}
           </h2>
           <button
             type="button"
@@ -81,11 +91,11 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Title
+              {language === "ar" ? "العنوان" : "Title"}
             </label>
             <input
               type="text"
-              placeholder="e.g. Chapter 1 Worksheet"
+              placeholder={language === "ar" ? "مثال: ورقة عمل الفصل الأول" : "e.g. Chapter 1 Worksheet"}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -95,7 +105,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              File URL
+              {language === "ar" ? "رابط الملف" : "File URL"}
             </label>
             <input
               type="url"
@@ -109,7 +119,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Cover Image URL (optional)
+              {language === "ar" ? "رابط صورة الغلاف (اختياري)" : "Cover Image URL (optional)"}
             </label>
             <input
               type="text"
@@ -118,7 +128,11 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
               onChange={(e) => setImageUrl(e.target.value)}
               className={inputClass}
             />
-            <p className="text-[10px] text-slate-500 mt-1">Paste an external image link. Empty = no image.</p>
+            <p className="text-[10px] text-slate-500 mt-1">
+            {language === "ar"
+              ? "الصق رابط صورة خارجي. تركه فارغاً = بدون صورة."
+              : "Paste an external image link. Empty = no image."}
+          </p>
           </div>
 
           {error && (
@@ -133,7 +147,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
               onClick={onClose}
               className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer"
             >
-              Cancel
+              {language === "ar" ? "إلغاء" : "Cancel"}
             </button>
             <button
               type="submit"
@@ -143,10 +157,10 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Saving…
+                  {language === "ar" ? "جاري الحفظ..." : "Saving…"}
                 </>
               ) : (
-                "Save File"
+                <>{language === "ar" ? "حفظ الملف" : "Save File"}</>
               )}
             </button>
           </div>

@@ -6,6 +6,7 @@ import {
   ReactNode,
 } from "react";
 import { Bell, BellOff, FileText, Newspaper, Clock, MessageSquare, Shield, Zap, Info } from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface NotificationContextType {
   permission: NotificationPermission;
@@ -35,6 +36,7 @@ interface NotificationProviderProps {
 }
 
 export function NotificationProvider({ children }: NotificationProviderProps) {
+  const { language, t, dir } = useLanguage();
   const [permission, setPermission] =
     useState<NotificationPermission>("default");
   const [showPrompt, setShowPrompt] = useState(false);
@@ -100,7 +102,10 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     if (!isSupported || permission !== "granted") return;
 
     const defaultOptions: NotificationOptions = {
-      body: "New notification from Al-Nazir",
+      body:
+        language === "ar"
+          ? "إشعار جديد من الناظر"
+          : "New notification from Al-Nazir",
       icon: "/logo.png",
       badge: "/logo.png",
       tag: "alnazir-notification",
@@ -143,6 +148,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
 
 // Component for requesting notification permission
 export function NotificationPrompt() {
+  const { language, t, dir } = useLanguage();
   const {
     showNotificationPrompt,
     requestPermission,
@@ -169,10 +175,12 @@ export function NotificationPrompt() {
           </div>
           <div className="flex-1">
             <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-100">
-              Enable Notifications
+              {language === "ar" ? "تفعيل الإشعارات" : "Enable Notifications"}
             </h3>
             <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
-              Get notified when there are new summaries or news
+              {language === "ar"
+                ? "احصل على تنبيه عند وجود ملخصات أو أخبار جديدة"
+                : "Get notified when there are new summaries or news"}
             </p>
           </div>
         </div>
@@ -181,13 +189,13 @@ export function NotificationPrompt() {
             onClick={handleAllow}
             className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-md transition-colors"
           >
-            Enable
+            {language === "ar" ? "تفعيل" : "Enable"}
           </button>
           <button
             onClick={handleDeny}
             className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 text-sm font-medium py-2 px-4"
           >
-            Later
+            {language === "ar" ? "لاحقاً" : "Later"}
           </button>
         </div>
       </div>
@@ -197,6 +205,7 @@ export function NotificationPrompt() {
 
 // Notification toggle button component for header or settings
 export function NotificationToggle() {
+  const { language, t, dir } = useLanguage();
   const { permission, requestPermission, sendNotification, dismissPrompt } =
     useNotifications();
   const [isLoading, setIsLoading] = useState(false);
@@ -215,7 +224,11 @@ export function NotificationToggle() {
         // Request permission directly from browser
         if (!("Notification" in window)) {
           console.error("This browser does not support notifications");
-          alert("Your browser does not support notifications");
+          alert(
+            language === "ar"
+              ? "متصفحك لا يدعم الإشعارات"
+              : "Your browser does not support notifications"
+          );
           return;
         }
 
@@ -237,7 +250,16 @@ export function NotificationToggle() {
           }
         } else if (result === "denied") {
           // Show detailed message to user
-          const message = `Notification permission denied.
+          const message = language === "ar"
+            ? `تم رفض إذن الإشعارات.
+
+لإعادة تفعيل الإشعارات:
+• كروم: انقر على أيقونة القفل في شريط العنوان ← إعدادات الموقع ← الإشعارات
+• فايرفوكس: انقر على أيقونة القفل في شريط العنوان ← الإشعارات
+• سفاري: سفاري ← التفضيلات ← الخصوصية ← إدارة بيانات المواقع
+
+أو اضغط على أيقونة الجرس مرة أخرى للمحاولة.`
+            : `Notification permission denied.
 
 To re-enable notifications:
 • Chrome: Click the lock icon in address bar → Site Settings → Notifications
@@ -250,8 +272,10 @@ Or click the bell icon again to try again.`;
         }
       } else if (permission === "granted") {
         // Test notifications
-        sendNotification("Notification Test", {
-          body: "This is a test notification from Al-Nazir",
+        sendNotification(language === "ar" ? "اختبار الإشعارات" : "Notification Test", {
+          body: language === "ar"
+            ? "هذا إشعار تجريبي من الناظر"
+            : "This is a test notification from Al-Nazir",
           tag: "test-notification",
         });
       }
@@ -263,11 +287,16 @@ Or click the bell icon again to try again.`;
   };
 
   const getTitle = () => {
-    if (isLoading) return "Requesting permission...";
-    if (permission === "granted") return "Notifications enabled - Click to test";
+    if (isLoading) return language === "ar" ? "جاري طلب الإذن..." : "Requesting permission...";
+    if (permission === "granted")
+      return language === "ar"
+        ? "الإشعارات مفعّلة - اضغط للاختبار"
+        : "Notifications enabled - Click to test";
     if (permission === "denied")
-      return "Notifications blocked - Click to try again";
-    return "Click to enable notifications";
+      return language === "ar"
+        ? "تم حظر الإشعارات - اضغط لإعادة المحاولة"
+        : "Notifications blocked - Click to try again";
+    return language === "ar" ? "اضغط لتفعيل الإشعارات" : "Click to enable notifications";
   };
 
   const getIconColor = () => {
@@ -322,6 +351,7 @@ function ToggleSwitch({ checked, onChange, disabled = false }: { checked: boolea
 
 // Notification settings component - UNIQUE DESIGN
 export function NotificationSettings() {
+  const { language, t, dir } = useLanguage();
   const { permission, requestPermission, isSupported } = useNotifications();
   const [settings, setSettings] = useState({
     newSummaries: true,
@@ -352,7 +382,9 @@ export function NotificationSettings() {
         <div className="flex items-center gap-3">
           <BellOff className="w-6 h-6 text-amber-400" />
           <p className="text-amber-400 font-medium">
-            Your browser does not support notifications
+            {language === "ar"
+              ? "متصفحك لا يدعم الإشعارات"
+              : "Your browser does not support notifications"}
           </p>
         </div>
       </div>
@@ -362,8 +394,11 @@ export function NotificationSettings() {
   const notificationTypes = [
     {
       key: 'newSummaries' as const,
-      title: 'New Summaries',
-      description: 'Get notified when new study materials are added',
+      title: language === 'ar' ? 'ملخصات جديدة' : 'New Summaries',
+      description:
+        language === 'ar'
+          ? 'احصل على تنبيه عند إضافة مواد دراسية جديدة'
+          : 'Get notified when new study materials are added',
       icon: FileText,
       bgColor: 'bg-blue-50/50',
       borderColor: 'border-blue-100/60',
@@ -372,8 +407,11 @@ export function NotificationSettings() {
     },
     {
       key: 'newNews' as const,
-      title: 'Platform News',
-      description: 'Important announcements and updates',
+      title: language === 'ar' ? 'أخبار المنصة' : 'Platform News',
+      description:
+        language === 'ar'
+          ? 'إعلانات وتحديثات مهمة'
+          : 'Important announcements and updates',
       icon: Newspaper,
       bgColor: 'bg-amber-50/50',
       borderColor: 'border-amber-100/60',
@@ -382,8 +420,11 @@ export function NotificationSettings() {
     },
     {
       key: 'quizReminders' as const,
-      title: 'Quiz Reminders',
-      description: 'Reminders for upcoming quizzes and exams',
+      title: language === 'ar' ? 'تذكيرات الاختبارات' : 'Quiz Reminders',
+      description:
+        language === 'ar'
+          ? 'تذكيرات بالاختبارات والامتحانات القادمة'
+          : 'Reminders for upcoming quizzes and exams',
       icon: Clock,
       bgColor: 'bg-purple-50/50',
       borderColor: 'border-purple-100/60',
@@ -392,8 +433,11 @@ export function NotificationSettings() {
     },
     {
       key: 'appeals' as const,
-      title: 'Appeals & Support',
-      description: 'Updates on your support tickets and appeals',
+      title: language === 'ar' ? 'الاستئنافات والدعم' : 'Appeals & Support',
+      description:
+        language === 'ar'
+          ? 'تحديثات حول تذاكر الدعم والاستئنافات'
+          : 'Updates on your support tickets and appeals',
       icon: MessageSquare,
       bgColor: 'bg-emerald-50/50',
       borderColor: 'border-emerald-100/60',
@@ -402,8 +446,11 @@ export function NotificationSettings() {
     },
     {
       key: 'securityAlerts' as const,
-      title: 'Security Alerts',
-      description: 'Login notifications and security warnings',
+      title: language === 'ar' ? 'تنبيهات الأمان' : 'Security Alerts',
+      description:
+        language === 'ar'
+          ? 'إشعارات تسجيل الدخول وتحذيرات الأمان'
+          : 'Login notifications and security warnings',
       icon: Shield,
       bgColor: 'bg-rose-50/50',
       borderColor: 'border-rose-100/60',
@@ -412,8 +459,11 @@ export function NotificationSettings() {
     },
     {
       key: 'systemUpdates' as const,
-      title: 'System Updates',
-      description: 'New features and platform improvements',
+      title: language === 'ar' ? 'تحديثات النظام' : 'System Updates',
+      description:
+        language === 'ar'
+          ? 'ميزات جديدة وتحسينات المنصة'
+          : 'New features and platform improvements',
       icon: Zap,
       bgColor: 'bg-slate-50',
       borderColor: 'border-slate-200/60',
@@ -436,10 +486,14 @@ export function NotificationSettings() {
           </div>
           <div>
             <h4 className="font-semibold text-slate-800">
-              {permission === 'granted' ? 'Notifications Enabled' : 'Notifications Disabled'}
+              {permission === 'granted'
+                ? language === 'ar' ? 'الإشعارات مفعّلة' : 'Notifications Enabled'
+                : language === 'ar' ? 'الإشعارات معطّلة' : 'Notifications Disabled'}
             </h4>
             <p className="text-sm text-slate-500">
-              {permission === 'granted' ? 'You are receiving notifications' : 'Enable to get updates'}
+              {permission === 'granted'
+                ? language === 'ar' ? 'أنت تتلقى الإشعارات' : 'You are receiving notifications'
+                : language === 'ar' ? 'فعّل للحصول على التحديثات' : 'Enable to get updates'}
             </p>
           </div>
         </div>
@@ -449,7 +503,13 @@ export function NotificationSettings() {
             if (checked) {
               await requestPermission();
             } else {
-              alert('To disable notifications, please use your browser settings:\n\nChrome: Click the lock icon in the address bar → Site Settings → Notifications\nFirefox: Click the lock icon → Permissions → Notifications\nSafari: Preferences → Websites → Notifications');
+              alert(language === 'ar'
+                ? `لتعطيل الإشعارات، يرجى استخدام إعدادات المتصفح:
+
+كروم: انقر على أيقونة القفل في شريط العنوان ← إعدادات الموقع ← الإشعارات
+فايرفوكس: انقر على أيقونة القفل ← الأذونات ← الإشعارات
+سفاري: التفضيلات ← المواقع ← الإشعارات`
+                : 'To disable notifications, please use your browser settings:\n\nChrome: Click the lock icon in the address bar → Site Settings → Notifications\nFirefox: Click the lock icon → Permissions → Notifications\nSafari: Preferences → Websites → Notifications');
             }
           }}
         />
@@ -461,7 +521,7 @@ export function NotificationSettings() {
           onClick={requestPermission}
           className="w-full py-3 bg-blue-50 hover:bg-blue-100 text-blue-600 font-medium rounded-xl transition-all"
         >
-          Enable Notifications
+          {language === 'ar' ? 'تفعيل الإشعارات' : 'Enable Notifications'}
         </button>
       )}
 
@@ -512,7 +572,11 @@ export function NotificationSettings() {
       {/* Info Footer */}
       <div className="flex items-center gap-2 text-xs text-slate-400">
         <Info className="w-4 h-4" />
-        <p>Click on any card to toggle notification type</p>
+        <p>
+          {language === 'ar'
+            ? 'اضغط على أي بطاقة لتبديل نوع الإشعار'
+            : 'Click on any card to toggle notification type'}
+        </p>
       </div>
     </div>
   );

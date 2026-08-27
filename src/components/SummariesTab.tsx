@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { SummaryWithRatings } from "../types/database";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
+import { formatDate } from "../lib/formatDate";
 
 interface SummariesTabProps {
   summaries: SummaryWithRatings[];
@@ -34,6 +36,7 @@ export function SummariesTab({
   onClearAllSummaries,
 }: SummariesTabProps) {
   const { user, isAdmin } = useAuth();
+  const { language } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "all" | "pending" | "approved" | "rejected"
@@ -298,7 +301,7 @@ export function SummariesTab({
               <div className="flex items-center gap-4 text-xs text-gray-500">
                 <span>
                   Submitted:{" "}
-                  {new Date(summary.created_at).toLocaleDateString("en-US")}
+                  {formatDate(summary.created_at, language)}
                 </span>
                 <span
                   className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium ${

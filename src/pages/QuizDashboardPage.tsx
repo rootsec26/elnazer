@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { BookOpen, ChevronDown } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import { QuizzesTab } from "../components/QuizzesTab";
 import type { QuizWithRatings } from "../types/database";
 
@@ -24,6 +25,7 @@ interface Unit {
 const ITEMS_PER_PAGE = 20;
 
 function QuizDashboardPage(_props: QuizDashboardPageProps) {
+  const { language, t, dir } = useLanguage();
   const { isAdmin } = useAuth();
   const [searchParams] = useSearchParams();
   const [quizzes, setQuizzes] = useState<QuizWithRatings[]>([]);
@@ -111,7 +113,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
   }, [loadQuizzes]);
 
   const handleDeleteQuiz = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this quiz?")) return;
+    if (!confirm(language === "ar" ? "هل أنت متأكد أنك تريد حذف هذا الاختبار؟" : "Are you sure you want to delete this quiz?")) return;
     try {
       const { error } = await supabase.from("quizzes").delete().eq("id", id);
       if (error) throw error;
@@ -160,21 +162,25 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
                 <BookOpen className="w-8 h-8" />
               </div>
               <div>
-                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Quizzes</h1>
-                <p className="text-sm md:text-base text-slate-500 mt-0.5">Browse, take, and manage your quizzes ({totalCount} total)</p>
+                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">{language === "ar" ? "الاختبارات" : "Quizzes"}</h1>
+                <p className="text-sm md:text-base text-slate-500 mt-0.5">
+                  {language === "ar"
+                    ? `تصفح واستعد وأدر اختباراتك (إجمالي ${totalCount})`
+                    : `Browse, take, and manage your quizzes (${totalCount} total)`}
+                </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wider">Grade</label>
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wider">{language === "ar" ? "الصف" : "Grade"}</label>
                 <div className="relative">
                   <select
                     value={selectedGradeId}
                     onChange={(e) => { setSelectedGradeId(e.target.value); setCurrentPage(1); }}
                     className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px]"
                   >
-                    <option value="">All Grades</option>
+                    <option value="">{language === "ar" ? "جميع الصفوف" : "All Grades"}</option>
                     {grades.map((g) => (
                       <option key={g.id} value={g.id}>{g.name}</option>
                     ))}
@@ -184,7 +190,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wider">Unit</label>
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wider">{language === "ar" ? "الوحدة" : "Unit"}</label>
                 <div className="relative">
                   <select
                     value={selectedUnitId}
@@ -192,7 +198,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
                     disabled={!selectedGradeId}
                     className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <option value="">All Units</option>
+                    <option value="">{language === "ar" ? "جميع الوحدات" : "All Units"}</option>
                     {filteredUnits.map((u) => (
                       <option key={u.id} value={u.id}>{u.unit_name}</option>
                     ))}
@@ -209,7 +215,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
               <div className="absolute inset-0 bg-gradient-to-br from-purple-300/40 via-violet-200/30 to-indigo-200/40 rounded-full blur-3xl scale-125" />
               <img
                 src="/Screenshot 2026-08-03 055438 asdff.jpg"
-                alt="Quizzes Dashboard Banner"
+                alt={language === "ar" ? "بانر لوحة الاختبارات" : "Quizzes Dashboard Banner"}
                 className="relative w-[320px] h-auto md:w-[480px] lg:w-[560px] object-contain drop-shadow-2xl rounded-3xl border-4 border-white/60 shadow-[0_8px_40px_rgba(167,139,250,0.35)] hover:scale-[1.03] transition-transform duration-500"
               />
             </div>

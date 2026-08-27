@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface DynamicWatermarkProps {
   studentName: string;
@@ -23,6 +24,7 @@ export function DynamicWatermark({
   videoId,
   courseId,
 }: DynamicWatermarkProps) {
+  const { language, t, dir } = useLanguage();
   const [position, setPosition] = useState<WatermarkPosition>({
     x: 50,
     y: 50,
@@ -223,7 +225,7 @@ export function DynamicWatermark({
                     fontFamily: "monospace",
                   }}
                 >
-                  ID: {watermarkId.slice(0, 12)}
+                  {language === "ar" ? "معرف: " : "ID: "}{watermarkId.slice(0, 12)}
                 </div>
               </div>
             </motion.div>

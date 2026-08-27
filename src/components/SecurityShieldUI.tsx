@@ -19,12 +19,13 @@ import {
   Globe,
   Activity,
 } from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 // Types
 export type SecurityLevel = "low" | "medium" | "high" | "critical";
 export type SecurityStatus = "secure" | "warning" | "danger" | "info";
 
-interface SecurityNotificationProps {
+export interface SecurityNotificationProps {
   id: string;
   title: string;
   message: string;
@@ -182,6 +183,7 @@ export function SecurityNotification({
   onDismiss,
   autoDismiss,
 }: SecurityNotificationProps) {
+  const { language, t, dir } = useLanguage();
   const [isVisible, setIsVisible] = useState(true);
   const [progress, setProgress] = useState(100);
   const colors = getSecurityColors(level, status);
@@ -279,7 +281,7 @@ export function SecurityNotification({
                   {title}
                   {level === "critical" && status === "danger" && (
                     <span className="px-2 py-0.5 text-xs bg-red-500/30 text-red-200 rounded-full border border-red-400/30 animate-pulse">
-                      CRITICAL
+                      {language === "ar" ? "حرج" : "CRITICAL"}
                     </span>
                   )}
                 </h3>
@@ -486,6 +488,7 @@ export function DeviceSecurityCard({
   onTrustToggle,
   onRemove,
 }: DeviceSecurityCardProps) {
+  const { language, t, dir } = useLanguage();
   const getDeviceIcon = () => {
     const props = { className: "w-5 h-5 text-white/70" };
     switch (deviceType) {
@@ -516,7 +519,7 @@ export function DeviceSecurityCard({
               <h4 className="font-semibold text-slate-900 dark:text-white">{deviceName}</h4>
               {isCurrentDevice && (
                 <span className="px-2 py-0.5 text-xs bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 rounded-full border border-emerald-200 dark:border-emerald-500/30">
-                  Current Device
+                  {language === "ar" ? "الجهاز الحالي" : "Current Device"}
                 </span>
               )}
               {isTrusted ? (
@@ -538,7 +541,7 @@ export function DeviceSecurityCard({
             </div>
 
             <p className="text-xs text-slate-500 mt-2">
-              Last active: {lastActive.toLocaleString("en-US")}
+              {language === "ar" ? "آخر نشاط:" : "Last active:"} {lastActive.toLocaleString(language === "ar" ? "ar-EG" : "en-US")}
             </p>
           </div>
         </div>
@@ -551,7 +554,7 @@ export function DeviceSecurityCard({
                 ? "bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30"
                 : "bg-slate-800 text-slate-400 hover:bg-slate-700"
             }`}
-            title={isTrusted ? "Untrust device" : "Mark as trusted"}
+            title={isTrusted ? (language === "ar" ? "إلغاء توثيق الجهاز" : "Untrust device") : (language === "ar" ? "توثيق الجهاز" : "Mark as trusted")}
           >
             {isTrusted ? (
               <Unlock className="w-4 h-4" />
@@ -564,7 +567,7 @@ export function DeviceSecurityCard({
             <button
               onClick={onRemove}
               className="p-2 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
-              title="Remove device"
+              title={language === "ar" ? "إزالة الجهاز" : "Remove device"}
             >
               <X className="w-4 h-4" />
             </button>

@@ -52,7 +52,11 @@ interface AuthContextType {
   refreshAdminStatus: () => Promise<boolean>;
   signIn: (email: string, password: string) => Promise<{ requires2FA: false; banStatus?: BanStatus }>;
   signUp: (email: string, password: string, metadata?: { first_name?: string; last_name?: string; student_phone?: string; parent_phone?: string; academic_level?: string; full_name?: string }) => Promise<any>;
-  signInWithGoogle: () => Promise<void>;
+  // Google OAuth flow originator. "signin" originates from LoginPage and, after
+  // the OAuth round-trip, AuthCallbackPage enforces that a platform profile
+  // exists (blocking brand-new emails). "signup" originates from SignUpPage and
+  // allows account/profile creation for brand-new emails.
+  signInWithGoogle: (mode?: "signin" | "signup") => Promise<void>;
   signOut: () => Promise<void>;
   // Session security
   showSessionWarning: boolean;
@@ -779,14 +783,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signInWithGoogle = async () => {
-    // Redirect to the dedicated callback page (handles PKCE code exchange)
-    const redirectTo = `${window.location.origin}/auth/v1/callback`;
+  const signInWithGoogle = async (mode?: "signin" | "signup") => {
+    // Redirect to the dedicated callback page (handles PKCE code exchange).
+    const authMode: "signin" | "signup" = mode === "signin" ? "signin" : "signup";
+
+    // Stamp the originating flow (login vs signup) so AuthCallbackPage can
+    // enforce the strict account-existence rule after the OAuth round-trip.
+    // sessionStorage survives the same-tab Google redirect; the redirect URL
+    // mode query param is a redundant fallback in case the OAuth dance ever
+    // lands in a fresh tab/context.
+    const redirectUrl = new URL(`${window.location.origin}/auth/v1/callback`);
+    redirectUrl.searchParams.set("mode", authMode);
+    try {
+      sessionStorage.setItem("auth_mode", authMode);
+    } catch {
+      // sessionStorage unavailable (e.g. hardened private browsing) — the URL
+      // query param still carries the flow through the redirect.
+    }
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo,
+        redirectTo: redirectUrl.toString(),
         skipBrowserRedirect: false,
         queryParams: {
           access_type: "offline",

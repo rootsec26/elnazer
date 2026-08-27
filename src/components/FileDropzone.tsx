@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { Upload } from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface FileDropzoneProps {
   onFileSelect: (files: File[]) => void;
@@ -18,6 +19,7 @@ export function FileDropzone({
   className = "",
   disabled = false,
 }: FileDropzoneProps) {
+  const { language, t, dir } = useLanguage();
   const [isDragActive, setIsDragActive] = useState(false);
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
@@ -111,7 +113,11 @@ export function FileDropzone({
             <Upload className="w-8 h-8 text-gray-400 mb-2" />
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {isDragActive
-                ? "Drop files here"
+                ? language === "ar"
+                  ? "أفلت الملفات هنا"
+                  : "Drop files here"
+                : language === "ar"
+                ? "انقر أو اسحب الملفات هنا للرفع"
                 : "Click or drag files here to upload"}
             </p>
           </div>
@@ -121,7 +127,7 @@ export function FileDropzone({
         {isDragActive && children && (
           <div className="absolute inset-0 bg-blue-500/10 dark:bg-blue-400/10 border-2 border-blue-500 dark:border-blue-400 rounded-lg pointer-events-none flex items-center justify-center">
             <div className="bg-white dark:bg-gray-800 px-4 py-2 rounded-full shadow-lg text-blue-600 dark:text-blue-400 font-medium">
-              Drop files here
+{language === "ar" ? "أفلت الملفات هنا" : "Drop files here"}
             </div>
           </div>
         )}

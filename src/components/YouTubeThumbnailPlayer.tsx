@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { getYouTubeVideoId } from "../utils/youtube";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface YouTubeThumbnailPlayerProps {
   videoUrl: string;
@@ -11,11 +12,14 @@ interface YouTubeThumbnailPlayerProps {
 
 export default function YouTubeThumbnailPlayer({
   videoUrl,
-  title = "Video",
+  title,
   className = "aspect-video w-full rounded-xl overflow-hidden",
   onPlay,
 }: YouTubeThumbnailPlayerProps) {
+  const { language, t, dir } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(false);
+
+  const resolvedTitle = title || (language === "ar" ? "فيديو" : "Video");
 
   const videoId = getYouTubeVideoId(videoUrl);
 
@@ -42,7 +46,7 @@ export default function YouTubeThumbnailPlayer({
       <div className={className}>
         <iframe
           src={`https://www.youtube.com/embed/${videoId}?autoplay=1&modestbranding=1&rel=0`}
-          title={title}
+          title={resolvedTitle}
           className="w-full h-full"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
@@ -58,7 +62,7 @@ export default function YouTubeThumbnailPlayer({
     >
       <img
         src={`https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`}
-        alt={title}
+        alt={resolvedTitle}
         className="w-full h-full object-cover"
         onError={(e) => {
           const img = e.target as HTMLImageElement;

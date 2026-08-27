@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { User, Mail, Shield, Edit3, Save, X, RefreshCw, Calendar, Clock, Award, Settings, Bell, ArrowLeft, Crown, Star, Zap, Lock } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
+import { getDateLocale } from "../lib/formatDate";
 import { NotificationSettings } from "../components/NotificationManager";
 import { AdminProfileImage } from "../components/AdminProfileImage";
 
@@ -10,6 +12,7 @@ interface ProfilePageProps {
 
 function ProfilePage({ onNavigate }: ProfilePageProps) {
   const { user, displayName, isAdmin, isAdminLoading, adminRole, updateDisplayName, refreshAdminStatus } = useAuth();
+  const { language, t } = useLanguage();
   const [isEditing, setIsEditing] = useState(false);
   const [newDisplayName, setNewDisplayName] = useState(displayName || "");
   const [isSaving, setIsSaving] = useState(false);
@@ -28,7 +31,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
       setIsEditing(false);
     } catch (error) {
       console.error("Error updating display name:", error);
-      alert("An error occurred while updating the display name");
+      alert(t("profile.nameError"));
     } finally {
       setIsSaving(false);
     }
@@ -47,16 +50,16 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
             <User className="w-8 h-8 text-slate-400" />
           </div>
           <h1 className="text-2xl font-bold text-slate-800 mb-4">
-            Please Sign In First
+            {t("profile.pleaseSignIn")}
           </h1>
           <p className="text-slate-500 mb-6">
-            Please sign in to view your profile
+            {t("profile.signInDesc")}
           </p>
           <button
             onClick={() => onNavigate("login")}
             className="px-6 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium"
           >
-            Sign In
+            {t("profile.signIn")}
           </button>
         </div>
       </div>
@@ -73,9 +76,9 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
   const getRoleBadge = () => {
     if (!isAdmin) return null;
     const badges = {
-      super_admin: { bg: "bg-purple-500", border: "border-purple-400", text: "SUPER ADMIN", icon: Crown },
-      doctor: { bg: "bg-brand-gold", border: "border-yellow-400", text: "DOCTOR ADMIN", icon: Award },
-      admin: { bg: "bg-brand-blue", border: "border-blue-400", text: "ADMIN", icon: Star }
+      super_admin: { bg: "bg-purple-500", border: "border-purple-400", text: t("profile.superAdmin"), icon: Crown },
+      doctor: { bg: "bg-brand-gold", border: "border-yellow-400", text: t("profile.doctorAdmin"), icon: Award },
+      admin: { bg: "bg-brand-blue", border: "border-blue-400", text: t("profile.assistantAdmin"), icon: Star }
     };
     const badge = badges[adminRole as keyof typeof badges] || badges.admin;
     const Icon = badge.icon;
@@ -96,8 +99,8 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
           <User className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">My Profile</h1>
-          <p className="text-slate-500 text-sm">Manage your account settings</p>
+          <h1 className="text-2xl font-bold text-slate-800">{t("profile.myProfile")}</h1>
+          <p className="text-slate-500 text-sm">{t("profile.manageAccount")}</p>
         </div>
       </div>
 
@@ -131,13 +134,13 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
                   {getRoleIcon()}
                   {isAdmin
                     ? adminRole === "super_admin"
-                      ? "Super Admin"
+                      ? t("profile.superAdmin")
                       : adminRole === "doctor"
-                        ? "Doctor Admin"
+                        ? t("profile.doctorAdmin")
                         : adminRole === "admin"
-                          ? "Assistant Admin"
-                          : "Student"
-                    : "Student"}
+                          ? t("profile.assistantAdmin")
+                          : t("profile.student")
+                    : t("profile.student")}
                 </span>
                 <span className="text-slate-300">|</span>
                 <button 
@@ -146,7 +149,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
                   className="flex items-center gap-1.5 text-blue-600 hover:text-blue-700 transition-colors disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isAdminLoading ? "animate-spin" : ""}`} />
-                  <span>Refresh Status</span>
+                  <span>{t("profile.refreshStatus")}</span>
                 </button>
               </div>
             </div>
@@ -163,7 +166,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
               <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <User className="w-5 h-5" />
               </div>
-              <span className="text-xs font-semibold text-slate-400 tracking-wider">DISPLAY NAME</span>
+              <span className="text-xs font-semibold text-slate-400 tracking-wider">{t("profile.displayName")}</span>
             </div>
             {!isEditing && (
               <button
@@ -182,7 +185,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
                 value={newDisplayName}
                 onChange={(e) => setNewDisplayName(e.target.value)}
                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                placeholder="Enter your display name"
+                placeholder={t("profile.displayNamePlaceholder")}
                 maxLength={50}
               />
               <div className="flex gap-2">
@@ -192,7 +195,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
                   className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-all disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
-                  Save
+                  {t("profile.save")}
                 </button>
                 <button
                   onClick={handleCancelEdit}
@@ -203,7 +206,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
               </div>
             </div>
           ) : (
-            <p className="text-base font-bold text-slate-800">{displayName || "Not set"}</p>
+            <p className="text-base font-bold text-slate-800">{displayName || t("profile.notSet")}</p>
           )}
         </div>
 
@@ -213,7 +216,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
               <Mail className="w-5 h-5" />
             </div>
-            <span className="text-xs font-semibold text-slate-400 tracking-wider">EMAIL ADDRESS</span>
+            <span className="text-xs font-semibold text-slate-400 tracking-wider">{t("profile.emailAddress")}</span>
           </div>
           <p className="text-base font-bold text-slate-800 truncate">{user.email}</p>
         </div>
@@ -224,16 +227,16 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
             <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
               <Calendar className="w-5 h-5" />
             </div>
-            <span className="text-xs font-semibold text-slate-400 tracking-wider">MEMBER SINCE</span>
+            <span className="text-xs font-semibold text-slate-400 tracking-wider">{t("profile.memberSince")}</span>
           </div>
           <p className="text-base font-bold text-slate-800">
             {user.created_at
-              ? new Date(user.created_at).toLocaleDateString("en-US", {
+              ? new Date(user.created_at).toLocaleDateString(getDateLocale(language), {
                   year: "numeric",
                   month: "long",
                   day: "numeric",
                 })
-              : "Not available"}
+              : t("profile.notAvailable")}
           </p>
         </div>
 
@@ -243,18 +246,18 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <Clock className="w-5 h-5" />
             </div>
-            <span className="text-xs font-semibold text-slate-400 tracking-wider">LAST SIGN IN</span>
+            <span className="text-xs font-semibold text-slate-400 tracking-wider">{t("profile.lastSignIn")}</span>
           </div>
           <p className="text-base font-bold text-slate-800">
             {user.last_sign_in_at
-              ? new Date(user.last_sign_in_at).toLocaleDateString("en-US", {
+              ? new Date(user.last_sign_in_at).toLocaleDateString(getDateLocale(language), {
                   year: "numeric",
                   month: "short",
                   day: "numeric",
                   hour: "2-digit",
                   minute: "2-digit",
                 })
-              : "Not available"}
+              : t("profile.notAvailable")}
           </p>
         </div>
       </div>
@@ -266,8 +269,8 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
             <Bell className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-800">Notification Settings</h3>
-            <p className="text-slate-500 text-sm">Manage your notification preferences</p>
+            <h3 className="text-lg font-bold text-slate-800">{t("profile.notificationSettings")}</h3>
+            <p className="text-slate-500 text-sm">{t("profile.manageNotifications")}</p>
           </div>
         </div>
         <div>
@@ -282,7 +285,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
           className="flex items-center gap-2 px-5 py-2.5 bg-amber-100/70 hover:bg-amber-100 text-amber-800 font-semibold rounded-xl transition-all"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Home
+          {t("profile.backToHome")}
         </button>
         
         {isAdmin && (
@@ -291,7 +294,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
             className="flex items-center gap-2 px-5 py-2.5 bg-blue-100/70 hover:bg-blue-100 text-blue-700 font-semibold rounded-xl transition-all"
           >
             <Zap className="w-4 h-4" />
-            Admin Panel
+            {t("profile.adminPanel")}
           </button>
         )}
         
@@ -300,7 +303,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
           className="flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-all"
         >
           <Settings className="w-4 h-4" />
-          Edit Profile
+          {t("profile.editProfile")}
         </button>
       </div>
     </div>

@@ -8,7 +8,8 @@ import {
   Search,
   Filter,
   RefreshCw,
-  Sparkles
+  Sparkles,
+  Check
 } from 'lucide-react';
 import { 
   useTeacherDashboardStats,

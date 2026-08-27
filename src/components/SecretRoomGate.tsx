@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import SecretPasswordModal from './SecretPasswordModal';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { validateSecretRoomAccess } from '../lib/secretRoom';
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
+  const { language, t, dir } = useLanguage();
   const { adminRole } = useAuth();
   const isSuperAdmin = adminRole === 'super_admin' || adminRole === 'admin';
 
@@ -26,7 +28,7 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
       return;
     }
     if (!code.trim()) {
-      setError('Please enter an access code');
+      setError(language === "ar" ? 'يرجى إدخال رمز الدخول' : 'Please enter an access code');
       return;
     }
     // Proceed to ask for the password
@@ -52,22 +54,22 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
     <>
       {isSuperAdmin ? (
         <div className="flex flex-col items-center p-6 bg-white/10 backdrop-blur-lg rounded-lg shadow-lg">
-          <h2 className="text-2xl font-bold mb-4 text-white">Admin Access</h2>
+          <h2 className="text-2xl font-bold mb-4 text-white">{language === "ar" ? "وصول المدير" : "Admin Access"}</h2>
           <button
             onClick={onAccessGranted}
             className="mt-4 w-full bg-brand-gold hover:bg-brand-gold-bright text-black font-semibold py-2 px-4 rounded transition"
           >
-            Enter Secret Room
+            {language === "ar" ? "دخول الغرفة السرية" : "Enter Secret Room"}
           </button>
         </div>
       ) : (
         <div className="flex flex-col items-center p-6 bg-white/10 backdrop-blur-lg rounded-lg shadow-lg">
-          <h2 className="text-2xl font-bold mb-4 text-white">Secret Room - {grade}</h2>
-          <p className="text-brand-gray mb-4 text-sm text-center">Please enter your access code to enter the secret room.</p>
+          <h2 className="text-2xl font-bold mb-4 text-white">{language === "ar" ? `الغرفة السرية - ${grade}` : `Secret Room - ${grade}`}</h2>
+          <p className="text-brand-gray mb-4 text-sm text-center">{language === "ar" ? "يرجى إدخال رمز الدخول للوصول إلى الغرفة السرية." : "Please enter your access code to enter the secret room."}</p>
           <form onSubmit={handleSubmitCode} className="w-full max-w-sm">
             <input
               type="text"
-              placeholder="Enter access code here"
+              placeholder={language === "ar" ? "أدخل رمز الدخول هنا" : "Enter access code here"}
               value={code}
               onChange={(e) => setCode(e.target.value)}
               className="w-full p-3 rounded-lg bg-[#111111] border border-gray-700 text-white focus:outline-none focus:border-brand-gold text-center font-mono"
@@ -77,7 +79,7 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
               type="submit"
               className="mt-4 w-full bg-brand-gold hover:bg-brand-gold-bright text-black font-bold py-3 px-4 rounded-lg transition"
             >
-              Continue
+              {language === "ar" ? "متابعة" : "Continue"}
             </button>
           </form>
           {showPasswordModal && (

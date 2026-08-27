@@ -40,9 +40,13 @@ interface CourseStats {
 }
 
 export default function InstructorDashboard() {
-  const { user } = useAuth();
+  const { user, adminRole } = useAuth();
   const [stats, setStats] = useState<CourseStats[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Defense-in-depth: only instructors/admins may use this dashboard
+  const isAuthorized =
+    adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin";
 
   useEffect(() => {
     if (user) {
@@ -115,6 +119,23 @@ export default function InstructorDashboard() {
   // Enrollment actions are now handled by EnrollmentsTab component
 
   // Filtering is now handled by EnrollmentsTab component
+
+  if (!isAuthorized) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-center max-w-md p-8">
+          <AlertCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            Access Denied
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            This dashboard is only available to authorized instructors and
+            administrators.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

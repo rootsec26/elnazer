@@ -51,7 +51,9 @@ export const StudentBansTab: React.FC = () => {
   const [searchStudentTerm, setSearchStudentTerm] = useState('');
   const [pendingBanConfirm, setPendingBanConfirm] = useState(false);
 
-  const isEngineer = adminRole === 'super_admin' || adminRole === 'engineer';
+  // 'engineer' is not part of the admin role union (super_admin | admin |
+  // doctor | viewer); the super_admin is the platform engineer equivalent.
+  const isEngineer = adminRole === 'super_admin';
 
   useEffect(() => {
     loadBans();

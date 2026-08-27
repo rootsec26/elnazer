@@ -3,6 +3,7 @@ import { Key, Download, Users, Settings, Plus, Trash2, AlertCircle, Check, X, Fi
 import { Button, Input } from '../ui';
 import { useAccessCodes } from '../../hooks/useAccessCodes';
 import toast from 'react-hot-toast';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 function escapeHtml(str: string): string {
   const div = document.createElement('div');
@@ -36,6 +37,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
   unitName,
   onGenerated,
 }) => {
+  const { language, t, dir } = useLanguage();
   const { generateCodes, loading, error } = useAccessCodes();
   const [showGenerator, setShowGenerator] = useState(false);
   const [students, setStudents] = useState<StudentInput[]>([{ email: '' }]);
@@ -48,15 +50,16 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
     studentName?: string;
   }> | null>(null);
 
-  const contentTypeLabels: Record<string, { label: string; icon: React.ElementType }> = {
-    lecture: { label: 'Lecture', icon: FileText },
-    video: { label: 'Video', icon: Video },
-    quiz: { label: 'Quiz', icon: HelpCircle },
-    file: { label: 'File', icon: File },
-    summary: { label: 'Summary', icon: FileText },
+  const contentTypeLabels: Record<string, { en: string; ar: string; icon: React.ElementType }> = {
+    lecture: { en: 'Lecture', ar: 'المحاضرة', icon: FileText },
+    video: { en: 'Video', ar: 'الفيديو', icon: Video },
+    quiz: { en: 'Quiz', ar: 'الاختبار', icon: HelpCircle },
+    file: { en: 'File', ar: 'الملف', icon: File },
+    summary: { en: 'Summary', ar: 'الملخص', icon: FileText },
   };
 
-  const { label: typeLabel, icon: TypeIcon } = contentTypeLabels[contentType];
+  const { icon: TypeIcon } = contentTypeLabels[contentType];
+  const typeLabel = language === 'ar' ? contentTypeLabels[contentType].ar : contentTypeLabels[contentType].en;
 
   const addStudent = () => {
     setStudents([...students, { email: '' }]);
@@ -80,7 +83,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
       .filter(email => email && email.includes('@'));
 
     if (validEmails.length === 0) {
-      toast.error('Please enter at least one email address');
+      toast.error(language === 'ar' ? 'يرجى إدخال عنوان بريد إلكتروني واحد على الأقل' : 'Please enter at least one email address');
       return;
     }
 
@@ -98,7 +101,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
 
     if (codes.length > 0) {
       setGeneratedCodes(codes);
-      toast.success(`Successfully created ${codes.length} code(s)`);
+      toast.success(language === 'ar' ? `تم إنشاء ${codes.length} رمز بنجاح` : `Successfully created ${codes.length} code(s)`);
       onGenerated?.();
     } else if (error) {
       toast.error(error);
@@ -110,24 +113,18 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
 
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      toast.error('Popup blocked. Please allow popups.');
+      toast.error(language === 'ar' ? 'النوافذ المنبثقة محظورة. يرجى السماح بها.' : 'Popup blocked. Please allow popups.');
       return;
     }
 
-    const contentTypeArabic = {
-      lecture: 'Lecture',
-      video: 'Video',
-      quiz: 'Quiz',
-      file: 'File',
-      summary: 'Summary',
-    }[contentType];
+    const typeForDoc = language === 'ar' ? contentTypeLabels[contentType].ar : contentTypeLabels[contentType].en;
 
     const html = `
       <!DOCTYPE html>
       <html lang="en">
       <head>
         <meta charset="UTF-8">
-        <title>Access Codes - ${escapeHtml(contentTitle)}</title>
+        <title>${language === 'ar' ? 'أكواد الوصول - ' : 'Access Codes - '}${escapeHtml(contentTitle)}</title>
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
           * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -233,26 +230,26 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
       <body>
         <div class="header">
           <div class="platform-name">Masar X Platform</div>
-          <div class="document-title">Access Codes for ${contentTypeArabic}</div>
+          <div class="document-title">${language === 'ar' ? 'أكواد الوصول لـ' : 'Access Codes for'} ${typeForDoc}</div>
           <div style="color: #64748b; margin-top: 5px;">${new Date().toLocaleDateString('ar-EG')}</div>
         </div>
 
         <div class="content-info">
-          <p><strong>${escapeHtml(contentTypeArabic)} Title:</strong> ${escapeHtml(contentTitle)}</p>
-          ${courseName ? `<p><strong>Course:</strong> ${escapeHtml(courseName)}</p>` : ''}
-          ${unitName ? `<p><strong>Unit:</strong> ${escapeHtml(unitName)}</p>` : ''}
-          <p><strong>Number of uses:</strong> ${maxUses}</p>
-          ${expiryDays > 0 ? `<p><strong>Code validity:</strong> ${expiryDays} day(s)</p>` : '<p><strong>Code validity:</strong> Unlimited</p>'}
+          <p><strong>${escapeHtml(typeForDoc)} ${language === 'ar' ? 'العنوان:' : 'Title:'}</strong> ${escapeHtml(contentTitle)}</p>
+          ${courseName ? `<p><strong>${language === 'ar' ? 'الكورس:' : 'Course:'}</strong> ${escapeHtml(courseName)}</p>` : ''}
+          ${unitName ? `<p><strong>${language === 'ar' ? 'الوحدة:' : 'Unit:'}</strong> ${escapeHtml(unitName)}</p>` : ''}
+          <p><strong>${language === 'ar' ? 'عدد الاستخدامات:' : 'Number of uses:'}</strong> ${maxUses}</p>
+          ${expiryDays > 0 ? `<p><strong>${language === 'ar' ? 'صلاحية الرمز:' : 'Code validity:'}</strong> ${expiryDays} ${language === 'ar' ? 'يوم' : 'day(s)'}</p>` : `<p><strong>${language === 'ar' ? 'صلاحية الرمز:' : 'Code validity:'}</strong> ${language === 'ar' ? 'غير محدود' : 'Unlimited'}</p>`}
         </div>
 
         <div class="instructions">
-          <h4>Important Instructions for Students:</h4>
+          <h4>${language === 'ar' ? 'تعليمات مهمة للطلاب:' : 'Important Instructions for Students:'}</h4>
           <ul>
-            <li>Each code is assigned to the student named only</li>
-            <li>Do not share the code with anyone else</li>
-            <li>The code is valid for ${maxUses} use(s)</li>
-            ${expiryDays > 0 ? `<li>The code is valid for ${expiryDays} day(s) from creation date</li>` : ''}
-            <li>Enter the code when opening ${contentTypeArabic} to access the content</li>
+            <li>${language === 'ar' ? 'كل رمز مخصص للطالب المذكور اسمه فقط' : 'Each code is assigned to the student named only'}</li>
+            <li>${language === 'ar' ? 'لا تشارك الرمز مع أي شخص آخر' : 'Do not share the code with anyone else'}</li>
+            <li>${language === 'ar' ? `الرمز صالح لعدد ${maxUses} استخدامات` : `The code is valid for ${maxUses} use(s)`}</li>
+            ${expiryDays > 0 ? `<li>${language === 'ar' ? `الرمز صالح لمدة ${expiryDays} يوم من تاريخ الإنشاء` : `The code is valid for ${expiryDays} day(s) from creation date`}</li>` : ''}
+            <li>${language === 'ar' ? `أدخل الرمز عند فتح ${typeForDoc} للوصول إلى المحتوى` : `Enter the code when opening ${typeForDoc} to access the content`}</li>
           </ul>
         </div>
 
@@ -260,15 +257,15 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
           <thead>
             <tr>
               <th style="width: 10%;">#</th>
-              <th style="width: 40%;">Student Name</th>
-              <th style="width: 50%;">Code</th>
+              <th style="width: 40%;">${language === 'ar' ? 'اسم الطالب' : 'Student Name'}</th>
+              <th style="width: 50%;">${language === 'ar' ? 'الرمز' : 'Code'}</th>
             </tr>
           </thead>
           <tbody>
             ${generatedCodes.map((code, index) => `
               <tr>
                 <td>${index + 1}</td>
-                <td><strong>${escapeHtml(code.studentName || 'Student')}</strong></td>
+                <td><strong>${escapeHtml(code.studentName || (language === 'ar' ? 'طالب' : 'Student'))}</strong></td>
                 <td><span class="code-cell">${escapeHtml(code.code)}</span></td>
               </tr>
             `).join('')}
@@ -276,8 +273,8 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
         </table>
 
         <div class="footer">
-          <p>This document is auto-generated from Masar X Platform</p>
-          <p style="margin-top: 5px;">© ${new Date().getFullYear()} Masar X Platform - All rights reserved</p>
+          <p>${language === 'ar' ? 'هذا المستند تم إنشاؤه تلقائياً من منصة Masar X' : 'This document is auto-generated from Masar X Platform'}</p>
+          <p style="margin-top: 5px;">© ${new Date().getFullYear()} Masar X Platform - ${language === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved'}</p>
         </div>
 
         <div class="no-print" style="margin-top: 30px; text-align: center;">
@@ -290,7 +287,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
             border-radius: 6px;
             cursor: pointer;
             font-family: 'Cairo', sans-serif;
-          ">Print / Save PDF</button>
+          ">${language === 'ar' ? 'طباعة / حفظ PDF' : 'Print / Save PDF'}</button>
         </div>
       </body>
       </html>
@@ -319,13 +316,13 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
             className="flex items-center gap-2"
           >
             <Key className="w-4 h-4" />
-            Generate Access Code
+            {language === 'ar' ? 'إنشاء رمز وصول' : 'Generate Access Code'}
           </Button>
         </div>
       ) : (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className="font-semibold text-lg">Generate Access Codes - {contentTitle}</h4>
+            <h4 className="font-semibold text-lg">{language === 'ar' ? `إنشاء أكواد الوصول - ${contentTitle}` : `Generate Access Codes - ${contentTitle}`}</h4>
             <button
               onClick={() => {
                 setShowGenerator(false);
@@ -343,13 +340,13 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
                   <Users className="w-4 h-4" />
-                  Student List (Email)
+                  {language === 'ar' ? 'قائمة الطلاب (البريد الإلكتروني)' : 'Student List (Email)'}
                 </label>
                 {students.map((student, index) => (
                   <div key={index} className="flex gap-2">
                     <Input
                       type="email"
-                      placeholder={`Student email ${index + 1}`}
+                      placeholder={language === 'ar' ? `بريد الطالب ${index + 1}` : `Student email ${index + 1}`}
                       value={student.email}
                       onChange={(e) => updateStudentEmail(index, e.target.value)}
                       className="flex-1"
@@ -371,7 +368,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                   className="text-sm"
                 >
                   <Plus className="w-4 h-4 mr-1" />
-                  Add Student
+                  {language === 'ar' ? 'إضافة طالب' : 'Add Student'}
                 </Button>
               </div>
 
@@ -379,7 +376,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-medium text-gray-700 block mb-1">
-                    Number of Uses
+                    {language === 'ar' ? 'عدد الاستخدامات' : 'Number of Uses'}
                   </label>
                   <Input
                     type="number"
@@ -391,7 +388,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700 block mb-1">
-                    Code Validity (days)
+                    {language === 'ar' ? 'صلاحية الرمز (أيام)' : 'Code Validity (days)'}
                   </label>
                   <Input
                     type="number"
@@ -400,18 +397,18 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                     value={expiryDays}
                     onChange={(e) => setExpiryDays(parseInt(e.target.value) || 0)}
                   />
-                  <p className="text-xs text-gray-500 mt-1">0 = Unlimited</p>
+                  <p className="text-xs text-gray-500 mt-1">{language === 'ar' ? '0 = غير محدود' : '0 = Unlimited'}</p>
                 </div>
               </div>
 
               {/* Notes */}
               <div>
                 <label className="text-sm font-medium text-gray-700 block mb-1">
-                  Notes (optional)
+                  {language === 'ar' ? 'ملاحظات (اختياري)' : 'Notes (optional)'}
                 </label>
                 <Input
                   type="text"
-                  placeholder="Any additional notes..."
+                  placeholder={language === 'ar' ? 'أي ملاحظات إضافية...' : 'Any additional notes...'}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                 />
@@ -426,12 +423,12 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                 {loading ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                    Generating...
+                    {language === 'ar' ? 'جاري الإنشاء...' : 'Generating...'}
                   </>
                 ) : (
                   <>
                     <Key className="w-4 h-4 mr-2" />
-                    Generate Codes
+                    {language === 'ar' ? 'إنشاء الأكواد' : 'Generate Codes'}
                   </>
                 )}
               </Button>
@@ -441,10 +438,10 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
               <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 text-green-700 mb-2">
                   <Check className="w-5 h-5" />
-                  <span className="font-semibold">Codes generated successfully!</span>
+                  <span className="font-semibold">{language === 'ar' ? 'تم إنشاء الأكواد بنجاح!' : 'Codes generated successfully!'}</span>
                 </div>
                 <p className="text-sm text-green-600">
-                  {generatedCodes.length} access code(s) created for students
+                  {language === 'ar' ? `تم إنشاء ${generatedCodes.length} رمز وصول للطلاب` : `${generatedCodes.length} access code(s) created for students`}
                 </p>
               </div>
 
@@ -453,8 +450,8 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                 <table className="w-full text-sm">
                   <thead className="text-gray-500">
                     <tr>
-                      <th className="text-right py-2">Student</th>
-                      <th className="text-right py-2">Code</th>
+                      <th className="text-right py-2">{language === 'ar' ? 'الطالب' : 'Student'}</th>
+                      <th className="text-right py-2">{language === 'ar' ? 'الرمز' : 'Code'}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -479,18 +476,18 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                   className="flex-1 flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
-                  Download PDF
+                  {language === 'ar' ? 'تحميل PDF' : 'Download PDF'}
                 </Button>
                 <Button
                   onClick={() => setGeneratedCodes(null)}
                   variant="outline"
                 >
-                  Generate New Codes
+                  {language === 'ar' ? 'إنشاء أكواد جديدة' : 'Generate New Codes'}
                 </Button>
               </div>
 
               <p className="text-xs text-gray-500 text-center">
-                The code is linked to the student's email and cannot be used by another student
+                {language === 'ar' ? 'الرمز مرتبط ببريد الطالب ولا يمكن استخدامه من قبل طالب آخر' : "The code is linked to the student's email and cannot be used by another student"}
               </p>
             </div>
           )}

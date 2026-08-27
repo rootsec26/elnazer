@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage, type TranslationKey } from '../contexts/LanguageContext';
 import { AlertTriangle, Shield, Lock, Smartphone, LogOut, CheckCircle, X } from 'lucide-react';
 import { Button } from './ui/Button';
 
@@ -16,15 +17,30 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
   onDecline,
 }) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [accepted, setAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
+  /** Renders a translation containing **highlighted** segments. */
+  const rich = (key: TranslationKey, cls = "text-red-600 dark:text-red-400") =>
+    t(key)
+      .split("**")
+      .map((part, i) =>
+        i % 2 === 1 ? (
+          <strong key={i} className={cls}>
+            {part}
+          </strong>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      );
+
   const handleAccept = async () => {
     if (!accepted) return;
-    
+
     try {
       setSubmitting(true);
       setError(null);
@@ -42,13 +58,13 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
         });
 
       if (insertError) {
-        setError('Failed to save acceptance. Please try again.');
+        setError(t('terms.errorSave'));
         return;
       }
 
       onAccept();
     } catch {
-      setError('An unexpected error occurred.');
+      setError(t('terms.errorUnexpected'));
     } finally {
       setSubmitting(false);
     }
@@ -84,10 +100,10 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
             <Shield className="w-8 h-8 text-blue-600" />
             <div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                Terms & Conditions
+                {t('terms.title')}
               </h2>
               <p className="text-gray-600 dark:text-gray-400">
-                Please read carefully before accessing the course
+                {t('terms.subtitle')}
               </p>
             </div>
           </div>
@@ -95,15 +111,15 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
 
         <div className="p-6 space-y-6">
           {/* Warning Banner */}
-          <div className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 rounded-r-lg">
+          <div className="bg-red-50 dark:bg-red-900/20 border-s-4 border-red-500 p-4 rounded-e-lg">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
               <div>
                 <h3 className="font-semibold text-red-900 dark:text-red-200">
-                  IMPORTANT: Strict Platform Rules
+                  {t('terms.warningTitle')}
                 </h3>
                 <p className="text-sm text-red-800 dark:text-red-300 mt-1">
-                  Violation of these rules will result in automatic bans. No exceptions.
+                  {t('terms.warningBody')}
                 </p>
               </div>
             </div>
@@ -117,15 +133,13 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
-                  1. Account Logout Limit
+                  {t('terms.rule1.title')}
                 </h4>
                 <p className="text-gray-700 dark:text-gray-300">
-                  You may NOT log out more than <strong className="text-red-600">2 times in 24 hours</strong>. 
-                  On the <strong className="text-red-600">3rd logout</strong>, you will receive an 
-                  <strong className="text-red-600"> automatic 4-week (28-day) ban</strong>.
+                  {rich('terms.rule1.body')}
                 </p>
                 <p className="text-sm text-orange-600 dark:text-orange-400 mt-2 font-medium">
-                  ⚠️ Each logout is tracked with your IP address and device.
+                  {t('terms.rule1.note')}
                 </p>
               </div>
             </div>
@@ -136,16 +150,13 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
-                  2. Lecture Code Attempts (PERMANENT BAN)
+                  {t('terms.rule2.title')}
                 </h4>
                 <p className="text-gray-700 dark:text-gray-300">
-                  You have <strong className="text-red-600">3 attempts</strong> to enter the correct lecture code. 
-                  After <strong className="text-red-600">3 wrong attempts</strong>, you will be 
-                  <strong className="text-red-600"> PERMANENTLY BANNED</strong> from accessing that course.
+                  {rich('terms.rule2.body')}
                 </p>
                 <p className="text-sm text-red-600 dark:text-red-400 mt-2 font-medium">
-                  🚫 To restore access, the admin MUST contact the platform engineer manually. 
-                  This process may take several days.
+                  {t('terms.rule2.note')}
                 </p>
               </div>
             </div>
@@ -156,19 +167,16 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
-                  3. Device Switching Detection
+                  {t('terms.rule3.title')}
                 </h4>
                 <p className="text-gray-700 dark:text-gray-300">
-                  The platform detects when you switch devices. 
-                  <strong className="text-purple-600"> On the 2nd device switch</strong>, 
-                  you will be automatically logged out. 
+                  {rich('terms.rule3.body1', 'text-purple-600 dark:text-purple-400')}
                 </p>
                 <p className="text-gray-700 dark:text-gray-300 mt-2">
-                  On the <strong className="text-red-600">3rd device switch</strong>, you will receive an 
-                  <strong className="text-red-600"> automatic 10-day ban</strong>.
+                  {rich('terms.rule3.body2')}
                 </p>
                 <p className="text-sm text-purple-600 dark:text-purple-400 mt-2 font-medium">
-                  📱 Your device fingerprint is tracked for security.
+                  {t('terms.rule3.note')}
                 </p>
               </div>
             </div>
@@ -179,11 +187,10 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
-                  4. No Account Sharing
+                  {t('terms.rule4.title')}
                 </h4>
                 <p className="text-gray-700 dark:text-gray-300">
-                  Sharing your account or codes with others will result in immediate permanent ban 
-                  and possible legal action.
+                  {t('terms.rule4.body')}
                 </p>
               </div>
             </div>
@@ -200,12 +207,9 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
               />
               <div className="text-sm text-gray-700 dark:text-gray-300">
                 <span className="font-semibold text-gray-900 dark:text-white">
-                  I have read, understood, and agree to ALL the terms above.
+                  {t('terms.agreeTitle')}
                 </span>
-                <p className="mt-1">
-                  I understand that violating any rule will result in automatic bans without warning, 
-                  and some bans require contacting the platform engineer to lift.
-                </p>
+                <p className="mt-1">{t('terms.agreeDesc')}</p>
               </div>
             </label>
           </div>
@@ -224,8 +228,8 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
             disabled={submitting}
             className="flex-1"
           >
-            <X className="w-4 h-4 mr-2" />
-            Decline (No Access)
+            <X className="w-4 h-4 mr-2 rtl:mr-0 rtl:ml-2" />
+            {t('terms.decline')}
           </Button>
           <Button
             onClick={handleAccept}
@@ -234,16 +238,16 @@ export const StudentTermsModal: React.FC<StudentTermsModalProps> = ({
           >
             {submitting ? (
               <span className="flex items-center">
-                <svg className="animate-spin h-4 w-4 mr-2" viewBox="0 0 24 24">
+                <svg className="animate-spin h-4 w-4 mr-2 rtl:mr-0 rtl:ml-2" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                 </svg>
-                Processing...
+                {t('terms.processing')}
               </span>
             ) : (
               <>
-                <CheckCircle className="w-4 h-4 mr-2" />
-                I Agree & Accept
+                <CheckCircle className="w-4 h-4 mr-2 rtl:mr-0 rtl:ml-2" />
+                {t('terms.accept')}
               </>
             )}
           </Button>

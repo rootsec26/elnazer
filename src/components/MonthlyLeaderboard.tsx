@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { Crown, Medal, Trophy, Target, Sparkles, Star, TrendingUp, Award, Zap, BookOpen } from 'lucide-react';
 import { ACADEMIC_LEVELS } from '../constants/academic';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface LeaderboardEntry {
   student_id: string;
@@ -17,6 +18,12 @@ const stageLabels: Record<string, string> = {
   '1st Secondary': '1st Sec',
   '2nd Secondary': '2nd Sec',
   '3rd Secondary': '3rd Sec',
+};
+
+const stageLabelsAr: Record<string, string> = {
+  '1st Secondary': 'أولى ثانوي',
+  '2nd Secondary': 'ثانية ثانوي',
+  '3rd Secondary': 'ثالثة ثانوي',
 };
 
 const container = {
@@ -69,6 +76,7 @@ function RankBadge({ rank }: { rank: number }) {
 }
 
 function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
+  const { language, t, dir } = useLanguage();
   const first = entries.find(e => e.rank === 1);
   const second = entries.find(e => e.rank === 2);
   const third = entries.find(e => e.rank === 3);
@@ -92,10 +100,10 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
           </div>
         </div>
         <div className="w-28 h-24 bg-gradient-to-t from-slate-100 via-slate-50 to-white rounded-t-xl border-t-2 border-slate-200 flex flex-col items-center justify-center relative overflow-hidden">
-          <span className="text-[10px] text-slate-500 mb-1 font-medium uppercase tracking-wider">Score</span>
+          <span className="text-[10px] text-slate-500 mb-1 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-lg font-bold text-slate-800">{second ? `${second.average_score}%` : '-'}</span>
         </div>
-        <p className="mt-2.5 text-sm text-slate-600 font-semibold truncate max-w-[90px] text-center">{second?.display_name || 'TBD'}</p>
+        <p className="mt-2.5 text-sm text-slate-600 font-semibold truncate max-w-[90px] text-center">{second?.display_name || (language === "ar" ? 'غير محدد' : 'TBD')}</p>
       </motion.div>
 
       <motion.div
@@ -144,11 +152,11 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
             animate={{ x: ['-100%', '100%'] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
           />
-          <span className="text-[10px] text-amber-600 mb-1 relative z-10 font-medium uppercase tracking-wider">Score</span>
+          <span className="text-[10px] text-amber-600 mb-1 relative z-10 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-2xl font-bold text-slate-800 relative z-10">{first ? `${first.average_score}%` : '-'}</span>
         </div>
         <p className="mt-2.5 text-sm text-amber-600 font-bold truncate max-w-[110px] text-center">
-          {first?.display_name || 'TBD'}
+          {first?.display_name || (language === "ar" ? 'غير محدد' : 'TBD')}
         </p>
       </motion.div>
 
@@ -169,16 +177,17 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
           </div>
         </div>
         <div className="w-28 h-24 bg-gradient-to-t from-amber-50 via-white to-white rounded-t-xl border-t-2 border-amber-100 flex flex-col items-center justify-center relative overflow-hidden">
-          <span className="text-[10px] text-amber-600 mb-1 font-medium uppercase tracking-wider">Score</span>
+          <span className="text-[10px] text-amber-600 mb-1 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-lg font-bold text-slate-800">{third ? `${third.average_score}%` : '-'}</span>
         </div>
-        <p className="mt-2.5 text-sm text-amber-700 font-semibold truncate max-w-[90px] text-center">{third?.display_name || 'TBD'}</p>
+        <p className="mt-2.5 text-sm text-amber-700 font-semibold truncate max-w-[90px] text-center">{third?.display_name || (language === "ar" ? 'غير محدد' : 'TBD')}</p>
       </motion.div>
     </div>
   );
 }
 
 function LeaderboardRow({ entry, index, isCurrentUser }: { entry: LeaderboardEntry; index: number; isCurrentUser?: boolean }) {
+  const { language, t, dir } = useLanguage();
   return (
     <motion.div
       variants={itemVariants}
@@ -199,15 +208,15 @@ function LeaderboardRow({ entry, index, isCurrentUser }: { entry: LeaderboardEnt
 
       <div className="flex-1 min-w-0">
         <p className={`font-semibold truncate ${isCurrentUser ? 'text-purple-600' : 'text-slate-800'}`}>
-          {entry.display_name || 'Anonymous'}
+          {entry.display_name || (language === "ar" ? 'مجهول' : 'Anonymous')}
           {isCurrentUser && (
-            <span className="ml-2 text-[10px] text-purple-400 font-medium">(You)</span>
+            <span className="ml-2 text-[10px] text-purple-400 font-medium">{language === "ar" ? "(أنت)" : "(You)"}</span>
           )}
         </p>
         <div className="flex items-center gap-3 mt-1">
           <span className="flex items-center gap-1 text-xs text-slate-400">
             <BookOpen className="w-3 h-3" />
-            {entry.quizzes_completed} {entry.quizzes_completed === 1 ? 'Quiz' : 'Quizzes'} Solved
+            {entry.quizzes_completed} {entry.quizzes_completed === 1 ? (language === "ar" ? 'اختبار محلول' : 'Quiz Solved') : (language === "ar" ? 'اختبارات محلولة' : 'Quizzes Solved')}
           </span>
         </div>
       </div>
@@ -216,13 +225,14 @@ function LeaderboardRow({ entry, index, isCurrentUser }: { entry: LeaderboardEnt
         <p className={`text-lg font-bold ${isCurrentUser ? 'text-purple-600' : 'text-slate-800'}`}>
           {entry.average_score}%
         </p>
-        <p className="text-xs text-slate-400">Monthly Average</p>
+        <p className="text-xs text-slate-400">{language === "ar" ? "المتوسط الشهري" : "Monthly Average"}</p>
       </div>
     </motion.div>
   );
 }
 
 export function MonthlyLeaderboard() {
+  const { language, t, dir } = useLanguage();
   const [selectedStage, setSelectedStage] = useState<string>(ACADEMIC_LEVELS[0]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -264,7 +274,7 @@ export function MonthlyLeaderboard() {
   const top3 = leaderboard.filter(e => e.rank <= 3);
   const rest = leaderboard.filter(e => e.rank > 3);
 
-  const currentMonth = new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  const currentMonth = new Date().toLocaleString(language === "ar" ? 'ar-EG' : 'en-US', { month: 'long', year: 'numeric' });
 
   return (
     <motion.div
@@ -284,7 +294,7 @@ export function MonthlyLeaderboard() {
             </div>
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">
-                Monthly Honor Roll
+                {language === "ar" ? "لوحة الشرف الشهرية" : "Monthly Honor Roll"}
               </h2>
               <p className="text-sm text-slate-500 mt-0.5">
                 {currentMonth}
@@ -304,7 +314,7 @@ export function MonthlyLeaderboard() {
                     : 'text-slate-500 hover:text-slate-800 hover:bg-white hover:border-slate-200 border border-transparent'
                   )}`}
               >
-                {stageLabels[stage] || stage}
+                {language === "ar" ? (stageLabelsAr[stage] || stage) : (stageLabels[stage] || stage)}
               </button>
             ))}
           </div>
@@ -314,7 +324,7 @@ export function MonthlyLeaderboard() {
               <div className="relative">
                 <div className="w-12 h-12 border-[3px] border-purple-200 border-t-purple-600 rounded-full animate-spin" />
               </div>
-              <p className="text-slate-500 text-sm">Loading leaderboard...</p>
+              <p className="text-slate-500 text-sm">{language === "ar" ? "جاري تحميل لوحة الصدارة..." : "Loading leaderboard..."}</p>
             </div>
           ) : isDataEmpty || leaderboard.length === 0 ? (
             <motion.div
@@ -328,15 +338,21 @@ export function MonthlyLeaderboard() {
               >
                 <Trophy className="w-16 h-16 mx-auto mb-4 text-purple-300" />
               </motion.div>
-              <h3 className="text-xl font-bold text-slate-800 mb-2">No Rankings Yet</h3>
+              <h3 className="text-xl font-bold text-slate-800 mb-2">{language === "ar" ? "لا توجد ترتيبات بعد" : "No Rankings Yet"}</h3>
               <p className="text-slate-500 max-w-md mx-auto">
-                No quizzes have been completed this month for{' '}
-                <span className="text-purple-600 font-medium">{selectedStage}</span>.
-                Complete a quiz to claim the top spot!
+                {language === "ar" ? (
+                  <>لم يتم إجراء اختبارات هذا الشهر لمرحلة{' '}
+                  <span className="text-purple-600 font-medium">{selectedStage}</span>.
+                  أكمل اختباراً لتحجز المركز الأول!</>
+                ) : (
+                  <>No quizzes have been completed this month for{' '}
+                  <span className="text-purple-600 font-medium">{selectedStage}</span>.
+                  Complete a quiz to claim the top spot!</>
+                )}
               </p>
               <div className="flex items-center justify-center gap-2 mt-4 text-xs text-purple-600 bg-purple-50 rounded-full px-4 py-2 inline-flex">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Leaderboard resets at the start of each month</span>
+                <span>{language === "ar" ? "تُعاد لوحة الصدارة في بداية كل شهر" : "Leaderboard resets at the start of each month"}</span>
               </div>
             </motion.div>
           ) : (
@@ -366,15 +382,15 @@ export function MonthlyLeaderboard() {
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-6 text-xs text-slate-400">
                 <span className="flex items-center gap-1.5">
                   <TrendingUp className="w-3.5 h-3.5 text-purple-400" />
-                  Ranked by average score percentage
+                  {language === "ar" ? "مرتبة حسب متوسط نسبة الدرجات" : "Ranked by average score percentage"}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Award className="w-3.5 h-3.5 text-purple-400" />
-                  Top 10 students displayed
+                  {language === "ar" ? "عرض أفضل 10 طلاب" : "Top 10 students displayed"}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Zap className="w-3.5 h-3.5 text-purple-400" />
-                  Resets monthly
+                  {language === "ar" ? "تُعاد شهرياً" : "Resets monthly"}
                 </span>
               </div>
             </>

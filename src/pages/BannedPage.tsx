@@ -4,8 +4,11 @@ import { Ban, LogOut, MessageCircle, Send, CheckCircle, Clock } from 'lucide-rea
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
+import { useLanguage } from '../contexts/LanguageContext';
+import { getDateLocale } from '../lib/formatDate';
 
 export function BannedPage() {
+  const { language, t, dir } = useLanguage();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [appealText, setAppealText] = useState('');
@@ -53,11 +56,11 @@ export function BannedPage() {
         created_at: new Date().toISOString(),
       });
       if (error) throw error;
-      toast.success('Your appeal has been submitted successfully');
+      toast.success(language === "ar" ? 'تم إرسال التماسك بنجاح' : 'Your appeal has been submitted successfully');
       setExistingAppeal({ status: 'pending', created_at: new Date().toISOString() });
       setAppealText('');
     } catch (err: any) {
-      toast.error(err.message || 'Failed to submit appeal');
+      toast.error(err.message || (language === "ar" ? 'فشل إرسال التماسك' : 'Failed to submit appeal'));
     } finally {
       setSubmitting(false);
     }
@@ -84,14 +87,14 @@ export function BannedPage() {
           </div>
 
           <h1 className="text-2xl font-bold text-white mb-3">
-            Account Suspended
+            {language === "ar" ? 'الحساب محظور' : 'Account Suspended'}
           </h1>
 
           <p className="text-gray-400 text-sm leading-relaxed mb-8">
-            Your account has been restricted due to violation of platform terms.
+            {language === "ar" ? 'تم تقييد حسابك بسبب انتهاك شروط المنصة.' : 'Your account has been restricted due to violation of platform terms.'}
             <br />
             <span className="text-gray-500 text-xs mt-2 block">
-              You may submit an appeal below to request reinstatement.
+              {language === "ar" ? 'يمكنك إرسال التماس أدناه لطلب استعادة الحساب.' : 'You may submit an appeal below to request reinstatement.'}
             </span>
           </p>
 
@@ -124,17 +127,17 @@ export function BannedPage() {
                       : 'text-red-300'
                   }`}>
                     {existingAppeal.status === 'pending'
-                      ? 'Appeal Under Review'
+                      ? language === "ar" ? 'التماس قيد المراجعة' : 'Appeal Under Review'
                       : existingAppeal.status === 'approved'
-                      ? 'Appeal Approved'
-                      : 'Appeal Rejected'}
+                      ? language === "ar" ? 'تم قبول التماسك' : 'Appeal Approved'
+                      : language === "ar" ? 'تم رفض التماسك' : 'Appeal Rejected'}
                   </span>
                 </div>
                 <p className="text-xs text-gray-400">
-                  Your appeal has been submitted and is currently under review by Admin. You will be notified once a decision is made.
+                  {language === "ar" ? 'تم إرسال التماسك وهو قيد المراجعة حالياً بواسطة الإدارة. سيتم إشعارك فور اتخاذ القرار.' : 'Your appeal has been submitted and is currently under review by Admin. You will be notified once a decision is made.'}
                 </p>
                 <p className="text-[10px] text-gray-500 mt-2">
-                  Submitted: {new Date(existingAppeal.created_at).toLocaleDateString('en-US', {
+                  {language === "ar" ? 'تم الإرسال:' : 'Submitted:'} {new Date(existingAppeal.created_at).toLocaleDateString(getDateLocale(language), {
                     year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
                   })}
                 </p>
@@ -145,7 +148,7 @@ export function BannedPage() {
               <textarea
                 value={appealText}
                 onChange={(e) => setAppealText(e.target.value)}
-                placeholder="Write your appeal explaining why you believe your account should be reinstated..."
+                placeholder={language === "ar" ? 'اكتب التماسك موضحاً لماذا تعتقد أنه يجب استعادة حسابك...' : "Write your appeal explaining why you believe your account should be reinstated..."}
                 rows={4}
                 className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500/50 text-sm resize-none transition-all"
               />
@@ -155,7 +158,7 @@ export function BannedPage() {
                 className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold transition-all"
               >
                 <Send className="w-4 h-4" />
-                {submitting ? 'Submitting...' : 'Submit Appeal / إرسال التماس'}
+                {submitting ? (language === "ar" ? 'جاري الإرسال...' : 'Submitting...') : (language === "ar" ? 'إرسال التماس' : 'Submit Appeal')}
               </button>
             </div>
           )}
@@ -164,7 +167,7 @@ export function BannedPage() {
 
           <div className="space-y-4 mb-8">
             <p className="text-sm text-gray-400 font-medium">
-              Contact Support
+              {language === "ar" ? 'تواصل مع الدعم الفني' : 'Contact Support'}
             </p>
             <div className="grid grid-cols-2 gap-3">
               <a
@@ -174,7 +177,7 @@ export function BannedPage() {
                 className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] hover:bg-[#25D366]/20 hover:border-[#25D366]/50 transition-all text-sm font-semibold"
               >
                 <MessageCircle className="w-4 h-4" />
-                Contact Mr. Mido
+                {language === "ar" ? 'تواصل مع الأستاذ ميدو' : 'Contact Mr. Mido'}
               </a>
               <a
                 href={whatsappNada}
@@ -183,7 +186,7 @@ export function BannedPage() {
                 className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] hover:bg-[#25D366]/20 hover:border-[#25D366]/50 transition-all text-sm font-semibold"
               >
                 <MessageCircle className="w-4 h-4" />
-                Contact Ms. Nada
+                {language === "ar" ? 'تواصل مع الأستاذة ندى' : 'Contact Ms. Nada'}
               </a>
             </div>
           </div>
@@ -195,11 +198,11 @@ export function BannedPage() {
             className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 hover:border-red-500/50 transition-all font-semibold"
           >
             <LogOut className="w-5 h-5" />
-            Logout
+            {language === "ar" ? 'تسجيل الخروج' : 'Logout'}
           </button>
         </div>
         <p className="text-center text-xs text-gray-600 mt-6">
-          Platform Terms & Conditions apply
+          {language === "ar" ? 'شروط وأحكام المنصة سارية' : 'Platform Terms & Conditions apply'}
         </p>
       </div>
     </div>

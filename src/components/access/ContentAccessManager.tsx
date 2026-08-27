@@ -5,6 +5,7 @@ import { useAccessCodes, AccessCode, ContentAccessSettings } from '../../hooks/u
 import { AccessCodeGenerator } from './AccessCodeGenerator';
 import { ConfirmActionModal, CRITICAL_ACTIONS } from '../ui/ConfirmActionModal';
 import toast from 'react-hot-toast';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 function escapeHtml(str: string): string {
   const div = document.createElement('div');
@@ -41,6 +42,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
   files = [],
   summaries = [],
 }) => {
+  const { language, t, dir } = useLanguage();
   const { getContentCodes, removeAccessRequirement, loading, error } = useAccessCodes();
   const [expandedType, setExpandedType] = useState<string | null>(null);
   const [contentSettings, setContentSettings] = useState<Record<string, ContentAccessSettings | null>>({});
@@ -56,13 +58,15 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
     ...summaries.map(s => ({ ...s, type: 'summary' as const })),
   ];
 
-  const contentTypeConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
-    lecture: { label: 'Lectures', color: 'blue', icon: () => null },
-    video: { label: 'Videos', color: 'red', icon: () => null },
-    quiz: { label: 'Quizzes', color: 'purple', icon: () => null },
-    file: { label: 'Files', color: 'green', icon: () => null },
-    summary: { label: 'Summaries', color: 'orange', icon: () => null },
+  const contentTypeConfig: Record<string, { en: string; ar: string; color: string; icon: React.ElementType }> = {
+    lecture: { en: 'Lectures', ar: 'المحاضرات', color: 'blue', icon: () => null },
+    video: { en: 'Videos', ar: 'الفيديوهات', color: 'red', icon: () => null },
+    quiz: { en: 'Quizzes', ar: 'الاختبارات', color: 'purple', icon: () => null },
+    file: { en: 'Files', ar: 'الملفات', color: 'green', icon: () => null },
+    summary: { en: 'Summaries', ar: 'الملخصات', color: 'orange', icon: () => null },
   };
+
+  const getTypeLabel = (ct: string) => language === 'ar' ? contentTypeConfig[ct].ar : contentTypeConfig[ct].en;
 
   const loadContentData = async (contentType: string, contentId: string) => {
     const codes = await getContentCodes(contentType, contentId);
@@ -78,7 +82,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
     const { contentType, contentId } = pendingRemoveAccess;
     const success = await removeAccessRequirement(contentType, contentId);
     if (success) {
-      toast.success('Access code removed successfully');
+      toast.success(language === 'ar' ? 'تمت إزالة رمز الوصول بنجاح' : 'Access code removed successfully');
       setContentSettings(prev => ({
         ...prev,
         [`${contentType}-${contentId}`]: null,
@@ -88,7 +92,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
         [`${contentType}-${contentId}`]: [],
       }));
     } else {
-      toast.error(error || 'An error occurred');
+      toast.error(error || (language === 'ar' ? 'حدث خطأ' : 'An error occurred'));
     }
     setPendingRemoveAccess(null);
   };
@@ -100,21 +104,15 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
   const downloadAllCodesPDF = (contentType: string, contentId: string, contentTitle: string) => {
     const codes = contentCodes[`${contentType}-${contentId}`];
     if (!codes || codes.length === 0) {
-      toast.error('No codes to download');
+      toast.error(language === 'ar' ? 'لا توجد أكواد لتحميلها' : 'No codes to download');
       return;
     }
 
-    const contentTypeArabic = {
-      lecture: 'Lecture',
-      video: 'Video',
-      quiz: 'Quiz',
-      file: 'File',
-      summary: 'Summary',
-    }[contentType];
+    const typeForDoc = language === 'ar' ? contentTypeConfig[contentType].ar : contentTypeConfig[contentType].en;
 
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      toast.error('Popup blocked');
+      toast.error(language === 'ar' ? 'النافذة المنبثقة محظورة' : 'Popup blocked');
       return;
     }
 
@@ -123,7 +121,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
       <html lang="en">
       <head>
         <meta charset="UTF-8">
-        <title>Access Codes - ${escapeHtml(contentTitle)}</title>
+        <title>${language === 'ar' ? 'أكواد الوصول - ' : 'Access Codes - '}${escapeHtml(contentTitle)}</title>
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
           * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -153,49 +151,49 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
       <body>
         <div class="header">
           <div class="platform-name">Masar X Platform</div>
-          <div class="document-title">Access Codes for ${contentTypeArabic}</div>
+          <div class="document-title">${language === 'ar' ? 'أكواد الوصول لـ' : 'Access Codes for'} ${typeForDoc}</div>
           <div style="color: #64748b; margin-top: 5px;">${new Date().toLocaleDateString('ar-EG')}</div>
         </div>
         <div class="content-info">
-          <p><strong>${escapeHtml(contentTypeArabic)} Title:</strong> ${escapeHtml(contentTitle)}</p>
-          ${courseName ? `<p><strong>Course:</strong> ${escapeHtml(courseName)}</p>` : ''}
-          ${unitName ? `<p><strong>Unit:</strong> ${escapeHtml(unitName)}</p>` : ''}
+          <p><strong>${escapeHtml(typeForDoc)} ${language === 'ar' ? 'العنوان:' : 'Title:'}</strong> ${escapeHtml(contentTitle)}</p>
+          ${courseName ? `<p><strong>${language === 'ar' ? 'الكورس:' : 'Course:'}</strong> ${escapeHtml(courseName)}</p>` : ''}
+          ${unitName ? `<p><strong>${language === 'ar' ? 'الوحدة:' : 'Unit:'}</strong> ${escapeHtml(unitName)}</p>` : ''}
         </div>
         <div class="instructions">
-          <h4>Important Instructions for Students:</h4>
+          <h4>${language === 'ar' ? 'تعليمات مهمة للطلاب:' : 'Important Instructions for Students:'}</h4>
           <ul>
-            <li>Each code is assigned to the student named only</li>
-            <li>Do not share the code with anyone else</li>
-            <li>The code is valid for a limited number of uses</li>
-            <li>Enter the code when opening ${contentTypeArabic} to access the content</li>
+            <li>${language === 'ar' ? 'كل رمز مخصص للطالب المذكور اسمه فقط' : 'Each code is assigned to the student named only'}</li>
+            <li>${language === 'ar' ? 'لا تشارك الرمز مع أي شخص آخر' : 'Do not share the code with anyone else'}</li>
+            <li>${language === 'ar' ? 'الرمز صالح لعدد محدود من الاستخدامات' : 'The code is valid for a limited number of uses'}</li>
+            <li>${language === 'ar' ? `أدخل الرمز عند فتح ${typeForDoc} للوصول إلى المحتوى` : `Enter the code when opening ${typeForDoc} to access the content`}</li>
           </ul>
         </div>
         <table class="codes-table">
           <thead>
             <tr>
               <th style="width: 8%;">#</th>
-              <th style="width: 35%;">Student Name</th>
-              <th style="width: 35%;">Code</th>
-              <th style="width: 22%;">Status</th>
+              <th style="width: 35%;">${language === 'ar' ? 'اسم الطالب' : 'Student Name'}</th>
+              <th style="width: 35%;">${language === 'ar' ? 'الرمز' : 'Code'}</th>
+              <th style="width: 22%;">${language === 'ar' ? 'الحالة' : 'Status'}</th>
             </tr>
           </thead>
           <tbody>
             ${codes.map((code, index) => `
               <tr>
                 <td>${index + 1}</td>
-                <td><strong>${escapeHtml(code.studentName || 'Student')}</strong></td>
+                <td><strong>${escapeHtml(code.studentName || (language === 'ar' ? 'طالب' : 'Student'))}</strong></td>
                 <td><span class="code-cell">${escapeHtml(code.code)}</span></td>
-                <td><span class="status-badge ${code.isActive ? 'status-active' : 'status-inactive'}">${code.isActive ? 'Active' : 'Inactive'}</span></td>
+                <td><span class="status-badge ${code.isActive ? 'status-active' : 'status-inactive'}">${code.isActive ? (language === 'ar' ? 'نشط' : 'Active') : (language === 'ar' ? 'غير نشط' : 'Inactive')}</span></td>
               </tr>
             `).join('')}
           </tbody>
         </table>
         <div class="footer">
-          <p>This document is auto-generated from Masar X Platform</p>
-          <p style="margin-top: 5px;">© ${new Date().getFullYear()} Masar X Platform - All rights reserved</p>
+          <p>${language === 'ar' ? 'هذا المستند تم إنشاؤه تلقائياً من منصة Masar X' : 'This document is auto-generated from Masar X Platform'}</p>
+          <p style="margin-top: 5px;">© ${new Date().getFullYear()} Masar X Platform - ${language === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved'}</p>
         </div>
         <div class="no-print" style="margin-top: 30px; text-align: center;">
-          <button onclick="window.print()" style="background: #3b82f6; color: white; border: none; padding: 12px 30px; font-size: 16px; border-radius: 6px; cursor: pointer; font-family: 'Cairo', sans-serif;">Print / Save PDF</button>
+          <button onclick="window.print()" style="background: #3b82f6; color: white; border: none; padding: 12px 30px; font-size: 16px; border-radius: 6px; cursor: pointer; font-family: 'Cairo', sans-serif;">${language === 'ar' ? 'طباعة / حفظ PDF' : 'Print / Save PDF'}</button>
         </div>
       </body>
       </html>
@@ -212,15 +210,15 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
           <Key className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h3 className="font-bold text-gray-900">Access Code Management</h3>
-          <p className="text-sm text-gray-500">Create codes for lectures, videos, and quizzes</p>
+          <h3 className="font-bold text-gray-900">{language === 'ar' ? 'إدارة أكواد الوصول' : 'Access Code Management'}</h3>
+          <p className="text-sm text-gray-500">{language === 'ar' ? 'أنشئ أكواداً للمحاضرات والفيديوهات والاختبارات' : 'Create codes for lectures, videos, and quizzes'}</p>
         </div>
       </div>
 
       {allContent.length === 0 ? (
         <div className="text-center py-8 text-gray-500">
           <AlertCircle className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-          <p>No content in this unit</p>
+          <p>{language === 'ar' ? 'لا يوجد محتوى في هذه الوحدة' : 'No content in this unit'}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -245,13 +243,13 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
                     </div>
                     <div>
                       <p className="font-medium text-gray-900">{content.title}</p>
-                      <p className="text-xs text-gray-500">{typeConfig.label}</p>
+                      <p className="text-xs text-gray-500">{getTypeLabel(content.type)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     {hasCodes && (
                       <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full">
-                        {contentCodes[`${content.type}-${content.id}`].length} code(s)
+                        {contentCodes[`${content.type}-${content.id}`].length} {language === 'ar' ? 'رمز' : 'code(s)'}
                       </span>
                     )}
                     {isExpanded ? <ChevronUp className="w-5 h-5 text-gray-400" /> : <ChevronDown className="w-5 h-5 text-gray-400" />}
@@ -280,7 +278,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
                             className="flex-1"
                           >
                             <Download className="w-4 h-4 mr-2" />
-                            Download All Codes PDF
+                            {language === 'ar' ? 'تحميل جميع الأكواد PDF' : 'Download All Codes PDF'}
                           </Button>
                           <Button
                             onClick={() => handleRemoveCode(content.type, content.id, content.title)}
@@ -305,14 +303,14 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
 
                         {/* Existing Codes List */}
                         <div className="bg-white rounded-lg p-4">
-                          <h5 className="font-medium text-gray-900 mb-3">Current Codes</h5>
+                          <h5 className="font-medium text-gray-900 mb-3">{language === 'ar' ? 'الأكواد الحالية' : 'Current Codes'}</h5>
                           <div className="max-h-40 overflow-y-auto space-y-2">
                             {contentCodes[`${content.type}-${content.id}`].map((code) => (
                               <div key={code.id} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm">
                                 <div>
                                   <p className="font-medium">{code.studentName || code.studentEmail}</p>
                                   <p className="text-xs text-gray-500">
-                                    {code.currentUses} / {code.maxUses} use(s)
+                                    {code.currentUses} / {code.maxUses} {language === 'ar' ? 'استخدامات' : 'use(s)'}
                                   </p>
                                 </div>
                                 <code className={`px-2 py-1 rounded font-mono ${code.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import {
   CheckCircle,
   XCircle,
@@ -49,6 +50,7 @@ interface QuizQuestion {
 }
 
 export default function QuizResultPage() {
+  const { language, t, dir } = useLanguage();
   const { quizId } = useParams<{ quizId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -80,7 +82,7 @@ export default function QuizResultPage() {
           .single();
 
         if (quizError || !quiz) {
-          throw new Error("Quiz not found");
+          throw new Error(language === "ar" ? "لم يتم العثور على الاختبار" : "Quiz not found");
         }
 
         // 2. Fetch display settings
@@ -114,23 +116,32 @@ export default function QuizResultPage() {
             if (new Date() >= releaseTime) {
               resultsAllowed = true;
             } else {
-              message = `Results will be available on ${releaseTime.toLocaleDateString("en-US", {
-                weekday: "long",
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}`;
+              message = language === "ar"
+              ? `ستتوفر النتائج يوم ${releaseTime.toLocaleDateString("ar-EG", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}`
+              : `Results will be available on ${releaseTime.toLocaleDateString("en-US", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}`;
             }
           } else {
-            message = "Results will be available soon. Check back later!";
+            message = language === "ar" ? "ستتوفر النتائج قريباً. تحقق لاحقاً!" : "Results will be available soon. Check back later!";
           }
         } else if (mode === "manual") {
           if (mergedMeta.results_released) {
             resultsAllowed = true;
           } else {
-            message = "Results are being reviewed by your instructor. Check back soon!";
+            message = language === "ar" ? "يتم مراجعة النتائج من قبل مدرسك. تحقق قريباً!" : "Results are being reviewed by your instructor. Check back soon!";
           }
         }
 
@@ -155,7 +166,7 @@ export default function QuizResultPage() {
         if (attemptError) throw attemptError;
 
         if (!attempts || attempts.length === 0) {
-          setError("No attempts found for this quiz.");
+          setError(language === "ar" ? "لم يتم العثور على محاولات لهذا الاختبار." : "No attempts found for this quiz.");
           setLoading(false);
           return;
         }
@@ -173,7 +184,7 @@ export default function QuizResultPage() {
         setQuestions(questionsData || []);
       } catch (err: any) {
         console.error("Error fetching result data:", err);
-        setError(err.message || "Failed to load results");
+        setError(err.message || (language === "ar" ? "فشل تحميل النتائج" : "Failed to load results"));
       } finally {
         setLoading(false);
       }
@@ -187,13 +198,13 @@ export default function QuizResultPage() {
       <div className="min-h-screen bg-gray-50 dark:bg-[#070A0F] flex items-center justify-center p-4">
         <div className="bg-white dark:bg-[#0A0D12] rounded-2xl shadow-lg p-8 text-center max-w-md w-full">
           <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Login Required</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">Please log in to view your quiz results.</p>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{language === "ar" ? "تسجيل الدخول مطلوب" : "Login Required"}</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">{language === "ar" ? "يرجى تسجيل الدخول لعرض نتائج اختبارك." : "Please log in to view your quiz results."}</p>
           <button
             onClick={() => navigate("/login")}
             className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
           >
-            Go to Login
+            {language === "ar" ? "الانتقال إلى تسجيل الدخول" : "Go to Login"}
           </button>
         </div>
       </div>
@@ -205,7 +216,7 @@ export default function QuizResultPage() {
       <div className="min-h-screen bg-gray-50 dark:bg-[#070A0F] flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-400">Loading results...</p>
+          <p className="text-gray-600 dark:text-gray-400">{language === "ar" ? "جاري تحميل النتائج..." : "Loading results..."}</p>
         </div>
       </div>
     );
@@ -218,13 +229,13 @@ export default function QuizResultPage() {
           <div className="w-16 h-16 bg-red-100 dark:bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
             <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
           </div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Error</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{language === "ar" ? "خطأ" : "Error"}</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-6">{error}</p>
           <button
             onClick={() => navigate("/quizzes")}
             className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
           >
-            Back to Quizzes
+            {language === "ar" ? "العودة إلى الاختبارات" : "Back to Quizzes"}
           </button>
         </div>
       </div>
@@ -240,7 +251,7 @@ export default function QuizResultPage() {
             <Lock className="w-10 h-10 text-amber-500 dark:text-amber-400" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
-            Results Not Available Yet
+            {language === "ar" ? "النتائج غير متاحة بعد" : "Results Not Available Yet"}
           </h2>
           <p className="text-gray-600 dark:text-gray-400 mb-8 text-lg">
             {resultsMessage}
@@ -249,7 +260,7 @@ export default function QuizResultPage() {
             onClick={() => navigate("/quizzes")}
             className="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg"
           >
-            Back to Quizzes
+            {language === "ar" ? "العودة إلى الاختبارات" : "Back to Quizzes"}
           </button>
         </div>
       </div>
@@ -287,7 +298,7 @@ export default function QuizResultPage() {
           className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Quizzes
+          {language === "ar" ? "العودة إلى الاختبارات" : "Back to Quizzes"}
         </button>
 
         {/* Quiz Title Card */}
@@ -311,7 +322,7 @@ export default function QuizResultPage() {
               }`}
             >
               {passed ? <CheckCircle className="w-6 h-6" /> : <XCircle className="w-6 h-6" />}
-              {passed ? "PASSED" : "FAILED"}
+              {passed ? (language === "ar" ? "ناجح" : "PASSED") : (language === "ar" ? "راسب" : "FAILED")}
             </div>
           </div>
 
@@ -322,7 +333,7 @@ export default function QuizResultPage() {
                 <Star className="w-8 h-8 text-gold mx-auto mb-3" />
                 <div className="text-5xl font-bold text-gray-900 dark:text-white">{percentage}%</div>
                 <div className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                  {attempt.score} / {attempt.total_questions} correct
+                  {attempt.score} / {attempt.total_questions} {language === "ar" ? "إجابة صحيحة" : "correct"}
                 </div>
               </div>
             </div>
@@ -331,21 +342,21 @@ export default function QuizResultPage() {
               <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
                 <Star className="w-6 h-6 text-gold mx-auto mb-2" />
                 <div className="text-3xl font-bold text-gray-900 dark:text-white">{percentage}%</div>
-                <div className="text-sm text-gray-500 dark:text-gray-400">Accuracy</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">{language === "ar" ? "الدقة" : "Accuracy"}</div>
               </div>
               <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
                 <Target className="w-6 h-6 text-gold mx-auto mb-2" />
                 <div className="text-3xl font-bold text-gray-900 dark:text-white">
                   {attempt.score}/{attempt.total_questions}
                 </div>
-                <div className="text-sm text-gray-500 dark:text-gray-400">Score</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">{language === "ar" ? "الدرجة" : "Score"}</div>
               </div>
               <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
                 <Clock className="w-6 h-6 text-gold mx-auto mb-2" />
                 <div className="text-3xl font-bold text-gray-900 dark:text-white">
                   {Math.floor(attempt.time_taken_seconds / 60)}:{String(attempt.time_taken_seconds % 60).padStart(2, "0")}
                 </div>
-                <div className="text-sm text-gray-500 dark:text-gray-400">Time Taken</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">{language === "ar" ? "الوقت المستغرق" : "Time Taken"}</div>
               </div>
             </div>
           )}
@@ -354,7 +365,7 @@ export default function QuizResultPage() {
         {/* Answer Review */}
         {!showScoreOnly && showFullAnswers && questions.length > 0 && (
           <div className="bg-white dark:bg-[#0A0D12] rounded-2xl shadow-lg border border-gray-200 dark:border-white/[0.06] p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Answer Review</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{language === "ar" ? "مراجعة الإجابات" : "Answer Review"}</h3>
             <div className="space-y-4">
               {questions.map((question, index) => {
                 // Find the user's answer for this question
@@ -364,8 +375,8 @@ export default function QuizResultPage() {
                 const selectedOption = userAnswer?.selected_option;
                 const correctRaw = question.correct_option ?? (question as any).correct_answer;
                 const isCorrect = normalize(selectedOption) === normalize(correctRaw);
-                const chosenOption = selectedOption !== undefined ? question.options[selectedOption] : "No answer";
-                const correctOption = question.options[correctRaw] || "Unknown";
+                const chosenOption = selectedOption !== undefined ? question.options[selectedOption] : (language === "ar" ? "لا إجابة" : "No answer");
+                const correctOption = question.options[correctRaw] || (language === "ar" ? "غير معروف" : "Unknown");
 
                 return (
                   <div
@@ -378,12 +389,12 @@ export default function QuizResultPage() {
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <span className="text-sm font-semibold text-gray-600 dark:text-gray-400">
-                        Q{index + 1}
+                        {language === "ar" ? `س${index + 1}` : `Q${index + 1}`}
                       </span>
                       {isCorrect ? (
-                        <span className="text-xs font-bold text-green-600 dark:text-emerald-400">Correct</span>
+                        <span className="text-xs font-bold text-green-600 dark:text-emerald-400">{language === "ar" ? "صحيح" : "Correct"}</span>
                       ) : (
-                        <span className="text-xs font-bold text-red-600 dark:text-red-400">Incorrect</span>
+                        <span className="text-xs font-bold text-red-600 dark:text-red-400">{language === "ar" ? "خطأ" : "Incorrect"}</span>
                       )}
                     </div>
                     <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
@@ -393,7 +404,7 @@ export default function QuizResultPage() {
                       <div className="mb-2">
                         <QuizImage
                           src={question.image_url}
-                          alt={`Question ${index + 1} illustration`}
+                          alt={language === "ar" ? `رسم توضيحي للسؤال ${index + 1}` : `Question ${index + 1} illustration`}
                           maxHeight="150px"
                         />
                       </div>
@@ -401,16 +412,16 @@ export default function QuizResultPage() {
                     {!isCorrect && (
                       <div className="text-xs space-y-1 mt-2">
                         <div className="text-red-600 dark:text-red-400">
-                          Your answer: {chosenOption}
+                          {language === "ar" ? `إجابتك: ${chosenOption}` : `Your answer: ${chosenOption}`}
                         </div>
                         <div className="text-green-600 dark:text-emerald-400">
-                          Correct answer: {correctOption}
+                          {language === "ar" ? `الإجابة الصحيحة: ${correctOption}` : `Correct answer: ${correctOption}`}
                         </div>
                       </div>
                     )}
                     {question.explanation && (
                       <div className="mt-2 text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-white/[0.03] rounded-lg p-2">
-                        <strong>Explanation:</strong> {question.explanation}
+                        <strong>{language === "ar" ? "التفسير:" : "Explanation:"}</strong> {question.explanation}
                       </div>
                     )}
                   </div>

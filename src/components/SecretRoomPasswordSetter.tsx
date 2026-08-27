@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { Lock, Unlock, Check, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export function SecretRoomPasswordSetter() {
+  const { language, t, dir } = useLanguage();
   const { adminRole } = useAuth();
   const [password, setPassword] = useState('');
   const [current, setCurrent] = useState<string | null>(null);
@@ -42,11 +44,11 @@ export function SecretRoomPasswordSetter() {
       const { error } = await supabase.rpc('set_secret_room_password', { p_password: hashed });
       if (error) throw error;
       setCurrent(hashed);
-      setMessage('✅ Encrypted password saved');
+      setMessage(language === "ar" ? '✅ تم حفظ كلمة المرور المشفرة' : '✅ Encrypted password saved');
       setPassword('');
     } catch (err) {
       console.error(err);
-      setMessage('⚠️ Failed to save password');
+      setMessage(language === "ar" ? '⚠️ فشل حفظ كلمة المرور' : '⚠️ Failed to save password');
     } finally {
       setLoading(false);
     }
@@ -59,14 +61,14 @@ export function SecretRoomPasswordSetter() {
 
   return (
     <div className="bg-[#111111] border border-gray-800 rounded-xl p-6 mb-6">
-      <h3 className="text-xl font-bold text-white mb-2">Set Secret Room Password</h3>
+      <h3 className="text-xl font-bold text-white mb-2">{language === "ar" ? "تعيين كلمة مرور الغرفة السرية" : "Set Secret Room Password"}</h3>
       <p className="text-brand-gray mb-4">
-        {current ? `Current encrypted password: ${current}` : 'No password set yet'}
+        {current ? (language === "ar" ? `كلمة المرور المشفرة الحالية: ${current}` : `Current encrypted password: ${current}`) : (language === "ar" ? 'لم يتم تعيين كلمة مرور بعد' : 'No password set yet')}
       </p>
       <div className="flex gap-2 mb-4">
         <input
           type="text"
-          placeholder="Enter a new password"
+          placeholder={language === "ar" ? "أدخل كلمة مرور جديدة" : "Enter a new password"}
           value={password}
           onChange={e => setPassword(e.target.value)}
           className="flex-1 px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
@@ -76,7 +78,7 @@ export function SecretRoomPasswordSetter() {
           disabled={loading || !password}
           className="px-4 py-2 bg-brand-gold text-black font-bold rounded-lg hover:bg-brand-gold-bright transition"
         >
-          Save
+          {language === "ar" ? "حفظ" : "Save"}
         </button>
       </div>
       {message && (

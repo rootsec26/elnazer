@@ -10,8 +10,10 @@ import {
   NOTIFICATION_LIMITS,
 } from "../constants/notifications";
 import type { Notification } from "../types/database";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export const NotificationDropdown = React.memo(function NotificationDropdown() {
+  const { language, t, dir } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [isMarkingAll, setIsMarkingAll] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -90,19 +92,27 @@ export const NotificationDropdown = React.memo(function NotificationDropdown() {
       <button
         ref={buttonRef}
         onClick={toggleDropdown}
-        className="relative p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
-        title={NOTIFICATION_ACCESSIBILITY.bellButton}
-        aria-label={`${NOTIFICATION_ACCESSIBILITY.bellButton}${
-          unreadCount > 0 ? ` (${unreadCount} new)` : ""
-        }`}
+        className="relative p-2 rounded-md hover:bg-amber-50 transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+        title={language === "ar" ? "الإشعارات" : NOTIFICATION_ACCESSIBILITY.bellButton}
+        aria-label={
+          language === "ar"
+            ? `الإشعارات${unreadCount > 0 ? ` (${unreadCount} جديد)` : ""}`
+            : `${NOTIFICATION_ACCESSIBILITY.bellButton}${
+                unreadCount > 0 ? ` (${unreadCount} new)` : ""
+              }`
+        }
         aria-expanded={isOpen}
         aria-haspopup="dialog"
       >
-        <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+        <Bell className="w-5 h-5 text-slate-500" />
         {unreadCount > 0 && (
           <span
             className={NOTIFICATION_STYLES.badge}
-            aria-label={`${unreadCount} ${NOTIFICATION_ACCESSIBILITY.unreadBadge}`}
+            aria-label={
+              language === "ar"
+                ? `${unreadCount} عدد الإشعارات غير المقروءة`
+                : `${unreadCount} ${NOTIFICATION_ACCESSIBILITY.unreadBadge}`
+            }
           >
             {unreadCount > NOTIFICATION_LIMITS.UNREAD_BADGE_MAX
               ? `${NOTIFICATION_LIMITS.UNREAD_BADGE_MAX}+`
@@ -130,7 +140,7 @@ export const NotificationDropdown = React.memo(function NotificationDropdown() {
               ref={containerRef}
               className={NOTIFICATION_STYLES.container}
               role="dialog"
-              aria-label={NOTIFICATION_ACCESSIBILITY.dropdown}
+              aria-label={language === "ar" ? "قائمة الإشعارات" : NOTIFICATION_ACCESSIBILITY.dropdown}
               aria-modal="true"
               initial={{ opacity: 0, scale: 0.95, y: -20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -145,7 +155,7 @@ export const NotificationDropdown = React.memo(function NotificationDropdown() {
               />
 
               <NotificationList
-                notifications={notifications}
+                notifications={notifications as unknown as Notification[]}
                 loading={loading}
                 onNotificationClick={handleNotificationClick}
                 onNotificationDelete={handleNotificationDelete}
@@ -155,9 +165,9 @@ export const NotificationDropdown = React.memo(function NotificationDropdown() {
                 <div className={NOTIFICATION_STYLES.footer}>
                   <button
                     onClick={() => setIsOpen(false)}
-                    className="w-full py-2 text-base font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 rounded"
+                    className="w-full py-2 text-base font-medium text-slate-500 hover:text-slate-700 bg-amber-50/50 hover:bg-amber-100/60 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
                   >
-                    Close
+                    {language === "ar" ? "إغلاق" : "Close"}
                   </button>
                 </div>
               )}

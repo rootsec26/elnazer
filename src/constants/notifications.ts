@@ -13,15 +13,15 @@ export type NotificationType = typeof NOTIFICATION_TYPES[keyof typeof NOTIFICATI
  * Notification styling configurations
  */
 export const NOTIFICATION_STYLES = {
-  container: 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 max-w-[calc(100vw-2rem)] bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-200/50 dark:border-gray-700/50 z-50 overflow-hidden transition-all duration-300 ease-out',
-  overlay: 'fixed inset-0 bg-black/40 dark:bg-black/60 z-40 transition-opacity duration-300',
-  header: 'p-5 border-b border-gray-200/50 dark:border-gray-700/50 bg-white/50 dark:bg-gray-900/50',
+  container: 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 max-w-[calc(100vw-2rem)] bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-amber-200/60 z-50 overflow-hidden transition-all duration-300 ease-out',
+  overlay: 'fixed inset-0 bg-black/40 z-40 transition-opacity duration-300',
+  header: 'p-5 border-b border-amber-100/70 bg-amber-50/40',
   list: 'max-h-[32rem] overflow-y-auto custom-scrollbar',
-  footer: 'p-4 border-t border-gray-200/50 dark:border-gray-700/50 text-center bg-gray-50/50 dark:bg-gray-800/50',
+  footer: 'p-4 border-t border-amber-100/70 text-center bg-amber-50/40',
   emptyState: 'p-12 text-center flex flex-col items-center justify-center gap-4',
   item: {
-    base: 'p-5 mx-2 my-1 rounded-xl hover:bg-gray-100/80 dark:hover:bg-gray-800/80 cursor-pointer transition-all duration-200 border border-transparent hover:border-gray-200/50 dark:hover:border-gray-700/50 group',
-    unread: 'bg-blue-50/50 dark:bg-blue-900/20 border-blue-100/50 dark:border-blue-800/50',
+    base: 'p-5 mx-2 my-1 rounded-xl hover:bg-amber-50/70 cursor-pointer transition-all duration-200 border border-transparent hover:border-amber-200/60 group',
+    unread: 'bg-amber-50/80 border-amber-200/60',
   },
   badge: 'absolute -top-1 -right-1 bg-gradient-to-br from-red-500 to-pink-600 text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-lg border-2 border-white dark:border-gray-900 animate-in zoom-in duration-300',
 } as const;

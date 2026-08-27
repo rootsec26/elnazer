@@ -9,9 +9,11 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import { useNotifications } from "../hooks/useNotifications";
 import { useNews } from "../hooks/useNews";
 import { News, Database } from "../types/database";
+import { formatDate } from "../lib/formatDate";
 import { AppealFormModal } from "../components/AppealFormModal";
 import { AddNewsModal } from "../components/AddNewsModal";
 
@@ -23,6 +25,7 @@ interface NewsPageProps {
 
 function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
   const { user, isAdmin, adminRole } = useAuth();
+  const { language, t } = useLanguage();
   const { notifyAdmins, notifyAllUsers } = useNotifications();
   const {
     news,
@@ -47,16 +50,16 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
   const canAddNews = adminRole === "admin" || adminRole === "super_admin";
 
   const categories = [
-    { id: "all", label: "All", icon: Newspaper },
+    { id: "all", label: t("news.filterAll"), icon: Newspaper },
     {
       id: "announcement",
-      label: "Important Announcements",
+      label: t("news.filterImportant"),
       icon: AlertTriangle,
     },
-    { id: "update", label: "Updates", icon: Sparkles },
+    { id: "update", label: t("news.filterUpdates"), icon: Sparkles },
     {
       id: "important",
-      label: "Very Important",
+      label: t("news.filterVeryImportant"),
       icon: AlertTriangle,
     },
   ];
@@ -102,7 +105,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
     customCategory: string | null
   ) => {
     if (!newsData.title.trim() || !newsData.content.trim()) {
-      toast.error("Please fill in all required fields");
+      toast.error(t("news.fillFields"));
       return;
     }
 
@@ -114,26 +117,29 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
       }
 
       setShowAddNews(false);
-      toast.success("News added successfully!");
+      toast.success(t("news.addedSuccess"));
 
       // Fire notifications independently — errors here don't affect success
       Promise.all([
         notifyAdmins(
-          "New news needs review",
-          `New news "${createdNews.title}" added of type ${
-            createdNews.type === "announcement"
-              ? "announcement"
-              : createdNews.type === "update"
-              ? "update"
-              : "very important"
-          }`,
+          t("news.newNewsNeedsReview"),
+          t("news.newNewsAdminBody")
+            .replace("{title}", createdNews.title)
+            .replace(
+              "{type}",
+              createdNews.type === "announcement"
+                ? t("news.typeAnnouncement")
+                : createdNews.type === "update"
+                ? t("news.typeUpdate")
+                : t("news.typeVeryImportant")
+            ),
           "admin_submission",
           createdNews.id,
           "news"
         ),
         notifyAllUsers(
-          "New news!",
-          `New news published: "${createdNews.title}"`,
+          t("news.newNewsPublished"),
+          t("news.publishedBody").replace("{title}", createdNews.title),
           "content_published",
           createdNews.id,
           "news"
@@ -141,7 +147,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
       ]).catch((err) => console.error("Notification dispatch failed:", err));
     } catch (error: any) {
       console.error("Error adding news:", error);
-      toast.error(error?.message || "An error occurred while adding news");
+      toast.error(error?.message || t("news.addError"));
     }
   };
 
@@ -151,7 +157,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-brand-gold/20 border-t-brand-gold rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-brand-gray font-bold">
-            Loading news...
+            {t("common.loading")}
           </p>
         </div>
       </div>
@@ -166,13 +172,15 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
         {/* Left Content Container */}
         <div className="max-w-xl z-20 space-y-3 order-1">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-100 px-4 py-1 rounded-full uppercase tracking-wider border border-amber-200">
-            ✦ STAY UPDATED
+            {"✦ " + t("news.badge")}
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold text-[#0F172A] tracking-tight">
-            News & Important <span className="text-purple-600">Announcements</span>
+            {t("news.headingLead")}{" "}
+            <span className="text-purple-600">{t("news.headingAccent")}</span>{" "}
+            {t("news.headingTail")}
           </h1>
           <p className="text-base font-medium text-slate-600 max-w-lg leading-relaxed">
-            Stay up to date with everything that matters in your academic journey ✨
+            {t("news.desc")} ✨
           </p>
           <div className="pt-3">
             {canAddNews && (
@@ -180,7 +188,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                 onClick={() => setShowAddNews(true)}
                 className="inline-flex items-center gap-2 bg-[#0F172A] hover:bg-black text-white font-semibold text-sm px-7 py-3.5 rounded-2xl shadow transition-all cursor-pointer hover:scale-105"
               >
-                ✦ + Add important news
+                ✦ {t("news.addBtn").replace("+ ", "+ ")}
               </button>
             )}
           </div>
@@ -196,7 +204,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
         >
           <img
             src="/ChatGPT Image Aug 3, 2026, 02_42_05 AM.png"
-            alt="News &amp; Announcements Banner"
+            alt={t("news.bannerAlt")}
             className="w-full h-full object-cover object-[70%_15%]"
           />
         </div>
@@ -212,7 +220,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
           <input
             type="text"
-            placeholder="Search news..."
+            placeholder={t("news.searchPlaceholder")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-slate-50/80 border border-slate-200/80 rounded-2xl pl-11 pr-10 py-3 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:bg-white transition-all shadow-2xs"
@@ -228,26 +236,26 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
               onClick={() => setSelectedCategory("all")}
               className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "all" ? "bg-amber-100/80 text-amber-800 border-amber-200/80" : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100"}`}
             >
-              📄 All
+              📄 {t("news.filterAll")}
             </button>
             <button
               onClick={() => setSelectedCategory("announcement")}
               className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "announcement" ? "bg-purple-50 text-purple-700 border-purple-200/60" : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100"}`}
             >
-              ⚠️ Important Announcements
+              ⚠️ {t("news.filterImportant")}
             </button>
             <button
               onClick={() => setSelectedCategory("update")}
               className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "update" ? "bg-indigo-50 text-indigo-700 border-indigo-200/60" : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100"}`}
             >
-              ✨ Updates
+              ✨ {t("news.filterUpdates")}
             </button>
             <button
               onClick={() => setSelectedCategory("important")}
               className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "important" ? "bg-rose-50 text-rose-700 border-rose-200/60" : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100"}`}
             >
               <span className="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1"></span>
-              Very Important
+              {t("news.filterVeryImportant")}
             </button>
           </div>
 
@@ -257,13 +265,13 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
               onChange={(e) => setSortOrder(e.target.value as "latest" | "oldest")}
               className="bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl focus:outline-none cursor-pointer"
             >
-              <option value="latest">Latest</option>
-              <option value="oldest">Oldest</option>
+              <option value="latest">{t("news.sortLatest")}</option>
+              <option value="oldest">{t("news.sortOldest")}</option>
             </select>
             <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60">
               <button
                 onClick={() => setViewMode("grid")}
-                aria-label="Grid view"
+                aria-label={t("news.gridView")}
                 className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "grid"
                     ? "bg-white text-purple-700 shadow-2xs font-bold"
@@ -274,7 +282,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
               </button>
               <button
                 onClick={() => setViewMode("list")}
-                aria-label="List view"
+                aria-label={t("news.listView")}
                 className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "list"
                     ? "bg-white text-purple-700 shadow-2xs font-bold"
@@ -304,17 +312,17 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
             📰
           </div>
           <h3 className="text-lg font-extrabold text-[#1E1B4B]">
-            No news yet
+            {t("news.noNews")}
           </h3>
           <p className="text-xs font-medium text-slate-500 max-w-sm">
-            Try changing your search criteria or be the first to add important news
+            {t("news.noNewsDesc")}
           </p>
           {canAddNews && (
             <button
               onClick={() => setShowAddNews(true)}
               className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs px-6 py-3 rounded-full shadow-md shadow-purple-500/20 transition-all cursor-pointer mt-2"
             >
-              + Add important news
+              {t("news.addBtn")}
             </button>
           )}
         </div>
@@ -356,7 +364,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                     <div className="flex items-center gap-2 mb-2">
                       <Sparkles className="w-4 h-4 text-purple-500" />
                       <span className="text-sm font-medium text-purple-700">
-                        Summary:
+                        {t("news.summary")}
                       </span>
                     </div>
                     <p className="text-sm text-slate-500">
@@ -379,7 +387,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                       className="flex items-center gap-1.5 text-slate-400 hover:text-purple-600 text-xs font-medium transition-colors"
                     >
                       <Flag className="w-3.5 h-3.5" />
-                      <span>Appeal</span>
+                      <span>{t("news.appeal")}</span>
                     </button>
 
                     {(adminRole === "admin" || adminRole === "super_admin") && (
@@ -388,19 +396,15 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                         className="flex items-center gap-1.5 text-slate-400 hover:text-red-400 text-xs font-medium transition-colors"
                       >
                         <Trash className="w-3.5 h-3.5" />
-                        <span>Delete</span>
+                        <span>{t("news.delete")}</span>
                       </button>
                     )}
                   </div>
 
                   <span className="text-xs text-slate-400">
                     {item.created_at
-                      ? new Date(item.created_at).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })
-                      : "Unknown"}
+                      ? formatDate(item.created_at, language)
+                      : t("news.unknown")}
                   </span>
                 </div>
               </div>

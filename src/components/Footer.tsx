@@ -1,7 +1,13 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { Code2 } from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export function Footer() {
-  const message = encodeURIComponent("Hello! I'm interested in learning more about your English courses and available programs. Can you please provide me with more details about the courses, schedules, and fees? Thank you!");
+  const { t, language } = useLanguage();
+  const location = useLocation();
+  const message = encodeURIComponent(
+    t("footer.whatsappMsg") || "Hello! I'm interested in learning more about your English courses and available programs. Can you please provide me with more details about the courses, schedules, and fees? Thank you!"
+  );
   const whatsappMido = `https://wa.me/201003157008?text=${message}`;
   const whatsappNada = `https://wa.me/201095071752?text=${message}`;
 
@@ -23,16 +29,16 @@ export function Footer() {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <span className="text-3xl" aria-hidden="true">📖</span>
-              <span className="text-2xl font-serif font-bold text-amber-800">Al-Nazir</span>
+              <span className="text-2xl font-serif font-bold text-amber-800">{t("brandName")}</span>
             </div>
             <p className="text-xs md:text-sm text-slate-600 leading-relaxed max-w-xs">
-              A premium English learning platform for secondary school students. Master grammar, literature, and communication skills with expert-curated content.
+              {t("footer.brandDesc")}
             </p>
           </div>
 
           {/* Column 2: Quick Links */}
           <div>
-            <h3 className="text-base font-serif font-bold text-amber-800 mb-3">Quick Links</h3>
+            <h3 className="text-base font-serif font-bold text-amber-800 mb-3">{t("footer.quickLinks")}</h3>
             <ul className="space-y-2">
               <li>
                 <Link
@@ -40,7 +46,7 @@ export function Footer() {
                   className="flex items-center gap-2 text-xs md:text-sm text-slate-700 font-medium hover:text-amber-700 transition-colors group"
                 >
                   <span className="text-amber-600" aria-hidden="true">●</span>
-                  <span>Home</span>
+                  <span>{t("nav.home")}</span>
                 </Link>
               </li>
               <li>
@@ -49,7 +55,7 @@ export function Footer() {
                   className="flex items-center gap-2 text-xs md:text-sm text-slate-700 font-medium hover:text-amber-700 transition-colors group"
                 >
                   <span className="text-amber-600" aria-hidden="true">●</span>
-                  <span>News</span>
+                  <span>{t("nav.news")}</span>
                 </Link>
               </li>
               <li>
@@ -58,7 +64,7 @@ export function Footer() {
                   className="flex items-center gap-2 text-xs md:text-sm text-slate-700 font-medium hover:text-amber-700 transition-colors group"
                 >
                   <span className="text-amber-600" aria-hidden="true">●</span>
-                  <span>Subjects</span>
+                  <span>{t("nav.subjects")}</span>
                 </Link>
               </li>
               <li>
@@ -67,7 +73,7 @@ export function Footer() {
                   className="flex items-center gap-2 text-xs md:text-sm text-slate-700 font-medium hover:text-amber-700 transition-colors group"
                 >
                   <span className="text-amber-600" aria-hidden="true">●</span>
-                  <span>Quizzes</span>
+                  <span>{t("nav.quizzes")}</span>
                 </Link>
               </li>
               <li>
@@ -76,7 +82,7 @@ export function Footer() {
                   className="flex items-center gap-2 text-xs md:text-sm text-slate-700 font-medium hover:text-amber-700 transition-colors group"
                 >
                   <span className="text-amber-600" aria-hidden="true">●</span>
-                  <span>Privacy Policy</span>
+                  <span>{t("nav.privacy")}</span>
                 </Link>
               </li>
             </ul>
@@ -84,8 +90,8 @@ export function Footer() {
 
           {/* Column 3: Support & Help */}
           <div className="relative z-10">
-            <h3 className="text-base font-serif font-bold text-amber-800 mb-1">Support & Help</h3>
-            <p className="text-xs text-slate-600 mb-4">Have a question or encountered an issue?</p>
+            <h3 className="text-base font-serif font-bold text-amber-800 mb-1">{t("footer.supportHeading")}</h3>
+            <p className="text-xs text-slate-600 mb-4">{t("footer.supportDesc")}</p>
             <div className="space-y-2.5">
               {/* Mr. Mido Button */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-1.5">
@@ -93,13 +99,13 @@ export function Footer() {
                   href={whatsappMido}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Contact Mr. Mido on WhatsApp"
+                  aria-label={language === "ar" ? "واتساب مستر ميدو" : "WhatsApp Mr. Mido"}
                   className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1da851] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-emerald-500/20 cursor-pointer transition-all duration-200 hover:scale-105"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                   </svg>
-                  <span>WhatsApp Mr. Mido</span>
+                  <span>{language === "ar" ? "واتساب مستر ميدو" : "WhatsApp Mr. Mido"}</span>
                 </a>
               </div>
               {/* Mrs. Nada Button */}
@@ -108,34 +114,39 @@ export function Footer() {
                   href={whatsappNada}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Contact Mrs. Nada on WhatsApp"
+                  aria-label={language === "ar" ? "واتساب ميس ندى" : "WhatsApp Mrs. Nada"}
                   className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1da851] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-emerald-500/20 cursor-pointer transition-all duration-200 hover:scale-105"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                   </svg>
-                  <span>WhatsApp Mrs. Nada</span>
+                  <span>{language === "ar" ? "واتساب ميس ندى" : "WhatsApp Mrs. Nada"}</span>
                 </a>
               </div>
             </div>
           </div>
 
           {/* Column 4: Developed By */}
-          <div>
-            <h3 className="text-base font-serif font-bold text-amber-800 mb-3">Developed By</h3>
-            <div className="space-y-1">
-              <p className="text-xs md:text-sm font-semibold text-slate-800">
-                Developed by <span className="font-bold text-slate-950">Ashraf Omar</span>,
-              </p>
-              <p className="text-xs text-slate-600 font-medium">AI Student</p>
+          <div className="relative rounded-2xl bg-gradient-to-br from-white via-amber-50 to-orange-100 border border-amber-300/60 p-5 shadow-md shadow-amber-500/10 overflow-hidden group transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-0.5">
+            <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-amber-300/40 to-transparent rounded-bl-full" aria-hidden="true" />
+            <div className="flex items-center gap-2 mb-2.5">
+              <Code2 className="text-amber-600 w-4 h-4 inline-block mr-1.5" aria-hidden="true" />
+              <h4 className="text-xs font-semibold uppercase tracking-widest text-amber-800">Developed By</h4>
             </div>
+            <p className="text-xl font-extrabold bg-gradient-to-r from-blue-800 via-blue-600 to-sky-500 bg-clip-text text-transparent leading-snug">
+              Ashraf Omar
+            </p>
+            <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5 mt-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+              AI Student
+            </p>
           </div>
         </div>
 
         {/* Bottom Copyright */}
         <div className="relative border-t border-amber-300/40 pt-4 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs text-slate-600 font-medium">
-            © {new Date().getFullYear()} Al-Nazir English Platform - All Rights Reserved
+            {t("footer.copyright")}
           </p>
         </div>
       </div>

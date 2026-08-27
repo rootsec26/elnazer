@@ -4,12 +4,14 @@ import { supabase } from "../lib/supabase";
 import { getUnitsByGrade } from "../lib/supabase/queries";
 import { motion } from "framer-motion";
 import { useAuth } from "../contexts/AuthContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import AddUnitForm from "../components/admin/AddUnitForm";
 import ManageUnitContent from "../components/admin/ManageUnitContent";
 import { SmartInsightCard } from "../components/SmartInsightCard";
 import { UnitCard } from "../components/UnitCard";
 
 interface LevelInfo {
+  badge?: string;
   title: string;
   subtitle: string;
   description: string;
@@ -39,6 +41,30 @@ const LEVEL_DATA_MAP: Record<string, { badge: string; title: string; subtitle: s
   },
 };
 
+const ARABIC_LEVEL_DATA_MAP: Record<string, { badge: string; title: string; subtitle: string; description: string }> = {
+  "1": {
+    badge: "أولى ثانوي",
+    title: "أولى ثانوي",
+    subtitle: "السنة الأولى من المرحلة الثانوية",
+    description:
+      "ابنِ أساساً قوياً في قواعد اللغة الإنجليزية والمفردات والتركيب الأساسي.",
+  },
+  "2": {
+    badge: "ثانية ثانوي",
+    title: "ثانية ثانوي",
+    subtitle: "السنة الثانية من المرحلة الثانوية",
+    description:
+      "وسّع مهاراتك اللغوية مع القواعد المتوسطة وفهم القراءة والكتابة.",
+  },
+  "3": {
+    badge: "ثالثة ثانوي",
+    title: "ثالثة ثانوي",
+    subtitle: "السنة الثالثة من المرحلة الثانوية (الثانوية العامة)",
+    description:
+      "أتقن الإنجليزية مع الكتابة المتقدمة والتحليل الأدبي واستراتيجيات التحضير للامتحان.",
+  },
+};
+
 const LEVEL_CONFIG: Record<string, { name: string; gradeId: string }> = {
   "1": { name: "1st Secondary", gradeId: "79adb234-73ec-49cc-9e10-11c252c117a4" },
   "2": { name: "2nd Secondary", gradeId: "79adb234-73ec-49cc-9e10-11c252c117a4" },
@@ -47,18 +73,21 @@ const LEVEL_CONFIG: Record<string, { name: string; gradeId: string }> = {
 
 const SECONDARY_LEVELS: Record<string, LevelInfo> = {
   "1st Secondary": {
+    badge: "1ST SECONDARY",
     title: "1st Secondary",
     subtitle: "First Year of Secondary School",
     description:
       "Begin your English journey with foundational grammar, vocabulary, and basic communication skills.",
   },
   "2nd Secondary": {
+    badge: "2ND SECONDARY",
     title: "2nd Secondary",
     subtitle: "Second Year of Secondary School",
     description:
       "Advance your skills with literature appreciation, complex grammatical structures, and expanded vocabulary.",
   },
   "3rd Secondary": {
+    badge: "3RD SECONDARY",
     title: "3rd Secondary",
     subtitle: "Third Year of Secondary School (Thanawya)",
     description:
@@ -70,6 +99,7 @@ export default function LevelPage() {
   const { levelId } = useParams<{ levelId: string }>();
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
+  const { language, t, dir } = useLanguage();
   const [units, setUnits] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddUnit, setShowAddUnit] = useState(false);
@@ -84,6 +114,18 @@ export default function LevelPage() {
     subtitle: `Grade ${levelId} Curriculum`,
     description: "Explore curriculum units and study materials.",
   };
+
+  const currentLevelDisplayMeta =
+    language === "ar" && levelId && ARABIC_LEVEL_DATA_MAP[levelId]
+      ? ARABIC_LEVEL_DATA_MAP[levelId]
+      : language === "ar"
+        ? {
+            badge: `المستوى ${levelId}`,
+            title: `المستوى ${levelId}`,
+            subtitle: `منهج الصف ${levelId}`,
+            description: "استكشف وحدات المنهج والمواد الدراسية.",
+          }
+        : currentLevelMeta;
 
   const fetchUnits = useCallback(async () => {
     if (!levelId) return;
@@ -132,13 +174,13 @@ export default function LevelPage() {
     return (
       <div className="w-full min-h-screen bg-[#FAF8F5] flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-[#1E1B4B] mb-4">Invalid Level</h1>
-          <p className="text-slate-500 mb-6">The requested level does not exist.</p>
+          <h1 className="text-2xl font-bold text-[#1E1B4B] mb-4">{language === "ar" ? "مستوى غير صالح" : "Invalid Level"}</h1>
+          <p className="text-slate-500 mb-6">{language === "ar" ? "المستوى المطلوب غير موجود." : "The requested level does not exist."}</p>
           <button
             onClick={() => navigate("/")}
             className="px-6 py-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl hover:from-violet-700 hover:to-indigo-700 transition-all"
           >
-            Return to Home
+            {language === "ar" ? "العودة للرئيسية" : "Return to Home"}
           </button>
         </div>
       </div>
@@ -163,7 +205,7 @@ export default function LevelPage() {
               onClick={() => navigate("/")}
               className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-purple-700 transition-colors bg-slate-100 px-3.5 py-1.5 rounded-full"
             >
-              ← Back to Home
+              ← {language === "ar" ? "العودة للرئيسية" : "Back to Home"}
             </button>
 
             <div className="flex items-start gap-5 pt-2">
@@ -173,20 +215,20 @@ export default function LevelPage() {
 
               <div className="space-y-1.5">
                 <span className="inline-block bg-purple-100 text-purple-700 text-[10px] font-extrabold uppercase px-3 py-0.5 rounded-full tracking-wider">
-                  ✦ {currentLevelMeta.badge}
+                  ✦ {currentLevelDisplayMeta.badge || currentLevelDisplayMeta.title}
                 </span>
                 <h1 className="text-3xl md:text-4xl font-extrabold text-[#1E1B4B] tracking-tight">
-                  {currentLevelMeta.title}
+                  {currentLevelDisplayMeta.title}
                 </h1>
                 <p className="text-xs text-slate-400 font-semibold">
-                  {currentLevelMeta.subtitle}
+                  {currentLevelDisplayMeta.subtitle}
                 </p>
                 <div className="w-12 h-1 bg-gradient-to-r from-purple-500 to-amber-400 rounded-full my-2" />
               </div>
             </div>
 
             <p className="text-xs md:text-sm text-slate-600 max-w-xl leading-relaxed pt-1 font-medium">
-              {currentLevelMeta.description}
+              {currentLevelDisplayMeta.description}
             </p>
           </div>
 
@@ -213,8 +255,8 @@ export default function LevelPage() {
             📖
           </div>
           <div>
-            <h2 className="text-xl font-extrabold text-[#1E1B4B]">Units</h2>
-            <p className="text-xs text-slate-400 font-medium">{units.length} unit available</p>
+            <h2 className="text-xl font-extrabold text-[#1E1B4B]">{language === "ar" ? "الوحدات" : "Units"}</h2>
+            <p className="text-xs text-slate-400 font-medium">{units.length} {units.length === 1 ? (language === "ar" ? "وحدة متاحة" : "unit available") : (language === "ar" ? "وحدات متاحة" : "units available")}</p>
           </div>
         </div>
 
@@ -223,7 +265,7 @@ export default function LevelPage() {
             onClick={() => setShowAddUnit(true)}
             className="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold text-xs px-5 py-2.5 rounded-2xl shadow-md shadow-purple-500/20 transition-all"
           >
-            <span className="text-base leading-none">+</span> Add Unit
+            <span className="text-base leading-none">+</span> {language === "ar" ? "إضافة وحدة" : "Add Unit"}
           </button>
         )}
       </motion.div>
@@ -245,9 +287,10 @@ export default function LevelPage() {
                 unit={{
                   id: unit.id,
                   unit_number: index + 1,
-                  title: unit.title,
+                  title: unit.title ?? unit.unit_name ?? unit.name,
+                  unit_name: unit.unit_name,
                   description: unit.description,
-                  status: "Not Started",
+                  status: language === "ar" ? "لم يبدأ" : "Not Started",
                   videos_count: unit.videos_count ?? 0,
                   booklets_count: unit.files_count ?? unit.file_count ?? 0,
                   quizzes_count: unit.quizzes_count ?? 0,
@@ -268,16 +311,22 @@ export default function LevelPage() {
           <div className="w-20 h-20 rounded-2xl bg-purple-100 border border-purple-200/60 flex items-center justify-center mb-4">
             <span className="text-3xl">📖</span>
           </div>
-          <p className="text-[#1E1B4B] text-center mb-2 font-bold">No units available yet.</p>
+          <p className="text-[#1E1B4B] text-center mb-2 font-bold">{language === "ar" ? "لا توجد وحدات متاحة بعد." : "No units available yet."}</p>
           <p className="text-slate-500 text-sm text-center">
-            {isAdmin ? 'Click "+ Add Unit" to create the first one.' : "Check back soon for new content."}
+            {isAdmin
+              ? language === "ar"
+                ? 'انقر على "+ إضافة وحدة" لإنشاء أول وحدة.'
+                : 'Click "+ Add Unit" to create the first one.'
+              : language === "ar"
+                ? "ترقب محتوى جديد قريباً."
+                : "Check back soon for new content."}
           </p>
         </motion.div>
       )}
 
       {/* Smart Insight Card */}
       <SmartInsightCard
-        unitTitle={currentLevelMeta.title}
+        unitTitle={currentLevelDisplayMeta.title}
         videoCount={units.reduce((sum, u) => sum + (u.videos_count || u.video_count || 0), 0)}
         quizCount={units.reduce((sum, u) => sum + (u.quizzes_count || u.quiz_count || 0), 0)}
       />
@@ -306,12 +355,14 @@ export default function LevelPage() {
             <span className="text-sm">📢</span>
           </div>
           <div>
-            <h3 className="text-lg font-bold text-[#1E1B4B]">Announcements & Updates</h3>
-            <p className="text-xs text-slate-400 font-medium">Stay informed about new content</p>
+            <h3 className="text-lg font-bold text-[#1E1B4B]">{language === "ar" ? "الإعلانات والتحديثات" : "Announcements & Updates"}</h3>
+            <p className="text-xs text-slate-400 font-medium">{language === "ar" ? "ابقَ على اطلاع بالمحتوى الجديد" : "Stay informed about new content"}</p>
           </div>
         </div>
         <p className="text-sm text-slate-600 leading-relaxed">
-          Stay tuned for new content uploads and important announcements for {currentLevelMeta.title}.
+          {language === "ar"
+            ? `ترقب رفع محتوى جديد وإعلانات مهمة لـ ${currentLevelDisplayMeta.title}.`
+            : `Stay tuned for new content uploads and important announcements for ${currentLevelDisplayMeta.title}.`}
         </p>
       </motion.div>
     </main>

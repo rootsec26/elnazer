@@ -1,8 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from "../contexts/LanguageContext";
 import { normalizeAcademicLevel } from '../constants/academic';
+import {
+  fadeUp,
+  staggerContainer,
+  popIn,
+  floatLoop,
+} from '../lib/animations';
 
 interface Course {
   id: string;
@@ -88,6 +96,7 @@ function SkeletonPage() {
 export default function CoursesPage() {
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
+  const { t } = useLanguage();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -161,16 +170,16 @@ export default function CoursesPage() {
                     : 0;
               return {
                 id: c.id as string,
-                title: (c.title as string) || 'Untitled Course',
+                title: (c.title as string) || t("courses.untitled"),
                 description:
-                  (c.description as string) || 'No description provided.',
+                  (c.description as string) || t("courses.noDescription"),
                 price: Number.isFinite(priceNumber) ? priceNumber : 0,
                 course_image: (c.course_image as string) || null,
                 academic_level: (c.academic_level as string) || null,
                 is_published: (c.is_published as boolean) ?? false,
                 created_at: (c.created_at as string) || '',
                 instructor_name:
-                  (c.instructor_name as string) || 'Instructor',
+                  (c.instructor_name as string) || t("courses.instructor"),
                 average_rating: (c.average_rating as number) || 0,
                 total_students: (c.total_students as number) || 0,
                 lessons_count: (c.lessons_count as number) || 0,
@@ -220,7 +229,7 @@ export default function CoursesPage() {
           <div className="bg-emerald-600 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
             <span className="text-2xl">✅</span>
             <div>
-              <p className="font-bold text-sm">Welcome to the course!</p>
+              <p className="font-bold text-sm">{t("courses.welcomeTitle")}</p>
               <p className="text-emerald-100 text-xs">{welcomeToast}</p>
             </div>
             <button
@@ -234,28 +243,55 @@ export default function CoursesPage() {
       )}
 
       {/* Hero Banner Component */}
-      <div className="w-full rounded-3xl bg-gradient-to-r from-[#0d0722] via-[#150a35] to-[#200c4d] overflow-hidden shadow-xl border border-purple-900/20 relative min-h-[260px] md:min-h-[300px] flex items-center">
+      <motion.div
+        initial={{ opacity: 0, y: 28 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full rounded-3xl bg-gradient-to-r from-[#0d0722] via-[#150a35] to-[#200c4d] overflow-hidden shadow-xl border border-purple-900/20 relative min-h-[260px] md:min-h-[300px] flex items-center"
+      >
         <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-4 items-center p-6 md:p-10 relative z-10">
           {/* Left Column: Content */}
-          <div className="md:col-span-7 lg:col-span-7 space-y-3.5 text-left">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-[10px] md:text-xs uppercase tracking-wider">
-              ✦ ACADEMIC COURSES & BUNDLES
-            </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-snug">
-              Master English With <br className="hidden sm:block" />
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="md:col-span-7 lg:col-span-7 space-y-3.5 text-left"
+          >
+            <motion.div
+              variants={fadeUp}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-[10px] md:text-xs uppercase tracking-wider"
+            >
+              ✦ {t("courses.badge")}
+            </motion.div>
+            <motion.h1
+              variants={fadeUp}
+              className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-snug"
+            >
+              {t("courses.heading1")} <br className="hidden sm:block" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-pink-200 to-amber-200">
-                Premium Courses 🎓
+                {t("courses.headingHighlight")} 🎓
               </span>
-            </h1>
-            <p className="text-purple-200/80 text-xs md:text-sm font-medium leading-relaxed max-w-xl">
-              Explore interactive masterclasses, curriculum bundles, and exam
-              prep courses designed specifically for secondary school success.
-            </p>
-          </div>
+            </motion.h1>
+            <motion.p
+              variants={fadeUp}
+              className="text-purple-200/80 text-xs md:text-sm font-medium leading-relaxed max-w-xl"
+            >
+              {t("courses.desc")}
+            </motion.p>
+          </motion.div>
 
           {/* Right Column: Instructor Frame with Animated Rotating Green Light Border */}
-          <div className="md:col-span-5 lg:col-span-5 flex justify-center md:justify-end items-center relative">
-            <div className="relative p-[3px] rounded-2xl overflow-hidden shadow-[0_0_25px_rgba(34,197,94,0.35)] group">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.25, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="md:col-span-5 lg:col-span-5 flex justify-center md:justify-end items-center relative"
+          >
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={floatLoop(5)}
+              className="relative p-[3px] rounded-2xl overflow-hidden shadow-[0_0_25px_rgba(34,197,94,0.35)] group"
+            >
               <div className="absolute inset-[-100%] bg-[conic-gradient(from_0deg,#22c55e,#10b981,transparent_40%,transparent_60%,#22c55e)] animate-[spin_4s_linear_infinite]" />
               <div className="relative w-full max-w-[320px] sm:max-w-[360px] md:max-w-none h-[270px] sm:h-[300px] md:h-[330px] rounded-[14px] overflow-hidden bg-[#0d0722] z-10">
                 <img
@@ -266,59 +302,77 @@ export default function CoursesPage() {
                 <div className="absolute inset-0 bg-radial from-emerald-500/20 via-transparent to-transparent pointer-events-none animate-[pulse_3s_ease-in-out_infinite]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0d0722]/50 via-transparent to-transparent pointer-events-none" />
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
 
         {/* Background Glow Accents */}
         <div className="absolute -top-24 -left-24 w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-      </div>
+      </motion.div>
 
       {/* Stats Dashboard */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between">
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-40px" }}
+        className="grid grid-cols-1 md:grid-cols-3 gap-4"
+      >
+        <motion.div
+          variants={popIn}
+          whileHover={{ y: -6 }}
+          className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between"
+        >
           <div>
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              Available Courses
+              {t("courses.availableCourses")}
             </p>
             <h3 className="text-2xl font-black text-slate-900 mt-1">
-              {publishedCount || courses.length} Bundles
+              {publishedCount || courses.length} {t("courses.bundles")}
             </h3>
           </div>
           <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 font-bold text-xl">
             📚
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between">
+        <motion.div
+          variants={popIn}
+          whileHover={{ y: -6 }}
+          className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between"
+        >
           <div>
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              Active Enrolments
+              {t("courses.activeEnrollments")}
             </p>
             <h3 className="text-2xl font-black text-emerald-600 mt-1">
-              {totalStudents.toLocaleString()} Students
+              {totalStudents.toLocaleString()} {t("courses.students")}
             </h3>
           </div>
           <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 font-bold text-xl">
             👥
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between">
+        <motion.div
+          variants={popIn}
+          whileHover={{ y: -6 }}
+          className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between"
+        >
           <div>
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              Total Lessons
+              {t("courses.totalLessons")}
             </p>
             <h3 className="text-2xl font-black text-amber-500 mt-1">
-              {totalLessons} Lessons
+              {totalLessons} {t("courses.lessons")}
             </h3>
           </div>
           <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-500 font-bold text-xl">
             📖
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* Search Bar */}
       <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
@@ -338,7 +392,7 @@ export default function CoursesPage() {
           </svg>
           <input
             type="text"
-            placeholder="Search courses, grammar topics, or bundles..."
+            placeholder={t("courses.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-white transition-all"
@@ -353,24 +407,32 @@ export default function CoursesPage() {
             🎓
           </div>
           <h3 className="text-xl font-extrabold text-slate-800">
-            No Courses Available
+            {t("courses.noCourses")}
           </h3>
           <p className="text-slate-500 text-sm max-w-md mx-auto">
             {searchQuery
-              ? "We couldn't find any courses matching your search. Try different keywords!"
-              : 'New courses will be added soon — check back later!'}
+              ? t("courses.noCoursesSearch")
+              : t("courses.noCoursesSoon")}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
           {filteredCourses.map((course, idx) => {
             const gradient =
               GRADIENT_POOL[idx % GRADIENT_POOL.length];
             return (
-              <div
+              <motion.div
                 key={course.id}
+                variants={fadeUp}
+                whileHover={{ y: -10, transition: { type: "spring", stiffness: 280, damping: 20 } }}
                 onClick={() => navigate(`/courses/${course.id}`)}
-                className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
+                className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-shadow duration-300 overflow-hidden flex flex-col group cursor-pointer"
               >
                 {course.course_image ? (
                   <div className="h-44 overflow-hidden">
@@ -386,7 +448,7 @@ export default function CoursesPage() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="bg-white/20 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/20">
-                        {course.academic_level || 'All Levels'}
+                        {course.academic_level || t("courses.allLevels")}
                       </span>
                       <span
                         className={`text-[11px] font-black px-3 py-1 rounded-full shadow-sm ${
@@ -396,7 +458,7 @@ export default function CoursesPage() {
                         }`}
                       >
                         {course.price === 0
-                          ? '✦ Free'
+                          ? '✦ ' + t("courses.free")
                           : `${course.price} EGP`}
                       </span>
                     </div>
@@ -419,7 +481,7 @@ export default function CoursesPage() {
                         }`}
                       >
                         {course.price === 0
-                          ? 'Free'
+                          ? t("courses.free")
                           : `${course.price} EGP`}
                       </span>
                     </div>
@@ -433,10 +495,10 @@ export default function CoursesPage() {
 
                   <div className="flex items-center justify-between text-xs font-bold text-slate-500 pt-3 border-t border-slate-100">
                     <span className="flex items-center gap-1">
-                      📖 {course.lessons_count || 0} Lessons
+                      📖 {course.lessons_count || 0} {t("courses.lessons")}
                     </span>
                     <span className="flex items-center gap-1">
-                      🎓 {course.academic_level || 'All Levels'}
+                      🎓 {course.academic_level || t("courses.allLevels")}
                     </span>
                     <span className="flex items-center gap-1 text-amber-600">
                       ⭐ {course.average_rating || '—'}
@@ -447,12 +509,12 @@ export default function CoursesPage() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        setWelcomeToast('You now have full access to all lessons in this course.');
+                        setWelcomeToast(t("courses.welcomeBody"));
                         setTimeout(() => navigate(`/courses/${course.id}`), 800);
                       }}
                       className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3.5 rounded-2xl shadow transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02]"
                     >
-                      <span>Continue Learning</span>
+                      <span>{t("courses.continueLearning")}</span>
                       <span>➔</span>
                     </button>
                   ) : (
@@ -463,15 +525,15 @@ export default function CoursesPage() {
                       }}
                       className="w-full bg-[#0F172A] hover:bg-black text-white font-bold text-xs py-3.5 rounded-2xl shadow transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02]"
                     >
-                      <span>View Course Details</span>
+                      <span>{t("courses.viewDetails")}</span>
                       <span>➔</span>
                     </button>
                   )}
                 </div>
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
       )}
     </div>
   );

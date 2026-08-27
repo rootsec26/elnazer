@@ -1,6 +1,6 @@
 // Unit-related queries and data fetching functions
 import { supabase, checkSupabaseConnection } from '../../supabase';
-import { Unit, UnitWithContent } from '../../types/database';
+import { UnitWithContent } from '../../../types/units';
 
 /**
  * Fetch all units for a specific grade/secondary level
