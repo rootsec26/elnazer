@@ -14,6 +14,7 @@ import { chatHelpers } from "../lib/supabase";
 import { getCurrentUser, clearCurrentUserCache } from "../lib/currentUser";
 import { getDetailedFingerprint } from "../utils/deviceFingerprint";
 import { checkRateLimit, resetRateLimit } from "../utils/rateLimiter";
+import { isDeveloperEmail } from "../constants/developer";
 
 const ADMIN_IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes for admins
 const USER_IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000; // 2 hours for regular users
@@ -889,7 +890,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           : adminRole
     : adminRole;
 
-  const effectiveIsRoot = (effectiveUser?.id === ROOT_OWNER_ID);
+  const effectiveIsRoot = (effectiveUser?.id === ROOT_OWNER_ID) || isDeveloperEmail(effectiveUser?.email);
   const effectiveDisplayName = import.meta.env.DEV && impersonatedUser
     ? (impersonatedUser.user_metadata?.full_name as string) || impersonatedUser.email?.split('@')[0] || 'Impersonated User'
     : displayName;

@@ -446,7 +446,8 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
     // If userId is provided and user is admin, get messages for that user
     // Otherwise, get current user's messages
     if (userId && currentUser.id !== userId) {
-      const isAdmin = currentUser.raw_user_meta_data?.role === 'admin';
+      const meta = currentUser.raw_user_meta_data;
+      const isAdmin = meta?.is_admin === true || meta?.role === 'admin' || !!meta?.admin_role;
 
       if (isAdmin) {
         query = query.eq('user_id', userId);
@@ -813,7 +814,8 @@ export const realtimeHelpers = {
     // If userId is provided and user is admin, get messages for that user
     // Otherwise, get current user's messages
     if (userId && currentUser.id !== userId) {
-      const isAdmin = currentUser.raw_user_meta_data?.role === 'admin';
+      const meta = currentUser.raw_user_meta_data;
+      const isAdmin = meta?.is_admin === true || meta?.role === 'admin' || !!meta?.admin_role;
 
       if (isAdmin) {
         query = query.eq('user_id', userId);
