@@ -152,10 +152,8 @@ export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
     useEffect(() => {
         // Only fetch when session is established (not null)
         if (session !== null) {
-            console.log("[useQuizzes] Session established, fetching quizzes");
             fetchQuizzes();
         } else {
-            console.log("[useQuizzes] No session, skipping quiz fetch");
             setQuizzes([]);
             setLoading(false);
         }

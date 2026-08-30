@@ -178,6 +178,12 @@ export const Header: React.FC<NavbarProps> = () => {
 
           {user && (
             <div className="flex flex-col gap-2 pt-2 border-t border-slate-100">
+              {(user?.role === 'admin' || user?.role === 'super_admin' || isAdmin) && (
+                <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 bg-amber-500/10 text-amber-700 font-bold rounded-2xl hover:bg-amber-500/20 transition-all text-sm">
+                  <ShieldAlert className="w-5 h-5 text-amber-600"/>
+                  <span>{language === 'ar' ? 'لوحة التحكم' : 'Dashboard'}</span>
+                </Link>
+              )}
               <Link to="/profile" className="p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm">
                 {t("nav.profile")}
               </Link>

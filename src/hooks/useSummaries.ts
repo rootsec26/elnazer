@@ -149,13 +149,11 @@ export function useSummaries() {
     }
   };
 
-  useEffect(() => {
+    useEffect(() => {
     // Only fetch when session is established (not null)
     if (session !== null) {
-      console.log("[useSummaries] Session established, fetching summaries");
       fetchSummaries();
     } else {
-      console.log("[useSummaries] No session, skipping summary fetch");
       setSummaries([]);
       setLoading(false);
     }

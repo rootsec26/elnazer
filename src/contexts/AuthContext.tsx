@@ -351,6 +351,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setAdminRole(null);
               return;
             }
+
+            // SAFETY NET: Verify profile exists for sign-in events.
+            // Catches edge cases where a Supabase auth user exists but no
+            // platform profile was created (e.g. failed trigger, orphaned auth).
+            // Only on SIGNED_IN/INITIAL_SESSION — not on TOKEN_REFRESHED.
+            if (event !== "TOKEN_REFRESHED") {
+              const hasProfile = await checkProfileExists(currentUser.id);
+              if (!hasProfile) {
+                console.warn("No profile found for user on", event, "- signing out:", currentUser.email || currentUser.id);
+                await supabase.auth.signOut({ scope: "local" });
+                clearAllSessionData();
+                setUser(null);
+                setSession(null);
+                setDisplayName(null);
+                setAvatarUrl(null);
+                setAcademicLevelVerified(null);
+                setIsAdmin(false);
+                setIsAdminLoading(false);
+                setAdminRole(null);
+                return;
+              }
+            }
           }
 
           // Stamp forensic-grade device fingerprint in background
@@ -588,6 +610,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  // Check if a user has a profile in the profiles table.
+  // Used to prevent login for users who don't have a registered account.
+  const checkProfileExists = useCallback(async (userId: string): Promise<boolean> => {
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("id", userId)
+        .limit(1);
+      if (error) throw error;
+      return !!data?.length;
+    } catch {
+      // On error, deny login (fail closed) to prevent unauthorized access
+      return false;
+    }
+  }, []);
+
   const checkBanStatus = useCallback(async (): Promise<BanStatus | null> => {
     try {
       const currentUser = await getCurrentUser();
@@ -633,8 +672,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Clear rate limit on successful login
     resetRateLimit('login');
     
-    // Check if user is banned (before 2FA check)
     if (data.user) {
+      // CRITICAL: Verify that a profile exists for this user before allowing login.
+      // This prevents users who only have a Supabase auth record (e.g. from a
+      // failed OAuth auto-signup or orphaned auth user) from accessing the platform.
+      const hasProfile = await checkProfileExists(data.user.id);
+      if (!hasProfile) {
+        await supabase.auth.signOut({ scope: 'local' });
+        clearAllSessionData();
+        throw new Error("الحساب غير موجود. يرجى إنشاء حساب جديد أولاً / No account found. Please sign up first.");
+      }
+
+      // Check if user is banned
       const { data: banData, error: banError } = await supabase.rpc('check_student_ban_status', {
         p_student_id: data.user.id
       });
