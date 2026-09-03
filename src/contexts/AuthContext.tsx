@@ -843,7 +843,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // mode query param is a redundant fallback in case the OAuth dance ever
     // lands in a fresh tab/context.
     const redirectUrl = new URL(`${window.location.origin}/auth/v1/callback`);
-    redirectUrl.searchParams.set("mode", authMode);
+    redirectUrl.searchParams.set("auth_mode", authMode);
     try {
       sessionStorage.setItem("auth_mode", authMode);
     } catch {

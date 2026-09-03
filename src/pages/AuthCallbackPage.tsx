@@ -60,7 +60,7 @@ export default function AuthCallbackPage() {
     // cleanup); the redirect URL's `mode` query param is the fallback.
     // Anything unmarked defaults to "signin" (strict: block unregistered emails).
     const resolveAuthMode = (): "signin" | "signup" => {
-      const urlMode = new URLSearchParams(window.location.search).get("mode");
+      const urlMode = new URLSearchParams(window.location.search).get("auth_mode");
       let storedMode: string | null = null;
       try {
         storedMode = sessionStorage.getItem(AUTH_MODE_KEY);
