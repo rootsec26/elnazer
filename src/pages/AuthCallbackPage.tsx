@@ -58,7 +58,7 @@ export default function AuthCallbackPage() {
     // /signup (signup). sessionStorage is the primary carrier (it survives the
     // same-tab Google redirect and cannot be stripped by Supabase's URL
     // cleanup); the redirect URL's `mode` query param is the fallback.
-    // Anything unmarked defaults to "signup" (legacy permissive behavior).
+    // Anything unmarked defaults to "signin" (strict: block unregistered emails).
     const resolveAuthMode = (): "signin" | "signup" => {
       const urlMode = new URLSearchParams(window.location.search).get("mode");
       let storedMode: string | null = null;
@@ -67,8 +67,8 @@ export default function AuthCallbackPage() {
       } catch {
         // best-effort
       }
-      if (urlMode === "signin" || storedMode === "signin") return "signin";
-      return "signup";
+      if (urlMode === "signup" || storedMode === "signup") return "signup";
+      return "signin";
     };
 
     // Is this email a registered platform account? profiles is the platform's
@@ -144,18 +144,28 @@ export default function AuthCallbackPage() {
           ),
         ]);
         if (resolved === null) {
-          console.warn("Profile validation timed out; allowing sign-in.");
+          console.warn("Profile validation timed out; blocking sign-in for safety.");
+          try {
+            await supabase.auth.signOut();
+          } catch {
+            // Best-effort revoke
+          }
           clearAuthMode();
-          goHome();
+          window.location.replace("/signup?notRegistered=1");
           return;
         }
         exists = resolved.found;
       } catch {
-        // DB validation failed unexpectedly — fail OPEN so legitimate existing
-        // users are never stranded by a transient error.
-        console.error("Profile existence check failed; allowing sign-in:", session.user?.email || session.user?.id);
+        // DB validation failed — block sign-in so unregistered users cannot
+        // bypass the gate via a transient error.
+        console.error("Profile existence check failed; blocking sign-in:", session.user?.email || session.user?.id);
+        try {
+          await supabase.auth.signOut();
+        } catch {
+          // Best-effort revoke
+        }
         clearAuthMode();
-        goHome();
+        window.location.replace("/signup?notRegistered=1");
         return;
       }
 
