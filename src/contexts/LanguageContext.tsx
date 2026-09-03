@@ -47,6 +47,7 @@ export type TranslationKey =
   | "auth.dontHaveAccount"
   | "auth.signUpLink"
   | "auth.notRegistered"
+  | "auth.alreadyRegistered"
   // ── Actions ──
   | "actions.qr"
   | "actions.scanQr"
@@ -452,6 +453,7 @@ export const translations: Record<Language, Translations> = {
     "auth.dontHaveAccount": "Don't have an account? ",
     "auth.signUpLink": "Sign up",
     "auth.notRegistered": "Account not found. Please sign up first.",
+    "auth.alreadyRegistered": "An account with this email already exists. Please sign in.",
     // ── Actions ──
     "actions.qr": "QR",
     "actions.scanQr": "Scan QR to open platform",
@@ -896,6 +898,7 @@ export const translations: Record<Language, Translations> = {
     "auth.dontHaveAccount": "ليس لديك حساب؟ ",
     "auth.signUpLink": "إنشاء حساب",
     "auth.notRegistered": "هذا الحساب غير موجود، يرجى إنشاء حساب جديد أولاً.",
+    "auth.alreadyRegistered": "لديك حساب بالفعل على المنصة. يرجى تسجيل الدخول.",
     // ── Actions ──
     "actions.qr": "QR",
     "actions.scanQr": "امسح الرمز لفتح المنصة",

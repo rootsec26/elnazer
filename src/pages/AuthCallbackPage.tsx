@@ -186,6 +186,25 @@ export default function AuthCallbackPage() {
         return;
       }
 
+      // Existing profile during a SIGN-UP → block re-registration, redirect
+      // to sign-in so the user doesn't create a duplicate account.
+      if (mode === "signup" && exists) {
+        setStatus(
+          language === "ar"
+            ? "لديك حساب بالفعل على المنصة. جاري تحويلك لصفحة تسجيل الدخول..."
+            : "An account with this email already exists. Redirecting to sign in..."
+        );
+        try {
+          await supabase.auth.signOut();
+        } catch {
+          // Best-effort revoke
+        }
+        clearAuthMode();
+        window.location.replace("/login?alreadyRegistered=1");
+        return;
+      }
+
+      // New user during SIGN-UP → create their profile record.
       if (mode === "signup" && !exists) {
         try {
           await ensureGoogleProfile(session.user);

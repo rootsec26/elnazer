@@ -43,6 +43,7 @@ function LoginPage({ onNavigate }: LoginPageProps) {
   // this banner remains here as a defensive safety net for any legacy/edge
   // redirects that still land on /login.
   const notRegistered = searchParams.get("notRegistered") === "1";
+  const alreadyRegistered = searchParams.get("alreadyRegistered") === "1";
 
   // Navigation on login is handled by the auth state listener (hard reload via window.location.href)
   // to ensure a clean application mount and avoid stale state.
@@ -85,6 +86,13 @@ function LoginPage({ onNavigate }: LoginPageProps) {
           <div data-testid="not-registered-flash" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-800">
             <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
             {t("auth.notRegistered")}
+          </div>
+        )}
+
+        {alreadyRegistered && (
+          <div data-testid="already-registered-flash" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-800">
+            <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
+            {t("auth.alreadyRegistered")}
           </div>
         )}
 
