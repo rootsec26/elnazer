@@ -43,7 +43,7 @@ export function StudentCard({ student, isSelected, onClick, compact = false }: S
       >
         <div className="flex items-center gap-3">
           {student.avatar ? (
-            <img src={student.avatar} alt={student.name} className="w-10 h-10 rounded-full" />
+            <img src={student.avatar} alt={student.name} className="w-10 h-10 rounded-full" loading="lazy" />
           ) : (
             <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
               <User className="w-5 h-5 text-gray-500" />
@@ -75,7 +75,7 @@ export function StudentCard({ student, isSelected, onClick, compact = false }: S
     >
       <div className="flex items-start gap-4">
         {student.avatar ? (
-          <img src={student.avatar} alt={student.name} className="w-16 h-16 rounded-full object-cover" />
+          <img src={student.avatar} alt={student.name} className="w-16 h-16 rounded-full object-cover" loading="lazy" />
         ) : (
           <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white text-xl font-bold">
             {student.name.charAt(0)}

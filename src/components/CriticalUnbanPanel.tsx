@@ -524,7 +524,7 @@ export function CriticalUnbanPanel() {
                 >
                   <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center shrink-0 border border-red-500/20">
                     {s.avatar_url ? (
-                      <img src={s.avatar_url} alt="" className="w-full h-full rounded-full object-cover" />
+                      <img src={s.avatar_url} alt="" className="w-full h-full rounded-full object-cover" loading="lazy" />
                     ) : (
                       <User className="w-5 h-5 text-red-400" />
                     )}
