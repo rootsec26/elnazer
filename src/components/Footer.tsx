@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Code2, ExternalLink } from "lucide-react";
+import { Code2 } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 
 export function Footer() {
@@ -127,28 +127,50 @@ export function Footer() {
           </div>
 
           {/* Column 4: Developed By */}
-          <div className="relative rounded-2xl bg-gradient-to-br from-white via-amber-50 to-orange-100 border border-amber-300/60 p-5 shadow-md shadow-amber-500/10 overflow-hidden group transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-1">
-            <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-amber-300/40 to-transparent rounded-bl-full" aria-hidden="true" />
+          <div className="space-y-3">
+             {/* Ashraf Omar Card */}
+             <div className="relative rounded-2xl bg-gradient-to-br from-white via-amber-50 to-orange-100 border border-amber-300/60 p-5 shadow-md shadow-amber-500/10 overflow-hidden group transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-1">
+               <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-amber-300/40 to-transparent rounded-bl-full" aria-hidden="true" />
+               <div className="flex items-center gap-2 mb-2.5">
+                 <Code2 className="text-amber-600 w-4 h-4 inline-block mr-1.5" aria-hidden="true" />
+                 <h4 className="text-xs font-semibold uppercase tracking-widest text-amber-800">Developed By</h4>
+               </div>
+               <p className="text-xl font-extrabold bg-gradient-to-r from-blue-800 via-blue-600 to-sky-500 bg-clip-text text-transparent leading-snug">
+                 Ashraf Omar
+               </p>
+               <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5 mt-1.5">
+                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+                 AI Student
+               </p>
+             </div>
+
+            {/* Portfolio Button */}
             <a
               href="https://rootsec26.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
-              title="View Portfolio"
-              className="absolute top-3 right-3 p-1.5 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all duration-300 hover:scale-110 hover:shadow-md hover:shadow-blue-500/20 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 w-fit px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer transition-all duration-300 hover:scale-105
+                bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600
+                text-white
+                shadow-md shadow-indigo-500/20
+                hover:shadow-lg hover:shadow-indigo-500/30
+                ring-1 ring-indigo-200/50
+                backdrop-blur-sm
+                relative overflow-hidden"
             >
-              <ExternalLink className="w-4 h-4" />
+              <span className="relative flex items-center gap-1.5">
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+                <span>{language === "ar" ? "🌐 البورتفوليو" : "🌐 Portfolio"}</span>
+                <svg className="w-3 h-3 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M7 17L17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </span>
             </a>
-            <div className="flex items-center gap-2 mb-2.5">
-              <Code2 className="text-amber-600 w-4 h-4 inline-block mr-1.5" aria-hidden="true" />
-              <h4 className="text-xs font-semibold uppercase tracking-widest text-amber-800">Developed By</h4>
-            </div>
-            <p className="text-xl font-extrabold bg-gradient-to-r from-blue-800 via-blue-600 to-sky-500 bg-clip-text text-transparent leading-snug">
-              Ashraf Omar
-            </p>
-            <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5 mt-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-              AI Student
-            </p>
           </div>
         </div>
 
