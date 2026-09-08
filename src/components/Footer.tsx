@@ -127,7 +127,12 @@ export function Footer() {
           </div>
 
           {/* Column 4: Developed By */}
-          <div className="relative rounded-2xl bg-gradient-to-br from-white via-amber-50 to-orange-100 border border-amber-300/60 p-5 shadow-md shadow-amber-500/10 overflow-hidden group transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-0.5">
+          <a
+            href="https://rootsec26.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block relative rounded-2xl bg-gradient-to-br from-white via-amber-50 to-orange-100 border border-amber-300/60 p-5 shadow-md shadow-amber-500/10 overflow-hidden group transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-1 cursor-pointer"
+          >
             <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-amber-300/40 to-transparent rounded-bl-full" aria-hidden="true" />
             <div className="flex items-center gap-2 mb-2.5">
               <Code2 className="text-amber-600 w-4 h-4 inline-block mr-1.5" aria-hidden="true" />
@@ -140,7 +145,7 @@ export function Footer() {
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
               AI Student
             </p>
-          </div>
+          </a>
         </div>
 
         {/* Bottom Copyright */}
