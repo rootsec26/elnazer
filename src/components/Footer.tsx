@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Code2 } from "lucide-react";
+import { Code2, ExternalLink } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 
 export function Footer() {
@@ -127,13 +127,17 @@ export function Footer() {
           </div>
 
           {/* Column 4: Developed By */}
-          <a
-            href="https://rootsec26.vercel.app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block relative rounded-2xl bg-gradient-to-br from-white via-amber-50 to-orange-100 border border-amber-300/60 p-5 shadow-md shadow-amber-500/10 overflow-hidden group transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-1 cursor-pointer"
-          >
+          <div className="relative rounded-2xl bg-gradient-to-br from-white via-amber-50 to-orange-100 border border-amber-300/60 p-5 shadow-md shadow-amber-500/10 overflow-hidden group transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-1">
             <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-amber-300/40 to-transparent rounded-bl-full" aria-hidden="true" />
+            <a
+              href="https://rootsec26.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="View Portfolio"
+              className="absolute top-3 right-3 p-1.5 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all duration-300 hover:scale-110 hover:shadow-md hover:shadow-blue-500/20 cursor-pointer"
+            >
+              <ExternalLink className="w-4 h-4" />
+            </a>
             <div className="flex items-center gap-2 mb-2.5">
               <Code2 className="text-amber-600 w-4 h-4 inline-block mr-1.5" aria-hidden="true" />
               <h4 className="text-xs font-semibold uppercase tracking-widest text-amber-800">Developed By</h4>
@@ -145,7 +149,7 @@ export function Footer() {
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
               AI Student
             </p>
-          </a>
+          </div>
         </div>
 
         {/* Bottom Copyright */}
