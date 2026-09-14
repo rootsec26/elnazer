@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Code2 } from "lucide-react";
+import { Code2, Github } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 
 export function Footer() {
@@ -144,33 +144,57 @@ export function Footer() {
                </p>
              </div>
 
-            {/* Portfolio Button */}
-            <a
-              href="https://rootsec26.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 w-fit px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer transition-all duration-300 hover:scale-105
-                bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600
-                text-white
-                shadow-md shadow-indigo-500/20
-                hover:shadow-lg hover:shadow-indigo-500/30
-                ring-1 ring-indigo-200/50
-                backdrop-blur-sm
-                relative overflow-hidden"
-            >
-              <span className="relative flex items-center gap-1.5">
-                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="2" y1="12" x2="22" y2="12" />
-                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                </svg>
-                <span>{language === "ar" ? "🌐 البورتفوليو" : "🌐 Portfolio"}</span>
+            {/* Buttons Row */}
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Portfolio Button */}
+              <a
+                href="https://rootsec26.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 w-fit px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer transition-all duration-300 hover:scale-105
+                  bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600
+                  text-white
+                  shadow-md shadow-indigo-500/20
+                  hover:shadow-lg hover:shadow-indigo-500/30
+                  ring-1 ring-indigo-200/50
+                  backdrop-blur-sm
+                  relative overflow-hidden"
+              >
+                <span className="relative flex items-center gap-1.5">
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="2" y1="12" x2="22" y2="12" />
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                  </svg>
+                  <span>{language === "ar" ? "🌐 البورتفوليو" : "🌐 Portfolio"}</span>
+                  <svg className="w-3 h-3 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M7 17L17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </span>
+              </a>
+
+              {/* GitHub Button */}
+              <a
+                href="https://github.com/rootsec26"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 w-fit px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer transition-all duration-300 hover:scale-105
+                  bg-slate-800 hover:bg-slate-700
+                  text-white
+                  shadow-md shadow-slate-500/20
+                  hover:shadow-lg hover:shadow-slate-500/30
+                  ring-1 ring-slate-600/50
+                  backdrop-blur-sm"
+              >
+                <Github className="w-3.5 h-3.5 shrink-0" />
+                <span>{language === "ar" ? "تابع على GitHub" : "Follow GitHub"}</span>
                 <svg className="w-3 h-3 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M7 17L17 7" />
                   <path d="M7 7h10v10" />
                 </svg>
-              </span>
-            </a>
+              </a>
+            </div>
           </div>
         </div>
 
