@@ -17,12 +17,14 @@ window.addEventListener('unhandledrejection', (event) => {
   console.error('Unhandled promise rejection:', event.reason);
 });
 
-// Unregister any existing service workers in development to prevent reload loops
-if (import.meta.env.DEV && "serviceWorker" in navigator) {
+// Unregister any existing service workers to prevent stale cache issues
+if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then((registrations) => {
     for (const registration of registrations) {
       registration.unregister();
-      console.log("Unregistered service worker in dev mode:", registration);
+      if (import.meta.env.DEV) {
+        console.log("Unregistered service worker:", registration);
+      }
     }
   });
 }
