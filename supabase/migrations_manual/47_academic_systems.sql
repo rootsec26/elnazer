@@ -31,11 +31,11 @@ ALTER TABLE public.grades ADD COLUMN IF NOT EXISTS system TEXT NOT NULL DEFAULT 
 
 -- صفوف grades الحالية (1st/2nd/3rd Secondary) النظام 'general' مضاف تلقائياً
 -- rows الجديدة للأنظمة الأخرى:
-INSERT INTO public.grades (name, system) VALUES
-  ('Azhari 1st Secondary','azhari'),
-  ('Azhari 2nd Secondary','azhari'),
-  ('Azhari 3rd Secondary','azhari'),
-  ('Baccalaureate 2nd Secondary','baccalaureate')
+INSERT INTO public.grades (name, slug, system) VALUES
+  ('Azhari 1st Secondary', 'azhari-1st-secondary', 'azhari'),
+  ('Azhari 2nd Secondary', 'azhari-2nd-secondary', 'azhari'),
+  ('Azhari 3rd Secondary', 'azhari-3rd-secondary', 'azhari'),
+  ('Baccalaureate 2nd Secondary', 'baccalaureate-2nd-secondary', 'baccalaureate')
 ON CONFLICT (name) DO NOTHING;
 
 -- --------------------------------------------------------------------------
