@@ -26,13 +26,8 @@ ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS academic_system TEXT NOT NU
 -- --------------------------------------------------------------------------
 -- 3) توسيع جدول grades لدعم الأنظمة الأربعة
 -- --------------------------------------------------------------------------
--- إضافة عمود system إذا لم يكن موجوداً ( Migration لاحق)
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_columns WHERE tablename = 'grades' AND columnname = 'system') THEN
-    ALTER TABLE public.grades ADD COLUMN system TEXT NOT NULL DEFAULT 'general';
-  END IF;
-END$$;
+-- adding system column to grades table
+ALTER TABLE public.grades ADD COLUMN IF NOT EXISTS system TEXT NOT NULL DEFAULT 'general';
 
 -- صفوف grades الحالية (1st/2nd/3rd Secondary) النظام 'general' مضاف تلقائياً
 -- rows الجديدة للأنظمة الأخرى:
