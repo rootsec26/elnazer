@@ -54,6 +54,7 @@ export type Database = {
           avatar_url: string | null
           email: string | null
           academic_level: string | null
+          academic_system: string | null
           website: string | null
         }
         Insert: {
@@ -65,6 +66,7 @@ export type Database = {
           avatar_url?: string | null
           email?: string | null
           academic_level?: string | null
+          academic_system?: string | null
           website?: string | null
         }
         Update: {
@@ -76,6 +78,7 @@ export type Database = {
           avatar_url?: string | null
           email?: string | null
           academic_level?: string | null
+          academic_system?: string | null
           website?: string | null
         }
       }
@@ -86,6 +89,7 @@ export type Database = {
           subject: string
           year: string
           department: string
+          system: string
           content: string
           pdf_url: string | null
           contributor_name: string | null
@@ -100,6 +104,7 @@ export type Database = {
           subject: string
           year: string
           department: string
+          system?: string
           content: string
           pdf_url?: string | null
           contributor_name?: string | null
@@ -114,6 +119,7 @@ export type Database = {
           subject?: string
           year?: string
           department?: string
+          system?: string
           content?: string
           pdf_url?: string | null
           contributor_name?: string | null
@@ -239,6 +245,7 @@ export type Database = {
           unit_name: string | null
           grade_id: string | null
           unit_id: string | null
+          system: string | null
           status: string
           duration_seconds: number | null
           expires_at: string | null
@@ -283,6 +290,7 @@ export type Database = {
           anti_cheat_tab_switch_limit?: number | null
           shuffle_questions?: boolean | null
           max_attempts?: number | null
+          system?: string | null
         }
         Update: {
           id?: string
@@ -298,6 +306,7 @@ export type Database = {
           secondary_level?: string | null
           unit_name?: string | null
           grade_id?: string | null
+          system?: string | null
           unit_id?: string | null
           status?: string
           duration_seconds?: number | null
@@ -748,6 +757,7 @@ export type Database = {
           is_published: boolean
           created_at: string
           updated_at: string
+          system: string
         }
         Insert: {
           id?: string
@@ -758,6 +768,7 @@ export type Database = {
           is_published?: boolean
           created_at?: string
           updated_at?: string
+          system?: string
         }
         Update: {
           id?: string
@@ -768,6 +779,7 @@ export type Database = {
           is_published?: boolean
           created_at?: string
           updated_at?: string
+          system?: string
         }
       }
       enrollments: {
@@ -905,6 +917,7 @@ export type Database = {
           duration: number | null
           order_index: number
           secondary_level: string
+          system: string
           unit_name: string
           created_at: string
           updated_at: string
@@ -918,6 +931,7 @@ export type Database = {
           duration?: number | null
           order_index?: number
           secondary_level: string
+          system: string
           unit_name: string
           created_at?: string
           updated_at?: string
@@ -931,6 +945,7 @@ export type Database = {
           duration?: number | null
           order_index?: number
           secondary_level?: string
+          system?: string
           unit_name?: string
           created_at?: string
           updated_at?: string
@@ -947,6 +962,7 @@ export type Database = {
           file_size: number | null
           order_index: number
           secondary_level: string
+          system: string
           unit_name: string
           created_at: string
           updated_at: string
@@ -961,6 +977,7 @@ export type Database = {
           file_size?: number | null
           order_index?: number
           secondary_level: string
+          system: string
           unit_name: string
           created_at?: string
           updated_at?: string
@@ -975,6 +992,7 @@ export type Database = {
           file_size?: number | null
           order_index?: number
           secondary_level?: string
+          system?: string
           unit_name?: string
           created_at?: string
           updated_at?: string
