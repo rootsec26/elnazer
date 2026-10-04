@@ -39,6 +39,7 @@ import { PremiumHero } from "../components/PremiumHero";
 import { FeatureCards } from "../components/FeatureCards";
 import { SummaryWithRatings } from "../types/database";
 import { normalizeAcademicLevel } from "../constants/academic";
+import { ChooseLevelSection } from "../components/home/ChooseLevelSection";
 
 interface HomePageProps {
   onNavigate: (page: string, id?: string) => void;
@@ -251,55 +252,7 @@ function HomePage({ onNavigate }: HomePageProps) {
     setEditingSummary(null);
   };
 
-  const levelCards = [
-    {
-      id: "1",
-      level: t("home.level1"),
-      description: t("home.level1Desc"),
-      badge: t("home.level1Badge"),
-      badgeClass: "bg-blue-50 text-blue-700 border border-blue-200/80 text-[11px] font-extrabold px-3 py-1 rounded-full",
-      icon: School3DGlass,
-      glow: "bg-blue-400/40",
-      buttonBg: "bg-gradient-to-r from-sky-400 to-blue-500 hover:from-blue-500 hover:to-blue-600",
-      arrowColor: "text-blue-600",
-      titleHover: "group-hover:text-blue-600",
-      borderHover: "hover:border-blue-300/80 hover:shadow-blue-500/10",
-      faint: "school",
-      faintColor: "#3b82f6",
-    },
-    {
-      id: "2",
-      level: t("home.level2"),
-      description: t("home.level2Desc"),
-      badge: t("home.level2Badge"),
-      badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-extrabold px-3 py-1 rounded-full",
-      icon: Book3DGlass,
-      glow: "bg-emerald-400/40",
-      buttonBg: "bg-gradient-to-r from-emerald-400 to-green-500 hover:from-green-500 hover:to-emerald-600",
-      arrowColor: "text-emerald-600",
-      titleHover: "group-hover:text-emerald-600",
-      borderHover: "hover:border-emerald-300/80 hover:shadow-emerald-500/10",
-      faint: "book",
-      faintColor: "#10b981",
-    },
-    {
-      id: "3",
-      level: t("home.level3"),
-      description: t("home.level3Desc"),
-      badge: t("home.level3Badge") + " 🎓",
-      badgeClass: "bg-amber-50 text-amber-800 border border-amber-300/80 text-[11px] font-extrabold px-3 py-1 rounded-full shadow-sm",
-      icon: GraduationCap3DGlass,
-      glow: "bg-amber-400/40",
-      buttonBg: "bg-gradient-to-r from-amber-400 to-orange-500 hover:from-orange-500 hover:to-amber-600",
-      arrowColor: "text-amber-600",
-      titleHover: "group-hover:text-amber-600",
-      borderHover: "hover:border-amber-300/80 hover:shadow-amber-500/10",
-      faint: "trophy",
-      faintColor: "#f59e0b",
-    },
-  ];
-
-  const handleLevelClick = (levelId: string) => {
+  const handleSupportClick = () => {
     onNavigate(`level`, levelId);
   };
 
@@ -651,112 +604,12 @@ function HomePage({ onNavigate }: HomePageProps) {
         </motion.div>
 
         {/* ── Study Levels Section ── */}
-        <div className="relative pt-12 pb-6">
-          {/* Ambient colorful glow behind the glass cards */}
-          <div className="pointer-events-none absolute inset-x-0 top-32 -z-10 flex justify-center">
-            <div className="h-72 w-full max-w-5xl rounded-full bg-gradient-to-r from-blue-200/50 via-emerald-100/60 to-amber-200/50 blur-3xl" />
-          </div>
-
-          <div className="mb-10 text-center md:mb-12">
-            {/* Golden starry sparkles + main title */}
-            <div className="flex items-center justify-center gap-4 sm:gap-7">
-              <span className="relative flex-shrink-0">
-                <TitleSparkle className="h-7 w-7 sm:h-9 sm:w-9 text-amber-400" />
-                <TitleSparkle className="absolute -top-3 -right-2 h-3.5 w-3.5 text-amber-300/80" />
-                <span className="absolute -bottom-2 -left-3 h-2 w-2 rounded-full bg-amber-300/70" />
-              </span>
-              <h2 className="text-3xl font-black leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[44px]">
-                {t("home.chooseLevel")}{" "}
-                <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent">
-                  {t("home.chooseLevelHighlight")}
-                </span>
-              </h2>
-              <span className="relative flex-shrink-0">
-                <TitleSparkle className="h-7 w-7 sm:h-9 sm:w-9 text-amber-400" />
-                <TitleSparkle className="absolute -top-3 -left-2 h-3.5 w-3.5 text-amber-300/80" />
-                <span className="absolute -bottom-2 -right-3 h-2 w-2 rounded-full bg-amber-300/70" />
-              </span>
-            </div>
-            <p className="mx-auto mt-4 max-w-3xl text-base text-slate-500 sm:text-lg">
-              {t("home.chooseLevelDesc")}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
-            {levelCards.map((card, index) => (
-              <motion.div
-                key={card.level}
-                onClick={() => handleLevelClick(card.id)}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.55, delay: index * 0.1 }}
-                whileHover={{ y: -10 }}
-                className={`group relative cursor-pointer overflow-hidden rounded-[28px] border border-white/70 bg-white/70 p-7 shadow-[inset_0_2px_8px_rgba(255,255,255,0.75),0_14px_34px_rgba(15,23,42,0.10)] backdrop-blur-xl transition-all duration-300 hover:shadow-[inset_0_2px_8px_rgba(255,255,255,0.85),0_24px_56px_rgba(15,23,42,0.16)] sm:p-8 ${card.borderHover}`}
-              >
-                {/* Glass shine / highlights */}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/60 via-white/10 to-transparent" />
-                <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/50 blur-2xl" />
-                <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent" />
-
-                {/* Diagonal shine sweep on hover */}
-                <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-[900ms] ease-out bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12" />
-
-                {/* Faint themed background art */}
-                <FaintArt type={card.faint} color={card.faintColor} />
-
-                {/* Academic metadata badge — top right */}
-                <div className="relative z-10 flex justify-end">
-                  <span className={`inline-flex items-center ${card.badgeClass}`}>
-                    {card.badge}
-                  </span>
-                </div>
-
-                {/* Large 3D glass icon — top center (gently floating) */}
-                <div className="relative z-10 mt-2 flex justify-center">
-                  <motion.div
-                    animate={{ y: [0, -8, 0] }}
-                    transition={{ duration: 3.5 + index * 0.6, repeat: Infinity, ease: "easeInOut" }}
-                    className="relative h-40 w-40"
-                  >
-                    <motion.div
-                      animate={{ opacity: [0.35, 0.65, 0.35], scale: [1, 1.12, 1] }}
-                      transition={{ duration: 3.5 + index * 0.6, repeat: Infinity, ease: "easeInOut" }}
-                      className={`absolute inset-3 rounded-full blur-2xl ${card.glow}`}
-                    />
-                    <div className="relative h-full w-full">
-                      <card.icon />
-                    </div>
-                  </motion.div>
-                </div>
-
-                <h3
-                  className={`relative z-10 mt-5 text-center text-2xl font-extrabold tracking-tight text-slate-900 transition-colors duration-300 ${card.titleHover}`}
-                >
-                  {card.level}
-                </h3>
-                <p className="relative z-10 mt-2 text-center text-sm leading-relaxed text-slate-500">
-                  {card.description}
-                </p>
-
-                {/* Access Materials button */}
-                <div className="relative z-10 mt-7">
-                  <button
-                    type="button"
-                    className={`flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:shadow-xl active:scale-[0.97] ${card.buttonBg}`}
-                  >
-                    <span>{t("home.accessMaterials")}</span>
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm">
-                      <ArrowRight
-                        className={`h-3.5 w-3.5 ${card.arrowColor} transition-transform duration-300 group-hover:translate-x-0.5`}
-                      />
-                    </span>
-                  </button>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+        <ChooseLevelSection
+          onNavigate={onNavigate}
+          onSelect={(systemId, gradeId) => {
+            onNavigate(`level`, `${systemId}-${gradeId}`);
+          }}
+        />
 
         {/* ── Featured Summaries Section ── */}
         <div className="space-y-4 pt-4">

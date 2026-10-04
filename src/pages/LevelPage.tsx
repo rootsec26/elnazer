@@ -5,6 +5,7 @@ import { getUnitsByGrade } from "../lib/supabase/queries";
 import { motion } from "framer-motion";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
+import { parseRouteId, buildRouteId } from "../../constants/systems";
 import AddUnitForm from "../components/admin/AddUnitForm";
 import ManageUnitContent from "../components/admin/ManageUnitContent";
 import { SmartInsightCard } from "../components/SmartInsightCard";
@@ -104,32 +105,41 @@ export default function LevelPage() {
   const [loading, setLoading] = useState(true);
   const [showAddUnit, setShowAddUnit] = useState(false);
 
-  const levelConfig = levelId ? LEVEL_CONFIG[levelId] : null;
-  const decodedLevel = levelConfig?.name || "";
-  const levelInfo = SECONDARY_LEVELS[decodedLevel as keyof typeof SECONDARY_LEVELS];
+  // Parse composite route ID (e.g., "azhari-2", "general-1") or legacy ID ("1", "2", "3")
+  const parsedRoute = levelId ? parseRouteId(levelId) : null;
+  const systemId = parsedRoute?.systemId || "general";
+  const gradeId = parsedRoute?.gradeId || "1";
+  const isLegacyRoute = !parsedRoute; // "1", "2", "3" without dash
 
-  const currentLevelMeta = levelInfo || LEVEL_DATA_MAP[levelId || "3"] || {
-    badge: `LEVEL ${levelId}`,
-    title: `Level ${levelId}`,
-    subtitle: `Grade ${levelId} Curriculum`,
+  // If legacy route, convert to general system
+  const effectiveSystemId = isLegacyRoute ? "general" : systemId;
+  const effectiveGradeId = isLegacyRoute ? levelId! : gradeId;
+
+  // Build display route ID for navigation/back button
+  const displayRouteId = buildRouteId(effectiveSystemId, effectiveGradeId);
+
+const currentLevelMeta = levelInfo || LEVEL_DATA_MAP[effectiveGradeId] || {
+    badge: `LEVEL ${effectiveGradeId}`,
+    title: `Grade ${effectiveGradeId}`,
+    subtitle: `Grade ${effectiveGradeId} Curriculum`,
     description: "Explore curriculum units and study materials.",
   };
 
   const currentLevelDisplayMeta =
-    language === "ar" && levelId && ARABIC_LEVEL_DATA_MAP[levelId]
-      ? ARABIC_LEVEL_DATA_MAP[levelId]
+    language === "ar" && levelId && ARABIC_LEVEL_DATA_MAP[effectiveGradeId]
+      ? ARABIC_LEVEL_DATA_MAP[effectiveGradeId]
       : language === "ar"
         ? {
-            badge: `المستوى ${levelId}`,
-            title: `المستوى ${levelId}`,
-            subtitle: `منهج الصف ${levelId}`,
+            badge: `المستوى ${effectiveGradeId}`,
+            title: `المستوى ${effectiveGradeId}`,
+            subtitle: `منهج الصف ${effectiveGradeId}`,
             description: "استكشف وحدات المنهج والمواد الدراسية.",
           }
         : currentLevelMeta;
 
   const fetchUnits = useCallback(async () => {
-    if (!levelId) return;
-    const levelName = LEVEL_DATA_MAP[levelId]?.title || decodedLevel;
+    if (!effectiveSystemId) return;
+    const levelName = getContentLevel(effectiveSystemId, effectiveGradeId as "1" | "2" | "3");
 
     // Preferred path: getUnitsByGrade returns each unit augmented with dynamic
     // content counts (videos_count, files_count, quizzes_count) keyed on unit_id.
@@ -149,14 +159,15 @@ export default function LevelPage() {
     const { data, error } = await supabase
       .from("units")
       .select("*")
-      .eq("secondary_level", levelName);
+      .eq("secondary_level", levelName)
+      .eq("system", effectiveSystemId);
     if (error) {
       console.error("Error fetching units:", error);
     } else {
       setUnits(data || []);
     }
     setLoading(false);
-  }, [levelId, decodedLevel]);
+  }, [effectiveSystemId, effectiveGradeId]);
 
   useEffect(() => {
     fetchUnits();
