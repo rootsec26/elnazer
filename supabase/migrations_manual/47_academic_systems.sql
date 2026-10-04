@@ -105,7 +105,7 @@ END$$;
 
 CREATE INDEX IF NOT EXISTS idx_units_system_level ON public.units(system, secondary_level);
 CREATE INDEX IF NOT EXISTS idx_course_videos_system_level ON public.course_videos(system, secondary_level);
-CREATE INDEX IF NOT EXISTS idx_course_summaries_system_year ON public.course_summaries(system, year);
+CREATE INDEX IF NOT EXISTS idx_course_summaries_system_year ON public.course_summaries(system, secondary_level);
 CREATE INDEX IF NOT EXISTS idx_quizzes_system_level ON public.quizzes(system, secondary_level);
 CREATE INDEX IF NOT EXISTS idx_summaries_system_year ON public.summaries(system, year);
 CREATE INDEX IF NOT EXISTS idx_courses_system ON public.courses(system);
