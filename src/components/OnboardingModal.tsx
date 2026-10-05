@@ -176,8 +176,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex items-center justify-center p-4"
-        style={{ background: "rgba(5,5,5,0.97)", backdropFilter: "blur(12px)" }}
+        className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/20 backdrop-blur-md"
       >
         <motion.div
           key="onboarding-card"
@@ -185,29 +184,21 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.9, opacity: 0, y: 20 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          className="w-full max-w-lg overflow-hidden rounded-2xl"
-          style={{
-            background: "linear-gradient(135deg, #111111 0%, #0a0a0a 100%)",
-            border: "1px solid rgba(245,158,11,0.3)",
-            boxShadow: "0 0 80px rgba(245,158,11,0.08), 0 25px 50px rgba(0,0,0,0.8)",
-          }}
+          className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl border border-slate-200/60"
         >
-          <div
-            className="p-6 text-center border-b"
-            style={{ borderColor: "rgba(245,158,11,0.15)", background: "rgba(245,158,11,0.03)" }}
-          >
+          <div className="p-6 text-center border-b border-slate-100 bg-slate-50/50">
             <motion.div
               animate={{ rotate: [0, -5, 5, 0] }}
               transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-              className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-brand-gold/10 border border-brand-gold/30 flex items-center justify-center"
+              className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-purple-50 border border-purple-200/60 flex items-center justify-center"
             >
               <span className="text-3xl">🎓</span>
             </motion.div>
-            <h2 className="text-2xl font-bold text-white mb-2">
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">
               {language === "ar" ? "مرحباً بك في " : "Welcome to "}
-              <span className="font-extrabold tracking-tight bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm font-sans">{language === "ar" ? "الناظر" : "Al-Nazir"}</span>!
+              <span className="font-extrabold tracking-tight bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">{language === "ar" ? "الناظر" : "Al-Nazir"}</span>!
             </h2>
-            <p className="text-brand-gray text-sm leading-relaxed">
+            <p className="text-slate-600 text-sm leading-relaxed">
               {step === "system"
                 ? (language === "ar" ? "اختر النظام الدراسي الخاص بك" : "Select your academic system")
                 : (language === "ar" ? "اختر سنتك الدراسية" : "Select your academic year")}
@@ -219,8 +210,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               <motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mb-4 p-3 rounded-lg text-sm text-red-400 text-center"
-                style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)" }}
+                className="mb-4 p-3 rounded-lg text-sm text-red-600 text-center bg-red-50 border border-red-200"
               >
                 {error}
               </motion.div>
@@ -247,22 +237,24 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                           whileHover={{ scale: 1.01 }}
                           whileTap={{ scale: 0.99 }}
                           onClick={() => handleSystemSelect(system.id)}
-                          className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 bg-gradient-to-r ${
-                            isSelected ? system.color + " " + system.border.split(" ")[1].replace("hover:", "") : "from-transparent to-transparent border-gray-800 hover:border-gray-600"
-                          } ${system.border}`}
+                          className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 ${
+                            isSelected
+                              ? "border-purple-600 bg-purple-50/80 shadow-sm"
+                              : "border-slate-200/80 bg-slate-50/80 hover:bg-slate-100/80 hover:border-slate-300"
+                          }`}
                         >
-                          <div className={`w-12 h-12 rounded-xl ${isSelected ? system.iconBg : "bg-gray-800/50"} flex items-center justify-center shrink-0 transition-colors`}>
-                            <Icon className={`w-6 h-6 ${isSelected ? system.iconColor : "text-gray-500"}`} />
+                          <div className={`w-12 h-12 rounded-xl ${isSelected ? system.iconBg : "bg-slate-100"} flex items-center justify-center shrink-0 transition-colors`}>
+                            <Icon className={`w-6 h-6 ${isSelected ? system.iconColor : "text-slate-400"}`} />
                           </div>
                           <div className="flex-1 text-right">
-                            <p className={`font-bold text-sm ${isSelected ? "text-white" : "text-gray-400"}`}>
+                            <p className={`font-bold text-sm ${isSelected ? "text-slate-900" : "text-slate-600"}`}>
                               {SYSTEM_LABELS[system.id][language]}
                             </p>
                           </div>
                           <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                            isSelected ? "border-brand-gold bg-brand-gold" : "border-gray-600"
+                            isSelected ? "border-purple-600 bg-purple-600" : "border-slate-300"
                           }`}>
-                            {isSelected && <div className="w-2 h-2 rounded-full bg-black" />}
+                            {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
                           </div>
                         </motion.button>
                       );
@@ -280,7 +272,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     <button
                       type="button"
                       onClick={handleBack}
-                      className="flex items-center gap-2 text-sm text-brand-gray hover:text-white transition-colors"
+                      className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 transition-colors"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       {language === "ar" ? "رجوع" : "Back"}
@@ -296,22 +288,24 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                           whileHover={{ scale: 1.01 }}
                           whileTap={{ scale: 0.99 }}
                           onClick={() => handleGradeSelect(grade.id)}
-                          className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 bg-gradient-to-r ${
-                            isSelected ? grade.color + " " + grade.border.split(" ")[1].replace("hover:", "") : "from-transparent to-transparent border-gray-800 hover:border-gray-600"
-                          } ${grade.border}`}
+                          className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 ${
+                            isSelected
+                              ? "border-purple-600 bg-purple-50/80 shadow-sm"
+                              : "border-slate-200/80 bg-slate-50/80 hover:bg-slate-100/80 hover:border-slate-300"
+                          }`}
                         >
-                          <div className={`w-12 h-12 rounded-xl ${isSelected ? grade.iconBg : "bg-gray-800/50"} flex items-center justify-center shrink-0 transition-colors`}>
-                            <Icon className={`w-6 h-6 ${isSelected ? grade.iconColor : "text-gray-500"}`} />
+                          <div className={`w-12 h-12 rounded-xl ${isSelected ? grade.iconBg : "bg-slate-100"} flex items-center justify-center shrink-0 transition-colors`}>
+                            <Icon className={`w-6 h-6 ${isSelected ? grade.iconColor : "text-slate-400"}`} />
                           </div>
                           <div className="flex-1 text-right">
-                            <p className={`font-bold text-sm ${isSelected ? "text-white" : "text-gray-400"}`}>
+                            <p className={`font-bold text-sm ${isSelected ? "text-slate-900" : "text-slate-600"}`}>
                               {GRADE_LABELS[grade.id][language]}
                             </p>
                           </div>
                           <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                            isSelected ? "border-brand-gold bg-brand-gold" : "border-gray-600"
+                            isSelected ? "border-purple-600 bg-purple-600" : "border-slate-300"
                           }`}>
-                            {isSelected && <div className="w-2 h-2 rounded-full bg-black" />}
+                            {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
                           </div>
                         </motion.button>
                       );
@@ -324,15 +318,14 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                 type="submit"
                 disabled={loading || !selectedSystem || !selectedGrade}
                 whileTap={{ scale: 0.98 }}
-                className="mt-4 w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-black transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ background: selectedSystem && selectedGrade ? "linear-gradient(135deg, #f59e0b, #d97706)" : "#374151" }}
+                className="mt-4 w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-lg shadow-purple-500/25"
               >
                 {loading ? (
                   <>
                     <motion.div
                       animate={{ rotate: 360 }}
                       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                      className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full"
+                      className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
                     />
                     {language === "ar" ? "جارٍ الحفظ..." : "Saving..."}
                   </>
@@ -344,7 +337,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                 )}
               </motion.button>
 
-              <p className="text-xs text-brand-gray text-center mt-2">
+              <p className="text-xs text-slate-500 text-center mt-2">
                 {language === "ar" ? "يمكنك تغيير اختياراتك لاحقاً من إعدادات ملفك الشخصي" : "You can change your selections later from your profile settings"}
               </p>
             </form>
