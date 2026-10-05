@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useSecurity } from "../hooks/useSecurity";
 import { supabase } from "../lib/supabase";
@@ -157,8 +157,12 @@ export function AuthGuard({
           <p className="text-brand-gray mb-6">
             {banMessage || (language === "ar" ? "تم حظر حسابك. يرجى التواصل مع الإدارة." : "Your account has been banned. Please contact administration.")}
           </p>
+          const navigate = useNavigate();
+
+...
+
           <button
-            onClick={() => window.location.href = "/login"}
+            onClick={() => navigate('/login')}
             className="w-full py-3 px-4 bg-brand-charcoal text-white rounded-lg hover:bg-brand-charcoal/80 transition-colors border border-white/10"
           >
             {language === "ar" ? "العودة لتسجيل الدخول" : "Return to Login"}

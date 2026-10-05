@@ -4,7 +4,7 @@ import { X, QrCode, Link2, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "../contexts/LanguageContext";
 
-const PLATFORM_URL = "https://elnazer.vercel.app";
+const PLATFORM_URL = window.location.origin;
 
 interface PlatformQRCodeModalProps {
   isOpen: boolean;

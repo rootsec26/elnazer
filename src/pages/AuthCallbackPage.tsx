@@ -43,7 +43,9 @@ export default function AuthCallbackPage() {
       // Hard navigation guarantees every layer (cookies, middleware, app
       // bootstrap) reads the freshly-persisted session on a clean load,
       // which eliminates the "stuck until manual refresh" bug.
-      window.location.replace("/");
+      // Use window.location.origin to ensure we redirect to the current
+      // environment (localhost or production) rather than a hardcoded URL.
+      window.location.replace(window.location.origin + "/");
     };
 
     const clearAuthMode = () => {

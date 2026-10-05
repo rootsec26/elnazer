@@ -111,7 +111,8 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
       const { data: coursesData, error: coursesError } = await supabase
         .from("courses")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(100);
 
       if (coursesError) throw coursesError;
 
@@ -128,9 +129,8 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
         supabase.from("enrollments").select("course_id, status").in("course_id", courseIds),
       ]);
 
-      if (coursesError || profilesError || enrollmentsError) {
-        throw coursesError || profilesError || enrollmentsError;
-      }
+      if (profilesError) throw profilesError;
+      if (enrollmentsError) throw enrollmentsError;
 
       const processedCourses = coursesData.map((course) => {
         const instructor = profilesData?.find((p) => p.id === course.instructor_id);
@@ -147,9 +147,9 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
       });
 
       setCourses(processedCourses);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error loading courses:", err);
-      setError("Failed to load courses");
+      setError(err?.message || "Failed to load courses");
     } finally {
       setLoading(false);
     }
@@ -160,9 +160,9 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
       const { error } = await supabase.from("courses").update({ is_published: !currentStatus }).eq("id", courseId);
       if (error) throw error;
       setCourses((prev) => prev.map((course) => course.id === courseId ? { ...course, is_published: !currentStatus } : course));
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error toggling course publish status:", err);
-      showToast("Failed to change publish status", "error");
+      showToast(err?.message || "Failed to change publish status", "error");
     }
   };
 
@@ -420,7 +420,8 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
       }
 
       if (deleteErrors.length > 0) {
-        throw new Error(`Failed to clean up related data`);
+        // Continue with course deletion even if some related tables fail
+        showToast(`Some related data could not be cleaned up: ${deleteErrors.join(", ")}`, "warning");
       }
 
       // Now delete the course itself

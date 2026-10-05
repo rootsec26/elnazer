@@ -162,7 +162,7 @@ export function AdminDashboard() {
       const matchDepartment =
         !globalFilters.department || s.department === globalFilters.department;
       const matchYear = !globalFilters.year || s.year === globalFilters.year;
-      const matchSystem = !globalFilters.system || (s as any).system === globalFilters.system;
+      const matchSystem = !globalFilters.system || ((s as any)?.system ?? "general") === globalFilters.system;
       return matchSubject && matchDepartment && matchYear && matchSystem;
     });
   }, [summariesHook.summaries, globalFilters]);
@@ -174,7 +174,7 @@ export function AdminDashboard() {
       const matchDepartment =
         !globalFilters.department || n.department === globalFilters.department;
       const matchYear = !globalFilters.year || n.year === globalFilters.year;
-      const matchSystem = !globalFilters.system || (n as any).system === globalFilters.system;
+      const matchSystem = !globalFilters.system || ((n as any)?.system ?? "general") === globalFilters.system;
       return matchSubject && matchDepartment && matchYear && matchSystem;
     });
   }, [newsHook.news, globalFilters]);
@@ -186,7 +186,7 @@ export function AdminDashboard() {
       const matchDepartment =
         !globalFilters.department || q.department === globalFilters.department;
       const matchYear = !globalFilters.year || q.year === globalFilters.year;
-      const matchSystem = !globalFilters.system || (q as any).system === globalFilters.system;
+      const matchSystem = !globalFilters.system || ((q as any)?.system ?? "general") === globalFilters.system;
       return matchSubject && matchDepartment && matchYear && matchSystem;
     });
   }, [quizzesHook.quizzes, globalFilters]);

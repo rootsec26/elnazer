@@ -8,6 +8,19 @@ import { updateSecretRoomPassword, generateSecretRoomCodes, getSecretRoomCodes, 
 
 const GRADE_PLACEHOLDER = 'Grade';
 
+const GRADE_OPTIONS = [
+  { value: "1", labelAr: "أولى ثانوي", labelEn: "1st Secondary", system: "general" },
+  { value: "2", labelAr: "ثانية ثانوي", labelEn: "2nd Secondary", system: "general" },
+  { value: "3", labelAr: "ثالثة ثانوي", labelEn: "3rd Secondary", system: "general" },
+  { value: "1", labelAr: "أولى أزهر", labelEn: "Azhari 1st Secondary", system: "azhari" },
+  { value: "2", labelAr: "ثانية أزهر", labelEn: "Azhari 2nd Secondary", system: "azhari" },
+  { value: "3", labelAr: "ثالثة أزهر", labelEn: "Azhari 3rd Secondary", system: "azhari" },
+  { value: "1", labelAr: "أولى إعدادي", labelEn: "1st Preparatory", system: "preparatory" },
+  { value: "2", labelAr: "ثانية إعدادي", labelEn: "2nd Preparatory", system: "preparatory" },
+  { value: "3", labelAr: "ثالثة إعدادي", labelEn: "3rd Preparatory", system: "preparatory" },
+  { value: "2", labelAr: "البكالوريا", labelEn: "Baccalaureate", system: "baccalaureate" },
+];
+
 export function SecretRoomAdminPanel() {
   const { language, t, dir } = useLanguage();
   const { adminRole, user } = useAuth();
@@ -23,7 +36,7 @@ export function SecretRoomAdminPanel() {
   const [studentNames, setStudentNames] = useState<Map<string, { display_name: string | null; email: string | null }>>(new Map());
 
   const systemLabels = getSystemLabels(selectedSystem, language);
-  const gradeOptions = ACADEMIC_SYSTEMS.find(s => s.id === selectedSystem)?.grades ?? ['1', '2', '3'];
+  const gradeOptions = GRADE_OPTIONS.filter(g => g.system === selectedSystem).map(g => ({ value: g.value, label: language === "ar" ? g.labelAr : g.labelEn }));
   const currentGradeLabels = getGradeLabels(selectedGrade, selectedSystem, language);
 
   useEffect(() => {
@@ -139,9 +152,9 @@ export function SecretRoomAdminPanel() {
             onChange={(e) => setSelectedGrade(e.target.value as GradeId)}
             className="w-full px-4 py-2 border border-amber-200 rounded-lg focus:ring-2 focus:ring-amber-300 focus:outline-none bg-white text-amber-900 dark:text-gray-800"
           >
-            {gradeOptions.map((grade) => (
-              <option key={grade} value={grade}>
-                {currentGradeLabels.title}
+            {gradeOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>
