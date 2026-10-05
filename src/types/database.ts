@@ -1179,6 +1179,67 @@ export type Database = {
           updated_at?: string
         }
       }
+      secret_room_codes: {
+        Row: {
+          id: string
+          code: string
+          academic_year: string
+          system: string
+          grade: string
+          is_used: boolean
+          used_by_student_id: string | null
+          created_at: string
+          used_at: string | null
+        }
+        Insert: {
+          id?: string
+          code: string
+          academic_year: string
+          system: string
+          grade: string
+          is_used?: boolean
+          used_by_student_id?: string | null
+          created_at?: string
+          used_at?: string | null
+        }
+        Update: {
+          id?: string
+          code?: string
+          academic_year?: string
+          system?: string
+          grade?: string
+          is_used?: boolean
+          used_by_student_id?: string | null
+          created_at?: string
+          used_at?: string | null
+        }
+      }
+      secret_room_settings: {
+        Row: {
+          id: string
+          academic_year: string
+          access_password: string
+          system: string
+          grade: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          academic_year: string
+          access_password?: string
+          system?: string
+          grade?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          academic_year?: string
+          access_password?: string
+          system?: string
+          grade?: string
+          updated_at?: string
+        }
+      }
       system_settings: {
         Row: {
           id: string
@@ -1420,3 +1481,11 @@ export type UserContentRestrictionUpdate = Database['public']['Tables']['user_co
 export type SystemSetting = Database['public']['Tables']['system_settings']['Row'];
 export type SystemSettingInsert = Database['public']['Tables']['system_settings']['Insert'];
 export type SystemSettingUpdate = Database['public']['Tables']['system_settings']['Update'];
+
+export type SecretRoomCode = Database['public']['Tables']['secret_room_codes']['Row'];
+export type SecretRoomCodeInsert = Database['public']['Tables']['secret_room_codes']['Insert'];
+export type SecretRoomCodeUpdate = Database['public']['Tables']['secret_room_codes']['Update'];
+
+export type SecretRoomSetting = Database['public']['Tables']['secret_room_settings']['Row'];
+export type SecretRoomSettingInsert = Database['public']['Tables']['secret_room_settings']['Insert'];
+export type SecretRoomSettingUpdate = Database['public']['Tables']['secret_room_settings']['Update'];

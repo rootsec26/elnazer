@@ -4,6 +4,8 @@ export interface SecretRoomCode {
   id: string;
   code: string;
   academic_year: string;
+  system: string;
+  grade: string;
   is_used: boolean;
   used_by_student_id: string | null;
   created_at: string;
@@ -12,6 +14,8 @@ export interface SecretRoomCode {
 
 export interface SecretRoomSetting {
   academic_year: string;
+  system: string;
+  grade: string;
   access_password?: string;
 }
 
@@ -44,23 +48,27 @@ export async function validateSecretRoomAccess(
 }
 
 /**
- * Generates dynamic access codes for a specific academic year.
+ * Generates dynamic access codes for a specific academic year and system.
  * Requires Admin privileges.
  */
 export async function generateSecretRoomCodes(
   academicYear: string,
   count: number,
-  adminId: string
+  adminId: string,
+  system: string,
+  grade: string
 ): Promise<{ success: boolean; codes?: string[]; error?: string }> {
   try {
     const codesToInsert = [];
     for (let i = 0; i < count; i++) {
       // Generate a random code: e.g., SR-10-A1B2C3D4
       const randomPart = Math.random().toString(36).substring(2, 10).toUpperCase();
-      const code = `SR-${academicYear.replace('Grade', '')}-${randomPart}`;
+      const code = `SR-${system.slice(0,2).toUpperCase()}-${grade}-${randomPart}`;
       codesToInsert.push({
         code,
         academic_year: academicYear,
+        system,
+        grade,
         created_by: adminId,
         is_used: false,
       });
@@ -84,24 +92,34 @@ export async function generateSecretRoomCodes(
 }
 
 /**
- * Retrieves the generated access codes for a specific academic year.
+ * Retrieves the generated access codes for a specific academic year and system/grade.
  * Requires Admin privileges.
  */
-export async function getSecretRoomCodes(academicYear: string): Promise<SecretRoomCode[]> {
+export async function getSecretRoomCodes(academicYear: string, system?: string, grade?: string): Promise<SecretRoomCode[]> {
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from('secret_room_codes')
-      .select('id, code, academic_year, is_used, used_by_student_id, created_at, used_at')
-      .eq('academic_year', academicYear)
-      .order('created_at', { ascending: false });
+      .select('id, code, academic_year, system, grade, is_used, used_by_student_id, created_at, used_at')
+      .eq('academic_year', academicYear);
+
+    if (system) {
+      query = query.eq('system', system);
+    }
+    if (grade) {
+      query = query.eq('grade', grade);
+    }
+
+    query = query.order('created_at', { ascending: false });
+
+    const { data, error } = await query;
 
     if (error) {
-      console.error('[SecretRoom] getSecretRoomCodes failed:', { academicYear, code: error.code, message: error.message, details: error.details });
+      console.error('[SecretRoom] getSecretRoomCodes failed:', { academicYear, system, grade, code: error.code, message: error.message, details: error.details });
       return [];
     }
     return data as SecretRoomCode[];
   } catch (err: any) {
-    console.error('[SecretRoom] getSecretRoomCodes unexpected error:', { academicYear, message: err?.message, stack: err?.stack });
+    console.error('[SecretRoom] getSecretRoomCodes unexpected error:', { academicYear, system, grade, message: err?.message, stack: err?.stack });
     return [];
   }
 }
@@ -158,18 +176,20 @@ export async function getStudentProfiles(
 }
 
 /**
- * Updates the global password for a specific academic year.
+ * Updates the global password for a specific academic year and system/grade.
  * Requires Admin privileges.
  */
 export async function updateSecretRoomPassword(
   academicYear: string,
-  newPassword: string
+  newPassword: string,
+  system: string,
+  grade: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const { error } = await supabase
       .from('secret_room_settings')
       .upsert(
-        { academic_year: academicYear, access_password: newPassword, updated_at: new Date().toISOString() },
+        { academic_year: academicYear, system, grade, access_password: newPassword, updated_at: new Date().toISOString() },
         { onConflict: 'academic_year' }
       );
 

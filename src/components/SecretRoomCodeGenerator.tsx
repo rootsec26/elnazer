@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { useLanguage } from '../contexts/LanguageContext';
+import { ACADEMIC_SYSTEMS, getGradeLabels, SystemId, GradeId } from '../constants/systems';
 import { Lock, Unlock, Copy, Check, Users, Search, RefreshCw, Gift, AlertCircle, X, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface Student {
@@ -10,6 +11,8 @@ interface Student {
   display_name: string;
   created_at: string;
   has_secret_access: boolean;
+  system?: SystemId;
+  grade?: GradeId;
 }
 
 interface GeneratedCode {
@@ -17,6 +20,8 @@ interface GeneratedCode {
   code: string;
   student_email: string;
   student_name: string;
+  system: SystemId;
+  grade: GradeId;
 }
 
 export function SecretRoomCodeGenerator() {
@@ -40,6 +45,12 @@ export function SecretRoomCodeGenerator() {
   const [notes, setNotes] = useState('');
   const [selectAll, setSelectAll] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+
+  // System and Grade selection
+  const [selectedSystem, setSelectedSystem] = useState<SystemId>('general');
+  const [selectedGrade, setSelectedGrade] = useState<GradeId>('1');
+  const systemOptions = ACADEMIC_SYSTEMS.map((s) => s.id);
+  const gradeOptions = ACADEMIC_SYSTEMS.find((s) => s.id === selectedSystem)?.grades ?? ['1', '2', '3'];
 
   // Fetch students
   useEffect(() => {
@@ -105,7 +116,7 @@ export function SecretRoomCodeGenerator() {
     setSelectAll(!selectAll);
   };
 
-  const generateCodes = async () => {
+const generateCodes = async () => {
     if (selectedStudents.length === 0) {
       setError(language === "ar" ? 'يرجى اختيار طالب واحد على الأقل' : 'Please select at least one student');
       return;
@@ -122,7 +133,9 @@ export function SecretRoomCodeGenerator() {
         p_expiry_days: expiryDays,
         p_room_title: roomTitle,
         p_room_description: roomDescription,
-        p_notes: notes
+        p_notes: notes,
+        p_system: selectedSystem,
+        p_grade: selectedGrade
       });
 
       if (rpcError) throw rpcError;
@@ -217,61 +230,105 @@ export function SecretRoomCodeGenerator() {
         </button>
         
         {showAdvanced && (
-          <div className="p-4 border-t border-gray-800 space-y-4">
+          <div className="p-4 border-t border-amber-200/50 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-brand-gray mb-2">{language === "ar" ? "عنوان الغرفة" : "Room Title"}</label>
+                <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "عنوان الغرفة" : "Room Title"}</label>
                 <input
                   type="text"
                   value={roomTitle}
                   onChange={(e) => setRoomTitle(e.target.value)}
-                  className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
+                  className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-sm text-brand-gray mb-2">{language === "ar" ? "الحد الأقصى للاستخدامات" : "Max Uses"}</label>
+                <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "الحد الأقصى للاستخدامات" : "Max Uses"}</label>
                 <input
                   type="number"
                   value={maxUses}
                   onChange={(e) => setMaxUses(parseInt(e.target.value) || 1)}
                   min="1"
                   max="100"
-                  className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
+                  className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
                 />
               </div>
             </div>
             
             <div>
-              <label className="block text-sm text-brand-gray mb-2">{language === "ar" ? "وصف الغرفة" : "Room Description"}</label>
+              <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "وصف الغرفة" : "Room Description"}</label>
               <input
                 type="text"
                 value={roomDescription}
                 onChange={(e) => setRoomDescription(e.target.value)}
-                className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
+                className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
               />
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-brand-gray mb-2">{language === "ar" ? "صلاحية الرمز (بالأيام)" : "Code Validity (Days)"}</label>
+                <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "صلاحية الرمز (بالأيام)" : "Code Validity (Days)"}</label>
                 <input
                   type="number"
                   value={expiryDays}
                   onChange={(e) => setExpiryDays(parseInt(e.target.value) || 0)}
                   min="0"
                   max="365"
-                  className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none"
+                  className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
                 />
+              </div>
+              <div>
+                <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "النظام الدراسي" : "Educational System"}</label>
+                <select
+                  value={selectedSystem}
+                  onChange={(e) => setSelectedSystem(e.target.value as SystemId)}
+                  className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
+                >
+                  {systemOptions.map((system) => (
+                    <option key={system} value={system}>
+                      {language === "ar"
+                        ? system === "general"
+                          ? 'الثانوية العامة'
+                          : system === "azhari"
+                          ? 'الأزهر'
+                          : system === "baccalaureate"
+                          ? 'البكالوريا'
+                          : 'الإعدادية'
+                        : system}
+                  ))}
+                </select>
               </div>
             </div>
             
             <div>
-              <label className="block text-sm text-brand-gray mb-2">{language === "ar" ? "ملاحظات (اختياري)" : "Notes (Optional)"}</label>
+              <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "الصف الدراسي" : "Grade Level"}</label>
+              <select
+                value={selectedGrade}
+                onChange={(e) => setSelectedGrade(e.target.value as GradeId)}
+                className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
+              >
+                {gradeOptions.map((grade) => (
+                  <option key={grade} value={grade}>
+                    {language === "ar"
+                      ? selectedSystem === "general"
+                        ? grade === "1" ? 'أولى ثانوي' : grade === "2" ? 'ثانية ثانوي' : 'ثالثة ثانوي'
+                        : selectedSystem === "azhari"
+                        ? grade === "1" ? 'أولى أزهر' : grade === "2" ? 'ثانية أزهر' : 'ثالثة أزهر'
+                        : selectedSystem === "baccalaureate"
+                        ? 'بكالوريا - 2 ثانوي'
+                        : grade === "1" ? 'أولى إعدادي' : grade === "2" ? 'ثانية إعدادي' : 'ثالثة إعدادي'
+                      : grade}
+                  </option>
+                ))}
+              </select>
+            </div>
+            
+            <div>
+              <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "ملاحظات (اختياري)" : "Notes (Optional)"}</label>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
-                className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg text-white focus:border-brand-gold focus:outline-none resize-none"
+                className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none resize-none"
               />
             </div>
           </div>
