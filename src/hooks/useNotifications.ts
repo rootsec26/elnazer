@@ -14,6 +14,29 @@ function isValidRelatedId(value: unknown): value is string {
   return UUID_RE.test(value) || value.length >= 8;
 }
 
+/**
+ * Resolves the admin/staff user ids WITHOUT selecting from `admins` directly.
+ *
+ * Querying `public.admins` from the client re-enters its own RLS policies and
+ * was the source of:
+ *   "infinite recursion detected in policy for relation admins"
+ *
+ * Uses the SECURITY DEFINER RPC `get_admin_user_ids()`
+ * (supabase/migrations_manual/60_fix_admins_rls_infinite_recursion.sql).
+ */
+export async function fetchAdminUserIds(): Promise<string[]> {
+  const { data, error } = await supabase.rpc("get_admin_user_ids");
+
+  if (error) {
+    throw new Error(
+      `get_admin_user_ids failed: ${error.message}. ` +
+        "Run supabase/migrations_manual/60_fix_admins_rls_infinite_recursion.sql in the Supabase SQL editor."
+    );
+  }
+
+  return Array.isArray(data) ? (data as string[]) : [];
+}
+
 // Types matching the new database schema
 export interface Notification {
   id: string;
@@ -292,14 +315,11 @@ export function useNotifications() {
     relatedType?: 'summary' | 'news' | 'appeal'
   ) => {
     try {
-      // Get all admins
-      const { data: admins, error } = await supabase
-        .from('admins')
-        .select('user_id');
+      // Admin ids come from a SECURITY DEFINER RPC - never read `admins`
+      // directly from the client (avoids RLS infinite recursion).
+      const adminIds = await fetchAdminUserIds();
 
-      if (error) throw error;
-
-      if (!admins || admins.length === 0) {
+      if (adminIds.length === 0) {
         console.warn('No admins found to notify');
         return;
       }
@@ -309,8 +329,8 @@ export function useNotifications() {
         ? relatedId
         : null;
 
-      const notifications = admins.map((admin: { user_id: string }) => ({
-        user_id: admin.user_id,
+      const notifications = adminIds.map((adminId: string) => ({
+        user_id: adminId,
         title,
         message,
         type,
@@ -325,7 +345,7 @@ export function useNotifications() {
 
       if (insertError) throw insertError;
 
-      console.log(`Notifications sent to ${admins.length} admins`);
+      console.log(`Notifications sent to ${adminIds.length} admins`);
     } catch (error) {
       console.error('Error notifying admins:', error);
     }

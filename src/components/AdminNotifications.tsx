@@ -3,6 +3,7 @@ import { Bell, Send, Users, Mail, Loader2, CheckCircle, AlertCircle, Trash2, Clo
 import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { fetchAdminUserIds } from '../hooks/useNotifications';
 
 type Audience = 'all_students' | 'specific' | 'all_staff';
 
@@ -226,18 +227,12 @@ export function AdminNotifications() {
         console.log('===[NOTIFICATION DISPATCH DEBUG]===');
         console.log('Audience: All Staff');
 
-        const { data: staffUsers, error: staffError } = await supabase
-          .from('admins')
-          .select('user_id');
+        // SECURITY DEFINER RPC instead of `from('admins')` (RLS recursion guard)
+        const userIds = await fetchAdminUserIds();
 
-        if (staffError) {
-          console.error('Supabase Error Context (staff lookup):', staffError);
-          throw staffError;
-        }
+        console.log('Staff users found:', userIds.length || 0);
 
-        console.log('Staff users found:', staffUsers?.length || 0);
-
-        if (!staffUsers || staffUsers.length === 0) {
+        if (!userIds || userIds.length === 0) {
           const msg = 'No staff members found';
           console.log('No admin records exist in the admins table.');
           setSubmitError(msg);
@@ -245,8 +240,6 @@ export function AdminNotifications() {
           setIsSubmitting(false);
           return;
         }
-
-        const userIds = staffUsers.map(a => a.user_id);
 
         const payload = {
           p_user_ids: userIds,

@@ -97,26 +97,19 @@ export const CRITICAL_ACTIONS: Record<string, CriticalActionConfig> = {
 };
 
 export function useAuditLog() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
 
   const logAction = useCallback(
     async (params: AuditLogParams) => {
-      if (!user) {
+      // Admin status comes pre-resolved from AuthContext (get_user_initial_data
+      // RPC). Never query the `admins` table here: it re-enters its own RLS
+      // policies and used to trigger
+      // "infinite recursion detected in policy for relation admins".
+      if (!user || !isAdmin) {
         return null;
       }
 
       try {
-        // Get admin info
-        const { data: adminData } = await supabase
-          .from("admins")
-          .select("id")
-          .eq("user_id", user.id)
-          .single();
-
-        if (!adminData) {
-          return null;
-        }
-
         // Log the action
         const { data, error } = await supabase.rpc("log_admin_action", {
           p_admin_id: user.id,
@@ -144,7 +137,7 @@ export function useAuditLog() {
         return null;
       }
     },
-    [user]
+    [user, isAdmin]
   );
 
   const logCriticalAction = useCallback(

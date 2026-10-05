@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
 import {
-  Eye,
   Trash2,
   Search,
   SortAsc,
@@ -15,6 +14,7 @@ import {
   XCircle,
   Clock,
   Plus,
+  X,
 } from "lucide-react";
 import { SummaryWithRatings } from "../types/database";
 import { useAuth } from "../contexts/AuthContext";
@@ -189,24 +189,6 @@ export function SummariesTab({
     }
   };
 
-  if (summaries.length === 0) {
-    return (
-      <div className="space-y-4">
-        <div className="bg-slate-50/40 border border-slate-100 rounded-2xl p-12 text-center">
-          <div className="bg-purple-50 text-purple-600 p-6 rounded-full inline-block mb-4 shadow-sm">
-            <BookOpen className="w-8 h-8" />
-          </div>
-          <h3 className="text-xl font-bold text-slate-800 mb-2">
-            No Summaries Found
-          </h3>
-          <p className="text-sm text-slate-400">
-            No summaries available in this category
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
       {/* Header with title and clear button */}
@@ -300,14 +282,33 @@ export function SummariesTab({
         {currentSummaries.length === 0 ? (
           <div className="bg-slate-50/40 border border-slate-100 rounded-2xl p-12 text-center">
             <div className="bg-purple-50 text-purple-600 p-6 rounded-full inline-block mb-4 shadow-sm">
-              <Eye className="w-8 h-8" />
+              <BookOpen className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-bold text-slate-800 mb-2">
-              No Results
+              {summaries.length === 0
+                ? language === "ar"
+                  ? "لا توجد ملخصات بعد"
+                  : "No Summaries Yet"
+                : language === "ar"
+                ? "لا توجد نتائج"
+                : "No Results"}
             </h3>
-            <p className="text-sm text-slate-400">
-              No summaries match the selected search criteria
+            <p className="text-sm text-slate-400 mb-4">
+              {summaries.length === 0
+                ? language === "ar"
+                  ? "ابدأ بإضافة أول ملخص من هنا"
+                  : "Start by adding your first summary here"
+                : language === "ar"
+                ? "لا توجد ملخصات تطابق معايير البحث المحددة"
+                : "No summaries match the selected search criteria"}
             </p>
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="inline-flex items-center gap-2 bg-purple-600 text-white hover:bg-purple-700 px-5 py-2.5 text-sm font-medium rounded-xl transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{language === "ar" ? "إضافة ملخص جديد" : "Add New Summary"}</span>
+            </button>
           </div>
         ) : (
           currentSummaries.map((summary) => {
