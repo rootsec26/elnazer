@@ -5,96 +5,11 @@ import { getUnitsByGrade } from "../lib/supabase/queries";
 import { motion } from "framer-motion";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { parseRouteId, buildRouteId } from "../../constants/systems";
+import { parseRouteId, buildRouteId, getSystemLabels, getGradeLabels, getContentLevel } from "../constants/systems";
 import AddUnitForm from "../components/admin/AddUnitForm";
 import ManageUnitContent from "../components/admin/ManageUnitContent";
 import { SmartInsightCard } from "../components/SmartInsightCard";
 import { UnitCard } from "../components/UnitCard";
-
-interface LevelInfo {
-  badge?: string;
-  title: string;
-  subtitle: string;
-  description: string;
-}
-
-const LEVEL_DATA_MAP: Record<string, { badge: string; title: string; subtitle: string; description: string }> = {
-  "1": {
-    badge: "1ST SECONDARY",
-    title: "1st Secondary",
-    subtitle: "First Year of Secondary School",
-    description:
-      "Build a solid foundation in English grammar, vocabulary, and basic composition.",
-  },
-  "2": {
-    badge: "2ND SECONDARY",
-    title: "2nd Secondary",
-    subtitle: "Second Year of Secondary School",
-    description:
-      "Expand your language skills with intermediate grammar, reading comprehension, and writing.",
-  },
-  "3": {
-    badge: "3RD SECONDARY",
-    title: "3rd Secondary",
-    subtitle: "Third Year of Secondary School (Thanawya)",
-    description:
-      "Master English with advanced composition, literary analysis, and exam preparation strategies.",
-  },
-};
-
-const ARABIC_LEVEL_DATA_MAP: Record<string, { badge: string; title: string; subtitle: string; description: string }> = {
-  "1": {
-    badge: "أولى ثانوي",
-    title: "أولى ثانوي",
-    subtitle: "السنة الأولى من المرحلة الثانوية",
-    description:
-      "ابنِ أساساً قوياً في قواعد اللغة الإنجليزية والمفردات والتركيب الأساسي.",
-  },
-  "2": {
-    badge: "ثانية ثانوي",
-    title: "ثانية ثانوي",
-    subtitle: "السنة الثانية من المرحلة الثانوية",
-    description:
-      "وسّع مهاراتك اللغوية مع القواعد المتوسطة وفهم القراءة والكتابة.",
-  },
-  "3": {
-    badge: "ثالثة ثانوي",
-    title: "ثالثة ثانوي",
-    subtitle: "السنة الثالثة من المرحلة الثانوية (الثانوية العامة)",
-    description:
-      "أتقن الإنجليزية مع الكتابة المتقدمة والتحليل الأدبي واستراتيجيات التحضير للامتحان.",
-  },
-};
-
-const LEVEL_CONFIG: Record<string, { name: string; gradeId: string }> = {
-  "1": { name: "1st Secondary", gradeId: "79adb234-73ec-49cc-9e10-11c252c117a4" },
-  "2": { name: "2nd Secondary", gradeId: "79adb234-73ec-49cc-9e10-11c252c117a4" },
-  "3": { name: "3rd Secondary", gradeId: "79adb234-73ec-49cc-9e10-11c252c117a4" },
-};
-
-const SECONDARY_LEVELS: Record<string, LevelInfo> = {
-  "1st Secondary": {
-    badge: "1ST SECONDARY",
-    title: "1st Secondary",
-    subtitle: "First Year of Secondary School",
-    description:
-      "Begin your English journey with foundational grammar, vocabulary, and basic communication skills.",
-  },
-  "2nd Secondary": {
-    badge: "2ND SECONDARY",
-    title: "2nd Secondary",
-    subtitle: "Second Year of Secondary School",
-    description:
-      "Advance your skills with literature appreciation, complex grammatical structures, and expanded vocabulary.",
-  },
-  "3rd Secondary": {
-    badge: "3RD SECONDARY",
-    title: "3rd Secondary",
-    subtitle: "Third Year of Secondary School (Thanawya)",
-    description:
-      "Master English with advanced composition, literary analysis, and exam preparation strategies.",
-  },
-};
 
 export default function LevelPage() {
   const { levelId } = useParams<{ levelId: string }>();
@@ -118,24 +33,19 @@ export default function LevelPage() {
   // Build display route ID for navigation/back button
   const displayRouteId = buildRouteId(effectiveSystemId, effectiveGradeId);
 
-const currentLevelMeta = levelInfo || LEVEL_DATA_MAP[effectiveGradeId] || {
-    badge: `LEVEL ${effectiveGradeId}`,
-    title: `Grade ${effectiveGradeId}`,
-    subtitle: `Grade ${effectiveGradeId} Curriculum`,
-    description: "Explore curriculum units and study materials.",
+  const systemLabels = getSystemLabels(effectiveSystemId, language);
+  const gradeLabels = getGradeLabels(effectiveGradeId as "1" | "2" | "3", effectiveSystemId, language);
+
+  const currentLevelDisplayMeta = {
+    badge: systemLabels.badge,
+    title: gradeLabels.title,
+    subtitle: gradeLabels.description,
+    description: systemLabels.description,
   };
 
-  const currentLevelDisplayMeta =
-    language === "ar" && levelId && ARABIC_LEVEL_DATA_MAP[effectiveGradeId]
-      ? ARABIC_LEVEL_DATA_MAP[effectiveGradeId]
-      : language === "ar"
-        ? {
-            badge: `المستوى ${effectiveGradeId}`,
-            title: `المستوى ${effectiveGradeId}`,
-            subtitle: `منهج الصف ${effectiveGradeId}`,
-            description: "استكشف وحدات المنهج والمواد الدراسية.",
-          }
-        : currentLevelMeta;
+  useEffect(() => {
+    document.title = `${currentLevelDisplayMeta.title} | ${language === "ar" ? "الناظر" : "Al-Nazir"}`;
+  }, [currentLevelDisplayMeta.title, language]);
 
   const fetchUnits = useCallback(async () => {
     if (!effectiveSystemId) return;
@@ -180,23 +90,6 @@ const currentLevelMeta = levelInfo || LEVEL_DATA_MAP[effectiveGradeId] || {
     window.addEventListener("focus", handleFocus);
     return () => window.removeEventListener("focus", handleFocus);
   }, [fetchUnits]);
-
-  if (!currentLevelMeta) {
-    return (
-      <div className="w-full min-h-screen bg-[#FAF8F5] flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-[#1E1B4B] mb-4">{language === "ar" ? "مستوى غير صالح" : "Invalid Level"}</h1>
-          <p className="text-slate-500 mb-6">{language === "ar" ? "المستوى المطلوب غير موجود." : "The requested level does not exist."}</p>
-          <button
-            onClick={() => navigate("/")}
-            className="px-6 py-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl hover:from-violet-700 hover:to-indigo-700 transition-all"
-          >
-            {language === "ar" ? "العودة للرئيسية" : "Return to Home"}
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="w-full min-h-screen bg-[#FAF8F5]">
@@ -345,14 +238,14 @@ const currentLevelMeta = levelInfo || LEVEL_DATA_MAP[effectiveGradeId] || {
       {/* Add Unit Modal */}
       {showAddUnit && (
         <AddUnitForm
-          levelId={parseInt(levelId || "3", 10)}
+          levelId={parseInt(effectiveGradeId, 10)}
           onClose={() => setShowAddUnit(false)}
           onSuccess={(newUnit) => setUnits([...units, newUnit])}
         />
       )}
 
       {/* Admin Content Manager */}
-      {isAdmin && <ManageUnitContent levelId={parseInt(levelId || "3", 10)} />}
+      {isAdmin && <ManageUnitContent levelId={parseInt(effectiveGradeId, 10)} />}
 
       {/* Announcements Section */}
       <motion.div

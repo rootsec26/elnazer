@@ -7,6 +7,7 @@ import { useNotifications as useDbNotifications } from "../hooks/useNotification
 import { toast } from "react-hot-toast";
 import type { SummaryInsert } from "../types/database";
 import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
+import { ACADEMIC_SYSTEMS } from "../constants/systems";
 import { ENGLISH_SUBJECTS } from "../constants/subjects";
 import { useLanguage } from "../contexts/LanguageContext";
 
@@ -24,6 +25,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
     subject: "",
     year: "",
     department: "",
+    system: "general",
     content: "",
   });
 
@@ -73,6 +75,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
         subject: formData.subject,
         year: formData.year,
         department: formData.department,
+        system: formData.system,
         content: formData.content,
         contributor_name: displayName || null,
         pdf_url: pdfUrl.trim() || null,
@@ -215,6 +218,36 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="summary-system"
+                className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2"
+              >
+                {language === "ar" ? "النظام الدراسي " : "Academic System "}
+                <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="summary-system"
+                name="summarySystem"
+                required
+                autoComplete="off"
+                value={formData.system}
+                onChange={(e) =>
+                  setFormData({ ...formData, system: e.target.value })
+                }
+                className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors"
+              >
+                {ACADEMIC_SYSTEMS.map((sys) => (
+                  <option key={sys.id} value={sys.id}>
+                    {sys.id === "general" ? (language === "ar" ? "الثانوية العامة" : "General Secondary") :
+                     sys.id === "azhari" ? (language === "ar" ? "الثانوية الأزهرية" : "Azhari Secondary") :
+                     sys.id === "baccalaureate" ? (language === "ar" ? "البكالوريا" : "Baccalaureate") :
+                     (language === "ar" ? "الإعدادية" : "Preparatory")}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div>
               <label
                 htmlFor="summary-department"

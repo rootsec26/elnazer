@@ -293,7 +293,8 @@ function AppContent() {
             </div>
           }
         >
-          <Routes>
+          <ErrorBoundary>
+            <Routes>
             <Route
               path="/"
               element={
@@ -587,7 +588,8 @@ function AppContent() {
             />
             <Route path="/banned" element={<BannedPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+            </Routes>
+          </ErrorBoundary>
         </Suspense>
         </Layout>
       </DeviceProtectionWrapper>

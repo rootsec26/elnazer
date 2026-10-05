@@ -13,6 +13,7 @@ import { useContentLock } from "../hooks/useContentLock";
 import { uploadVideoToCloudinary, uploadFileToCloudinary } from "../utils/cloudinary";
 import { getVideosByLevelAndUnit, getFilesByLevelAndUnit, getVocabularyByLevelAndUnit, getAnnouncementsByLevelAndUnit } from "../lib/supabase/queries";
 import { getYouTubeEmbedUrl } from "../utils/youtube";
+import { parseRouteId, getContentLevel } from "../constants/systems";
 
 // Import new unit components
 import UnitHeader from "../components/unit/UnitHeader";
@@ -93,11 +94,19 @@ interface VocabularyWord {
   created_at: string;
 }
 
-// Map numeric IDs to full level names
-const LEVEL_ID_MAP: Record<string, string> = {
-  "1": "1st Secondary",
-  "2": "2nd Secondary",
-  "3": "3rd Secondary",
+// Resolve composite route IDs (e.g., "azhari-2") or legacy IDs ("1", "2", "3")
+// to the full level name used in the database.
+const resolveLevelName = (rawLevelId: string | undefined): string => {
+  if (!rawLevelId) return "";
+  const parsed = parseRouteId(rawLevelId);
+  if (parsed) {
+    return getContentLevel(parsed.systemId, parsed.gradeId);
+  }
+  // Legacy IDs: "1", "2", "3" map to general system
+  if (["1", "2", "3"].includes(rawLevelId)) {
+    return getContentLevel("general", rawLevelId as "1" | "2" | "3");
+  }
+  return "";
 };
 
 // Consistent Gold and Dark Blue styling for all levels
@@ -114,9 +123,14 @@ export default function UnitContentPage() {
   const { user, isAdmin, adminRole } = useAuth();
   const { language, t, dir } = useLanguage();
 
-  // Map numeric ID to full level name for data fetching
-  const decodedLevel = levelId ? LEVEL_ID_MAP[levelId] || "" : "";
-  const decodedUnit = unitId ? decodeURIComponent(unitId) : "";
+  // Resolve composite or legacy route ID to full level name for data fetching
+  const decodedLevel = resolveLevelName(levelId);
+  let decodedUnit = "";
+  try {
+    decodedUnit = unitId ? decodeURIComponent(unitId) : "";
+  } catch {
+    decodedUnit = unitId || "";
+  }
   const colors = LEVEL_STYLING;
 
   const [summaries, setSummaries] = useState<CourseSummary[]>([]);
@@ -194,10 +208,15 @@ export default function UnitContentPage() {
   // Fetch courses for the dropdown
   useEffect(() => {
     const fetchCourses = async () => {
-      const { data } = await supabase.from("courses").select("id, title").order("title");
-      if (data) setCourses(data);
+      try {
+        const { data, error } = await supabase.from("courses").select("id, title").order("title");
+        if (error) throw error;
+        if (data) setCourses(data);
+      } catch (error) {
+        console.error("Error fetching courses:", error);
+      }
     };
-    fetchCourses();
+    fetchCourses().catch(console.error);
   }, []);
 
   const fetchedContentRef = useRef(false);
@@ -270,8 +289,12 @@ export default function UnitContentPage() {
     const statusMap: Record<string, { requiresCode: boolean }> = {};
 
     for (const content of allContent) {
-      const { requiresCode } = await checkContentAccess(content.type, content.id);
-      statusMap[`${content.type}-${content.id}`] = { requiresCode };
+      try {
+        const { requiresCode } = await checkContentAccess(content.type, content.id);
+        statusMap[`${content.type}-${content.id}`] = { requiresCode };
+      } catch (error) {
+        console.error(`Error checking access for ${content.type}-${content.id}:`, error);
+      }
     }
 
     setContentAccessStatus(statusMap);

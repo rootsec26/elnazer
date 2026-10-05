@@ -16,6 +16,7 @@ import { EditSummaryModal } from "../components/EditSummaryModal";
 import { AddCourseModal } from "../components/AddCourseModal";
 import { AdminSidebar } from "../components/AdminSidebar";
 import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
+import { ACADEMIC_SYSTEMS } from "../constants/systems";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import type { SummaryWithRatings } from "../types/database";
@@ -121,6 +122,7 @@ export function AdminDashboard() {
     subject: "",
     department: "",
     year: "",
+    system: "",
   });
   const [showAddCourse, setShowAddCourse] = useState(false);
   const [editingCourse, setEditingCourse] = useState<any>(null);
@@ -160,7 +162,8 @@ export function AdminDashboard() {
       const matchDepartment =
         !globalFilters.department || s.department === globalFilters.department;
       const matchYear = !globalFilters.year || s.year === globalFilters.year;
-      return matchSubject && matchDepartment && matchYear;
+      const matchSystem = !globalFilters.system || (s as any).system === globalFilters.system;
+      return matchSubject && matchDepartment && matchYear && matchSystem;
     });
   }, [summariesHook.summaries, globalFilters]);
 
@@ -171,7 +174,8 @@ export function AdminDashboard() {
       const matchDepartment =
         !globalFilters.department || n.department === globalFilters.department;
       const matchYear = !globalFilters.year || n.year === globalFilters.year;
-      return matchSubject && matchDepartment && matchYear;
+      const matchSystem = !globalFilters.system || (n as any).system === globalFilters.system;
+      return matchSubject && matchDepartment && matchYear && matchSystem;
     });
   }, [newsHook.news, globalFilters]);
 
@@ -182,7 +186,8 @@ export function AdminDashboard() {
       const matchDepartment =
         !globalFilters.department || q.department === globalFilters.department;
       const matchYear = !globalFilters.year || q.year === globalFilters.year;
-      return matchSubject && matchDepartment && matchYear;
+      const matchSystem = !globalFilters.system || (q as any).system === globalFilters.system;
+      return matchSubject && matchDepartment && matchYear && matchSystem;
     });
   }, [quizzesHook.quizzes, globalFilters]);
 
@@ -541,6 +546,24 @@ export function AdminDashboard() {
             </select>
 
             <select
+              value={globalFilters.system}
+              onChange={(e) =>
+                setGlobalFilters((prev) => ({ ...prev, system: e.target.value }))
+              }
+              className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
+            >
+              <option value="">{language === "ar" ? "جميع الأنظمة" : "All Systems"}</option>
+              {ACADEMIC_SYSTEMS.map((sys) => (
+                <option key={sys.id} value={sys.id}>
+                  {sys.id === "general" ? (language === "ar" ? "الثانوية العامة" : "General Secondary") :
+                   sys.id === "azhari" ? (language === "ar" ? "الثانوية الأزهرية" : "Azhari Secondary") :
+                   sys.id === "baccalaureate" ? (language === "ar" ? "البكالوريا" : "Baccalaureate") :
+                   (language === "ar" ? "الإعدادية" : "Preparatory")}
+                </option>
+              ))}
+            </select>
+
+            <select
               value={globalFilters.department}
               onChange={(e) =>
                 setGlobalFilters((prev) => ({
@@ -574,10 +597,11 @@ export function AdminDashboard() {
 
             {(globalFilters.subject ||
               globalFilters.department ||
-              globalFilters.year) && (
+              globalFilters.year ||
+              globalFilters.system) && (
               <button
                 onClick={() =>
-                  setGlobalFilters({ subject: "", department: "", year: "" })
+                  setGlobalFilters({ subject: "", department: "", year: "", system: "" })
                 }
                 className="p-1.5 text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
                 title={language === "ar" ? "مسح الفلاتر" : "Clear Filters"}

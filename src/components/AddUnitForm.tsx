@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { ACADEMIC_SYSTEMS } from '../constants/systems';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface AddUnitFormProps {
   levelId: number;
@@ -11,9 +13,11 @@ interface AddUnitFormProps {
  * After successful creation, it redirects back to the admin dashboard.
  */
 export const AddUnitForm: React.FC<AddUnitFormProps> = ({ levelId }) => {
+  const { language } = useLanguage();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [orderIndex, setOrderIndex] = useState(0);
+  const [systemId, setSystemId] = useState('general');
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
@@ -27,6 +31,7 @@ export const AddUnitForm: React.FC<AddUnitFormProps> = ({ levelId }) => {
         title,
         description,
         order_index: orderIndex,
+        system: systemId,
       },
     ]);
 
@@ -62,6 +67,24 @@ export const AddUnitForm: React.FC<AddUnitFormProps> = ({ levelId }) => {
           onChange={e => setDescription(e.target.value)}
           className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
         />
+      </div>
+
+      <div>
+        <label className="block font-medium text-zinc-300">Academic System</label>
+        <select
+          value={systemId}
+          onChange={e => setSystemId(e.target.value)}
+          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+        >
+          {ACADEMIC_SYSTEMS.map((sys) => (
+            <option key={sys.id} value={sys.id}>
+              {sys.id === "general" ? "General Secondary" :
+               sys.id === "azhari" ? "Azhari Secondary" :
+               sys.id === "baccalaureate" ? "Baccalaureate" :
+               "Preparatory"}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>

@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { ACADEMIC_SYSTEMS } from "../constants/systems";
+import { useLanguage } from "../contexts/LanguageContext";
 import {
   Plus,
   Trash2,
@@ -32,11 +34,13 @@ interface Unit {
 
 export function UnitsManagementTab() {
   const { isAdmin, adminRole } = useAuth();
+  const { language } = useLanguage();
   const [units, setUnits] = useState<Unit[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingUnit, setEditingUnit] = useState<Unit | null>(null);
   const [selectedLevel, setSelectedLevel] = useState<string>("");
+  const [selectedSystem, setSelectedSystem] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState("");
   
   const [formData, setFormData] = useState({
@@ -54,9 +58,18 @@ export function UnitsManagementTab() {
 
   const loadUnits = async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    let query = supabase
       .from("units")
-      .select("*")
+      .select("*");
+
+    if (selectedSystem) {
+      query = query.eq("system", selectedSystem);
+    }
+    if (selectedLevel) {
+      query = query.eq("secondary_level", selectedLevel);
+    }
+
+    const { data, error } = await query
       .order("secondary_level")
       .order("unit_number", { ascending: true, nullsFirst: false });
     
@@ -147,7 +160,8 @@ export function UnitsManagementTab() {
       (unit.unit_name?.toLowerCase() || "").includes(term) ||
       (unit.description?.toLowerCase() || "").includes(term);
     const matchesLevel = !selectedLevel || unit.secondary_level === selectedLevel;
-    return matchesSearch && matchesLevel;
+  const matchesSystem = !selectedSystem || (unit as any).system === selectedSystem;
+    return matchesSearch && matchesLevel && matchesSystem;
   });
 
   const groupedUnits = filteredUnits.reduce((acc, unit) => {
@@ -215,6 +229,18 @@ export function UnitsManagementTab() {
           {ACADEMIC_LEVELS.map((level) => (
             <option key={level} value={level} className="bg-zinc-900 text-zinc-100">
               {level}
+            </option>
+          ))}
+        </select>
+        <select
+          value={selectedSystem}
+          onChange={(e) => setSelectedSystem(e.target.value)}
+          className="px-4 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+        >
+          <option value="" className="bg-zinc-900 text-zinc-100">All Systems</option>
+          {ACADEMIC_SYSTEMS.map((sys) => (
+            <option key={sys.id} value={sys.id} className="bg-zinc-900 text-zinc-100">
+              {sys.id}
             </option>
           ))}
         </select>

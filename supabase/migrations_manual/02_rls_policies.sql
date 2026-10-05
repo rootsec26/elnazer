@@ -403,8 +403,10 @@ CREATE POLICY "Users can view own notifications" ON public.notifications
     FOR SELECT USING (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "System can create notifications" ON public.notifications;
-CREATE POLICY "System can create notifications" ON public.notifications
-    FOR INSERT WITH CHECK (true);
+CREATE POLICY "Only admins can create notifications" ON public.notifications
+    FOR INSERT WITH CHECK (
+        EXISTS (SELECT 1 FROM public.admins a WHERE a.user_id = auth.uid())
+    );
 
 DROP POLICY IF EXISTS "Users can update own notifications" ON public.notifications;
 CREATE POLICY "Users can update own notifications" ON public.notifications

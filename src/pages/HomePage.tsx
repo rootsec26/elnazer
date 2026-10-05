@@ -14,12 +14,7 @@ import {
   Headphones,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import {
-  School3DGlass,
-  Book3DGlass,
-  GraduationCap3DGlass,
-  Paper3DGlass,
-} from "../components/ui/3d/Level3DGlassIcons";
+import { Paper3DGlass } from "../components/ui/3d/Level3DGlassIcons";
 import { AnimatedCounter } from "../components/ui/AnimatedCounter";
 import {
   fadeUp,
@@ -43,30 +38,6 @@ import { ChooseLevelSection } from "../components/home/ChooseLevelSection";
 
 interface HomePageProps {
   onNavigate: (page: string, id?: string) => void;
-}
-
-/* Golden twinkling sparkle used around the section titles */
-function TitleSparkle({ className }: { className?: string }) {
-  return (
-    <motion.svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      animate={{ scale: [1, 1.22, 1], opacity: [0.75, 1, 0.75], rotate: [0, 14, 0] }}
-      transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-    >
-      <path
-        d="M12 2C12.8 7 17 11.2 22 12C17 12.8 12.8 17 12 22C11.2 17 7 12.8 2 12C7 11.2 11.2 7 12 2Z"
-        fill="url(#titleSparkleGrad)"
-      />
-      <defs>
-        <linearGradient id="titleSparkleGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FDE68A" />
-          <stop offset="100%" stopColor="#F59E0B" />
-        </linearGradient>
-      </defs>
-    </motion.svg>
-  );
 }
 
 /* Ambient floating gradient blobs drifting slowly behind the whole page */
@@ -93,70 +64,6 @@ function FloatingBlobs() {
         animate={{ rotate: 360 }}
         transition={driftLoop(24)}
       />
-    </div>
-  );
-}
-
-/* Faint themed line-art decorations inside each level card */
-function FaintArt({ type, color }: { type: string; color: string }) {
-  const pos =
-    type === "book"
-      ? "-left-10 -bottom-8 rotate-12"
-      : "-right-10 -bottom-8 -rotate-6";
-
-  return (
-    <div
-      className={`pointer-events-none absolute ${pos} w-44 h-44 opacity-[0.10]`}
-      style={{ color }}
-      aria-hidden
-    >
-      {type === "school" && (
-        <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
-          <path
-            d="M18 90V36l32-18 32 18v54"
-            stroke="currentColor"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M32 90V50h36v40"
-            stroke="currentColor"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path d="M50 12v10" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-          <path d="M42 64h16M42 74h16" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        </svg>
-      )}
-      {type === "book" && (
-        <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
-          <path
-            d="M50 22c-8-6-18-9-30-9v62c12 0 22 3 30 9 8-6 18-9 30-9V13c-12 0-22 3-30 9z"
-            stroke="currentColor"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path d="M50 22v62" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-          <path d="M34 30v26M66 30v26" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        </svg>
-      )}
-      {type === "trophy" && (
-        <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
-          <path
-            d="M32 16h36v12c0 15-8 23-18 23S32 43 32 28V16z"
-            stroke="currentColor"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path d="M32 22h-9c0 10 7 17 15 19" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-          <path d="M68 22h9c0 10-7 17-15 19" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-          <path d="M50 54v16M38 74h24" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-        </svg>
-      )}
     </div>
   );
 }
@@ -250,10 +157,6 @@ function HomePage({ onNavigate }: HomePageProps) {
     await editSummary(id, updates);
     setShowEditModal(false);
     setEditingSummary(null);
-  };
-
-  const handleSupportClick = () => {
-    onNavigate(`level`, levelId);
   };
 
   const getUserLevelId = () => {

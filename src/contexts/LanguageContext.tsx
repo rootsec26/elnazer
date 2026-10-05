@@ -12,7 +12,7 @@ export type Dir = "ltr" | "rtl";
 
 export const LANG_STORAGE_KEY = "platform_lang";
 export const LEGACY_LANG_STORAGE_KEY = "preferred_lang";
-export const DEFAULT_LANGUAGE: Language = "en";
+export const DEFAULT_LANGUAGE: Language = "ar";
 
 export type TranslationKey =
   // ── Brand / Nav ──
@@ -106,6 +106,32 @@ export type TranslationKey =
   | "home.instructorName"
   | "home.instructorBadge"
   | "home.instructorTagline"
+  // ── ChooseLevelSection (Systems & Grades) ──
+  | "home.systemsTitle"
+  | "home.systemsHighlight"
+  | "home.systemsDesc"
+  | "home.systemGeneral"
+  | "home.systemGeneralDesc"
+  | "home.systemGeneralBadge"
+  | "home.systemAzhari"
+  | "home.systemAzhariDesc"
+  | "home.systemAzhariBadge"
+  | "home.systemBaccalaureate"
+  | "home.systemBaccalaureateDesc"
+  | "home.systemBaccalaureateBadge"
+  | "home.systemPreparatory"
+  | "home.systemPreparatoryDesc"
+  | "home.systemPreparatoryBadge"
+  | "home.chooseGrade"
+  | "home.chooseGradeDesc"
+  | "home.backToSystems"
+  | "home.grade1"
+  | "home.grade2"
+  | "home.grade3"
+  | "home.gradePrep1"
+  | "home.gradePrep2"
+  | "home.gradePrep3"
+  | "home.yourLevelBadge"
   // ── NewsPage ──
   | "news.badge"
   | "news.heading1"
@@ -512,6 +538,32 @@ export const translations: Record<Language, Translations> = {
     "home.instructorName": "Mr. Mohamed Abdelnaby (Mr. MIDO)",
     "home.instructorBadge": "Founder & English Instructor",
     "home.instructorTagline": "Empowering Secondary Students for Excellence",
+    // ── ChooseLevelSection (Systems & Grades) ──
+    "home.systemsTitle": "Choose Your",
+    "home.systemsHighlight": "System",
+    "home.systemsDesc": "Select your academic system to access tailored English learning materials",
+    "home.systemGeneral": "General Secondary",
+    "home.systemGeneralDesc": "Secondary education for students aged 15-18",
+    "home.systemGeneralBadge": "1st/2nd/3rd Secondary",
+    "home.systemAzhari": "Azhari Secondary",
+    "home.systemAzhariDesc": "Secondary education under Al-Azhar",
+    "home.systemAzhariBadge": "Azhari 1st/2nd/3rd Secondary",
+    "home.systemBaccalaureate": "Baccalaureate",
+    "home.systemBaccalaureateDesc": "2nd Secondary only (Baccalaureate track)",
+    "home.systemBaccalaureateBadge": "Baccalaureate 2nd Secondary",
+    "home.systemPreparatory": "Preparatory School",
+    "home.systemPreparatoryDesc": "Preparatory education for intermediate stage",
+    "home.systemPreparatoryBadge": "1st/2nd/3rd Preparatory",
+    "home.chooseGrade": "Choose Your",
+    "home.chooseGradeDesc": "Select your grade level within the chosen system",
+    "home.backToSystems": "Back to Systems",
+    "home.grade1": "1st Secondary",
+    "home.grade2": "2nd Secondary",
+    "home.grade3": "3rd Secondary",
+    "home.gradePrep1": "1st Preparatory",
+    "home.gradePrep2": "2nd Preparatory",
+    "home.gradePrep3": "3rd Preparatory",
+    "home.yourLevelBadge": "Your Level",
     // ── NewsPage ──
     "news.badge": "STAY UPDATED",
     "news.heading1": "News &",
@@ -957,6 +1009,32 @@ export const translations: Record<Language, Translations> = {
     "home.instructorName": "الأستاذ محمد عبد النبي (أ. ميدو)",
     "home.instructorBadge": "مؤسس ومدرس الإنجليزية",
     "home.instructorTagline": "تمكين طلاب المرحلة الثانوية للتميز",
+    // ── ChooseLevelSection (Systems & Grades) ──
+    "home.systemsTitle": "اختر",
+    "home.systemsHighlight": "النظام",
+    "home.systemsDesc": "اختر النظام الأكاديمي للوصول إلى مواد تعلم الإنجليزية المخصصة لك",
+    "home.systemGeneral": "الثانوية العامة",
+    "home.systemGeneralDesc": "ثانوية عامة للطلاب من 15-18 عاماً",
+    "home.systemGeneralBadge": "أولى / ثانية / ثالثة ثانوي",
+    "home.systemAzhari": "الثانوية الأزهرية",
+    "home.systemAzhariDesc": "ثانوية أزهرية",
+    "home.systemAzhariBadge": "أولى أزهر / ثانية أزهر / ثالثة أزهر",
+    "home.systemBaccalaureate": "البكالوريا - 2 ثانوي",
+    "home.systemBaccalaureateDesc": "البكالوريا - الصف الثاني ثانوي",
+    "home.systemBaccalaureateBadge": "بكالوريا - ثانوي ثاني",
+    "home.systemPreparatory": "المرحلة الإعدادية",
+    "home.systemPreparatoryDesc": "المرحلة الإعدادية",
+    "home.systemPreparatoryBadge": "أولى / ثانية / ثالثة إعدادي",
+    "home.chooseGrade": "اختر",
+    "home.chooseGradeDesc": "اختر الصف الدراسي داخل النظام المختار",
+    "home.backToSystems": "العودة للأنظمة",
+    "home.grade1": "أولى ثانوي",
+    "home.grade2": "ثانية ثانوي",
+    "home.grade3": "ثالثة ثانوي",
+    "home.gradePrep1": "أولى إعدادي",
+    "home.gradePrep2": "ثانية إعدادي",
+    "home.gradePrep3": "ثالثة إعدادي",
+    "home.yourLevelBadge": "مستواك",
     // ── NewsPage ──
     "news.badge": "ابقَ على اطلاع",
     "news.heading1": "الأخبار و",

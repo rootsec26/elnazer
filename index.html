@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/jpeg" href="/alnazer_logo.png.jpeg" />
@@ -14,7 +14,7 @@
           var lang =
             localStorage.getItem("platform_lang") ||
             localStorage.getItem("preferred_lang");
-          if (lang !== "ar" && lang !== "en") lang = "en";
+          if (lang !== "ar" && lang !== "en") lang = "ar";
           var dir = lang === "ar" ? "rtl" : "ltr";
           document.documentElement.lang = lang;
           document.documentElement.dir = dir;

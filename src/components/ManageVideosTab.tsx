@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { PlayCircle, Trash2, RefreshCw, Search, Filter, ShieldAlert } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { ACADEMIC_SYSTEMS } from "../constants/systems";
+import { useLanguage } from "../contexts/LanguageContext";
 import toast from "react-hot-toast";
 
 interface VideoItem {
@@ -22,14 +24,16 @@ interface CourseItem {
 
 export function ManageVideosTab() {
   const { isAdmin, adminRole } = useAuth();
+  const { language } = useLanguage();
   const isSuperAdmin = adminRole === "super_admin";
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [courses, setCourses] = useState<CourseItem[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string>("");
+  const [selectedSystem, setSelectedSystem] = useState<string>("");
 
-  const fetchVideos = useCallback(async (courseFilter?: string) => {
+  const fetchVideos = useCallback(async (courseFilter?: string, systemFilter?: string) => {
     setLoading(true);
 
     try {
@@ -38,11 +42,14 @@ export function ManageVideosTab() {
       // Build course query (may have filter)
       let courseQuery = supabase
         .from("course_videos")
-        .select("id, title, video_url, course_id, created_at")
+        .select("id, title, video_url, course_id, created_at, system")
         .order("created_at", { ascending: false });
 
       if (courseFilter) {
         courseQuery = courseQuery.eq("course_id", courseFilter);
+      }
+      if (systemFilter) {
+        courseQuery = courseQuery.eq("system", systemFilter);
       }
 
       // Fetch unit videos and course videos in parallel
@@ -121,7 +128,7 @@ export function ManageVideosTab() {
     if (isAdmin) {
       fetchVideos(selectedCourseId || undefined);
     }
-  }, [selectedCourseId, isAdmin, fetchVideos]);
+  }, [selectedCourseId, selectedSystem, isAdmin, fetchVideos]);
 
   const handleDelete = async (video: VideoItem) => {
     if (!isSuperAdmin) {
@@ -228,6 +235,20 @@ export function ManageVideosTab() {
             {courses.map((course) => (
               <option key={course.id} value={course.id}>
                 {course.title}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="sm:w-48">
+          <select
+            value={selectedSystem}
+            onChange={(e) => setSelectedSystem(e.target.value)}
+            className="w-full px-3 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-sm text-white focus:outline-none focus:border-gold/40 transition-colors"
+          >
+            <option value="">All Systems</option>
+            {ACADEMIC_SYSTEMS.map((sys) => (
+              <option key={sys.id} value={sys.id}>
+                {sys.id}
               </option>
             ))}
           </select>

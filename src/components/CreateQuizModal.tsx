@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "../contexts/LanguageContext";
+import { ACADEMIC_SYSTEMS } from "../constants/systems";
 import { X, Plus, Save } from "lucide-react";
 
 interface Grade {
@@ -34,6 +35,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
   const [imageUrl, setImageUrl] = useState("");
   const [durationMinutes, setDurationMinutes] = useState("");
   const [gradeId, setGradeId] = useState("");
+  const [systemId, setSystemId] = useState("general");
   const [unitId, setUnitId] = useState("");
   const [grades, setGrades] = useState<Grade[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
@@ -96,6 +98,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
         duration_seconds: durationSeconds,
         grade_id: gradeId,
         unit_id: unitId,
+        system: systemId,
         max_attempts: maxAttemptsVal,
       };
 
@@ -176,6 +179,20 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "عنوان الاختبار" : "Quiz Title"} <span className="text-red-500">*</span></label>
             <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} placeholder={language === "ar" ? "مثال: اختبار قواعد الوحدة 1" : "e.g. Unit 1 Grammar Quiz"} />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "النظام الدراسي" : "Academic System"} <span className="text-red-500">*</span></label>
+            <select value={systemId} onChange={(e) => setSystemId(e.target.value)} className={selectClass}>
+              {ACADEMIC_SYSTEMS.map((sys) => (
+                <option key={sys.id} value={sys.id} className="bg-white text-slate-900">
+                  {sys.id === "general" ? (language === "ar" ? "الثانوية العامة" : "General Secondary") :
+                   sys.id === "azhari" ? (language === "ar" ? "الثانوية الأزهرية" : "Azhari Secondary") :
+                   sys.id === "baccalaureate" ? (language === "ar" ? "البكالوريا" : "Baccalaureate") :
+                   (language === "ar" ? "الإعدادية" : "Preparatory")}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
