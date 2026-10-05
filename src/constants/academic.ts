@@ -2,6 +2,13 @@ export const ACADEMIC_LEVELS = [
     "1st Secondary",
     "2nd Secondary",
     "3rd Secondary",
+    "Azhari 1st Secondary",
+    "Azhari 2nd Secondary",
+    "Azhari 3rd Secondary",
+    "Baccalaureate 2nd Secondary",
+    "1st Preparatory",
+    "2nd Preparatory",
+    "3rd Preparatory",
 ] as const;
 
 export type AcademicLevel = (typeof ACADEMIC_LEVELS)[number];

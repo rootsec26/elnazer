@@ -260,6 +260,7 @@ export function AdminDashboard() {
             onDeleteSummary={summariesHook.deleteSummary}
             onEditSummary={handleEditSummary}
             onClearAllSummaries={summariesHook.clearAllSummaries}
+            onSummaryAdded={summariesHook.fetchSummaries}
           />
         ) : (
           <div className="p-8 text-center text-gray-500">

@@ -22,6 +22,13 @@ const ACADEMIC_LEVELS = [
   "1st Secondary",
   "2nd Secondary",
   "3rd Secondary",
+  "Azhari 1st Secondary",
+  "Azhari 2nd Secondary",
+  "Azhari 3rd Secondary",
+  "Baccalaureate 2nd Secondary",
+  "1st Preparatory",
+  "2nd Preparatory",
+  "3rd Preparatory",
 ];
 
 interface Unit {
@@ -48,6 +55,7 @@ export function UnitsManagementTab() {
     unit_name: "",
     unit_number: "",
     description: "",
+    system: "general",
   });
 
   const canManage = isAdmin && (adminRole === "admin" || adminRole === "super_admin" || adminRole === "doctor");
@@ -62,9 +70,6 @@ export function UnitsManagementTab() {
       .from("units")
       .select("*");
 
-    if (selectedSystem) {
-      query = query.eq("system", selectedSystem);
-    }
     if (selectedLevel) {
       query = query.eq("secondary_level", selectedLevel);
     }
@@ -74,7 +79,10 @@ export function UnitsManagementTab() {
       .order("unit_number", { ascending: true, nullsFirst: false });
     
     if (!error && data) {
-      setUnits(data);
+      const filtered = selectedSystem
+        ? data.filter((unit: any) => unit.system === selectedSystem)
+        : data;
+      setUnits(filtered);
     }
     setLoading(false);
   };
@@ -95,6 +103,7 @@ export function UnitsManagementTab() {
       unit_name: formData.unit_name.trim(),
       unit_number: unitNumber,
       description: formData.description.trim() || null,
+      system: formData.system,
     };
 
     try {
@@ -346,6 +355,26 @@ export function UnitsManagementTab() {
                   {ACADEMIC_LEVELS.map((level) => (
                     <option key={level} value={level} className="bg-zinc-900 text-zinc-100">
                       {level}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1 text-zinc-300">Academic System</label>
+                <select
+                  value={formData.system}
+                  onChange={(e) =>
+                    setFormData({ ...formData, system: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                >
+                  {ACADEMIC_SYSTEMS.map((sys) => (
+                    <option key={sys.id} value={sys.id} className="bg-zinc-900 text-zinc-100">
+                      {sys.id === "general" ? "General Secondary" :
+                       sys.id === "azhari" ? "Azhari Secondary" :
+                       sys.id === "baccalaureate" ? "Baccalaureate" :
+                       "Preparatory"}
                     </option>
                   ))}
                 </select>

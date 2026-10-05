@@ -24,6 +24,13 @@ const ACADEMIC_YEARS = [
   { value: "1st Secondary", label: "1st Secondary" },
   { value: "2nd Secondary", label: "2nd Secondary" },
   { value: "3rd Secondary", label: "3rd Secondary" },
+  { value: "Azhari 1st Secondary", label: "Azhari 1st Secondary" },
+  { value: "Azhari 2nd Secondary", label: "Azhari 2nd Secondary" },
+  { value: "Azhari 3rd Secondary", label: "Azhari 3rd Secondary" },
+  { value: "Baccalaureate 2nd Secondary", label: "Baccalaureate 2nd Secondary" },
+  { value: "1st Preparatory", label: "1st Preparatory" },
+  { value: "2nd Preparatory", label: "2nd Preparatory" },
+  { value: "3rd Preparatory", label: "3rd Preparatory" },
 ];
 
 const DEFAULT_CATEGORIES = ["Grammar", "Vocabulary", "Reading Comprehension", "Translation", "Listening"];

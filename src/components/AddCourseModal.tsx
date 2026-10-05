@@ -201,6 +201,13 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
               <option value="1st Secondary" className="bg-white text-slate-900">1st Secondary</option>
               <option value="2nd Secondary" className="bg-white text-slate-900">2nd Secondary</option>
               <option value="3rd Secondary" className="bg-white text-slate-900">3rd Secondary</option>
+              <option value="Azhari 1st Secondary" className="bg-white text-slate-900">Azhari 1st Secondary</option>
+              <option value="Azhari 2nd Secondary" className="bg-white text-slate-900">Azhari 2nd Secondary</option>
+              <option value="Azhari 3rd Secondary" className="bg-white text-slate-900">Azhari 3rd Secondary</option>
+              <option value="Baccalaureate 2nd Secondary" className="bg-white text-slate-900">Baccalaureate 2nd Secondary</option>
+              <option value="1st Preparatory" className="bg-white text-slate-900">1st Preparatory</option>
+              <option value="2nd Preparatory" className="bg-white text-slate-900">2nd Preparatory</option>
+              <option value="3rd Preparatory" className="bg-white text-slate-900">3rd Preparatory</option>
             </select>
             <p className="text-xs text-slate-500 mt-1.5">
               Select the target academic level for this course (optional)

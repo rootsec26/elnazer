@@ -69,12 +69,14 @@ export default function LevelPage() {
     const { data, error } = await supabase
       .from("units")
       .select("*")
-      .eq("secondary_level", levelName)
-      .eq("system", effectiveSystemId);
+      .eq("secondary_level", levelName);
     if (error) {
       console.error("Error fetching units:", error);
     } else {
-      setUnits(data || []);
+      const filtered = effectiveSystemId
+        ? (data || []).filter((unit: any) => unit.system === effectiveSystemId)
+        : data || [];
+      setUnits(filtered);
     }
     setLoading(false);
   }, [effectiveSystemId, effectiveGradeId]);

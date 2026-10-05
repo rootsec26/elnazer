@@ -27,12 +27,26 @@ const LEVEL_ID_MAP: Record<string, string> = {
   "1": "1st Secondary",
   "2": "2nd Secondary",
   "3": "3rd Secondary",
+  "azhari-1": "Azhari 1st Secondary",
+  "azhari-2": "Azhari 2nd Secondary",
+  "azhari-3": "Azhari 3rd Secondary",
+  "baccalaureate-2": "Baccalaureate 2nd Secondary",
+  "preparatory-1": "1st Preparatory",
+  "preparatory-2": "2nd Preparatory",
+  "preparatory-3": "3rd Preparatory",
 };
 
 const ARABIC_LEVEL_MAP: Record<string, string> = {
   "1": "أولى ثانوي",
   "2": "ثانية ثانوي",
   "3": "ثالثة ثانوي",
+  "azhari-1": "أولى ثانوي - أزهر",
+  "azhari-2": "ثانية ثانوي - أزهر",
+  "azhari-3": "ثالثة ثانوي - أزهر",
+  "baccalaureate-2": "بكالوريا - 2 ثانوي",
+  "preparatory-1": "أولى إعدادي",
+  "preparatory-2": "ثانية إعدادي",
+  "preparatory-3": "ثالثة إعدادي",
 };
 
 interface ContentItem {

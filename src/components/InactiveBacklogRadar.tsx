@@ -49,7 +49,7 @@ interface StudentBacklog {
 }
 
 type SortKey = "inactivity" | "backlog";
-type GradeFilter = "" | "1st Secondary" | "2nd Secondary" | "3rd Secondary";
+type GradeFilter = "" | "1st Secondary" | "2nd Secondary" | "3rd Secondary" | "Azhari 1st Secondary" | "Azhari 2nd Secondary" | "Azhari 3rd Secondary" | "Baccalaureate 2nd Secondary" | "1st Preparatory" | "2nd Preparatory" | "3rd Preparatory";
 
 function getInactivityLabel(lastSignIn: string | null): { days: number; label: string } {
   if (!lastSignIn) return { days: Infinity, label: "Never logged in" };

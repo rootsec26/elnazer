@@ -48,9 +48,6 @@ export function ManageVideosTab() {
       if (courseFilter) {
         courseQuery = courseQuery.eq("course_id", courseFilter);
       }
-      if (systemFilter) {
-        courseQuery = courseQuery.eq("system", systemFilter);
-      }
 
       // Fetch unit videos and course videos in parallel
       const [
@@ -80,13 +77,31 @@ export function ManageVideosTab() {
         });
       }
 
+      if (!courseError && courseData) {
+        courseData.forEach((item: any) => {
+          allVideos.push({
+            id: item.id,
+            title: item.title,
+            url: item.video_url || "",
+            type: "video",
+            unit_id: null,
+            course_id: item.course_id ? String(item.course_id) : null,
+            created_at: item.created_at,
+            source: "course",
+          });
+        });
+      }
+
       // Sort all by created_at descending
       allVideos.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
-      // Apply course filter to unit videos if needed
+      // Apply filters client-side to avoid 500 errors from missing columns
       let filtered = allVideos;
       if (courseFilter) {
-        filtered = allVideos.filter((v) => v.source === "course" || v.course_id === courseFilter);
+        filtered = filtered.filter((v) => v.source === "course" || v.course_id === courseFilter);
+      }
+      if (systemFilter) {
+        filtered = filtered.filter((v) => (v as any).system === systemFilter);
       }
 
       setVideos(filtered);

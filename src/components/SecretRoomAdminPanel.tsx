@@ -8,6 +8,13 @@ const GRADES = [
   { id: 'Grade10', label: '1st Secondary' },
   { id: 'Grade11', label: '2nd Secondary' },
   { id: 'Grade12', label: '3rd Secondary' },
+  { id: 'Azhari10', label: 'Azhari 1st Secondary' },
+  { id: 'Azhari11', label: 'Azhari 2nd Secondary' },
+  { id: 'Azhari12', label: 'Azhari 3rd Secondary' },
+  { id: 'Bac2', label: 'Baccalaureate 2nd Secondary' },
+  { id: 'Prep1', label: '1st Preparatory' },
+  { id: 'Prep2', label: '2nd Preparatory' },
+  { id: 'Prep3', label: '3rd Preparatory' },
 ];
 
 export function SecretRoomAdminPanel() {

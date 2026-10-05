@@ -25,11 +25,11 @@ export const getContentLevel = (systemId: SystemId, gradeId: GradeId): string =>
     case "general":
       return ["1st Secondary", "2nd Secondary", "3rd Secondary"][parseInt(gradeId) - 1];
     case "azhari":
-      return [`Azhari ${["1st Secondary", "2nd Secondary", "3rd Secondary"][parseInt(gradeId) - 1]}`];
+      return ["Azhari 1st Secondary", "Azhari 2nd Secondary", "Azhari 3rd Secondary"][parseInt(gradeId) - 1];
     case "baccalaureate":
-      return gradeId === "2" ? "Baccalaureate 2nd Secondary" : "Baccalaureate 2nd Secondary";
+      return "Baccalaureate 2nd Secondary";
     case "preparatory":
-      return [`1st Preparatory`, `2nd Preparatory`, `3rd Preparatory`][parseInt(gradeId) - 1];
+      return ["1st Preparatory", "2nd Preparatory", "3rd Preparatory"][parseInt(gradeId) - 1];
   }
 };
 

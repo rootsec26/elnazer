@@ -161,9 +161,10 @@ function HomePage({ onNavigate }: HomePageProps) {
 
   const getUserLevelId = () => {
     const normalized = normalizeAcademicLevel(user?.user_metadata?.academic_level);
-    if (normalized === "1st Secondary") return "1";
-    if (normalized === "2nd Secondary") return "2";
-    if (normalized === "3rd Secondary") return "3";
+    const system = user?.user_metadata?.academic_system || "general";
+    if (normalized === "1st Secondary") return system === "azhari" ? "azhari-1" : system === "preparatory" ? "preparatory-1" : "1";
+    if (normalized === "2nd Secondary") return system === "azhari" ? "azhari-2" : system === "preparatory" ? "preparatory-2" : system === "baccalaureate" ? "baccalaureate-2" : "2";
+    if (normalized === "3rd Secondary") return system === "azhari" ? "azhari-3" : system === "preparatory" ? "preparatory-3" : "3";
     return null;
   };
 

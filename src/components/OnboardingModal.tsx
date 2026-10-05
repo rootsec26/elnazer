@@ -129,9 +129,9 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
 
     try {
       const academicLevelMap: Record<string, string> = {
-        "1": "1st Secondary",
-        "2": "2nd Secondary",
-        "3": "3rd Secondary",
+        "1": selectedSystem === "azhari" ? "Azhari 1st Secondary" : selectedSystem === "preparatory" ? "1st Preparatory" : "1st Secondary",
+        "2": selectedSystem === "azhari" ? "Azhari 2nd Secondary" : selectedSystem === "preparatory" ? "2nd Preparatory" : selectedSystem === "baccalaureate" ? "Baccalaureate 2nd Secondary" : "2nd Secondary",
+        "3": selectedSystem === "azhari" ? "Azhari 3rd Secondary" : selectedSystem === "preparatory" ? "3rd Preparatory" : "3rd Secondary",
       };
       const academicLevel = academicLevelMap[selectedGrade] || "1st Secondary";
 

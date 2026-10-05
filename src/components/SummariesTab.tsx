@@ -14,11 +14,16 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
+  Plus,
 } from "lucide-react";
 import { SummaryWithRatings } from "../types/database";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { formatDate } from "../lib/formatDate";
+import { supabase } from "../lib/supabase";
+import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
+import { ACADEMIC_SYSTEMS } from "../constants/systems";
+import toast from "react-hot-toast";
 
 interface SummariesTabProps {
   summaries: SummaryWithRatings[];
@@ -26,6 +31,7 @@ interface SummariesTabProps {
   onDeleteSummary: (id: string) => void;
   onEditSummary?: (summary: SummaryWithRatings) => void;
   onClearAllSummaries: () => void;
+  onSummaryAdded?: () => void;
 }
 
 export function SummariesTab({
@@ -34,6 +40,7 @@ export function SummariesTab({
   onDeleteSummary,
   onEditSummary,
   onClearAllSummaries,
+  onSummaryAdded,
 }: SummariesTabProps) {
   const { user, isAdmin } = useAuth();
   const { language } = useLanguage();
@@ -45,6 +52,17 @@ export function SummariesTab({
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [addFormData, setAddFormData] = useState({
+    title: "",
+    subject: "",
+    year: "",
+    department: "",
+    content: "",
+    system: "general",
+  });
+  const [addPdfFile, setAddPdfFile] = useState<File | null>(null);
+  const [addLoading, setAddLoading] = useState(false);
 
   // Filtered and sorted summaries
   const filteredSummaries = useMemo(() => {
@@ -110,6 +128,67 @@ export function SummariesTab({
     setCurrentPage(1);
   }, [searchTerm, statusFilter, sortBy, sortOrder]);
 
+  const handleAddSummary = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+
+    setAddLoading(true);
+    try {
+      let pdfUrl: string | null = null;
+
+      if (addPdfFile) {
+        const originalName = addPdfFile.name.replace(/[^a-zA-Z0-9.-]/g, "_");
+        const timestamp = Date.now();
+        const filePath = `summaries/${timestamp}_${originalName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("summaries-pdfs")
+          .upload(filePath, addPdfFile);
+
+        if (uploadError) throw uploadError;
+
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from("summaries-pdfs").getPublicUrl(filePath);
+
+        pdfUrl = publicUrl;
+      }
+
+      const { error } = await supabase.from("summaries").insert([{
+        title: addFormData.title.trim(),
+        subject: addFormData.subject.trim(),
+        year: addFormData.year,
+        department: addFormData.department,
+        content: addFormData.content.trim(),
+        system: addFormData.system,
+        pdf_url: pdfUrl,
+        contributor_name: user.user_metadata?.full_name || user.email || "Admin",
+        status: "approved",
+        user_id: user.id,
+      }]);
+
+      if (error) throw error;
+
+      toast.success(language === "ar" ? "تم إضافة الملخص بنجاح" : "Summary added successfully");
+      setShowAddModal(false);
+      setAddFormData({
+        title: "",
+        subject: "",
+        year: "",
+        department: "",
+        content: "",
+        system: "general",
+      });
+      setAddPdfFile(null);
+      onSummaryAdded?.();
+    } catch (err: any) {
+      console.error("Error adding summary:", err);
+      toast.error(err?.message || (language === "ar" ? "فشل إضافة الملخص" : "Failed to add summary"));
+    } finally {
+      setAddLoading(false);
+    }
+  };
+
   if (summaries.length === 0) {
     return (
       <div className="space-y-4">
@@ -140,13 +219,22 @@ export function SummariesTab({
             Summaries Management <span className="text-purple-600 font-semibold">({filteredSummaries.length} of {summaries.length})</span>
           </h2>
         </div>
-        <button
-          onClick={onClearAllSummaries}
-          className="flex items-center gap-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 px-4 py-2 text-sm font-medium rounded-xl transition-colors"
-        >
-          <Trash2 className="w-4 h-4" />
-          <span>Delete All</span>
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="flex items-center gap-2 bg-purple-50 text-purple-600 border border-purple-200 hover:bg-purple-100 px-4 py-2 text-sm font-medium rounded-xl transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{language === "ar" ? "إضافة ملخص جديد" : "Add New Summary"}</span>
+          </button>
+          <button
+            onClick={onClearAllSummaries}
+            className="flex items-center gap-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 px-4 py-2 text-sm font-medium rounded-xl transition-colors"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>Delete All</span>
+          </button>
+        </div>
       </div>
 
       {/* Search and Filters */}
@@ -394,6 +482,154 @@ export function SummariesTab({
           </div>
         )}
       </div>
+
+      {/* Add Summary Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-lg max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">
+                {language === "ar" ? "إضافة ملخص جديد" : "Add New Summary"}
+              </h3>
+              <button
+                onClick={() => setShowAddModal(false)}
+                className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddSummary} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1 text-zinc-300">
+                  {language === "ar" ? "عنوان الملخص" : "Summary Title"} *
+                </label>
+                <input
+                  type="text"
+                  value={addFormData.title}
+                  onChange={(e) => setAddFormData({ ...addFormData, title: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                  placeholder={language === "ar" ? "مثال: ملخص الفصل الأول" : "e.g., Chapter 1 Summary"}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1 text-zinc-300">
+                  {language === "ar" ? "اسم المادة" : "Subject Name"} *
+                </label>
+                <input
+                  type="text"
+                  value={addFormData.subject}
+                  onChange={(e) => setAddFormData({ ...addFormData, subject: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                  placeholder={language === "ar" ? "مثال: الرياضيات" : "e.g., Mathematics"}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1 text-zinc-300">
+                    {language === "ar" ? "القسم" : "Department"} *
+                  </label>
+                  <select
+                    value={addFormData.department}
+                    onChange={(e) => setAddFormData({ ...addFormData, department: e.target.value })}
+                    required
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                  >
+                    <option value="">{language === "ar" ? "اختر القسم" : "Select Department"}</option>
+                    {DEPARTMENTS.map((dept) => (
+                      <option key={dept} value={dept}>{dept}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1 text-zinc-300">
+                    {language === "ar" ? "المستوى الأكاديمي" : "Academic Level"} *
+                  </label>
+                  <select
+                    value={addFormData.year}
+                    onChange={(e) => setAddFormData({ ...addFormData, year: e.target.value })}
+                    required
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                  >
+                    <option value="">{language === "ar" ? "اختر المستوى" : "Select Level"}</option>
+                    {ACADEMIC_LEVELS.map((level) => (
+                      <option key={level} value={level}>{level}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1 text-zinc-300">
+                  {language === "ar" ? "النظام الدراسي" : "Academic System"}
+                </label>
+                <select
+                  value={addFormData.system}
+                  onChange={(e) => setAddFormData({ ...addFormData, system: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                >
+                  {ACADEMIC_SYSTEMS.map((sys) => (
+                    <option key={sys.id} value={sys.id}>
+                      {sys.id === "general" ? (language === "ar" ? "الثانوية العامة" : "General Secondary") :
+                       sys.id === "azhari" ? (language === "ar" ? "الثانوية الأزهرية" : "Azhari Secondary") :
+                       sys.id === "baccalaureate" ? (language === "ar" ? "البكالوريا" : "Baccalaureate") :
+                       (language === "ar" ? "الإعدادية" : "Preparatory")}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1 text-zinc-300">
+                  {language === "ar" ? "محتوى الملخص" : "Summary Content"} *
+                </label>
+                <textarea
+                  value={addFormData.content}
+                  onChange={(e) => setAddFormData({ ...addFormData, content: e.target.value })}
+                  required
+                  rows={6}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                  placeholder={language === "ar" ? "أدخل محتوى الملخص هنا..." : "Enter summary content here..."}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1 text-zinc-300">
+                  {language === "ar" ? "ملف PDF (اختياري)" : "PDF File (optional)"}
+                </label>
+                <input
+                  type="file"
+                  accept=".pdf"
+                  onChange={(e) => setAddPdfFile(e.target.files?.[0] || null)}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                >
+                  {language === "ar" ? "إلغاء" : "Cancel"}
+                </button>
+                <button
+                  type="submit"
+                  disabled={addLoading}
+                  className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                >
+                  {addLoading ? (language === "ar" ? "جاري الإضافة..." : "Adding...") : (language === "ar" ? "إضافة الملخص" : "Add Summary")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

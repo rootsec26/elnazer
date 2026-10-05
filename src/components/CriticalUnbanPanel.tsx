@@ -70,9 +70,23 @@ function getGradeLabel(level: string | null): string {
     Grade10: "1st Secondary",
     Grade11: "2nd Secondary",
     Grade12: "3rd Secondary",
+    Azhari10: "Azhari 1st Secondary",
+    Azhari11: "Azhari 2nd Secondary",
+    Azhari12: "Azhari 3rd Secondary",
+    Bac2: "Baccalaureate 2nd Secondary",
+    Prep1: "1st Preparatory",
+    Prep2: "2nd Preparatory",
+    Prep3: "3rd Preparatory",
     "1st Secondary": "1st Secondary",
     "2nd Secondary": "2nd Secondary",
     "3rd Secondary": "3rd Secondary",
+    "Azhari 1st Secondary": "Azhari 1st Secondary",
+    "Azhari 2nd Secondary": "Azhari 2nd Secondary",
+    "Azhari 3rd Secondary": "Azhari 3rd Secondary",
+    "Baccalaureate 2nd Secondary": "Baccalaureate 2nd Secondary",
+    "1st Preparatory": "1st Preparatory",
+    "2nd Preparatory": "2nd Preparatory",
+    "3rd Preparatory": "3rd Preparatory",
   };
   return map[level] || level;
 }
