@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
-import { ACADEMIC_SYSTEMS } from "../constants/systems";
+import { ACADEMIC_SYSTEMS, getGradeLabels, SystemId, GradeId } from "../constants/systems";
 import { useLanguage } from "../contexts/LanguageContext";
 import {
   Plus,
@@ -18,19 +18,6 @@ import {
 import { Button } from "./ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/Card";
 
-const ACADEMIC_LEVELS = [
-  "1st Secondary",
-  "2nd Secondary",
-  "3rd Secondary",
-  "Azhari 1st Secondary",
-  "Azhari 2nd Secondary",
-  "Azhari 3rd Secondary",
-  "Baccalaureate 2nd Secondary",
-  "1st Preparatory",
-  "2nd Preparatory",
-  "3rd Preparatory",
-];
-
 interface Unit {
   id: string;
   secondary_level: string;
@@ -42,6 +29,7 @@ interface Unit {
 export function UnitsManagementTab() {
   const { isAdmin, adminRole } = useAuth();
   const { language } = useLanguage();
+  const isRtl = language === "ar";
   const [units, setUnits] = useState<Unit[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -50,6 +38,8 @@ export function UnitsManagementTab() {
   const [selectedSystem, setSelectedSystem] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState("");
   
+  const [formSystem, setFormSystem] = useState<SystemId>("general");
+  const [formGrade, setFormGrade] = useState<GradeId>("1");
   const [formData, setFormData] = useState({
     secondary_level: "",
     unit_name: "",
@@ -86,6 +76,15 @@ export function UnitsManagementTab() {
     }
     setLoading(false);
   };
+
+  // Compute available grades based on selected system
+  const system = ACADEMIC_SYSTEMS.find((s) => s.id === formSystem);
+  const availableFormGrades = system ? system.grades : ["1", "2", "3"];
+
+  const formGradeOptions = availableFormGrades.map((grade) => {
+    const labels = getGradeLabels(grade, formSystem, language === "ar" ? "ar" : "en");
+    return { value: grade, label: labels.title };
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,7 +124,10 @@ export function UnitsManagementTab() {
         unit_name: "",
         unit_number: "",
         description: "",
+        system: "general",
       });
+      setFormGrade("1");
+      setFormSystem("general");
       loadUnits();
     } catch (err: any) {
       console.error("Supabase error message:", err?.message);
@@ -154,12 +156,20 @@ export function UnitsManagementTab() {
 
   const handleEdit = (unit: Unit) => {
     setEditingUnit(unit);
+    const gradeLabel = getGradeLabels(formGrade, formSystem, language === "ar" ? "ar" : "en");
     setFormData({
-      secondary_level: unit.secondary_level,
+      secondary_level: gradeLabel.title,
       unit_name: unit.unit_name,
       unit_number: unit.unit_number?.toString() || "",
       description: unit.description || "",
     });
+    setFormSystem(unit.system as SystemId || "general");
+    setFormGrade(unit.secondary_level.includes("Azhari") ? "1" : 
+                 unit.secondary_level.includes("Preparatory") ? "1" :
+                 unit.secondary_level.includes("Baccalaureate") ? "2" :
+                 unit.secondary_level.includes("3rd") ? "3" :
+                 unit.secondary_level.includes("2nd") ? "2" :
+                 unit.secondary_level.includes("1st") ? "1" : "1");
     setShowAddModal(true);
   };
 
@@ -169,7 +179,7 @@ export function UnitsManagementTab() {
       (unit.unit_name?.toLowerCase() || "").includes(term) ||
       (unit.description?.toLowerCase() || "").includes(term);
     const matchesLevel = !selectedLevel || unit.secondary_level === selectedLevel;
-  const matchesSystem = !selectedSystem || (unit as any).system === selectedSystem;
+    const matchesSystem = !selectedSystem || (unit as any).system === selectedSystem;
     return matchesSearch && matchesLevel && matchesSystem;
   });
 
@@ -192,14 +202,14 @@ export function UnitsManagementTab() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rtl:direction-rtl">
         <div>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <Layers className="w-6 h-6 text-indigo-600" />
-            Units Management
+            {isRtl ? "إدارة الوحدات" : "Units Management"}
           </h2>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Manage units across all academic levels
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 rtl:text-right">
+            {isRtl ? "إدارة الوحدات عبر جميع المستويات الأكاديمية" : "Manage units across all academic levels"}
           </p>
         </div>
         <Button onClick={() => {
@@ -209,21 +219,24 @@ export function UnitsManagementTab() {
             unit_name: "",
             unit_number: "",
             description: "",
+            system: "general",
           });
+          setFormGrade("1");
+          setFormSystem("general");
           setShowAddModal(true);
         }} className="flex items-center gap-2">
           <Plus className="w-4 h-4" />
-          Add Unit
+          {isRtl ? "وحدة جديدة" : "Add Unit"}
         </Button>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
+      <div className="flex flex-col sm:flex-row gap-4 rtl:direction-rtl">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
-            placeholder="Search units..."
+            placeholder={isRtl ? "البحث عن وحدات..." : "Search units..."}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
@@ -232,10 +245,10 @@ export function UnitsManagementTab() {
         <select
           value={selectedLevel}
           onChange={(e) => setSelectedLevel(e.target.value)}
-          className="px-4 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+          className="px-4 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rtl:text-right"
         >
           <option value="" className="bg-zinc-900 text-zinc-100">All Levels</option>
-          {ACADEMIC_LEVELS.map((level) => (
+          {Object.keys(groupedUnits).map((level) => (
             <option key={level} value={level} className="bg-zinc-900 text-zinc-100">
               {level}
             </option>
@@ -244,7 +257,7 @@ export function UnitsManagementTab() {
         <select
           value={selectedSystem}
           onChange={(e) => setSelectedSystem(e.target.value)}
-          className="px-4 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+          className="px-4 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rtl:text-right"
         >
           <option value="" className="bg-zinc-900 text-zinc-100">All Systems</option>
           {ACADEMIC_SYSTEMS.map((sys) => (
@@ -318,19 +331,19 @@ export function UnitsManagementTab() {
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 text-zinc-500">
+        <div className="text-center py-12 text-zinc-500 rtl:text-center">
           <Layers className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-          <p>No units found. Create your first unit to get started.</p>
+          <p>لا توجد وحدات. أنشئ أولى وحداتك للبدء.</p>
         </div>
-      )}
+      )
 
       {/* Add/Edit Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full p-6">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 rtl:direction-rtl">
+          <div className="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full p-6 rtl:direction-rtl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold">
-                {editingUnit ? "Edit Unit" : "Add New Unit"}
+                {isRtl ? "تعديل وحدة" : "Edit Unit"}
               </h3>
               <button
                 onClick={() => setShowAddModal(false)}
@@ -342,32 +355,34 @@ export function UnitsManagementTab() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1 text-zinc-300">Academic Level *</label>
+                <label className="block text-sm font-medium mb-1 text-zinc-300 rtl:text-right">
+                  {isRtl ? "الصف الدراسي" : "Academic Level"} *</label>
                 <select
-                  value={formData.secondary_level}
+                  value={formGrade}
                   onChange={(e) =>
-                    setFormData({ ...formData, secondary_level: e.target.value })
+                    setFormGrade(e.target.value as GradeId)
                   }
                   required
-                  className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rtl:text-right"
                 >
                   <option value="" className="bg-zinc-900 text-zinc-100">Select Level</option>
-                  {ACADEMIC_LEVELS.map((level) => (
-                    <option key={level} value={level} className="bg-zinc-900 text-zinc-100">
-                      {level}
+                  {formGradeOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1 text-zinc-300">Academic System</label>
+                <label className="block text-sm font-medium mb-1 text-zinc-300 rtl:text-right">
+                  {isRtl ? "اسم النظام" : "Academic System"}</label>
                 <select
-                  value={formData.system}
+                  value={formSystem}
                   onChange={(e) =>
-                    setFormData({ ...formData, system: e.target.value })
+                    setFormSystem(e.target.value as SystemId)
                   }
-                  className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rtl:text-right"
                 >
                   {ACADEMIC_SYSTEMS.map((sys) => (
                     <option key={sys.id} value={sys.id} className="bg-zinc-900 text-zinc-100">
@@ -381,57 +396,60 @@ export function UnitsManagementTab() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1 text-zinc-300">Unit Number</label>
+                <label className="block text-sm font-medium mb-1 text-zinc-300 rtl:text-right">
+                  {isRtl ? "رقم الوحدة" : "Unit Number"}</label>
                 <input
                   type="number"
                   value={formData.unit_number}
                   onChange={(e) =>
                     setFormData({ ...formData, unit_number: e.target.value })
                   }
-                  placeholder="e.g., 1"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                  placeholder={isRtl ? "مثال: 1" : "e.g., 1"}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 rtl:text-right"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1 text-zinc-300">Unit Name *</label>
+                <label className="block text-sm font-medium mb-1 text-zinc-300 rtl:text-right">
+                  {isRtl ? "اسم الوحدة" : "Unit Name"} *</label>
                 <input
                   type="text"
                   value={formData.unit_name}
                   onChange={(e) =>
                     setFormData({ ...formData, unit_name: e.target.value })
                   }
-                  placeholder="e.g., Cell Biology"
+                  placeholder={isRtl ? "مثال: خلية حيوية" : "e.g., Cell Biology"}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 rtl:text-right"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1 text-zinc-300">Description</label>
+                <label className="block text-sm font-medium mb-1 text-zinc-300 rtl:text-right">
+                  {isRtl ? "وصف الوحدة (اختياري)" : "Description"}</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) =>
                     setFormData({ ...formData, description: e.target.value })
                   }
-                  placeholder="Brief description of the unit..."
+                  placeholder={isRtl ? "وصف اختياري" : "Brief description of the unit..."}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 rtl:text-right"
                 />
               </div>
 
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-3 pt-2 rtl:flex-row-reverse">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1"
+                  className="flex-1 rtl:float-right"
                 >
-                  Cancel
+                  {isRtl ? "إلغاء" : "Cancel"}
                 </Button>
-                <Button type="submit" className="flex-1">
+                <Button type="submit" className="flex-1 rtl:float-right">
                   <Save className="w-4 h-4 mr-1" />
-                  {editingUnit ? "Update" : "Create"}
+                  {isRtl ? "حفظ الوحدة" : (editingUnit ? "Update" : "Create")}
                 </Button>
               </div>
             </form>
