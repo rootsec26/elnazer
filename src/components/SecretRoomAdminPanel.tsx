@@ -168,8 +168,8 @@ export function SecretRoomAdminPanel() {
       {message && (
         <div className="p-3 rounded-lg mb-4 text-sm">
           {message.type === 'success'
-            ? <span className="text-emerald-600">✓</span> {message.text}
-            : <span className="text-red-600">✗</span> {message.text}
+            ? <span className="text-emerald-600">✓</span>
+            : <span className="text-red-600">✗</span>} {message.text}
         </div>
       )}
 

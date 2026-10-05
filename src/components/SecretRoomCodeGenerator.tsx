@@ -294,6 +294,7 @@ const generateCodes = async () => {
                           ? 'البكالوريا'
                           : 'الإعدادية'
                         : system}
+                    </option>
                   ))}
                 </select>
               </div>

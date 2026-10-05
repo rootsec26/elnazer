@@ -335,7 +335,7 @@ export function UnitsManagementTab() {
           <Layers className="w-12 h-12 mx-auto mb-4 text-gray-300" />
           <p>لا توجد وحدات. أنشئ أولى وحداتك للبدء.</p>
         </div>
-      )
+      )}
 
       {/* Add/Edit Modal */}
       {showAddModal && (
