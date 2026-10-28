@@ -34,7 +34,7 @@ import { CreateQuizModal } from "./CreateQuizModal";
 import { ConfirmActionModal, CRITICAL_ACTIONS } from "./ui/ConfirmActionModal";
 
 interface CourseItem {
-  id: number;
+  id: string;
   title: string;
 }
 
@@ -589,7 +589,7 @@ export function QuizzesTab({
             >
               <option value="">{language === "ar" ? "جميع الكورسات" : "All Courses"}</option>
               {courses.map((course) => (
-                <option key={course.id} value={course.id.toString()}>
+                <option key={course.id} value={course.id}>
                   {course.title}
                 </option>
               ))}
@@ -1167,7 +1167,7 @@ export function QuizzesTab({
       {showCreateQuiz && user && (
         <CreateQuizModal
           userId={user.id}
-          courseId={selectedCourseId ? parseInt(selectedCourseId) : null}
+          courseId={selectedCourseId || null}
           onClose={() => setShowCreateQuiz(false)}
           onCreated={() => {
             setShowCreateQuiz(false);

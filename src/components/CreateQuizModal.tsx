@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "../contexts/LanguageContext";
 import { ACADEMIC_SYSTEMS, resolveContentLevel } from "../constants/systems";
+import { toUuidOrNull } from "../lib/uuid";
 import { X, Plus, Save } from "lucide-react";
 
 interface Grade {
@@ -19,7 +20,7 @@ interface Unit {
 }
 
 interface Course {
-  id: number;
+  id: string;
   title: string;
 }
 
@@ -27,7 +28,7 @@ interface CreateQuizModalProps {
   onClose: () => void;
   onCreated: () => void;
   userId: string;
-  courseId?: number | null;
+  courseId?: string | null;
 }
 
 export function CreateQuizModal({ onClose, onCreated, userId, courseId }: CreateQuizModalProps) {
@@ -50,7 +51,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [maxAttempts, setMaxAttempts] = useState("");
   const [courses, setCourses] = useState<Course[]>([]);
-  const [selectedCourseId, setSelectedCourseId] = useState<string>(courseId?.toString() || "");
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(courseId || "");
 
   useEffect(() => {
     // Fetch full rows (instead of naming columns explicitly) so a schema
@@ -134,6 +135,19 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
     if (!title.trim()) { setError(language === "ar" ? "عنوان الاختبار مطلوب" : "Quiz title is required"); return; }
     if (!gradeId) { setError(language === "ar" ? "يرجى اختيار صف" : "Please select a grade"); return; }
     if (!unitId) { setError(language === "ar" ? "يرجى اختيار وحدة" : "Please select a unit"); return; }
+
+    // UUID columns (grade_id / unit_id / course_id) reject numeric strings and
+    // empty strings, so normalize every id before building the payload.
+    const gradeUuid = toUuidOrNull(gradeId);
+    const unitUuid = toUuidOrNull(unitId);
+    if (!gradeUuid) {
+      setError(language === "ar" ? "معرّف الصف غير صالح" : "Invalid grade identifier");
+      return;
+    }
+    if (!unitUuid) {
+      setError(language === "ar" ? "معرّف الوحدة غير صالح" : "Invalid unit identifier");
+      return;
+    }
     if (saving) return;
 
     setError(null);
@@ -143,7 +157,8 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
       const durationSeconds = durationMinutes ? Math.round(parseFloat(durationMinutes) * 60) : null;
       const tabLimit = antiCheatTabLimit ? parseInt(antiCheatTabLimit) : null;
       const maxAttemptsVal = maxAttempts.trim() !== "" ? parseInt(maxAttempts) : null;
-      const selectedUnit = units.find((unit) => unit.id === unitId);
+      const selectedUnit = units.find((unit) => unit.id === unitUuid);
+      const courseUuid = toUuidOrNull(selectedCourseId);
 
       const quizPayload: Record<string, any> = {
         title: title.trim(),
@@ -151,8 +166,8 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
         image_url: imageUrl.trim() || null,
         user_id: userId,
         duration_seconds: durationSeconds,
-        grade_id: gradeId,
-        unit_id: unitId,
+        grade_id: gradeUuid,
+        unit_id: unitUuid,
         system: systemId,
         max_attempts: maxAttemptsVal,
       };
@@ -164,8 +179,8 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
         quizPayload.unit_name = selectedUnit.unit_name;
       }
 
-      if (selectedCourseId) {
-        quizPayload.course_id = parseInt(selectedCourseId);
+      if (courseUuid) {
+        quizPayload.course_id = courseUuid;
       }
       const { data: quizRows, error: quizError } = await supabase
         .from("quizzes")

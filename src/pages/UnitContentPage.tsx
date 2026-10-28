@@ -13,6 +13,7 @@ import { useContentLock } from "../hooks/useContentLock";
 import { uploadVideoToCloudinary, uploadFileToCloudinary } from "../utils/cloudinary";
 import { getVideosByLevelAndUnit, getFilesByLevelAndUnit, getVocabularyByLevelAndUnit, getAnnouncementsByLevelAndUnit } from "../lib/supabase/queries";
 import { getYouTubeEmbedUrl } from "../utils/youtube";
+import { toUuidOrNull } from "../lib/uuid";
 import { parseRouteId, getContentLevel } from "../constants/systems";
 
 // Import new unit components
@@ -201,7 +202,7 @@ export default function UnitContentPage() {
   const [uploadedVideoFileName, setUploadedVideoFileName] = useState<string>("");
 
   // Course selection for Unit/Course toggle
-  const [courses, setCourses] = useState<{ id: number; title: string }[]>([]);
+  const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [contentTarget, setContentTarget] = useState<"unit" | "course">("unit");
   const [selectedCourseId, setSelectedCourseId] = useState<string>("");
 
@@ -500,7 +501,7 @@ export default function UnitContentPage() {
         file_url: resolvedFileUrl,
         secondary_level: contentTarget === "unit" ? decodedLevel : null,
         unit_name: contentTarget === "unit" ? decodedUnit : null,
-        course_id: contentTarget === "course" && selectedCourseId ? parseInt(selectedCourseId) : null,
+        course_id: contentTarget === "course" && selectedCourseId ? toUuidOrNull(selectedCourseId) : null,
       };
 
       const { error } = await supabase.from("course_files").insert([payload]);
@@ -562,7 +563,7 @@ export default function UnitContentPage() {
         video_url: processedUrl,
         secondary_level: contentTarget === "unit" ? decodedLevel : null,
         unit_name: contentTarget === "unit" ? decodedUnit : null,
-        course_id: contentTarget === "course" && selectedCourseId ? parseInt(selectedCourseId) : null,
+        course_id: contentTarget === "course" && selectedCourseId ? toUuidOrNull(selectedCourseId) : null,
         lecture_code_id: newVideo.lecture_code_id || null,
       };
 
