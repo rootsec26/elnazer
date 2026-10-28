@@ -18,3 +18,19 @@ export function toUuidOrNull(value: unknown): string | null {
   const trimmed = value.trim();
   return UUID_REGEX.test(trimmed) ? trimmed : null;
 }
+
+/**
+ * Resolves the UUID that must be stored in columns referencing a unit
+ * (e.g. `quizzes.unit_id`).
+ *
+ * The live `units` table has an INTEGER `id` (e.g. 39) plus a UUID
+ * `uuid_id`. Sending the integer id to a UUID column is what caused
+ * `invalid input syntax for type uuid: "39"`, so the UUID is preferred and
+ * numeric ids are rejected.
+ */
+export function resolveUnitUuid(
+  unit: { id?: unknown; uuid_id?: unknown } | null | undefined,
+): string | null {
+  if (!unit) return null;
+  return toUuidOrNull(unit.uuid_id) || toUuidOrNull(unit.id);
+}

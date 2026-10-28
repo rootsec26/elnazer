@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 import { QuizWithRatings } from "../types/database";
 import { queryCache, cacheTTL } from "../lib/queryCache";
 import { useAuth } from "../contexts/AuthContext";
+import { toUuidOrNull } from "../lib/uuid";
 
 interface UseQuizzesOptions {
     page?: number;
@@ -72,9 +73,12 @@ export function useQuizzes(options: UseQuizzesOptions = {}): UseQuizzesReturn {
                 query = query.or(`title.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`);
             }
 
-            // Apply course filter
+            // Apply course filter (course_id is a UUID column)
             if (courseFilter) {
-                query = query.eq("course_id", parseInt(courseFilter));
+                const courseUuid = toUuidOrNull(courseFilter);
+                if (courseUuid) {
+                    query = query.eq("course_id", courseUuid);
+                }
             }
 
             // Apply pagination and ordering

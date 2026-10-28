@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "../contexts/LanguageContext";
+import { toUuidOrNull } from "../lib/uuid";
 import { Award, ChevronDown, X, Loader2 } from "lucide-react";
 
 interface AddQuizFormProps {
@@ -66,10 +67,15 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
 
     try {
       if (courseId) {
-        // Course mode: update quiz with course_id
+        // Course mode: update quiz with course_id (UUID column)
+        const courseUuid = toUuidOrNull(courseId);
+        if (!courseUuid) {
+          setError(language === "ar" ? "معرّف الكورس غير صالح." : "Invalid course identifier.");
+          return;
+        }
         const { error } = await supabase
           .from("quizzes")
-          .update({ course_id: courseId })
+          .update({ course_id: courseUuid })
           .eq("id", selectedQuizId);
         if (error) {
           console.error("Database error linking quiz to course:", error);

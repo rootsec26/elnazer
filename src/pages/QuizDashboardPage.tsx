@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { BookOpen, ChevronDown } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { resolveContentLevel } from "../constants/systems";
+import { resolveUnitUuid, toUuidOrNull } from "../lib/uuid";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { QuizzesTab } from "../components/QuizzesTab";
@@ -18,7 +19,8 @@ interface Grade {
 }
 
 interface Unit {
-  id: string;
+  id: number | string;
+  uuid_id?: string | null;
   secondary_level: string;
   unit_name: string;
 }
@@ -47,7 +49,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
     supabase.from("grades").select("id, name").order("name").then(({ data }) => {
       if (data) setGrades(data);
     });
-    supabase.from("units").select("id, secondary_level, unit_name").order("unit_name").then(({ data }) => {
+    supabase.from("units").select("id, uuid_id, secondary_level, unit_name").order("unit_name").then(({ data }) => {
       if (data) setUnits(data);
     });
   }, []);
@@ -62,6 +64,8 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
     if (!gradeName) { setFilteredUnits([]); setSelectedUnitId(""); return; }
     const target = resolveContentLevel(gradeName);
     setFilteredUnits(units.filter((u) => {
+      // Only units with a real UUID can be matched against quizzes.unit_id.
+      if (!resolveUnitUuid(u)) return false;
       const resolved = resolveContentLevel(u.secondary_level);
       if (resolved) {
         return !!target && resolved.systemId === target.systemId && resolved.gradeId === target.gradeId;
@@ -87,11 +91,14 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
       }
 
       if (selectedGradeId) {
-        query = query.eq("grade_id", selectedGradeId);
+        const gradeUuid = toUuidOrNull(selectedGradeId);
+        if (gradeUuid) query = query.eq("grade_id", gradeUuid);
       }
 
       if (selectedUnitId) {
-        query = query.eq("unit_id", selectedUnitId);
+        // quizzes.unit_id is a UUID column: never send the numeric units.id.
+        const unitUuid = toUuidOrNull(selectedUnitId);
+        if (unitUuid) query = query.eq("unit_id", unitUuid);
       }
 
       if (searchTerm) {
@@ -207,9 +214,12 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
                     className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="">{language === "ar" ? "جميع الوحدات" : "All Units"}</option>
-                    {filteredUnits.map((u) => (
-                      <option key={u.id} value={u.id}>{u.unit_name}</option>
-                    ))}
+                    {filteredUnits.map((u) => {
+                      const value = resolveUnitUuid(u) ?? "";
+                      return (
+                        <option key={value || String(u.id)} value={value}>{u.unit_name}</option>
+                      );
+                    })}
                   </select>
                   <ChevronDown className="w-4 h-4 text-purple-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>

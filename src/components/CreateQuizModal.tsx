@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "../contexts/LanguageContext";
 import { ACADEMIC_SYSTEMS, resolveContentLevel } from "../constants/systems";
-import { toUuidOrNull } from "../lib/uuid";
+import { toUuidOrNull, resolveUnitUuid } from "../lib/uuid";
 import { X, Plus, Save } from "lucide-react";
 
 interface Grade {
@@ -12,11 +12,22 @@ interface Grade {
 }
 
 interface Unit {
-  id: string;
+  id: number | string;
+  // `units.id` is an INTEGER; `units.uuid_id` is the UUID column that
+  // `quizzes.unit_id` references. Always prefer the UUID.
+  uuid_id?: string | null;
   secondary_level: string;
   unit_name: string;
   unit_number?: number | null;
   system?: string | null;
+}
+
+/**
+ * Resolves the UUID that must be stored in `quizzes.unit_id`.
+ * Falls back to `id` for older rows/tables where the id itself is a UUID.
+ */
+function getUnitUuid(unit: Pick<Unit, "id" | "uuid_id">): string | null {
+  return resolveUnitUuid(unit);
 }
 
 interface Course {
@@ -51,7 +62,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [maxAttempts, setMaxAttempts] = useState("");
   const [courses, setCourses] = useState<Course[]>([]);
-  const [selectedCourseId, setSelectedCourseId] = useState<string>(courseId || "");
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(toUuidOrNull(courseId) ?? "");
 
   useEffect(() => {
     // Fetch full rows (instead of naming columns explicitly) so a schema
@@ -111,6 +122,10 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
     const gradeName = grade.name.trim().toLowerCase();
 
     const matchingUnits = units.filter((unit) => {
+      // A unit without a resolvable UUID cannot be stored in quizzes.unit_id
+      // (UUID column), so never offer it in the dropdown.
+      if (!getUnitUuid(unit)) return false;
+
       const resolved = resolveContentLevel(unit.secondary_level);
       if (resolved) {
         // Canonical (or legacy localized) level: match on system + grade.
@@ -157,14 +172,16 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
       const durationSeconds = durationMinutes ? Math.round(parseFloat(durationMinutes) * 60) : null;
       const tabLimit = antiCheatTabLimit ? parseInt(antiCheatTabLimit) : null;
       const maxAttemptsVal = maxAttempts.trim() !== "" ? parseInt(maxAttempts) : null;
-      const selectedUnit = units.find((unit) => unit.id === unitUuid);
+      const selectedUnit = units.find((unit) => getUnitUuid(unit) === unitUuid);
       const courseUuid = toUuidOrNull(selectedCourseId);
+      const userUuid = toUuidOrNull(userId);
 
       const quizPayload: Record<string, any> = {
         title: title.trim(),
         description: description.trim() || null,
         image_url: imageUrl.trim() || null,
-        user_id: userId,
+        // Never send a non-UUID value into a UUID column.
+        user_id: userUuid,
         duration_seconds: durationSeconds,
         grade_id: gradeUuid,
         unit_id: unitUuid,
@@ -301,11 +318,14 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الوحدة" : "Unit"} <span className="text-red-500">*</span></label>
             <select value={unitId} onChange={(e) => setUnitId(e.target.value)} disabled={!gradeId} className={`${selectClass} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}>
               <option value="" className="bg-white text-slate-900">{language === "ar" ? "-- اختر الوحدة --" : "-- Select Unit --"}</option>
-              {filteredUnits.map((u) => (
-                <option key={u.id} value={u.id} className="bg-white text-slate-900">
-                  {u.unit_number ? `${u.unit_number}. ` : ""}{u.unit_name}
-                </option>
-              ))}
+              {filteredUnits.map((u) => {
+                const value = getUnitUuid(u) ?? "";
+                return (
+                  <option key={value || String(u.id)} value={value} className="bg-white text-slate-900">
+                    {u.unit_number ? `${u.unit_number}. ` : ""}{u.unit_name}
+                  </option>
+                );
+              })}
             </select>
             {gradeId && filteredUnits.length === 0 && (
               <p className="mt-1 text-[11px] text-amber-600">
@@ -321,7 +341,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
             <select value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className={selectClass}>
               <option value="" className="bg-white text-slate-900">{language === "ar" ? "-- لا يوجد كورس --" : "-- No Course --"}</option>
               {courses.map((c) => (
-                <option key={c.id} value={c.id.toString()} className="bg-white text-slate-900">{c.title}</option>
+                <option key={c.id} value={c.id} className="bg-white text-slate-900">{c.title}</option>
               ))}
             </select>
           </div>
