@@ -1,23 +1,25 @@
 import { useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { X, Layers, Loader2 } from "lucide-react";
-import { ACADEMIC_SYSTEMS, getGradeLabels, SystemId, GradeId } from "../../constants/systems";
+import { ACADEMIC_SYSTEMS, getGradeLabels, getContentLevel, SystemId, GradeId } from "../../constants/systems";
 import { useLanguage } from "../../contexts/LanguageContext";
 
 interface AddUnitFormProps {
   levelId: number;
   onClose: () => void;
   onSuccess: (newUnit: any) => void;
+  defaultSystem?: SystemId;
+  defaultGrade?: GradeId;
 }
 
-export default function AddUnitForm({ levelId, onClose, onSuccess }: AddUnitFormProps) {
+export default function AddUnitForm({ levelId, onClose, onSuccess, defaultSystem, defaultGrade }: AddUnitFormProps) {
   const { language } = useLanguage();
   const isRtl = language === "ar";
   const [unitName, setUnitName] = useState("");
   const [unitNumber, setUnitNumber] = useState("");
   const [description, setDescription] = useState("");
-  const [systemId, setSystemId] = useState<SystemId>("general");
-  const [selectedGrade, setSelectedGrade] = useState<GradeId>("1");
+  const [systemId, setSystemId] = useState<SystemId>(defaultSystem || "general");
+  const [selectedGrade, setSelectedGrade] = useState<GradeId>(defaultGrade || "1");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,8 +44,14 @@ export default function AddUnitForm({ levelId, onClose, onSuccess }: AddUnitForm
       return;
     }
 
-    const gradeLabels = getGradeLabels(selectedGrade, systemId, language === "ar" ? "ar" : "en");
-    const academicLevel = gradeLabels.title;
+    // Always persist the canonical content-level label (English) so units are
+    // found by every system/grade filter regardless of the current UI language.
+    const academicLevel = getContentLevel(systemId, selectedGrade);
+    if (!academicLevel) {
+      setError("Please select a valid grade level");
+      setLoading(false);
+      return;
+    }
 
     const payload = {
       secondary_level: academicLevel,

@@ -241,6 +241,8 @@ export default function LevelPage() {
       {showAddUnit && (
         <AddUnitForm
           levelId={parseInt(effectiveGradeId, 10)}
+          defaultSystem={effectiveSystemId as "general" | "azhari" | "baccalaureate" | "preparatory"}
+          defaultGrade={effectiveGradeId as "1" | "2" | "3"}
           onClose={() => setShowAddUnit(false)}
           onSuccess={(newUnit) => setUnits([...units, newUnit])}
         />

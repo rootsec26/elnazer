@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BookOpen, ChevronDown } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { resolveContentLevel } from "../constants/systems";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { QuizzesTab } from "../components/QuizzesTab";
@@ -59,7 +60,14 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
     }
     const gradeName = grades.find((g) => g.id === selectedGradeId)?.name;
     if (!gradeName) { setFilteredUnits([]); setSelectedUnitId(""); return; }
-    setFilteredUnits(units.filter((u) => u.secondary_level === gradeName));
+    const target = resolveContentLevel(gradeName);
+    setFilteredUnits(units.filter((u) => {
+      const resolved = resolveContentLevel(u.secondary_level);
+      if (resolved) {
+        return !!target && resolved.systemId === target.systemId && resolved.gradeId === target.gradeId;
+      }
+      return u.secondary_level?.trim().toLowerCase() === gradeName.trim().toLowerCase();
+    }));
     setSelectedUnitId("");
   }, [selectedGradeId, grades, units]);
 

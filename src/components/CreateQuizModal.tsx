@@ -1,19 +1,21 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "../contexts/LanguageContext";
-import { ACADEMIC_SYSTEMS } from "../constants/systems";
+import { ACADEMIC_SYSTEMS, resolveContentLevel } from "../constants/systems";
 import { X, Plus, Save } from "lucide-react";
 
 interface Grade {
   id: string;
   name: string;
+  system?: string | null;
 }
 
 interface Unit {
   id: string;
-  uuid_id: string;
   secondary_level: string;
   unit_name: string;
+  unit_number?: number | null;
+  system?: string | null;
 }
 
 interface Course {
@@ -51,18 +53,44 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
   const [selectedCourseId, setSelectedCourseId] = useState<string>(courseId?.toString() || "");
 
   useEffect(() => {
-    supabase.from("grades").select("id, name").order("name").then(({ data }) => {
-      if (data) setGrades(data);
-    });
-    supabase.from("units").select("id, uuid_id, secondary_level, unit_name, unit_number").order("unit_name").then(({ data }) => {
-      if (data) {
-        setUnits(data);
+    // Fetch full rows (instead of naming columns explicitly) so a schema
+    // mismatch on optional columns can never leave the dropdowns empty.
+    supabase.from("grades").select("*").order("name").then(({ data, error }) => {
+      if (error) {
+        console.warn("[CreateQuizModal] Failed to load grades:", error.message);
+        return;
       }
+      if (data) setGrades(data as Grade[]);
+    });
+    supabase.from("units").select("*").order("unit_name").then(({ data, error }) => {
+      if (error) {
+        console.warn("[CreateQuizModal] Failed to load units:", error.message);
+        return;
+      }
+      if (data) setUnits(data as Unit[]);
     });
     supabase.from("courses").select("id, title").order("title").then(({ data }) => {
       if (data) setCourses(data);
     });
   }, []);
+
+  // Only offer grades that belong to the selected academic system.
+  const systemGrades = useMemo(() => {
+    return grades.filter((grade) => {
+      const gradeSystem =
+        (grade as any).system || resolveContentLevel(grade.name)?.systemId || null;
+      return !gradeSystem || gradeSystem === systemId;
+    });
+  }, [grades, systemId]);
+
+  // Clear an incompatible grade / unit selection when the system changes.
+  useEffect(() => {
+    if (!gradeId) return;
+    if (!systemGrades.some((grade) => grade.id === gradeId)) {
+      setGradeId("");
+      setUnitId("");
+    }
+  }, [gradeId, systemGrades]);
 
   useEffect(() => {
     if (!gradeId) {
@@ -70,11 +98,37 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
       setUnitId("");
       return;
     }
-    const gradeName = grades.find((g) => g.id === gradeId)?.name;
-    if (!gradeName) { setFilteredUnits([]); setUnitId(""); return; }
-    setFilteredUnits(units.filter((u) => u.secondary_level === gradeName));
+
+    const grade = grades.find((g) => g.id === gradeId);
+    if (!grade) {
+      setFilteredUnits([]);
+      setUnitId("");
+      return;
+    }
+
+    const target = resolveContentLevel(grade.name);
+    const gradeName = grade.name.trim().toLowerCase();
+
+    const matchingUnits = units.filter((unit) => {
+      const resolved = resolveContentLevel(unit.secondary_level);
+      if (resolved) {
+        // Canonical (or legacy localized) level: match on system + grade.
+        if (target) {
+          return (
+            resolved.systemId === target.systemId &&
+            resolved.gradeId === target.gradeId
+          );
+        }
+        return unit.system === systemId;
+      }
+
+      // Unrecognized label: fall back to an exact (case-insensitive) match.
+      return unit.secondary_level?.trim().toLowerCase() === gradeName;
+    });
+
+    setFilteredUnits(matchingUnits);
     setUnitId("");
-  }, [gradeId, grades, units]);
+  }, [gradeId, grades, units, systemId]);
 
   const handleSave = async () => {
     if (!title.trim()) { setError(language === "ar" ? "عنوان الاختبار مطلوب" : "Quiz title is required"); return; }
@@ -89,6 +143,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
       const durationSeconds = durationMinutes ? Math.round(parseFloat(durationMinutes) * 60) : null;
       const tabLimit = antiCheatTabLimit ? parseInt(antiCheatTabLimit) : null;
       const maxAttemptsVal = maxAttempts.trim() !== "" ? parseInt(maxAttempts) : null;
+      const selectedUnit = units.find((unit) => unit.id === unitId);
 
       const quizPayload: Record<string, any> = {
         title: title.trim(),
@@ -101,6 +156,13 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
         system: systemId,
         max_attempts: maxAttemptsVal,
       };
+
+      // Keep the denormalized columns in sync so unit/level filters on the
+      // quiz dashboard keep working for quizzes created from this modal.
+      if (selectedUnit) {
+        quizPayload.secondary_level = selectedUnit.secondary_level;
+        quizPayload.unit_name = selectedUnit.unit_name;
+      }
 
       if (selectedCourseId) {
         quizPayload.course_id = parseInt(selectedCourseId);
@@ -183,7 +245,15 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "النظام الدراسي" : "Academic System"} <span className="text-red-500">*</span></label>
-            <select value={systemId} onChange={(e) => setSystemId(e.target.value)} className={selectClass}>
+            <select
+              value={systemId}
+              onChange={(e) => {
+                setSystemId(e.target.value);
+                setGradeId("");
+                setUnitId("");
+              }}
+              className={selectClass}
+            >
               {ACADEMIC_SYSTEMS.map((sys) => (
                 <option key={sys.id} value={sys.id} className="bg-white text-slate-900">
                   {sys.id === "general" ? (language === "ar" ? "الثانوية العامة" : "General Secondary") :
@@ -199,10 +269,17 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الصف" : "Grade"} <span className="text-red-500">*</span></label>
             <select value={gradeId} onChange={(e) => setGradeId(e.target.value)} className={selectClass}>
               <option value="" className="bg-white text-slate-900">{language === "ar" ? "-- اختر الصف --" : "-- Select Grade --"}</option>
-              {grades.map((g) => (
+              {systemGrades.map((g) => (
                 <option key={g.id} value={g.id} className="bg-white text-slate-900">{g.name}</option>
               ))}
             </select>
+            {systemGrades.length === 0 && (
+              <p className="mt-1 text-[11px] text-amber-600">
+                {language === "ar"
+                  ? "لا توجد صفوف مسجّلة لهذا النظام الدراسي."
+                  : "No grades are configured for this academic system."}
+              </p>
+            )}
           </div>
 
           <div>
@@ -210,9 +287,18 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
             <select value={unitId} onChange={(e) => setUnitId(e.target.value)} disabled={!gradeId} className={`${selectClass} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}>
               <option value="" className="bg-white text-slate-900">{language === "ar" ? "-- اختر الوحدة --" : "-- Select Unit --"}</option>
               {filteredUnits.map((u) => (
-                <option key={u.id} value={u.uuid_id} className="bg-white text-slate-900">{u.unit_name}</option>
+                <option key={u.id} value={u.id} className="bg-white text-slate-900">
+                  {u.unit_number ? `${u.unit_number}. ` : ""}{u.unit_name}
+                </option>
               ))}
             </select>
+            {gradeId && filteredUnits.length === 0 && (
+              <p className="mt-1 text-[11px] text-amber-600">
+                {language === "ar"
+                  ? "لا توجد وحدات مسجّلة لهذا النظام والصف. أضف وحدة أولاً من إدارة الوحدات."
+                  : "No units found for this system and grade. Add a unit first from Units Management."}
+              </p>
+            )}
           </div>
 
           <div>

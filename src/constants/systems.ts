@@ -88,6 +88,40 @@ export const getSystemLabels = (systemId: SystemId, lang: "en" | "ar"): { title:
   return lang === "ar" ? sys.ar : sys.en;
 };
 
+/**
+ * Normalize a stored `units.secondary_level` (or `grades.name`) value back to
+ * its canonical `{ systemId, gradeId }` pair.
+ *
+ * Units created by older versions of the admin forms may store localized
+ * labels (e.g. "أولى ثانوي - أزهر"), English grade labels, or the canonical
+ * content level (e.g. "Azhari 1st Secondary"). This helper accepts all of
+ * them so filtering never silently drops valid rows.
+ */
+export const resolveContentLevel = (
+  raw: string | null | undefined
+): { systemId: SystemId; gradeId: GradeId } | null => {
+  if (!raw) return null;
+  const normalize = (value: string) => value.trim().toLowerCase().replace(/\s+/g, " ");
+  const target = normalize(raw);
+
+  for (const system of ACADEMIC_SYSTEMS) {
+    const systemId = system.id as SystemId;
+    for (const grade of system.grades) {
+      const gradeId = grade as GradeId;
+      const candidates = [
+        getContentLevel(systemId, gradeId),
+        getGradeLabels(gradeId, systemId, "en").title,
+        getGradeLabels(gradeId, systemId, "ar").title,
+      ];
+      if (candidates.some((candidate) => candidate && normalize(candidate) === target)) {
+        return { systemId, gradeId };
+      }
+    }
+  }
+
+  return null;
+};
+
 export const getGradeLabels = (gradeId: GradeId, systemId: SystemId, lang: "en" | "ar"): { title: string; description: string } => {
   const labels: Record<SystemId, Record<GradeId, { en: { title: string; description: string }; ar: { title: string; description: string } }>> = {
     general: {

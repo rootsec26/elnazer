@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
-import { ACADEMIC_SYSTEMS, getGradeLabels, SystemId, GradeId } from "../constants/systems";
+import {
+  ACADEMIC_SYSTEMS,
+  getGradeLabels,
+  getContentLevel,
+  resolveContentLevel,
+  SystemId,
+  GradeId,
+} from "../constants/systems";
 import { useLanguage } from "../contexts/LanguageContext";
 import {
   Plus,
@@ -24,7 +31,20 @@ interface Unit {
   unit_name: string;
   unit_number: number | null;
   description: string | null;
+  system: string | null;
 }
+
+interface UnitFormData {
+  unit_name: string;
+  unit_number: string;
+  description: string;
+}
+
+const EMPTY_FORM: UnitFormData = {
+  unit_name: "",
+  unit_number: "",
+  description: "",
+};
 
 export function UnitsManagementTab() {
   const { isAdmin, adminRole } = useAuth();
@@ -40,19 +60,32 @@ export function UnitsManagementTab() {
   
   const [formSystem, setFormSystem] = useState<SystemId>("general");
   const [formGrade, setFormGrade] = useState<GradeId>("1");
-  const [formData, setFormData] = useState({
-    secondary_level: "",
-    unit_name: "",
-    unit_number: "",
-    description: "",
-    system: "general",
-  });
+  const [formData, setFormData] = useState<UnitFormData>(EMPTY_FORM);
 
   const canManage = isAdmin && (adminRole === "admin" || adminRole === "super_admin" || adminRole === "doctor");
 
   useEffect(() => {
     loadUnits();
   }, []);
+
+  // Keep the selected grade valid whenever the academic system changes.
+  useEffect(() => {
+    const currentSystem = ACADEMIC_SYSTEMS.find((s) => s.id === formSystem);
+    if (!currentSystem) return;
+    const allowedGrades = currentSystem.grades as readonly string[];
+    if (!allowedGrades.includes(formGrade)) {
+      setFormGrade((allowedGrades[0] || "1") as GradeId);
+    }
+  }, [formSystem, formGrade]);
+
+  const resetForm = (system: SystemId = "general", grade: GradeId = "1") => {
+    setFormData(EMPTY_FORM);
+    setFormSystem(system);
+    setFormGrade(grade);
+  };
+
+  const getUnitSystem = (unit: Unit): string =>
+    resolveContentLevel(unit.secondary_level)?.systemId || unit.system || "general";
 
   const loadUnits = async () => {
     setLoading(true);
@@ -70,7 +103,7 @@ export function UnitsManagementTab() {
     
     if (!error && data) {
       const filtered = selectedSystem
-        ? data.filter((unit: any) => unit.system === selectedSystem)
+        ? data.filter((unit: any) => getUnitSystem(unit as Unit) === selectedSystem)
         : data;
       setUnits(filtered);
     }
@@ -93,16 +126,28 @@ export function UnitsManagementTab() {
       return;
     }
 
-    const unitNumber = formData.unit_number
+    // Resolve the canonical content level from the current system + grade pair.
+    // This is what every other screen (levels, units, quizzes) queries against.
+    const secondaryLevel = getContentLevel(formSystem, formGrade);
+    if (!secondaryLevel) {
+      alert("Please select a valid academic system and grade");
+      return;
+    }
+
+    const parsedUnitNumber = formData.unit_number
       ? parseInt(formData.unit_number, 10)
       : null;
+    const unitNumber =
+      parsedUnitNumber !== null && !Number.isNaN(parsedUnitNumber)
+        ? parsedUnitNumber
+        : null;
 
     const unitData = {
-      secondary_level: formData.secondary_level,
+      secondary_level: secondaryLevel,
       unit_name: formData.unit_name.trim(),
       unit_number: unitNumber,
       description: formData.description.trim() || null,
-      system: formData.system,
+      system: formSystem,
     };
 
     try {
@@ -119,15 +164,7 @@ export function UnitsManagementTab() {
 
       setShowAddModal(false);
       setEditingUnit(null);
-      setFormData({
-        secondary_level: "",
-        unit_name: "",
-        unit_number: "",
-        description: "",
-        system: "general",
-      });
-      setFormGrade("1");
-      setFormSystem("general");
+      resetForm();
       loadUnits();
     } catch (err: any) {
       console.error("Supabase error message:", err?.message);
@@ -155,21 +192,22 @@ export function UnitsManagementTab() {
   };
 
   const handleEdit = (unit: Unit) => {
+    const resolved = resolveContentLevel(unit.secondary_level);
+    const unitSystem =
+      (unit.system as SystemId | null) && ACADEMIC_SYSTEMS.some((s) => s.id === unit.system)
+        ? (unit.system as SystemId)
+        : resolved?.systemId || "general";
+    const fallbackGrade =
+      (ACADEMIC_SYSTEMS.find((s) => s.id === unitSystem)?.grades[0] || "1") as GradeId;
+
     setEditingUnit(unit);
-    const gradeLabel = getGradeLabels(formGrade, formSystem, language === "ar" ? "ar" : "en");
+    setFormSystem(unitSystem);
+    setFormGrade(resolved?.gradeId || fallbackGrade);
     setFormData({
-      secondary_level: gradeLabel.title,
       unit_name: unit.unit_name,
       unit_number: unit.unit_number?.toString() || "",
       description: unit.description || "",
     });
-    setFormSystem(unit.system as SystemId || "general");
-    setFormGrade(unit.secondary_level.includes("Azhari") ? "1" : 
-                 unit.secondary_level.includes("Preparatory") ? "1" :
-                 unit.secondary_level.includes("Baccalaureate") ? "2" :
-                 unit.secondary_level.includes("3rd") ? "3" :
-                 unit.secondary_level.includes("2nd") ? "2" :
-                 unit.secondary_level.includes("1st") ? "1" : "1");
     setShowAddModal(true);
   };
 
@@ -179,7 +217,7 @@ export function UnitsManagementTab() {
       (unit.unit_name?.toLowerCase() || "").includes(term) ||
       (unit.description?.toLowerCase() || "").includes(term);
     const matchesLevel = !selectedLevel || unit.secondary_level === selectedLevel;
-    const matchesSystem = !selectedSystem || (unit as any).system === selectedSystem;
+    const matchesSystem = !selectedSystem || getUnitSystem(unit) === selectedSystem;
     return matchesSearch && matchesLevel && matchesSystem;
   });
 
@@ -214,15 +252,7 @@ export function UnitsManagementTab() {
         </div>
         <Button onClick={() => {
           setEditingUnit(null);
-          setFormData({
-            secondary_level: "",
-            unit_name: "",
-            unit_number: "",
-            description: "",
-            system: "general",
-          });
-          setFormGrade("1");
-          setFormSystem("general");
+          resetForm();
           setShowAddModal(true);
         }} className="flex items-center gap-2">
           <Plus className="w-4 h-4" />
@@ -343,7 +373,9 @@ export function UnitsManagementTab() {
           <div className="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full p-6 rtl:direction-rtl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold">
-                {isRtl ? "تعديل وحدة" : "Edit Unit"}
+                {editingUnit
+                  ? (isRtl ? "تعديل وحدة" : "Edit Unit")
+                  : (isRtl ? "إضافة وحدة جديدة" : "Add Unit")}
               </h3>
               <button
                 onClick={() => setShowAddModal(false)}
@@ -356,6 +388,28 @@ export function UnitsManagementTab() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-1 text-zinc-300 rtl:text-right">
+                  {isRtl ? "اسم النظام" : "Academic System"} *</label>
+                <select
+                  value={formSystem}
+                  onChange={(e) =>
+                    setFormSystem(e.target.value as SystemId)
+                  }
+                  required
+                  className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rtl:text-right"
+                >
+                  {ACADEMIC_SYSTEMS.map((sys) => (
+                    <option key={sys.id} value={sys.id} className="bg-zinc-900 text-zinc-100">
+                      {sys.id === "general" ? "General Secondary" :
+                       sys.id === "azhari" ? "Azhari Secondary" :
+                       sys.id === "baccalaureate" ? "Baccalaureate" :
+                       "Preparatory"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1 text-zinc-300 rtl:text-right">
                   {isRtl ? "الصف الدراسي" : "Academic Level"} *</label>
                 <select
                   value={formGrade}
@@ -365,31 +419,9 @@ export function UnitsManagementTab() {
                   required
                   className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rtl:text-right"
                 >
-                  <option value="" className="bg-zinc-900 text-zinc-100">Select Level</option>
                   {formGradeOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
                       {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1 text-zinc-300 rtl:text-right">
-                  {isRtl ? "اسم النظام" : "Academic System"}</label>
-                <select
-                  value={formSystem}
-                  onChange={(e) =>
-                    setFormSystem(e.target.value as SystemId)
-                  }
-                  className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rtl:text-right"
-                >
-                  {ACADEMIC_SYSTEMS.map((sys) => (
-                    <option key={sys.id} value={sys.id} className="bg-zinc-900 text-zinc-100">
-                      {sys.id === "general" ? "General Secondary" :
-                       sys.id === "azhari" ? "Azhari Secondary" :
-                       sys.id === "baccalaureate" ? "Baccalaureate" :
-                       "Preparatory"}
                     </option>
                   ))}
                 </select>
