@@ -69,7 +69,9 @@ export function AppealsTab() {
       if (appealError) throw appealError;
 
       // Lift the student's active ban via the admin RPC so student_bans,
-      // profiles.is_banned and the notifications stay in sync.
+      // profiles.is_banned and the notifications stay in sync. If there is
+      // no active student_bans row, there is no server-side ban to lift —
+      // do not touch profiles.is_banned directly (column grants block it).
       const { data: activeBan } = await supabase
         .from("student_bans")
         .select("id")
@@ -79,19 +81,22 @@ export function AppealsTab() {
         .limit(1)
         .maybeSingle();
 
+      let banLifted = false;
       if (activeBan?.id) {
-        const { error: banError } = await supabase.rpc("lift_ban", { ban_id: activeBan.id });
+        const { data: liftResult, error: banError } = await supabase.rpc("lift_ban", { ban_id: activeBan.id });
         if (banError) throw banError;
-      } else {
-        const { error: profileError } = await supabase
-          .from("profiles")
-          .update({ is_banned: false })
-          .eq("id", appeal.user_id);
-        if (profileError) throw profileError;
+        if (liftResult && liftResult.success === false) {
+          throw new Error(liftResult.message || "Failed to lift ban");
+        }
+        banLifted = true;
       }
 
       const profile = resolveProfile(appeal.profiles);
-      toast.success(`Approved: ${profile?.full_name || "Student"} has been unbanned`);
+      toast.success(
+        banLifted
+          ? `Approved: ${profile?.full_name || "Student"} has been unbanned`
+          : `Approved: ${profile?.full_name || "Student"}'s appeal`
+      );
       setAppeals((prev) => prev.filter((a) => a.id !== appeal.id));
     } catch (err: any) {
       toast.error(err.message || "Failed to approve appeal");
