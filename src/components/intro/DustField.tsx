@@ -2,10 +2,11 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { introStage, sceneTime } from './introTimeline';
+import { INK } from './introPalette';
 
-const DUST_COUNT = 650;
+const DUST_COUNT = 550;
 
-// soft far-field dust — barely-there warm specks with slow parallax drift
+// soft far-field dust — dim teal specks with slow parallax drift
 export function DustField() {
   const points = useRef<THREE.Points>(null!);
   const mat = useRef<THREE.PointsMaterial>(null!);
@@ -29,10 +30,10 @@ export function DustField() {
     const g = points.current;
     g.rotation.y = t * 0.012;
     g.rotation.x = Math.sin(t * 0.05) * 0.03;
-    // dust drifts slightly with camera parallax (pointer.x adds depth cue)
     g.position.x = state.pointer.x * 0.6;
     g.position.y = -state.pointer.y * 0.35;
-    mat.current.opacity = 0.4 * (1 - s.p1 * 0.6) * (1 - s.out);
+    // dust is part of the network world — it dissolves into the name morph
+    mat.current.opacity = 0.32 * (1 - s.morph * 0.85) * (1 - s.out);
   });
 
   return (
@@ -42,10 +43,10 @@ export function DustField() {
       </bufferGeometry>
       <pointsMaterial
         ref={mat}
-        color="#a68a5e"
+        color={INK.teal}
         size={0.035}
         transparent
-        opacity={0.4}
+        opacity={0.32}
         sizeAttenuation
         depthWrite={false}
       />

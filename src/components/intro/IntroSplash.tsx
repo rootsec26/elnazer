@@ -13,7 +13,7 @@ const IntroDebugPanel = import.meta.env.DEV
 
 const SESSION_KEY = 'al_nazir_intro_seen_v2';
 const IRIS_MS = 1200;          // soft circular reveal of the home page
-const HARD_CAP_MS = 8200;      // absolute ceiling — intro never blocks longer
+const HARD_CAP_MS = 10000;     // absolute ceiling — intro never blocks longer
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' &&
@@ -132,7 +132,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
   const word2 = isAr ? 'الناظر' : 'Al-Nazir';
   const isMobile = typeof window !== 'undefined' &&
     window.matchMedia('(max-width: 768px)').matches;
-  const particleCount = isMobile ? 12000 : 40000;
+  const particleCount = isMobile ? 9000 : 28000;
 
   useEffect(() => {
     const forced = forceReplay();
@@ -186,7 +186,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
       return () => cancelAnimationFrame(raf.current);
     }
 
-    later(() => setBrandIn(true), (T.nameEnd + 0.1) * 1000);
+    later(() => setBrandIn(true), (T.nameEnd + 0.15) * 1000);
     later(finish, (T.fadeEnd + 0.1) * 1000);
 
     const t0 = performance.now();
@@ -215,23 +215,23 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
       role="dialog"
       aria-label={brandName}
     >
-      {/* faint warm ambience */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,185,66,0.07),transparent_55%)]" />
+      {/* faint teal ambience */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(43,181,160,0.07),transparent_55%)]" />
 
       {/* 3D scene — lazy chunk; golden pulsing dot until fonts+glyphs are ready */}
       {mode === '3d' && (
         <Suspense
           fallback={
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-amber-400 shadow-[0_0_18px_6px_rgba(251,191,36,0.4)]" />
+              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-teal-400 shadow-[0_0_18px_6px_rgba(43,181,160,0.35)]" />
             </div>
           }
         >
           <div className="absolute inset-0">
             <IntroScene
               particleCount={particleCount}
-              helloText="Hello"
               nameText={word2}
+              mobile={isMobile}
               onReady={() => setSceneReady(true)}
             />
           </div>
@@ -245,13 +245,13 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, ease: 'easeOut' }}
-            className="h-16 w-16 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.4),transparent_70%)] blur-md"
+            className="h-16 w-16 rounded-full bg-[radial-gradient(circle,rgba(43,181,160,0.35),transparent_70%)] blur-md"
           />
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2 }}
-            className="bg-gradient-to-b from-amber-200 to-amber-500 bg-clip-text text-5xl font-black tracking-tight text-transparent"
+            className="bg-gradient-to-b from-teal-200 to-teal-500 bg-clip-text text-5xl font-black tracking-tight text-transparent"
           >
             {brandName}
           </motion.h1>
@@ -259,7 +259,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.5 }}
-            className="text-sm font-semibold text-amber-100/60"
+            className="text-sm font-semibold text-teal-200/60"
           >
             {tagline}
           </motion.p>
@@ -282,7 +282,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
       <button
         type="button"
         onClick={skip}
-        className={`absolute end-5 top-5 z-10 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white/50 backdrop-blur transition-all duration-300 hover:border-amber-300/40 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 ${
+        className={`absolute end-5 top-5 z-10 rounded-full border border-teal-300/20 bg-teal-400/5 px-4 py-1.5 text-xs font-semibold text-teal-100/60 backdrop-blur transition-all duration-300 hover:border-amber-300/40 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60 ${
           skipVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >

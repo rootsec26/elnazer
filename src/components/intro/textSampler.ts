@@ -50,7 +50,7 @@ export function sampleTextToPoints(text: string, opts: SampleOptions): TextSampl
   ctx.direction = 'rtl';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#000000'; // alpha mask only — color is irrelevant
   ctx.fillText(text, w / 2, h / 2 + h * 0.04);
 
   const { data } = ctx.getImageData(0, 0, w, h);

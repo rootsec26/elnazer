@@ -17,13 +17,13 @@ export function IntroText({ tagline, visible, progress }: IntroTextProps) {
         transition={{ duration: 0.8, ease: 'easeOut' }}
         className="text-center"
       >
-        <div className="text-sm font-bold tracking-wide text-amber-100/75 sm:text-base">
+        <div className="text-sm font-bold tracking-wide text-teal-200/75 sm:text-base">
           {tagline}
         </div>
       </motion.div>
-      <div className="h-px w-44 overflow-hidden bg-amber-200/15 sm:w-60">
+      <div className="h-px w-44 overflow-hidden bg-teal-200/15 sm:w-60">
         <div
-          className="h-full bg-gradient-to-r from-transparent via-amber-300 to-transparent transition-[width] duration-150 ease-linear"
+          className="h-full bg-gradient-to-r from-transparent via-teal-300 to-transparent transition-[width] duration-150 ease-linear"
           style={{ width: `${progress * 100}%` }}
         />
       </div>

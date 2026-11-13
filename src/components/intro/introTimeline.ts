@@ -1,13 +1,15 @@
 // ── Intro timeline: single source of truth (seconds) ─────────────────────
 // Adjust these values to retime the whole cinematic sequence.
 export const TIMELINE = {
-  dotPulseEnd: 0.8,   // calm golden dot heartbeat + halo
-  inflowEnd: 2.6,     // spiral particle inflow -> neural orb
-  helloEnd: 3.6,      // orb -> "Hello"
-  nameEnd: 4.8,       // "Hello" -> brand name (morph starts ~3.8)
-  holdEnd: 6.0,       // name + tagline hold, readable
-  fadeEnd: 6.6,       // particles calm down and fade out
-  irisEnd: 7.8,       // ~1.2s soft iris reveal of the home page
+  dotPulseEnd: 0.8,   // calm teal dot heartbeat + halo
+  appearEnd: 2.6,     // neural network layers + edges draw on (L -> R)
+  wordsEnd: 3.2,      // English input words finish appearing
+  wavesStart: 3.0,    // forward-pass signal waves begin
+  wavesEnd: 5.0,      // last wave reaches the output layer
+  nameEnd: 6.0,       // network morphs into "الناظر"
+  holdEnd: 7.4,       // name + tagline hold, readable (>=1.2s)
+  fadeEnd: 8.0,       // particles calm down, bloom -> 0
+  irisEnd: 9.2,       // ~1.2s soft iris reveal of the home page
 } as const;
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -35,30 +37,28 @@ export function sceneTime(elapsed: number, dt: number): number {
 }
 
 export interface IntroStage {
-  /** 0..1 particles fly in and form the orb */
-  gather: number;
-  /** 0..1 orb -> "Hello" */
-  p1: number;
-  /** 0..1 "Hello" -> brand name */
-  p2: number;
-  /** 0..1 final calm fade-out (no flash — gentle only) */
+  /** 0..1 network layers/edges draw on */
+  appear: number;
+  /** 0..1 input English words fade/scale in */
+  words: number;
+  /** 0..1 forward-pass wave clock */
+  wave: number;
+  /** 0..1 network -> "الناظر" morph */
+  morph: number;
+  /** 0..1 final calm fade-out */
   out: number;
   /** camera push-out progress */
   push: number;
 }
 
 export function introStage(t: number): IntroStage {
-  const { dotPulseEnd, inflowEnd, helloEnd, nameEnd, holdEnd, fadeEnd } = TIMELINE;
-  const gather = seg(t, dotPulseEnd, inflowEnd);
-  const p1 = seg(t, inflowEnd, helloEnd);
-  // brief liquid pause between the two morphs
-  const p2 = seg(t, helloEnd + 0.2, nameEnd);
-  const out = seg(t, holdEnd, fadeEnd);
+  const { appearEnd, wordsEnd, wavesStart, wavesEnd, nameEnd, holdEnd, fadeEnd } = TIMELINE;
   return {
-    gather,
-    p1,
-    p2,
-    out,
-    push: gather,
+    appear: seg(t, 0.8, appearEnd),
+    words: seg(t, 2.0, wordsEnd),
+    wave: seg(t, wavesStart, wavesEnd),
+    morph: seg(t, nameEnd - 0.4, nameEnd + 0.4),
+    out: seg(t, holdEnd, fadeEnd),
+    push: seg(t, 0.8, appearEnd),
   };
 }

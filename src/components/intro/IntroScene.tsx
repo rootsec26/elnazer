@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing';
 import * as THREE from 'three';
-import { NeuralOrb } from './NeuralOrb';
+import { NeuralNetwork } from './NeuralNetwork';
 import { ParticleMorph } from './ParticleMorph';
-import { OrbitalRings } from './OrbitalRings';
 import { DustField } from './DustField';
 import { introStage, sceneTime, TIMELINE } from './introTimeline';
 import { ensureFontsReady, sampleTextToPoints, type TextSamples } from './textSampler';
+import { INK } from './introPalette';
 
 export type IntroQuality = 'high' | 'low';
 
@@ -20,7 +20,7 @@ function detectQuality(): IntroQuality {
   return 'high';
 }
 
-// FPS probe: if the first seconds stutter, drop post FX (particles stay)
+// FPS probe: if the first seconds stutter, drop Noise (scene stays)
 function FpsProbe({ onLow }: { onLow: () => void }) {
   const frames = useRef(0);
   const elapsed = useRef(0);
@@ -44,8 +44,8 @@ function CameraRig() {
   useFrame((state, delta) => {
     const t = sceneTime(state.clock.elapsedTime, delta);
     const s = introStage(t);
-    const z = THREE.MathUtils.lerp(4.9, 7.1, s.push) + Math.sin(t * 0.4) * 0.05;
-    tmp.current.set(pointer.x * 0.35, 0.15 + pointer.y * 0.22, z);
+    const z = THREE.MathUtils.lerp(5.0, 7.4, s.push) + Math.sin(t * 0.4) * 0.05;
+    tmp.current.set(pointer.x * 0.3, 0.1 + pointer.y * 0.2, z);
     camera.position.lerp(tmp.current, 0.06);
     camera.lookAt(0, 0, 0);
   });
@@ -58,7 +58,7 @@ function BloomDriver({ bloom, dim }: { bloom: React.RefObject<any>; dim: boolean
   useFrame((state, delta) => {
     const t = sceneTime(state.clock.elapsedTime, delta);
     const s = introStage(t);
-    const base = dim ? 0.45 : 0.6;
+    const base = dim ? 0.35 : 0.45;
     const fx = bloom.current;
     if (fx && typeof fx.intensity === 'number') {
       fx.intensity = base * (1 - s.out);
@@ -69,22 +69,23 @@ function BloomDriver({ bloom, dim }: { bloom: React.RefObject<any>; dim: boolean
 
 interface IntroSceneProps {
   particleCount: number;
-  helloText: string;
   nameText: string;
+  mobile: boolean;
   onReady?: () => void;
 }
 
-export default function IntroScene({ particleCount, helloText, nameText, onReady }: IntroSceneProps) {
+export default function IntroScene({ particleCount, nameText, mobile, onReady }: IntroSceneProps) {
   const quality = useMemo(detectQuality, []);
-  const isMobile = useMemo(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches,
-    []
-  );
-  const [samples, setSamples] = useState<{ hello: TextSamples; name: TextSamples } | null>(null);
+  const isMobile = mobile;
+  const [nameSamples, setNameSamples] = useState<TextSamples | null>(null);
   const [fxLow, setFxLow] = useState(quality === 'low');
   const bloomRef = useRef<any>(null);
+  // particle count is decided once (hardware-based) so it never rebuilds mid-flight
+  const count = useMemo(
+    () => Math.max(4000, Math.round(particleCount * (quality === 'low' ? 0.65 : 1))),
+    [particleCount, quality]
+  );
 
-  const fontHello = '700 170px system-ui, -apple-system, "Segoe UI", sans-serif';
   const fontName = '700 190px "Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif';
 
   // fonts + glyph sampling BEFORE the timeline starts
@@ -92,10 +93,9 @@ export default function IntroScene({ particleCount, helloText, nameText, onReady
     let alive = true;
     (async () => {
       await ensureFontsReady();
-      const hello = sampleTextToPoints(helloText, { font: fontHello, worldWidth: 5.6, maxSamples: 24000 });
-      const name = sampleTextToPoints(nameText, { font: fontName, worldWidth: 6.4, maxSamples: 16000 });
+      const name = sampleTextToPoints(nameText, { font: fontName, worldWidth: 6.2, maxSamples: 14000 });
       if (!alive) return;
-      setSamples({ hello, name });
+      setNameSamples(name);
       onReady?.();
     })();
     return () => { alive = false; };
@@ -106,28 +106,27 @@ export default function IntroScene({ particleCount, helloText, nameText, onReady
 
   return (
     <Canvas
-      camera={{ position: [0, 0.15, 4.9], fov: 45 }}
+      camera={{ position: [0, 0.1, 5.0], fov: 45 }}
       gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
       dpr={isMobile ? [1, 1.5] : [1, 2]}
-      style={{ background: '#07070C' }}
+      style={{ background: INK.bg }}
     >
-      <color attach="background" args={['#07070C']} />
+      <color attach="background" args={[INK.bg]} />
       <CameraRig />
       <FpsProbe onLow={handleLow} />
       <BloomDriver bloom={bloomRef} dim={fxLow} />
 
       <DustField />
-      <OrbitalRings />
-      <NeuralOrb nodeCount={fxLow ? 90 : 140} />
-      {samples && (
-        <ParticleMorph count={particleCount} hello={samples.hello} name={samples.name} />
+      <NeuralNetwork mobile={isMobile} />
+      {nameSamples && (
+        <ParticleMorph count={count} name={nameSamples} mobile={isMobile} />
       )}
 
       <EffectComposer multisampling={0}>
         <Bloom
           ref={bloomRef}
-          intensity={fxLow ? 0.45 : 0.6}
-          luminanceThreshold={0.5}
+          intensity={fxLow ? 0.35 : 0.45}
+          luminanceThreshold={0.55}
           luminanceSmoothing={0.4}
           mipmapBlur
           radius={0.7}
