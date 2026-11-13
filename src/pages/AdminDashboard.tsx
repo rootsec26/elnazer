@@ -52,6 +52,7 @@ const SuperAdminControlPanel = lazy(() => import("../components/SuperAdminContro
 const InactiveBacklogRadar = lazy(() => import("../components/InactiveBacklogRadar").then(m => ({ default: m.InactiveBacklogRadar })));
 const PaymentRequestsTab = lazy(() => import("../components/PaymentRequestsTab").then(m => ({ default: m.PaymentRequestsTab })));
 const AuraAdminTab = lazy(() => import("../components/AuraAdminTab").then(m => ({ default: m.AuraAdminTab })));
+const TeacherProfileTab = lazy(() => import("../components/TeacherProfileTab").then(m => ({ default: m.TeacherProfileTab })));
 
 const TabFallback = () => (
   <div className="flex items-center justify-center py-12">
@@ -114,7 +115,7 @@ export function AdminDashboard() {
       "students", "appeals", "student_bans", "enrollments",
       "analytics", "page_management", "global_banner",
       "admin_management", "super_analytics", "security", "secret_room",
-      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog", "payment_requests"
+      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog", "payment_requests", "teacher_profile"
     ];
     if (tabParam && validTabs.includes(tabParam)) {
       return tabParam;
@@ -136,7 +137,7 @@ export function AdminDashboard() {
     const courseParam = searchParams.get("course");
     const lectureIdParam = searchParams.get("lectureId");
     
-    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard", "global_banner", "notifications"].includes(tabParam)) {
+    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard", "global_banner", "notifications", "teacher_profile"].includes(tabParam)) {
       // Route protection: prevent admins from accessing super_admin tabs via URL
       const restrictedTabs = ["critical_unban", "admin_management", "super_analytics", "super_control"];
       if (restrictedTabs.includes(tabParam) && adminRole !== "super_admin") {
@@ -478,6 +479,14 @@ export function AdminDashboard() {
         ) : (
           <div className="p-8 text-center text-gray-500">
             {language === "ar" ? "يمكن للمديرين فقط إدارة AuraAI" : "Only admins can manage AuraAI"}
+          </div>
+        );
+      case "teacher_profile":
+        return (adminRole === "super_admin" || adminRole === "admin") ? (
+          <TeacherProfileTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            {language === "ar" ? "يمكن للمديرين فقط إدارة ملف المدرس" : "Only admins can manage the teacher profile"}
           </div>
         );
       case "notifications":
