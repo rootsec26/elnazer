@@ -128,8 +128,13 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 // If every key is inside the TTL window, fall back to the
 // least-recently-exhausted key instead of failing.
 async function callGeminiWithRotation(prompt: string, userId: string): Promise<string> {
-  const exhaustedAt = await getExhaustedKeyRows()
   const candidates = [PERSONAL_API_KEY, ...GENERAL_API_KEYS].filter(Boolean) as string[]
+  if (candidates.length === 0) {
+    // Server-side only — client still receives the generic 502
+    console.error('AuraAI: no Gemini API key configured (GEMINI_API_KEY / GENERAL_API_KEY_1..3)')
+    throw new Error('no_gemini_keys_configured')
+  }
+  const exhaustedAt = await getExhaustedKeyRows()
   const hashed = await Promise.all(
     candidates.map(async (key) => ({ key, hash: await sha256Hex(key) }))
   )
@@ -196,6 +201,18 @@ async function isBanned(userId: string): Promise<boolean> {
     return true // fail closed
   }
   return data === true
+}
+
+async function isSpecEditor(userId: string): Promise<boolean> {
+  // ACTIVE super_admin/admin only — mirrors migration 76's editor check
+  const { data } = await supabase
+    .from('admins')
+    .select('user_id')
+    .eq('user_id', userId)
+    .in('role', ['super_admin', 'admin'])
+    .eq('is_active', true)
+    .limit(1)
+  return !!data && data.length > 0
 }
 
 async function rateLimitOk(userId: string, ip: string): Promise<boolean> {
@@ -265,14 +282,16 @@ async function handleStart(userId: string, body: any, corsHeaders: Record<string
   }
   const sessionMode = mode === 'arabic_assist' ? 'arabic_assist' : 'english_only'
 
-  // Lesson must exist and be approved
+  // Lesson must exist; drafts are allowed ONLY for active spec editors
   const { data: spec, error: specErr } = await supabase
     .from('aura_lesson_specs')
     .select('*')
     .eq('id', lesson_id)
-    .eq('is_approved', true)
-    .single()
+    .maybeSingle()
   if (specErr || !spec) return json({ error: 'Lesson not available' }, 404, corsHeaders)
+  if (!spec.is_approved && !(await isSpecEditor(userId))) {
+    return json({ error: 'Lesson not available' }, 404, corsHeaders)
+  }
 
   // Resume an existing active/awaiting_verdict session for this lesson
   const { data: existing } = await supabase

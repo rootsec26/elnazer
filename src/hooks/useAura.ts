@@ -8,6 +8,7 @@ export interface AuraLesson {
   id: string;
   title: string;
   level: string;
+  is_draft?: boolean;
 }
 
 export interface AuraMessage {
