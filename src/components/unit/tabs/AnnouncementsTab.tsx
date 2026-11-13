@@ -17,12 +17,12 @@ export default function AnnouncementsTab({ announcements = [] }: AnnouncementsTa
       </div>
       
       <h3 className="text-3xl font-bold text-gray-800 dark:text-white mb-3">
-        📢 {language === "ar" ? "محتوى الإعلانات قادم قريباً" : "Announcement content coming soon"}
+        📢 {language === "ar" ? "محتوى الإعلانات قادم قريب" : "Announcement content coming soon"}
       </h3>
       
       <p className="text-lg text-muted-foreground max-w-md mb-6 leading-relaxed">
         {language === "ar"
-          ? "ستُنشر جميع الإشعارات المهمة عن الحصص والجداول هنا مباشرة من المدرس!"
+          ? "ستُنشر كل الإشعارات المهمة عن الحصص والجداول هنا مباشرة من المدرّس!"
           : "All important notifications about classes and schedules will be posted here directly by the teacher!"}
       </p>
       

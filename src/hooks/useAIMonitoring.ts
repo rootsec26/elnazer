@@ -134,7 +134,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
     
     try {
       const { data, error } = await supabase
-        .rpc('is_user_banned', { p_user_id: user.id });
+        .rpc('is_ai_user_banned', { p_user_id: user.id });
       
       if (error) throw error;
       

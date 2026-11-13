@@ -167,7 +167,7 @@ export const NotificationDropdown = React.memo(function NotificationDropdown() {
                     onClick={() => setIsOpen(false)}
                     className="w-full py-2 text-base font-medium text-slate-500 hover:text-slate-700 bg-amber-50/50 hover:bg-amber-100/60 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
                   >
-                    {language === "ar" ? "إغلاق" : "Close"}
+                    {language === "ar" ? "اقفل" : "Close"}
                   </button>
                 </div>
               )}

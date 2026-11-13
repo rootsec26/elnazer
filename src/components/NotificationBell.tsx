@@ -95,7 +95,7 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
 
-    if (minutes < 1) return language === "ar" ? "الآن" : "Just now";
+    if (minutes < 1) return language === "ar" ? "دلوقتي" : "Just now";
     if (minutes < 60) return language === "ar" ? `منذ ${minutes} دقيقة` : `${minutes}m ago`;
     if (hours < 24) return language === "ar" ? `منذ ${hours} ساعة` : `${hours}h ago`;
     if (days < 7) return language === "ar" ? `منذ ${days} يوم` : `${days}d ago`;
@@ -164,7 +164,7 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                       <h3 className="font-bold text-slate-800 text-sm">{language === "ar" ? "الإشعارات" : "Notifications"}</h3>
                       {unreadCount > 0 && (
                         <p className="text-xs text-amber-600">
-                          {language === "ar" ? `${unreadCount} غير مقروء` : `${unreadCount} unread`}
+                          {language === "ar" ? `${unreadCount} مش مقروء` : `${unreadCount} unread`}
                         </p>
                       )}
                     </div>
@@ -205,14 +205,14 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                   {loading ? (
                     <div className="p-8 text-center">
                       <div className="w-8 h-8 border-2 border-amber-300 border-t-amber-500 rounded-full animate-spin mx-auto mb-3" />
-                      <p className="text-slate-500 text-sm">{language === "ar" ? "جاري التحميل..." : "Loading..."}</p>
+                      <p className="text-slate-500 text-sm">{language === "ar" ? "بنحمّل..." : "Loading..."}</p>
                     </div>
                   ) : notifications.length === 0 ? (
                     <div className="p-8 text-center">
                       <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-3">
                         <Bell className="w-8 h-8 text-amber-600" />
                       </div>
-                      <p className="text-slate-600 text-sm">{language === "ar" ? "لا توجد إشعارات" : "No notifications"}</p>
+                      <p className="text-slate-600 text-sm">{language === "ar" ? "مفيش إشعارات" : "No notifications"}</p>
                     </div>
                   ) : (
                     <div className="divide-y divide-amber-100/70">

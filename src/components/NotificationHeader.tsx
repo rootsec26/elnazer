@@ -22,8 +22,8 @@ export function NotificationHeader({
         <button
           onClick={onClose}
           className="p-2 hover:bg-slate-100 rounded-full transition-all duration-200 text-slate-400 hover:text-slate-600"
-          title={language === "ar" ? "إغلاق قائمة الإشعارات" : NOTIFICATION_ACCESSIBILITY.closeButton}
-          aria-label={language === "ar" ? "إغلاق قائمة الإشعارات" : NOTIFICATION_ACCESSIBILITY.closeButton}
+          title={language === "ar" ? "اقفل قائمة الإشعارات" : NOTIFICATION_ACCESSIBILITY.closeButton}
+          aria-label={language === "ar" ? "اقفل قائمة الإشعارات" : NOTIFICATION_ACCESSIBILITY.closeButton}
         >
           <X className="w-5 h-5" />
         </button>
@@ -48,7 +48,7 @@ export function NotificationHeader({
               {isMarkingAll ? (
                 <span className="flex items-center gap-2">
                   <div className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                  {language === "ar" ? "جاري التحديث..." : "Updating..."}
+                  {language === "ar" ? "بنحدّث..." : "Updating..."}
                 </span>
               ) : (
                 language === "ar" ? "تحديد الكل كمقروء" : "Mark All as Read"

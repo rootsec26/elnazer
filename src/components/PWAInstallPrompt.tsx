@@ -112,7 +112,7 @@ export function PWAInstallPrompt() {
             onClick={handleDismiss}
             className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 text-sm font-medium py-2 px-4"
           >
-            {language === "ar" ? "لاحقاً" : "Later"}
+            {language === "ar" ? "بعدين" : "Later"}
           </button>
         </div>
       </div>

@@ -48,7 +48,7 @@ export const UnitCard: React.FC<UnitCardProps> = ({ unit, index = 0, levelId }) 
     unit.desc ||
     unit.overview ||
     unit.details ||
-    (language === "ar" ? "لم يتم تقديم وصف." : "No description provided.");
+    (language === "ar" ? "لسه ما تقديم وصف." : "No description provided.");
 
   const status = unit.status || (language === "ar" ? "لم يبدأ" : "Not Started");
   const videosCount = unit.videos_count ?? 0;

@@ -48,7 +48,7 @@ export function SecretRoomPasswordSetter() {
       setPassword('');
     } catch (err) {
       console.error(err);
-      setMessage(language === "ar" ? '⚠️ فشل حفظ كلمة المرور' : '⚠️ Failed to save password');
+      setMessage(language === "ar" ? '⚠️ معرفناش نحفظ كلمة المرور' : '⚠️ Failed to save password');
     } finally {
       setLoading(false);
     }
@@ -63,7 +63,7 @@ export function SecretRoomPasswordSetter() {
     <div className="bg-[#111111] border border-gray-800 rounded-xl p-6 mb-6">
       <h3 className="text-xl font-bold text-white mb-2">{language === "ar" ? "تعيين كلمة مرور الغرفة السرية" : "Set Secret Room Password"}</h3>
       <p className="text-brand-gray mb-4">
-        {current ? (language === "ar" ? `كلمة المرور المشفرة الحالية: ${current}` : `Current encrypted password: ${current}`) : (language === "ar" ? 'لم يتم تعيين كلمة مرور بعد' : 'No password set yet')}
+        {current ? (language === "ar" ? `كلمة المرور المشفرة الحالية: ${current}` : `Current encrypted password: ${current}`) : (language === "ar" ? 'لسه ما تعيين كلمة مرور بعد' : 'No password set yet')}
       </p>
       <div className="flex gap-2 mb-4">
         <input

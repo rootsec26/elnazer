@@ -1,550 +1,592 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
-import { useAuth } from '../contexts/AuthContext';
-import { 
-  Ban, Unlock, Search, Filter, AlertTriangle, UserX, 
-  Smartphone, Lock, LogOut, Shield, CheckCircle, X,
-  RefreshCw, MoreHorizontal, Plus, Calendar, Clock
+import { useLanguage } from '../contexts/LanguageContext';
+import {
+  Ban, Unlock, Search, AlertTriangle, UserX, Lock,
+  Smartphone, Shield, CheckCircle, X, RefreshCw, Plus, Clock,
+  ChevronDown, UserCheck, CalendarClock,
 } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/Card';
 import { Badge } from './ui/Badge';
-import { ConfirmActionModal, CRITICAL_ACTIONS } from './ui/ConfirmActionModal';
+import { ConfirmActionModal } from './ui/ConfirmActionModal';
 import { isDeveloperEmail } from "../constants/developer";
+import toast from 'react-hot-toast';
 
 interface StudentBan {
   id: string;
   student_id: string;
-  student_name?: string;
-  student_email?: string;
   ban_type: string;
   ban_reason: string;
   banned_at: string;
   ban_expires_at: string | null;
+  expires_at: string | null;
   is_active: boolean;
-  violation_count: number;
-  device_fingerprint: string | null;
-  ip_address: string | null;
+  banned_by: string | null;
+  lifted_at: string | null;
+  lifted_by: string | null;
+  student_name?: string;
+  student_email?: string;
+  banned_by_name?: string;
+}
+
+type BanStatus = 'active' | 'expired' | 'lifted';
+
+interface StudentOption {
+  id: string;
+  email: string;
+  full_name: string;
+}
+
+function useDebounce<T>(value: T, delay: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(t);
+  }, [value, delay]);
+  return debounced;
+}
+
+function getExpiry(ban: StudentBan): string | null {
+  return ban.expires_at || ban.ban_expires_at;
+}
+
+function getStatus(ban: StudentBan): BanStatus {
+  if (!ban.is_active) return 'lifted';
+  const exp = getExpiry(ban);
+  if (exp && new Date(exp).getTime() <= Date.now()) return 'expired';
+  return 'active';
+}
+
+function daysLeft(exp: string | null): number | null {
+  if (!exp) return null;
+  return Math.max(0, Math.ceil((new Date(exp).getTime() - Date.now()) / 86400000));
 }
 
 export const StudentBansTab: React.FC = () => {
-  const { adminRole, user } = useAuth();
+  const { language } = useLanguage();
+  const ar = language === 'ar';
+
   const [bans, setBans] = useState<StudentBan[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
-  const [filterStatus, setFilterStatus] = useState<string>('active');
-  const [selectedBan, setSelectedBan] = useState<StudentBan | null>(null);
-  const [showLiftModal, setShowLiftModal] = useState(false);
-  const [liftingBan, setLiftingBan] = useState(false);
-  const [liftResult, setLiftResult] = useState<{ success: boolean; message: string } | null>(null);
-  
-  // Ban new student modal states
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+
+  // Ban modal state
   const [showBanModal, setShowBanModal] = useState(false);
-  const [students, setStudents] = useState<Array<{ id: string; email: string; full_name: string; student_phone: string }>>([]);
-  const [selectedStudentId, setSelectedStudentId] = useState('');
+  const [students, setStudents] = useState<StudentOption[]>([]);
+  const [loadingStudents, setLoadingStudents] = useState(false);
+  const [studentSearch, setStudentSearch] = useState('');
+  const [selectedStudent, setSelectedStudent] = useState<StudentOption | null>(null);
+  const [studentDropdownOpen, setStudentDropdownOpen] = useState(false);
   const [banReason, setBanReason] = useState('');
-  const [banDuration, setBanDuration] = useState<number | ''>('');
+  const [banDuration, setBanDuration] = useState<number | ''>(7);
   const [isPermanent, setIsPermanent] = useState(false);
-  const [banningStudent, setBanningStudent] = useState(false);
-  const [banResult, setBanResult] = useState<{ success: boolean; message: string } | null>(null);
-  const [searchStudentTerm, setSearchStudentTerm] = useState('');
+  const [banning, setBanning] = useState(false);
   const [pendingBanConfirm, setPendingBanConfirm] = useState(false);
 
-  // 'engineer' is not part of the admin role union (super_admin | admin |
-  // doctor | viewer); the super_admin is the platform engineer equivalent.
-  const isEngineer = adminRole === 'super_admin';
+  // Lift modal state
+  const [selectedBan, setSelectedBan] = useState<StudentBan | null>(null);
+  const [pendingLiftConfirm, setPendingLiftConfirm] = useState(false);
+  const [lifting, setLifting] = useState(false);
 
-  useEffect(() => {
-    loadBans();
-  }, [filterType, filterStatus]);
+  const debouncedStudentSearch = useDebounce(studentSearch, 300);
 
-  const loadBans = async () => {
+  const t = useMemo(() => ({
+    title: ar ? 'إدارة حظر الطلاب' : 'Student Bans Management',
+    subtitle: ar ? 'إدارة الحظر اليدوي والتلقائي. الحظر يُفرض على مستوى قاعدة البيانات.' : 'Manage manual and automatic bans. Bans are enforced at the database level.',
+    banStudent: ar ? 'حظر طالب' : 'Ban Student',
+    refresh: ar ? 'تحديث' : 'Refresh',
+    searchPlaceholder: ar ? 'ابحث بالاسم أو البريد أو سبب الحظر...' : 'Search by name, email or reason...',
+    allTypes: ar ? 'كل الأنواع' : 'All Types',
+    allStatus: ar ? 'كل الحالات' : 'All Status',
+    statusActive: ar ? 'نشط' : 'Active',
+    statusExpired: ar ? 'منتهي' : 'Expired',
+    statusLifted: ar ? 'مرفوع' : 'Lifted',
+    statusActiveOnly: ar ? 'النشطة فقط' : 'Active only',
+    totalBans: ar ? 'إجمالي عمليات الحظر' : 'Total Bans',
+    activeBans: ar ? 'حظر نشط' : 'Active Bans',
+    permanentBans: ar ? 'حظر دائم' : 'Permanent Bans',
+    liftedBans: ar ? 'مرفوع / منتهي' : 'Lifted / Expired',
+    banRecords: ar ? 'سجل عمليات الحظر' : 'Ban Records',
+    colStudent: ar ? 'الطالب' : 'Student',
+    colType: ar ? 'نوع الحظر' : 'Ban Type',
+    colReason: ar ? 'السبب' : 'Reason',
+    colStatus: ar ? 'الحالة' : 'Status',
+    colDuration: ar ? 'المدة' : 'Duration',
+    colBannedBy: ar ? 'بواسطة' : 'Banned By',
+    colActions: ar ? 'إجراءات' : 'Actions',
+    permanent: ar ? 'دائم' : 'Permanent',
+    daysLeft: (n: number) => ar ? `${n} يوم متبقي` : `${n} day${n === 1 ? '' : 's'} left`,
+    liftBan: ar ? 'رفع الحظر' : 'Lift Ban',
+    noBans: ar ? 'لا توجد عمليات حظر' : 'No bans found',
+    noBansHint: ar ? 'جرّب تغيير عوامل التصفية أو ابحث بكلمة أخرى.' : 'Try changing the filters or search term.',
+    loading: ar ? 'جاري التحميل...' : 'Loading...',
+    loadError: ar ? 'فشل تحميل بيانات الحظر' : 'Failed to load ban data',
+    retry: ar ? 'إعادة المحاولة' : 'Retry',
+    // Modal
+    selectStudent: ar ? 'اختر الطالب' : 'Select Student',
+    searchStudent: ar ? 'ابحث بالاسم أو البريد...' : 'Search by name or email...',
+    noStudents: ar ? 'لا يوجد طلاب' : 'No students found',
+    alreadyBanned: ar ? 'محظور' : 'Banned',
+    protectedAccount: ar ? 'محمي' : 'Protected',
+    reasonLabel: ar ? 'سبب الحظر' : 'Ban Reason',
+    reasonPlaceholder: ar ? 'اكتب سبب الحظر (إلزامي)...' : 'Enter the reason for the ban (required)...',
+    reasonRequired: ar ? 'سبب الحظر مطلوب' : 'Ban reason is required',
+    durationLabel: ar ? 'مدة الحظر' : 'Ban Duration',
+    permanentBan: ar ? 'حظر دائم' : 'Permanent Ban',
+    daysUnit: ar ? 'يوم' : 'days',
+    daysPlaceholder: ar ? 'عدد الأيام' : 'Number of days',
+    selectedStudent: ar ? 'الطالب المحدد' : 'Selected Student',
+    cancel: ar ? 'إلغاء' : 'Cancel',
+    confirmBan: ar ? 'تأكيد الحظر' : 'Confirm Ban',
+    banning: ar ? 'جاري الحظر...' : 'Banning...',
+    banSuccess: ar ? 'تم حظر الطالب بنجاح' : 'Student banned successfully',
+    banError: ar ? 'فشل حظر الطالب' : 'Failed to ban student',
+    liftSuccess: ar ? 'تم رفع الحظر بنجاح' : 'Ban lifted successfully',
+    liftError: ar ? 'فشل رفع الحظر' : 'Failed to lift ban',
+    liftTitle: ar ? 'رفع الحظر' : 'Lift Ban',
+    liftDesc: (name: string) => ar ? `سيتمكن ${name} من الوصول إلى المنصة فوراً.` : `${name} will regain access to the platform immediately.`,
+    liftConfirm: ar ? 'تأكيد الرفع' : 'Confirm Lift',
+    lifting: ar ? 'جاري الرفع...' : 'Lifting...',
+    confirmWordHint: ar ? 'اكتب كلمة التأكيد للمتابعة' : 'Type the confirmation word to proceed',
+    typeLabel: ar ? 'اكتب' : 'Type',
+    toConfirm: ar ? 'للتأكيد' : 'to confirm',
+    executing: ar ? 'جاري التنفيذ...' : 'Executing...',
+    mismatch: (w: string) => ar ? `النص غير مطابق. اكتب بالضبط: ${w}` : `Text does not match. Please type exactly: ${w}`,
+    matches: ar ? 'كلمة التأكيد صحيحة' : 'Confirmation text matches',
+    unknown: ar ? 'غير معروف' : 'Unknown',
+    never: ar ? 'لا يوجد' : 'Never',
+    liftedOn: (d: string) => ar ? `رُفع في ${d}` : `Lifted on ${d}`,
+  }), [ar]);
+
+  // ---------- Load bans ----------
+  const loadBans = useCallback(async () => {
     try {
       setLoading(true);
-
-      // Step 1: Get banned user IDs from profiles (uses is_banned index for fast lookup)
-      const { data: bannedProfiles, error: profilesError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('is_banned', true);
-
-      if (profilesError) throw profilesError;
-
-      if (!bannedProfiles || bannedProfiles.length === 0) {
-        setBans([]);
-        return;
-      }
-
-      const bannedUserIds = bannedProfiles.map(p => p.id);
-
-      // Step 2: Fetch ban details from student_bans for banned users
-      let banQuery = supabase
+      setError(null);
+      const { data, error: qErr } = await supabase
         .from('student_bans')
         .select('*')
-        .in('student_id', bannedUserIds)
-        .order('banned_at', { ascending: false });
+        .order('banned_at', { ascending: false })
+        .limit(1000);
+      if (qErr) throw qErr;
 
-      if (filterType !== 'all') {
-        banQuery = banQuery.eq('ban_type', filterType);
-      }
+      const rows = (data || []) as StudentBan[];
+      const ids = new Set<string>();
+      rows.forEach(b => { ids.add(b.student_id); if (b.banned_by) ids.add(b.banned_by); if (b.lifted_by) ids.add(b.lifted_by); });
 
-      if (filterStatus === 'active') {
-        banQuery = banQuery.eq('is_active', true);
-      } else if (filterStatus === 'expired') {
-        banQuery = banQuery.eq('is_active', false);
-      }
-
-      const { data: bansData, error: bansError } = await banQuery;
-
-      if (bansError) {
-        console.error('[StudentBansTab] Query error:', bansError.message, bansError.details, bansError.hint);
-        throw bansError;
-      }
-
-      if (!bansData || bansData.length === 0) {
-        setBans([]);
-        return;
-      }
-
-      // Step 3: Fetch profiles and auth users in parallel
-      const uniqueStudentIds = [...new Set(bansData.map(b => b.student_id))];
-      
-      const [
-        { data: profilesData },
-        { data: authData },
-      ] = await Promise.all([
-        supabase
-          .from('profiles')
-          .select('id, full_name, display_name')
-          .in('id', uniqueStudentIds),
-        supabase
-          .from('all_users_view')
-          .select('user_id, email, first_name, last_name')
-          .in('user_id', uniqueStudentIds)
-          .eq('user_role', 'student'),
+      const idArr = [...ids];
+      const [{ data: profiles }, { data: authView }] = await Promise.all([
+        idArr.length
+          ? supabase.from('profiles').select('id, full_name, display_name').in('id', idArr)
+          : Promise.resolve({ data: [] as any[] }),
+        idArr.length
+          ? supabase.from('all_users_view').select('user_id, email, first_name, last_name').in('user_id', idArr)
+          : Promise.resolve({ data: [] as any[] }),
       ]);
 
-      const processedBans = bansData.map(ban => {
-        const profile = profilesData?.find(p => p.id === ban.student_id);
-        const authUser = authData?.find((a: any) => a.user_id === ban.student_id);
-        const fullName = profile?.full_name || (authUser as any)?.first_name && (authUser as any)?.last_name
-          ? `${(authUser as any).first_name} ${(authUser as any).last_name}`
-          : profile?.display_name || 'Unknown';
-        
-        return {
-          ...ban,
-          student_name: fullName,
-          student_email: (authUser as any)?.email || 'N/A',
-        };
-      });
+      const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]));
+      const authMap = new Map(((authView || []) as any[]).map(a => [a.user_id, a]));
 
-      setBans(processedBans);
-    } catch (err) {
+      const nameOf = (uid: string) => {
+        const p: any = profileMap.get(uid);
+        const a: any = authMap.get(uid);
+        if (p?.full_name) return p.full_name;
+        if (a?.first_name || a?.last_name) return `${a.first_name || ''} ${a.last_name || ''}`.trim();
+        return p?.display_name || a?.email || t.unknown;
+      };
+      const emailOf = (uid: string) => (authMap.get(uid) as any)?.email || (profileMap.get(uid) as any)?.email || '';
+
+      setBans(rows.map(b => ({
+        ...b,
+        student_name: nameOf(b.student_id),
+        student_email: emailOf(b.student_id),
+        banned_by_name: b.banned_by ? nameOf(b.banned_by) : undefined,
+      })));
+    } catch (err: any) {
       console.error('Error loading bans:', err);
+      setError(err?.message || t.loadError);
+      toast.error(t.loadError);
     } finally {
       setLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => { loadBans(); }, [loadBans]);
+
+  // ---------- Students for the ban modal ----------
+  const loadStudents = useCallback(async () => {
+    setLoadingStudents(true);
+    try {
+      const [{ data: profiles, error: pErr }, { data: authView }] = await Promise.all([
+        supabase.from('profiles').select('id, full_name, display_name').order('created_at', { ascending: false }).limit(2000),
+        supabase.from('all_users_view').select('user_id, email, first_name, last_name').eq('user_role', 'student').limit(2000),
+      ]);
+      if (pErr) throw pErr;
+      const authMap = new Map(((authView || []) as any[]).map(a => [a.user_id, a]));
+      const list: StudentOption[] = (profiles || []).map((p: any) => {
+        const a: any = authMap.get(p.id);
+        return {
+          id: p.id,
+          email: a?.email || p.email || '',
+          full_name: p.full_name || p.display_name || (a ? `${a.first_name || ''} ${a.last_name || ''}`.trim() : '') || a?.email || '',
+        };
+      }).filter(s => s.email || s.full_name);
+      setStudents(list);
+    } catch (err) {
+      console.error('Error loading students:', err);
+      toast.error(ar ? 'فشل تحميل قائمة الطلاب' : 'Failed to load students');
+    } finally {
+      setLoadingStudents(false);
+    }
+  }, [ar]);
+
+  useEffect(() => {
+    if (showBanModal && students.length === 0) loadStudents();
+  }, [showBanModal, students.length, loadStudents]);
+
+  const activeBannedIds = useMemo(() => {
+    const set = new Set<string>();
+    bans.forEach(b => { if (getStatus(b) === 'active') set.add(b.student_id); });
+    return set;
+  }, [bans]);
+
+  const studentResults = useMemo(() => {
+    const term = debouncedStudentSearch.toLowerCase().trim();
+    const list = term
+      ? students.filter(s =>
+          s.full_name?.toLowerCase().includes(term) ||
+          s.email?.toLowerCase().includes(term) ||
+          s.id.toLowerCase().includes(term))
+      : students.slice(0, 8);
+    return list.slice(0, 10);
+  }, [students, debouncedStudentSearch]);
+
+  // ---------- Derived stats & filtered list ----------
+  const stats = useMemo(() => {
+    let active = 0, permanent = 0, closed = 0;
+    bans.forEach(b => {
+      const st = getStatus(b);
+      if (st === 'active') { active++; if (!getExpiry(b)) permanent++; }
+      else closed++;
+    });
+    return { total: bans.length, active, permanent, closed };
+  }, [bans]);
+
+  const filteredBans = useMemo(() => {
+    const term = searchTerm.toLowerCase().trim();
+    return bans.filter(b => {
+      if (filterType !== 'all' && b.ban_type !== filterType) return false;
+      if (filterStatus !== 'all') {
+        const st = filterStatus === 'active_only' ? 'active' : filterStatus;
+        if (getStatus(b) !== st) return false;
+      }
+      if (term) {
+        const hay = `${b.student_name || ''} ${b.student_email || ''} ${b.ban_reason || ''}`.toLowerCase();
+        if (!hay.includes(term)) return false;
+      }
+      return true;
+    });
+  }, [bans, searchTerm, filterType, filterStatus]);
+
+  // ---------- Actions ----------
+  const openBanModal = () => {
+    setShowBanModal(true);
+    setSelectedStudent(null);
+    setStudentSearch('');
+    setBanReason('');
+    setBanDuration(7);
+    setIsPermanent(false);
+    setStudentDropdownOpen(false);
+  };
+
+  const closeBanModal = () => {
+    setShowBanModal(false);
+    setSelectedStudent(null);
+    setStudentSearch('');
+    setBanReason('');
+    setIsPermanent(false);
+    setStudentDropdownOpen(false);
+  };
+
+  const handleBanStudent = async () => {
+    if (!selectedStudent || !banReason.trim()) {
+      toast.error(t.reasonRequired);
+      return;
+    }
+    if (isDeveloperEmail(selectedStudent.email)) {
+      toast.error(ar ? 'لا يمكن حظر هذا الحساب' : 'This account cannot be banned');
+      return;
+    }
+    setBanning(true);
+    try {
+      const { data, error } = await supabase.rpc('ban_student', {
+        target_user: selectedStudent.id,
+        ban_reason: banReason.trim(),
+        duration_days: isPermanent ? null : (typeof banDuration === 'number' ? banDuration : null),
+        is_permanent: isPermanent,
+      });
+      if (error) throw error;
+      if (data && data.success === false) throw new Error(data.message || t.banError);
+      toast.success(t.banSuccess);
+      closeBanModal();
+      await loadBans();
+    } catch (err: any) {
+      toast.error(err?.message || t.banError);
+    } finally {
+      setBanning(false);
     }
   };
 
   const handleLiftBan = async () => {
-    if (!selectedBan || !user) return;
-
-    if (selectedBan.student_email && isDeveloperEmail(selectedBan.student_email)) {
-      console.warn("Unauthorized: Developer account ban lifting is strictly protected.");
-      setShowLiftModal(false);
+    if (!selectedBan) return;
+    setLifting(true);
+    try {
+      const { data, error } = await supabase.rpc('lift_ban', { ban_id: selectedBan.id });
+      if (error) throw error;
+      if (data && data.success === false) throw new Error(data.message || t.liftError);
+      toast.success(t.liftSuccess);
       setSelectedBan(null);
-      return;
-    }
-
-    try {
-      setLiftingBan(true);
-      setLiftResult(null);
-
-      const { data, error } = await supabase.rpc('admin_lift_ban', {
-        p_ban_id: selectedBan.id,
-        p_admin_id: user.id,
-        p_is_engineer: isEngineer,
-      });
-
-      if (error) throw error;
-
-      if (data && data.length > 0) {
-        setLiftResult(data[0]);
-        if (data[0].success) {
-          setTimeout(() => {
-            setShowLiftModal(false);
-            setSelectedBan(null);
-            loadBans();
-          }, 2000);
-        }
-      }
-    } catch (err) {
-      console.error('Error lifting ban:', err);
-      setLiftResult({ success: false, message: 'An error occurred while lifting the ban.' });
-    } finally {
-      setLiftingBan(false);
-    }
-  };
-
-  // Load students for ban modal
-  const loadStudents = async () => {
-    try {
-      // Fetch from profiles table directly
-      const { data: profilesData, error: profilesError } = await supabase
-        .from('profiles')
-        .select('id, full_name, display_name')
-        .order('updated_at', { ascending: false });
-
-      if (profilesError) throw profilesError;
-
-      // Fetch auth users for email
-      const { data: authData } = await supabase
-        .from('all_users_view')
-        .select('user_id, email, first_name, last_name')
-        .eq('user_role', 'student');
-
-      const authMap = new Map((authData || []).map((a: any) => [a.user_id, a]));
-
-      setStudents((profilesData || []).map(p => {
-        const authUser = authMap.get(p.id) as any;
-        const fullName = p.full_name || (authUser?.first_name && authUser?.last_name
-          ? `${authUser.first_name} ${authUser.last_name}`
-          : p.display_name || authUser?.email || 'Unknown');
-        return {
-          id: p.id,
-          email: authUser?.email || '',
-          full_name: fullName,
-          student_phone: null,
-        };
-      }));
-    } catch (err) {
-      console.error('Error loading students:', err);
-      // Fallback to auth users
-      try {
-        const { data: usersData, error: usersError } = await supabase
-          .from('all_users_view')
-          .select('user_id, email, first_name, last_name')
-          .eq('user_role', 'student')
-          .order('registered_at', { ascending: false });
-        
-        if (!usersError && usersData) {
-          setStudents(usersData.map(u => ({
-            id: u.user_id,
-            email: u.email,
-            full_name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email,
-            student_phone: 'Not available'
-          })));
-        }
-      } catch (fallbackErr) {
-        console.error('Fallback error:', fallbackErr);
-      }
-    }
-  };
-
-  // Handle ban student
-  const handleBanStudent = async () => {
-    if (!selectedStudentId || !banReason.trim()) return;
-
-    const selectedStudentEmail = students.find(s => s.id === selectedStudentId)?.email;
-    if (selectedStudentEmail && isDeveloperEmail(selectedStudentEmail)) {
-      console.warn("Unauthorized: Developer account banning is strictly protected.");
-      setShowBanModal(false);
-      return;
-    }
-
-    try {
-      setBanningStudent(true);
-      setBanResult(null);
-
-      const { data, error } = await supabase.rpc('admin_ban_student', {
-        p_student_id: selectedStudentId,
-        p_reason: banReason.trim(),
-        p_ban_type: 'manual',
-        p_duration_days: isPermanent ? null : (banDuration || 7)
-      });
-
-      if (error) throw error;
-
-      if (data) {
-        setBanResult({
-          success: data.success,
-          message: data.message || (data.success ? 'Student banned successfully' : 'Failed to ban student')
-        });
-
-        if (data.success) {
-          // Refresh bans list
-          loadBans();
-          
-          // Clear form after success
-          setTimeout(() => {
-            setShowBanModal(false);
-            setSelectedStudentId('');
-            setBanReason('');
-            setBanDuration('');
-            setIsPermanent(false);
-            setBanResult(null);
-            setSearchStudentTerm('');
-          }, 2000);
-        }
-      }
+      setPendingLiftConfirm(false);
+      await loadBans();
     } catch (err: any) {
-      console.error('Error banning student:', err);
-      setBanResult({ 
-        success: false, 
-        message: err.message || 'An error occurred while banning the student.' 
-      });
+      toast.error(err?.message || t.liftError);
     } finally {
-      setBanningStudent(false);
+      setLifting(false);
     }
   };
 
-  const getBanTypeIcon = (type: string) => {
-    switch (type) {
-      case 'account_switching': return <LogOut className="w-4 h-4" />;
-      case 'wrong_lecture_code': return <Lock className="w-4 h-4" />;
-      case 'device_switching': return <Smartphone className="w-4 h-4" />;
-      case 'code_sharing': return <Shield className="w-4 h-4" />;
-      default: return <Ban className="w-4 h-4" />;
-    }
+  const banTypeLabel = (type: string) => {
+    const map: Record<string, string> = {
+      account_switching: ar ? 'تبديل الحساب' : 'Account Switching',
+      wrong_lecture_code: ar ? 'كود محاضرة خاطئ' : 'Wrong Lecture Code',
+      device_switching: ar ? 'تبديل الجهاز' : 'Device Switching',
+      code_sharing: ar ? 'مشاركة الأكواد' : 'Code Sharing',
+      manual: ar ? 'يدوي (الإدارة)' : 'Manual (Admin)',
+    };
+    return map[type] || type;
   };
 
-  const getBanTypeLabel = (type: string) => {
-    switch (type) {
-      case 'account_switching': return 'Account Switching';
-      case 'wrong_lecture_code': return 'Wrong Lecture Code';
-      case 'device_switching': return 'Device Switching';
-      case 'code_sharing': return 'Code Sharing';
-      case 'manual': return 'Manual (Admin)';
-      default: return type;
-    }
+  const banTypeBadge = (type: string) => {
+    const map: Record<string, string> = {
+      account_switching: 'bg-amber-100 text-amber-800 border-amber-200',
+      wrong_lecture_code: 'bg-red-100 text-red-800 border-red-200',
+      device_switching: 'bg-violet-100 text-violet-800 border-violet-200',
+      code_sharing: 'bg-rose-100 text-rose-800 border-rose-200',
+      manual: 'bg-sky-100 text-sky-800 border-sky-200',
+    };
+    return map[type] || 'bg-slate-100 text-slate-700 border-slate-200';
   };
 
-  const getBanTypeBadgeColor = (type: string) => {
-    switch (type) {
-      case 'account_switching': return 'bg-orange-100 text-orange-800';
-      case 'wrong_lecture_code': return 'bg-red-100 text-red-800';
-      case 'device_switching': return 'bg-purple-100 text-purple-800';
-      case 'code_sharing': return 'bg-red-100 text-red-800';
-      case 'manual': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
+  const statusBadge = (st: BanStatus) => {
+    if (st === 'active') return <Badge className="bg-red-100 text-red-700 border border-red-200 hover:bg-red-100"><Ban className="w-3 h-3" />{t.statusActive}</Badge>;
+    if (st === 'expired') return <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100"><Clock className="w-3 h-3" />{t.statusExpired}</Badge>;
+    return <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"><CheckCircle className="w-3 h-3" />{t.statusLifted}</Badge>;
   };
 
-  const filteredBans = bans.filter(ban => 
-    ban.student_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    ban.student_email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    ban.ban_reason?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const confirmLabels = {
+    riskSuffix: ar ? 'إجراء خطر' : 'RISK ACTION',
+    manualConfirm: ar ? 'هذا الإجراء يحتاج تأكيداً يدوياً' : 'This action requires manual confirmation',
+    typeToConfirm: t.toConfirm,
+    mismatch: t.mismatch,
+    matches: t.matches,
+    cancel: t.cancel,
+    executing: t.executing,
+  };
+
+  const durationValid = isPermanent || (typeof banDuration === 'number' && banDuration > 0);
+  const canSubmitBan = !!selectedStudent && banReason.trim().length > 0 && durationValid && !banning;
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center border border-amber-200">
             <Ban className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-800">
-              Student Bans Management
-            </h2>
-            <p className="text-sm text-slate-400">
-              Manage automatic and manual bans. Only engineers can lift wrong-lecture-code bans.
-            </p>
+            <h2 className="text-xl font-bold text-slate-900">{t.title}</h2>
+            <p className="text-sm text-slate-500">{t.subtitle}</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <Button 
-            onClick={() => {
-              setShowBanModal(true);
-              loadStudents();
-            }} 
-            variant="destructive" 
-            className="flex items-center gap-2"
-          >
+          <Button onClick={openBanModal} className="flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white">
             <Plus className="w-4 h-4" />
-            Ban Student
+            {t.banStudent}
           </Button>
-          <Button onClick={loadBans} variant="outline" className="flex items-center gap-2">
-            <RefreshCw className="w-4 h-4" />
-            Refresh
+          <Button onClick={loadBans} variant="outline" className="flex items-center gap-2 border-slate-200 text-slate-600 hover:bg-slate-50">
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            {t.refresh}
           </Button>
         </div>
       </div>
 
       {/* Filters */}
-      <Card>
+      <Card className="border-slate-200 shadow-sm">
         <CardContent className="p-4">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search by student name or email..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
-                />
-              </div>
+          <div className="flex flex-col md:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder={t.searchPlaceholder}
+                className="w-full ps-10 pe-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition"
+              />
             </div>
             <div className="flex gap-2">
-              <select
-                value={filterType}
-                onChange={(e) => setFilterType(e.target.value)}
-                className="appearance-none px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
-              >
-                <option value="all">All Types</option>
-                <option value="account_switching">Account Switching</option>
-                <option value="wrong_lecture_code">Wrong Lecture Code</option>
-                <option value="device_switching">Device Switching</option>
-                <option value="code_sharing">Code Sharing</option>
-                <option value="manual">Manual</option>
-              </select>
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="appearance-none px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
-              >
-                <option value="active">Active Only</option>
-                <option value="expired">Expired/Lifted</option>
-                <option value="all">All Status</option>
-              </select>
+              <div className="relative">
+                <select
+                  value={filterType}
+                  onChange={(e) => setFilterType(e.target.value)}
+                  className="appearance-none ps-3 pe-9 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400/40 transition cursor-pointer"
+                >
+                  <option value="all">{t.allTypes}</option>
+                  <option value="account_switching">{banTypeLabel('account_switching')}</option>
+                  <option value="wrong_lecture_code">{banTypeLabel('wrong_lecture_code')}</option>
+                  <option value="device_switching">{banTypeLabel('device_switching')}</option>
+                  <option value="code_sharing">{banTypeLabel('code_sharing')}</option>
+                  <option value="manual">{banTypeLabel('manual')}</option>
+                </select>
+                <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              </div>
+              <div className="relative">
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                  className="appearance-none ps-3 pe-9 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400/40 transition cursor-pointer"
+                >
+                  <option value="all">{t.allStatus}</option>
+                  <option value="active">{t.statusActive}</option>
+                  <option value="expired">{t.statusExpired}</option>
+                  <option value="lifted">{t.statusLifted}</option>
+                </select>
+                <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-500 dark:text-gray-400">Total Bans</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">{bans.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-500 dark:text-gray-400">Active Bans</p>
-            <p className="text-2xl font-bold text-red-600">
-              {bans.filter(b => b.is_active).length}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-500 dark:text-gray-400">Permanent Bans</p>
-            <p className="text-2xl font-bold text-red-700">
-              {bans.filter(b => b.is_active && !b.ban_expires_at).length}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-500 dark:text-gray-400">Require Engineer</p>
-            <p className="text-2xl font-bold text-orange-600">
-              {bans.filter(b => b.is_active && b.ban_type === 'wrong_lecture_code').length}
-            </p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { label: t.totalBans, value: stats.total, icon: Ban, cls: 'text-slate-700 bg-slate-100' },
+          { label: t.activeBans, value: stats.active, icon: UserX, cls: 'text-red-600 bg-red-100' },
+          { label: t.permanentBans, value: stats.permanent, icon: AlertTriangle, cls: 'text-amber-700 bg-amber-100' },
+          { label: t.liftedBans, value: stats.closed, icon: Unlock, cls: 'text-emerald-700 bg-emerald-100' },
+        ].map((s, i) => (
+          <Card key={i} className="border-slate-200 shadow-sm">
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.cls}`}>
+                <s.icon className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-slate-900">{s.value}</p>
+                <p className="text-xs text-slate-500">{s.label}</p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      {/* Bans Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Ban Records</CardTitle>
+      {/* Bans table */}
+      <Card className="border-slate-200 shadow-sm">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base text-slate-800">{t.banRecords}</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex items-center justify-center py-8">
-              <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
-              <span className="ml-2 text-gray-500">Loading bans...</span>
+            <div className="flex items-center justify-center py-12 text-slate-500 gap-2">
+              <RefreshCw className="w-5 h-5 animate-spin text-amber-500" />
+              {t.loading}
+            </div>
+          ) : error ? (
+            <div className="text-center py-12">
+              <AlertTriangle className="w-10 h-10 mx-auto mb-3 text-red-400" />
+              <p className="text-slate-600 font-medium">{error}</p>
+              <Button variant="outline" size="sm" className="mt-3" onClick={loadBans}>{t.retry}</Button>
             </div>
           ) : filteredBans.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <Ban className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-              <p>No bans found matching your criteria.</p>
+            <div className="text-center py-12">
+              <Ban className="w-12 h-12 mx-auto mb-3 text-slate-300" />
+              <p className="text-slate-600 font-medium">{t.noBans}</p>
+              <p className="text-sm text-slate-400 mt-1">{t.noBansHint}</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 dark:bg-gray-700">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700 dark:text-gray-300">Student</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700 dark:text-gray-300">Ban Type</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700 dark:text-gray-300">Status</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700 dark:text-gray-300">Duration</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700 dark:text-gray-300">Actions</th>
+            <div className="overflow-x-auto -mx-2 px-2">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-start">
+                    {[t.colStudent, t.colType, t.colReason, t.colStatus, t.colDuration, t.colBannedBy, t.colActions].map(h => (
+                      <th key={h} className="px-3 py-3 text-start text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">{h}</th>
+                    ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                  {filteredBans.map((ban) => (
-                    <tr key={ban.id} className={ban.is_active ? 'bg-red-50/30 dark:bg-red-900/10' : ''}>
-                      <td className="px-4 py-3">
-                        <div>
-                          <p className="font-medium text-gray-900 dark:text-white">{ban.student_name}</p>
-                          <p className="text-xs text-gray-500">{ban.student_email}</p>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge className={`flex items-center gap-1 ${getBanTypeBadgeColor(ban.ban_type)}`}>
-                          {getBanTypeIcon(ban.ban_type)}
-                          {getBanTypeLabel(ban.ban_type)}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3">
-                        {ban.is_active ? (
-                          <Badge variant="destructive" className="flex items-center gap-1">
-                            <Ban className="w-3 h-3" />
-                            Active
+                <tbody className="divide-y divide-slate-100">
+                  {filteredBans.map(ban => {
+                    const st = getStatus(ban);
+                    const exp = getExpiry(ban);
+                    const dl = daysLeft(exp);
+                    return (
+                      <tr key={ban.id} className={st === 'active' ? 'bg-red-50/40' : ''}>
+                        <td className="px-3 py-3">
+                          <p className="font-medium text-slate-900">{ban.student_name}</p>
+                          <p className="text-xs text-slate-500">{ban.student_email || '—'}</p>
+                        </td>
+                        <td className="px-3 py-3">
+                          <Badge className={`${banTypeBadge(ban.ban_type)} border`}>
+                            {ban.ban_type === 'account_switching' && <Smartphone className="w-3 h-3" />}
+                            {ban.ban_type === 'wrong_lecture_code' && <Lock className="w-3 h-3" />}
+                            {ban.ban_type === 'device_switching' && <Smartphone className="w-3 h-3" />}
+                            {ban.ban_type === 'code_sharing' && <Shield className="w-3 h-3" />}
+                            {banTypeLabel(ban.ban_type)}
                           </Badge>
-                        ) : (
-                          <Badge variant="outline" className="flex items-center gap-1 text-green-600">
-                            <CheckCircle className="w-3 h-3" />
-                            Lifted
-                          </Badge>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        {ban.ban_expires_at ? (
-                          <div className="text-sm">
-                            <p className="text-gray-700 dark:text-gray-300">
-                              {Math.max(0, Math.ceil((new Date(ban.ban_expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))} days left
-                            </p>
-                            <p className="text-xs text-zinc-500">
-                              Until {new Date(ban.ban_expires_at).toLocaleDateString()}
-                            </p>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1 text-red-600 font-semibold">
-                            <AlertTriangle className="w-4 h-4" />
-                            PERMANENT
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        {ban.is_active && (
-                          ban.student_email && isDeveloperEmail(ban.student_email) ? (
-                            <span className="text-green-600 font-semibold text-sm">Protected</span>
+                        </td>
+                        <td className="px-3 py-3 max-w-[220px]">
+                          <p className="text-slate-700 truncate" title={ban.ban_reason}>{ban.ban_reason}</p>
+                        </td>
+                        <td className="px-3 py-3">{statusBadge(st)}</td>
+                        <td className="px-3 py-3 whitespace-nowrap">
+                          {exp ? (
+                            <div>
+                              <p className="text-slate-700">{st === 'active' && dl !== null ? t.daysLeft(dl) : new Date(exp).toLocaleDateString()}</p>
+                              <p className="text-[11px] text-slate-400 flex items-center gap-1">
+                                <CalendarClock className="w-3 h-3" />
+                                {new Date(exp).toLocaleDateString()}
+                              </p>
+                            </div>
                           ) : (
+                            <span className="inline-flex items-center gap-1 text-red-600 font-semibold">
+                              <AlertTriangle className="w-4 h-4" />{t.permanent}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-3 py-3 text-slate-600 whitespace-nowrap">{ban.banned_by_name || t.never}</td>
+                        <td className="px-3 py-3">
+                          {st === 'active' && (
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => {
-                                setSelectedBan(ban);
-                                setShowLiftModal(true);
-                              }}
-                              disabled={ban.ban_type === 'wrong_lecture_code' && !isEngineer}
-                              title={ban.ban_type === 'wrong_lecture_code' && !isEngineer ? 'Only engineer can lift this ban' : 'Lift Ban'}
+                              onClick={() => { setSelectedBan(ban); setPendingLiftConfirm(true); }}
+                              className="border-emerald-200 text-emerald-700 hover:bg-emerald-50"
                             >
                               <Unlock className="w-4 h-4" />
+                              {t.liftBan}
                             </Button>
-                          )
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                          )}
+                          {st === 'lifted' && ban.lifted_at && (
+                            <span className="text-[11px] text-slate-400">{t.liftedOn(new Date(ban.lifted_at).toLocaleDateString())}</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -552,152 +594,150 @@ export const StudentBansTab: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Ban New Student Modal */}
+      {/* ===== Ban Student Modal ===== */}
       {showBanModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-red-600">
-                <Ban className="w-5 h-5" />
-                Ban Student
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <Card className="w-full max-w-lg max-h-[90vh] overflow-y-auto border-slate-200 shadow-2xl">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="flex items-center gap-2 text-slate-900">
+                <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
+                  <Ban className="w-4 h-4" />
+                </div>
+                {t.banStudent}
               </CardTitle>
+              <button onClick={closeBanModal} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
+                <X className="w-5 h-5" />
+              </button>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Student Selection */}
-              <div>
-                <label className="block text-sm font-medium mb-2 text-zinc-300">Search & Select Student</label>
-                <input
-                  type="text"
-                  value={searchStudentTerm}
-                  onChange={(e) => setSearchStudentTerm(e.target.value)}
-                  placeholder="Search by name or email..."
-                  className="w-full px-3 py-2 border border-zinc-700 rounded-lg bg-zinc-800 text-white placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 mb-2"
-                />
-                <select
-                  value={selectedStudentId}
-                  onChange={(e) => setSelectedStudentId(e.target.value)}
-                  className="w-full px-3 py-2 border border-zinc-700 bg-zinc-800 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
-                  style={{ colorScheme: "dark" }}
-                  size={5}
-                >
-                  <option value="" className="bg-zinc-800 text-gray-400">Select a student...</option>
-                  {students
-                    .filter(s => 
-                      s.full_name?.toLowerCase().includes(searchStudentTerm.toLowerCase()) ||
-                      s.email?.toLowerCase().includes(searchStudentTerm.toLowerCase())
-                    )
-                    .map(s => (
-                      <option key={s.id} value={s.id} className="bg-zinc-800 text-white hover:bg-indigo-600">
-                        {s.full_name || s.email} ({s.email}){isDeveloperEmail(s.email) ? ' (Protected)' : ''} - {s.student_phone || 'No phone'}
-                      </option>
-                    ))}
-                </select>
+            <CardContent className="space-y-5 pt-2">
+              {/* Student picker */}
+              <div className="relative">
+                <label className="block text-sm font-medium text-slate-700 mb-2">{t.selectStudent} *</label>
+                {selectedStudent ? (
+                  <div className="flex items-center justify-between gap-2 p-3 rounded-xl border border-amber-300 bg-amber-50">
+                    <div className="min-w-0">
+                      <p className="font-medium text-slate-900 truncate">{selectedStudent.full_name || selectedStudent.email}</p>
+                      <p className="text-xs text-slate-500 truncate" dir="ltr">{selectedStudent.email}</p>
+                    </div>
+                    <button
+                      onClick={() => setSelectedStudent(null)}
+                      className="p-1.5 rounded-lg hover:bg-amber-100 text-slate-400 hover:text-slate-600 shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="relative">
+                      <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                      <input
+                        type="text"
+                        value={studentSearch}
+                        onChange={(e) => { setStudentSearch(e.target.value); setStudentDropdownOpen(true); }}
+                        onFocus={() => setStudentDropdownOpen(true)}
+                        placeholder={t.searchStudent}
+                        className="w-full ps-10 pe-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition"
+                      />
+                    </div>
+                    {studentDropdownOpen && (
+                      <div className="absolute z-20 top-full mt-1 inset-x-0 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl">
+                        {loadingStudents ? (
+                          <div className="p-4 text-center text-sm text-slate-400 flex items-center justify-center gap-2">
+                            <RefreshCw className="w-4 h-4 animate-spin" />{t.loading}
+                          </div>
+                        ) : studentResults.length === 0 ? (
+                          <div className="p-4 text-center text-sm text-slate-400">{t.noStudents}</div>
+                        ) : (
+                          studentResults.map(s => {
+                            const isBanned = activeBannedIds.has(s.id);
+                            const protectedAcc = isDeveloperEmail(s.email);
+                            return (
+                              <button
+                                key={s.id}
+                                disabled={isBanned}
+                                onClick={() => { setSelectedStudent(s); setStudentDropdownOpen(false); setStudentSearch(''); }}
+                                className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-start transition-colors ${
+                                  isBanned ? 'opacity-50 cursor-not-allowed bg-slate-50' : 'hover:bg-amber-50'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <p className="text-sm font-medium text-slate-900 truncate">{s.full_name || s.email}</p>
+                                  <p className="text-xs text-slate-500 truncate" dir="ltr">{s.email}</p>
+                                </div>
+                                {isBanned ? (
+                                  <Badge className="bg-red-100 text-red-700 border border-red-200 shrink-0"><Ban className="w-3 h-3" />{t.alreadyBanned}</Badge>
+                                ) : protectedAcc ? (
+                                  <Badge className="bg-blue-100 text-blue-700 border border-blue-200 shrink-0"><Shield className="w-3 h-3" />{t.protectedAccount}</Badge>
+                                ) : (
+                                  <UserCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                                )}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
 
-              {/* Ban Reason */}
+              {/* Reason */}
               <div>
-                <label className="block text-sm font-medium mb-2 text-zinc-300">Ban Reason *</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">{t.reasonLabel} *</label>
                 <textarea
                   value={banReason}
                   onChange={(e) => setBanReason(e.target.value)}
-                  placeholder="Enter reason for ban..."
-                  className="w-full px-3 py-2 border border-zinc-700 rounded-lg bg-zinc-800 text-white placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder={t.reasonPlaceholder}
                   rows={3}
-                  required
+                  className="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition resize-none"
                 />
               </div>
 
-              {/* Duration Selection */}
+              {/* Duration */}
               <div>
-                <label className="block text-sm font-medium mb-2 text-zinc-300">Ban Duration</label>
-                <div className="flex gap-4 items-center">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={isPermanent}
-                      onChange={(e) => {
-                        setIsPermanent(e.target.checked);
-                        if (e.target.checked) setBanDuration('');
-                      }}
-                      className="w-4 h-4"
-                    />
-                    <span className="text-red-600 font-semibold">Permanent Ban</span>
-                  </label>
-                </div>
-                
+                <label className="block text-sm font-medium text-slate-700 mb-2">{t.durationLabel}</label>
+                <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-amber-300 transition">
+                  <input
+                    type="checkbox"
+                    checked={isPermanent}
+                    onChange={(e) => {
+                      setIsPermanent(e.target.checked);
+                      if (e.target.checked) setBanDuration('');
+                      else setBanDuration(7);
+                    }}
+                    className="w-4 h-4 accent-red-600"
+                  />
+                  <span className="text-sm font-semibold text-red-600">{t.permanentBan}</span>
+                </label>
                 {!isPermanent && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-gray-500" />
-                    <input
-                      type="number"
-                      value={banDuration}
-                      onChange={(e) => setBanDuration(e.target.value ? parseInt(e.target.value) : '')}
-                      placeholder="Number of days"
-                      min={1}
-                      className="w-32 px-3 py-2 border border-zinc-700 rounded-lg bg-zinc-800 text-white placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                    />
-                    <span className="text-gray-400">days</span>
+                  <div className="mt-3">
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-slate-400" />
+                      <input
+                        type="number"
+                        value={banDuration}
+                        onChange={(e) => setBanDuration(e.target.value === '' ? '' : Math.max(1, parseInt(e.target.value, 10) || 0))}
+                        min={1}
+                        placeholder={t.daysPlaceholder}
+                        className="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition"
+                      />
+                      <span className="text-sm text-slate-500 whitespace-nowrap">{t.daysUnit}</span>
+                    </div>
                   </div>
                 )}
               </div>
 
-              {/* Selected Student Preview */}
-              {selectedStudentId && (
-                <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                  <p className="font-semibold">Selected Student:</p>
-                  {(() => {
-                    const student = students.find(s => s.id === selectedStudentId);
-                    return student ? (
-                      <div className="text-sm">
-                        <p><strong>Name:</strong> {student.full_name || 'N/A'}</p>
-                        <p><strong>Email:</strong> {student.email}</p>
-                        <p><strong>Phone:</strong> {student.student_phone || 'N/A'}</p>
-                      </div>
-                    ) : null;
-                  })()}
-                </div>
-              )}
-
-              {/* Result Message */}
-              {banResult && (
-                <div className={`p-4 rounded-lg ${banResult.success ? 'bg-green-50 dark:bg-green-900/20 border border-green-200' : 'bg-red-50 dark:bg-red-900/20 border border-red-200'}`}>
-                  <div className="flex items-center gap-2">
-                    {banResult.success ? (
-                      <CheckCircle className="w-5 h-5 text-green-600" />
-                    ) : (
-                      <X className="w-5 h-5 text-red-600" />
-                    )}
-                    <p className={banResult.success ? 'text-green-800' : 'text-red-800'}>
-                      {banResult.message}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Action Buttons */}
-              <div className="flex gap-3 pt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowBanModal(false);
-                    setSelectedStudentId('');
-                    setBanReason('');
-                    setBanDuration('');
-                    setIsPermanent(false);
-                    setBanResult(null);
-                    setSearchStudentTerm('');
-                  }}
-                  className="flex-1"
-                >
-                  Cancel
+              {/* Actions */}
+              <div className="flex gap-3 pt-1">
+                <Button variant="outline" onClick={closeBanModal} className="flex-1 border-slate-200 text-slate-600 hover:bg-slate-50">
+                  {t.cancel}
                 </Button>
                 <Button
                   onClick={() => setPendingBanConfirm(true)}
-                  disabled={banningStudent || !selectedStudentId || !banReason.trim()}
-                  variant="destructive"
-                  className="flex-1"
+                  disabled={!canSubmitBan}
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-white"
                 >
-                  {banningStudent ? 'Banning...' : 'Ban Student'}
+                  {banning ? t.banning : t.confirmBan}
                 </Button>
               </div>
             </CardContent>
@@ -705,107 +745,40 @@ export const StudentBansTab: React.FC = () => {
         </div>
       )}
 
-      {/* Lift Ban Modal */}
-      {showLiftModal && selectedBan && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <Card className="w-full max-w-lg">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Unlock className="w-5 h-5" />
-                Lift Ban
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 p-4 rounded-lg">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-semibold text-yellow-900 dark:text-yellow-200">
-                      Ban Details
-                    </p>
-                    <p className="text-sm text-yellow-800 dark:text-yellow-300 mt-1">
-                      Student: <strong>{selectedBan.student_name}</strong>
-                    </p>
-                    <p className="text-sm text-yellow-800 dark:text-yellow-300">
-                      Type: <strong>{getBanTypeLabel(selectedBan.ban_type)}</strong>
-                    </p>
-                    <p className="text-sm text-yellow-800 dark:text-yellow-300">
-                      Reason: {selectedBan.ban_reason}
-                    </p>
-                  </div>
-                </div>
-              </div>
+      {/* ===== Lift Ban Confirm ===== */}
+      <ConfirmActionModal
+        isOpen={pendingLiftConfirm}
+        onClose={() => { setPendingLiftConfirm(false); setSelectedBan(null); }}
+        onConfirm={handleLiftBan}
+        isLoading={lifting}
+        labels={confirmLabels}
+        config={{
+          actionType: 'lift_ban',
+          actionLabel: t.liftTitle,
+          description: selectedBan ? t.liftDesc(selectedBan.student_name || '') : '',
+          confirmWord: 'CONFIRM',
+          riskLevel: 'medium',
+          targetIdentifier: selectedBan?.student_name,
+        }}
+      />
 
-              {selectedBan.ban_type === 'wrong_lecture_code' && !isEngineer && (
-                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-4 rounded-lg">
-                  <div className="flex items-start gap-2">
-                    <Lock className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-semibold text-red-900 dark:text-red-200">
-                        Engineer Only
-                      </p>
-                      <p className="text-sm text-red-800 dark:text-red-300">
-                        This is a wrong-lecture-code ban. Only the platform engineer can lift this ban. 
-                        Please contact the engineer to request access restoration.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {liftResult && (
-                <div className={`p-4 rounded-lg ${liftResult.success ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'}`}>
-                  <div className="flex items-center gap-2">
-                    {liftResult.success ? (
-                      <CheckCircle className="w-5 h-5 text-green-600" />
-                    ) : (
-                      <X className="w-5 h-5 text-red-600" />
-                    )}
-                    <p className={liftResult.success ? 'text-green-800 dark:text-green-200' : 'text-red-800 dark:text-red-200'}>
-                      {liftResult.message}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex gap-3">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowLiftModal(false);
-                    setSelectedBan(null);
-                    setLiftResult(null);
-                  }}
-                  className="flex-1"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={handleLiftBan}
-                  disabled={liftingBan || (selectedBan.ban_type === 'wrong_lecture_code' && !isEngineer)}
-                  className="flex-1 bg-green-600 hover:bg-green-700"
-                >
-                  {liftingBan ? 'Processing...' : 'Lift Ban'}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* Ban Confirmation Modal */}
+      {/* ===== Ban Confirm ===== */}
       <ConfirmActionModal
         isOpen={pendingBanConfirm}
         onClose={() => setPendingBanConfirm(false)}
-        onConfirm={async () => {
-          await handleBanStudent();
-          setPendingBanConfirm(false);
-        }}
+        onConfirm={async () => { await handleBanStudent(); setPendingBanConfirm(false); }}
+        isLoading={banning}
+        labels={confirmLabels}
         config={{
-          ...CRITICAL_ACTIONS.banStudent,
-          targetIdentifier: students.find(s => s.id === selectedStudentId)?.full_name || selectedStudentId,
+          actionType: 'ban_user',
+          actionLabel: t.banStudent,
+          description: selectedStudent
+            ? `${selectedStudent.full_name || selectedStudent.email} — ${banReason.trim()}${isPermanent ? ` (${t.permanent})` : ` (${banDuration} ${t.daysUnit})`}`
+            : '',
+          confirmWord: 'CONFIRM',
+          riskLevel: 'critical',
+          targetIdentifier: selectedStudent ? `${selectedStudent.full_name || ''} (${selectedStudent.email})` : undefined,
         }}
-        isLoading={banningStudent}
       />
     </div>
   );

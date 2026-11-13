@@ -13,7 +13,7 @@ export default function SecretPasswordModal({ onSuccess, onCancel }: SecretPassw
 
   const handleSubmit = () => {
     if (!password.trim()) {
-      setError(language === "ar" ? 'يرجى إدخال كلمة المرور' : 'Please enter the password');
+      setError(language === "ar" ? 'اكتب كلمة المرور' : 'Please enter the password');
       return;
     }
     // In a real app you would validate via RPC; here we just forward.

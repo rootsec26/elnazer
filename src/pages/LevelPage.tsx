@@ -111,7 +111,7 @@ export default function LevelPage() {
               onClick={() => navigate("/")}
               className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-purple-700 transition-colors bg-slate-100 px-3.5 py-1.5 rounded-full"
             >
-              ← {language === "ar" ? "العودة للرئيسية" : "Back to Home"}
+              ← {language === "ar" ? "ارجع للرئيسية" : "Back to Home"}
             </button>
 
             <div className="flex items-start gap-5 pt-2">
@@ -171,7 +171,7 @@ export default function LevelPage() {
             onClick={() => setShowAddUnit(true)}
             className="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold text-xs px-5 py-2.5 rounded-2xl shadow-md shadow-purple-500/20 transition-all"
           >
-            <span className="text-base leading-none">+</span> {language === "ar" ? "إضافة وحدة" : "Add Unit"}
+            <span className="text-base leading-none">+</span> {language === "ar" ? "ضيف وحدة" : "Add Unit"}
           </button>
         )}
       </motion.div>
@@ -217,14 +217,14 @@ export default function LevelPage() {
           <div className="w-20 h-20 rounded-2xl bg-purple-100 border border-purple-200/60 flex items-center justify-center mb-4">
             <span className="text-3xl">📖</span>
           </div>
-          <p className="text-[#1E1B4B] text-center mb-2 font-bold">{language === "ar" ? "لا توجد وحدات متاحة بعد." : "No units available yet."}</p>
+          <p className="text-[#1E1B4B] text-center mb-2 font-bold">{language === "ar" ? "مفيش وحدات متاحة بعد." : "No units available yet."}</p>
           <p className="text-slate-500 text-sm text-center">
             {isAdmin
               ? language === "ar"
-                ? 'انقر على "+ إضافة وحدة" لإنشاء أول وحدة.'
+                ? 'انقر على "+ ضيف وحدة" لإنشاء أول وحدة.'
                 : 'Click "+ Add Unit" to create the first one.'
               : language === "ar"
-                ? "ترقب محتوى جديد قريباً."
+                ? "ترقب محتوى جديد قريب."
                 : "Check back soon for new content."}
           </p>
         </motion.div>

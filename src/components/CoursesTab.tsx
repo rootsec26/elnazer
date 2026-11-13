@@ -574,25 +574,9 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                       )}
                     </div>
 
-                    {/* Access Code Buttons */}
-                    {canManageCourses && (
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => openGenerateModal(course)}
-                          className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-600 hover:bg-emerald-100 transition-all duration-300"
-                        >
-                          <Key className="w-3.5 h-3.5" />
-                          Generate Codes
-                        </button>
-                        <button
-                          onClick={() => openManageModal(course)}
-                          className="flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg bg-slate-50 border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-all duration-300"
-                        >
-                          <Hash className="w-3.5 h-3.5" />
-                          Manage
-                        </button>
-                      </div>
-                    )}
+                    {/* Access-code generation UI is hidden — payments now go through
+                        the Vodafone Cash proof flow (Payment Requests tab). The
+                        underlying tables/RPCs are kept for existing students. */}
                   </div>
                 </CardContent>
               </Card>

@@ -117,7 +117,7 @@ export default function QuizAttemptsPage() {
           className="flex items-center gap-2 px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white border border-neutral-700 rounded-xl transition-all text-sm font-medium"
         >
           <ChevronLeft className="w-4 h-4" />
-          {language === "ar" ? "العودة إلى الاختبارات" : "Back to Quizzes"}
+          {language === "ar" ? "ارجع لـ الاختبارات" : "Back to Quizzes"}
         </button>
       </div>
 
@@ -128,7 +128,7 @@ export default function QuizAttemptsPage() {
       ) : attemptsWithDerived.length === 0 ? (
         <div className="bg-[#18181b] border border-neutral-800 rounded-2xl p-6">
           <div className="text-neutral-400">
-            {language === "ar" ? "لا توجد محاولات سابقة بعد." : "No previous attempts yet."}
+            {language === "ar" ? "مفيش محاولات سابقة بعد." : "No previous attempts yet."}
           </div>
         </div>
       ) : (
@@ -215,7 +215,7 @@ export default function QuizAttemptsPage() {
                               {language === "ar" ? `الدرجة: ${a.score}/${a.total_questions}` : `Score: ${a.score}/${a.total_questions}`}
                             </p>
                             <p className="text-xs text-blue-400/70 mt-1">
-                              {language === "ar" ? "الإجابات التفصيلية غير متاحة لهذا الاختبار." : "Detailed answers are not available for this quiz."}
+                              {language === "ar" ? "الإجابات التفصيلية مش متاحة لالاختبار ده." : "Detailed answers are not available for this quiz."}
                             </p>
                           </div>
                         );
@@ -237,11 +237,11 @@ export default function QuizAttemptsPage() {
                       <div className="mt-4 p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 text-center">
                         <Clock className="w-8 h-8 text-amber-500 mx-auto mb-2" />
                         <p className="text-amber-400 font-medium">
-                          {language === "ar" ? "تم إرسال اختبارك بنجاح! حدد المعلم موعداً لإصدار النتائج لاحقاً." : "Your exam has been submitted successfully! The instructor has scheduled the results to be released at a later time."}
+                          {language === "ar" ? "اتبعت اختبارك بنجاح! حدد المعلم موعداً لإصدار النتائج بعدين." : "Your exam has been submitted successfully! The instructor has scheduled the results to be released at a later time."}
                         </p>
                         {a._quizMeta?.results_visibility_mode === "delayed" && a._quizMeta?.results_visible_at && (
                           <p className="text-sm text-amber-500 mt-2">
-                            {language === "ar" ? "ستتوفر النتائج يوم" : "Results will be available on"}{" "}
+                            {language === "ar" ? "هتكون النتائج يوم" : "Results will be available on"}{" "}
                             {new Date(a._quizMeta.results_visible_at).toLocaleDateString(language === "ar" ? "ar-EG" : "en-US", {
                               weekday: "long",
                               year: "numeric",

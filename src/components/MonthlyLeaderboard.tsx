@@ -103,7 +103,7 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
           <span className="text-[10px] text-slate-500 mb-1 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-lg font-bold text-slate-800">{second ? `${second.average_score}%` : '-'}</span>
         </div>
-        <p className="mt-2.5 text-sm text-slate-600 font-semibold truncate max-w-[90px] text-center">{second?.display_name || (language === "ar" ? 'غير محدد' : 'TBD')}</p>
+        <p className="mt-2.5 text-sm text-slate-600 font-semibold truncate max-w-[90px] text-center">{second?.display_name || (language === "ar" ? 'مش محدد' : 'TBD')}</p>
       </motion.div>
 
       <motion.div
@@ -156,7 +156,7 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
           <span className="text-2xl font-bold text-slate-800 relative z-10">{first ? `${first.average_score}%` : '-'}</span>
         </div>
         <p className="mt-2.5 text-sm text-amber-600 font-bold truncate max-w-[110px] text-center">
-          {first?.display_name || (language === "ar" ? 'غير محدد' : 'TBD')}
+          {first?.display_name || (language === "ar" ? 'مش محدد' : 'TBD')}
         </p>
       </motion.div>
 
@@ -180,7 +180,7 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
           <span className="text-[10px] text-amber-600 mb-1 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-lg font-bold text-slate-800">{third ? `${third.average_score}%` : '-'}</span>
         </div>
-        <p className="mt-2.5 text-sm text-amber-700 font-semibold truncate max-w-[90px] text-center">{third?.display_name || (language === "ar" ? 'غير محدد' : 'TBD')}</p>
+        <p className="mt-2.5 text-sm text-amber-700 font-semibold truncate max-w-[90px] text-center">{third?.display_name || (language === "ar" ? 'مش محدد' : 'TBD')}</p>
       </motion.div>
     </div>
   );
@@ -210,7 +210,7 @@ function LeaderboardRow({ entry, index, isCurrentUser }: { entry: LeaderboardEnt
         <p className={`font-semibold truncate ${isCurrentUser ? 'text-purple-600' : 'text-slate-800'}`}>
           {entry.display_name || (language === "ar" ? 'مجهول' : 'Anonymous')}
           {isCurrentUser && (
-            <span className="ml-2 text-[10px] text-purple-400 font-medium">{language === "ar" ? "(أنت)" : "(You)"}</span>
+            <span className="ml-2 text-[10px] text-purple-400 font-medium">{language === "ar" ? "(إنت)" : "(You)"}</span>
           )}
         </p>
         <div className="flex items-center gap-3 mt-1">
@@ -324,7 +324,7 @@ export function MonthlyLeaderboard() {
               <div className="relative">
                 <div className="w-12 h-12 border-[3px] border-purple-200 border-t-purple-600 rounded-full animate-spin" />
               </div>
-              <p className="text-slate-500 text-sm">{language === "ar" ? "جاري تحميل لوحة الصدارة..." : "Loading leaderboard..."}</p>
+              <p className="text-slate-500 text-sm">{language === "ar" ? "بنحمّل لوحة الصدارة..." : "Loading leaderboard..."}</p>
             </div>
           ) : isDataEmpty || leaderboard.length === 0 ? (
             <motion.div
@@ -338,10 +338,10 @@ export function MonthlyLeaderboard() {
               >
                 <Trophy className="w-16 h-16 mx-auto mb-4 text-purple-300" />
               </motion.div>
-              <h3 className="text-xl font-bold text-slate-800 mb-2">{language === "ar" ? "لا توجد ترتيبات بعد" : "No Rankings Yet"}</h3>
+              <h3 className="text-xl font-bold text-slate-800 mb-2">{language === "ar" ? "مفيش ترتيبات بعد" : "No Rankings Yet"}</h3>
               <p className="text-slate-500 max-w-md mx-auto">
                 {language === "ar" ? (
-                  <>لم يتم إجراء اختبارات هذا الشهر لمرحلة{' '}
+                  <>لسه ما إجراء اختبارات ده الشهر لمرحلة{' '}
                   <span className="text-purple-600 font-medium">{selectedStage}</span>.
                   أكمل اختباراً لتحجز المركز الأول!</>
                 ) : (

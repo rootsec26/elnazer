@@ -33,10 +33,10 @@ function NoInternetPage({ onNavigate }: NoInternetPageProps) {
           {language === "ar" ? "لا يوجد اتصال بالإنترنت" : "No Internet Connection"}
         </h1>
         <p className="text-red-500 text-lg mb-2">
-          {language === "ar" ? "تعذر الاتصال بالشبكة" : "Unable to connect to the network"}
+          {language === "ar" ? "معرفناش نتصل بالشبكة" : "Unable to connect to the network"}
         </p>
         <p className="text-red-400 mb-8">
-          {language === "ar" ? "يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى" : "Please check your internet connection and try again"}
+          {language === "ar" ? "تأكد من اتصالك بالإنترنت والمحاولة تاني" : "Please check your internet connection and try again"}
         </p>
 
         {/* Action Buttons */}
@@ -46,14 +46,14 @@ function NoInternetPage({ onNavigate }: NoInternetPageProps) {
             className="flex items-center justify-center gap-2 px-6 py-4 bg-blue-500 hover:bg-blue-400 text-white rounded-2xl font-bold transition-all shadow-lg shadow-blue-500/30 hover:shadow-blue-400/50"
           >
             <RefreshCcw className="w-5 h-5" />
-            {language === "ar" ? "إعادة المحاولة" : "Try Again"}
+            {language === "ar" ? "جرّب تاني" : "Try Again"}
           </button>
           <button
             onClick={handleGoHome}
             className="flex items-center justify-center gap-2 px-6 py-4 bg-white/20 hover:bg-white/30 text-white rounded-2xl font-bold transition-all border border-white/30"
           >
             <Home className="w-5 h-5" />
-            {language === "ar" ? "العودة للرئيسية" : "Go Home"}
+            {language === "ar" ? "ارجع للرئيسية" : "Go Home"}
           </button>
         </div>
 

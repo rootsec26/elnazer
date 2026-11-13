@@ -47,11 +47,11 @@ export default function SecurityWarningPage() {
             onClick={handleReturn}
             className="w-full bg-white text-red-900 hover:bg-red-50"
           >
-            {language === "ar" ? "العودة إلى المنصة" : "Return to Platform"}
+            {language === "ar" ? "ارجع لـ المنصة" : "Return to Platform"}
           </Button>
 
           <p className="mt-4 text-xs text-red-300/60">
-            {language === "ar" ? "إذا كنت تعتقد أن هذا خطأ، يرجى التواصل مع الدعم الفني." : "If you believe this is an error, please contact support."}
+            {language === "ar" ? "لو فاكر إن ده غلط، كلم الدعم الفني." : "If you believe this is an error, please contact support."}
           </p>
         </div>
       </div>

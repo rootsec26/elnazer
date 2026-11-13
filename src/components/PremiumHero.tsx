@@ -127,11 +127,11 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
   const handleValidate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!gradeId) {
-      setError(language === "ar" ? 'يرجى اختيار سنتك الدراسية من إعدادات ملفك الشخصي أولاً.' : 'Please select your academic year from your profile settings first.');
+      setError(language === "ar" ? 'اختار سنتك الدراسية من إعدادات حسابك أولاً.' : 'Please select your academic year from your profile settings first.');
       return;
     }
     if (!password.trim() || !accessCode.trim()) {
-      setError(language === "ar" ? 'يرجى إدخال رمز الدخول وكلمة مرور الغرفة معاً.' : 'Please enter both the access code and room password.');
+      setError(language === "ar" ? 'اكتب رمز الدخول وكلمة مرور الغرفة معاً.' : 'Please enter both the access code and room password.');
       return;
     }
     setLoading(true);
@@ -144,10 +144,10 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         setShowLockScreen(false);
         setShowRoomContent(true);
       } else {
-        setError(result.message || (language === "ar" ? 'رمز الدخول أو كلمة المرور غير صحيحة.' : 'Incorrect access code or password.'));
+        setError(result.message || (language === "ar" ? 'رمز الدخول أو كلمة المرور غير صح.' : 'Incorrect access code or password.'));
       }
     } catch {
-      setError(language === "ar" ? 'حدث خطأ أثناء التحقق. يرجى المحاولة مرة أخرى.' : 'An error occurred during verification. Please try again.');
+      setError(language === "ar" ? 'حصلت مشكلة أثناء التحقق. جرّب مرة أخرى.' : 'An error occurred during verification. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -291,7 +291,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         <div className="w-full lg:w-[55%] flex justify-center lg:justify-end items-center bg-transparent border-none p-0 shadow-none">
           <img
             src="/ChatGPT Image Aug 1, 2026, 10_07_44 PM.png"
-            alt={language === "ar" ? "عرض حاسوب الأستاذ محمد عبد النبي المحمول" : "Mr. Mohamed Abdelnaby Laptop Showcase"}
+            alt={language === "ar" ? "لابتوب مستر محمد عبد النبي" : "Mr. Mohamed Abdelnaby Laptop Showcase"}
             className="w-full max-w-2xl h-auto max-h-[280px] sm:max-h-[450px] object-contain mix-blend-multiply bg-transparent border-none outline-none shadow-none"
           />
         </div>
@@ -338,7 +338,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                   </motion.div>
                   <h2 className="mb-1 text-2xl font-black tracking-tight text-amber-50">{language === "ar" ? "الغرفة السرية" : "Secret Room"}</h2>
                   <p className="text-sm text-amber-200/60">
-                    {gradeId ? (language === "ar" ? `مخصصة لـ ${gradeLabel}` : `Gated for ${gradeLabel}`) : (language === "ar" ? 'يرجى اختيار سنتك الدراسية أولاً' : 'Please select your academic year first')}
+                    {gradeId ? (language === "ar" ? `مخصصة لـ ${gradeLabel}` : `Gated for ${gradeLabel}`) : (language === "ar" ? 'اختار سنتك الدراسية أولاً' : 'Please select your academic year first')}
                   </p>
                 </div>
 
@@ -399,7 +399,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                         <>
                           <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
                             className="h-5 w-5 rounded-full border-2 border-black/30 border-t-black" />
-                          {language === "ar" ? "جارٍ التحقق..." : "Verifying..."}
+                          {language === "ar" ? "بن التحقق..." : "Verifying..."}
                         </>
                       ) : (
                         <><Unlock className="h-5 w-5" /> {language === "ar" ? "افتح الغرفة السرية" : "Unlock Secret Room"}</>
@@ -409,18 +409,18 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                     <p className="text-center text-xs text-amber-200/50">
                       {language === "ar" ? "لا تملك رمزاً؟" : "Don't have a code?"}{' '}
                       <span className="cursor-pointer font-semibold text-amber-400 hover:underline">
-                        {language === "ar" ? "تواصل مع معلمك للحصول على رمز الدخول" : "Contact your teacher to get your access code"}
+                        {language === "ar" ? "كلم معلمك للحصول على رمز الدخول" : "Contact your teacher to get your access code"}
                       </span>
                     </p>
                   </form>
                 ) : (
                   <div className="space-y-4 text-center">
                     <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4">
-                      <p className="text-sm text-red-400">{language === "ar" ? "يرجى اختيار سنتك الدراسية في إعدادات ملفك الشخصي أولاً" : "Please select your academic year in your profile settings first"}</p>
+                      <p className="text-sm text-red-400">{language === "ar" ? "اختار سنتك الدراسية في إعدادات حسابك أولاً" : "Please select your academic year in your profile settings first"}</p>
                     </div>
                     <button onClick={() => setShowLockScreen(false)}
                       className="w-full rounded-xl bg-white/10 py-3 text-white transition-colors hover:bg-white/15">
-                      {language === "ar" ? "إغلاق" : "Close"}
+                      {language === "ar" ? "اقفل" : "Close"}
                     </button>
                   </div>
                 )}

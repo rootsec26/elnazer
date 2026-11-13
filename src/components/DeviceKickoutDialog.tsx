@@ -25,7 +25,7 @@ export function DeviceKickoutDialog({ isOpen, message, onClose }: DeviceKickoutD
         </h1>
 
         <p className="text-red-200 mb-6 text-lg">
-          {message || (language === "ar" ? "حسابك نشط الآن على جهاز آخر. تسجيل الدخول من عدة أجهزة محظور." : "Your account is now active on another device. Multi-device login is prohibited.")}
+          {message || (language === "ar" ? "حسابك نشط دلوقتي على جهاز آخر. تسجيل الدخول من عدة أجهزة محظور." : "Your account is now active on another device. Multi-device login is prohibited.")}
         </p>
 
         <div className="bg-red-900/40 border border-red-500/30 rounded-lg p-4 mb-6">
@@ -34,7 +34,7 @@ export function DeviceKickoutDialog({ isOpen, message, onClose }: DeviceKickoutD
             <div className="text-sm text-red-200">
               <p className="font-semibold mb-1">{language === "ar" ? "تم إنهاء الجلسة" : "Session Terminated"}</p>
               <p className="text-red-300/80 text-xs">
-                {language === "ar" ? "تم تسجيل خروج جلستك السابقة. لأسباب أمنية، يمكنك تسجيل الدخول من جهاز واحد فقط في كل مرة." : "Your previous session has been logged out. You can only be logged in on one device at a time for security reasons."}
+                {language === "ar" ? "اتسجّل خروج جلستك السابقة. لأسباب أمنية، تقدر تسجيل الدخول من جهاز واحد بس في كل مرة." : "Your previous session has been logged out. You can only be logged in on one device at a time for security reasons."}
               </p>
             </div>
           </div>

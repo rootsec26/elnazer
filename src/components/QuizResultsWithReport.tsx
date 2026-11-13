@@ -74,7 +74,7 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
         setIsRecording(false);
       } catch (err) {
         console.error('Error processing quiz attempt:', err);
-        setRecordingError(language === "ar" ? 'فشل إنشاء تقرير الأداء' : 'Failed to generate performance report');
+        setRecordingError(language === "ar" ? 'حصلت مشكلة في إنشاء تقرير الأداء' : 'Failed to generate performance report');
         setIsRecording(false);
       }
     };
@@ -132,10 +132,10 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
           transition={{ duration: 2, repeat: Infinity }}
           className="mt-6 text-lg text-gray-400 font-medium"
         >
-          {language === "ar" ? "جارٍ تحليل أدائك..." : "Analyzing your performance..."}
+          {language === "ar" ? "بن تحليل أدائك..." : "Analyzing your performance..."}
         </motion.p>
         <p className="mt-2 text-sm text-gray-500">
-          {language === "ar" ? "جارٍ توليد رؤى وتوصيات مفصلة" : "Generating detailed insights and recommendations"}
+          {language === "ar" ? "بنولّد رؤى وتوصيات مفصلة" : "Generating detailed insights and recommendations"}
         </p>
       </div>
     );
@@ -153,10 +153,10 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
           <AlertCircle className="w-10 h-10 text-red-400" />
         </motion.div>
         <h3 className="text-xl font-semibold text-white mb-2">
-          {language === "ar" ? "تعذر إنشاء التقرير" : "Couldn't Generate Report"}
+          {language === "ar" ? "مش قادر على إنشاء التقرير" : "Couldn't Generate Report"}
         </h3>
         <p className="text-gray-400 text-center mb-6 max-w-md">
-          {recordingError || error || (language === "ar" ? 'حدث خطأ أثناء تحليل نتائج اختبارك.' : 'An error occurred while analyzing your quiz results.')}
+          {recordingError || error || (language === "ar" ? 'حصلت مشكلة أثناء تحليل نتائج اختبارك.' : 'An error occurred while analyzing your quiz results.')}
         </p>
         <div className="flex gap-3">
           <Button
@@ -164,13 +164,13 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
             variant="outline"
             className="border-gray-700 text-gray-400 hover:text-white"
           >
-            {language === "ar" ? "إعادة المحاولة" : "Try Again"}
+            {language === "ar" ? "جرّب تاني" : "Try Again"}
           </Button>
           <Button
             onClick={onClose}
             className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold"
           >
-            {language === "ar" ? "العودة إلى الاختبارات" : "Back to Quizzes"}
+            {language === "ar" ? "ارجع لـ الاختبارات" : "Back to Quizzes"}
           </Button>
         </div>
       </div>

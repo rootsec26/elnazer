@@ -25,7 +25,8 @@ import { SmartWelcomeNotification, useShouldShowWelcome } from "./components/Sma
 const DevImpersonationBanner = import.meta.env.DEV ? lazy(() => import("./components/DevImpersonationBanner").then(m => ({ default: m.DevImpersonationBanner }))) : () => null;
 
 import { ToastContainer } from "./components/ui/Toast";
-import { useBanGuard } from "./hooks/useBanGuard";
+import { Toaster } from "react-hot-toast";
+import { BanAllowlistGuard, useBanRestriction } from "./components/BanAllowlistGuard";
 import { useRoutePersistence, loadSavedRoute, isExcludedRoute, ONE_HOUR_MS } from "./hooks/useRoutePersistence";
 import { useSessionTracker } from "./hooks/useSessionTracker";
 import { useContentProtection } from "./hooks/useContentProtection";
@@ -217,8 +218,8 @@ function AppContent() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggleGlossary]);
 
-  // Global ban guard — checks is_banned and subscribes to realtime enforcement
-  useBanGuard();
+  // Global ban allowlist guard — mounted in App() around AppContent
+  const { isBanned: accountRestricted } = useBanRestriction();
 
   // Content protection on sensitive pages (quizzes, courses) — disables right-click, text selection, dev tools shortcuts
   const isSensitiveRoute = /^\/(quizzes|quiz-play\/|quiz-exam\/|courses)/.test(location.pathname);
@@ -608,7 +609,7 @@ function AppContent() {
       <GlossarySidePanel />
       
       {/* Floating Glossary Trigger Button */}
-      {user && !showSplash && (
+      {user && !showSplash && !accountRestricted && (
         <GlossaryTrigger />
       )}
 
@@ -621,6 +622,8 @@ function AppContent() {
       
       {/* Toast Notifications Container */}
       <ToastContainer />
+      {/* react-hot-toast container — required for toast.* calls app-wide */}
+      <Toaster position="top-center" />
     </>
   );
 }
@@ -675,7 +678,9 @@ function App() {
             <LanguageProvider>
               <NotificationProvider>
                 <GlossaryProvider>
-                  <AppContent />
+                  <BanAllowlistGuard>
+                    <AppContent />
+                  </BanAllowlistGuard>
                 </GlossaryProvider>
               </NotificationProvider>
             </LanguageProvider>

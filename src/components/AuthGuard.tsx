@@ -1,9 +1,9 @@
 import { ReactNode, useEffect, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useSecurity } from "../hooks/useSecurity";
 import { supabase } from "../lib/supabase";
-import { Shield, Loader2, Lock, Ban } from "lucide-react";
+import { Shield, Loader2, Lock } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLanguage } from "../contexts/LanguageContext";
 
@@ -55,7 +55,6 @@ export function AuthGuard({
   const location = useLocation();
   const [accessChecked, setAccessChecked] = useState(false);
   const [isBanned, setIsBanned] = useState(false);
-  const [banMessage, setBanMessage] = useState("");
 
   useEffect(() => {
     const checkAccess = async () => {
@@ -107,10 +106,9 @@ export function AuthGuard({
         });
 
         if (!error && data && data.length > 0 && data[0].is_banned) {
+          // Do NOT sign out — the banned user must stay logged in so
+          // /banned can show the reason and accept an appeal.
           setIsBanned(true);
-          setBanMessage(data[0].ban_reason || (language === "ar" ? "تم حظر حسابك. يرجى التواصل مع الإدارة." : "Your account has been banned. Please contact administration."));
-          // Force sign out
-          await supabase.auth.signOut({ scope: "local" });
         }
       } catch (err) {
         console.error("Ban check failed:", err);
@@ -127,7 +125,7 @@ export function AuthGuard({
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-brand-blue animate-spin mx-auto mb-4" />
           <p className="text-brand-gray">
-            {language === "ar" ? "جاري التحقق من الصلاحيات..." : "Verifying permissions..."}
+            {language === "ar" ? "بنتأكد من صلاحياتك..." : "Verifying permissions..."}
           </p>
         </div>
       </div>
@@ -145,36 +143,15 @@ export function AuthGuard({
     );
   }
 
-  // Check if user is banned
+  // Check if user is banned — send them to the dedicated ban screen
+  // (keeps the session so they can read the reason / submit an appeal)
   if (isBanned) {
-    return (
-      <div className="min-h-screen bg-brand-black flex items-center justify-center p-4">
-        <div className="rounded-xl border border-white/[0.08] bg-brand-navy/80 backdrop-blur-xl p-8 max-w-md w-full text-center shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
-          <Ban className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-white mb-2">
-            {language === "ar" ? "الحساب محظور" : "Account Banned"}
-          </h2>
-          <p className="text-brand-gray mb-6">
-            {banMessage || (language === "ar" ? "تم حظر حسابك. يرجى التواصل مع الإدارة." : "Your account has been banned. Please contact administration.")}
-          </p>
-          const navigate = useNavigate();
-
-...
-
-          <button
-            onClick={() => navigate('/login')}
-            className="w-full py-3 px-4 bg-brand-charcoal text-white rounded-lg hover:bg-brand-charcoal/80 transition-colors border border-white/10"
-          >
-            {language === "ar" ? "العودة لتسجيل الدخول" : "Return to Login"}
-          </button>
-        </div>
-      </div>
-    );
+    return <Navigate to="/banned" replace />;
   }
 
   // Check admin requirement
   if (requireAdmin && !isAdmin) {
-    toast.error(language === "ar" ? "تم رفض الوصول. ليس لديك صلاحية الوصول إلى لوحة الإدارة." : "Access denied. You don't have permission to access the admin dashboard.", { duration: 4000 });
+    toast.error(language === "ar" ? "تم رفض الوصول. معندكش صلاحية الوصول إلى لوحة الإدارة." : "Access denied. You don't have permission to access the admin dashboard.", { duration: 4000 });
     return <Navigate to="/" replace />;
   }
 
@@ -194,7 +171,7 @@ export function AuthGuard({
             {language === "ar" ? "مطلوب وصول المدرّس" : "Instructor Access Required"}
           </h2>
           <p className="text-brand-gray mb-6">
-            {language === "ar" ? "هذه الصفحة متاحة فقط للمدرّسين المعتمدين." : "This page is only available to certified instructors."}
+            {language === "ar" ? "الصفحة دي متاحة بس للمدرّسين المعتمدين." : "This page is only available to certified instructors."}
           </p>
           <button
             onClick={() => window.history.back()}
@@ -221,7 +198,7 @@ export function AuthGuard({
             {language === "ar" ? "صلاحيات غير كافية" : "Insufficient Permissions"}
           </h2>
           <p className="text-brand-gray mb-6">
-            {language === "ar" ? "ليس لديك الصلاحيات المطلوبة للوصول إلى هذا المحتوى." : "You do not have the required permissions to access this content."}
+            {language === "ar" ? "معندكش الصلاحيات المطلوبة للوصول إلى المحتوى ده." : "You do not have the required permissions to access this content."}
           </p>
           <button
             onClick={() => window.history.back()}
@@ -302,15 +279,15 @@ export function ResourceGuard({
         <div className="rounded-xl border border-white/[0.08] bg-brand-navy/80 backdrop-blur-xl p-8 max-w-md w-full text-center shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
           <Lock className="w-16 h-16 text-red-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-white mb-2">
-            {language === "ar" ? "غير مصرح لك بالوصول" : "Unauthorized"}
+            {language === "ar" ? "مش مسموح لك بالوصول" : "Unauthorized"}
           </h2>
           <p className="text-brand-gray mb-6">
             {language === "ar"
-              ? `لا يمكنك ${action === "view" ? "عرض" : action === "edit" ? "تعديل" : "حذف"} ${resourceType === "summary" ? "الملخص" : resourceType === "quiz" ? "الاختبار" : resourceType === "course" ? "الكورس" : resourceType === "news" ? "الخبر" : "الاستئناف"}.`
+              ? `مش هتقدر ${action === "view" ? "تشوف" : action === "edit" ? "تعدّل" : "تمسح"} ${resourceType === "summary" ? "الملخص" : resourceType === "quiz" ? "الاختبار" : resourceType === "course" ? "الكورس" : resourceType === "news" ? "الخبر" : "التظلّم"}.`
               : `You cannot ${action === "view" ? "view" : action === "edit" ? "edit" : "delete"} this ${resourceType === "summary" ? "summary" : resourceType === "quiz" ? "quiz" : resourceType === "course" ? "course" : resourceType === "news" ? "news" : "appeal"}.`}
             {resourceUserId && user?.id !== resourceUserId && !isAdmin && (
               <span className="block mt-2">
-                {language === "ar" ? "فقط المالك أو المسؤول يمكنه القيام بذلك." : "Only the owner or an administrator can do this."}
+                {language === "ar" ? "بس المالك أو الأدمن يقدر يعمل كده." : "Only the owner or an administrator can do this."}
               </span>
             )}
           </p>
@@ -340,7 +317,7 @@ export function SuperAdminRoute({ children }: { children: ReactNode }) {
       <div className="min-h-screen bg-brand-black flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-brand-blue animate-spin mx-auto mb-4" />
-          <p className="text-brand-gray">{language === "ar" ? "جاري التحقق من الصلاحيات..." : "Verifying permissions..."}</p>
+          <p className="text-brand-gray">{language === "ar" ? "بنتأكد من الصلاحيات..." : "Verifying permissions..."}</p>
         </div>
       </div>
     );

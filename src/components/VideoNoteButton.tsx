@@ -81,7 +81,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
       onNoteAdded?.();
     } catch (err) {
       console.error('Error saving note:', err);
-      toast.error(language === 'ar' ? 'فشل حفظ الملاحظة' : 'Failed to save note');
+      toast.error(language === 'ar' ? 'معرفناش نحفظ الملاحظة' : 'Failed to save note');
     }
   }, [addNote, videoId, videoTitle, courseId, courseName, chapterId, chapterName, currentTime, onNoteAdded, language]);
 
@@ -104,7 +104,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
             <StickyNote className="w-5 h-5" />
           </motion.div>
           
-          <span className="hidden sm:inline">{language === 'ar' ? 'إضافة ملاحظة' : 'Add Note'}</span>
+          <span className="hidden sm:inline">{language === 'ar' ? 'ضيف ملاحظة' : 'Add Note'}</span>
           
           {/* Timestamp badge */}
           <motion.span
@@ -189,7 +189,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
         onClick={handleOpenModal}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
-        title={language === 'ar' ? `إضافة ملاحظة عند ${formattedTime}` : `Add note at ${formattedTime}`}
+        title={language === 'ar' ? `ضيف ملاحظة عند ${formattedTime}` : `Add note at ${formattedTime}`}
         className={`group relative p-2.5 rounded-xl bg-gray-800/80 border border-gray-700/50 text-gray-400 hover:text-amber-400 hover:border-amber-500/50 hover:bg-gray-800 transition-all ${className}`}
       >
         <StickyNote className="w-4 h-4" />

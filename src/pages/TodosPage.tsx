@@ -29,8 +29,8 @@ export default function TodosPage() {
     fetchTodos();
   }, []);
 
-  if (loading) return <div>{language === 'ar' ? 'جاري التحميل...' : 'Loading...'}</div>;
-  if (error) return <div>{language === 'ar' ? 'خطأ: ' : 'Error: '}{error}</div>;
+  if (loading) return <div>{language === 'ar' ? 'بنحمّل...' : 'Loading...'}</div>;
+  if (error) return <div>{language === 'ar' ? 'غلط: ' : 'Error: '}{error}</div>;
 
   return (
     <ul>

@@ -78,7 +78,7 @@ export function NotificationItem({
                   className="text-[11px] font-medium text-slate-400 uppercase tracking-wider"
                   dateTime={notification.created_at || undefined}
                 >
-                  {notification.created_at ? formatTimeAgo(notification.created_at, language) : language === "ar" ? "غير معروف" : "Unknown"}
+                  {notification.created_at ? formatTimeAgo(notification.created_at, language) : language === "ar" ? "مش معروف" : "Unknown"}
                 </time>
                 {isHighlighted && (
                   <span className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse" />

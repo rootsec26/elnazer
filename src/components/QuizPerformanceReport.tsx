@@ -221,7 +221,7 @@ const CategoryCard: React.FC<{
         {/* Stats */}
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-400">
-            <span className="text-emerald-400 font-semibold">{category.correct_answers}</span> {language === "ar" ? "صحيحة" : "correct"}
+            <span className="text-emerald-400 font-semibold">{category.correct_answers}</span> {language === "ar" ? "صح" : "correct"}
           </span>
           <span className="text-gray-400">
             <span className="text-red-400 font-semibold">{category.total_questions - category.correct_answers}</span> {language === "ar" ? "خاطئة" : "wrong"}
@@ -326,8 +326,8 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
   const isPassing = overall.percentage >= 60;
 
   const getScoreMessage = () => {
-    if (isExcellent) return { title: language === "ar" ? 'ممتاز!' : 'Outstanding!', subtitle: language === "ar" ? 'لقد أتقنت هذا الاختبار' : 'You mastered this quiz', color: '#10B981', icon: Trophy };
-    if (isGood) return { title: language === "ar" ? 'عمل رائع!' : 'Great Job!', subtitle: language === "ar" ? 'أنت تؤدي بشكل جيد' : 'You\'re doing well', color: '#3B82F6', icon: Star };
+    if (isExcellent) return { title: language === "ar" ? 'ممتاز!' : 'Outstanding!', subtitle: language === "ar" ? 'لقد أتقنت الاختبار ده' : 'You mastered this quiz', color: '#10B981', icon: Trophy };
+    if (isGood) return { title: language === "ar" ? 'عمل رائع!' : 'Great Job!', subtitle: language === "ar" ? 'إنت تؤدي بشكل جيد' : 'You\'re doing well', color: '#3B82F6', icon: Star };
     if (isPassing) return { title: language === "ar" ? 'جهد جيد' : 'Good Effort', subtitle: language === "ar" ? 'واصل الممارسة للتحسن' : 'Keep practicing to improve', color: '#F59E0B', icon: Target };
     return { title: language === "ar" ? 'واصل المحاولة' : 'Keep Trying', subtitle: language === "ar" ? 'راجع نقاط ضعفك' : 'Review your weak areas', color: '#EF4444', icon: BookOpen };
   };
@@ -404,7 +404,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
             color={scoreMessage.color}
             glowColor={`${scoreMessage.color}80`}
             label={language === "ar" ? "الدرجة الإجمالية" : "Overall Score"}
-            sublabel={language === "ar" ? `${overall.score} / ${overall.total_questions} صحيحة` : `${overall.score} / ${overall.total_questions} correct`}
+            sublabel={language === "ar" ? `${overall.score} / ${overall.total_questions} صح` : `${overall.score} / ${overall.total_questions} correct`}
             icon={<Trophy className="w-6 h-6" />}
             delay={0}
           />
@@ -434,7 +434,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
           <div className="text-center">
             <div className="flex items-center gap-2 text-gray-400 mb-1">
               <CheckCircle className="w-4 h-4" />
-              <span className="text-sm">{language === "ar" ? "صحيحة" : "Correct"}</span>
+              <span className="text-sm">{language === "ar" ? "صح" : "Correct"}</span>
             </div>
             <p className="text-2xl font-bold text-emerald-400">{overall.score}</p>
           </div>
@@ -554,7 +554,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold text-white">{language === "ar" ? "نقاط قوتك" : "Your Strengths"}</h2>
-                    <p className="text-sm text-gray-400">{language === "ar" ? "المواضيع التي تتفوق فيها" : "Topics you excel in"}</p>
+                    <p className="text-sm text-gray-400">{language === "ar" ? "المواضيع اللي تتفوق فيها" : "Topics you excel in"}</p>
                   </div>
                 </div>
                 {expandedSection === 'strengths' ? (
@@ -595,7 +595,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
                 <div className="p-2 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-500">
                   <Lightbulb className="w-5 h-5 text-white" />
                 </div>
-                <h2 className="text-xl font-semibold text-white">{language === "ar" ? "توصيات مخصصة" : "Personalized Recommendations"}</h2>
+                <h2 className="text-xl font-semibold text-white">{language === "ar" ? "نصايح ليك" : "Personalized Recommendations"}</h2>
               </div>
               <div className="space-y-3">
                 {report.improvement_tips.map((tip, index) => (

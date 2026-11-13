@@ -104,10 +104,10 @@ export default defineConfig({
 
   // Development server configuration
   server: {
-    port: 5173,
+    port: 3000,
     host: 'localhost',
     hmr: {
-      port: 5173,
+      port: 3000,
       host: 'localhost'
     },
     headers: {

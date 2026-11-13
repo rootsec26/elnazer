@@ -139,27 +139,27 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
         return {
           title: `${levelPrefix}${normalizedSubjectName} ${language === "ar" ? "فيديوهات" : "Videos"}`,
           description: normalizedLevel
-            ? `${normalizedLevel} ${language === "ar" ? "فيديو لهذه المادة، مرتبة حسب اللغة لسهولة المذاكرة" : "videos for this subject, sorted by language for easier studying"}`
+            ? `${normalizedLevel} ${language === "ar" ? "فيديو لالمادة دي، مرتبة حسب اللغة لسهولة المذاكرة" : "videos for this subject, sorted by language for easier studying"}`
             : language === "ar"
-              ? "جميع الفيديوهات المتاحة لهذه المادة، مرتبة حسب اللغة لسهولة المذاكرة"
+              ? "كل الفيديوهات المتاحة لالمادة دي، مرتبة حسب اللغة لسهولة المذاكرة"
               : "All available videos for this subject, sorted by language for easier studying",
         };
       case "files":
         return {
           title: `${levelPrefix}${normalizedSubjectName} ${language === "ar" ? "ملفات" : "Files"}`,
           description: normalizedLevel
-            ? `${normalizedLevel} ${language === "ar" ? "كتب وملفات مساعدة لهذه المادة" : "books and helpful files for this subject"}`
+            ? `${normalizedLevel} ${language === "ar" ? "كتب وملفات مساعدة لالمادة دي" : "books and helpful files for this subject"}`
             : language === "ar"
-              ? "كتب وملفات مساعدة لهذه المادة"
+              ? "كتب وملفات مساعدة لالمادة دي"
               : "Books and helpful files for this subject",
         };
       case "exams":
         return {
-          title: `${levelPrefix}${normalizedSubjectName} ${language === "ar" ? "امتحانات" : "Exams"}`,
+          title: `${levelPrefix}${normalizedSubjectName} ${language === "ar" ? "اختبارات" : "Exams"}`,
           description: normalizedLevel
-            ? `${normalizedLevel} ${language === "ar" ? "اختبارات وامتحانات لهذه المادة" : "quizzes and exams for this subject"}`
+            ? `${normalizedLevel} ${language === "ar" ? "اختبارات واختبارات لالمادة دي" : "quizzes and exams for this subject"}`
             : language === "ar"
-              ? "اختبر نفسك مع اختبارات وامتحانات هذه المادة"
+              ? "اختبر نفسك مع اختبارات واختبارات المادة دي"
               : "Test yourself with quizzes and exams for this subject",
         };
       case "summaries":
@@ -167,9 +167,9 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
         return {
           title: `${levelPrefix}${normalizedSubjectName} ${language === "ar" ? "ملخصات" : "Summaries"}`,
           description: normalizedLevel
-            ? `${normalizedLevel} ${language === "ar" ? "ملخصات لهذه المادة، منسقة ومراجعة لأفضل تجربة تعلم" : "summaries for this subject, formatted and reviewed for the best learning experience"}`
+            ? `${normalizedLevel} ${language === "ar" ? "ملخصات لالمادة دي، منسقة ومراجعة لأفضل تجربة تعلم" : "summaries for this subject, formatted and reviewed for the best learning experience"}`
             : language === "ar"
-              ? "جميع الملخصات المتاحة لهذه المادة، منسقة ومراجعة لأفضل تجربة تعلم"
+              ? "كل الملخصات المتاحة لالمادة دي، منسقة ومراجعة لأفضل تجربة تعلم"
               : "All available summaries for this subject, formatted and reviewed for the best learning experience",
         };
     }
@@ -251,7 +251,7 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
             }`}
           >
             <ClipboardList className="w-4 h-4" />
-            {language === "ar" ? "الامتحانات" : "Exams"}
+            {language === "ar" ? "الاختبارات" : "Exams"}
           </button>
         </div>
       </div>
@@ -264,7 +264,7 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"
-              placeholder={language === "ar" ? "ابحث في الملخصات بالعنوان أو المحتوى أو اسم المساهم..." : "Search summaries by title, content, or contributor..."}
+              placeholder={language === "ar" ? "دوّر في الملخصات بالعنوان أو المحتوى أو اسم المساهم..." : "Search summaries by title, content, or contributor..."}
               value={summarySearchTerm}
               onChange={(e) => setSummarySearchTerm(e.target.value)}
               className="w-full pl-12 pr-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
@@ -277,19 +277,19 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
               <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
                 {summarySearchTerm
                   ? language === "ar"
-                    ? "لا توجد ملخصات مطابقة"
+                    ? "مفيش ملخصات مطابقة"
                     : "No Matching Summaries"
                   : language === "ar"
-                    ? "لا توجد ملخصات بعد"
+                    ? "مفيش ملخصات بعد"
                     : "No Summaries Yet"}
               </h2>
               <p className="text-slate-500 dark:text-slate-400">
                 {summarySearchTerm
                   ? language === "ar"
-                    ? "لا توجد ملخصات تطابق بحثك. جرّب مصطلحاً مختلفاً."
+                    ? "مفيش ملخصات تطابق بحثك. جرّب مصطلحاً مختلفاً."
                     : "No summaries match your search. Try a different term."
                   : language === "ar"
-                    ? "لا توجد ملخصات متاحة لهذه المادة بعد. كن أول من يساهم!"
+                    ? "مفيش ملخصات متاحة لالمادة دي بعد. كن أول من يساهم!"
                     : "No summaries available for this subject yet. Be the first to contribute!"}
               </p>
             </div>
@@ -413,11 +413,11 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
           <div className="modern-card p-12 text-center">
             <Video className="w-20 h-20 text-slate-200 dark:text-slate-800 mx-auto mb-6" />
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-              {language === "ar" ? "لا توجد فيديوهات بعد" : "No Videos Yet"}
+              {language === "ar" ? "مفيش فيديوهات بعد" : "No Videos Yet"}
             </h2>
             <p className="text-slate-500 dark:text-slate-400">
               {language === "ar"
-                ? `لا توجد ${activeVideoLang === "ar" ? "فيديوهات عربية" : "فيديوهات إنجليزية"} متاحة لهذه المادة بعد`
+                ? `مفيش ${activeVideoLang === "ar" ? "فيديوهات عربية" : "فيديوهات إنجليزية"} متاحة لالمادة دي بعد`
                 : `No ${activeVideoLang === "ar" ? "Arabic" : "English"} videos available for this subject yet`}
             </p>
           </div>
@@ -430,10 +430,10 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
             <div className="modern-card p-12 text-center">
               <FolderOpen className="w-20 h-20 text-slate-200 dark:text-slate-800 mx-auto mb-6" />
               <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                {language === "ar" ? "لا توجد ملفات بعد" : "No Files Yet"}
+                {language === "ar" ? "مفيش ملفات بعد" : "No Files Yet"}
               </h2>
               <p className="text-slate-500 dark:text-slate-400">
-                {language === "ar" ? "لا توجد ملفات متاحة لهذه المادة بعد" : "No files available for this subject yet"}
+                {language === "ar" ? "مفيش ملفات متاحة لالمادة دي بعد" : "No files available for this subject yet"}
               </p>
             </div>
           ) : (
@@ -477,16 +477,16 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
           {quizzesLoading ? (
             <div className="modern-card p-12 text-center">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-4 text-slate-600 dark:text-slate-400">{language === "ar" ? "جاري التحميل..." : "Loading..."}</p>
+              <p className="mt-4 text-slate-600 dark:text-slate-400">{language === "ar" ? "بنحمّل..." : "Loading..."}</p>
             </div>
           ) : subjectQuizzes.length === 0 ? (
             <div className="modern-card p-12 text-center">
               <ClipboardList className="w-20 h-20 text-slate-200 dark:text-slate-800 mx-auto mb-6" />
               <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                {language === "ar" ? "لا توجد امتحانات بعد" : "No Exams Yet"}
+                {language === "ar" ? "مفيش اختبارات بعد" : "No Exams Yet"}
               </h2>
               <p className="text-slate-500 dark:text-slate-400">
-                {language === "ar" ? "لا توجد امتحانات متاحة لهذه المادة بعد" : "No exams available for this subject yet"}
+                {language === "ar" ? "مفيش اختبارات متاحة لالمادة دي بعد" : "No exams available for this subject yet"}
               </p>
             </div>
           ) : (

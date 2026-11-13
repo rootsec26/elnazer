@@ -61,14 +61,14 @@ function getInactivityLabel(lastSignIn: string | null): { days: number; label: s
   if (days < 7) return { days, label: `${days} day${days !== 1 ? 's' : ''}` };
   if (days < 30) {
     const weeks = Math.floor(days / 7);
-    return { days, label: `غائب منذ ${weeks} أسبوع${weeks > 1 ? 'ين' : ''}` };
+    return { days, label: `غايب من ${weeks} أسبوع${weeks > 1 ? 'ين' : ''}` };
   }
   if (days < 365) {
     const months = Math.floor(days / 30);
-    return { days, label: `غائب منذ ${months} شهر${months > 1 ? 'ين' : ''}` };
+    return { days, label: `غايب من ${months} شهر${months > 1 ? 'ين' : ''}` };
   }
   const years = Math.floor(days / 365);
-  return { days, label: `غائب منذ ${years} سنة${years > 1 ? 'ين' : ''}` };
+  return { days, label: `غايب من ${years} سنة${years > 1 ? 'ين' : ''}` };
 }
 
 function getInactiveColor(days: number): string {

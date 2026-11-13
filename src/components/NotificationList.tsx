@@ -20,7 +20,7 @@ function LoadingState() {
     <div className={NOTIFICATION_STYLES.emptyState}>
       <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-amber-500 mx-auto"></div>
       <p className="text-lg font-medium text-slate-500 mt-2">
-        {language === "ar" ? "جاري التحميل..." : NOTIFICATION_ACCESSIBILITY.loading}
+        {language === "ar" ? "بنحمّل..." : NOTIFICATION_ACCESSIBILITY.loading}
       </p>
     </div>
   );
@@ -37,11 +37,11 @@ function EmptyState() {
       </div>
       <div className="space-y-2 relative z-10">
         <p className="text-xl font-bold text-slate-600">
-          {language === "ar" ? "لا توجد إشعارات" : NOTIFICATION_ACCESSIBILITY.empty}
+          {language === "ar" ? "مفيش إشعارات" : NOTIFICATION_ACCESSIBILITY.empty}
         </p>
         <p className="text-sm text-slate-400 max-w-[200px] mx-auto">
           {language === "ar"
-            ? "لا توجد تنبيهات جديدة في الوقت الحالي. سنخطرك عند وصول شيء جديد!"
+            ? "مفيش تنبيهات جديدة في الوقت الحالي. سنخطرك عند وصول شيء جديد!"
             : "There are no new alerts at the moment. We'll notify you when something new arrives!"}
         </p>
       </div>

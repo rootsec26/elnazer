@@ -29,7 +29,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
 
   const getTypeLabel = (ct: string) => {
     const map: Record<string, { en: string; ar: string }> = {
-      lecture: { en: 'Lecture', ar: 'المحاضرة' },
+      lecture: { en: 'Lecture', ar: 'الدرس' },
       video: { en: 'Video', ar: 'الفيديو' },
       quiz: { en: 'Quiz', ar: 'الاختبار' },
       file: { en: 'File', ar: 'الملف' },
@@ -40,7 +40,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
 
   const handleVerify = async () => {
     if (!code.trim()) {
-      setError(language === 'ar' ? 'يرجى إدخال الرمز' : 'Please enter the code');
+      setError(language === 'ar' ? 'اكتب الرمز' : 'Please enter the code');
       return;
     }
 
@@ -54,7 +54,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
         : `Verified successfully!${result.remainingUses > 0 ? ` ${result.remainingUses} use(s) remaining` : ''}`);
       setTimeout(() => onVerified(), 1000);
     } else {
-      setError(result.reason || (language === 'ar' ? 'رمز غير صالح' : 'Invalid code'));
+      setError(result.reason || (language === 'ar' ? 'رمز مش صح' : 'Invalid code'));
     }
   };
 
@@ -71,7 +71,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
           <Check className="w-8 h-8 text-green-600" />
         </div>
         <h3 className="text-xl font-bold text-green-800 mb-2">{language === 'ar' ? 'تم التحقق بنجاح!' : 'Verified Successfully!'}</h3>
-        <p className="text-green-600">{language === 'ar' ? `جاري فتح ${getTypeLabel(contentType)}...` : `Opening ${getTypeLabel(contentType)}...`}</p>
+        <p className="text-green-600">{language === 'ar' ? `بنفّتح ${getTypeLabel(contentType)}...` : `Opening ${getTypeLabel(contentType)}...`}</p>
       </div>
     );
   }
@@ -123,7 +123,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
             </button>
           </div>
           <p className="text-xs text-gray-500 mt-2 text-center">
-            {language === 'ar' ? 'تم إرسال الرمز إلى بريدك الإلكتروني بواسطة المدرّس' : 'The code was sent to your email by the instructor'}
+            {language === 'ar' ? 'اتبعت الرمز إلى بريدك الإلكتروني بواسطة المدرّس' : 'The code was sent to your email by the instructor'}
           </p>
         </div>
 
@@ -147,7 +147,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
             {loading ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                {language === 'ar' ? 'جاري التحقق...' : 'Verifying...'}
+                {language === 'ar' ? 'بنتأكد...' : 'Verifying...'}
               </>
             ) : (
               <>
@@ -161,7 +161,7 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
 
       <div className="mt-6 pt-4 border-t border-gray-200">
         <p className="text-xs text-gray-500 text-center">
-          {language === 'ar' ? 'الرمز مرتبط ببريدك الإلكتروني ولا يمكن استخدامه من حساب آخر' : 'The code is linked to your email and cannot be used from another account'}
+          {language === 'ar' ? 'الرمز مرتبط ببريدك الإلكتروني ومش ممكن استخدامه من حساب آخر' : 'The code is linked to your email and cannot be used from another account'}
         </p>
       </div>
     </div>

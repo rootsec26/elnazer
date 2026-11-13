@@ -128,7 +128,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
   }, [loadQuizzes]);
 
   const handleDeleteQuiz = async (id: string) => {
-    if (!confirm(language === "ar" ? "هل أنت متأكد أنك تريد حذف هذا الاختبار؟" : "Are you sure you want to delete this quiz?")) return;
+    if (!confirm(language === "ar" ? "متأكد إنك عايز تمسح الاختبار ده؟" : "Are you sure you want to delete this quiz?")) return;
     try {
       const { error } = await supabase.from("quizzes").delete().eq("id", id);
       if (error) throw error;
@@ -195,7 +195,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
                     onChange={(e) => { setSelectedGradeId(e.target.value); setCurrentPage(1); }}
                     className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px]"
                   >
-                    <option value="">{language === "ar" ? "جميع الصفوف" : "All Grades"}</option>
+                    <option value="">{language === "ar" ? "كل الصفوف" : "All Grades"}</option>
                     {grades.map((g) => (
                       <option key={g.id} value={g.id}>{g.name}</option>
                     ))}
@@ -213,7 +213,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
                     disabled={!selectedGradeId}
                     className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <option value="">{language === "ar" ? "جميع الوحدات" : "All Units"}</option>
+                    <option value="">{language === "ar" ? "كل الوحدات" : "All Units"}</option>
                     {filteredUnits.map((u) => {
                       const value = resolveUnitUuid(u) ?? "";
                       return (

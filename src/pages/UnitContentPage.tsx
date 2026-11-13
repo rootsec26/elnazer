@@ -416,7 +416,7 @@ export default function UnitContentPage() {
       }
     } catch (error) {
       console.error("Error fetching unit content:", error);
-      toast.error(language === "ar" ? "تعذر تحميل محتوى الوحدة" : "Failed to load unit content");
+      toast.error(language === "ar" ? "معرفناش نحمّل محتوى الوحدة" : "Failed to load unit content");
     } finally {
       setLoading(false);
     }
@@ -491,7 +491,7 @@ export default function UnitContentPage() {
     const resolvedFileUrl = fileUrlRef.current || newFile.file_url;
 
     if (!resolvedFileUrl || !resolvedFileUrl.trim()) {
-      toast.error(language === "ar" ? "يرجى رفع ملف أو إدخال رابط ملف" : "Please upload a file or provide a file URL");
+      toast.error(language === "ar" ? "ارفع ملف أو حط لينك الملف" : "Please upload a file or provide a file URL");
       return;
     }
 
@@ -508,7 +508,7 @@ export default function UnitContentPage() {
 
       if (error) throw error;
 
-      toast.success(language === "ar" ? "تمت إضافة الملف بنجاح" : "File added successfully");
+      toast.success(language === "ar" ? "اتضاف الملف بنجاح" : "File added successfully");
       setShowAddFileModal(false);
       setNewFile({ title: "", description: "", file_url: "", file_type: "pdf" });
       fileUrlRef.current = "";
@@ -519,14 +519,14 @@ export default function UnitContentPage() {
       fetchUnitContent();
     } catch (error) {
       console.error("Error adding file:", error);
-      toast.error(language === "ar" ? "تعذرت إضافة الملف" : "Failed to add file");
+      toast.error(language === "ar" ? "معرفناش نضيف الملف" : "Failed to add file");
     }
   };
 
   // Delete File
   const handleDeleteFile = async (fileId: string) => {
     if (!isSuperAdmin) return;
-    if (!confirm(language === "ar" ? "هل أنت متأكد أنك تريد حذف هذا الملف؟" : "Are you sure you want to delete this file?")) return;
+    if (!confirm(language === "ar" ? "متأكد إنك عايز تمسح الملف ده؟" : "Are you sure you want to delete this file?")) return;
 
     try {
       const { error } = await supabase.from("course_files").delete().eq("id", fileId);
@@ -534,10 +534,10 @@ export default function UnitContentPage() {
 
       // Optimistic UI: remove from state immediately
       setFiles(prev => prev.filter(f => f.id !== fileId));
-      toast.success(language === "ar" ? "تم حذف الملف بنجاح" : "File deleted successfully");
+      toast.success(language === "ar" ? "اتمسح الملف بنجاح" : "File deleted successfully");
     } catch (error) {
       console.error("Error deleting file:", error);
-      toast.error(language === "ar" ? "تعذر حذف الملف" : "Failed to delete file");
+      toast.error(language === "ar" ? "معرفناش نمسح الملف" : "Failed to delete file");
     }
   };
 
@@ -550,7 +550,7 @@ export default function UnitContentPage() {
     const resolvedVideoUrl = videoUrlRef.current || newVideo.video_url;
 
     if (!resolvedVideoUrl || !resolvedVideoUrl.trim()) {
-      toast.error(language === "ar" ? "يرجى رفع ملف فيديو أو إدخال رابط فيديو" : "Please upload a video file or provide a video URL");
+      toast.error(language === "ar" ? "ارفع ملف فيديو أو حط لينك الفيديو" : "Please upload a video file or provide a video URL");
       return;
     }
 
@@ -571,7 +571,7 @@ export default function UnitContentPage() {
 
       if (error) throw error;
 
-      toast.success(language === "ar" ? "تمت إضافة الفيديو بنجاح" : "Video added successfully");
+      toast.success(language === "ar" ? "اتضاف الفيديو بنجاح" : "Video added successfully");
       setShowAddVideoModal(false);
       setNewVideo({ title: "", description: "", video_url: "", language: "en", lecture_code_id: "" });
       videoUrlRef.current = "";
@@ -582,14 +582,14 @@ export default function UnitContentPage() {
       fetchUnitContent();
     } catch (error) {
       console.error("Error adding video:", error);
-      toast.error(language === "ar" ? "تعذرت إضافة الفيديو" : "Failed to add video");
+      toast.error(language === "ar" ? "معرفناش نضيف الفيديو" : "Failed to add video");
     }
   };
 
   // Delete Video
   const handleDeleteVideo = async (videoId: string) => {
     if (!isSuperAdmin) return;
-    if (!confirm(language === "ar" ? "هل أنت متأكد أنك تريد حذف هذا الفيديو؟" : "Are you sure you want to delete this video?")) return;
+    if (!confirm(language === "ar" ? "متأكد إنك عايز تمسح الفيديو ده؟" : "Are you sure you want to delete this video?")) return;
 
     try {
       const { error } = await supabase.from("course_videos").delete().eq("id", videoId);
@@ -597,10 +597,10 @@ export default function UnitContentPage() {
 
       // Optimistic UI: remove from state immediately
       setVideos(prev => prev.filter(v => v.id !== videoId));
-      toast.success(language === "ar" ? "تم حذف الفيديو بنجاح" : "Video deleted successfully");
+      toast.success(language === "ar" ? "اتمسح الفيديو بنجاح" : "Video deleted successfully");
     } catch (error) {
       console.error("Error deleting video:", error);
-      toast.error(language === "ar" ? "تعذر حذف الفيديو" : "Failed to delete video");
+      toast.error(language === "ar" ? "معرفناش نمسح الفيديو" : "Failed to delete video");
     }
   };
 
@@ -619,20 +619,20 @@ export default function UnitContentPage() {
 
       if (error) throw error;
 
-      toast.success(language === "ar" ? "تمت إضافة الإعلان بنجاح" : "Announcement added successfully");
+      toast.success(language === "ar" ? "اتضاف الإعلان بنجاح" : "Announcement added successfully");
       setShowAddAnnouncementModal(false);
       setNewAnnouncement({ title: "", content: "", priority: 0 });
       fetchUnitContent();
     } catch (error) {
       console.error("Error adding announcement:", error);
-      toast.error(language === "ar" ? "تعذرت إضافة الإعلان" : "Failed to add announcement");
+      toast.error(language === "ar" ? "معرفناش نضيف الإعلان" : "Failed to add announcement");
     }
   };
 
   // Delete Announcement
   const handleDeleteAnnouncement = async (announcementId: string) => {
     if (!isSuperAdmin) return;
-    if (!confirm(language === "ar" ? "هل أنت متأكد أنك تريد حذف هذا الإعلان؟" : "Are you sure you want to delete this announcement?")) return;
+    if (!confirm(language === "ar" ? "متأكد إنك عايز تمسح الإعلان ده؟" : "Are you sure you want to delete this announcement?")) return;
 
     try {
       const { error } = await supabase.from("news").delete().eq("id", announcementId);
@@ -640,15 +640,15 @@ export default function UnitContentPage() {
 
       // Optimistic UI: remove from state immediately
       setAnnouncements(prev => prev.filter(a => a.id !== announcementId));
-      toast.success(language === "ar" ? "تم حذف الإعلان بنجاح" : "Announcement deleted successfully");
+      toast.success(language === "ar" ? "اتمسح الإعلان بنجاح" : "Announcement deleted successfully");
     } catch (error) {
       console.error("Error deleting announcement:", error);
-      toast.error(language === "ar" ? "تعذر حذف الإعلان" : "Failed to delete announcement");
+      toast.error(language === "ar" ? "معرفناش نمسح الإعلان" : "Failed to delete announcement");
     }
   };
 
   const formatFileSize = (bytes: number | null) => {
-    if (!bytes) return language === "ar" ? "حجم غير معروف" : "Unknown size";
+    if (!bytes) return language === "ar" ? "حجم مش معروف" : "Unknown size";
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -684,7 +684,7 @@ export default function UnitContentPage() {
         fileSize: file.size,
         fileType: file.type
       });
-      toast.error(language === "ar" ? `تعذر رفع الفيديو: ${error?.message || "خطأ غير معروف"}` : `Failed to upload video: ${error?.message || "Unknown error"}`);
+      toast.error(language === "ar" ? `معرفناش نرفع الفيديو: ${error?.message || "حصلت مشكلة مش معروفة"}` : `Failed to upload video: ${error?.message || "Unknown error"}`);
     } finally {
       setIsVideoUploading(false);
       setVideoUploadProgress(0);
@@ -697,7 +697,7 @@ export default function UnitContentPage() {
     if (!file) return;
 
     if (file.size > 10 * 1024 * 1024) {
-      toast.error(language === "ar" ? "حجم الملف يجب أن يكون أقل من 10 ميجابايت" : "File size must be less than 10MB");
+      toast.error(language === "ar" ? "حجم الملف لازم يكون أقل من 10 ميجابايت" : "File size must be less than 10MB");
       return;
     }
 
@@ -720,7 +720,7 @@ export default function UnitContentPage() {
         fileSize: file.size,
         fileType: file.type
       });
-      toast.error(language === "ar" ? `تعذر رفع الملف: ${error?.message || "خطأ غير معروف"}` : `Failed to upload file: ${error?.message || "Unknown error"}`);
+      toast.error(language === "ar" ? `معرفناش نرفع الملف: ${error?.message || "حصلت مشكلة مش معروفة"}` : `Failed to upload file: ${error?.message || "Unknown error"}`);
     } finally {
       setIsUploading(false);
       setUploadProgress(0);
@@ -887,11 +887,11 @@ export default function UnitContentPage() {
               <div className="flex-1">
                 <p className="text-amber-500 font-semibold">
                   {language === "ar"
-                    ? "بعض المحتوى في هذه الوحدة متاح فقط للمشتركين"
+                    ? "شوية المحتوى في الوحدة دي متاح بس للمشتركين"
                     : "Some content in this unit is available only to subscribers"}
                 </p>
                 <p className="text-amber-500/80 text-sm">
-                  <a href="/subscribe" className="underline font-bold">{language === "ar" ? "اشترك الآن" : "Subscribe now"}</a>
+                  <a href="/subscribe" className="underline font-bold">{language === "ar" ? "اشترك دلوقتي" : "Subscribe now"}</a>
                   {language === "ar" ? " للوصول الكامل!" : " for full access!"}
                 </p>
               </div>

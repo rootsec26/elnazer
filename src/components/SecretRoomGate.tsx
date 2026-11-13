@@ -28,7 +28,7 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
       return;
     }
     if (!code.trim()) {
-      setError(language === "ar" ? 'يرجى إدخال رمز الدخول' : 'Please enter an access code');
+      setError(language === "ar" ? 'اكتب رمز الدخول' : 'Please enter an access code');
       return;
     }
     // Proceed to ask for the password
@@ -65,7 +65,7 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
       ) : (
         <div className="flex flex-col items-center p-6 bg-white/10 backdrop-blur-lg rounded-lg shadow-lg">
           <h2 className="text-2xl font-bold mb-4 text-white">{language === "ar" ? `الغرفة السرية - ${grade}` : `Secret Room - ${grade}`}</h2>
-          <p className="text-brand-gray mb-4 text-sm text-center">{language === "ar" ? "يرجى إدخال رمز الدخول للوصول إلى الغرفة السرية." : "Please enter your access code to enter the secret room."}</p>
+          <p className="text-brand-gray mb-4 text-sm text-center">{language === "ar" ? "اكتب رمز الدخول للوصول إلى الغرفة السرية." : "Please enter your access code to enter the secret room."}</p>
           <form onSubmit={handleSubmitCode} className="w-full max-w-sm">
             <input
               type="text"

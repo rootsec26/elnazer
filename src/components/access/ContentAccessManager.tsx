@@ -59,7 +59,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
   ];
 
   const contentTypeConfig: Record<string, { en: string; ar: string; color: string; icon: React.ElementType }> = {
-    lecture: { en: 'Lectures', ar: 'المحاضرات', color: 'blue', icon: () => null },
+    lecture: { en: 'Lectures', ar: 'الدروس', color: 'blue', icon: () => null },
     video: { en: 'Videos', ar: 'الفيديوهات', color: 'red', icon: () => null },
     quiz: { en: 'Quizzes', ar: 'الاختبارات', color: 'purple', icon: () => null },
     file: { en: 'Files', ar: 'الملفات', color: 'green', icon: () => null },
@@ -92,7 +92,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
         [`${contentType}-${contentId}`]: [],
       }));
     } else {
-      toast.error(error || (language === 'ar' ? 'حدث خطأ' : 'An error occurred'));
+      toast.error(error || (language === 'ar' ? 'حصلت مشكلة' : 'An error occurred'));
     }
     setPendingRemoveAccess(null);
   };
@@ -104,7 +104,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
   const downloadAllCodesPDF = (contentType: string, contentId: string, contentTitle: string) => {
     const codes = contentCodes[`${contentType}-${contentId}`];
     if (!codes || codes.length === 0) {
-      toast.error(language === 'ar' ? 'لا توجد أكواد لتحميلها' : 'No codes to download');
+      toast.error(language === 'ar' ? 'مفيش أكواد لتحميلها' : 'No codes to download');
       return;
     }
 
@@ -162,7 +162,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
         <div class="instructions">
           <h4>${language === 'ar' ? 'تعليمات مهمة للطلاب:' : 'Important Instructions for Students:'}</h4>
           <ul>
-            <li>${language === 'ar' ? 'كل رمز مخصص للطالب المذكور اسمه فقط' : 'Each code is assigned to the student named only'}</li>
+            <li>${language === 'ar' ? 'كل رمز مخصص للطالب المذكور اسمه بس' : 'Each code is assigned to the student named only'}</li>
             <li>${language === 'ar' ? 'لا تشارك الرمز مع أي شخص آخر' : 'Do not share the code with anyone else'}</li>
             <li>${language === 'ar' ? 'الرمز صالح لعدد محدود من الاستخدامات' : 'The code is valid for a limited number of uses'}</li>
             <li>${language === 'ar' ? `أدخل الرمز عند فتح ${typeForDoc} للوصول إلى المحتوى` : `Enter the code when opening ${typeForDoc} to access the content`}</li>
@@ -183,14 +183,14 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
                 <td>${index + 1}</td>
                 <td><strong>${escapeHtml(code.studentName || (language === 'ar' ? 'طالب' : 'Student'))}</strong></td>
                 <td><span class="code-cell">${escapeHtml(code.code)}</span></td>
-                <td><span class="status-badge ${code.isActive ? 'status-active' : 'status-inactive'}">${code.isActive ? (language === 'ar' ? 'نشط' : 'Active') : (language === 'ar' ? 'غير نشط' : 'Inactive')}</span></td>
+                <td><span class="status-badge ${code.isActive ? 'status-active' : 'status-inactive'}">${code.isActive ? (language === 'ar' ? 'نشط' : 'Active') : (language === 'ar' ? 'مش شغال' : 'Inactive')}</span></td>
               </tr>
             `).join('')}
           </tbody>
         </table>
         <div class="footer">
-          <p>${language === 'ar' ? 'هذا المستند تم إنشاؤه تلقائياً من منصة Masar X' : 'This document is auto-generated from Masar X Platform'}</p>
-          <p style="margin-top: 5px;">© ${new Date().getFullYear()} Masar X Platform - ${language === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved'}</p>
+          <p>${language === 'ar' ? 'ده المستند تم إنشاؤه تلقائياً من منصة Masar X' : 'This document is auto-generated from Masar X Platform'}</p>
+          <p style="margin-top: 5px;">© ${new Date().getFullYear()} Masar X Platform - ${language === 'ar' ? 'كل الحقوق محفوظة' : 'All rights reserved'}</p>
         </div>
         <div class="no-print" style="margin-top: 30px; text-align: center;">
           <button onclick="window.print()" style="background: #3b82f6; color: white; border: none; padding: 12px 30px; font-size: 16px; border-radius: 6px; cursor: pointer; font-family: 'Cairo', sans-serif;">${language === 'ar' ? 'طباعة / حفظ PDF' : 'Print / Save PDF'}</button>
@@ -211,14 +211,14 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
         </div>
         <div>
           <h3 className="font-bold text-gray-900">{language === 'ar' ? 'إدارة أكواد الوصول' : 'Access Code Management'}</h3>
-          <p className="text-sm text-gray-500">{language === 'ar' ? 'أنشئ أكواداً للمحاضرات والفيديوهات والاختبارات' : 'Create codes for lectures, videos, and quizzes'}</p>
+          <p className="text-sm text-gray-500">{language === 'ar' ? 'أنشئ أكواداً للدروس والفيديوهات والاختبارات' : 'Create codes for lectures, videos, and quizzes'}</p>
         </div>
       </div>
 
       {allContent.length === 0 ? (
         <div className="text-center py-8 text-gray-500">
           <AlertCircle className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-          <p>{language === 'ar' ? 'لا يوجد محتوى في هذه الوحدة' : 'No content in this unit'}</p>
+          <p>{language === 'ar' ? 'لا يوجد محتوى في الوحدة دي' : 'No content in this unit'}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -278,7 +278,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
                             className="flex-1"
                           >
                             <Download className="w-4 h-4 mr-2" />
-                            {language === 'ar' ? 'تحميل جميع الأكواد PDF' : 'Download All Codes PDF'}
+                            {language === 'ar' ? 'تحميل كل الأكواد PDF' : 'Download All Codes PDF'}
                           </Button>
                           <Button
                             onClick={() => handleRemoveCode(content.type, content.id, content.title)}

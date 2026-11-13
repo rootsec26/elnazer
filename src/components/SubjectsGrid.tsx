@@ -63,10 +63,10 @@ export function SubjectsGrid({ onSubjectClick, showOnlyOnHome = false }: Subject
         <div className="col-span-full text-center py-12">
           <BookOpen className="w-16 h-16 text-slate-300 mx-auto mb-4" />
           <h3 className="text-lg font-extrabold text-[#1E1B4B] mb-2">
-            {language === "ar" ? "لا توجد مواد متاحة" : "No Subjects Available"}
+            {language === "ar" ? "مفيش مواد متاحة" : "No Subjects Available"}
           </h3>
           <p className="text-xs text-slate-500 font-medium">
-            {language === "ar" ? "ستضاف مواد تعلم الإنجليزية قريباً" : "English learning materials will be added soon"}
+            {language === "ar" ? "ستضاف مواد تعلم الإنجليزية قريب" : "English learning materials will be added soon"}
           </p>
         </div>
       )}

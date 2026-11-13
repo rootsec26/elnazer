@@ -61,7 +61,7 @@ export default function PdfPreviewModal({ isOpen, onClose, pdfUrl, title, studen
       } catch (err: any) {
         console.error('[PdfPreviewModal] Error processing PDF:', err);
         if (!cancelled) {
-          setError(err.message || (language === 'ar' ? 'تعذر تحميل ملف PDF' : 'Failed to load PDF'));
+          setError(err.message || (language === 'ar' ? 'معرفناش نحمّل ملف PDF' : 'Failed to load PDF'));
           setUseDirectUrl(true);
         }
       } finally {
@@ -119,7 +119,7 @@ export default function PdfPreviewModal({ isOpen, onClose, pdfUrl, title, studen
           {loading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-zinc-400">
               <Loader2 className="w-8 h-8 animate-spin text-amber-400" />
-              <p className="text-sm">{language === 'ar' ? 'جاري تحميل ملف PDF...' : 'Loading PDF...'}</p>
+              <p className="text-sm">{language === 'ar' ? 'بنحمّل ملف PDF...' : 'Loading PDF...'}</p>
             </div>
           )}
 
@@ -131,7 +131,7 @@ export default function PdfPreviewModal({ isOpen, onClose, pdfUrl, title, studen
                 onClick={onClose}
                 className="px-4 py-2 bg-zinc-800 rounded-lg text-sm text-zinc-300 hover:bg-zinc-700 transition-colors"
               >
-{language === 'ar' ? 'إغلاق' : 'Close'}
+{language === 'ar' ? 'اقفل' : 'Close'}
               </button>
             </div>
           )}

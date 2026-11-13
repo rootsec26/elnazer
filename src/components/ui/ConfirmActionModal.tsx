@@ -10,13 +10,34 @@ export interface ConfirmActionConfig {
   targetIdentifier?: string;
 }
 
+export interface ConfirmActionLabels {
+  riskSuffix?: string;
+  manualConfirm?: string;
+  typeToConfirm?: string;
+  mismatch?: (word: string) => string;
+  matches?: string;
+  cancel?: string;
+  executing?: string;
+}
+
 interface ConfirmActionModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => Promise<void>;
   config: ConfirmActionConfig;
   isLoading?: boolean;
+  labels?: ConfirmActionLabels;
 }
+
+const DEFAULT_LABELS: Required<ConfirmActionLabels> = {
+  riskSuffix: "RISK ACTION",
+  manualConfirm: "This action requires manual confirmation",
+  typeToConfirm: "to confirm",
+  mismatch: (word: string) => `Text does not match. Please type exactly: ${word}`,
+  matches: "Confirmation text matches",
+  cancel: "Cancel",
+  executing: "Executing...",
+};
 
 export function ConfirmActionModal({
   isOpen,
@@ -24,7 +45,9 @@ export function ConfirmActionModal({
   onConfirm,
   config,
   isLoading = false,
+  labels,
 }: ConfirmActionModalProps) {
+  const L: Required<ConfirmActionLabels> = { ...DEFAULT_LABELS, ...labels };
   const [inputText, setInputText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -102,7 +125,7 @@ export function ConfirmActionModal({
                   {config.actionLabel}
                 </h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {riskLevel.toUpperCase()} RISK ACTION
+                  {riskLevel.toUpperCase()} {L.riskSuffix}
                 </p>
               </div>
             </div>
@@ -122,7 +145,7 @@ export function ConfirmActionModal({
             <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
             <div className="text-sm">
               <p className="font-medium text-amber-800 dark:text-amber-300">
-                This action requires manual confirmation
+                {L.manualConfirm}
               </p>
               <p className="text-amber-700 dark:text-amber-400 mt-1">
                 {config.description}
@@ -148,7 +171,7 @@ export function ConfirmActionModal({
               <span className="font-mono font-bold text-red-600 dark:text-red-400">
                 {confirmWord}
               </span>{" "}
-              to confirm
+              {L.typeToConfirm}
             </label>
             <input
               ref={inputRef}
@@ -175,12 +198,12 @@ export function ConfirmActionModal({
             />
             {inputText && !isConfirmed && (
               <p className="text-xs text-red-600 dark:text-red-400">
-                Text does not match. Please type exactly: {confirmWord}
+                {L.mismatch(confirmWord)}
               </p>
             )}
             {isConfirmed && (
               <p className="text-xs text-green-600 dark:text-green-400">
-                Confirmation text matches
+                {L.matches}
               </p>
             )}
           </div>
@@ -200,7 +223,7 @@ export function ConfirmActionModal({
               disabled={isLoading}
               className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-white/[0.05] border border-gray-300 dark:border-white/[0.06] rounded-lg hover:bg-gray-50 dark:hover:bg-white/[0.08] transition-colors disabled:opacity-50"
             >
-              Cancel
+              {L.cancel}
             </button>
             <button
               onClick={handleConfirm}
@@ -213,7 +236,7 @@ export function ConfirmActionModal({
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
-                  Executing...
+                  {L.executing}
                 </span>
               ) : (
                 config.actionLabel

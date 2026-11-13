@@ -50,6 +50,7 @@ const AnalyticsHub = lazy(() => import("../components/AnalyticsHub").then(m => (
 const HonorRoll = lazy(() => import("../components/HonorRoll").then(m => ({ default: m.HonorRoll })));
 const SuperAdminControlPanel = lazy(() => import("../components/SuperAdminControlPanel").then(m => ({ default: m.SuperAdminControlPanel })));
 const InactiveBacklogRadar = lazy(() => import("../components/InactiveBacklogRadar").then(m => ({ default: m.InactiveBacklogRadar })));
+const PaymentRequestsTab = lazy(() => import("../components/PaymentRequestsTab").then(m => ({ default: m.PaymentRequestsTab })));
 
 const TabFallback = () => (
   <div className="flex items-center justify-center py-12">
@@ -84,6 +85,7 @@ const MemoizedAnalyticsHub = memo(AnalyticsHub);
 const MemoizedHonorRoll = memo(HonorRoll);
 const MemoizedSuperAdminControlPanel = memo(SuperAdminControlPanel);
 const MemoizedInactiveBacklogRadar = memo(InactiveBacklogRadar);
+const MemoizedPaymentRequestsTab = memo(PaymentRequestsTab);
 
 export function AdminDashboard() {
   const navigate = useNavigate();
@@ -111,7 +113,7 @@ export function AdminDashboard() {
       "students", "appeals", "student_bans", "enrollments",
       "analytics", "page_management", "global_banner",
       "admin_management", "super_analytics", "security", "secret_room",
-      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog"
+      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog", "payment_requests"
     ];
     if (tabParam && validTabs.includes(tabParam)) {
       return tabParam;
@@ -313,6 +315,14 @@ export function AdminDashboard() {
         ) : (
           <div className="p-8 text-center text-gray-500">
             {language === "ar" ? "ليس لديك صلاحية للوصول إلى التحقق من المدفوعات" : "You don't have permission to access payment verifications"}
+          </div>
+        );
+      case "payment_requests":
+        return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
+          <MemoizedPaymentRequestsTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            {language === "ar" ? "ليس لديك صلاحية للوصول إلى طلبات الدفع" : "You don't have permission to access payment requests"}
           </div>
         );
       case "analytics":

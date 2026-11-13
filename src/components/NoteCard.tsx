@@ -202,7 +202,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               className="text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
             >
               <Play className="w-4 h-4 mr-2" />
-              {language === 'ar' ? 'شاهد في هذا الوقت' : 'Watch at this time'}
+              {language === 'ar' ? 'شاهد في ده الوقت' : 'Watch at this time'}
             </Button>
 
             <div className="flex items-center gap-1">

@@ -159,7 +159,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
       window.location.href = "/";
     } catch (err) {
       console.error("Error updating profile:", err);
-      setError(language === "ar" ? "حدث خطأ أثناء الحفظ. يرجى المحاولة مرة أخرى." : "An error occurred while saving. Please try again.");
+      setError(language === "ar" ? "حصلت مشكلة أثناء الحفظ. جرّب مرة أخرى." : "An error occurred while saving. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -200,8 +200,8 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
             </h2>
             <p className="text-slate-600 text-sm leading-relaxed">
               {step === "system"
-                ? (language === "ar" ? "اختر النظام الدراسي الخاص بك" : "Select your academic system")
-                : (language === "ar" ? "اختر سنتك الدراسية" : "Select your academic year")}
+                ? (language === "ar" ? "اختار النظام الدراسي الخاص بك" : "Select your academic system")
+                : (language === "ar" ? "اختار سنتك الدراسية" : "Select your academic year")}
             </p>
           </div>
 
@@ -327,18 +327,18 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                       className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
                     />
-                    {language === "ar" ? "جارٍ الحفظ..." : "Saving..."}
+                    {language === "ar" ? "بن الحفظ..." : "Saving..."}
                   </>
                 ) : (
                   <>
-                    {language === "ar" ? "ابدأ التعلم الآن" : "Start Learning Now"}
+                    {language === "ar" ? "ابدأ التعلم دلوقتي" : "Start Learning Now"}
                     <ArrowRight className="w-5 h-5" />
                   </>
                 )}
               </motion.button>
 
               <p className="text-xs text-slate-500 text-center mt-2">
-                {language === "ar" ? "يمكنك تغيير اختياراتك لاحقاً من إعدادات ملفك الشخصي" : "You can change your selections later from your profile settings"}
+                {language === "ar" ? "تقدر تغيير اختياراتك بعدين من إعدادات حسابك" : "You can change your selections later from your profile settings"}
               </p>
             </form>
           </div>

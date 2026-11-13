@@ -61,7 +61,7 @@ export function GlobalAnnouncementBanner() {
           <button
             onClick={() => setDismissed(true)}
             className="p-1.5 rounded-lg bg-white/60 hover:bg-white text-slate-400 hover:text-blue-600 transition-colors shrink-0"
-            aria-label={language === "ar" ? "إغلاق الإعلان" : "Dismiss announcement"}
+            aria-label={language === "ar" ? "اقفل الإعلان" : "Dismiss announcement"}
           >
             <X className="w-4 h-4" />
           </button>

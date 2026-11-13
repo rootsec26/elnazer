@@ -16,12 +16,34 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Missing Supabase environment variables. Please check your .env files.');
 }
 
+// Dispatched on window when any Supabase call is rejected by RLS
+// (SQLSTATE 42501 / "row-level security" / "permission denied").
+// useBanGuard listens for it, re-checks the ban status and redirects
+// to /banned — this is how a mid-session ban is enforced in the UI.
+export const BAN_POLICY_VIOLATION_EVENT = 'supabase:ban-policy-violation';
+
+const banAwareFetch: typeof fetch = async (input, init) => {
+  const response = await fetch(input, init);
+  try {
+    if (response.status === 401 || response.status === 403) {
+      const body = await response.clone().text();
+      if (/row.level security|42501|permission denied/i.test(body)) {
+        window.dispatchEvent(new CustomEvent(BAN_POLICY_VIOLATION_EVENT));
+      }
+    }
+  } catch {
+    // Never let the interceptor break a request
+  }
+  return response;
+};
+
 // Create Supabase client using @supabase/ssr's createBrowserClient.
 // This stores auth sessions in COOKIES (not localStorage), which is required
 // for the Edge Middleware (middleware.ts) to see authenticated users.
 // The middleware uses createServerClient from @supabase/ssr which reads cookies,
 // so both client and server must use the same cookie-based session storage.
 export const supabase: SupabaseClient = createBrowserClient(supabaseUrl, supabaseAnonKey, {
+  global: { fetch: banAwareFetch },
   cookieOptions: {
     name: 'sb',
     domain: undefined,

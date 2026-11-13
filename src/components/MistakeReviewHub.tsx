@@ -144,7 +144,7 @@ export function MistakeReviewHub() {
           <CheckCircle className="w-8 h-8 text-emerald-500" />
         </div>
         <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-          {language === "ar" ? "رائع! لا توجد أخطاء معلقة." : "Awesome! You have zero pending mistakes."}
+          {language === "ar" ? "رائع! مفيش أخطاء معلقة." : "Awesome! You have zero pending mistakes."}
         </h3>
         <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto">
           {language === "ar" ? "واصل العمل الممتاز! معرفتك تزداد قوة يوماً بعد يوم." : "Keep up the flawless work! Your knowledge is getting stronger every day."}
@@ -208,11 +208,11 @@ export function MistakeReviewHub() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">
-                    {mistake.question_text || (language === "ar" ? "نص السؤال غير متاح" : "Question text unavailable")}
+                    {mistake.question_text || (language === "ar" ? "نص السؤال مش متاح" : "Question text unavailable")}
                   </p>
                   {!mistake.question_text && (
                     <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
-                      {language === "ar" ? "تعذر تحميل السؤال الأصلي." : "The original question could not be loaded."}
+                      {language === "ar" ? "معرفناش نحمّل السؤال الأصلي." : "The original question could not be loaded."}
                     </p>
                   )}
                 </div>

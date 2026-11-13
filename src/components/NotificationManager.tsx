@@ -195,7 +195,7 @@ export function NotificationPrompt() {
             onClick={handleDeny}
             className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 text-sm font-medium py-2 px-4"
           >
-            {language === "ar" ? "لاحقاً" : "Later"}
+            {language === "ar" ? "بعدين" : "Later"}
           </button>
         </div>
       </div>
@@ -274,7 +274,7 @@ Or click the bell icon again to try again.`;
         // Test notifications
         sendNotification(language === "ar" ? "اختبار الإشعارات" : "Notification Test", {
           body: language === "ar"
-            ? "هذا إشعار تجريبي من الناظر"
+            ? "ده إشعار تجريبي من الناظر"
             : "This is a test notification from Al-Nazir",
           tag: "test-notification",
         });
@@ -287,14 +287,14 @@ Or click the bell icon again to try again.`;
   };
 
   const getTitle = () => {
-    if (isLoading) return language === "ar" ? "جاري طلب الإذن..." : "Requesting permission...";
+    if (isLoading) return language === "ar" ? "بطلب الإذن..." : "Requesting permission...";
     if (permission === "granted")
       return language === "ar"
         ? "الإشعارات مفعّلة - اضغط للاختبار"
         : "Notifications enabled - Click to test";
     if (permission === "denied")
       return language === "ar"
-        ? "تم حظر الإشعارات - اضغط لإعادة المحاولة"
+        ? "تم حظر الإشعارات - اضغط لجرّب تاني"
         : "Notifications blocked - Click to try again";
     return language === "ar" ? "اضغط لتفعيل الإشعارات" : "Click to enable notifications";
   };
@@ -397,7 +397,7 @@ export function NotificationSettings() {
       title: language === 'ar' ? 'ملخصات جديدة' : 'New Summaries',
       description:
         language === 'ar'
-          ? 'احصل على تنبيه عند إضافة مواد دراسية جديدة'
+          ? 'احصل على تنبيه عند ضيف مواد دراسية جديدة'
           : 'Get notified when new study materials are added',
       icon: FileText,
       bgColor: 'bg-blue-50/50',
@@ -423,7 +423,7 @@ export function NotificationSettings() {
       title: language === 'ar' ? 'تذكيرات الاختبارات' : 'Quiz Reminders',
       description:
         language === 'ar'
-          ? 'تذكيرات بالاختبارات والامتحانات القادمة'
+          ? 'تذكيرات بالاختبارات الجاية'
           : 'Reminders for upcoming quizzes and exams',
       icon: Clock,
       bgColor: 'bg-purple-50/50',
@@ -433,10 +433,10 @@ export function NotificationSettings() {
     },
     {
       key: 'appeals' as const,
-      title: language === 'ar' ? 'الاستئنافات والدعم' : 'Appeals & Support',
+      title: language === 'ar' ? 'التظلّمات والدعم' : 'Appeals & Support',
       description:
         language === 'ar'
-          ? 'تحديثات حول تذاكر الدعم والاستئنافات'
+          ? 'تحديثات حول تذاكر الدعم والتظلّمات'
           : 'Updates on your support tickets and appeals',
       icon: MessageSquare,
       bgColor: 'bg-emerald-50/50',
@@ -492,7 +492,7 @@ export function NotificationSettings() {
             </h4>
             <p className="text-sm text-slate-500">
               {permission === 'granted'
-                ? language === 'ar' ? 'أنت تتلقى الإشعارات' : 'You are receiving notifications'
+                ? language === 'ar' ? 'إنت تتلقى الإشعارات' : 'You are receiving notifications'
                 : language === 'ar' ? 'فعّل للحصول على التحديثات' : 'Enable to get updates'}
             </p>
           </div>
@@ -504,7 +504,7 @@ export function NotificationSettings() {
               await requestPermission();
             } else {
               alert(language === 'ar'
-                ? `لتعطيل الإشعارات، يرجى استخدام إعدادات المتصفح:
+                ? `لتعطيل الإشعارات، استخدم إعدادات المتصفح:
 
 كروم: انقر على أيقونة القفل في شريط العنوان ← إعدادات الموقع ← الإشعارات
 فايرفوكس: انقر على أيقونة القفل ← الأذونات ← الإشعارات

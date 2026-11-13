@@ -20,7 +20,7 @@ const COLOR_AR: Record<string, string> = {
 };
 
 const TEMPLATE_AR: Record<string, { label: string; text: string }> = {
-  'Key Point': { label: 'نقطة أساسية', text: 'نقطة أساسية يجب تذكرها: ' },
+  'Key Point': { label: 'نقطة أساسية', text: 'نقطة أساسية لازم تذكرها: ' },
   'Question': { label: 'سؤال', text: 'سؤال: ' },
   'Important': { label: 'مهم', text: 'مهم: ' },
   'Idea': { label: 'فكرة', text: 'فكرة: ' },
@@ -230,7 +230,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                     </motion.div>
                     <h2 className="text-xl font-bold text-white">
                       {language === 'ar'
-                        ? (existingNote ? 'تعديل الملاحظة' : 'إضافة ملاحظة')
+                        ? (existingNote ? 'تعديل الملاحظة' : 'ضيف ملاحظة')
                         : (existingNote ? 'Edit Note' : 'Add Note')}
                     </h2>
                   </div>
@@ -256,7 +256,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                   {formattedTimestamp}
                 </Badge>
                 <span className="text-xs text-gray-500">
-                  {language === 'ar' ? 'ستُحفظ الملاحظة عند هذا التوقيت' : 'Note will be saved at this timestamp'}
+                  {language === 'ar' ? 'ستُحفظ الملاحظة عند ده التوقيت' : 'Note will be saved at this timestamp'}
                 </span>
               </motion.div>
             </div>
@@ -395,7 +395,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       variant="outline"
                       className="border-gray-700 text-gray-300 hover:bg-gray-800"
                     >
-                      {language === 'ar' ? 'إضافة' : 'Add'}
+                      {language === 'ar' ? 'ضيف' : 'Add'}
                     </Button>
                   </div>
                 </div>

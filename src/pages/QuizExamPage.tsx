@@ -63,7 +63,7 @@ function QuizExamContent() {
   useEffect(() => {
     const loadQuiz = async () => {
       if (!quizId) {
-        setError(language === "ar" ? "لم يتم توفير معرّف الاختبار" : "No quiz ID provided");
+        setError(language === "ar" ? "لسه ما توفير معرّف الاختبار" : "No quiz ID provided");
         setLoading(false);
         return;
       }
@@ -72,7 +72,7 @@ function QuizExamContent() {
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       if (!uuidRegex.test(quizId)) {
         console.error("[QuizExam] Invalid quiz_id format:", quizId);
-        setError(language === "ar" ? "صيغة معرّف الاختبار غير صالحة. يرجى التحقق من الرابط والمحاولة مرة أخرى." : "Invalid quiz ID format. Please check the link and try again.");
+        setError(language === "ar" ? "صيغة معرّف الاختبار مش صحة. تأكد من الرابط والمحاولة تاني." : "Invalid quiz ID format. Please check the link and try again.");
         setLoading(false);
         return;
       }
@@ -90,21 +90,21 @@ function QuizExamContent() {
           
           // Provide specific error messages based on error code
           if (quizError.code === 'PGRST116') {
-            throw new Error(language === "ar" ? "لم يتم العثور على الاختبار. ربما تم حذفه أو ليس لديك صلاحية الوصول." : "Quiz not found. It may have been deleted or you don't have access.");
+            throw new Error(language === "ar" ? "ملقيناش الاختبار. ربما اتمسحه أو معندكش صلاحية الوصول." : "Quiz not found. It may have been deleted or you don't have access.");
           } else if (quizError.code === '42501' || quizError.message?.includes('row-level security')) {
-            throw new Error(language === "ar" ? "ليس لديك صلاحية الوصول إلى هذا الاختبار. يرجى التواصل مع مدرسك." : "You don't have permission to access this quiz. Please contact your instructor.");
+            throw new Error(language === "ar" ? "معندكش صلاحية تدخل الاختبار ده. كلم مدرّسك." : "You don't have permission to access this quiz. Please contact your instructor.");
           } else {
-            throw new Error(language === "ar" ? `فشل تحميل الاختبار: ${quizError.message}` : `Failed to load quiz: ${quizError.message}`);
+            throw new Error(language === "ar" ? `معرفناش نحمّل الاختبار: ${quizError.message}` : `Failed to load quiz: ${quizError.message}`);
           }
         }
 
         if (!quiz) {
-          throw new Error(language === "ar" ? "لم يتم العثور على الاختبار أو ليس لديك صلاحية للاطلاع عليه" : "Quiz not found or you don't have permission to view it");
+          throw new Error(language === "ar" ? "ملقيناش الاختبار أو معندكش صلاحية للاطلاع عليه" : "Quiz not found or you don't have permission to view it");
         }
 
         // Allow admins to view draft/inactive quizzes for preview
         if (quiz.status !== "active" && !isAdmin) {
-          throw new Error(language === "ar" ? "هذا الاختبار غير نشط حالياً. يرجى العودة لاحقاً." : "This quiz is not currently active. Please check back later.");
+          throw new Error(language === "ar" ? "الاختبار ده مش شغال دلوقتي. ارجع بعدين." : "This quiz is not currently active. Please check back later.");
         }
 
         // Check attempt limit if max_attempts is set
@@ -158,14 +158,14 @@ function QuizExamContent() {
           
           // Provide specific error messages based on error code
           if (questionsError.code === '42501' || questionsError.message?.includes('row-level security')) {
-            throw new Error(language === "ar" ? "ليس لديك صلاحية الوصول إلى أسئلة الاختبار. يرجى التواصل مع مدرسك." : "You don't have permission to access quiz questions. Please contact your instructor.");
+            throw new Error(language === "ar" ? "معندكش صلاحية تشوف أسئلة الاختبار. كلم مدرّسك." : "You don't have permission to access quiz questions. Please contact your instructor.");
           } else {
-            throw new Error(language === "ar" ? `فشل تحميل الأسئلة: ${questionsError.message}` : `Failed to load questions: ${questionsError.message}`);
+            throw new Error(language === "ar" ? `معرفناش نحمّل الأسئلة: ${questionsError.message}` : `Failed to load questions: ${questionsError.message}`);
           }
         }
 
         if (!questionsData || questionsData.length === 0) {
-          throw new Error(language === "ar" ? "هذا الاختبار لا يحتوي على أسئلة بعد. يرجى العودة لاحقاً." : "This quiz has no questions yet. Please check back later.");
+          throw new Error(language === "ar" ? "الاختبار ده لسه مفيهوش أسئلة. ارجع بعدين." : "This quiz has no questions yet. Please check back later.");
         }
 
         setQuestions(questionsData);
@@ -178,7 +178,7 @@ function QuizExamContent() {
         setIsQuizActive(true);
       } catch (err: any) {
         console.error("[QuizExam] Load error:", err);
-        setError(err.message || (language === "ar" ? "فشل تحميل الاختبار" : "Failed to load quiz"));
+        setError(err.message || (language === "ar" ? "معرفناش نحمّل الاختبار" : "Failed to load quiz"));
       } finally {
         setLoading(false);
       }
@@ -466,7 +466,7 @@ function QuizExamContent() {
 
     if (!saved) {
       console.warn("[QuizExam] Attempt could not be persisted to the database.");
-      toast.error(language === "ar" ? "تعذر حفظ محاولتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى." : "We couldn't save your attempt. Please check your connection and try again.");
+      toast.error(language === "ar" ? "معرفناش نحفظ محاولتك. تأكد من اتصالك والمحاولة تاني." : "We couldn't save your attempt. Please check your connection and try again.");
     }
   }, [user, quizId, questions, state.answers, startTime, attemptId, showResults]);
 
@@ -476,7 +476,7 @@ function QuizExamContent() {
   // Handle time up - defined AFTER handleSubmitQuiz
   const handleTimeUp = useCallback(() => {
     if (submittingRef.current || showResults) return;
-    toast.error(language === "ar" ? "انتهى الوقت! جاري إرسال اختبارك..." : "Time's up! Submitting your quiz...");
+    toast.error(language === "ar" ? "انتهى الوقت! بنرسل اختبارك..." : "Time's up! Submitting your quiz...");
     handleSubmitQuiz();
   }, [handleSubmitQuiz, showResults]);
 
@@ -484,7 +484,7 @@ function QuizExamContent() {
   const handleReviewSubmit = useCallback(() => {
     if (submittingRef.current || showResults) return;
     const confirmed = window.confirm(
-      language === "ar" ? "هل أنت متأكد أنك تريد إرسال الاختبار؟ لن تتمكن من تغيير إجاباتك." : "Are you sure you want to submit the quiz? You won't be able to change your answers."
+      language === "ar" ? "متأكد إنك عايز إرسال الاختبار؟ مش هتقدر من تغيير إجاباتك." : "Are you sure you want to submit the quiz? You won't be able to change your answers."
     );
     if (confirmed) {
       handleSubmitQuiz();
@@ -494,7 +494,7 @@ function QuizExamContent() {
   // Handle exit
   const handleExit = useCallback(() => {
     const confirmed = window.confirm(
-      language === "ar" ? "هل أنت متأكد أنك تريد الخروج؟ سيتم فقدان تقدمك." : "Are you sure you want to exit? Your progress will be lost."
+      language === "ar" ? "متأكد إنك عايز الخروج؟ هيت فقدان تقدمك." : "Are you sure you want to exit? Your progress will be lost."
     );
     if (confirmed) {
       setIsQuizActive(false);
@@ -518,7 +518,7 @@ function QuizExamContent() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">{language === "ar" ? "جاري تحميل الاختبار..." : "Loading quiz..."}</p>
+          <p className="text-gray-600">{language === "ar" ? "بنحمّل الاختبار..." : "Loading quiz..."}</p>
         </div>
       </div>
     );
@@ -531,13 +531,13 @@ function QuizExamContent() {
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <AlertTriangle className="w-8 h-8 text-red-600" />
           </div>
-          <h2 className="text-xl font-bold text-gray-800 mb-2">{language === "ar" ? "خطأ" : "Error"}</h2>
+          <h2 className="text-xl font-bold text-gray-800 mb-2">{language === "ar" ? "غلط" : "Error"}</h2>
           <p className="text-gray-600 mb-6">{error}</p>
           <button
             onClick={() => navigate("/quizzes")}
             className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
           >
-            {language === "ar" ? "العودة إلى الاختبارات" : "Back to Quizzes"}
+            {language === "ar" ? "ارجع لـ الاختبارات" : "Back to Quizzes"}
           </button>
         </div>
       </div>
@@ -553,7 +553,7 @@ function QuizExamContent() {
           </div>
           <h2 className="text-xl font-bold text-gray-800 mb-2">{language === "ar" ? "تم الوصول إلى الحد الأقصى للمحاولات" : "Attempt Limit Reached"}</h2>
           <p className="text-gray-600 mb-4">
-            {language === "ar" ? "لقد استخدمت جميع المحاولات المسموحة" : "You have used all"} <span className="font-bold text-amber-600">{attemptBlocked.maxAttempts}</span> {language === "ar" ? "لهذا الاختبار." : `allowed attempt${attemptBlocked.maxAttempts !== 1 ? 's' : ''} for this quiz.`}
+            {language === "ar" ? "لقد استخدمت كل المحاولات المسموحة" : "You have used all"} <span className="font-bold text-amber-600">{attemptBlocked.maxAttempts}</span> {language === "ar" ? "لالاختبار ده." : `allowed attempt${attemptBlocked.maxAttempts !== 1 ? 's' : ''} for this quiz.`}
           </p>
           <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-gray-100 rounded-xl mb-6">
             <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">{language === "ar" ? "المحاولات" : "Attempts"}</span>
@@ -562,13 +562,13 @@ function QuizExamContent() {
             <span className="text-sm font-bold text-gray-700">{attemptBlocked.maxAttempts}</span>
           </div>
           <p className="text-gray-500 text-sm mb-6">
-            {language === "ar" ? "يرجى التواصل مع مدرسك إذا كنت تعتقد أن هذا خطأ." : "Please contact your instructor if you believe this is an error."}
+            {language === "ar" ? "كلم مدرّسك لو فاكر إن ده غلط." : "Please contact your instructor if you believe this is an error."}
           </p>
           <button
             onClick={() => navigate("/quizzes")}
             className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
           >
-            {language === "ar" ? "العودة إلى الاختبارات" : "Back to Quizzes"}
+            {language === "ar" ? "ارجع لـ الاختبارات" : "Back to Quizzes"}
           </button>
         </div>
       </div>

@@ -126,7 +126,7 @@ export const StudentNotebook: React.FC = () => {
 
   // Handle delete
   const handleDelete = useCallback(async (noteId: string) => {
-    if (window.confirm(language === 'ar' ? 'هل أنت متأكد أنك تريد حذف هذه الملاحظة؟' : 'Are you sure you want to delete this note?')) {
+    if (window.confirm(language === 'ar' ? 'متأكد إنك عايز تمسح دي الملاحظة؟' : 'Are you sure you want to delete this note?')) {
       await deleteNote(noteId, selectedCourse || undefined, selectedChapter || undefined);
     }
   }, [deleteNote, selectedCourse, selectedChapter, language]);
@@ -144,7 +144,7 @@ export const StudentNotebook: React.FC = () => {
       if (note.course_id && !courseMap.has(note.course_id)) {
         courseMap.set(note.course_id, {
           id: note.course_id,
-          name: note.course_name || (language === 'ar' ? 'كورس غير معروف' : 'Unknown Course')
+          name: note.course_name || (language === 'ar' ? 'كورس مش معروف' : 'Unknown Course')
         });
       }
     });
@@ -161,7 +161,7 @@ export const StudentNotebook: React.FC = () => {
         if (note.chapter_id && !chapterMap.has(note.chapter_id)) {
           chapterMap.set(note.chapter_id, {
             id: note.chapter_id,
-            name: note.chapter_name || (language === 'ar' ? 'فصل غير معروف' : 'Unknown Chapter')
+            name: note.chapter_name || (language === 'ar' ? 'فصل مش معروف' : 'Unknown Chapter')
           });
         }
       });
@@ -290,7 +290,7 @@ export const StudentNotebook: React.FC = () => {
                 />
                 <StatCard
                   icon={<Calendar className="w-5 h-5 text-emerald-400" />}
-                  label={language === 'ar' ? 'هذا الأسبوع' : 'This Week'}
+                  label={language === 'ar' ? 'ده الأسبوع' : 'This Week'}
                   value={stats.notes_this_week}
                   color="from-emerald-500/20 to-emerald-600/10"
                 />
@@ -329,7 +329,7 @@ export const StudentNotebook: React.FC = () => {
             <Input
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              placeholder={language === 'ar' ? 'ابحث في ملاحظاتك...' : 'Search your notes...'}
+              placeholder={language === 'ar' ? 'دوّر في ملاحظاتك...' : 'Search your notes...'}
               className="pl-12 pr-4 py-6 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 text-lg focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
             />
             {searchQuery && (
@@ -423,13 +423,13 @@ export const StudentNotebook: React.FC = () => {
             </motion.div>
             <h3 className="text-2xl font-semibold text-white mb-2">
               {searchQuery 
-                ? (language === 'ar' ? 'لا توجد ملاحظات مطابقة' : 'No notes found')
+                ? (language === 'ar' ? 'مفيش ملاحظات مطابقة' : 'No notes found')
                 : (language === 'ar' ? 'دفترك فارغ' : 'Your notebook is empty')}
             </h3>
             <p className="text-gray-400 max-w-md mx-auto">
               {searchQuery 
                 ? (language === 'ar' ? 'جرّب مصطلح بحث مختلف أو امسح عوامل التصفية' : 'Try a different search term or clear the filters')
-                : (language === 'ar' ? 'ابدأ بمشاهدة الفيديوهات وأضف ملاحظات في اللحظات المهمة. ستظهر ملاحظاتك هنا منظمة حسب الكورس.' : 'Start watching videos and add notes at important moments. Your notes will appear here organized by course.')}
+                : (language === 'ar' ? 'ابدأ بمشاهدة الفيديوهات وأضف ملاحظات في اللحظات المهمة. هتظهر ملاحظاتك هنا منظمة حسب الكورس.' : 'Start watching videos and add notes at important moments. Your notes will appear here organized by course.')}
             </p>
             {searchQuery && (
               <Button
@@ -452,7 +452,7 @@ export const StudentNotebook: React.FC = () => {
               </p>
               <div className="flex items-center gap-2 text-sm text-gray-500">
                 <Sparkles className="w-4 h-4" />
-                {language === 'ar' ? 'انقر على أي ملاحظة للانتقال إلى تلك اللحظة في الفيديو' : 'Click any note to jump to that moment in the video'}
+                {language === 'ar' ? 'انقر على أي ملاحظة للانتقال إلى دي اللحظة في الفيديو' : 'Click any note to jump to that moment in the video'}
               </div>
             </div>
 

@@ -17,7 +17,7 @@ export default function AuthCallbackPage() {
   const { language, dir } = useLanguage();
   const [status, setStatus] = useState(
     language === "ar"
-      ? "جاري إكمال تسجيل الدخول..."
+      ? "بنكمّل تسجيل الدخول..."
       : "Completing your sign-in..."
   );
   const completedRef = useRef(false);
@@ -36,7 +36,7 @@ export default function AuthCallbackPage() {
 
       setStatus(
         language === "ar"
-          ? "اكتمل تسجيل الدخول. جاري إعادة التوجيه..."
+          ? "اكتمل تسجيل الدخول. بنعيدك..."
           : "Sign-in complete. Redirecting..."
       );
 
@@ -175,7 +175,7 @@ export default function AuthCallbackPage() {
       if (mode === "signin" && !exists) {
         setStatus(
           language === "ar"
-            ? "الحساب غير موجود. جاري تحويلك لإنشاء حساب جديد..."
+            ? "الحساب غير موجود. بحوّلك لإنشاء حساب جديد..."
             : "Account not found. Redirecting to sign up..."
         );
         try {
@@ -193,7 +193,7 @@ export default function AuthCallbackPage() {
       if (mode === "signup" && exists) {
         setStatus(
           language === "ar"
-            ? "لديك حساب بالفعل على المنصة. جاري تحويلك لصفحة تسجيل الدخول..."
+            ? "لديك حساب بالفعل على المنصة. بحوّلك لصفحة تسجيل الدخول..."
             : "An account with this email already exists. Redirecting to sign in..."
         );
         try {
@@ -266,7 +266,7 @@ export default function AuthCallbackPage() {
         <p className="text-lg font-semibold text-amber-900">{status}</p>
         <p className="text-sm text-amber-700/70">
           {language === "ar"
-            ? "سيتم إعادة توجيهك تلقائياً."
+            ? "هيت إعادة توجيهك تلقائياً."
             : "This page will redirect you automatically."}
         </p>
       </div>

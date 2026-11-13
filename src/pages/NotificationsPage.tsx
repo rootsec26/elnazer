@@ -84,7 +84,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
 
-    if (minutes < 1) return language === 'ar' ? 'الآن' : 'Just now';
+    if (minutes < 1) return language === 'ar' ? 'دلوقتي' : 'Just now';
     if (minutes < 60) {
       if (language === 'ar') {
         if (minutes === 1) return 'قبل دقيقة واحدة';
@@ -177,8 +177,8 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
             </h1>
             <p className="text-slate-500 text-sm">
               {unreadCount > 0 
-                ? (language === 'ar' ? `${unreadCount} إشعارات غير مقروءة` : `${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}`)
-                : (language === 'ar' ? 'تم قراءة جميع الإشعارات' : 'All notifications read')}
+                ? (language === 'ar' ? `${unreadCount} إشعارات مش مقروءة` : `${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}`)
+                : (language === 'ar' ? 'تم قراءة كل الإشعارات' : 'All notifications read')}
             </p>
           </div>
         </div>
@@ -243,7 +243,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
         {loading ? (
           <div className="p-12 text-center bg-white/80 border border-amber-100/80 shadow-sm rounded-3xl">
             <div className="w-12 h-12 border-2 border-amber-300 border-t-amber-500 rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-slate-500">{language === 'ar' ? 'جاري تحميل الإشعارات...' : 'Loading notifications...'}</p>
+            <p className="text-slate-500">{language === 'ar' ? 'بنحمّل الإشعارات...' : 'Loading notifications...'}</p>
           </div>
         ) : filteredNotifications.length === 0 ? (
           <div className="p-12 text-center bg-white/80 border border-amber-100/80 shadow-sm rounded-3xl">
@@ -252,13 +252,13 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
             </div>
             <h3 className="text-lg font-semibold text-slate-700 mb-2">
               {searchQuery 
-                ? (language === 'ar' ? 'لا توجد نتائج بحث' : 'No search results')
-                : (language === 'ar' ? 'لا توجد إشعارات' : 'No notifications')}
+                ? (language === 'ar' ? 'مفيش نتائج بحث' : 'No search results')
+                : (language === 'ar' ? 'مفيش إشعارات' : 'No notifications')}
             </h3>
             <p className="text-slate-400 text-sm">
               {searchQuery 
                 ? (language === 'ar' ? 'جرّب كلمات بحث مختلفة' : 'Try different search terms')
-                : (language === 'ar' ? 'ستظهر الإشعارات الجديدة هنا' : 'New notifications will appear here')}
+                : (language === 'ar' ? 'هتظهر الإشعارات الجديدة هنا' : 'New notifications will appear here')}
             </p>
           </div>
         ) : (

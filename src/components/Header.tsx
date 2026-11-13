@@ -6,6 +6,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 import PlatformQRCodeModal from "../components/PlatformQRCodeModal";
 import { NotificationBell } from "./NotificationBell";
+import { useBanRestriction } from "./BanAllowlistGuard";
 import { 
   Globe, 
   QrCode, 
@@ -23,6 +24,8 @@ interface NavbarProps {
 
 export const Header: React.FC<NavbarProps> = () => {
   const { user, isAdmin, adminRole, signOut } = useAuth();
+  const { isBanned } = useBanRestriction();
+  const accountRestricted = !!user && isBanned;
   const { language, dir, toggleLanguage, t, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
@@ -68,6 +71,8 @@ export const Header: React.FC<NavbarProps> = () => {
           <Link to="/" className={isActiveTab("/") ? "px-3 py-1.5 text-xs font-bold rounded-xl bg-white text-slate-900 shadow-sm" : "px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"}>
             {t("nav.home")}
           </Link>
+          {!accountRestricted && (
+            <>
           <Link to="/news" className={isActiveTab("/news") ? "px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm" : "px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"}>
             {t("nav.news")}
           </Link>
@@ -84,14 +89,18 @@ export const Header: React.FC<NavbarProps> = () => {
             <Trophy className="w-3.5 h-3.5 text-amber-500"/>
             {t("nav.leaderboard")}
           </Link>
+            </>
+          )}
         </nav>
 
         {/* ACTION BADGES & USER CONTROLS (lg+) */}
         <div className="hidden lg:flex items-center gap-2 shrink-0">
-          {/* Summaries link - visible to all */}
-          <Link to="/summaries" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-xs font-bold hover:bg-amber-100 transition">
-            <span className="underline underline-offset-2">{t("nav.summaries")}</span>
-          </Link>
+          {/* Summaries link - visible to all (hidden for restricted accounts) */}
+          {!accountRestricted && (
+            <Link to="/summaries" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-xs font-bold hover:bg-amber-100 transition">
+              <span className="underline underline-offset-2">{t("nav.summaries")}</span>
+            </Link>
+          )}
 
           {/* Language toggle - visible to all */}
           <button 
@@ -104,6 +113,21 @@ export const Header: React.FC<NavbarProps> = () => {
 
           {user ? (
             <>
+              {accountRestricted ? (
+                <>
+                  <Link
+                    to="/banned"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 transition"
+                  >
+                    <ShieldAlert className="w-3.5 h-3.5"/>
+                    <span>{language === "ar" ? "حسابك مقيّد" : "Account restricted"}</span>
+                  </Link>
+                  <button onClick={signOut} className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition" title={language === "ar" ? "تسجيل الخروج" : "Logout"}>
+                    <LogOut className="w-4 h-4"/>
+                  </button>
+                </>
+              ) : (
+                <>
               {/* QR CODE MODAL TRIGGER */}
               <button className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition" onClick={() => setIsQrModalOpen(true)}>
                 <QrCode className="w-4 h-4"/>
@@ -133,6 +157,8 @@ export const Header: React.FC<NavbarProps> = () => {
               <button onClick={signOut} className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition">
                 <LogOut className="w-4 h-4"/>
               </button>
+                </>
+              )}
             </>
           ) : (
             <>
@@ -162,6 +188,8 @@ export const Header: React.FC<NavbarProps> = () => {
             <Link to="/" className={isActiveTab("/") ? "p-2.5 rounded-xl bg-slate-100 font-bold text-slate-900 text-sm" : "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm"}>
               {t("nav.home")}
             </Link>
+            {!accountRestricted && (
+              <>
             <Link to="/news" className={isActiveTab("/news") ? "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm" : "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm"}>
               {t("nav.news")}
             </Link>
@@ -174,9 +202,20 @@ export const Header: React.FC<NavbarProps> = () => {
             <Link to="/summaries" className={isActiveTab("/summaries") ? "p-2.5 rounded-xl bg-slate-100 font-bold text-slate-900 text-sm" : "p-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 text-sm"}>
               {t("nav.summaries")}
             </Link>
+              </>
+            )}
           </div>
 
-          {user && (
+          {user && accountRestricted && (
+            <div className="flex flex-col gap-2 pt-2 border-t border-slate-100">
+              <Link to="/banned" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 bg-red-500/10 text-red-700 font-bold rounded-2xl hover:bg-red-500/20 transition-all text-sm">
+                <ShieldAlert className="w-5 h-5 text-red-600"/>
+                <span>{language === 'ar' ? 'حسابك مقيّد — عرض التفاصيل' : 'Account restricted — view details'}</span>
+              </Link>
+            </div>
+          )}
+
+          {user && !accountRestricted && (
             <div className="flex flex-col gap-2 pt-2 border-t border-slate-100">
               {(adminRole === 'super_admin' || adminRole === 'admin' || isAdmin) && (
                 <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 bg-amber-500/10 text-amber-700 font-bold rounded-2xl hover:bg-amber-500/20 transition-all text-sm">

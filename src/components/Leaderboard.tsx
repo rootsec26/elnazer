@@ -94,7 +94,7 @@ const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
           <span className="text-xs text-gray-300 mb-1">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-lg font-bold text-gray-200">{second?.score?.toLocaleString() || '-'}</span>
         </div>
-        <p className="mt-2 text-sm text-gray-300 truncate max-w-[80px]">{second?.display_name || (language === "ar" ? "غير محدد" : 'TBD')}</p>
+        <p className="mt-2 text-sm text-gray-300 truncate max-w-[80px]">{second?.display_name || (language === "ar" ? "مش محدد" : 'TBD')}</p>
       </motion.div>
 
       {/* 1st Place */}
@@ -131,7 +131,7 @@ const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
           <span className="text-xs text-yellow-200 mb-1 relative z-10">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-2xl font-bold text-white relative z-10">{first?.score?.toLocaleString() || '-'}</span>
         </div>
-        <p className="mt-2 text-sm text-yellow-400 font-semibold truncate max-w-[100px]">{first?.display_name || (language === "ar" ? "غير محدد" : 'TBD')}</p>
+        <p className="mt-2 text-sm text-yellow-400 font-semibold truncate max-w-[100px]">{first?.display_name || (language === "ar" ? "مش محدد" : 'TBD')}</p>
       </motion.div>
 
       {/* 3rd Place */}
@@ -156,7 +156,7 @@ const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
           <span className="text-xs text-orange-200 mb-1">{language === "ar" ? "الدرجة" : "Score"}</span>
           <span className="text-lg font-bold text-orange-100">{third?.score?.toLocaleString() || '-'}</span>
         </div>
-        <p className="mt-2 text-sm text-orange-300 truncate max-w-[80px]">{third?.display_name || (language === "ar" ? "غير محدد" : 'TBD')}</p>
+        <p className="mt-2 text-sm text-orange-300 truncate max-w-[80px]">{third?.display_name || (language === "ar" ? "مش محدد" : 'TBD')}</p>
       </motion.div>
     </div>
   );
@@ -317,7 +317,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ studentId, onClose }) 
                     {listEntries.length === 0 && top3.length === 0 && (
                       <div className="text-center py-12 text-gray-500">
                         <Target className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                        <p>{language === "ar" ? "لا توجد ترتيبات بعد" : "No rankings available yet"}</p>
+                        <p>{language === "ar" ? "مفيش ترتيبات بعد" : "No rankings available yet"}</p>
                         <p className="text-sm mt-1">{language === "ar" ? "أكمل الاختبارات لتظهر في لوحة الصدارة" : "Complete quizzes to appear on the leaderboard"}</p>
                       </div>
                     )}
@@ -384,7 +384,7 @@ export const LeaderboardWidget: React.FC = () => {
           
           {leaderboard.length === 0 && (
             <div className="text-center py-6 text-gray-500 text-sm">
-              {language === "ar" ? "لا توجد بيانات" : "No data available"}
+              {language === "ar" ? "مفيش بيانات" : "No data available"}
             </div>
           )}
         </div>

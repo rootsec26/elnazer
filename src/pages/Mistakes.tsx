@@ -142,8 +142,8 @@ export default function Mistakes() {
         {filtered.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center border border-slate-100 space-y-3">
             <div className="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto text-2xl">🎉</div>
-            <h3 className="text-xl font-extrabold text-slate-800">{language === "ar" ? "رائع! لا توجد أخطاء معلقة" : "Awesome! No Pending Mistakes"}</h3>
-            <p className="text-slate-500 text-sm max-w-md mx-auto">{language === "ar" ? "لقد أجبت على جميع الأسئلة في هذه النافذة. واصل العمل الرائع!" : "You have cleared all questions in this view. Keep up the great work!"}</p>
+            <h3 className="text-xl font-extrabold text-slate-800">{language === "ar" ? "رائع! مفيش أخطاء معلقة" : "Awesome! No Pending Mistakes"}</h3>
+            <p className="text-slate-500 text-sm max-w-md mx-auto">{language === "ar" ? "لقد أجبت على كل الأسئلة في دي النافذة. واصل العمل الرائع!" : "You have cleared all questions in this view. Keep up the great work!"}</p>
           </div>
         ) : (
           filtered.map((item) => (
@@ -172,7 +172,7 @@ export default function Mistakes() {
 
 
                 <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 space-y-1">
-                  <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">{language === "ar" ? "الإجابة الصحيحة:" : "Correct Answer:"}</span>
+                  <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">{language === "ar" ? "الإجابة الصح:" : "Correct Answer:"}</span>
                   <p className="font-extrabold text-emerald-900 flex items-center gap-2">
                     <span>✅</span> {item.correctAnswer}
                   </p>

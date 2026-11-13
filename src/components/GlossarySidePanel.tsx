@@ -294,7 +294,7 @@ const TermDetailView: React.FC<{
           className="flex items-center gap-2 text-gray-400 hover:text-amber-400 transition-colors mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span className="text-sm">{language === 'ar' ? 'العودة إلى النتائج' : 'Back to results'}</span>
+          <span className="text-sm">{language === 'ar' ? 'ارجع لـ النتائج' : 'Back to results'}</span>
         </button>
 
         <div className="flex items-start justify-between">
@@ -446,7 +446,7 @@ const TermDetailView: React.FC<{
                 className="text-xs text-amber-400 hover:text-amber-300 transition-colors"
               >
                 {language === 'ar'
-                  ? (showNoteInput ? 'إلغاء' : noteText ? 'تعديل' : 'إضافة ملاحظة')
+                  ? (showNoteInput ? 'إلغاء' : noteText ? 'تعديل' : 'ضيف ملاحظة')
                   : (showNoteInput ? 'Cancel' : noteText ? 'Edit' : 'Add note')}
               </button>
             </div>
@@ -456,7 +456,7 @@ const TermDetailView: React.FC<{
                 <textarea
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
-                  placeholder={language === 'ar' ? 'أضف ملاحظاتك الشخصية حول هذا المصطلح...' : 'Add your personal notes about this term...'}
+                  placeholder={language === 'ar' ? 'أضف ملاحظاتك الشخصية حول ده المصطلح...' : 'Add your personal notes about this term...'}
                   className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white text-sm placeholder:text-gray-500 focus:border-amber-500/50 focus:outline-none resize-none"
                   rows={3}
                 />
@@ -484,7 +484,7 @@ const TermDetailView: React.FC<{
               </div>
             ) : (
               <p className="text-sm text-gray-500 italic">
-                {language === 'ar' ? 'لا توجد ملاحظات بعد. انقر على "إضافة ملاحظة" لإنشاء واحدة.' : 'No notes yet. Click "Add note" to create one.'}
+                {language === 'ar' ? 'مفيش ملاحظات بعد. انقر على "ضيف ملاحظة" لإنشاء واحدة.' : 'No notes yet. Click "Add note" to create one.'}
               </p>
             )}
           </div>
@@ -599,7 +599,7 @@ export const GlossarySidePanel: React.FC = () => {
                   ref={searchInputRef}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={language === 'ar' ? 'ابحث عن كلمة أو عبارة...' : 'Search for a word or phrase...'}
+                  placeholder={language === 'ar' ? 'دوّر على كلمة أو عبارة...' : 'Search for a word or phrase...'}
                   className="pl-10 pr-10 bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-500 focus:border-amber-500/50 focus:ring-amber-500/20"
                 />
                 {searchQuery && (
@@ -665,7 +665,7 @@ export const GlossarySidePanel: React.FC = () => {
                             <h3 className="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
                               <Search className="w-4 h-4" />
                               {language === 'ar'
-                                ? (isLoading ? 'جاري البحث...' : `النتائج (${searchResults.length})`)
+                                ? (isLoading ? 'بندوّر...' : `النتائج (${searchResults.length})`)
                                 : (isLoading ? 'Searching...' : `Results (${searchResults.length})`)}
                             </h3>
                             
@@ -690,7 +690,7 @@ export const GlossarySidePanel: React.FC = () => {
                             ) : (
                               <div className="text-center py-8 text-gray-500">
                                 <Search className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                                <p>{language === 'ar' ? 'لا توجد نتائج' : 'No results found'}</p>
+                                <p>{language === 'ar' ? 'مفيش نتائج' : 'No results found'}</p>
                                 <p className="text-sm mt-1">{language === 'ar' ? 'جرّب مصطلح بحث مختلف' : 'Try a different search term'}</p>
                               </div>
                             )}
@@ -702,7 +702,7 @@ export const GlossarySidePanel: React.FC = () => {
                           <>
                             <h3 className="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
                               <Clock className="w-4 h-4" />
-                              {language === 'ar' ? 'عمليات البحث الأخيرة' : 'Recent Searches'}
+                              {language === 'ar' ? 'آخر عمليات البحث' : 'Recent Searches'}
                             </h3>
                             <div className="space-y-2">
                               {history.slice(0, 5).map((item) => (
@@ -733,7 +733,7 @@ export const GlossarySidePanel: React.FC = () => {
                               {language === 'ar' ? 'مرحباً بك في المعجم الذكي' : 'Welcome to Smart Glossary'}
                             </h3>
                             <p className="text-sm text-gray-500 max-w-xs mx-auto">
-                              {language === 'ar' ? 'ابحث عن أي كلمة أو عبارة لعرض التعريفات والأمثلة والاستماع إلى النطق.' : 'Search for any word or expression to see definitions, examples, and hear pronunciation.'}
+                              {language === 'ar' ? 'دوّر على أي كلمة أو عبارة لعرض التعريفات والأمثلة والاستماع إلى النطق.' : 'Search for any word or expression to see definitions, examples, and hear pronunciation.'}
                             </p>
                             
                             {/* Quick Categories */}

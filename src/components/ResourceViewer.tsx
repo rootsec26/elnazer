@@ -37,7 +37,7 @@ export const ResourceViewer: React.FC<{
         .single();
       if (profile) {
         setStudentInfo({
-          name: profile.full_name || profile.email?.split('@')[0] || (language === 'ar' ? 'غير معروف' : 'Unknown'),
+          name: profile.full_name || profile.email?.split('@')[0] || (language === 'ar' ? 'مش معروف' : 'Unknown'),
           phone: profile.student_phone || '',
           email: profile.email || '',
         });

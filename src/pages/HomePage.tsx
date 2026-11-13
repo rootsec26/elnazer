@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Trophy,
   Headphones,
+  ShieldAlert,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Paper3DGlass } from "../components/ui/3d/Level3DGlassIcons";
@@ -35,6 +36,7 @@ import { FeatureCards } from "../components/FeatureCards";
 import { SummaryWithRatings } from "../types/database";
 import { normalizeAcademicLevel } from "../constants/academic";
 import { ChooseLevelSection } from "../components/home/ChooseLevelSection";
+import { useBanRestriction } from "../components/BanAllowlistGuard";
 
 interface HomePageProps {
   onNavigate: (page: string, id?: string) => void;
@@ -71,6 +73,8 @@ function FloatingBlobs() {
 function HomePage({ onNavigate }: HomePageProps) {
   const { language, t } = useLanguage();
   const { user, isAdmin } = useAuth();
+  const { isBanned } = useBanRestriction();
+  const restrictedHome = !!user && isBanned;
   const { summaries, editSummary, loading: summariesLoading } = useSummaries();
   const { subjects, loading: subjectsLoading } = useSubjects();
   const { trackSummaryClick } = useAnalytics();
@@ -296,6 +300,36 @@ function HomePage({ onNavigate }: HomePageProps) {
   return (
     <div className="space-y-8 bg-[#FAF8F5]">
         <FloatingBlobs />
+
+        {/* ── BAN RESTRICTION BANNER ── */}
+        {restrictedHome && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-3 text-center sm:text-start">
+              <div className="w-11 h-11 rounded-xl bg-red-100 flex items-center justify-center shrink-0">
+                <ShieldAlert className="w-6 h-6 text-red-600" />
+              </div>
+              <div>
+                <p className="font-bold text-red-900">
+                  {language === "ar" ? "حسابك مقيّد" : "Your account is restricted"}
+                </p>
+                <p className="text-sm text-red-700">
+                  {language === "ar"
+                    ? "تم تقييد وصولك إلى محتوى المنصة. تقدر مراجعة سبب الحظر وإرسال تماسك."
+                    : "Your access to platform content has been restricted. You can review the ban reason and submit an appeal."}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => onNavigate("banned")}
+              className="shrink-0 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition-colors"
+            >
+              {language === "ar" ? "عرض صفحة الحظر" : "View ban details"}
+            </button>
+          </div>
+        )}
+
+        {/* All interactive sections disabled for restricted accounts */}
+        <div className={restrictedHome ? "space-y-8 pointer-events-none opacity-60 select-none" : "space-y-8"}>
 
         {/* ── 3. TOP 4 QUICK FEATURE CARDS ── */}
         <FeatureCards />
@@ -652,6 +686,7 @@ function HomePage({ onNavigate }: HomePageProps) {
           onClose={() => setShowEditModal(false)}
           onSave={handleSaveSummary}
         />
+        </div>
     </div>
   );
 }

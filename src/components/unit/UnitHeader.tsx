@@ -45,7 +45,7 @@ export default function UnitHeader({ unitName, levelName, hasAccess }: UnitHeade
           {!hasAccess && (
             <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl">
               <Lock className="w-4 h-4 text-amber-400" />
-              <span className="text-amber-400 text-sm font-medium">{language === "ar" ? "محتوى متميز" : "Premium Content"}</span>
+              <span className="text-amber-400 text-sm font-medium">{language === "ar" ? "محتوى مميز" : "Premium Content"}</span>
             </div>
           )}
         </div>

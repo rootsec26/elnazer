@@ -70,7 +70,7 @@ export function MonthlyLeaderboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
               >
-                {language === "ar" ? "أفضل 10 طلاب مرتبة حسب متوسط أدائهم في الاختبارات هذا الشهر. اختر مرحلتك وشاهد موقعك بين زملائك." : "The top 10 students ranked by average quiz performance this month. Select your stage and see where you stand among your peers."}
+                {language === "ar" ? "أفضل 10 طلاب مرتبة حسب متوسط أدائهم في الاختبارات ده الشهر. اختار مرحلتك وشاهد موقعك بين زملائك." : "The top 10 students ranked by average quiz performance this month. Select your stage and see where you stand among your peers."}
               </motion.p>
             </div>
 

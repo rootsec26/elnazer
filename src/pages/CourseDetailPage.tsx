@@ -18,13 +18,10 @@ import {
   Award,
   Layers,
   ArrowRight,
-  Lock,
-  Key,
-  Smartphone,
 } from "lucide-react";
 import { CursorSpotlight } from "../components/CursorSpotlight";
 import { SmartInsightCard } from "../components/SmartInsightCard";
-import { Button } from "../components/ui";
+import { PaymentRequestForm } from "../components/PaymentRequestForm";
 
 // Device fingerprinting for single-device lock
 function generateDeviceFingerprint(): string {
@@ -80,8 +77,6 @@ export default function CourseDetailPage() {
 
   // Access control state
   const [hasCourseAccess, setHasCourseAccess] = useState(false);
-  const [accessCodeInput, setAccessCodeInput] = useState("");
-  const [redeemingCode, setRedeemingCode] = useState(false);
 
   const isInstructor = () => {
     if (!user || !course) return false;
@@ -92,8 +87,6 @@ export default function CourseDetailPage() {
       adminRole === "super_admin"
     );
   };
-
-  const [deviceMismatch, setDeviceMismatch] = useState(false);
 
   const checkCourseAccess = useCallback(async () => {
     if (!user || !courseId) {
@@ -142,8 +135,7 @@ export default function CourseDetailPage() {
       if (codeData) {
         // Code exists and is used by this user - check device lock
         if (codeData.device_id && codeData.device_id !== currentDeviceId) {
-          // Different device - block access
-          setDeviceMismatch(true);
+          // Different device - no access via this code
           setHasCourseAccess(false);
           return;
         }
@@ -262,37 +254,6 @@ export default function CourseDetailPage() {
     setContentItems(contentItemsList);
   }, [courseId]);
 
-  const handleRedeemCode = async () => {
-    if (!accessCodeInput.trim() || !course) return;
-    setRedeemingCode(true);
-    try {
-      const currentDeviceId = getDeviceId();
-      const { data, error } = await supabase.rpc("redeem_course_access_code", {
-        p_code: accessCodeInput.trim().toUpperCase(),
-        p_course_id: course.id,
-        p_device_id: currentDeviceId,
-        p_email: user?.email || null,
-      });
-      if (error) throw error;
-      if (data?.success) {
-        const toast = (await import("react-hot-toast")).default;
-        toast.success(data.message);
-        setAccessCodeInput("");
-        setDeviceMismatch(false);
-        setHasCourseAccess(true);
-      } else {
-        const toast = (await import("react-hot-toast")).default;
-        toast.error(data?.message || "Code is invalid or already used");
-      }
-    } catch (err) {
-      console.error("Error redeeming code:", err);
-      const toast = (await import("react-hot-toast")).default;
-      toast.error("Code is invalid or already used");
-    } finally {
-      setRedeemingCode(false);
-    }
-  };
-
   const filtered = {
     videos: contentItems.filter((c) => c.type === "video"),
     files: contentItems.filter((c) => c.type === "file"),
@@ -343,7 +304,7 @@ export default function CourseDetailPage() {
             {language === "ar" ? "الكورس غير موجود" : "Course Not Found"}
           </h1>
           <p className="text-gray-600 dark:text-gray-400">
-            {language === "ar" ? "الكورس المطلوب غير متاح أو تم إلغاؤه." : "The requested course is not available or has been cancelled."}
+            {language === "ar" ? "الكورس المطلوب مش متاح أو تم إلغاؤه." : "The requested course is not available or has been cancelled."}
           </p>
         </div>
       </div>
@@ -357,140 +318,15 @@ export default function CourseDetailPage() {
   // Admins/Super Admins bypass this completely
   if (!hasCourseAccess && !isAdminOrSuperAdmin && !isFreeCourse) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#0a0a1a] via-[#0d1117] to-[#111827] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 flex items-center justify-center p-4">
         <div className="max-w-lg w-full">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] border border-white/10 shadow-2xl">
-            <div className="absolute -top-20 -right-20 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl" />
-            <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl" />
-
-            <div className="relative z-10 p-8 text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-emerald-400/20 to-cyan-500/20 rounded-3xl flex items-center justify-center mx-auto mb-6 border border-emerald-500/30 shadow-lg shadow-emerald-500/20">
-                <Lock className="w-10 h-10 text-emerald-400" />
-              </div>
-
-              {deviceMismatch ? (
-                /* Device Mismatch Warning */
-                <>
-                  <div className="w-16 h-16 bg-gradient-to-br from-red-400/20 to-orange-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-red-500/30">
-                    <Smartphone className="w-8 h-8 text-red-400" />
-                  </div>
-                  <h2 className="text-2xl font-bold text-white mb-3 leading-relaxed">
-                    {language === "ar" ? "تم اكتشاف اختلاف في الجهاز" : "Device Mismatch Detected"}
-                  </h2>
-                  <p className="text-gray-400 text-sm mb-6 leading-relaxed">
-                    {language === "ar"
-                      ? "كود الوصول لهذا الكورس مقفل على جهاز مختلف. لأسباب أمنية، يمكن استخدام الكود فقط من الجهاز الأصلي الذي تم تفعيله عليه لأول مرة."
-                      : "This course access code is locked to a different device. For security reasons, the code can only be used from the original device where it was first redeemed."}
-                  </p>
-                  <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6">
-                    <p className="text-red-300/80 text-xs leading-relaxed">
-                      {language === "ar"
-                        ? "إذا كنت تعتقد أن هذا خطأ، يرجى التواصل مع الدعم الفني للمساعدة."
-                        : "If you believe this is an error, please contact technical support for assistance."}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-center gap-3">
-                    <a
-                      href="https://wa.me/201003157008"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 bg-[#25D366] hover:bg-[#1da851] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition-all"
-                    >
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                      </svg>
-                      WhatsApp {language === "ar" ? "الدعم" : "Support"}
-                    </a>
-                  </div>
-                </>
-              ) : (
-                /* Normal Paywall */
-                <>
-                  <h2 className="text-2xl font-bold text-white mb-4 leading-relaxed">
-                    {language === "ar"
-                      ? "للوصول إلى هذا الكورس، يرجى دفع رسوم الاشتراك"
-                      : "To access this course, please pay the subscription fee"}
-                  </h2>
-
-                  <div className="inline-block bg-white/5 rounded-2xl px-8 py-4 mb-6 border border-white/10">
-                    <p className="text-gray-400 text-sm mb-1">{language === "ar" ? "سعر الكورس" : "Course Price"}</p>
-                    <p className="text-3xl font-bold text-white">
-                      {course.price} <span className="text-lg text-emerald-400">{language === "ar" ? "ج.م" : "EGP"}</span>
-                    </p>
-                  </div>
-
-                  <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-2xl p-4 border border-amber-500/20 mb-6">
-                    <p className="text-amber-200/90 text-center leading-relaxed text-sm mb-3">
-                      {language === "ar" ? "للاستفسارات، يرجى التواصل مع الدعم الفني:" : "For details, please contact technical support:"}
-                    </p>
-                    <div className="flex items-center justify-center gap-3 mb-4">
-                      <span className="italic font-medium text-blue-400 tracking-wide text-base font-serif">
-                        Mr. Mido
-                      </span>
-                      <span className="text-amber-400/60">{language === "ar" ? "أو" : "or"}</span>
-                      <span className="italic font-medium text-blue-400 tracking-wide text-base font-serif">
-                        Ms. Nada
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-center gap-3">
-                      <a
-                        href="https://wa.me/201003157008"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 bg-[#25D366] hover:bg-[#1da851] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition-all"
-                      >
-                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                        </svg>
-                        {language === "ar" ? "واتساب" : "WhatsApp"}
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2 text-center">
-                        {language === "ar" ? "كود الوصول" : "Access Code"}
-                      </label>
-                      <input
-                        type="text"
-                        value={accessCodeInput}
-                        onChange={(e) => setAccessCodeInput(e.target.value.toUpperCase())}
-                        placeholder="XXXX-XXXX-XXXX"
-                        className="w-full p-4 bg-white/5 backdrop-blur-sm border border-white/20 text-white placeholder-gray-500 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-center font-mono text-lg tracking-widest transition-all"
-                        dir="ltr"
-                        maxLength={20}
-                      />
-                    </div>
-
-                    <Button
-                      onClick={handleRedeemCode}
-                      disabled={!accessCodeInput.trim() || redeemingCode}
-                      className="w-full bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-emerald-500/30 transition-all"
-                    >
-                      {redeemingCode ? (
-                        <span className="flex items-center justify-center gap-2">
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          {language === "ar" ? "جاري التحقق..." : "Verifying..."}
-                        </span>
-                      ) : (
-                        <span className="flex items-center justify-center gap-2">
-                          <Key className="w-4 h-4" />
-                          {language === "ar" ? "تفعيل الكود" : "Activate Code"}
-                        </span>
-                      )}
-                    </Button>
-
-                    <p className="text-xs text-gray-500 text-center">
-                      {language === "ar"
-                        ? "الكود مقفل على هذا الجهاز ولا يمكن استخدامه من جهاز آخر"
-                        : "The code is locked to this device and cannot be used from another device"}
-                    </p>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
+          <PaymentRequestForm
+            course={course}
+            user={user}
+            language={language}
+            dir={dir}
+            onAccessGranted={checkCourseAccess}
+          />
         </div>
       </div>
     );
@@ -518,7 +354,7 @@ export default function CourseDetailPage() {
               className="flex items-center gap-2 text-sm text-zinc-500 hover:text-amber-400 transition-colors mb-6 group"
             >
               <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
-              {language === "ar" ? "العودة للكورسات" : "Back to Courses"}
+              {language === "ar" ? "ارجع للكورسات" : "Back to Courses"}
             </button>
 
             <div className="flex items-center gap-4">
@@ -622,8 +458,8 @@ export default function CourseDetailPage() {
                 <div className="w-20 h-20 rounded-2xl bg-blue-500/5 border border-blue-500/10 flex items-center justify-center mb-4">
                   <Video className="w-10 h-10 text-blue-500/30" />
                 </div>
-                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لم يتم رفع فيديوهات بعد." : "No videos uploaded yet."}</p>
-                <p className="text-zinc-500 text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريباً." : "Check back soon for new content."}</p>
+                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لسه ما رفع فيديوهات بعد." : "No videos uploaded yet."}</p>
+                <p className="text-zinc-500 text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريب." : "Check back soon for new content."}</p>
               </div>
             )}
           </motion.div>
@@ -668,7 +504,7 @@ export default function CourseDetailPage() {
                     {f.description ? (
                       <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{f.description}</p>
                     ) : (
-                      <p className="text-zinc-500 text-sm italic">{language === "ar" ? "لم يتم تقديم وصف." : "No description provided."}</p>
+                      <p className="text-zinc-500 text-sm italic">{language === "ar" ? "لسه ما تقديم وصف." : "No description provided."}</p>
                     )}
                     <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
                       <button
@@ -700,8 +536,8 @@ export default function CourseDetailPage() {
                 <div className="w-20 h-20 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 flex items-center justify-center mb-4">
                   <FileText className="w-10 h-10 text-emerald-500/30" />
                 </div>
-                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لم يتم رفع ملفات بعد." : "No files uploaded yet."}</p>
-                <p className="text-zinc-500 text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريباً." : "Check back soon for new content."}</p>
+                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لسه ما رفع ملفات بعد." : "No files uploaded yet."}</p>
+                <p className="text-zinc-500 text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريب." : "Check back soon for new content."}</p>
               </div>
             )}
           </motion.div>
@@ -765,8 +601,8 @@ export default function CourseDetailPage() {
                 <div className="w-20 h-20 rounded-2xl bg-amber-500/5 border border-amber-500/10 flex items-center justify-center mb-4">
                   <Award className="w-10 h-10 text-amber-500/30" />
                 </div>
-                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لم يتم ربط اختبارات بعد." : "No quizzes linked yet."}</p>
-                <p className="text-zinc-500 text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريباً." : "Check back soon for new content."}</p>
+                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لسه ما ربط اختبارات بعد." : "No quizzes linked yet."}</p>
+                <p className="text-zinc-500 text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريب." : "Check back soon for new content."}</p>
               </div>
             )}
           </motion.div>

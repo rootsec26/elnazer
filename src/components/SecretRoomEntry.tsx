@@ -210,9 +210,9 @@ function QuizCard({
     setIsCorrect(correct);
     if (correct) {
       onAwardPoints(points, quiz.title);
-      toast.success(language === "ar" ? `صحيح! لقد حصلت على +${points} نقطة!` : `Correct! You earned +${points} points!`);
+      toast.success(language === "ar" ? `صح! لقد حصلت على +${points} نقطة!` : `Correct! You earned +${points} points!`);
     } else {
-      toast.error(language === "ar" ? 'إجابة خاطئة. حاول مرة أخرى!' : 'Incorrect answer. Try again!');
+      toast.error(language === "ar" ? 'إجابة خاطئة. جرّب تاني!' : 'Incorrect answer. Try again!');
     }
   };
 
@@ -322,13 +322,13 @@ function QuizCard({
             onClick={handleRetry}
             className="w-full py-2.5 rounded-lg text-sm font-semibold transition-all hover:bg-white/10 flex items-center justify-center gap-2 text-indigo-300 border border-indigo-500/30 bg-indigo-500/5"
           >
-            {language === "ar" ? "حاول مرة أخرى" : "Try Again"}
+            {language === "ar" ? "جرّب تاني" : "Try Again"}
           </button>
         )}
 
         {submitted && isCorrect && (
           <div className="w-full py-2.5 text-center text-emerald-400 text-sm font-bold bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-center gap-2">
-            <Award className="w-4 h-4 text-emerald-400" /> {language === "ar" ? "رائع! تمت إضافة النقاط إلى ملفك الشخصي." : "Success! Points added to your profile."}
+            <Award className="w-4 h-4 text-emerald-400" /> {language === "ar" ? "رائع! اتضاف النقاط إلى حسابك." : "Success! Points added to your profile."}
           </div>
         )}
       </div>
@@ -375,7 +375,7 @@ function TeacherAdminPanel({
   const handleAddTip = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tipText.trim()) {
-      toast.error(language === "ar" ? 'يرجى إدخال نص النصيحة السرية' : 'Please enter secret tip text');
+      toast.error(language === "ar" ? 'اكتب نص النصيحة السرية' : 'Please enter secret tip text');
       return;
     }
     setPublishing(true);
@@ -392,7 +392,7 @@ function TeacherAdminPanel({
       setTipText('');
       onRefresh();
     } catch (err: any) {
-      toast.error((language === "ar" ? 'فشل نشر النصيحة: ' : 'Failed to publish tip: ') + err.message);
+      toast.error((language === "ar" ? 'حصلت مشكلة في نشر النصيحة: ' : 'Failed to publish tip: ') + err.message);
     } finally {
       setPublishing(false);
     }
@@ -402,7 +402,7 @@ function TeacherAdminPanel({
   const handleUploadVideo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!videoTitle.trim() || !videoUrl.trim()) {
-      toast.error(language === "ar" ? 'يرجى إدخال عنوان الفيديو ورابطه' : 'Please fill out video title and URL');
+      toast.error(language === "ar" ? 'اكتب عنوان الفيديو ورابطه' : 'Please fill out video title and URL');
       return;
     }
     setPublishing(true);
@@ -420,12 +420,12 @@ function TeacherAdminPanel({
           created_by: user?.id
         });
       if (error) throw error;
-      toast.success(language === "ar" ? 'تم نشر المحاضرة المصورة بنجاح!' : 'Video lecture published successfully!');
+      toast.success(language === "ar" ? 'تم نشر الدرس المصورة بنجاح!' : 'Video lecture published successfully!');
       setVideoTitle('');
       setVideoUrl('');
       onRefresh();
     } catch (err: any) {
-      toast.error((language === "ar" ? 'فشل نشر الفيديو: ' : 'Failed to publish video: ') + err.message);
+      toast.error((language === "ar" ? 'حصلت مشكلة في نشر الفيديو: ' : 'Failed to publish video: ') + err.message);
     } finally {
       setPublishing(false);
     }
@@ -435,7 +435,7 @@ function TeacherAdminPanel({
   const handleUploadQuiz = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!quizQuestion.trim() || !quizOptA.trim() || !quizOptB.trim()) {
-      toast.error(language === "ar" ? 'يرجى إدخال السؤال والخيارين أ و ب' : 'Please fill out question, Option A, and Option B');
+      toast.error(language === "ar" ? 'اكتب السؤال والخيارين أ و ب' : 'Please fill out question, Option A, and Option B');
       return;
     }
     setPublishing(true);
@@ -466,39 +466,39 @@ function TeacherAdminPanel({
       setQuizPoints(10);
       onRefresh();
     } catch (err: any) {
-      toast.error((language === "ar" ? 'فشل نشر الاختبار: ' : 'Failed to publish quiz: ') + err.message);
+      toast.error((language === "ar" ? 'حصلت مشكلة في نشر الاختبار: ' : 'Failed to publish quiz: ') + err.message);
     } finally {
       setPublishing(false);
     }
   };
 
   const handleDeleteContent = async (id: string) => {
-    if (!confirm(language === "ar" ? 'هل أنت متأكد من حذف هذا المحتوى؟' : 'Are you sure you want to delete this content?')) return;
+    if (!confirm(language === "ar" ? 'متأكد من حذف المحتوى ده؟' : 'Are you sure you want to delete this content?')) return;
     try {
       const { error } = await supabase
         .from('secret_room_content')
         .delete()
         .eq('id', id);
       if (error) throw error;
-      toast.success(language === "ar" ? 'تم حذف العنصر بنجاح' : 'Item deleted successfully');
+      toast.success(language === "ar" ? 'اتمسح العنصر بنجاح' : 'Item deleted successfully');
       onRefresh();
     } catch (err: any) {
-      toast.error((language === "ar" ? 'فشل الحذف: ' : 'Delete failed: ') + err.message);
+      toast.error((language === "ar" ? 'حصلت مشكلة في الحذف: ' : 'Delete failed: ') + err.message);
     }
   };
 
   const handleDeleteTip = async (id: string) => {
-    if (!confirm(language === "ar" ? 'هل أنت متأكد من حذف هذه النصيحة؟' : 'Are you sure you want to delete this tip?')) return;
+    if (!confirm(language === "ar" ? 'متأكد من حذف دي النصيحة؟' : 'Are you sure you want to delete this tip?')) return;
     try {
       const { error } = await supabase
         .from('secret_tips')
         .delete()
         .eq('id', id);
       if (error) throw error;
-      toast.success(language === "ar" ? 'تم حذف النصيحة بنجاح' : 'Tip deleted successfully');
+      toast.success(language === "ar" ? 'اتمسح النصيحة بنجاح' : 'Tip deleted successfully');
       onRefresh();
     } catch (err: any) {
-      toast.error((language === "ar" ? 'فشل الحذف: ' : 'Delete failed: ') + err.message);
+      toast.error((language === "ar" ? 'حصلت مشكلة في الحذف: ' : 'Delete failed: ') + err.message);
     }
   };
 
@@ -509,7 +509,7 @@ function TeacherAdminPanel({
           <h3 className="text-lg font-bold text-brand-gold flex items-center gap-2">
             <Shield className="w-5 h-5 text-brand-gold" /> {language === "ar" ? "لوحة تحكم المعلم" : "Teacher Control Panel"}
           </h3>
-          <p className="text-brand-gray text-xs">{language === "ar" ? "انشر نصايح حصرية ومحاضرات فيديو واختبارات لطلابك" : "Publish exclusive tips, video lectures, and quizzes to student feeds"}</p>
+          <p className="text-brand-gray text-xs">{language === "ar" ? "انشر نصايح حصرية ودروس فيديو واختبارات لطلابك" : "Publish exclusive tips, video lectures, and quizzes to student feeds"}</p>
         </div>
         <button
           onClick={onClose}
@@ -533,7 +533,7 @@ function TeacherAdminPanel({
               onClick={() => setActiveTab('videos')}
               className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all ${activeTab === 'videos' ? 'bg-brand-gold text-black' : 'text-gray-400 hover:text-white'}`}
             >
-              {language === "ar" ? "محاضرة فيديو" : "Video Lecture"}
+              {language === "ar" ? "درس فيديو" : "Video Lecture"}
             </button>
             <button
               onClick={() => setActiveTab('quizzes')}
@@ -558,7 +558,7 @@ function TeacherAdminPanel({
                   <textarea
                     value={tipText}
                     onChange={e => setTipText(e.target.value)}
-                    placeholder={language === "ar" ? "أدخل ملاحظة خاصة أو سراً من أسرار الامتحان..." : "Enter special note or exam secret..."}
+                    placeholder={language === "ar" ? "أدخل ملاحظة خاصة أو سراً من أسرار الاختبار..." : "Enter special note or exam secret..."}
                     rows={3}
                     className="w-full px-3 py-2 text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                   />
@@ -699,7 +699,7 @@ function TeacherAdminPanel({
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="col-span-2">
-                    <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "الإجابة الصحيحة" : "Correct Answer"}</label>
+                    <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "الإجابة الصح" : "Correct Answer"}</label>
                     <select
                       value={quizCorrect}
                       onChange={e => setQuizCorrect(e.target.value)}
@@ -757,7 +757,7 @@ function TeacherAdminPanel({
               <div>
                 <h5 className="text-xs font-bold text-brand-gold border-b border-gray-800 pb-1 mb-2">{language === "ar" ? `النصائح السرية (${secretTips.length})` : `Secret Tips (${secretTips.length})`}</h5>
                 {secretTips.length === 0 ? (
-                  <p className="text-[10px] text-gray-500">{language === "ar" ? "لا توجد نصائح سرية منشورة بعد." : "No secret tips published yet."}</p>
+                  <p className="text-[10px] text-gray-500">{language === "ar" ? "مفيش نصائح سرية منشورة بعد." : "No secret tips published yet."}</p>
                 ) : (
                   <div className="space-y-1.5">
                     {secretTips.map(tip => (
@@ -779,7 +779,7 @@ function TeacherAdminPanel({
               <div>
                 <h5 className="text-xs font-bold text-brand-gold border-b border-gray-800 pb-1 mb-2">{language === "ar" ? `الفيديوهات والاختبارات (${allContent.length})` : `Videos & Quizzes (${allContent.length})`}</h5>
                 {allContent.length === 0 ? (
-                  <p className="text-[10px] text-gray-500">{language === "ar" ? "لا توجد محاضرات فيديو أو اختبارات منشورة بعد." : "No video lectures or quizzes published yet."}</p>
+                  <p className="text-[10px] text-gray-500">{language === "ar" ? "مفيش دروس فيديو أو اختبارات منشورة بعد." : "No video lectures or quizzes published yet."}</p>
                 ) : (
                   <div className="space-y-1.5">
                     {allContent.map(item => {
@@ -973,7 +973,7 @@ export function StudentRoomView({
                 onClick={() => setActiveTab('video')}
                 className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 relative ${activeTab === 'video' ? 'text-brand-gold font-bold' : 'text-gray-400 hover:text-white'}`}
               >
-                <Video className="w-4 h-4" /> {language === "ar" ? `محاضرات الفيديو (${videos.length})` : `Video Lectures (${videos.length})`}
+                <Video className="w-4 h-4" /> {language === "ar" ? `دروس الفيديو (${videos.length})` : `Video Lectures (${videos.length})`}
                 {activeTab === 'video' && (
                   <motion.div layoutId="tab-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-gold" />
                 )}
@@ -997,8 +997,8 @@ export function StudentRoomView({
                 videos.length === 0 ? (
                   <div className="text-center py-16 border border-dashed border-gray-800 rounded-2xl bg-white/[0.01]">
                     <Video className="w-10 h-10 text-gray-700 mx-auto mb-2" />
-                    <p className="text-sm text-gray-400 font-semibold">{language === "ar" ? "لا توجد محاضرات فيديو منشورة" : "No Video Lectures Published"}</p>
-                    <p className="text-xs text-gray-500 mt-1">{language === "ar" ? "عد لاحقاً للاطلاع على التحديثات الحصرية من المعلم." : "Check back later for exclusive updates from the teacher."}</p>
+                    <p className="text-sm text-gray-400 font-semibold">{language === "ar" ? "مفيش دروس فيديو منشورة" : "No Video Lectures Published"}</p>
+                    <p className="text-xs text-gray-500 mt-1">{language === "ar" ? "ارجع بعدين عشان تشوف التحديثات الحصرية من المدرّس." : "Check back later for exclusive updates from the teacher."}</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1023,7 +1023,7 @@ export function StudentRoomView({
                           }}
                           className="mt-4 w-full py-2.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 text-xs font-bold rounded-lg border border-blue-500/20 transition-all flex items-center justify-center gap-1.5"
                         >
-                          <Play className="w-4 h-4" /> {language === "ar" ? "مشاهدة المحاضرة" : "Watch Lecture"}
+                          <Play className="w-4 h-4" /> {language === "ar" ? "مشاهدة الدرس" : "Watch Lecture"}
                         </button>
                       </motion.div>
                     ))}
@@ -1036,8 +1036,8 @@ export function StudentRoomView({
                 quizzes.length === 0 ? (
                   <div className="text-center py-16 border border-dashed border-gray-800 rounded-2xl bg-white/[0.01]">
                     <Brain className="w-10 h-10 text-gray-700 mx-auto mb-2" />
-                    <p className="text-sm text-gray-400 font-semibold">{language === "ar" ? "لا توجد اختبارات منشورة" : "No Quizzes Published"}</p>
-                    <p className="text-xs text-gray-500 mt-1">{language === "ar" ? "عد لاحقاً لتحديات اختبارات تفاعلية جديدة." : "Check back later for new interactive quiz challenges."}</p>
+                    <p className="text-sm text-gray-400 font-semibold">{language === "ar" ? "مفيش اختبارات منشورة" : "No Quizzes Published"}</p>
+                    <p className="text-xs text-gray-500 mt-1">{language === "ar" ? "ارجع بعدين لتحديات اختبارات جديدة." : "Check back later for new interactive quiz challenges."}</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-4">
@@ -1087,7 +1087,7 @@ export function StudentRoomView({
 
               <YouTubeThumbnailPlayer
                 videoUrl={activeVideoUrl}
-                title={language === "ar" ? "فيديو المحاضرة" : "Lecture Video"}
+                title={language === "ar" ? "فيديو الدرس" : "Lecture Video"}
                 className="w-full h-full"
               />
             </motion.div>

@@ -71,7 +71,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
             <div className="relative w-36 h-36 rounded-full overflow-hidden ring-2 ring-amber-400/40 shadow-[0_0_20px_rgba(234,179,8,0.25)]">
               <img
                 src="/teacher.jpg"
-                alt={language === "ar" ? "صورة المدرس" : "Teacher Image"}
+                alt={language === "ar" ? "صورة المدرّس" : "Teacher Image"}
                 className="w-full h-full object-cover"
               />
             </div>

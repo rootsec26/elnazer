@@ -61,7 +61,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
       const remaining = activeCourse.total_content - activeCourse.completed_content;
       
       if (remaining > 0) {
-        welcomeMsg.message = language === "ar" ? `لديك ${remaining} ${remaining === 1 ? 'محاضرة' : 'محاضرات'} متبقية لإكمال الفصل "${activeCourse.course_title}"، واصل! 💪` : `You have ${remaining} ${remaining === 1 ? 'lecture' : 'lectures'} remaining to complete chapter "${activeCourse.course_title}", keep going! 💪`;
+        welcomeMsg.message = language === "ar" ? `لديك ${remaining} ${remaining === 1 ? 'درس' : 'دروس'} متبقية لإكمال الفصل "${activeCourse.course_title}"، واصل! 💪` : `You have ${remaining} ${remaining === 1 ? 'lecture' : 'lectures'} remaining to complete chapter "${activeCourse.course_title}", keep going! 💪`;
         welcomeMsg.action = {
           label: language === "ar" ? 'متابعة التعلم' : 'Continue Learning',
           onClick: () => {
@@ -73,7 +73,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
         welcomeMsg.message = language === "ar" ? `🎉 مبروك! لقد أكملت الفصل "${activeCourse.course_title}" بنجاح! استمر في التألق!` : `🎉 Congratulations! You have successfully completed chapter "${activeCourse.course_title}"! Keep shining!`;
         welcomeMsg.type = 'achievement';
       } else {
-        welcomeMsg.message = language === "ar" ? 'أنت على الطريق الصحيح! أكمل ما بدأته وحقق أهدافك التعليمية.' : 'You are on the right track! Complete what you started and achieve your learning goals.';
+        welcomeMsg.message = language === "ar" ? 'إنت على الطريق الصح! أكمل ما بدأته وحقق أهدافك التعليمية.' : 'You are on the right track! Complete what you started and achieve your learning goals.';
         welcomeMsg.type = 'motivation';
       }
     } else {
@@ -255,7 +255,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
                   onClick={handleNext}
                   className="text-sm text-gray-400 hover:text-white transition-colors"
                 >
-                  {language === "ar" ? (currentMessageIndex === messages.length - 1 ? 'إغلاق' : 'التالي') : (currentMessageIndex === messages.length - 1 ? 'Close' : 'Next')}
+                  {language === "ar" ? (currentMessageIndex === messages.length - 1 ? 'اقفل' : 'التالي') : (currentMessageIndex === messages.length - 1 ? 'Close' : 'Next')}
                 </button>
               </div>
             </div>

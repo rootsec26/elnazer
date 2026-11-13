@@ -175,7 +175,7 @@ export default function UnitPage() {
               className="flex items-center gap-2 text-sm text-slate-400 hover:text-amber-400 transition-colors mb-6 group"
             >
               <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
-              {language === "ar" ? "العودة للوحدات" : "Back to Units"}
+              {language === "ar" ? "ارجع للوحدات" : "Back to Units"}
             </button>
 
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
@@ -187,7 +187,7 @@ export default function UnitPage() {
                   {dynamicUnitTitle}
                 </h1>
                 <p className="text-slate-300 text-xs mt-1">
-                  {unit.description || (language === "ar" ? "أتقن الكتابة الإقناعية والتقنيات البلاغية" : "Master persuasive writing and rhetorical techniques")}
+                  {unit.description || (language === "ar" ? "أتقن الكتابة المقنعة والتقنيات" : "Master persuasive writing and rhetorical techniques")}
                 </p>
                 <div className="text-xs text-slate-400 mt-4 flex items-center gap-2">
                   <span>{levelName}</span>
@@ -234,19 +234,19 @@ export default function UnitPage() {
             onClick={() => setShowAddVideo(true)}
             className="flex items-center gap-2 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-purple-200/80 transition-all shadow-2xs cursor-pointer"
           >
-            <span className="text-sm">🎥</span> {language === "ar" ? "إضافة فيديو" : "Add Video"}
+            <span className="text-sm">🎥</span> {language === "ar" ? "ضيف فيديو" : "Add Video"}
           </button>
           <button
             onClick={() => setShowAddFile(true)}
             className="flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-emerald-200/80 transition-all shadow-2xs cursor-pointer"
           >
-            <span className="text-sm">📄</span> {language === "ar" ? "إضافة ملف" : "Add File"}
+            <span className="text-sm">📄</span> {language === "ar" ? "ضيف ملف" : "Add File"}
           </button>
           <button
             onClick={() => setShowAddQuiz(true)}
             className="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-amber-200/80 transition-all shadow-2xs cursor-pointer"
           >
-            <span className="text-sm">🏆</span> {language === "ar" ? "إضافة اختبار" : "Add Quiz"}
+            <span className="text-sm">🏆</span> {language === "ar" ? "ضيف اختبار" : "Add Quiz"}
           </button>
         </motion.div>
       )}
@@ -346,7 +346,7 @@ export default function UnitPage() {
                   🎥
                 </div>
                 <h4 className="text-base font-extrabold text-[#1E1B4B]">
-                  {language === "ar" ? "لم يتم رفع فيديوهات بعد" : "No videos uploaded yet"}
+                  {language === "ar" ? "لسه ما رفع فيديوهات بعد" : "No videos uploaded yet"}
                 </h4>
                 <p className="text-xs text-slate-500 font-medium max-w-sm">
                   {isAdmin
@@ -354,7 +354,7 @@ export default function UnitPage() {
                       ? "أضف أول فيديو للبدء."
                       : "Add the first video to get started."
                     : language === "ar"
-                      ? "ترقب محتوى جديد قريباً."
+                      ? "ترقب محتوى جديد قريب."
                       : "Check back soon for new content."}
                 </p>
               </div>
@@ -403,7 +403,7 @@ export default function UnitPage() {
                     {f.description ? (
                       <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{f.description}</p>
                     ) : (
-                      <p className="text-zinc-500 text-sm italic">{language === "ar" ? "لم يتم تقديم وصف." : "No description provided."}</p>
+                      <p className="text-zinc-500 text-sm italic">{language === "ar" ? "لسه ما تقديم وصف." : "No description provided."}</p>
                     )}
                     <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
                       <a
@@ -432,7 +432,7 @@ export default function UnitPage() {
                   📄
                 </div>
                 <h4 className="text-base font-extrabold text-[#1E1B4B]">
-                  {language === "ar" ? "لم يتم رفع ملفات بعد" : "No files uploaded yet"}
+                  {language === "ar" ? "لسه ما رفع ملفات بعد" : "No files uploaded yet"}
                 </h4>
                 <p className="text-xs text-slate-500 font-medium max-w-sm">
                   {isAdmin
@@ -440,7 +440,7 @@ export default function UnitPage() {
                       ? "أضف أول ملف للبدء."
                       : "Add the first file to get started."
                     : language === "ar"
-                      ? "ترقب محتوى جديد قريباً."
+                      ? "ترقب محتوى جديد قريب."
                       : "Check back soon for new content."}
                 </p>
               </div>
@@ -519,7 +519,7 @@ export default function UnitPage() {
                   🏆
                 </div>
                 <h4 className="text-base font-extrabold text-[#1E1B4B]">
-                  {language === "ar" ? "لم يتم ربط اختبارات بعد" : "No quizzes linked yet"}
+                  {language === "ar" ? "لسه ما ربط اختبارات بعد" : "No quizzes linked yet"}
                 </h4>
                 <p className="text-xs text-slate-500 font-medium max-w-sm">
                   {isAdmin
@@ -527,7 +527,7 @@ export default function UnitPage() {
                       ? "أضف أول اختبار للبدء."
                       : "Add the first quiz to get started."
                     : language === "ar"
-                      ? "ترقب محتوى جديد قريباً."
+                      ? "ترقب محتوى جديد قريب."
                       : "Check back soon for new content."}
                 </p>
               </div>

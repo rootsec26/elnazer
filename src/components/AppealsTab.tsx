@@ -68,11 +68,27 @@ export function AppealsTab() {
         .eq("id", appeal.id);
       if (appealError) throw appealError;
 
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({ is_banned: false })
-        .eq("id", appeal.user_id);
-      if (profileError) throw profileError;
+      // Lift the student's active ban via the admin RPC so student_bans,
+      // profiles.is_banned and the notifications stay in sync.
+      const { data: activeBan } = await supabase
+        .from("student_bans")
+        .select("id")
+        .eq("student_id", appeal.user_id)
+        .eq("is_active", true)
+        .order("banned_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (activeBan?.id) {
+        const { error: banError } = await supabase.rpc("lift_ban", { ban_id: activeBan.id });
+        if (banError) throw banError;
+      } else {
+        const { error: profileError } = await supabase
+          .from("profiles")
+          .update({ is_banned: false })
+          .eq("id", appeal.user_id);
+        if (profileError) throw profileError;
+      }
 
       const profile = resolveProfile(appeal.profiles);
       toast.success(`Approved: ${profile?.full_name || "Student"} has been unbanned`);

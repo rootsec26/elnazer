@@ -66,14 +66,14 @@ export function EditSummaryModal({
           new URL(driveLink.trim());
         } catch {
           setError(
-          language === "ar" ? "يرجى إدخال رابط صالح" : "Please enter a valid URL"
+          language === "ar" ? "اكتب رابط صالح" : "Please enter a valid URL"
         );
           return;
         }
       } else if (attachmentType === "link" && !driveLink.trim()) {
         setError(
           language === "ar"
-            ? "يرجى إدخال رابط Google Drive أو اختيار رفع ملف"
+            ? "اكتب رابط Google Drive أو اختيار رفع ملف"
             : "Please enter a Google Drive link or choose to upload a file"
         );
         return;
@@ -117,7 +117,7 @@ export function EditSummaryModal({
       console.error("Error updating summary:", err);
       setError(
         language === "ar"
-          ? "حدث خطأ أثناء تحديث الملخص. يرجى المحاولة مرة أخرى."
+          ? "حصلت مشكلة أثناء تحديث الملخص. جرّب مرة أخرى."
           : "An error occurred while updating the summary. Please try again."
       );
     } finally {
@@ -192,7 +192,7 @@ export function EditSummaryModal({
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
                 <option value="" className="bg-zinc-900 text-zinc-100">
-                  {language === "ar" ? "اختر القسم" : "Select Department"}
+                  {language === "ar" ? "اختار القسم" : "Select Department"}
                 </option>
                 {DEPARTMENTS.map((dept) => (
                   <option key={dept} value={dept} className="bg-zinc-900 text-zinc-100">
@@ -216,7 +216,7 @@ export function EditSummaryModal({
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
                 <option value="" className="bg-zinc-900 text-zinc-100">
-                  {language === "ar" ? "اختر المستوى" : "Select Level"}
+                  {language === "ar" ? "اختار المستوى" : "Select Level"}
                 </option>
                 {ACADEMIC_LEVELS.map((level) => (
                   <option key={level} value={level} className="bg-zinc-900 text-zinc-100">
@@ -304,7 +304,7 @@ export function EditSummaryModal({
                       } else {
                         setError(
                           language === "ar"
-                            ? "يرجى اختيار ملف PDF فقط"
+                            ? "اختار ملف PDF بس"
                             : "Please select a PDF file only"
                         );
                         setPdfFile(null);
@@ -329,7 +329,7 @@ export function EditSummaryModal({
                             </span>
                           </p>
                           <p className="text-xs text-gray-500">
-                            {language === "ar" ? "PDF فقط (حتى 10 ميجابايت)" : "PDF only (up to 10MB)"}
+                            {language === "ar" ? "PDF بس (حتى 10 ميجابايت)" : "PDF only (up to 10MB)"}
                           </p>
                         </>
                       )}
@@ -354,7 +354,7 @@ export function EditSummaryModal({
                 />
                 <p className="text-xs text-gray-500 mt-1.5">
                   {language === "ar"
-                    ? "تأكد من أن الرابط متاح للجميع (عام)"
+                    ? "تأكد من أن الرابط متاح للكل (عام)"
                     : "Make sure the link is accessible to everyone (public)"}
                 </p>
               </div>
@@ -379,7 +379,7 @@ export function EditSummaryModal({
               {loading ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-obsidian/30 border-t-obsidian"></div>
-                  <span>{language === "ar" ? "جاري الحفظ..." : "Saving..."}</span>
+                  <span>{language === "ar" ? "بنحفظ..." : "Saving..."}</span>
                 </>
               ) : (
                 <>

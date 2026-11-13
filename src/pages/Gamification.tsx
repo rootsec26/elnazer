@@ -332,7 +332,7 @@ const GamificationHero: React.FC = () => {
         {[
           { icon: Users, label: language === "ar" ? 'المتنافسون النشطون' : 'Active Competitors', value: '--' },
           { icon: Medal, label: language === "ar" ? 'الشارات المتاحة' : 'Badges to Earn', value: '--' },
-          { icon: Zap, label: language === "ar" ? 'المكافآت الأسبوعية' : 'Weekly Rewards', value: language === "ar" ? 'غير محدود' : 'Unlimited' }
+          { icon: Zap, label: language === "ar" ? 'المكافآت الأسبوعية' : 'Weekly Rewards', value: language === "ar" ? 'بلا حدود' : 'Unlimited' }
         ].map((stat, index) => (
           <motion.div
             key={stat.label}
@@ -380,7 +380,7 @@ const Gamification: React.FC = () => {
             <div className="w-20 h-20 rounded-full border-4 border-amber-500/20 border-t-amber-500 animate-spin mx-auto" />
             <div className="absolute inset-0 w-20 h-20 rounded-full bg-amber-500/10 blur-xl animate-pulse mx-auto" />
           </div>
-          <p className="text-gray-400 mt-6">{language === "ar" ? "جاري تحميل مركز الألعاب..." : "Loading gamification center..."}</p>
+          <p className="text-gray-400 mt-6">{language === "ar" ? "بنحمّل مركز الألعاب..." : "Loading gamification center..."}</p>
         </motion.div>
       </div>
     );
@@ -470,7 +470,7 @@ const Gamification: React.FC = () => {
                         {language === "ar" ? "لوحة الصدارة الأسبوعية" : "Weekly Leaderboard"}
                       </CardTitle>
                       <CardDescription className="text-gray-400">
-                        {language === "ar" ? "أفضل 5 طلاب هذا الأسبوع" : "Top 5 performers this week"}
+                        {language === "ar" ? "أفضل 5 طلاب ده الأسبوع" : "Top 5 performers this week"}
                       </CardDescription>
                     </div>
                     <button 

@@ -140,7 +140,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
       console.error("Error fetching summary:", err);
       setError(
         language === "ar"
-          ? "حدث خطأ أثناء تحميل الملخص"
+          ? "حصلت مشكلة أثناء تحميل الملخص"
           : "An error occurred while loading the summary"
       );
     } finally {
@@ -154,7 +154,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-brand-blue/20 border-t-brand-blue rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-slate-600 dark:text-slate-400 font-bold">
-            {language === "ar" ? "جاري التحميل..." : "Loading..."}
+            {language === "ar" ? "بنحمّل..." : "Loading..."}
           </p>
         </div>
       </div>
@@ -173,7 +173,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
             onClick={() => onNavigate("home")}
             className="mt-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
           >
-            {language === "ar" ? "العودة للرئيسية" : "Back to Home"}
+            {language === "ar" ? "ارجع للرئيسية" : "Back to Home"}
           </button>
         </div>
       </div>
@@ -187,7 +187,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
         className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6 transition-colors"
       >
         <ArrowLeft className="w-5 h-5" />
-        <span>{language === "ar" ? "العودة للقائمة" : "Back to List"}</span>
+        <span>{language === "ar" ? "ارجع للقائمة" : "Back to List"}</span>
       </button>
 
       <div className="modern-card overflow-hidden">
@@ -417,7 +417,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
         student={
           user
             ? {
-                name: user.user_metadata?.full_name || user.email?.split('@')[0] || (language === "ar" ? 'غير معروف' : 'Unknown'),
+                name: user.user_metadata?.full_name || user.email?.split('@')[0] || (language === "ar" ? 'مش معروف' : 'Unknown'),
                 phone: user.user_metadata?.student_phone || '',
                 email: user.email || '',
               }

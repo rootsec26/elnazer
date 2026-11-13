@@ -25,7 +25,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
     const token = searchParams.get("token");
 
     if (!token) {
-      setError(language === "ar" ? "رابط إعادة التعيين غير صالح. يرجى طلب رابط جديد." : "Invalid reset link. Please request a new link.");
+      setError(language === "ar" ? "رابط إعادة التعيين مش صح. اطلب رابط جديد." : "Invalid reset link. Please request a new link.");
       setTimeout(() => onNavigate("login"), 3000);
       return;
     }
@@ -46,7 +46,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
     }
 
     if (newPassword.length < 6) {
-      setError(language === "ar" ? "يجب أن تكون كلمة المرور 6 أحرف على الأقل" : "Password must be at least 6 characters");
+      setError(language === "ar" ? "لازم تكون كلمة المرور 6 أحرف على الأقل" : "Password must be at least 6 characters");
       return;
     }
 
@@ -56,7 +56,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
       // Client-side rate limit: 3 attempts per 5 minutes
       const rateCheck = checkRateLimit('reset-password', 3, 5 * 60 * 1000);
       if (!rateCheck.allowed) {
-        throw new Error(language === "ar" ? `محاولات إعادة تعيين كثيرة. يرجى المحاولة بعد ${rateCheck.retryAfterSeconds} ثانية.` : `Too many reset attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`);
+        throw new Error(language === "ar" ? `محاولات إعادة تعيين كتيرة. جرّب بعد ${rateCheck.retryAfterSeconds} ثانية.` : `Too many reset attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`);
       }
 
       // Get reset token from URL
@@ -83,11 +83,11 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || (language === "ar" ? "فشل تحديث كلمة المرور" : "Failed to update password"));
+        throw new Error(result.error || (language === "ar" ? "حصلت مشكلة في تحديث كلمة المرور" : "Failed to update password"));
       }
 
       setSuccess(
-        language === "ar" ? "تم تحديث كلمة المرور بنجاح! جاري إعادة التوجيه لصفحة تسجيل الدخول..." : "Password updated successfully! Redirecting to login page..."
+        language === "ar" ? "تم تحديث كلمة المرور بنجاح! بنعيدك لصفحة تسجيل الدخول..." : "Password updated successfully! Redirecting to login page..."
       );
 
       // Redirect after successful password reset
@@ -99,7 +99,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
       setError(
         err instanceof Error
           ? err.message
-          : language === "ar" ? "حدث خطأ أثناء تحديث كلمة المرور. يرجى المحاولة مرة أخرى." : "An error occurred while updating password. Please try again."
+          : language === "ar" ? "حصلت مشكلة أثناء تحديث كلمة المرور. جرّب مرة أخرى." : "An error occurred while updating password. Please try again."
       );
     } finally {
       setLoading(false);
@@ -211,7 +211,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
               {loading ? (
                 <>
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  <span>{language === "ar" ? "جاري تحديث كلمة المرور..." : "Updating password..."}</span>
+                  <span>{language === "ar" ? "بنحدّث كلمة المرور..." : "Updating password..."}</span>
                 </>
               ) : (
                 <>
@@ -225,7 +225,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
           <div className="text-center py-8">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
             <p className="text-gray-600 dark:text-gray-400">
-              {language === "ar" ? "جاري التحقق من الرابط..." : "Verifying link..."}
+              {language === "ar" ? "بنتأكد من الرابط..." : "Verifying link..."}
             </p>
           </div>
         )}
@@ -236,7 +236,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
             className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mx-auto transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>{language === "ar" ? "العودة لتسجيل الدخول" : "Back to Login"}</span>
+            <span>{language === "ar" ? "ارجع لتسجيل الدخول" : "Back to Login"}</span>
           </button>
         </div>
       </div>

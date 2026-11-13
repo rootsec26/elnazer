@@ -74,7 +74,7 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
             className="text-xs font-medium text-slate-300 leading-relaxed"
           >
             {language === "ar"
-              ? "اختر مادة لاستكشاف مواد تعلم الإنجليزية المصممة بعناية لنجاحك."
+              ? "اختار مادة لاستكشاف مواد تعلم الإنجليزية المصممة بعناية لنجاحك."
               : "Choose a subject to explore English learning materials carefully designed for your success."}
           </motion.p>
 

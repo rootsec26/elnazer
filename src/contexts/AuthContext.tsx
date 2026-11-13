@@ -334,23 +334,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             event === "INITIAL_SESSION" ||
             event === "TOKEN_REFRESHED"
           ) {
-            // verifyAdminStatus now includes ban check via batched RPC
-            const result = await verifyAdminStatusRef.current(currentUser);
-            
-            // If user is banned (detected by verifyAdminStatus), force sign out
-            if (result.banStatus?.is_banned) {
-              await supabase.auth.signOut({ scope: "local" });
-              clearAllSessionData();
-              setUser(null);
-              setSession(null);
-              setDisplayName(null);
-              setAvatarUrl(null);
-              setAcademicLevelVerified(null);
-              setIsAdmin(false);
-              setIsAdminLoading(false);
-              setAdminRole(null);
-              return;
-            }
+            // verifyAdminStatus now includes ban check via batched RPC.
+            // Banned users are NOT signed out here — they keep their session
+            // and useBanGuard/AuthGuard redirect them to /banned.
+            await verifyAdminStatusRef.current(currentUser);
 
             // SAFETY NET: Verify profile exists for sign-in events.
             // Catches edge cases where a Supabase auth user exists but no
@@ -697,14 +684,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           days_remaining: banData[0].days_remaining,
           requires_admin: banData[0].requires_admin_intervention
         };
-        
+
+        // Keep the session — the global ban guard redirects to /banned
+        // where the student can read the reason and submit an appeal.
         setBanStatus(status);
-        
-        // Sign out immediately and clear all session data - don't allow login
-        await supabase.auth.signOut({ scope: 'local' });
-        clearAllSessionData();
-        
-        // Return ban status to show error message
+        setUser(data.user);
+        setDisplayName(data.user ? getDisplayName(data.user) : null);
         return { requires2FA: false, banStatus: status };
       }
     }

@@ -51,7 +51,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
   }> | null>(null);
 
   const contentTypeLabels: Record<string, { en: string; ar: string; icon: React.ElementType }> = {
-    lecture: { en: 'Lecture', ar: 'المحاضرة', icon: FileText },
+    lecture: { en: 'Lecture', ar: 'الدرس', icon: FileText },
     video: { en: 'Video', ar: 'الفيديو', icon: Video },
     quiz: { en: 'Quiz', ar: 'الاختبار', icon: HelpCircle },
     file: { en: 'File', ar: 'الملف', icon: File },
@@ -83,7 +83,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
       .filter(email => email && email.includes('@'));
 
     if (validEmails.length === 0) {
-      toast.error(language === 'ar' ? 'يرجى إدخال عنوان بريد إلكتروني واحد على الأقل' : 'Please enter at least one email address');
+      toast.error(language === 'ar' ? 'اكتب عنوان بريد إلكتروني واحد على الأقل' : 'Please enter at least one email address');
       return;
     }
 
@@ -113,7 +113,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
 
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      toast.error(language === 'ar' ? 'النوافذ المنبثقة محظورة. يرجى السماح بها.' : 'Popup blocked. Please allow popups.');
+      toast.error(language === 'ar' ? 'المتصفح مانع النوافذ المنبثقة. اسمح بيها.' : 'Popup blocked. Please allow popups.');
       return;
     }
 
@@ -239,13 +239,13 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
           ${courseName ? `<p><strong>${language === 'ar' ? 'الكورس:' : 'Course:'}</strong> ${escapeHtml(courseName)}</p>` : ''}
           ${unitName ? `<p><strong>${language === 'ar' ? 'الوحدة:' : 'Unit:'}</strong> ${escapeHtml(unitName)}</p>` : ''}
           <p><strong>${language === 'ar' ? 'عدد الاستخدامات:' : 'Number of uses:'}</strong> ${maxUses}</p>
-          ${expiryDays > 0 ? `<p><strong>${language === 'ar' ? 'صلاحية الرمز:' : 'Code validity:'}</strong> ${expiryDays} ${language === 'ar' ? 'يوم' : 'day(s)'}</p>` : `<p><strong>${language === 'ar' ? 'صلاحية الرمز:' : 'Code validity:'}</strong> ${language === 'ar' ? 'غير محدود' : 'Unlimited'}</p>`}
+          ${expiryDays > 0 ? `<p><strong>${language === 'ar' ? 'صلاحية الرمز:' : 'Code validity:'}</strong> ${expiryDays} ${language === 'ar' ? 'يوم' : 'day(s)'}</p>` : `<p><strong>${language === 'ar' ? 'صلاحية الرمز:' : 'Code validity:'}</strong> ${language === 'ar' ? 'بلا حدود' : 'Unlimited'}</p>`}
         </div>
 
         <div class="instructions">
           <h4>${language === 'ar' ? 'تعليمات مهمة للطلاب:' : 'Important Instructions for Students:'}</h4>
           <ul>
-            <li>${language === 'ar' ? 'كل رمز مخصص للطالب المذكور اسمه فقط' : 'Each code is assigned to the student named only'}</li>
+            <li>${language === 'ar' ? 'كل رمز مخصص للطالب المذكور اسمه بس' : 'Each code is assigned to the student named only'}</li>
             <li>${language === 'ar' ? 'لا تشارك الرمز مع أي شخص آخر' : 'Do not share the code with anyone else'}</li>
             <li>${language === 'ar' ? `الرمز صالح لعدد ${maxUses} استخدامات` : `The code is valid for ${maxUses} use(s)`}</li>
             ${expiryDays > 0 ? `<li>${language === 'ar' ? `الرمز صالح لمدة ${expiryDays} يوم من تاريخ الإنشاء` : `The code is valid for ${expiryDays} day(s) from creation date`}</li>` : ''}
@@ -273,8 +273,8 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
         </table>
 
         <div class="footer">
-          <p>${language === 'ar' ? 'هذا المستند تم إنشاؤه تلقائياً من منصة Masar X' : 'This document is auto-generated from Masar X Platform'}</p>
-          <p style="margin-top: 5px;">© ${new Date().getFullYear()} Masar X Platform - ${language === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved'}</p>
+          <p>${language === 'ar' ? 'ده المستند تم إنشاؤه تلقائياً من منصة Masar X' : 'This document is auto-generated from Masar X Platform'}</p>
+          <p style="margin-top: 5px;">© ${new Date().getFullYear()} Masar X Platform - ${language === 'ar' ? 'كل الحقوق محفوظة' : 'All rights reserved'}</p>
         </div>
 
         <div class="no-print" style="margin-top: 30px; text-align: center;">
@@ -368,7 +368,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                   className="text-sm"
                 >
                   <Plus className="w-4 h-4 mr-1" />
-                  {language === 'ar' ? 'إضافة طالب' : 'Add Student'}
+                  {language === 'ar' ? 'ضيف طالب' : 'Add Student'}
                 </Button>
               </div>
 
@@ -397,7 +397,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                     value={expiryDays}
                     onChange={(e) => setExpiryDays(parseInt(e.target.value) || 0)}
                   />
-                  <p className="text-xs text-gray-500 mt-1">{language === 'ar' ? '0 = غير محدود' : '0 = Unlimited'}</p>
+                  <p className="text-xs text-gray-500 mt-1">{language === 'ar' ? '0 = بلا حدود' : '0 = Unlimited'}</p>
                 </div>
               </div>
 
@@ -423,7 +423,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                 {loading ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                    {language === 'ar' ? 'جاري الإنشاء...' : 'Generating...'}
+                    {language === 'ar' ? 'بننشئ...' : 'Generating...'}
                   </>
                 ) : (
                   <>
@@ -487,7 +487,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
               </div>
 
               <p className="text-xs text-gray-500 text-center">
-                {language === 'ar' ? 'الرمز مرتبط ببريد الطالب ولا يمكن استخدامه من قبل طالب آخر' : "The code is linked to the student's email and cannot be used by another student"}
+                {language === 'ar' ? 'الرمز مرتبط ببريد الطالب ومش ممكن استخدامه من قبل طالب آخر' : "The code is linked to the student's email and cannot be used by another student"}
               </p>
             </div>
           )}
