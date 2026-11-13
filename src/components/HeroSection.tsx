@@ -195,7 +195,7 @@ export function HeroSection() {
                 />
                 
                 {/* mr.mido Badge - High Contrast */}
-                <div className="absolute top-4 left-4 bg-cyan-500 text-slate-900 px-3 py-1 text-xs rounded-full font-bold shadow-lg">
+                <div className="absolute top-4 left-4 bg-cyan-500 text-slate-900 dark:text-foreground px-3 py-1 text-xs rounded-full font-bold shadow-lg">
                   {language === "ar" ? "أ. ميدو" : "mr.mido"}
                 </div>
               </div>
@@ -232,7 +232,7 @@ export function HeroSection() {
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-4 tracking-tight drop-shadow-lg">
             {language === "ar" ? "مع ابن عبدالنبي" : "With Mr. Abdelnaby"}
           </h1>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-cyan-300 leading-tight tracking-tight drop-shadow-md">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-cyan-300 dark:text-cyan-300 leading-tight tracking-tight drop-shadow-md">
             {language === "ar" ? "ماتخافش من الأجنبي" : "Don't be afraid of English"}
           </h2>
           

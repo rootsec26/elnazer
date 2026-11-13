@@ -29,12 +29,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const variantClasses = {
       default: "bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-700 shadow-md shadow-purple-100 dark:shadow-purple-900/30 transition-all duration-300 font-semibold",
       destructive:
-        "bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-all duration-300 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/30 dark:hover:bg-red-500/20",
+        "bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/15 border border-red-200 dark:border-red-500/30 transition-all duration-300 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/30 dark:hover:bg-red-500/20",
       outline:
-        "border border-border bg-card text-muted-foreground hover:border-purple-300 hover:text-purple-600 hover:bg-purple-50 transition-all duration-300 dark:hover:bg-muted dark:hover:border-primary/40 dark:hover:text-primary",
-      secondary: "bg-muted text-muted-foreground hover:bg-slate-200 dark:hover:bg-secondary transition-all duration-300",
+        "border border-border bg-card text-muted-foreground hover:border-purple-300 dark:hover:border-purple-500/40 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-500/10 transition-all duration-300 dark:hover:bg-muted dark:hover:border-primary/40 dark:hover:text-primary",
+      secondary: "bg-muted text-muted-foreground hover:bg-slate-200 dark:hover:bg-white/10 dark:hover:bg-secondary transition-all duration-300",
       ghost: "hover:bg-muted text-muted-foreground dark:hover:bg-white/5 transition-all duration-300",
-      link: "text-purple-600 underline-offset-4 hover:underline hover:text-purple-700 transition-all duration-300 dark:text-purple-400 dark:hover:text-purple-300",
+      link: "text-purple-600 dark:text-purple-400 underline-offset-4 hover:underline hover:text-purple-700 dark:hover:text-purple-400 transition-all duration-300 dark:text-purple-400 dark:hover:text-purple-300",
     };
 
     const sizeClasses = {

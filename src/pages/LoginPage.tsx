@@ -62,49 +62,49 @@ function LoginPage({ onNavigate }: LoginPageProps) {
   };
 
   return (
-    <div className="bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 min-h-[calc(100vh-80px)] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 dark:from-[#1d1815] dark:via-[#171310] dark:to-[#14100c] min-h-[calc(100vh-80px)] flex items-center justify-center p-4 relative overflow-hidden">
       {/* Decorative background glow blobs */}
-      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 bg-amber-200/40 blur-3xl rounded-full"></div>
-      <div className="pointer-events-none absolute -bottom-32 -right-16 w-[28rem] h-[28rem] bg-orange-200/30 blur-3xl rounded-full"></div>
-      <div className="pointer-events-none absolute top-1/3 right-1/4 w-72 h-72 bg-yellow-100/50 blur-3xl rounded-full hidden sm:block"></div>
+      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 bg-amber-200/40 dark:bg-amber-500/40 blur-3xl rounded-full"></div>
+      <div className="pointer-events-none absolute -bottom-32 -right-16 w-[28rem] h-[28rem] bg-orange-200/30 dark:bg-orange-500/30 blur-3xl rounded-full"></div>
+      <div className="pointer-events-none absolute top-1/3 right-1/4 w-72 h-72 bg-yellow-100/50 dark:bg-yellow-500/50 blur-3xl rounded-full hidden sm:block"></div>
 
       {/* Glass card */}
-      <div className="bg-white/95 backdrop-blur-md border border-amber-200/80 shadow-2xl rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300 hover:shadow-amber-500/10">
+      <div className="bg-card/95 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-2xl rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300 hover:shadow-amber-500/10">
         {/* Logo badge */}
         <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/25">
           <BookOpen className="w-8 h-8 text-white" />
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight text-center mt-4">
+        <h1 className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-foreground tracking-tight text-center mt-4">
           {t("auth.signInTitle")}
         </h1>
-        <p className="text-sm text-slate-500 text-center mb-6 mt-2">
+        <p className="text-sm text-muted-foreground text-center mb-6 mt-2">
           {t("auth.signInMessage")}
         </p>
 
         {notRegistered && (
-          <div data-testid="not-registered-flash" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-800">
+          <div data-testid="not-registered-flash" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm font-medium text-amber-800 dark:text-amber-300">
             <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
             {t("auth.notRegistered")}
           </div>
         )}
 
         {alreadyRegistered && (
-          <div data-testid="already-registered-flash" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-800">
+          <div data-testid="already-registered-flash" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm font-medium text-amber-800 dark:text-amber-300">
             <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
             {t("auth.alreadyRegistered")}
           </div>
         )}
 
         {flashMessage && (
-          <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+          <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
             <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
             {flashMessage}
           </div>
         )}
 
         {error && (
-          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 text-center">
+          <div className="mb-5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400 text-center">
             {error}
           </div>
         )}
@@ -130,12 +130,12 @@ function LoginPage({ onNavigate }: LoginPageProps) {
         </button>
 
         {/* Footer toggle link */}
-        <p className="mt-6 text-center text-slate-500 text-sm">
+        <p className="mt-6 text-center text-muted-foreground text-sm">
           {t("auth.dontHaveAccount")}{" "}
           <button
             type="button"
             onClick={() => onNavigate("signup")}
-            className="text-amber-600 hover:text-amber-700 font-bold underline underline-offset-4 transition-colors"
+            className="text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-400 font-bold underline underline-offset-4 transition-colors"
           >
             {t("auth.signUpLink")}
           </button>

@@ -153,7 +153,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-brand-blue/20 border-t-brand-blue rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-600 dark:text-slate-400 font-bold">
+          <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-400 font-bold">
             {language === "ar" ? "بنحمّل..." : "Loading..."}
           </p>
         </div>
@@ -164,14 +164,14 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
   if (error || !summary) {
     return (
       <div className="max-w-3xl mx-auto">
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-8 text-center transition-colors">
-          <FileText className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+        <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm p-8 text-center transition-colors">
+          <FileText className="w-16 h-16 text-gray-300 dark:text-slate-200 dark:text-gray-600 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-foreground dark:text-white mb-2">
             {error}
           </h2>
           <button
             onClick={() => onNavigate("home")}
-            className="mt-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
+            className="mt-4 text-blue-600 dark:text-blue-400 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-400 dark:hover:text-blue-300 font-medium"
           >
             {language === "ar" ? "ارجع للرئيسية" : "Back to Home"}
           </button>
@@ -184,7 +184,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
     <div className="max-w-4xl mx-auto">
       <button
         onClick={() => onNavigate("home")}
-        className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6 transition-colors"
+        className="flex items-center gap-2 text-gray-600 dark:text-muted-foreground dark:text-gray-400 hover:text-gray-900 dark:hover:text-foreground dark:hover:text-white mb-6 transition-colors"
       >
         <ArrowLeft className="w-5 h-5" />
         <span>{language === "ar" ? "ارجع للقائمة" : "Back to List"}</span>
@@ -241,10 +241,10 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
                   <FileText className="w-6 h-6 text-white" />
                 </div>
                 <div className="text-center sm:text-right">
-                  <p className="font-bold text-slate-900 dark:text-white text-lg">
+                  <p className="font-bold text-slate-900 dark:text-foreground dark:text-white text-lg">
                     {language === "ar" ? "ملف PDF متاح" : "PDF Available"}
                   </p>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                  <p className="text-sm text-muted-foreground dark:text-slate-400">
                     {language === "ar"
                       ? "عاين أو حمّل الملخص بصيغة PDF"
                       : "Preview or download the summary as PDF"}
@@ -285,16 +285,16 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
           )}
 
           {linkedQuiz && (
-            <div className="mb-10 p-6 bg-green-50 dark:bg-green-900/10 rounded-2xl border border-green-100 dark:border-green-900/20 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="mb-10 p-6 bg-green-50 dark:bg-green-500/10 dark:bg-green-900/10 rounded-2xl border border-green-100 dark:border-green-900/20 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-4">
                 <div className="bg-green-600 p-3 rounded-2xl shadow-lg shadow-green-600/20">
                   <Play className="w-6 h-6 text-white" />
                 </div>
                 <div className="text-center sm:text-right">
-                  <p className="font-bold text-slate-900 dark:text-white text-lg">
+                  <p className="font-bold text-slate-900 dark:text-foreground dark:text-white text-lg">
                     {language === "ar" ? "اختبر معلوماتك" : "Test Your Knowledge"}
                   </p>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                  <p className="text-sm text-muted-foreground dark:text-slate-400">
                     {linkedQuiz.title}
                   </p>
                 </div>
@@ -316,18 +316,18 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
           )}
 
           <div className="prose prose-lg dark:prose-invert max-w-none">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-6 flex items-center gap-3">
               <span className="w-1.5 h-8 bg-brand-blue rounded-full" />
               {language === "ar" ? "محتوى الملخص" : "Summary Content"}
             </h2>
-            <div className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed text-lg">
+            <div className="text-slate-700 dark:text-muted-foreground dark:text-slate-300 whitespace-pre-wrap leading-relaxed text-lg">
               {cleanContent}
             </div>
 
             {/* Display attached images if available */}
             {summaryImages.length > 0 && (
               <div className="mt-12">
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-6 flex items-center gap-3">
                   <span className="w-1.5 h-8 bg-brand-gold rounded-full" />
                   {language === "ar" ? "الصور المرفقة" : "Attached Images"}
                 </h3>
@@ -361,9 +361,9 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
             )}
           </div>
 
-          <div className="mt-12 pt-8 border-t border-slate-100 dark:border-slate-800">
+          <div className="mt-12 pt-8 border-t border-slate-100 dark:border-border dark:border-slate-800">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-              <p className="text-sm font-medium text-slate-400">
+              <p className="text-sm font-medium text-slate-400 dark:text-muted-foreground">
                 {language === "ar" ? "نُشر في " : "Published on "}
                 {new Date(summary.created_at).toLocaleDateString(
                   language === "ar" ? "ar" : "en-US",

@@ -11,11 +11,11 @@ export function QuizHeader({ onReviewSubmit, onExit, isSubmitting = false }: Qui
   const { quizTitle } = useQuizContext();
 
   return (
-    <div className="bg-white dark:bg-[#070A0F] border-b border-gray-200 dark:border-white/[0.06] px-3 sm:px-4 py-2.5 sm:py-3">
+    <div className="bg-card dark:bg-[#070A0F] border-b border-gray-200 dark:border-border dark:border-white/[0.06] px-3 sm:px-4 py-2.5 sm:py-3">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
         {/* Left: Quiz Title */}
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <h1 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white truncate">
+          <h1 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-foreground dark:text-white truncate">
             {quizTitle || "Quiz Exam"}
           </h1>
         </div>
@@ -24,7 +24,7 @@ export function QuizHeader({ onReviewSubmit, onExit, isSubmitting = false }: Qui
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <button
             onClick={onExit}
-            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.06] rounded-lg transition-all duration-200"
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-gray-600 dark:text-muted-foreground dark:text-gray-400 hover:text-gray-800 dark:hover:text-foreground dark:hover:text-white hover:bg-gray-100 dark:hover:bg-muted dark:hover:bg-card/[0.06] rounded-lg transition-all duration-200"
           >
             <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span className="hidden sm:inline">Exit</span>

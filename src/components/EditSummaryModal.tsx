@@ -139,7 +139,7 @@ export function EditSummaryModal({
               <h2 className="text-lg font-bold text-white">
                 {language === "ar" ? "تعديل الملخص" : "Edit Summary"}
               </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-gray-500 dark:text-muted-foreground mt-0.5">
                 {language === "ar"
                   ? "تحديث معلومات الملخص"
                   : "Update summary information"}
@@ -148,7 +148,7 @@ export function EditSummaryModal({
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-gray-500 hover:text-gold rounded-lg hover:bg-white/5 transition-all duration-300"
+            className="p-2 text-gray-500 dark:text-muted-foreground hover:text-gold rounded-lg hover:bg-white/5 transition-all duration-300"
           >
             <X size={20} />
           </button>
@@ -156,15 +156,15 @@ export function EditSummaryModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-4 text-sm">
+            <div className="bg-red-500/10 border border-red-500/20 text-red-400 dark:text-red-300 rounded-xl p-4 text-sm">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
               {language === "ar" ? "عنوان الملخص " : "Summary Title "}
-              <span className="text-red-400">*</span>
+              <span className="text-red-400 dark:text-red-300">*</span>
             </label>
             <input
               type="text"
@@ -179,9 +179,9 @@ export function EditSummaryModal({
 
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                 {language === "ar" ? "القسم " : "Department "}
-                <span className="text-red-400">*</span>
+                <span className="text-red-400 dark:text-red-300">*</span>
               </label>
               <select
                 required
@@ -191,11 +191,11 @@ export function EditSummaryModal({
                 }
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">
+                <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                   {language === "ar" ? "اختار القسم" : "Select Department"}
                 </option>
                 {DEPARTMENTS.map((dept) => (
-                  <option key={dept} value={dept} className="bg-zinc-900 text-zinc-100">
+                  <option key={dept} value={dept} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                     {dept}
                   </option>
                 ))}
@@ -203,9 +203,9 @@ export function EditSummaryModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                 {language === "ar" ? "المستوى الأكاديمي " : "Academic Level "}
-                <span className="text-red-400">*</span>
+                <span className="text-red-400 dark:text-red-300">*</span>
               </label>
               <select
                 required
@@ -215,11 +215,11 @@ export function EditSummaryModal({
                 }
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">
+                <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                   {language === "ar" ? "اختار المستوى" : "Select Level"}
                 </option>
                 {ACADEMIC_LEVELS.map((level) => (
-                  <option key={level} value={level} className="bg-zinc-900 text-zinc-100">
+                  <option key={level} value={level} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                     {level}
                   </option>
                 ))}
@@ -228,9 +228,9 @@ export function EditSummaryModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
               {language === "ar" ? "اسم المادة " : "Subject Name "}
-              <span className="text-red-400">*</span>
+              <span className="text-red-400 dark:text-red-300">*</span>
             </label>
             <input
               type="text"
@@ -244,9 +244,9 @@ export function EditSummaryModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
               {language === "ar" ? "محتوى الملخص " : "Summary Content "}
-              <span className="text-red-400">*</span>
+              <span className="text-red-400 dark:text-red-300">*</span>
             </label>
             <textarea
               required
@@ -260,7 +260,7 @@ export function EditSummaryModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
               {language === "ar"
                 ? "تحديث المرفقات (اختياري)"
                 : "Update Attachments (Optional)"}
@@ -272,7 +272,7 @@ export function EditSummaryModal({
                 type="button"
                 onClick={() => setAttachmentType("file")}
                 className={`px-4 py-2 text-sm font-medium ${
-                  attachmentType === "file" ? "tab-active" : "text-gray-400"
+                  attachmentType === "file" ? "tab-active" : "text-gray-400 dark:text-muted-foreground"
                 }`}
               >
                 {language === "ar" ? "رفع ملف PDF" : "Upload PDF file"}
@@ -281,7 +281,7 @@ export function EditSummaryModal({
                 type="button"
                 onClick={() => setAttachmentType("link")}
                 className={`px-4 py-2 text-sm font-medium ${
-                  attachmentType === "link" ? "tab-active" : "text-gray-400"
+                  attachmentType === "link" ? "tab-active" : "text-gray-400 dark:text-muted-foreground"
                 }`}
               >
                 {language === "ar" ? "رابط Google Drive" : "Google Drive link"}
@@ -291,7 +291,7 @@ export function EditSummaryModal({
             {/* File upload */}
             {attachmentType === "file" && (
               <div>
-                <p className="text-xs text-gray-500 mb-2">
+                <p className="text-xs text-gray-500 dark:text-muted-foreground mb-2">
                   {language === "ar" ? "تحديث ملف PDF" : "Update PDF file"}
                 </p>
                 <FileDropzone
@@ -314,21 +314,21 @@ export function EditSummaryModal({
                   accept=".pdf"
                   className="w-full h-32"
                 >
-                  <div className="flex flex-col items-center justify-center w-full h-full border-2 border-white/[0.06] border-dashed rounded-xl bg-white/[0.02] hover:bg-white/[0.04] hover:border-gold/30 transition-all duration-300 cursor-pointer">
+                  <div className="flex flex-col items-center justify-center w-full h-full border-2 border-white/[0.06] border-dashed rounded-xl bg-card/[0.02] hover:bg-card/[0.04] hover:border-gold/30 transition-all duration-300 cursor-pointer">
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                      <Upload className="w-8 h-8 text-gray-500 mb-2" />
+                      <Upload className="w-8 h-8 text-gray-500 dark:text-muted-foreground mb-2" />
                       {pdfFile ? (
                         <p className="text-sm text-gold">
                           {pdfFile.name}
                         </p>
                       ) : (
                         <>
-                          <p className="mb-2 text-sm text-gray-400">
+                          <p className="mb-2 text-sm text-gray-400 dark:text-muted-foreground">
                             <span className="font-semibold">
                               {language === "ar" ? "انقر لتحديث PDF" : "Click to update PDF"}
                             </span>
                           </p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-gray-500 dark:text-muted-foreground">
                             {language === "ar" ? "PDF بس (حتى 10 ميجابايت)" : "PDF only (up to 10MB)"}
                           </p>
                         </>
@@ -342,7 +342,7 @@ export function EditSummaryModal({
             {/* Google Drive link */}
             {attachmentType === "link" && (
               <div>
-                <p className="text-xs text-gray-500 mb-2">
+                <p className="text-xs text-gray-500 dark:text-muted-foreground mb-2">
                   {language === "ar" ? "رابط Google Drive" : "Google Drive link"}
                 </p>
                 <input
@@ -352,7 +352,7 @@ export function EditSummaryModal({
                   placeholder="https://drive.google.com/file/d/..."
                   className="gold-input w-full px-4 py-2.5 rounded-lg text-sm"
                 />
-                <p className="text-xs text-gray-500 mt-1.5">
+                <p className="text-xs text-gray-500 dark:text-muted-foreground mt-1.5">
                   {language === "ar"
                     ? "تأكد من أن الرابط متاح للكل (عام)"
                     : "Make sure the link is accessible to everyone (public)"}
@@ -367,7 +367,7 @@ export function EditSummaryModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 rounded-lg border border-white/[0.08] text-gray-400 hover:text-white hover:border-white/20 transition-all duration-300 text-sm font-medium"
+              className="flex-1 px-4 py-2.5 rounded-lg border border-white/[0.08] text-gray-400 dark:text-muted-foreground hover:text-white hover:border-white/20 transition-all duration-300 text-sm font-medium"
             >
               {language === "ar" ? "إلغاء" : "Cancel"}
             </button>

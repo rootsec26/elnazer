@@ -25,17 +25,17 @@ function NoInternetPage({ onNavigate }: NoInternetPageProps) {
       <div className="max-w-md w-full bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl p-8 text-center border border-white/20">
         {/* No Internet Icon */}
         <div className="mx-auto w-24 h-24 bg-red-500/20 rounded-full flex items-center justify-center mb-6 animate-pulse">
-          <WifiOff className="w-12 h-12 text-red-600" />
+          <WifiOff className="w-12 h-12 text-red-600 dark:text-red-400" />
         </div>
 
         {/* Error Message - Red Text */}
-        <h1 className="text-3xl font-bold text-red-600 mb-4">
+        <h1 className="text-3xl font-bold text-red-600 dark:text-red-400 mb-4">
           {language === "ar" ? "لا يوجد اتصال بالإنترنت" : "No Internet Connection"}
         </h1>
-        <p className="text-red-500 text-lg mb-2">
+        <p className="text-red-500 dark:text-red-400 text-lg mb-2">
           {language === "ar" ? "معرفناش نتصل بالشبكة" : "Unable to connect to the network"}
         </p>
-        <p className="text-red-400 mb-8">
+        <p className="text-red-400 dark:text-red-300 mb-8">
           {language === "ar" ? "تأكد من اتصالك بالإنترنت والمحاولة تاني" : "Please check your internet connection and try again"}
         </p>
 
@@ -59,7 +59,7 @@ function NoInternetPage({ onNavigate }: NoInternetPageProps) {
 
         {/* Additional Help */}
         <div className="mt-8 pt-6 border-t border-white/10">
-          <p className="text-blue-200 text-sm">
+          <p className="text-blue-200 dark:text-blue-300 text-sm">
             {language === "ar" ? "تأكد من تشغيل الواي فاي أو بيانات الهاتف" : "Make sure your Wi-Fi or mobile data is turned on"}
           </p>
         </div>

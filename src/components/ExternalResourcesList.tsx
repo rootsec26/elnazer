@@ -42,7 +42,7 @@ export default function ExternalResourcesList() {
 
   return (
     <div className="modern-card p-6">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
+      <h2 className="text-xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-4">
         {language === "ar" ? "روابط خارجية" : "External Resources"}
       </h2>
       <ul className="space-y-2">
@@ -56,7 +56,7 @@ export default function ExternalResourcesList() {
             >
               {res.title}
             </a>
-            <span className="text-sm text-slate-500 dark:text-slate-400">
+            <span className="text-sm text-muted-foreground dark:text-slate-400">
               ({typeLabel(res.type)})
             </span>
           </li>

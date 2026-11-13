@@ -17,7 +17,7 @@ const SYSTEM_OPTIONS: { id: SystemId; icon: typeof School; color: string; border
     icon: School,
     color: "from-blue-600/20 to-blue-800/10",
     border: "border-blue-500/30 hover:border-blue-400",
-    iconColor: "text-blue-400",
+    iconColor: "text-blue-400 dark:text-blue-300",
     iconBg: "bg-blue-500/10",
   },
   {
@@ -25,7 +25,7 @@ const SYSTEM_OPTIONS: { id: SystemId; icon: typeof School; color: string; border
     icon: BookOpen,
     color: "from-emerald-600/20 to-emerald-800/10",
     border: "border-emerald-500/30 hover:border-emerald-400",
-    iconColor: "text-emerald-400",
+    iconColor: "text-emerald-400 dark:text-emerald-300",
     iconBg: "bg-emerald-500/10",
   },
   {
@@ -33,7 +33,7 @@ const SYSTEM_OPTIONS: { id: SystemId; icon: typeof School; color: string; border
     icon: GraduationCap,
     color: "from-amber-600/20 to-amber-800/10",
     border: "border-amber-500/30 hover:border-amber-400",
-    iconColor: "text-amber-400",
+    iconColor: "text-amber-400 dark:text-amber-300",
     iconBg: "bg-amber-500/10",
   },
   {
@@ -41,29 +41,29 @@ const SYSTEM_OPTIONS: { id: SystemId; icon: typeof School; color: string; border
     icon: School,
     color: "from-violet-600/20 to-violet-800/10",
     border: "border-violet-500/30 hover:border-violet-400",
-    iconColor: "text-violet-400",
+    iconColor: "text-violet-400 dark:text-violet-300",
     iconBg: "bg-violet-500/10",
   },
 ];
 
 const GRADE_OPTIONS: Record<SystemId, { id: GradeId; icon: typeof School; color: string; border: string; iconColor: string; iconBg: string }[]> = {
   general: [
-    { id: "1", icon: School, color: "from-blue-600/20 to-blue-800/10", border: "border-blue-500/30 hover:border-blue-400", iconColor: "text-blue-400", iconBg: "bg-blue-500/10" },
-    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400", iconBg: "bg-emerald-500/10" },
-    { id: "3", icon: GraduationCap, color: "from-amber-600/20 to-amber-800/10", border: "border-amber-500/30 hover:border-amber-400", iconColor: "text-amber-400", iconBg: "bg-amber-500/10" },
+    { id: "1", icon: School, color: "from-blue-600/20 to-blue-800/10", border: "border-blue-500/30 hover:border-blue-400", iconColor: "text-blue-400 dark:text-blue-300", iconBg: "bg-blue-500/10" },
+    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400 dark:text-emerald-300", iconBg: "bg-emerald-500/10" },
+    { id: "3", icon: GraduationCap, color: "from-amber-600/20 to-amber-800/10", border: "border-amber-500/30 hover:border-amber-400", iconColor: "text-amber-400 dark:text-amber-300", iconBg: "bg-amber-500/10" },
   ],
   azhari: [
-    { id: "1", icon: School, color: "from-blue-600/20 to-blue-800/10", border: "border-blue-500/30 hover:border-blue-400", iconColor: "text-blue-400", iconBg: "bg-blue-500/10" },
-    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400", iconBg: "bg-emerald-500/10" },
-    { id: "3", icon: GraduationCap, color: "from-amber-600/20 to-amber-800/10", border: "border-amber-500/30 hover:border-amber-400", iconColor: "text-amber-400", iconBg: "bg-amber-500/10" },
+    { id: "1", icon: School, color: "from-blue-600/20 to-blue-800/10", border: "border-blue-500/30 hover:border-blue-400", iconColor: "text-blue-400 dark:text-blue-300", iconBg: "bg-blue-500/10" },
+    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400 dark:text-emerald-300", iconBg: "bg-emerald-500/10" },
+    { id: "3", icon: GraduationCap, color: "from-amber-600/20 to-amber-800/10", border: "border-amber-500/30 hover:border-amber-400", iconColor: "text-amber-400 dark:text-amber-300", iconBg: "bg-amber-500/10" },
   ],
   baccalaureate: [
-    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400", iconBg: "bg-emerald-500/10" },
+    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400 dark:text-emerald-300", iconBg: "bg-emerald-500/10" },
   ],
   preparatory: [
-    { id: "1", icon: School, color: "from-blue-600/20 to-blue-800/10", border: "border-blue-500/30 hover:border-blue-400", iconColor: "text-blue-400", iconBg: "bg-blue-500/10" },
-    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400", iconBg: "bg-emerald-500/10" },
-    { id: "3", icon: GraduationCap, color: "from-amber-600/20 to-amber-800/10", border: "border-amber-500/30 hover:border-amber-400", iconColor: "text-amber-400", iconBg: "bg-amber-500/10" },
+    { id: "1", icon: School, color: "from-blue-600/20 to-blue-800/10", border: "border-blue-500/30 hover:border-blue-400", iconColor: "text-blue-400 dark:text-blue-300", iconBg: "bg-blue-500/10" },
+    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400 dark:text-emerald-300", iconBg: "bg-emerald-500/10" },
+    { id: "3", icon: GraduationCap, color: "from-amber-600/20 to-amber-800/10", border: "border-amber-500/30 hover:border-amber-400", iconColor: "text-amber-400 dark:text-amber-300", iconBg: "bg-amber-500/10" },
   ],
 };
 
@@ -182,21 +182,21 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.9, opacity: 0, y: 20 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl border border-slate-200/60"
+          className="w-full max-w-lg overflow-hidden rounded-3xl bg-card shadow-2xl border border-border/60"
         >
-          <div className="p-6 text-center border-b border-slate-100 bg-slate-50/50">
+          <div className="p-6 text-center border-b border-slate-100 dark:border-border bg-slate-50/50 dark:bg-muted/50">
             <motion.div
               animate={{ rotate: [0, -5, 5, 0] }}
               transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-              className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-purple-50 border border-purple-200/60 flex items-center justify-center"
+              className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-purple-50 dark:bg-purple-500/10 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center"
             >
               <span className="text-3xl">🎓</span>
             </motion.div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground mb-2">
               {language === "ar" ? "مرحباً بك في " : "Welcome to "}
               <span className="font-extrabold tracking-tight bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">{language === "ar" ? "الناظر" : "Al-Nazir"}</span>!
             </h2>
-            <p className="text-slate-600 text-sm leading-relaxed">
+            <p className="text-slate-600 dark:text-muted-foreground text-sm leading-relaxed">
               {step === "system"
                 ? (language === "ar" ? "اختار النظام الدراسي الخاص بك" : "Select your academic system")
                 : (language === "ar" ? "اختار سنتك الدراسية" : "Select your academic year")}
@@ -208,7 +208,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               <motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mb-4 p-3 rounded-lg text-sm text-red-600 text-center bg-red-50 border border-red-200"
+                className="mb-4 p-3 rounded-lg text-sm text-red-600 dark:text-red-400 text-center bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30"
               >
                 {error}
               </motion.div>
@@ -237,22 +237,22 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                           onClick={() => handleSystemSelect(system.id)}
                           className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 ${
                             isSelected
-                              ? "border-purple-600 bg-purple-50/80 shadow-sm"
-                              : "border-slate-200/80 bg-slate-50/80 hover:bg-slate-100/80 hover:border-slate-300"
+                              ? "border-purple-600 bg-purple-50/80 dark:bg-purple-500/80 shadow-sm"
+                              : "border-border/80 bg-slate-50/80 dark:bg-muted/80 hover:bg-muted/80 hover:border-slate-300 dark:hover:border-white/15"
                           }`}
                         >
-                          <div className={`w-12 h-12 rounded-xl ${isSelected ? system.iconBg : "bg-slate-100"} flex items-center justify-center shrink-0 transition-colors`}>
-                            <Icon className={`w-6 h-6 ${isSelected ? system.iconColor : "text-slate-400"}`} />
+                          <div className={`w-12 h-12 rounded-xl ${isSelected ? system.iconBg : "bg-muted"} flex items-center justify-center shrink-0 transition-colors`}>
+                            <Icon className={`w-6 h-6 ${isSelected ? system.iconColor : "text-slate-400 dark:text-muted-foreground"}`} />
                           </div>
                           <div className="flex-1 text-right">
-                            <p className={`font-bold text-sm ${isSelected ? "text-slate-900" : "text-slate-600"}`}>
+                            <p className={`font-bold text-sm ${isSelected ? "text-slate-900 dark:text-foreground" : "text-slate-600 dark:text-muted-foreground"}`}>
                               {SYSTEM_LABELS[system.id][language]}
                             </p>
                           </div>
                           <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                            isSelected ? "border-purple-600 bg-purple-600" : "border-slate-300"
+                            isSelected ? "border-purple-600 bg-purple-600" : "border-slate-300 dark:border-white/15"
                           }`}>
-                            {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
+                            {isSelected && <div className="w-2 h-2 rounded-full bg-card" />}
                           </div>
                         </motion.button>
                       );
@@ -270,7 +270,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     <button
                       type="button"
                       onClick={handleBack}
-                      className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 transition-colors"
+                      className="flex items-center gap-2 text-sm text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-foreground transition-colors"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       {language === "ar" ? "رجوع" : "Back"}
@@ -288,22 +288,22 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                           onClick={() => handleGradeSelect(grade.id)}
                           className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 ${
                             isSelected
-                              ? "border-purple-600 bg-purple-50/80 shadow-sm"
-                              : "border-slate-200/80 bg-slate-50/80 hover:bg-slate-100/80 hover:border-slate-300"
+                              ? "border-purple-600 bg-purple-50/80 dark:bg-purple-500/80 shadow-sm"
+                              : "border-border/80 bg-slate-50/80 dark:bg-muted/80 hover:bg-muted/80 hover:border-slate-300 dark:hover:border-white/15"
                           }`}
                         >
-                          <div className={`w-12 h-12 rounded-xl ${isSelected ? grade.iconBg : "bg-slate-100"} flex items-center justify-center shrink-0 transition-colors`}>
-                            <Icon className={`w-6 h-6 ${isSelected ? grade.iconColor : "text-slate-400"}`} />
+                          <div className={`w-12 h-12 rounded-xl ${isSelected ? grade.iconBg : "bg-muted"} flex items-center justify-center shrink-0 transition-colors`}>
+                            <Icon className={`w-6 h-6 ${isSelected ? grade.iconColor : "text-slate-400 dark:text-muted-foreground"}`} />
                           </div>
                           <div className="flex-1 text-right">
-                            <p className={`font-bold text-sm ${isSelected ? "text-slate-900" : "text-slate-600"}`}>
+                            <p className={`font-bold text-sm ${isSelected ? "text-slate-900 dark:text-foreground" : "text-slate-600 dark:text-muted-foreground"}`}>
                               {GRADE_LABELS[grade.id][language]}
                             </p>
                           </div>
                           <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                            isSelected ? "border-purple-600 bg-purple-600" : "border-slate-300"
+                            isSelected ? "border-purple-600 bg-purple-600" : "border-slate-300 dark:border-white/15"
                           }`}>
-                            {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
+                            {isSelected && <div className="w-2 h-2 rounded-full bg-card" />}
                           </div>
                         </motion.button>
                       );
@@ -335,7 +335,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                 )}
               </motion.button>
 
-              <p className="text-xs text-slate-500 text-center mt-2">
+              <p className="text-xs text-muted-foreground text-center mt-2">
                 {language === "ar" ? "تقدر تغيير اختياراتك بعدين من إعدادات حسابك" : "You can change your selections later from your profile settings"}
               </p>
             </form>

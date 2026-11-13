@@ -779,9 +779,24 @@ export default function UnitContentPage() {
           </div>
         )}
 
+        {/* Guest empty-state: course-linked content is hidden until login */}
+        {!user && summaries.length + videos.length + files.length + quizzes.length + announcements.length + vocabulary.length === 0 && (
+          <div className="rounded-xl border border-border dark:border-slate-700 bg-card dark:bg-slate-800 p-8 text-center space-y-4">
+            <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-300 font-medium">
+              {language === "ar" ? "سجّل دخولك عشان تشوف المحتوى" : "Log in to view the content"}
+            </p>
+            <button
+              onClick={() => navigate("/login")}
+              className="px-6 py-2 rounded-lg bg-brand-blue text-white font-semibold hover:opacity-90 transition"
+            >
+              {language === "ar" ? "تسجيل الدخول" : "Log in"}
+            </button>
+          </div>
+        )}
+
         {/* Content Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 h-auto bg-white dark:bg-gray-800 p-1 rounded-xl shadow-lg">
+          <TabsList className="grid w-full grid-cols-5 h-auto bg-card dark:bg-gray-800 p-1 rounded-xl shadow-lg">
             <TabsTrigger 
               value="files" 
               className="flex flex-col gap-2 py-4 px-2 rounded-lg transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-cyan-600 data-[state=active]:text-white"
@@ -883,14 +898,14 @@ export default function UnitContentPage() {
         {!hasAccess && (
           <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-amber-500/10 via-[#111111] to-amber-500/10 border border-amber-500/30 p-4">
             <div className="relative z-10 flex items-center gap-4">
-              <Lock className="w-6 h-6 text-amber-500 flex-shrink-0" />
+              <Lock className="w-6 h-6 text-amber-500 dark:text-amber-400 flex-shrink-0" />
               <div className="flex-1">
-                <p className="text-amber-500 font-semibold">
+                <p className="text-amber-500 dark:text-amber-400 font-semibold">
                   {language === "ar"
                     ? "شوية المحتوى في الوحدة دي متاح بس للمشتركين"
                     : "Some content in this unit is available only to subscribers"}
                 </p>
-                <p className="text-amber-500/80 text-sm">
+                <p className="text-amber-500/80 dark:text-amber-400/80 text-sm">
                   <a href="/subscribe" className="underline font-bold">{language === "ar" ? "اشترك دلوقتي" : "Subscribe now"}</a>
                   {language === "ar" ? " للوصول الكامل!" : " for full access!"}
                 </p>

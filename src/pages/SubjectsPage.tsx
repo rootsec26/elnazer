@@ -54,7 +54,7 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
         >
           <motion.span
             variants={fadeUp}
-            className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-purple-300 bg-purple-900/50 border border-purple-500/30 px-3 py-1 rounded-full uppercase tracking-wider"
+            className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-purple-300 dark:text-purple-300 bg-purple-900/50 border border-purple-500/30 px-3 py-1 rounded-full uppercase tracking-wider"
           >
             ✦ {language === "ar" ? "استكشف وتعلم" : "Explore & Learn"}
           </motion.span>
@@ -64,14 +64,14 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
             className="text-3xl md:text-4xl font-extrabold text-white tracking-tight"
           >
             {language === "ar" ? "المواد" : "English"}{" "}
-            <span className="text-purple-400">
+            <span className="text-purple-400 dark:text-purple-300">
               {language === "ar" ? "الإنجليزية" : "Subjects"}
             </span>
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
-            className="text-xs font-medium text-slate-300 leading-relaxed"
+            className="text-xs font-medium text-slate-300 dark:text-slate-200 leading-relaxed"
           >
             {language === "ar"
               ? "اختار مادة لاستكشاف مواد تعلم الإنجليزية المصممة بعناية لنجاحك."
@@ -124,7 +124,7 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
       </motion.div>
 
       {/* Subjects Container & Card Grid */}
-      <div className="w-full bg-slate-50/60 border border-slate-200/60 rounded-3xl p-6 md:p-8 min-h-[300px]">
+      <div className="w-full bg-slate-50/60 dark:bg-muted/60 border border-border/60 rounded-3xl p-6 md:p-8 min-h-[300px]">
         <SubjectsGrid onSubjectClick={handleSubjectClick} />
       </div>
     </div>

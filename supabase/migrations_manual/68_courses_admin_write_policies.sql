@@ -1,0 +1,92 @@
+-- ============================================
+-- 68: COURSES WRITE POLICIES -> is_admin() based
+-- *** DO NOT RUN UNTIL APPROVED ***
+--
+-- Live fact: "Admin full access to courses" (ALL) trusts
+-- profiles.role IN ('admin','super_admin'). Combined with the
+-- unguarded profiles UPDATE policy, a student could self-promote and
+-- then change courses.price to 0 -> has_course_access() treats the
+-- course as FREE -> paid content leaks.
+--
+-- NOTE: run migration 67 (protect_profile_privileged_columns) FIRST,
+-- so profiles.role can no longer be self-modified. These policies then
+-- become defense-in-depth. The dual check below (is_admin OR
+-- profiles.role) is kept for backward compatibility with admins who
+-- exist only in profiles.role — tighten to is_admin() alone after the
+-- diagnostic query below returns 0 rows.
+-- ============================================
+
+-- --------------------------------------------
+-- 0. DIAGNOSTIC (run first, safe):
+--    users who are admin in profiles.role but missing from admins table
+-- --------------------------------------------
+-- SELECT p.id, p.email, p.role AS profile_role
+-- FROM public.profiles p
+-- WHERE p.role IN ('admin', 'super_admin')
+--   AND NOT EXISTS (
+--       SELECT 1 FROM public.admins a
+--       WHERE a.user_id = p.id
+--         AND a.role IN ('super_admin', 'admin', 'doctor')
+--   );
+-- If this returns rows, decide per user: add them to `admins`
+-- (recommended) or keep the profiles.role fallback in the policies.
+
+-- --------------------------------------------
+-- 1. REPLACEMENT POLICIES (uncomment after approval)
+-- --------------------------------------------
+-- DROP POLICY IF EXISTS "Admin full access to courses" ON public.courses;
+--
+-- CREATE POLICY "courses_insert_admin" ON public.courses
+--     FOR INSERT TO authenticated
+--     WITH CHECK (
+--         public.is_admin(auth.uid())
+--         OR EXISTS (SELECT 1 FROM public.profiles p
+--                    WHERE p.id = auth.uid()
+--                      AND p.role IN ('admin','super_admin'))
+--     );
+--
+-- CREATE POLICY "courses_update_admin" ON public.courses
+--     FOR UPDATE TO authenticated
+--     USING (
+--         public.is_admin(auth.uid())
+--         OR EXISTS (SELECT 1 FROM public.profiles p
+--                    WHERE p.id = auth.uid()
+--                      AND p.role IN ('admin','super_admin'))
+--     )
+--     WITH CHECK (
+--         public.is_admin(auth.uid())
+--         OR EXISTS (SELECT 1 FROM public.profiles p
+--                    WHERE p.id = auth.uid()
+--                      AND p.role IN ('admin','super_admin'))
+--     );
+--
+-- CREATE POLICY "courses_delete_admin" ON public.courses
+--     FOR DELETE TO authenticated
+--     USING (
+--         public.is_admin(auth.uid())
+--         OR EXISTS (SELECT 1 FROM public.profiles p
+--                    WHERE p.id = auth.uid()
+--                      AND p.role IN ('admin','super_admin'))
+--     );
+--
+-- Optional stricter variant (after diagnostic returns 0 rows):
+-- replace the whole OR-expression above with just  public.is_admin(auth.uid())
+
+-- ============================================
+-- ROLLBACK (commented — restores profiles.role-based access)
+-- ============================================
+-- DROP POLICY IF EXISTS "courses_insert_admin" ON public.courses;
+-- DROP POLICY IF EXISTS "courses_update_admin" ON public.courses;
+-- DROP POLICY IF EXISTS "courses_delete_admin" ON public.courses;
+-- CREATE POLICY "Admin full access to courses" ON public.courses
+--     FOR ALL TO authenticated
+--     USING (
+--         EXISTS (SELECT 1 FROM public.profiles p
+--                 WHERE p.id = auth.uid()
+--                   AND p.role IN ('admin','super_admin'))
+--     )
+--     WITH CHECK (
+--         EXISTS (SELECT 1 FROM public.profiles p
+--                 WHERE p.id = auth.uid()
+--                   AND p.role IN ('admin','super_admin'))
+--     );

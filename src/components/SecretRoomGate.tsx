@@ -74,7 +74,7 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
               onChange={(e) => setCode(e.target.value)}
               className="w-full p-3 rounded-lg bg-[#111111] border border-gray-700 text-white focus:outline-none focus:border-brand-gold text-center font-mono"
             />
-            {error && <p className="text-red-400 mt-2 text-center text-sm">{error}</p>}
+            {error && <p className="text-red-400 dark:text-red-300 mt-2 text-center text-sm">{error}</p>}
             <button
               type="submit"
               className="mt-4 w-full bg-brand-gold hover:bg-brand-gold-bright text-black font-bold py-3 px-4 rounded-lg transition"

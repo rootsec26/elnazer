@@ -204,11 +204,11 @@ export default function VideosTab({
 
       {videos.length === 0 ? (
         <div className="modern-card p-12 text-center">
-          <PlayCircle className="w-16 h-16 text-slate-300 dark:text-slate-700 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
+          <PlayCircle className="w-16 h-16 text-slate-300 dark:text-slate-200 dark:text-slate-700 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-foreground dark:text-white mb-2">
             No Videos Available
           </h3>
-          <p className="text-slate-600 dark:text-slate-400">
+          <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-400">
             Video lessons for this unit are being prepared.
           </p>
         </div>
@@ -228,7 +228,7 @@ export default function VideosTab({
                 {isSuperAdmin && (
                   <button
                     onClick={() => handleDeleteVideo(video.id)}
-                    className="absolute top-3 right-3 p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors z-10 bg-white/90 dark:bg-black/50"
+                    className="absolute top-3 right-3 p-2 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 dark:hover:bg-red-900/20 rounded-lg transition-colors z-10 bg-card/90 dark:bg-black/50"
                     title="Delete video"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -250,13 +250,13 @@ export default function VideosTab({
                     <div className="text-center text-white">
                       <Lock className="w-12 h-12 mx-auto mb-2 opacity-80" />
                       <p className="text-sm font-medium">Complete previous content first</p>
-                      <p className="text-xs text-gray-300 mt-1">Watch 85% or score 60% to unlock</p>
+                      <p className="text-xs text-gray-300 dark:text-slate-200 mt-1">Watch 85% or score 60% to unlock</p>
                     </div>
                   </div>
                 )}
 
                 <div 
-                  className={`aspect-video bg-slate-100 dark:bg-slate-900 relative video-protected-container overflow-hidden ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                  className={`aspect-video bg-muted dark:bg-slate-900 relative video-protected-container overflow-hidden ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                   onClick={() => !isLocked && handleVideoClick(video)}
                 >
                   {/* Cover Image / YouTube Thumbnail */}
@@ -330,16 +330,16 @@ export default function VideosTab({
                   )}
                 </div>
                 <div className="p-4">
-                  <h3 className={`font-semibold mb-1 transition-colors ${isLocked ? 'text-gray-400' : 'text-slate-900 dark:text-white group-hover:text-brand-blue'}`}>
+                  <h3 className={`font-semibold mb-1 transition-colors ${isLocked ? 'text-gray-400 dark:text-muted-foreground' : 'text-slate-900 dark:text-foreground dark:text-white group-hover:text-brand-blue'}`}>
                     {video.title}
                   </h3>
                   {video.description && video.description !== "No description provided" && (
-                    <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
+                    <p className="text-sm text-slate-600 dark:text-muted-foreground dark:text-slate-400 line-clamp-2">
                       {video.description}
                     </p>
                   )}
-                  <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-                    <span className={`px-2 py-1 rounded ${video.language === "ar" ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"}`}>
+                  <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                    <span className={`px-2 py-1 rounded ${video.language === "ar" ? "bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-400" : "bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400"}`}>
                       {video.language === "ar" ? "Arabic" : "English"}
                     </span>
                     <span>•</span>
@@ -347,7 +347,7 @@ export default function VideosTab({
                     {isCompleted && (
                       <>
                         <span>•</span>
-                        <span className="text-emerald-500 font-medium">✓ Done</span>
+                        <span className="text-emerald-500 dark:text-emerald-400 font-medium">✓ Done</span>
                       </>
                     )}
                   </div>
@@ -361,52 +361,52 @@ export default function VideosTab({
       {/* Add Video Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/50 dark:bg-brand-navy/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+          <div className="bg-card dark:bg-slate-900 rounded-xl max-w-md w-full p-6 shadow-2xl border border-border dark:border-slate-700">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Add New Video</h3>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-foreground dark:text-white">Add New Video</h3>
               <button
                 onClick={() => {
                   setShowAddModal(false);
                   setVideoUploadMode("upload");
                   setUploadedVideoFileName("");
                 }}
-                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                className="p-2 hover:bg-muted dark:hover:bg-slate-800 rounded-lg text-muted-foreground dark:text-slate-400 hover:text-slate-700 dark:hover:text-muted-foreground dark:hover:text-slate-200 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleAddVideo} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-1">Title *</label>
+                <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">Title *</label>
                 <input
                   type="text"
                   required
                   value={newVideo.title}
                   onChange={(e) => setNewVideo({ ...newVideo, title: e.target.value })}
-                  className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                  className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                   placeholder="e.g., Lesson 1: Introduction"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-1">Description</label>
+                <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">Description</label>
                 <textarea
                   value={newVideo.description}
                   onChange={(e) => setNewVideo({ ...newVideo, description: e.target.value })}
-                  className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                  className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                   rows={2}
                   placeholder="Brief description..."
                 />
               </div>
               <div className="space-y-3">
-                <label className="block text-sm font-medium text-zinc-300">Video Source</label>
-                <div className="inline-flex h-10 items-center justify-center rounded-lg bg-slate-100/50 dark:bg-slate-800/50 p-1 border border-slate-200/60 dark:border-slate-700/60 w-full">
+                <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200">Video Source</label>
+                <div className="inline-flex h-10 items-center justify-center rounded-lg bg-muted/50 dark:bg-slate-800/50 p-1 border border-border/60 dark:border-slate-700/60 w-full">
                   <button
                     type="button"
                     onClick={() => setVideoUploadMode("upload")}
                     className={`inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-all flex-1 ${
                       videoUploadMode === "upload"
                         ? "bg-gold/15 text-gold border border-gold/30 shadow-lg shadow-gold/10"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/50 dark:hover:bg-slate-800/50"
+                        : "text-muted-foreground dark:text-slate-400 hover:text-slate-700 dark:hover:text-muted-foreground dark:hover:text-slate-200 hover:bg-muted/50 dark:hover:bg-slate-800/50"
                     }`}
                   >
                     <Upload className="w-4 h-4 mr-2" />
@@ -418,7 +418,7 @@ export default function VideosTab({
                     className={`inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-all flex-1 ${
                       videoUploadMode === "url"
                         ? "bg-gold/15 text-gold border border-gold/30 shadow-lg shadow-gold/10"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/50 dark:hover:bg-slate-800/50"
+                        : "text-muted-foreground dark:text-slate-400 hover:text-slate-700 dark:hover:text-muted-foreground dark:hover:text-slate-200 hover:bg-muted/50 dark:hover:bg-slate-800/50"
                     }`}
                   >
                     <LinkIcon className="w-4 h-4 mr-2" />
@@ -438,14 +438,14 @@ export default function VideosTab({
                       type="button"
                       onClick={() => videoFileInputRef.current?.click()}
                       disabled={isUploading}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-6 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm font-medium text-slate-500 dark:text-slate-400 hover:border-gold/50 hover:text-gold dark:hover:border-gold/50 dark:hover:text-gold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-center gap-2 px-4 py-6 border-2 border-dashed border-slate-300 dark:border-white/15 dark:border-slate-600 rounded-lg text-sm font-medium text-muted-foreground dark:text-slate-400 hover:border-gold/50 hover:text-gold dark:hover:border-gold/50 dark:hover:text-gold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Upload className="w-5 h-5" />
                       Choose Video File from Device
                     </button>
                     {isUploading && (
                       <div>
-                        <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5 mb-1">
+                        <div className="w-full bg-slate-200 dark:bg-white/10 dark:bg-slate-700 rounded-full h-2.5 mb-1">
                           <div
                             className="bg-gold h-2.5 rounded-full transition-all duration-300"
                             style={{ width: `${uploadProgress}%` }}
@@ -455,10 +455,10 @@ export default function VideosTab({
                       </div>
                     )}
                     {uploadedVideoFileName && !isUploading && (
-                      <div className="flex items-center gap-2 px-3 py-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg">
+                      <div className="flex items-center gap-2 px-3 py-2 bg-emerald-50 dark:bg-emerald-500/10 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-500/30 dark:border-emerald-800 rounded-lg">
                         <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium truncate flex-1">{uploadedVideoFileName}</span>
-                        <span className="text-xs text-emerald-500/70 dark:text-emerald-500/70">Uploaded</span>
+                        <span className="text-sm text-emerald-600 dark:text-emerald-400 dark:text-emerald-400 font-medium truncate flex-1">{uploadedVideoFileName}</span>
+                        <span className="text-xs text-emerald-500/70 dark:text-emerald-400/70 dark:text-emerald-500/70">Uploaded</span>
                       </div>
                     )}
                   </div>
@@ -471,39 +471,39 @@ export default function VideosTab({
                       required={videoUploadMode === "url"}
                       value={newVideo.video_url}
                       onChange={(e) => setNewVideo({ ...newVideo, video_url: e.target.value })}
-                      className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                      className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                       placeholder="https://youtube.com/... or https://drive.google.com/..."
                     />
                   </div>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-1">Cover Image URL (optional)</label>
+                <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">Cover Image URL (optional)</label>
                 <input
                   type="text"
                   value={newVideo.image_url}
                   onChange={(e) => setNewVideo({ ...newVideo, image_url: e.target.value })}
-                  className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                  className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                   placeholder="https://example.com/video-cover.jpg"
                 />
-                <p className="text-xs text-zinc-500 mt-1">Paste an external image link. Empty = no image.</p>
+                <p className="text-xs text-zinc-500 dark:text-muted-foreground mt-1">Paste an external image link. Empty = no image.</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-1">Language</label>
+                <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">Language</label>
                 <select
                   value={newVideo.language}
                   onChange={(e) => setNewVideo({ ...newVideo, language: e.target.value as "ar" | "en" })}
-                  className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                  className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                 >
-                  <option value="en" className="bg-zinc-900 text-zinc-100">English</option>
-                  <option value="ar" className="bg-zinc-900 text-zinc-100">Arabic</option>
+                  <option value="en" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">English</option>
+                  <option value="ar" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">Arabic</option>
                 </select>
               </div>
 
               {/* Unit/Course Toggle - Only show if showCourseSelection is enabled */}
               {showCourseSelection && courses.length > 0 && (
-                <div className="space-y-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700">
-                  <label className="block text-sm font-medium text-zinc-300">Assign content to:</label>
+                <div className="space-y-3 p-3 bg-slate-50 dark:bg-muted dark:bg-slate-800/50 rounded-lg border border-border dark:border-slate-700">
+                  <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200">Assign content to:</label>
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -511,7 +511,7 @@ export default function VideosTab({
                       className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                         contentTarget === "unit"
                           ? "bg-gold/15 text-gold border border-gold/30"
-                          : "bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600"
+                          : "bg-card dark:bg-slate-700 text-slate-600 dark:text-muted-foreground dark:text-slate-300 border border-border dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-muted dark:hover:bg-slate-600"
                       }`}
                     >
                       Regular Unit
@@ -522,7 +522,7 @@ export default function VideosTab({
                       className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                         contentTarget === "course"
                           ? "bg-gold/15 text-gold border border-gold/30"
-                          : "bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600"
+                          : "bg-card dark:bg-slate-700 text-slate-600 dark:text-muted-foreground dark:text-slate-300 border border-border dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-muted dark:hover:bg-slate-600"
                       }`}
                     >
                       Paid Course
@@ -532,11 +532,11 @@ export default function VideosTab({
                     <select
                       value={selectedCourseId}
                       onChange={(e) => setSelectedCourseId(e.target.value)}
-                      className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                      className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                     >
-                      <option value="" className="bg-zinc-900 text-zinc-100">-- Select Course --</option>
+                      <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">-- Select Course --</option>
                       {courses.map((course) => (
-                        <option key={course.id} value={course.id.toString()} className="bg-zinc-900 text-zinc-100">
+                        <option key={course.id} value={course.id.toString()} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                           {course.title}
                         </option>
                       ))}
@@ -546,14 +546,14 @@ export default function VideosTab({
               )}
 
               <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-1">
-                  Lecture Code ID <span className="text-zinc-500">(Optional)</span>
+                <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">
+                  Lecture Code ID <span className="text-zinc-500 dark:text-muted-foreground">(Optional)</span>
                 </label>
                 <input
                   type="text"
                   value={newVideo.lecture_code_id}
                   onChange={(e) => setNewVideo({ ...newVideo, lecture_code_id: e.target.value })}
-                  className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                  className="w-full px-3 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                   placeholder="e.g., LEC-001, UNIT-5-VID-1"
                 />
               </div>
@@ -561,7 +561,7 @@ export default function VideosTab({
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
+                  className="flex-1 px-4 py-2 border border-slate-300 dark:border-white/15 dark:border-slate-600 rounded-lg hover:bg-muted dark:hover:bg-slate-800 text-slate-700 dark:text-muted-foreground dark:text-slate-300 font-medium"
                 >
                   Cancel
                 </button>

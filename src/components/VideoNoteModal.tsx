@@ -234,11 +234,11 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                         : (existingNote ? 'Edit Note' : 'Add Note')}
                     </h2>
                   </div>
-                  <p className="text-sm text-gray-400">{videoTitle}</p>
+                  <p className="text-sm text-gray-400 dark:text-muted-foreground">{videoTitle}</p>
                 </div>
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-lg hover:bg-gray-800 text-gray-400 hover:text-white transition-colors"
+                  className="p-2 rounded-lg hover:bg-gray-800 text-gray-400 dark:text-muted-foreground hover:text-white transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -251,11 +251,11 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                 transition={{ delay: 0.1 }}
                 className="flex items-center gap-2 mt-4"
               >
-                <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30">
+                <Badge className="bg-amber-500/20 text-amber-400 dark:text-amber-300 border-amber-500/30">
                   <Clock className="w-3 h-3 mr-1" />
                   {formattedTimestamp}
                 </Badge>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-gray-500 dark:text-muted-foreground">
                   {language === 'ar' ? 'ستُحفظ الملاحظة عند ده التوقيت' : 'Note will be saved at this timestamp'}
                 </span>
               </motion.div>
@@ -265,7 +265,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
               <div className="relative p-6 space-y-6">
                 {/* Title Input */}
                 <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
+                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 dark:text-muted-foreground mb-2">
                     <Type className="w-4 h-4" />
                     {language === 'ar' ? 'عنوان الملاحظة (اختياري)' : 'Note Title (Optional)'}
                   </label>
@@ -273,13 +273,13 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
                     placeholder={language === 'ar' ? 'أضف عنواناً لملاحظتك...' : 'Give your note a title...'}
-                    className="bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-600"
+                    className="bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-600 dark:placeholder:text-muted-foreground"
                   />
                 </div>
 
                 {/* Quick Templates */}
                 <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
+                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 dark:text-muted-foreground mb-2">
                     <Sparkles className="w-4 h-4" />
                     {language === 'ar' ? 'قوالب سريعة' : 'Quick Templates'}
                   </label>
@@ -290,7 +290,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                         <button
                           key={template.label}
                           onClick={() => handleTemplateClick(localized.text)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/50 border border-gray-700/50 text-sm text-gray-300 hover:bg-gray-800 hover:border-amber-500/30 transition-colors"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/50 border border-gray-700/50 text-sm text-gray-300 dark:text-slate-200 hover:bg-gray-800 hover:border-amber-500/30 transition-colors"
                         >
                           <span>{template.icon}</span>
                           <span>{localized.label}</span>
@@ -302,7 +302,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
 
                 {/* Note Text */}
                 <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
+                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 dark:text-muted-foreground mb-2">
                     <BookOpen className="w-4 h-4" />
                     {language === 'ar' ? 'محتوى الملاحظة' : 'Note Content'}
                   </label>
@@ -310,25 +310,25 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                     value={noteText}
                     onChange={handleTextChange}
                     placeholder={language === 'ar' ? 'اكتب ملاحظتك هنا... (يدعم Markdown)' : 'Write your note here... (Markdown supported)'}
-                    className="min-h-[120px] bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-600 resize-none"
+                    className="min-h-[120px] bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-600 dark:placeholder:text-muted-foreground resize-none"
                     autoFocus
                   />
                   <div className="flex justify-between mt-1">
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-gray-500 dark:text-muted-foreground">
                       {language === 'ar' ? 'اضغط Cmd/Ctrl + Enter للحفظ' : 'Press Cmd/Ctrl + Enter to save'}
                     </span>
-                    <span className={`text-xs ${charCount > MAX_CHARS * 0.9 ? 'text-amber-400' : 'text-gray-500'}`}>
+                    <span className={`text-xs ${charCount > MAX_CHARS * 0.9 ? 'text-amber-400 dark:text-amber-300' : 'text-gray-500 dark:text-muted-foreground'}`}>
                       {charCount}/{MAX_CHARS}
                     </span>
                   </div>
                   {validationError && (
-                    <p className="mt-1 text-xs text-red-400">{validationError}</p>
+                    <p className="mt-1 text-xs text-red-400 dark:text-red-300">{validationError}</p>
                   )}
                 </div>
 
                 {/* Color Selection */}
                 <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
+                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 dark:text-muted-foreground mb-2">
                     <Palette className="w-4 h-4" />
                     {language === 'ar' ? 'لون الملاحظة' : 'Note Color'}
                   </label>
@@ -362,7 +362,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
 
                 {/* Tags */}
                 <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
+                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 dark:text-muted-foreground mb-2">
                     <Tag className="w-4 h-4" />
                     {language === 'ar' ? 'الوسوم' : 'Tags'}
                   </label>
@@ -370,12 +370,12 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                     {tags.map((tag) => (
                       <Badge
                         key={tag}
-                        className="bg-gray-800 text-gray-300 border-gray-700 flex items-center gap-1"
+                        className="bg-gray-800 text-gray-300 dark:text-slate-200 border-gray-700 flex items-center gap-1"
                       >
                         {tag}
                         <button
                           onClick={() => handleRemoveTag(tag)}
-                          className="hover:text-red-400"
+                          className="hover:text-red-400 dark:hover:text-red-300"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -388,12 +388,12 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
                       placeholder={language === 'ar' ? 'أضف وسم...' : 'Add a tag...'}
-                      className="flex-1 bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-600"
+                      className="flex-1 bg-gray-800/50 border-gray-700/50 text-white placeholder:text-gray-600 dark:placeholder:text-muted-foreground"
                     />
                     <Button
                       onClick={handleAddTag}
                       variant="outline"
-                      className="border-gray-700 text-gray-300 hover:bg-gray-800"
+                      className="border-gray-700 text-gray-300 dark:text-slate-200 hover:bg-gray-800"
                     >
                       {language === 'ar' ? 'ضيف' : 'Add'}
                     </Button>
@@ -402,7 +402,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
 
                 {/* Options */}
                 <div className="space-y-3">
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400">
+                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 dark:text-muted-foreground">
                     <Bookmark className="w-4 h-4" />
                     {language === 'ar' ? 'الخيارات' : 'Options'}
                   </label>
@@ -413,8 +413,8 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       onClick={() => setIsPinned(!isPinned)}
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
                         isPinned
-                          ? 'bg-amber-500/20 border-amber-500/50 text-amber-400'
-                          : 'bg-gray-800/50 border-gray-700/50 text-gray-400 hover:text-gray-300'
+                          ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 dark:text-amber-300'
+                          : 'bg-gray-800/50 border-gray-700/50 text-gray-400 dark:text-muted-foreground hover:text-gray-300 dark:hover:text-slate-200'
                       }`}
                     >
                       <Pin className={`w-4 h-4 ${isPinned ? 'fill-current' : ''}`} />
@@ -426,8 +426,8 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       onClick={() => setIsImportant(!isImportant)}
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
                         isImportant
-                          ? 'bg-red-500/20 border-red-500/50 text-red-400'
-                          : 'bg-gray-800/50 border-gray-700/50 text-gray-400 hover:text-gray-300'
+                          ? 'bg-red-500/20 border-red-500/50 text-red-400 dark:text-red-300'
+                          : 'bg-gray-800/50 border-gray-700/50 text-gray-400 dark:text-muted-foreground hover:text-gray-300 dark:hover:text-slate-200'
                       }`}
                     >
                       <Star className={`w-4 h-4 ${isImportant ? 'fill-current' : ''}`} />
@@ -439,8 +439,8 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                       onClick={() => setIsPublic(!isPublic)}
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
                         isPublic
-                          ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400'
-                          : 'bg-gray-800/50 border-gray-700/50 text-gray-400 hover:text-gray-300'
+                          ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400 dark:text-emerald-300'
+                          : 'bg-gray-800/50 border-gray-700/50 text-gray-400 dark:text-muted-foreground hover:text-gray-300 dark:hover:text-slate-200'
                       }`}
                     >
                       <Globe className="w-4 h-4" />
@@ -457,7 +457,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                 <Button
                   onClick={onClose}
                   variant="ghost"
-                  className="text-gray-400 hover:text-white"
+                  className="text-gray-400 dark:text-muted-foreground hover:text-white"
                 >
                   {language === 'ar' ? 'إلغاء' : 'Cancel'}
                 </Button>

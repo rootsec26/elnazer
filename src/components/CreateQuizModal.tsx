@@ -244,39 +244,39 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
   };
 
   const inputClass =
-    "w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+    "w-full bg-slate-50 dark:bg-muted border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 dark:text-foreground placeholder-slate-400 focus:bg-card focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
   const selectClass =
-    "w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none cursor-pointer";
+    "w-full bg-card text-slate-900 dark:text-foreground border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium focus:bg-card focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none cursor-pointer";
   const textareaClass =
-    "w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+    "w-full bg-slate-50 dark:bg-muted border border-slate-300 dark:border-white/15 rounded-xl p-4 text-sm font-medium text-slate-900 dark:text-foreground placeholder-slate-400 focus:bg-card focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-2xl bg-white rounded-2xl border border-slate-100 shadow-2xl p-6 sm:p-8 text-slate-900 overflow-y-auto max-h-[90vh]">
+      <div className="relative w-full max-w-2xl bg-card rounded-2xl border border-slate-100 dark:border-border shadow-2xl p-6 sm:p-8 text-slate-900 dark:text-foreground overflow-y-auto max-h-[90vh]">
         <div className="flex items-center justify-between gap-3 mb-6">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <span className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
-              <Plus className="w-4 h-4 text-amber-500" />
+          <h2 className="text-xl font-bold text-slate-900 dark:text-foreground flex items-center gap-2">
+            <span className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center">
+              <Plus className="w-4 h-4 text-amber-500 dark:text-amber-400" />
             </span>
             {language === "ar" ? "إنشاء اختبار جديد" : "Create New Quiz"}
           </h2>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-all">
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted text-muted-foreground hover:text-slate-900 dark:hover:text-foreground hover:bg-slate-200 dark:hover:bg-white/10 transition-all">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="space-y-4">
           {error && (
-            <div className="px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm">{error}</div>
+            <div className="px-4 py-3 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 text-sm">{error}</div>
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "عنوان الاختبار" : "Quiz Title"} <span className="text-red-500">*</span></label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">{language === "ar" ? "عنوان الاختبار" : "Quiz Title"} <span className="text-red-500 dark:text-red-400">*</span></label>
             <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} placeholder={language === "ar" ? "مثال: اختبار قواعد الوحدة 1" : "e.g. Unit 1 Grammar Quiz"} />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "النظام الدراسي" : "Academic System"} <span className="text-red-500">*</span></label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">{language === "ar" ? "النظام الدراسي" : "Academic System"} <span className="text-red-500 dark:text-red-400">*</span></label>
             <select
               value={systemId}
               onChange={(e) => {
@@ -287,7 +287,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
               className={selectClass}
             >
               {ACADEMIC_SYSTEMS.map((sys) => (
-                <option key={sys.id} value={sys.id} className="bg-white text-slate-900">
+                <option key={sys.id} value={sys.id} className="bg-card text-slate-900 dark:text-foreground">
                   {sys.id === "general" ? (language === "ar" ? "الثانوية العامة" : "General Secondary") :
                    sys.id === "azhari" ? (language === "ar" ? "الثانوية الأزهرية" : "Azhari Secondary") :
                    sys.id === "baccalaureate" ? (language === "ar" ? "البكالوريا" : "Baccalaureate") :
@@ -298,15 +298,15 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الصف" : "Grade"} <span className="text-red-500">*</span></label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">{language === "ar" ? "الصف" : "Grade"} <span className="text-red-500 dark:text-red-400">*</span></label>
             <select value={gradeId} onChange={(e) => setGradeId(e.target.value)} className={selectClass}>
-              <option value="" className="bg-white text-slate-900">{language === "ar" ? "-- اختر الصف --" : "-- Select Grade --"}</option>
+              <option value="" className="bg-card text-slate-900 dark:text-foreground">{language === "ar" ? "-- اختر الصف --" : "-- Select Grade --"}</option>
               {systemGrades.map((g) => (
-                <option key={g.id} value={g.id} className="bg-white text-slate-900">{g.name}</option>
+                <option key={g.id} value={g.id} className="bg-card text-slate-900 dark:text-foreground">{g.name}</option>
               ))}
             </select>
             {systemGrades.length === 0 && (
-              <p className="mt-1 text-[11px] text-amber-600">
+              <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">
                 {language === "ar"
                   ? "لا توجد صفوف مسجّلة لهذا النظام الدراسي."
                   : "No grades are configured for this academic system."}
@@ -315,20 +315,20 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الوحدة" : "Unit"} <span className="text-red-500">*</span></label>
-            <select value={unitId} onChange={(e) => setUnitId(e.target.value)} disabled={!gradeId} className={`${selectClass} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}>
-              <option value="" className="bg-white text-slate-900">{language === "ar" ? "-- اختر الوحدة --" : "-- Select Unit --"}</option>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">{language === "ar" ? "الوحدة" : "Unit"} <span className="text-red-500 dark:text-red-400">*</span></label>
+            <select value={unitId} onChange={(e) => setUnitId(e.target.value)} disabled={!gradeId} className={`${selectClass} disabled:cursor-not-allowed disabled:bg-muted disabled:text-slate-400 dark:disabled:text-muted-foreground`}>
+              <option value="" className="bg-card text-slate-900 dark:text-foreground">{language === "ar" ? "-- اختر الوحدة --" : "-- Select Unit --"}</option>
               {filteredUnits.map((u) => {
                 const value = getUnitUuid(u) ?? "";
                 return (
-                  <option key={value || String(u.id)} value={value} className="bg-white text-slate-900">
+                  <option key={value || String(u.id)} value={value} className="bg-card text-slate-900 dark:text-foreground">
                     {u.unit_number ? `${u.unit_number}. ` : ""}{u.unit_name}
                   </option>
                 );
               })}
             </select>
             {gradeId && filteredUnits.length === 0 && (
-              <p className="mt-1 text-[11px] text-amber-600">
+              <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">
                 {language === "ar"
                   ? "لا توجد وحدات مسجّلة لهذا النظام والصف. أضف وحدة أولاً من إدارة الوحدات."
                   : "No units found for this system and grade. Add a unit first from Units Management."}
@@ -337,60 +337,60 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الكورس (اختياري)" : "Course (optional)"}</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">{language === "ar" ? "الكورس (اختياري)" : "Course (optional)"}</label>
             <select value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className={selectClass}>
-              <option value="" className="bg-white text-slate-900">{language === "ar" ? "-- لا يوجد كورس --" : "-- No Course --"}</option>
+              <option value="" className="bg-card text-slate-900 dark:text-foreground">{language === "ar" ? "-- لا يوجد كورس --" : "-- No Course --"}</option>
               {courses.map((c) => (
-                <option key={c.id} value={c.id} className="bg-white text-slate-900">{c.title}</option>
+                <option key={c.id} value={c.id} className="bg-card text-slate-900 dark:text-foreground">{c.title}</option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الوصف (اختياري)" : "Description (optional)"}</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">{language === "ar" ? "الوصف (اختياري)" : "Description (optional)"}</label>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className={`${textareaClass} resize-none`} placeholder={language === "ar" ? "وصف مختصر..." : "Brief description..."} />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "رابط صورة الغلاف (اختياري)" : "Cover Image URL (optional)"}</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">{language === "ar" ? "رابط صورة الغلاف (اختياري)" : "Cover Image URL (optional)"}</label>
             <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className={inputClass} placeholder="https://example.com/quiz-cover.jpg" />
-            <p className="text-[10px] text-slate-500 mt-1">{language === "ar" ? "الصق رابط صورة خارجية. ستظهر هذه الصورة بجوار الاختبار. فارغ = بدون صورة." : "Paste an external image link. This image will show beside the quiz. Empty = no image."}</p>
+            <p className="text-[10px] text-muted-foreground mt-1">{language === "ar" ? "الصق رابط صورة خارجية. ستظهر هذه الصورة بجوار الاختبار. فارغ = بدون صورة." : "Paste an external image link. This image will show beside the quiz. Empty = no image."}</p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "المدة (بالدقائق) — اختياري" : "Duration (minutes) — optional"}</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">{language === "ar" ? "المدة (بالدقائق) — اختياري" : "Duration (minutes) — optional"}</label>
             <input type="number" min={1} value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} className={inputClass} placeholder={language === "ar" ? "مثال: 30" : "e.g. 30"} />
           </div>
 
-          <div className="pt-4 border-t border-slate-100 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700">{language === "ar" ? "مكافحة الغش والسلوك" : "Anti-Cheat & Behavior"}</span>
+          <div className="pt-4 border-t border-slate-100 dark:border-border space-y-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground">{language === "ar" ? "مكافحة الغش والسلوك" : "Anti-Cheat & Behavior"}</span>
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={antiCheatDisableCopy} onChange={(e) => setAntiCheatDisableCopy(e.target.checked)} className="w-3.5 h-3.5 rounded text-amber-500" />
-              <span className="text-xs font-medium text-slate-700">{language === "ar" ? "تعطيل النسخ واللصق" : "Disable copy-pasting text"}</span>
+              <input type="checkbox" checked={antiCheatDisableCopy} onChange={(e) => setAntiCheatDisableCopy(e.target.checked)} className="w-3.5 h-3.5 rounded text-amber-500 dark:text-amber-400" />
+              <span className="text-xs font-medium text-slate-700 dark:text-muted-foreground">{language === "ar" ? "تعطيل النسخ واللصق" : "Disable copy-pasting text"}</span>
             </label>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">{language === "ar" ? "حد تبديل التبويب (فارغ = غير محدود)" : "Tab Switch Limit (empty = unlimited)"}</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1">{language === "ar" ? "حد تبديل التبويب (فارغ = غير محدود)" : "Tab Switch Limit (empty = unlimited)"}</label>
               <input type="number" min={0} value={antiCheatTabLimit} onChange={(e) => setAntiCheatTabLimit(e.target.value)} className={inputClass} placeholder={language === "ar" ? "مثال: 3" : "e.g. 3"} />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">{language === "ar" ? "الحد الأقصى للمحاولات (فارغ = غير محدود)" : "Max Allowed Attempts (empty = unlimited)"}</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1">{language === "ar" ? "الحد الأقصى للمحاولات (فارغ = غير محدود)" : "Max Allowed Attempts (empty = unlimited)"}</label>
               <input type="number" min={1} value={maxAttempts} onChange={(e) => setMaxAttempts(e.target.value)} className={inputClass} placeholder={language === "ar" ? "مثال: 3" : "e.g. 3"} />
-              <p className="text-[10px] text-slate-500 mt-1">{language === "ar" ? "اتركه فارغاً للمحاولات غير المحدودة." : "Leave empty for unlimited attempts."}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">{language === "ar" ? "اتركه فارغاً للمحاولات غير المحدودة." : "Leave empty for unlimited attempts."}</p>
             </div>
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={shuffleQuestions} onChange={(e) => setShuffleQuestions(e.target.checked)} className="w-3.5 h-3.5 rounded text-amber-500" />
-              <span className="text-xs font-medium text-slate-700">{language === "ar" ? "خلط ترتيب الأسئلة لكل طالب" : "Shuffle question order per student"}</span>
+              <input type="checkbox" checked={shuffleQuestions} onChange={(e) => setShuffleQuestions(e.target.checked)} className="w-3.5 h-3.5 rounded text-amber-500 dark:text-amber-400" />
+              <span className="text-xs font-medium text-slate-700 dark:text-muted-foreground">{language === "ar" ? "خلط ترتيب الأسئلة لكل طالب" : "Shuffle question order per student"}</span>
             </label>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700">{language === "ar" ? "إظهار النتائج" : "Results Visibility"}</span>
+          <div className="pt-4 border-t border-slate-100 dark:border-border space-y-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground">{language === "ar" ? "إظهار النتائج" : "Results Visibility"}</span>
             <div className="flex gap-3">
               {(["immediate", "delayed", "manual"] as const).map((mode) => (
                 <label key={mode} className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer border transition-all ${
                   resultsVisibilityMode === mode
-                    ? "bg-amber-50 border-amber-300 text-amber-700"
-                    : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100"
+                    ? "bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/40 text-amber-700 dark:text-amber-400"
+                    : "bg-slate-50 dark:bg-muted border-border text-muted-foreground hover:bg-muted"
                 }`}>
                   <input type="radio" name="visibility" value={mode} checked={resultsVisibilityMode === mode} onChange={() => setResultsVisibilityMode(mode)} className="sr-only" />
                   {mode === "immediate" ? (language === "ar" ? "فوري" : "Immediate") : mode === "delayed" ? (language === "ar" ? "مؤجل" : "Delayed") : (language === "ar" ? "يدوي" : "Manual")}
@@ -400,7 +400,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button onClick={onClose} className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer">
+            <button onClick={onClose} className="bg-muted hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-muted-foreground font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer">
               {language === "ar" ? "إلغاء" : "Cancel"}
             </button>
             <button onClick={handleSave} disabled={saving} className="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">

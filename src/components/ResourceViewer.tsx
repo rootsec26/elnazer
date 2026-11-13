@@ -66,7 +66,7 @@ export const ResourceViewer: React.FC<{
         ) : item.url ? (
           <YouTubeThumbnailPlayer videoUrl={item.url} title={item.title} />
         ) : (
-          <p className="text-red-600">
+          <p className="text-red-600 dark:text-red-400">
             {language === 'ar' ? 'لا يوجد مصدر فيديو.' : 'No video source provided.'}
           </p>
         )}
@@ -92,7 +92,7 @@ export const ResourceViewer: React.FC<{
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 bg-zinc-700 text-zinc-200 rounded hover:bg-zinc-600 text-sm font-medium transition-colors inline-block"
+                className="px-4 py-2 bg-zinc-700 text-zinc-200 dark:text-slate-200 rounded hover:bg-zinc-600 text-sm font-medium transition-colors inline-block"
               >
                 {language === 'ar' ? 'تحميل' : 'Download'}
               </a>
@@ -103,7 +103,7 @@ export const ResourceViewer: React.FC<{
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:underline">
+            className="text-blue-600 dark:text-blue-400 hover:underline">
             {language === 'ar' ? 'تحميل الملف' : 'Download File'}
           </a>
         )}

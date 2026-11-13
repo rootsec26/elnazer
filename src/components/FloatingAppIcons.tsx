@@ -75,7 +75,7 @@ const ICONS: AppIconDef[] = [
         className="flex h-full w-full items-center justify-center"
         style={{ background: 'linear-gradient(140deg,#FF5A4F,#DC1C24)' }}
       >
-        <div className="flex h-[62%] w-[62%] items-center justify-center rounded-[8px] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
+        <div className="flex h-[62%] w-[62%] items-center justify-center rounded-[8px] bg-card shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
           <svg viewBox="0 0 24 24" className="h-[60%] w-[60%]" fill="#E60023" aria-hidden="true">
             <path d="M8 5v14l11-7z" />
           </svg>
@@ -117,8 +117,8 @@ const ICONS: AppIconDef[] = [
         className="flex h-full w-full items-center justify-center"
         style={{ background: 'linear-gradient(140deg,#4ADE80,#16A34A)' }}
       >
-        <div className="flex h-[64%] w-[64%] items-center justify-center rounded-[12px] bg-white/95 shadow-[0_2px_10px_rgba(0,0,0,0.2)]">
-          <span className="text-[20px] font-black leading-none text-[#16A34A]">?</span>
+        <div className="flex h-[64%] w-[64%] items-center justify-center rounded-[12px] bg-card/95 shadow-[0_2px_10px_rgba(0,0,0,0.2)]">
+          <span className="text-[20px] font-black leading-none text-[#16A34A] dark:text-green-400">?</span>
           <span className="absolute bottom-2 h-0.5 w-4 rounded-full bg-[#16A34A]/70" />
         </div>
       </div>
@@ -162,8 +162,8 @@ function GlassTile({ icon }: { icon: AppIconDef }) {
     >
       {icon.body}
       <div className="pointer-events-none absolute inset-0 rounded-[20px] bg-gradient-to-b from-white/50 via-white/10 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-1.5 top-1.5 h-2.5 rounded-full bg-white/40 blur-[3px]" />
-      <div className="pointer-events-none absolute -right-6 -top-8 h-14 w-14 rounded-full bg-white/50 blur-xl" />
+      <div className="pointer-events-none absolute inset-x-1.5 top-1.5 h-2.5 rounded-full bg-card/40 blur-[3px]" />
+      <div className="pointer-events-none absolute -right-6 -top-8 h-14 w-14 rounded-full bg-card/50 blur-xl" />
     </div>
   );
 }

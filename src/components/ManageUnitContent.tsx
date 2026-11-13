@@ -100,7 +100,7 @@ export const ManageUnitContent: React.FC = () => {
     <div className="p-4">
       <h2 className="text-2xl font-bold mb-4">Manage Content for Unit: {unitTitle}</h2>
 
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
 
       <ul className="space-y-2 mb-6">
         {items.map(item => (
@@ -122,46 +122,46 @@ export const ManageUnitContent: React.FC = () => {
         <h3 className="text-xl font-semibold">Add New Content Item</h3>
 
         <div>
-          <label className="block font-medium text-zinc-300">Title</label>
+          <label className="block font-medium text-zinc-300 dark:text-slate-200">Title</label>
           <input
             type="text"
             value={newItem.title}
             onChange={e => setNewItem({ ...newItem, title: e.target.value })}
             required
-            className="mt-1 block w-full border border-zinc-800 rounded-lg p-2 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            className="mt-1 block w-full border border-zinc-800 rounded-lg p-2 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
 
         <div>
-          <label className="block font-medium text-zinc-300">Type</label>
+          <label className="block font-medium text-zinc-300 dark:text-slate-200">Type</label>
           <select
             value={newItem.type}
             onChange={e => setNewItem({ ...newItem, type: e.target.value as any })}
-            className="mt-1 block w-full border border-zinc-800 rounded-lg p-2 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            className="mt-1 block w-full border border-zinc-800 rounded-lg p-2 bg-zinc-900 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
-            <option value="video" className="bg-zinc-900 text-zinc-100">Video</option>
-            <option value="file" className="bg-zinc-900 text-zinc-100">File</option>
-            <option value="quiz" className="bg-zinc-900 text-zinc-100">Quiz</option>
+            <option value="video" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">Video</option>
+            <option value="file" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">File</option>
+            <option value="quiz" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">Quiz</option>
           </select>
         </div>
 
         <div>
-          <label className="block font-medium text-zinc-300">URL / Embed Code</label>
+          <label className="block font-medium text-zinc-300 dark:text-slate-200">URL / Embed Code</label>
           <textarea
             value={newItem.url}
             onChange={e => setNewItem({ ...newItem, url: e.target.value })}
-            className="mt-1 block w-full border border-zinc-800 rounded-lg p-2 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            className="mt-1 block w-full border border-zinc-800 rounded-lg p-2 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
             rows={3}
           />
         </div>
 
         <div>
-          <label className="block font-medium text-zinc-300">Order Index</label>
+          <label className="block font-medium text-zinc-300 dark:text-slate-200">Order Index</label>
           <input
             type="number"
             value={newItem.order_index}
             onChange={e => setNewItem({ ...newItem, order_index: parseInt(e.target.value, 10) })}
-            className="mt-1 block w-full border border-zinc-800 rounded-lg p-2 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            className="mt-1 block w-full border border-zinc-800 rounded-lg p-2 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
 

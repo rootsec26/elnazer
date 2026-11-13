@@ -125,7 +125,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
                   exit={{ opacity: 0 }}
                   className="absolute right-0 top-0 pointer-events-none"
                 >
-                  <Sparkles className="w-3 h-3 text-yellow-200" />
+                  <Sparkles className="w-3 h-3 text-yellow-200 dark:text-yellow-300" />
                 </motion.span>
                 <motion.span
                   initial={{ opacity: 0, scale: 0, x: 0, y: 0 }}
@@ -134,7 +134,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
                   transition={{ delay: 0.1 }}
                   className="absolute left-0 top-0 pointer-events-none"
                 >
-                  <Sparkles className="w-2 h-2 text-yellow-300" />
+                  <Sparkles className="w-2 h-2 text-yellow-300 dark:text-yellow-300" />
                 </motion.span>
               </>
             )}
@@ -161,11 +161,11 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
           onClick={handleOpenModal}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-800/80 border border-gray-700/50 text-gray-300 hover:text-amber-400 hover:border-amber-500/30 transition-colors ${className}`}
+          className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-800/80 border border-gray-700/50 text-gray-300 dark:text-slate-200 hover:text-amber-400 dark:hover:text-amber-300 hover:border-amber-500/30 transition-colors ${className}`}
         >
-          <Plus className="w-4 h-4 group-hover:text-amber-400" />
+          <Plus className="w-4 h-4 group-hover:text-amber-400 dark:group-hover:text-amber-300" />
           <span className="text-sm">{language === 'ar' ? 'ملاحظة' : 'Note'}</span>
-          <span className="text-xs text-gray-500 font-mono border-l border-gray-700 pl-2 ml-1">
+          <span className="text-xs text-gray-500 dark:text-muted-foreground font-mono border-l border-gray-700 pl-2 ml-1">
             {formattedTime}
           </span>
         </motion.button>
@@ -190,7 +190,7 @@ export const VideoNoteButton: React.FC<VideoNoteButtonProps> = ({
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         title={language === 'ar' ? `ضيف ملاحظة عند ${formattedTime}` : `Add note at ${formattedTime}`}
-        className={`group relative p-2.5 rounded-xl bg-gray-800/80 border border-gray-700/50 text-gray-400 hover:text-amber-400 hover:border-amber-500/50 hover:bg-gray-800 transition-all ${className}`}
+        className={`group relative p-2.5 rounded-xl bg-gray-800/80 border border-gray-700/50 text-gray-400 dark:text-muted-foreground hover:text-amber-400 dark:hover:text-amber-300 hover:border-amber-500/50 hover:bg-gray-800 transition-all ${className}`}
       >
         <StickyNote className="w-4 h-4" />
         
@@ -239,7 +239,7 @@ export const VideoNotesIndicator: React.FC<{
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       onClick={() => onNoteClick(Math.floor(currentTime))}
-      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-400 text-sm hover:bg-amber-500/30 transition-colors"
+      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-400 dark:text-amber-300 text-sm hover:bg-amber-500/30 transition-colors"
     >
       <BookOpen className="w-4 h-4" />
       <span>{language === 'ar' ? `${nearbyNotes} ملاحظة قريبة` : `${nearbyNotes} note${nearbyNotes > 1 ? 's' : ''} nearby`}</span>

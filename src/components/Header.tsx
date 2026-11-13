@@ -60,7 +60,7 @@ export const Header: React.FC<NavbarProps> = () => {
         
         {/* BRAND LOGO */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="w-10 h-10 rounded-2xl bg-amber-400 flex items-center justify-center text-slate-900 shadow-md dark:bg-amber-500">
+          <div className="w-10 h-10 rounded-2xl bg-amber-400 flex items-center justify-center text-slate-900 dark:text-foreground shadow-md dark:bg-amber-500">
             <BookOpen className="w-6 h-6"/>
           </div>
           <div className="flex flex-col">
@@ -93,7 +93,7 @@ export const Header: React.FC<NavbarProps> = () => {
             {t("nav.quizzes")}
           </Link>
           <Link to="/monthly-leaderboard" className={isActiveTab("/monthly-leaderboard") ? "px-3 py-1.5 text-xs font-bold text-muted-foreground shadow-sm flex items-center gap-1" : "px-3 py-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition flex items-center gap-1"}>
-            <Trophy className="w-3.5 h-3.5 text-amber-500"/>
+            <Trophy className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400"/>
             {t("nav.leaderboard")}
           </Link>
             </>
@@ -104,7 +104,7 @@ export const Header: React.FC<NavbarProps> = () => {
         <div className="hidden lg:flex items-center gap-2 shrink-0">
           {/* Summaries link - visible to all (hidden for restricted accounts) */}
           {!accountRestricted && (
-            <Link to="/summaries" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-xs font-bold hover:bg-amber-100 transition dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20">
+            <Link to="/summaries" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-500/15 transition dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20">
               <span className="underline underline-offset-2">{t("nav.summaries")}</span>
             </Link>
           )}
@@ -112,7 +112,7 @@ export const Header: React.FC<NavbarProps> = () => {
           {/* Language toggle - visible to all */}
           <button
             onClick={handleLanguageToggle}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-extrabold hover:bg-indigo-100 transition cursor-pointer dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-400 dark:hover:bg-indigo-500/20"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-extrabold hover:bg-indigo-100 dark:hover:bg-indigo-500/15 transition cursor-pointer dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-400 dark:hover:bg-indigo-500/20"
           >
             <Globe className="w-3.5 h-3.5"/>
             <span>{language === "en" ? "EN" : "عربي"}</span>
@@ -122,7 +122,7 @@ export const Header: React.FC<NavbarProps> = () => {
           <div className="relative">
             <button
               onClick={() => setIsThemeMenuOpen((v) => !v)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-xs font-extrabold hover:bg-amber-100 transition cursor-pointer dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-extrabold hover:bg-amber-100 dark:hover:bg-amber-500/15 transition cursor-pointer dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20"
               title={language === "ar" ? "المظهر" : "Theme"}
             >
               {resolvedTheme === "dark" ? <Moon className="w-3.5 h-3.5"/> : <Sun className="w-3.5 h-3.5"/>}
@@ -141,9 +141,9 @@ export const Header: React.FC<NavbarProps> = () => {
                       onClick={() => { setTheme(opt.value); setIsThemeMenuOpen(false); }}
                       className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-popover-foreground hover:bg-muted transition"
                     >
-                      <opt.icon className="w-3.5 h-3.5 text-amber-600" />
+                      <opt.icon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                       <span className="flex-1 text-start">{opt.label}</span>
-                      {theme === opt.value && <Check className="w-3.5 h-3.5 text-amber-600" />}
+                      {theme === opt.value && <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />}
                     </button>
                   ))}
                 </div>
@@ -157,12 +157,12 @@ export const Header: React.FC<NavbarProps> = () => {
                 <>
                   <Link
                     to="/banned"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 transition dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-bold hover:bg-red-100 dark:hover:bg-red-500/15 transition dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
                   >
                     <ShieldAlert className="w-3.5 h-3.5"/>
                     <span>{language === "ar" ? "حسابك مقيّد" : "Account restricted"}</span>
                   </Link>
-                  <button onClick={signOut} className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition dark:text-rose-400 dark:hover:bg-rose-500/10" title={language === "ar" ? "تسجيل الخروج" : "Logout"}>
+                  <button onClick={signOut} className="p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition dark:text-rose-400 dark:hover:bg-rose-500/10" title={language === "ar" ? "تسجيل الخروج" : "Logout"}>
                     <LogOut className="w-4 h-4"/>
                   </button>
                 </>
@@ -176,7 +176,7 @@ export const Header: React.FC<NavbarProps> = () => {
               {/* NOTIFICATIONS DROPDOWN */}
               <NotificationBell onNavigate={(page, id) => navigate(id ? `/${page}/${id}` : `/${page}`)} />
 
-              <Link to="/mistakes" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20">
+              <Link to="/mistakes" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-500/15 transition dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20">
                 <ShieldAlert className="w-3.5 h-3.5"/>
                 <span className="underline underline-offset-2">{t("nav.mistakes")}</span>
               </Link>
@@ -188,13 +188,13 @@ export const Header: React.FC<NavbarProps> = () => {
 
               {/* Admin Panel Button - Show if user is admin */}
               {(adminRole === 'super_admin' || adminRole === 'admin' || isAdmin) && (
-                <Link to="/admin" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-xl transition-all shadow-sm dark:text-amber-400 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 dark:border-amber-500/30">
+                <Link to="/admin" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/80 rounded-xl transition-all shadow-sm dark:text-amber-400 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 dark:border-amber-500/30">
                   <ShieldAlert className="w-3.5 h-3.5"/>
                   <span>{language === "ar" ? "الداشبورد" : "Dashboard"}</span>
                 </Link>
               )}
 
-              <button onClick={signOut} className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition dark:text-rose-400 dark:hover:bg-rose-500/10">
+              <button onClick={signOut} className="p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition dark:text-rose-400 dark:hover:bg-rose-500/10">
                 <LogOut className="w-4 h-4"/>
               </button>
                 </>
@@ -248,8 +248,8 @@ export const Header: React.FC<NavbarProps> = () => {
 
           {user && accountRestricted && (
             <div className="flex flex-col gap-2 pt-2 border-t border-border">
-              <Link to="/banned" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 bg-red-500/10 text-red-700 font-bold rounded-2xl hover:bg-red-500/20 transition-all text-sm dark:text-red-400">
-                <ShieldAlert className="w-5 h-5 text-red-600 dark:text-red-400"/>
+              <Link to="/banned" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 bg-red-500/10 text-red-700 dark:text-red-400 font-bold rounded-2xl hover:bg-red-500/20 transition-all text-sm dark:text-red-400">
+                <ShieldAlert className="w-5 h-5 text-red-600 dark:text-red-400 dark:text-red-400"/>
                 <span>{language === 'ar' ? 'حسابك مقيّد — عرض التفاصيل' : 'Account restricted — view details'}</span>
               </Link>
             </div>
@@ -258,8 +258,8 @@ export const Header: React.FC<NavbarProps> = () => {
           {user && !accountRestricted && (
             <div className="flex flex-col gap-2 pt-2 border-t border-border">
               {(adminRole === 'super_admin' || adminRole === 'admin' || isAdmin) && (
-                <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 bg-amber-500/10 text-amber-700 font-bold rounded-2xl hover:bg-amber-500/20 transition-all text-sm dark:text-amber-400">
-                  <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400"/>
+                <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold rounded-2xl hover:bg-amber-500/20 transition-all text-sm dark:text-amber-400">
+                  <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 dark:text-amber-400"/>
                   <span>{language === 'ar' ? 'لوحة التحكم' : 'Dashboard'}</span>
                 </Link>
               )}
@@ -275,7 +275,7 @@ export const Header: React.FC<NavbarProps> = () => {
           <div className="pt-2 border-t border-border flex items-center justify-between gap-2 flex-wrap">
             <button
               onClick={handleLanguageToggle}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold dark:bg-indigo-500/10 dark:text-indigo-400"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold dark:bg-indigo-500/10 dark:text-indigo-400"
             >
               <Globe className="w-4 h-4"/>
               <span>{language === "en" ? "English" : "العربية"}</span>
@@ -293,7 +293,7 @@ export const Header: React.FC<NavbarProps> = () => {
                   onClick={() => setTheme(opt.value)}
                   className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition border ${
                     theme === opt.value
-                      ? "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/40"
+                      ? "bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/40"
                       : "bg-muted text-muted-foreground border-border"
                   }`}
                 >
@@ -315,7 +315,7 @@ export const Header: React.FC<NavbarProps> = () => {
             )}
 
             {user && (
-              <button onClick={signOut} className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition dark:text-rose-400 dark:hover:bg-rose-500/10">
+              <button onClick={signOut} className="p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition dark:text-rose-400 dark:hover:bg-rose-500/10">
                 <LogOut className="w-4 h-4"/>
               </button>
             )}

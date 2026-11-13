@@ -153,19 +153,19 @@ export function StudentRegistrationForm() {
   };
 
   return (
-    <div className="max-w-md mx-auto p-6 bg-white rounded-lg shadow-lg">
-      <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">
+    <div className="max-w-md mx-auto p-6 bg-card rounded-lg shadow-lg">
+      <h2 className="text-2xl font-bold mb-6 text-center text-gray-800 dark:text-foreground">
         New Student Registration
       </h2>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+        <div className="mb-4 p-3 bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-400 rounded-lg">
           {error}
         </div>
       )}
 
       {success && (
-        <div className="mb-4 p-3 bg-green-100 text-green-700 rounded-lg">
+        <div className="mb-4 p-3 bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-400 rounded-lg">
           Registration successful! Please activate your account via email.
         </div>
       )}
@@ -173,8 +173,8 @@ export function StudentRegistrationForm() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* First Name */}
         <div>
-          <label className="block text-sm font-medium text-zinc-300 mb-1">
-            First Name <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">
+            First Name <span className="text-red-500 dark:text-red-400">*</span>
           </label>
           <input
             type="text"
@@ -182,15 +182,15 @@ export function StudentRegistrationForm() {
             value={formData.firstName}
             onChange={handleChange}
             required
-            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500"
+            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500"
             placeholder="e.g., John"
           />
         </div>
 
         {/* Last Name */}
         <div>
-          <label className="block text-sm font-medium text-zinc-300 mb-1">
-            Last Name <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">
+            Last Name <span className="text-red-500 dark:text-red-400">*</span>
           </label>
           <input
             type="text"
@@ -198,15 +198,15 @@ export function StudentRegistrationForm() {
             value={formData.lastName}
             onChange={handleChange}
             required
-            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500"
+            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500"
             placeholder="e.g., Smith"
           />
         </div>
 
         {/* Student Number - Required */}
         <div>
-          <label className="block text-sm font-medium text-zinc-300 mb-1">
-            Student Number <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">
+            Student Number <span className="text-red-500 dark:text-red-400">*</span>
           </label>
           <input
             type="text"
@@ -214,16 +214,16 @@ export function StudentRegistrationForm() {
             value={formData.studentNumber}
             onChange={handleChange}
             required
-            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500"
+            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500"
             placeholder="e.g., 2024001"
           />
-          <p className="text-xs text-zinc-500 mt-1">This number is unique for each student</p>
+          <p className="text-xs text-zinc-500 dark:text-muted-foreground mt-1">This number is unique for each student</p>
         </div>
 
         {/* Guardian Number - Required */}
         <div>
-          <label className="block text-sm font-medium text-zinc-300 mb-1">
-            Guardian Number <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">
+            Guardian Number <span className="text-red-500 dark:text-red-400">*</span>
           </label>
           <input
             type="tel"
@@ -231,52 +231,52 @@ export function StudentRegistrationForm() {
             value={formData.guardianNumber}
             onChange={handleChange}
             required
-            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500"
+            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500"
             placeholder="e.g., +1234567890"
             dir="ltr"
           />
-          <p className="text-xs text-zinc-500 mt-1">Phone number of the guardian</p>
+          <p className="text-xs text-zinc-500 dark:text-muted-foreground mt-1">Phone number of the guardian</p>
         </div>
 
         {/* Academic Level */}
         <div>
-          <label className="block text-sm font-medium text-zinc-300 mb-1">
+          <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">
             Academic Level
           </label>
           <select
             name="academicLevel"
             value={formData.academicLevel}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100"
+            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100 dark:text-slate-200"
           >
-            <option value="" className="bg-zinc-900 text-zinc-100">-- Select Level --</option>
-            <option value="First Secondary" className="bg-zinc-900 text-zinc-100">First Secondary</option>
-            <option value="Second Secondary" className="bg-zinc-900 text-zinc-100">Second Secondary</option>
-            <option value="Third Secondary" className="bg-zinc-900 text-zinc-100">Third Secondary</option>
+            <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">-- Select Level --</option>
+            <option value="First Secondary" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">First Secondary</option>
+            <option value="Second Secondary" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">Second Secondary</option>
+            <option value="Third Secondary" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">Third Secondary</option>
           </select>
         </div>
 
         {/* Department */}
         <div>
-          <label className="block text-sm font-medium text-zinc-300 mb-1">
+          <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">
             Department
           </label>
           <select
             name="department"
             value={formData.department}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100"
+            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100 dark:text-slate-200"
           >
-            <option value="" className="bg-zinc-900 text-zinc-100">-- Select Department --</option>
-            <option value="Science" className="bg-zinc-900 text-zinc-100">Science</option>
-            <option value="Literature" className="bg-zinc-900 text-zinc-100">Literature</option>
+            <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">-- Select Department --</option>
+            <option value="Science" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">Science</option>
+            <option value="Literature" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">Literature</option>
           </select>
         </div>
 
         {/* Email */}
         <div>
-          <label className="block text-sm font-medium text-zinc-300 mb-1">
-            Email <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">
+            Email <span className="text-red-500 dark:text-red-400">*</span>
           </label>
           <input
             type="email"
@@ -284,7 +284,7 @@ export function StudentRegistrationForm() {
             value={formData.email}
             onChange={handleChange}
             required
-            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500"
+            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500"
             placeholder="student@example.com"
             dir="ltr"
           />
@@ -292,8 +292,8 @@ export function StudentRegistrationForm() {
 
         {/* Password */}
         <div>
-          <label className="block text-sm font-medium text-zinc-300 mb-1">
-            Password <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1">
+            Password <span className="text-red-500 dark:text-red-400">*</span>
           </label>
           <input
             type="password"
@@ -302,11 +302,11 @@ export function StudentRegistrationForm() {
             onChange={handleChange}
             required
             minLength={6}
-            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500"
+            className="w-full px-3 py-2 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500"
             placeholder="******"
             dir="ltr"
           />
-          <p className="text-xs text-zinc-500 mt-1">At least 6 characters</p>
+          <p className="text-xs text-zinc-500 dark:text-muted-foreground mt-1">At least 6 characters</p>
         </div>
 
         {/* Register Button */}
@@ -333,8 +333,8 @@ export function StudentRegistrationForm() {
       </form>
 
       {/* Required Fields */}
-      <p className="mt-4 text-xs text-gray-500 text-center">
-        <span className="text-red-500">*</span> Required Fields
+      <p className="mt-4 text-xs text-gray-500 dark:text-muted-foreground text-center">
+        <span className="text-red-500 dark:text-red-400">*</span> Required Fields
       </p>
     </div>
   );

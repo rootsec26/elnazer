@@ -39,20 +39,20 @@ export function QuestionCard({ onSaveAndNext }: QuestionCardProps) {
   };
 
   return (
-    <div className="bg-white dark:bg-[#070A0F] rounded-xl border border-gray-200 dark:border-white/[0.06] p-4 sm:p-5 md:p-6">
+    <div className="bg-card dark:bg-[#070A0F] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06] p-4 sm:p-5 md:p-6">
       {/* Question Header */}
       <div className="flex items-center justify-between mb-3 sm:mb-4">
-        <span className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400">
+        <span className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-muted-foreground dark:text-gray-400">
           Q: {state.currentQuestionIndex + 1}
         </span>
-        <button className="text-xs sm:text-sm text-gray-400 hover:text-gold dark:hover:text-gold transition-colors">
+        <button className="text-xs sm:text-sm text-gray-400 dark:text-muted-foreground hover:text-gold dark:hover:text-gold transition-colors">
           Report
         </button>
       </div>
 
       {/* Question Text */}
       <div className="mb-4 sm:mb-5 md:mb-6">
-        <p className="text-sm sm:text-base text-gray-800 dark:text-gray-200 leading-relaxed whitespace-pre-wrap">
+        <p className="text-sm sm:text-base text-gray-800 dark:text-foreground dark:text-gray-200 leading-relaxed whitespace-pre-wrap">
           {currentQuestion.question_text}
         </p>
       </div>
@@ -84,7 +84,7 @@ export function QuestionCard({ onSaveAndNext }: QuestionCardProps) {
                 ${
                   isSelected
                     ? "border-gold bg-gold/10 dark:bg-gold/10 shadow-[0_0_15px_rgba(226,183,85,0.15)]"
-                    : "border-gray-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.02] hover:border-gray-300 dark:hover:border-white/[0.15] hover:bg-gray-50 dark:hover:bg-white/[0.04]"
+                    : "border-gray-200 dark:border-border dark:border-white/[0.08] bg-card dark:bg-card/[0.02] hover:border-gray-300 dark:hover:border-white/15 dark:hover:border-white/[0.15] hover:bg-gray-50 dark:hover:bg-muted dark:hover:bg-card/[0.04]"
                 }
               `}
             >
@@ -94,20 +94,20 @@ export function QuestionCard({ onSaveAndNext }: QuestionCardProps) {
                   ${
                     isSelected
                       ? "bg-gold text-brand-navy dark:text-brand-black"
-                      : "bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-400"
+                      : "bg-gray-100 dark:bg-muted dark:bg-card/[0.06] text-gray-600 dark:text-muted-foreground dark:text-gray-400"
                   }
                 `}
               >
                 {optionLabel})
               </span>
-              <span className="text-sm sm:text-base text-gray-800 dark:text-gray-200 min-w-0">{option}</span>
+              <span className="text-sm sm:text-base text-gray-800 dark:text-foreground dark:text-gray-200 min-w-0">{option}</span>
             </button>
           );
         })}
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 sm:pt-4 border-t border-gray-200 dark:border-white/[0.06]">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 sm:pt-4 border-t border-gray-200 dark:border-border dark:border-white/[0.06]">
         {/* Left: Bookmark */}
         <button
           onClick={handleBookmark}
@@ -115,8 +115,8 @@ export function QuestionCard({ onSaveAndNext }: QuestionCardProps) {
             flex items-center justify-center sm:justify-start gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
             ${
               isMarked
-                ? "text-orange-600 dark:text-amber-400 bg-orange-50 dark:bg-amber-500/10 hover:bg-orange-100 dark:hover:bg-amber-500/20"
-                : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+                ? "text-orange-600 dark:text-orange-400 dark:text-amber-400 bg-orange-50 dark:bg-orange-500/10 dark:bg-amber-500/10 hover:bg-orange-100 dark:hover:bg-orange-500/15 dark:hover:bg-amber-500/20"
+                : "text-gray-600 dark:text-muted-foreground dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-muted dark:hover:bg-card/[0.06]"
             }
           `}
         >
@@ -132,7 +132,7 @@ export function QuestionCard({ onSaveAndNext }: QuestionCardProps) {
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             onClick={handleClearResponse}
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] rounded-lg transition-colors"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 py-2 text-sm font-medium text-gray-600 dark:text-muted-foreground dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-muted dark:hover:bg-card/[0.06] rounded-lg transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
             <span className="hidden xs:inline">Clear Response</span>

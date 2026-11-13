@@ -149,11 +149,11 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center">
+      <div className="min-h-screen bg-[#f8fafc] dark:bg-muted flex items-center justify-center">
         <div className="relative">
-          <div className="animate-spin rounded-full h-14 w-14 border-2 border-purple-200 border-t-purple-600" />
+          <div className="animate-spin rounded-full h-14 w-14 border-2 border-purple-200 dark:border-purple-500/30 border-t-purple-600" />
           <div className="absolute inset-0 flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-purple-600" />
+            <BookOpen className="w-5 h-5 text-purple-600 dark:text-purple-400" />
           </div>
         </div>
       </div>
@@ -161,24 +161,24 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] p-6 md:p-10 font-sans text-slate-800">
+    <div className="min-h-screen bg-[#f8fafc] dark:bg-muted p-6 md:p-10 font-sans text-slate-800 dark:text-foreground">
       <div className="max-w-6xl mx-auto space-y-6">
 
         {/* TOP HERO CONTAINER */}
-        <div className="relative overflow-hidden bg-white rounded-3xl p-6 md:p-8 lg:p-10 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.03)] flex flex-col md:flex-row justify-between items-start md:items-center min-h-[280px] md:min-h-[340px]">
+        <div className="relative overflow-hidden bg-card rounded-3xl p-6 md:p-8 lg:p-10 border border-slate-100 dark:border-border shadow-[0_4px_25px_rgba(0,0,0,0.03)] flex flex-col md:flex-row justify-between items-start md:items-center min-h-[280px] md:min-h-[340px]">
           {/* Ambient glow effects */}
-          <div className="absolute top-1/2 -right-20 -translate-y-1/2 w-[500px] h-[500px] bg-purple-100/40 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute top-0 right-1/4 w-80 h-80 bg-indigo-50/50 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-purple-50/60 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-1/2 -right-20 -translate-y-1/2 w-[500px] h-[500px] bg-purple-100/40 dark:bg-purple-500/40 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-1/4 w-80 h-80 bg-indigo-50/50 dark:bg-indigo-500/50 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-purple-50/60 dark:bg-purple-500/60 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 space-y-6 max-w-lg">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-purple-50 dark:bg-purple-500/10 border border-purple-100 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-sm">
                 <BookOpen className="w-8 h-8" />
               </div>
               <div>
-                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">{language === "ar" ? "الاختبارات" : "Quizzes"}</h1>
-                <p className="text-sm md:text-base text-slate-500 mt-0.5">
+                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-foreground tracking-tight">{language === "ar" ? "الاختبارات" : "Quizzes"}</h1>
+                <p className="text-sm md:text-base text-muted-foreground mt-0.5">
                   {language === "ar"
                     ? `تصفح واستعد وأدر اختباراتك (إجمالي ${totalCount})`
                     : `Browse, take, and manage your quizzes (${totalCount} total)`}
@@ -188,30 +188,30 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wider">{language === "ar" ? "الصف" : "Grade"}</label>
+                <label className="text-xs font-medium text-slate-400 dark:text-muted-foreground uppercase tracking-wider">{language === "ar" ? "الصف" : "Grade"}</label>
                 <div className="relative">
                   <select
                     value={selectedGradeId}
                     onChange={(e) => { setSelectedGradeId(e.target.value); setCurrentPage(1); }}
-                    className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px]"
+                    className="appearance-none bg-card border border-border rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 dark:text-muted-foreground hover:border-purple-300 dark:hover:border-purple-500/40 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px]"
                   >
                     <option value="">{language === "ar" ? "كل الصفوف" : "All Grades"}</option>
                     {grades.map((g) => (
                       <option key={g.id} value={g.id}>{g.name}</option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-purple-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-purple-500 dark:text-purple-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wider">{language === "ar" ? "الوحدة" : "Unit"}</label>
+                <label className="text-xs font-medium text-slate-400 dark:text-muted-foreground uppercase tracking-wider">{language === "ar" ? "الوحدة" : "Unit"}</label>
                 <div className="relative">
                   <select
                     value={selectedUnitId}
                     onChange={(e) => { setSelectedUnitId(e.target.value); setCurrentPage(1); }}
                     disabled={!selectedGradeId}
-                    className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px] disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="appearance-none bg-card border border-border rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-slate-700 dark:text-muted-foreground hover:border-purple-300 dark:hover:border-purple-500/40 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer min-w-[170px] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="">{language === "ar" ? "كل الوحدات" : "All Units"}</option>
                     {filteredUnits.map((u) => {
@@ -221,7 +221,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
                       );
                     })}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-purple-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-purple-500 dark:text-purple-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
             </div>

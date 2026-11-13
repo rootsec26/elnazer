@@ -269,11 +269,11 @@ function QuizPlayPage() {
     return (
       <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
         <div className="bg-slate-900/60 backdrop-blur-md p-8 rounded-2xl border border-slate-800/80 shadow-xl text-center max-w-md w-full">
-          <div className="w-16 h-16 bg-rose-500/10 text-rose-400 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-rose-500/10 text-rose-400 dark:text-rose-300 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-2xl font-bold">!</span>
           </div>
-          <h1 className="text-2xl font-bold text-zinc-50 mb-2">{language === "ar" ? "معرّف غير صالح" : "Invalid ID"}</h1>
-          <p className="text-zinc-400 mb-6">
+          <h1 className="text-2xl font-bold text-zinc-50 dark:text-slate-200 mb-2">{language === "ar" ? "معرّف غير صالح" : "Invalid ID"}</h1>
+          <p className="text-zinc-400 dark:text-muted-foreground mb-6">
             {language === "ar" ? "عذراً، لم نتمكن من العثور على هذا الاختبار." : "Sorry, we couldn't find this quiz."}
           </p>
           <button 
@@ -300,17 +300,17 @@ function QuizPlayPage() {
       <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
         <div className="bg-slate-900/40 backdrop-blur-md rounded-2xl p-10 text-center border border-slate-800/60 shadow-2xl max-w-lg w-full">
           <div className="w-20 h-20 bg-rose-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <AlertTriangle className="w-10 h-10 text-rose-400" />
+            <AlertTriangle className="w-10 h-10 text-rose-400 dark:text-rose-300" />
           </div>
-          <h2 className="text-2xl font-black text-zinc-50 mb-4">
+          <h2 className="text-2xl font-black text-zinc-50 dark:text-slate-200 mb-4">
             {language === "ar" ? "الاختبار غير متاح" : "Quiz Unavailable"}
           </h2>
-          <p className="text-zinc-400 mb-8 text-lg">
+          <p className="text-zinc-400 dark:text-muted-foreground mb-8 text-lg">
             {blockReason}
           </p>
           <button
             onClick={handleClose}
-            className="px-8 py-4 bg-slate-900 text-zinc-200 border border-slate-800 rounded-xl font-medium hover:bg-slate-800 transition-all active:scale-[0.98]"
+            className="px-8 py-4 bg-slate-900 text-zinc-200 dark:text-slate-200 border border-slate-800 rounded-xl font-medium hover:bg-slate-800 transition-all active:scale-[0.98]"
           >
             {language === "ar" ? "العودة إلى الاختبارات" : "Back to Quizzes"}
           </button>
@@ -334,13 +334,13 @@ function QuizPlayPage() {
                 onClick={() => navigate(-1)}
                 className="p-2 rounded-xl hover:bg-slate-800 transition-colors"
               >
-                <ArrowLeft className="h-5 w-5 text-zinc-400" />
+                <ArrowLeft className="h-5 w-5 text-zinc-400 dark:text-muted-foreground" />
               </button>
               <div>
-                <h1 className="text-2xl font-bold text-zinc-50">
+                <h1 className="text-2xl font-bold text-zinc-50 dark:text-slate-200">
                   {quizMeta?.title || (language === "ar" ? "منشئ الاختبار" : "Quiz Builder")}
                 </h1>
-                <p className="text-zinc-400 text-sm">
+                <p className="text-zinc-400 dark:text-muted-foreground text-sm">
                   {language === "ar" ? "أضف الأسئلة لبناء اختبارك" : "Add questions to build your quiz"}
                 </p>
               </div>
@@ -349,10 +349,10 @@ function QuizPlayPage() {
             {/* Progress Bar */}
             <div className="mt-4 bg-slate-900/60 rounded-xl p-4 border border-slate-800/80">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-zinc-300">
+                <span className="text-sm font-medium text-zinc-300 dark:text-slate-200">
                   {language === "ar" ? "تقدم الأسئلة" : "Questions Progress"}
                 </span>
-                <span className="text-sm font-bold text-indigo-400">
+                <span className="text-sm font-bold text-indigo-400 dark:text-indigo-300">
                   {questionsAdded} / {totalSteps}
                 </span>
               </div>
@@ -362,7 +362,7 @@ function QuizPlayPage() {
                   style={{ width: `${totalSteps > 0 ? (questionsAdded / totalSteps) * 100 : 0}%` }}
                 ></div>
               </div>
-              <p className="text-xs text-zinc-500 mt-2">
+              <p className="text-xs text-zinc-500 dark:text-muted-foreground mt-2">
                 {remaining > 0
                   ? (language === "ar"
                       ? `${remaining} ${remaining > 1 ? "أسئلة أخرى مطلوبة" : "سؤال آخر مطلوب"}`
@@ -376,19 +376,19 @@ function QuizPlayPage() {
           <div className="mt-6 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-6 shadow-lg">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-indigo-500/10 rounded-lg">
-                <svg className="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="h-5 w-5 text-indigo-400 dark:text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
                 </svg>
               </div>
               <div>
-                <h2 className="text-lg font-bold text-zinc-50">{language === "ar" ? "حد المحاولات" : "Attempt Limit"}</h2>
-                <p className="text-xs text-zinc-400">{language === "ar" ? "حدد عدد المرات التي يمكن للطالب فيها إجراء هذا الاختبار" : "Limit how many times a student can take this quiz"}</p>
+                <h2 className="text-lg font-bold text-zinc-50 dark:text-slate-200">{language === "ar" ? "حد المحاولات" : "Attempt Limit"}</h2>
+                <p className="text-xs text-zinc-400 dark:text-muted-foreground">{language === "ar" ? "حدد عدد المرات التي يمكن للطالب فيها إجراء هذا الاختبار" : "Limit how many times a student can take this quiz"}</p>
               </div>
             </div>
             <div className="flex items-end gap-3">
               <div className="flex-1">
-                <label className="block text-sm font-medium text-zinc-300 mb-1.5">
-                  {language === "ar" ? "الحد الأقصى للمحاولات" : "Max Attempts"} <span className="text-zinc-500 font-normal">{language === "ar" ? "(اتركه فارغاً لغير محدود)" : "(leave empty for unlimited)"}</span>
+                <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1.5">
+                  {language === "ar" ? "الحد الأقصى للمحاولات" : "Max Attempts"} <span className="text-zinc-500 dark:text-muted-foreground font-normal">{language === "ar" ? "(اتركه فارغاً لغير محدود)" : "(leave empty for unlimited)"}</span>
                 </label>
                 <input
                   type="number"
@@ -397,7 +397,7 @@ function QuizPlayPage() {
                   value={maxAttempts}
                   onChange={(e) => setMaxAttempts(e.target.value)}
                   placeholder={language === "ar" ? "مثال: 3" : "e.g. 3"}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/50 text-zinc-100 placeholder-zinc-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/50 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                 />
               </div>
               <button
@@ -422,23 +422,23 @@ function QuizPlayPage() {
             <div className="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-6 shadow-lg">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-2 bg-indigo-500/10 rounded-lg">
-                  <Plus className="h-5 w-5 text-indigo-400" />
+                  <Plus className="h-5 w-5 text-indigo-400 dark:text-indigo-300" />
                 </div>
-                <h2 className="text-lg font-bold text-zinc-50">{language === "ar" ? "إضافة سؤال" : "Add Question"}</h2>
+                <h2 className="text-lg font-bold text-zinc-50 dark:text-slate-200">{language === "ar" ? "إضافة سؤال" : "Add Question"}</h2>
               </div>
 
               <form onSubmit={handleAddQuestion} className="space-y-5">
                 {/* Question Text */}
                 <div>
-                  <label className="block text-sm font-medium text-zinc-300 mb-1.5">
-                    {language === "ar" ? "نص السؤال" : "Question Text"} <span className="text-rose-400">*</span>
+                  <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1.5">
+                    {language === "ar" ? "نص السؤال" : "Question Text"} <span className="text-rose-400 dark:text-rose-300">*</span>
                   </label>
                   <textarea
                     value={formData.question}
                     onChange={(e) => handleFormChange("question", e.target.value)}
                     placeholder={language === "ar" ? "اكتب سؤالك هنا..." : "Enter your question here..."}
                     rows={3}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/50 text-zinc-100 placeholder-zinc-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/50 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none"
                     required
                     autoFocus
                   />
@@ -446,7 +446,7 @@ function QuizPlayPage() {
 
                 {/* Options */}
                 <div className="space-y-3">
-                  <label className="block text-sm font-medium text-zinc-300">
+                  <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200">
                     {language === "ar" ? "خيارات الإجابة" : "Answer Options"}
                   </label>
 
@@ -458,7 +458,7 @@ function QuizPlayPage() {
                   ].map((opt, idx) => (
                     <div key={opt.key} className="flex items-center gap-3">
                       <div className="flex-shrink-0 w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center">
-                        <span className="text-xs font-bold text-zinc-400 uppercase">
+                        <span className="text-xs font-bold text-zinc-400 dark:text-muted-foreground uppercase">
                           {String.fromCharCode(65 + idx)}
                         </span>
                       </div>
@@ -467,7 +467,7 @@ function QuizPlayPage() {
                         value={(formData as any)[opt.key]}
                         onChange={(e) => handleFormChange(opt.key, e.target.value)}
                         placeholder={opt.placeholder}
-                        className="flex-1 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/50 text-zinc-100 placeholder-zinc-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                        className="flex-1 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/50 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                         required={idx < 2}
                       />
                       {/* Correct Answer Radio */}
@@ -484,30 +484,30 @@ function QuizPlayPage() {
                           className="sr-only"
                         />
                         {formData.correctAnswer === idx ? (
-                          <Check className="h-5 w-5 text-emerald-400" />
+                          <Check className="h-5 w-5 text-emerald-400 dark:text-emerald-300" />
                         ) : (
-                          <span className="text-xs font-bold text-zinc-500">✓</span>
+                          <span className="text-xs font-bold text-zinc-500 dark:text-muted-foreground">✓</span>
                         )}
                       </label>
                     </div>
                   ))}
 
-                  <p className="text-xs text-zinc-500 mt-1">
+                  <p className="text-xs text-zinc-500 dark:text-muted-foreground mt-1">
                     {language === "ar" ? "حدد علامة الصح ✓ بجوار الإجابة الصحيحة. مطلوب خيارين على الأقل." : "Select the checkmark ✓ next to the correct answer. At least 2 options required."}
                   </p>
                 </div>
 
                 {/* Explanation (optional) */}
                 <div>
-                  <label className="block text-sm font-medium text-zinc-300 mb-1.5">
-                    {language === "ar" ? "التفسير" : "Explanation"} <span className="text-zinc-500 font-normal">{language === "ar" ? "(اختياري)" : "(optional)"}</span>
+                  <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1.5">
+                    {language === "ar" ? "التفسير" : "Explanation"} <span className="text-zinc-500 dark:text-muted-foreground font-normal">{language === "ar" ? "(اختياري)" : "(optional)"}</span>
                   </label>
                   <textarea
                     value={formData.explanation}
                     onChange={(e) => handleFormChange("explanation", e.target.value)}
                     placeholder={language === "ar" ? "اشرح لماذا هذه الإجابة صحيحة..." : "Explain why this answer is correct..."}
                     rows={2}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/50 text-zinc-100 placeholder-zinc-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/50 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none"
                   />
                 </div>
 
@@ -537,9 +537,9 @@ function QuizPlayPage() {
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-indigo-500/10 rounded-lg">
-                    <ListChecks className="h-5 w-5 text-indigo-400" />
+                    <ListChecks className="h-5 w-5 text-indigo-400 dark:text-indigo-300" />
                   </div>
-                  <h2 className="text-lg font-bold text-zinc-50">
+                  <h2 className="text-lg font-bold text-zinc-50 dark:text-slate-200">
                     {language === "ar" ? "الأسئلة" : "Questions"} ({questionsAdded})
                   </h2>
                 </div>
@@ -561,9 +561,9 @@ function QuizPlayPage() {
                 </div>
               ) : questions.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <HelpCircle className="h-12 w-12 text-zinc-600 mb-3" />
-                  <p className="text-zinc-400">{language === "ar" ? "لا توجد أسئلة بعد." : "No questions yet."}</p>
-                  <p className="text-sm text-zinc-500">
+                  <HelpCircle className="h-12 w-12 text-zinc-600 dark:text-muted-foreground mb-3" />
+                  <p className="text-zinc-400 dark:text-muted-foreground">{language === "ar" ? "لا توجد أسئلة بعد." : "No questions yet."}</p>
+                  <p className="text-sm text-zinc-500 dark:text-muted-foreground">
                     {language === "ar" ? "استخدم النموذج لإضافة سؤالك الأول." : "Use the form to add your first question."}
                   </p>
                 </div>
@@ -577,21 +577,21 @@ function QuizPlayPage() {
                       {/* Delete Button */}
                       <button
                         onClick={() => handleDeleteQuestion(q.id)}
-                        className="absolute top-3 right-3 p-1.5 rounded-lg bg-rose-500/10 text-rose-400 opacity-0 group-hover:opacity-100 hover:bg-rose-500/20 transition-all"
+                        className="absolute top-3 right-3 p-1.5 rounded-lg bg-rose-500/10 text-rose-400 dark:text-rose-300 opacity-0 group-hover:opacity-100 hover:bg-rose-500/20 transition-all"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
 
                       {/* Question Number */}
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-bold">
+                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/10 text-indigo-400 dark:text-indigo-300 text-xs font-bold">
                           {idx + 1}
                         </span>
-                        <span className="text-xs text-zinc-500">{language === "ar" ? `س${idx + 1}` : `Q${idx + 1}`}</span>
+                        <span className="text-xs text-zinc-500 dark:text-muted-foreground">{language === "ar" ? `س${idx + 1}` : `Q${idx + 1}`}</span>
                       </div>
 
                       {/* Question Text */}
-                      <p className="text-sm font-medium text-zinc-200 mb-2 pr-6 line-clamp-2">
+                      <p className="text-sm font-medium text-zinc-200 dark:text-slate-200 mb-2 pr-6 line-clamp-2">
                         {q.question_text}
                       </p>
 
@@ -603,8 +603,8 @@ function QuizPlayPage() {
                               key={optIdx}
                               className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium ${
                                 q.correct_option === optIdx
-                                  ? "bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/30"
-                                  : "bg-slate-800 text-zinc-400"
+                                  ? "bg-emerald-500/10 text-emerald-400 dark:text-emerald-300 ring-1 ring-emerald-500/30"
+                                  : "bg-slate-800 text-zinc-400 dark:text-muted-foreground"
                               }`}
                             >
                               {String.fromCharCode(65 + optIdx)}: {opt.length > 20 ? opt.slice(0, 20) + "..." : opt}
@@ -614,7 +614,7 @@ function QuizPlayPage() {
                       </div>
 
                       {/* Correct answer indicator */}
-                      <div className="mt-2 text-xs text-emerald-400 font-medium">
+                      <div className="mt-2 text-xs text-emerald-400 dark:text-emerald-300 font-medium">
                         ✓ {language === "ar" ? "صحيح:" : "Correct:"} {String.fromCharCode(65 + q.correct_option)}
                       </div>
                     </div>
@@ -656,7 +656,7 @@ function QuizPlayPage() {
         />
         
         <div className="mt-16 bg-slate-900/40 backdrop-blur-sm rounded-2xl p-8 border border-slate-800/60">
-          <h3 className="text-xl font-bold text-zinc-50 mb-6 flex items-center gap-2">
+          <h3 className="text-xl font-bold text-zinc-50 dark:text-slate-200 mb-6 flex items-center gap-2">
             <span>{language === "ar" ? "التقييمات والآراء" : "Reviews & Ratings"}</span>
             <div className="h-px flex-1 bg-slate-800"></div>
           </h3>

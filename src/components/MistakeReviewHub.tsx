@@ -120,17 +120,17 @@ export function MistakeReviewHub() {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 shadow-sm shadow-slate-100 dark:shadow-none rounded-2xl p-6">
+      <div className="bg-white dark:bg-card border border-slate-200/60 dark:border-border shadow-sm shadow-slate-100 dark:shadow-none rounded-2xl p-6">
         <div className="flex items-center gap-4 mb-6">
-          <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
+          <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-muted animate-pulse" />
           <div className="space-y-2 flex-1">
-            <div className="h-5 w-48 bg-slate-100 dark:bg-slate-800 rounded animate-pulse" />
-            <div className="h-4 w-64 bg-slate-100 dark:bg-slate-800 rounded animate-pulse" />
+            <div className="h-5 w-48 bg-slate-100 dark:bg-muted rounded animate-pulse" />
+            <div className="h-4 w-64 bg-slate-100 dark:bg-muted rounded animate-pulse" />
           </div>
         </div>
         <div className="space-y-4">
           {[1, 2].map((i) => (
-            <div key={i} className="h-24 bg-slate-100 dark:bg-slate-800 rounded-xl animate-pulse" />
+            <div key={i} className="h-24 bg-slate-100 dark:bg-muted rounded-xl animate-pulse" />
           ))}
         </div>
       </div>
@@ -139,11 +139,11 @@ export function MistakeReviewHub() {
 
   if (mistakes.length === 0) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 shadow-sm shadow-slate-100 dark:shadow-none rounded-2xl p-8 text-center">
+      <div className="bg-white dark:bg-card border border-slate-200/60 dark:border-border shadow-sm shadow-slate-100 dark:shadow-none rounded-2xl p-8 text-center">
         <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center">
           <CheckCircle className="w-8 h-8 text-emerald-500" />
         </div>
-        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+        <h3 className="text-xl font-bold text-slate-900 dark:text-foreground mb-2">
           {language === "ar" ? "رائع! مفيش أخطاء معلقة." : "Awesome! You have zero pending mistakes."}
         </h3>
         <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto">
@@ -154,13 +154,13 @@ export function MistakeReviewHub() {
   }
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 shadow-sm shadow-slate-100 dark:shadow-none rounded-2xl p-6">
+    <div className="bg-white dark:bg-card border border-slate-200/60 dark:border-border shadow-sm shadow-slate-100 dark:shadow-none rounded-2xl p-6">
       <div className="flex items-center gap-4 mb-6">
         <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center shrink-0">
           <Brain className="w-6 h-6 text-amber-500" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-foreground">
             {language === "ar" ? "مركز مراجعة الأخطاء" : "Mistake Review Hub"}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -193,7 +193,7 @@ export function MistakeReviewHub() {
                     ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-900/10"
                     : result === "wrong"
                       ? "border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-900/10"
-                      : "border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50"
+                      : "border-slate-200 dark:border-white/15 bg-slate-50/50 dark:bg-white/5"
               } p-5`}
             >
               <div className="flex items-start gap-3 mb-4">
@@ -202,12 +202,12 @@ export function MistakeReviewHub() {
                     ? "bg-emerald-100 dark:bg-emerald-800 text-emerald-600 dark:text-emerald-300"
                     : result === "wrong"
                       ? "bg-red-100 dark:bg-red-800 text-red-600 dark:text-red-300"
-                      : "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
+                      : "bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-slate-400"
                 }`}>
                   {mistakes.indexOf(mistake) + 1}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-foreground leading-relaxed">
                     {mistake.question_text || (language === "ar" ? "نص السؤال مش متاح" : "Question text unavailable")}
                   </p>
                   {!mistake.question_text && (
@@ -221,10 +221,10 @@ export function MistakeReviewHub() {
               {mistake.options.length > 0 && (
                 <div className="space-y-2 ml-10">
                   {mistake.options.map((option, idx) => {
-                    let optionBorder = "border-slate-200 dark:border-slate-600";
-                    let optionBg = "bg-white dark:bg-slate-800/50";
+                    let optionBorder = "border-slate-200 dark:border-white/20";
+                    let optionBg = "bg-white dark:bg-white/5";
                     let optionText = "text-slate-700 dark:text-slate-300";
-                    let indicatorBg = "bg-slate-100 dark:bg-slate-700";
+                    let indicatorBg = "bg-slate-100 dark:bg-white/10";
                     let indicatorText = "text-slate-500 dark:text-slate-400";
 
                     if (result === "correct" && idx === mistake.correct_answer) {
@@ -317,7 +317,7 @@ export function MistakeReviewHub() {
                         setSelectedAnswers((prev) => ({ ...prev, [mistake.id]: null }));
                         setVerifiedResults((prev) => ({ ...prev, [mistake.id]: null }));
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-lg transition-all"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-lg transition-all"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Try Again

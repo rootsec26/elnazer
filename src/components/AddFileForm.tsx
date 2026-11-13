@@ -66,23 +66,23 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
   };
 
   const inputClass =
-    "w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+    "w-full bg-slate-50 dark:bg-muted border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 dark:text-foreground placeholder-slate-400 focus:bg-card focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-2xl p-6 sm:p-8 max-w-2xl w-full text-slate-900 overflow-hidden">
+      <div className="bg-card rounded-2xl border border-slate-100 dark:border-border shadow-2xl p-6 sm:p-8 max-w-2xl w-full text-slate-900 dark:text-foreground overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <span className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
-              <FileText className="w-5 h-5 text-amber-500" />
+          <h2 className="text-xl font-bold text-slate-900 dark:text-foreground flex items-center gap-2">
+            <span className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center">
+              <FileText className="w-5 h-5 text-amber-500 dark:text-amber-400" />
             </span>
             {language === "ar" ? "إضافة ملف" : "Add File"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-all"
+            className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted hover:bg-slate-200 dark:hover:bg-white/10 text-muted-foreground hover:text-slate-900 dark:hover:text-foreground transition-all"
           >
             <X className="w-4 h-4" />
           </button>
@@ -90,7 +90,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">
               {language === "ar" ? "العنوان" : "Title"}
             </label>
             <input
@@ -104,7 +104,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">
               {language === "ar" ? "رابط الملف" : "File URL"}
             </label>
             <input
@@ -118,7 +118,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">
               {language === "ar" ? "رابط صورة الغلاف (اختياري)" : "Cover Image URL (optional)"}
             </label>
             <input
@@ -128,7 +128,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
               onChange={(e) => setImageUrl(e.target.value)}
               className={inputClass}
             />
-            <p className="text-[10px] text-slate-500 mt-1">
+            <p className="text-[10px] text-muted-foreground mt-1">
             {language === "ar"
               ? "الصق رابط صورة خارجي. تركه فارغاً = بدون صورة."
               : "Paste an external image link. Empty = no image."}
@@ -136,8 +136,8 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
           </div>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-              <p className="text-red-600 text-sm">{error}</p>
+            <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl px-4 py-3">
+              <p className="text-red-600 dark:text-red-400 text-sm">{error}</p>
             </div>
           )}
 
@@ -145,7 +145,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer"
+              className="flex-1 bg-muted hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-muted-foreground font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer"
             >
               {language === "ar" ? "إلغاء" : "Cancel"}
             </button>

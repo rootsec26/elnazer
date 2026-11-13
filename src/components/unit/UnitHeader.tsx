@@ -18,25 +18,25 @@ export default function UnitHeader({ unitName, levelName, hasAccess }: UnitHeade
 
       <div className="relative z-10 p-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-sm text-zinc-500 mb-6">
-          <span className="hover:text-amber-400 cursor-pointer transition-colors">{language === "ar" ? "الرئيسية" : "Home"}</span>
-          <span className="text-zinc-600">/</span>
-          <span className="hover:text-amber-400 cursor-pointer transition-colors">{levelName}</span>
-          <span className="text-zinc-600">/</span>
-          <span className="text-amber-400 font-semibold">{unitName}</span>
+        <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-muted-foreground mb-6">
+          <span className="hover:text-amber-400 dark:hover:text-amber-300 cursor-pointer transition-colors">{language === "ar" ? "الرئيسية" : "Home"}</span>
+          <span className="text-zinc-600 dark:text-muted-foreground">/</span>
+          <span className="hover:text-amber-400 dark:hover:text-amber-300 cursor-pointer transition-colors">{levelName}</span>
+          <span className="text-zinc-600 dark:text-muted-foreground">/</span>
+          <span className="text-amber-400 dark:text-amber-300 font-semibold">{unitName}</span>
         </div>
 
         {/* Header Content */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/30 flex items-center justify-center shadow-lg shadow-amber-500/10">
-              <BookOpen className="w-7 h-7 text-amber-400" />
+              <BookOpen className="w-7 h-7 text-amber-400 dark:text-amber-300" />
             </div>
             <div>
               <h1 className="text-3xl font-bold text-white mb-1">
                 {unitName}
               </h1>
-              <p className="text-zinc-400 text-sm">
+              <p className="text-zinc-400 dark:text-muted-foreground text-sm">
                 {levelName} &bull; {language === "ar" ? "مادة اللغة الإنجليزية" : "English Subject"}
               </p>
             </div>
@@ -44,8 +44,8 @@ export default function UnitHeader({ unitName, levelName, hasAccess }: UnitHeade
 
           {!hasAccess && (
             <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl">
-              <Lock className="w-4 h-4 text-amber-400" />
-              <span className="text-amber-400 text-sm font-medium">{language === "ar" ? "محتوى مميز" : "Premium Content"}</span>
+              <Lock className="w-4 h-4 text-amber-400 dark:text-amber-300" />
+              <span className="text-amber-400 dark:text-amber-300 text-sm font-medium">{language === "ar" ? "محتوى مميز" : "Premium Content"}</span>
             </div>
           )}
         </div>

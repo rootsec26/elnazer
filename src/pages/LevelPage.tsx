@@ -94,53 +94,53 @@ export default function LevelPage() {
   }, [fetchUnits]);
 
   return (
-    <div className="w-full min-h-screen bg-[#FAF8F5]">
+    <div className="w-full min-h-screen bg-[#FAF8F5] dark:bg-background">
       <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
       {/* Hero Banner */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="relative w-full rounded-3xl bg-white border border-purple-100/80 p-8 md:p-10 shadow-xl shadow-purple-900/5 overflow-hidden mb-8"
+        className="relative w-full rounded-3xl bg-card border border-purple-100/80 p-8 md:p-10 shadow-xl shadow-purple-900/5 overflow-hidden mb-8"
       >
-        <div className="absolute -top-10 -right-10 w-80 h-80 bg-purple-200/40 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-10 -right-10 w-80 h-80 bg-purple-200/40 dark:bg-purple-500/40 rounded-full blur-3xl pointer-events-none" />
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center relative z-10">
           <div className="md:col-span-8 space-y-4">
             <button
               onClick={() => navigate("/")}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-purple-700 transition-colors bg-slate-100 px-3.5 py-1.5 rounded-full"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-purple-700 dark:hover:text-purple-400 transition-colors bg-muted px-3.5 py-1.5 rounded-full"
             >
               ← {language === "ar" ? "ارجع للرئيسية" : "Back to Home"}
             </button>
 
             <div className="flex items-start gap-5 pt-2">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-b from-purple-50 to-purple-100 border border-purple-200/60 flex items-center justify-center text-4xl shadow-inner shrink-0">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-b from-purple-50 to-purple-100 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center text-4xl shadow-inner shrink-0">
                 🎓
               </div>
 
               <div className="space-y-1.5">
-                <span className="inline-block bg-purple-100 text-purple-700 text-[10px] font-extrabold uppercase px-3 py-0.5 rounded-full tracking-wider">
+                <span className="inline-block bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-400 text-[10px] font-extrabold uppercase px-3 py-0.5 rounded-full tracking-wider">
                   ✦ {currentLevelDisplayMeta.badge || currentLevelDisplayMeta.title}
                 </span>
-                <h1 className="text-3xl md:text-4xl font-extrabold text-[#1E1B4B] tracking-tight">
+                <h1 className="text-3xl md:text-4xl font-extrabold text-[#1E1B4B] dark:text-slate-100 tracking-tight">
                   {currentLevelDisplayMeta.title}
                 </h1>
-                <p className="text-xs text-slate-400 font-semibold">
+                <p className="text-xs text-slate-400 dark:text-muted-foreground font-semibold">
                   {currentLevelDisplayMeta.subtitle}
                 </p>
                 <div className="w-12 h-1 bg-gradient-to-r from-purple-500 to-amber-400 rounded-full my-2" />
               </div>
             </div>
 
-            <p className="text-xs md:text-sm text-slate-600 max-w-xl leading-relaxed pt-1 font-medium">
+            <p className="text-xs md:text-sm text-slate-600 dark:text-muted-foreground max-w-xl leading-relaxed pt-1 font-medium">
               {currentLevelDisplayMeta.description}
             </p>
           </div>
 
           <div className="md:col-span-4 flex justify-center md:justify-end relative">
             <div className="relative w-52 h-52 flex items-center justify-center">
-              <div className="absolute inset-0 bg-purple-200/50 rounded-full blur-2xl" />
+              <div className="absolute inset-0 bg-purple-200/50 dark:bg-purple-500/50 rounded-full blur-2xl" />
               <div className="relative z-10 text-center text-7xl drop-shadow-xl">
                 📖🪶
               </div>
@@ -157,12 +157,12 @@ export default function LevelPage() {
         className="flex items-center justify-between gap-4 mb-6 px-1"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 border border-purple-200/60 flex items-center justify-center text-lg font-bold">
+          <div className="w-10 h-10 rounded-2xl bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center text-lg font-bold">
             📖
           </div>
           <div>
-            <h2 className="text-xl font-extrabold text-[#1E1B4B]">{language === "ar" ? "الوحدات" : "Units"}</h2>
-            <p className="text-xs text-slate-400 font-medium">{units.length} {units.length === 1 ? (language === "ar" ? "وحدة متاحة" : "unit available") : (language === "ar" ? "وحدات متاحة" : "units available")}</p>
+            <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-slate-100">{language === "ar" ? "الوحدات" : "Units"}</h2>
+            <p className="text-xs text-slate-400 dark:text-muted-foreground font-medium">{units.length} {units.length === 1 ? (language === "ar" ? "وحدة متاحة" : "unit available") : (language === "ar" ? "وحدات متاحة" : "units available")}</p>
           </div>
         </div>
 
@@ -180,7 +180,7 @@ export default function LevelPage() {
       {loading ? (
         <div className="space-y-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-40 rounded-3xl bg-white border border-purple-100/80 animate-pulse" />
+            <div key={i} className="h-40 rounded-3xl bg-card border border-purple-100/80 animate-pulse" />
           ))}
         </div>
       ) : units?.filter((unit) => unit?.id).length > 0 ? (
@@ -212,13 +212,13 @@ export default function LevelPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="flex flex-col items-center justify-center py-20 rounded-3xl bg-white border border-purple-100/80 border-dashed"
+          className="flex flex-col items-center justify-center py-20 rounded-3xl bg-card border border-purple-100/80 border-dashed"
         >
-          <div className="w-20 h-20 rounded-2xl bg-purple-100 border border-purple-200/60 flex items-center justify-center mb-4">
+          <div className="w-20 h-20 rounded-2xl bg-purple-100 dark:bg-purple-500/15 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center mb-4">
             <span className="text-3xl">📖</span>
           </div>
-          <p className="text-[#1E1B4B] text-center mb-2 font-bold">{language === "ar" ? "مفيش وحدات متاحة بعد." : "No units available yet."}</p>
-          <p className="text-slate-500 text-sm text-center">
+          <p className="text-[#1E1B4B] dark:text-slate-100 text-center mb-2 font-bold">{language === "ar" ? "مفيش وحدات متاحة بعد." : "No units available yet."}</p>
+          <p className="text-muted-foreground text-sm text-center">
             {isAdmin
               ? language === "ar"
                 ? 'انقر على "+ ضيف وحدة" لإنشاء أول وحدة.'
@@ -256,18 +256,18 @@ export default function LevelPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.3 }}
-        className="bg-white border border-purple-100/80 rounded-3xl p-8 shadow-lg shadow-purple-900/5"
+        className="bg-card border border-purple-100/80 rounded-3xl p-8 shadow-lg shadow-purple-900/5"
       >
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-9 h-9 rounded-xl bg-purple-100 border border-purple-200/60 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-500/15 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center">
             <span className="text-sm">📢</span>
           </div>
           <div>
-            <h3 className="text-lg font-bold text-[#1E1B4B]">{language === "ar" ? "الإعلانات والتحديثات" : "Announcements & Updates"}</h3>
-            <p className="text-xs text-slate-400 font-medium">{language === "ar" ? "ابقَ على اطلاع بالمحتوى الجديد" : "Stay informed about new content"}</p>
+            <h3 className="text-lg font-bold text-[#1E1B4B] dark:text-slate-100">{language === "ar" ? "الإعلانات والتحديثات" : "Announcements & Updates"}</h3>
+            <p className="text-xs text-slate-400 dark:text-muted-foreground font-medium">{language === "ar" ? "ابقَ على اطلاع بالمحتوى الجديد" : "Stay informed about new content"}</p>
           </div>
         </div>
-        <p className="text-sm text-slate-600 leading-relaxed">
+        <p className="text-sm text-slate-600 dark:text-muted-foreground leading-relaxed">
           {language === "ar"
             ? `ترقب رفع محتوى جديد وإعلانات مهمة لـ ${currentLevelDisplayMeta.title}.`
             : `Stay tuned for new content uploads and important announcements for ${currentLevelDisplayMeta.title}.`}

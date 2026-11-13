@@ -24,43 +24,43 @@ const COLOR_STYLES: Record<string, { bg: string; border: string; glow: string; b
     bg: 'from-blue-500/10 to-blue-600/5',
     border: 'border-blue-500/20',
     glow: 'group-hover:shadow-blue-500/20',
-    badge: 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+    badge: 'bg-blue-500/20 text-blue-400 dark:text-blue-300 border-blue-500/30'
   },
   green: {
     bg: 'from-emerald-500/10 to-emerald-600/5',
     border: 'border-emerald-500/20',
     glow: 'group-hover:shadow-emerald-500/20',
-    badge: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+    badge: 'bg-emerald-500/20 text-emerald-400 dark:text-emerald-300 border-emerald-500/30'
   },
   yellow: {
     bg: 'from-yellow-500/10 to-yellow-600/5',
     border: 'border-yellow-500/20',
     glow: 'group-hover:shadow-yellow-500/20',
-    badge: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+    badge: 'bg-yellow-500/20 text-yellow-400 dark:text-yellow-300 border-yellow-500/30'
   },
   orange: {
     bg: 'from-orange-500/10 to-orange-600/5',
     border: 'border-orange-500/20',
     glow: 'group-hover:shadow-orange-500/20',
-    badge: 'bg-orange-500/20 text-orange-400 border-orange-500/30'
+    badge: 'bg-orange-500/20 text-orange-400 dark:text-orange-300 border-orange-500/30'
   },
   red: {
     bg: 'from-red-500/10 to-red-600/5',
     border: 'border-red-500/20',
     glow: 'group-hover:shadow-red-500/20',
-    badge: 'bg-red-500/20 text-red-400 border-red-500/30'
+    badge: 'bg-red-500/20 text-red-400 dark:text-red-300 border-red-500/30'
   },
   purple: {
     bg: 'from-purple-500/10 to-purple-600/5',
     border: 'border-purple-500/20',
     glow: 'group-hover:shadow-purple-500/20',
-    badge: 'bg-purple-500/20 text-purple-400 border-purple-500/30'
+    badge: 'bg-purple-500/20 text-purple-400 dark:text-purple-300 border-purple-500/30'
   },
   pink: {
     bg: 'from-pink-500/10 to-pink-600/5',
     border: 'border-pink-500/20',
     glow: 'group-hover:shadow-pink-500/20',
-    badge: 'bg-pink-500/20 text-pink-400 border-pink-500/30'
+    badge: 'bg-pink-500/20 text-pink-400 dark:text-pink-300 border-pink-500/30'
   }
 };
 
@@ -118,8 +118,8 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 {note.timestamp_formatted}
               </Badge>
             </div>
-            <p className="text-sm text-gray-400 truncate mt-1">{note.note_text}</p>
-            <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+            <p className="text-sm text-gray-400 dark:text-muted-foreground truncate mt-1">{note.note_text}</p>
+            <div className="flex items-center gap-2 mt-1 text-xs text-gray-500 dark:text-muted-foreground">
               <BookOpen className="w-3 h-3" />
               <span className="truncate">{note.video_title}</span>
             </div>
@@ -127,13 +127,13 @@ export const NoteCard: React.FC<NoteCardProps> = ({
 
           {/* Action buttons */}
           <div className="flex items-center gap-1 shrink-0">
-            {note.is_pinned && <Pin className="w-4 h-4 text-amber-400 fill-current" />}
-            {note.is_important && <Star className="w-4 h-4 text-red-400 fill-current" />}
+            {note.is_pinned && <Pin className="w-4 h-4 text-amber-400 dark:text-amber-300 fill-current" />}
+            {note.is_important && <Star className="w-4 h-4 text-red-400 dark:text-red-300 fill-current" />}
             <motion.div
               animate={{ x: isHovered ? 0 : 10, opacity: isHovered ? 1 : 0 }}
               className="flex items-center"
             >
-              <ChevronRight className="w-5 h-5 text-gray-500" />
+              <ChevronRight className="w-5 h-5 text-gray-500 dark:text-muted-foreground" />
             </motion.div>
           </div>
         </div>
@@ -167,12 +167,12 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <Clock className="w-3 h-3 mr-1" />
                 {note.timestamp_formatted}
               </Badge>
-              <span className="text-xs text-gray-500">{formatDate(note.created_at)}</span>
+              <span className="text-xs text-gray-500 dark:text-muted-foreground">{formatDate(note.created_at)}</span>
             </div>
             <div className="flex items-center gap-1">
-              {note.is_pinned && <Pin className="w-4 h-4 text-amber-400 fill-current" />}
-              {note.is_important && <Star className="w-4 h-4 text-red-400 fill-current" />}
-              {note.is_public && <Globe className="w-4 h-4 text-emerald-400" />}
+              {note.is_pinned && <Pin className="w-4 h-4 text-amber-400 dark:text-amber-300 fill-current" />}
+              {note.is_important && <Star className="w-4 h-4 text-red-400 dark:text-red-300 fill-current" />}
+              {note.is_public && <Globe className="w-4 h-4 text-emerald-400 dark:text-emerald-300" />}
             </div>
           </div>
 
@@ -180,13 +180,13 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           {note.note_title && (
             <h4 className="font-semibold text-white mb-1">{note.note_title}</h4>
           )}
-          <p className="text-sm text-gray-300 leading-relaxed">{note.note_text}</p>
+          <p className="text-sm text-gray-300 dark:text-slate-200 leading-relaxed">{note.note_text}</p>
 
           {/* Tags */}
           {note.tags && note.tags.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-3">
               {note.tags.map((tag) => (
-                <Badge key={tag} className="bg-gray-800/50 text-gray-400 text-xs border-0">
+                <Badge key={tag} className="bg-gray-800/50 text-gray-400 dark:text-muted-foreground text-xs border-0">
                   <Tag className="w-3 h-3 mr-1" />
                   {tag}
                 </Badge>
@@ -199,7 +199,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             <Button
               onClick={() => onJumpToVideo(note)}
               variant="ghost"
-              className="text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
+              className="text-amber-400 dark:text-amber-300 hover:text-amber-300 dark:hover:text-amber-300 hover:bg-amber-500/10"
             >
               <Play className="w-4 h-4 mr-2" />
               {language === 'ar' ? 'شاهد في ده الوقت' : 'Watch at this time'}
@@ -208,19 +208,19 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             <div className="flex items-center gap-1">
               <button
                 onClick={() => onTogglePin(note.id)}
-                className={`p-2 rounded-lg transition-colors ${note.is_pinned ? 'text-amber-400 bg-amber-500/10' : 'text-gray-500 hover:text-amber-400 hover:bg-gray-800'}`}
+                className={`p-2 rounded-lg transition-colors ${note.is_pinned ? 'text-amber-400 dark:text-amber-300 bg-amber-500/10' : 'text-gray-500 dark:text-muted-foreground hover:text-amber-400 dark:hover:text-amber-300 hover:bg-gray-800'}`}
               >
                 <Pin className={`w-4 h-4 ${note.is_pinned ? 'fill-current' : ''}`} />
               </button>
               <button
                 onClick={() => onToggleImportant(note.id)}
-                className={`p-2 rounded-lg transition-colors ${note.is_important ? 'text-red-400 bg-red-500/10' : 'text-gray-500 hover:text-red-400 hover:bg-gray-800'}`}
+                className={`p-2 rounded-lg transition-colors ${note.is_important ? 'text-red-400 dark:text-red-300 bg-red-500/10' : 'text-gray-500 dark:text-muted-foreground hover:text-red-400 dark:hover:text-red-300 hover:bg-gray-800'}`}
               >
                 <Star className={`w-4 h-4 ${note.is_important ? 'fill-current' : ''}`} />
               </button>
               <button
                 onClick={() => onDelete(note.id)}
-                className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                className="p-2 rounded-lg text-gray-500 dark:text-muted-foreground hover:text-red-400 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -250,7 +250,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             animate={{ scale: 1 }}
             className="p-1.5 rounded-lg bg-amber-500/20"
           >
-            <Pin className="w-4 h-4 text-amber-400 fill-current" />
+            <Pin className="w-4 h-4 text-amber-400 dark:text-amber-300 fill-current" />
           </motion.div>
         </div>
       )}
@@ -267,26 +267,26 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           <Badge className={`${colorStyle.badge} font-mono`}>
             {note.timestamp_formatted}
           </Badge>
-          <span className="text-xs text-gray-500 ml-auto">{formatDate(note.created_at)}</span>
+          <span className="text-xs text-gray-500 dark:text-muted-foreground ml-auto">{formatDate(note.created_at)}</span>
         </div>
 
         {/* Title */}
         {note.note_title && (
-          <h3 className="font-semibold text-white text-lg mb-2 group-hover:text-amber-400 transition-colors">
+          <h3 className="font-semibold text-white text-lg mb-2 group-hover:text-amber-400 dark:group-hover:text-amber-300 transition-colors">
             {note.note_title}
           </h3>
         )}
 
         {/* Note content */}
         <div className="relative">
-          <p className={`text-gray-300 text-sm leading-relaxed ${!isExpanded && note.note_text.length > 150 ? 'line-clamp-3' : ''}`}>
+          <p className={`text-gray-300 dark:text-slate-200 text-sm leading-relaxed ${!isExpanded && note.note_text.length > 150 ? 'line-clamp-3' : ''}`}>
             {note.note_text}
           </p>
           
           {note.note_text.length > 150 && (
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="text-xs text-amber-400 hover:text-amber-300 mt-2"
+              className="text-xs text-amber-400 dark:text-amber-300 hover:text-amber-300 dark:hover:text-amber-300 mt-2"
             >
               {isExpanded
                 ? language === 'ar'
@@ -306,7 +306,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               <motion.span
                 key={tag}
                 whileHover={{ scale: 1.05 }}
-                className="px-2 py-1 rounded-md bg-gray-800/50 text-gray-400 text-xs border border-gray-700/50"
+                className="px-2 py-1 rounded-md bg-gray-800/50 text-gray-400 dark:text-muted-foreground text-xs border border-gray-700/50"
               >
                 #{tag}
               </motion.span>
@@ -316,11 +316,11 @@ export const NoteCard: React.FC<NoteCardProps> = ({
 
         {/* Video info */}
         <div className="flex items-center gap-2 mt-4 p-3 rounded-xl bg-gray-900/30 border border-gray-800/50">
-          <BookOpen className="w-4 h-4 text-gray-500" />
+          <BookOpen className="w-4 h-4 text-gray-500 dark:text-muted-foreground" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-gray-300 truncate">{note.video_title}</p>
+            <p className="text-sm text-gray-300 dark:text-slate-200 truncate">{note.video_title}</p>
             {note.chapter_name && (
-              <p className="text-xs text-gray-500">{note.chapter_name}</p>
+              <p className="text-xs text-gray-500 dark:text-muted-foreground">{note.chapter_name}</p>
             )}
           </div>
         </div>
@@ -331,7 +331,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onJumpToVideo(note)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-600/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30 transition-colors text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-600/20 text-amber-400 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition-colors text-sm font-medium"
           >
             <Play className="w-4 h-4" />
             <span>{language === 'ar' ? 'شاهد' : 'Watch'}</span>
@@ -345,8 +345,8 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               onClick={() => onTogglePin(note.id)}
               className={`p-2 rounded-lg transition-colors ${
                 note.is_pinned 
-                  ? 'text-amber-400 bg-amber-500/20' 
-                  : 'text-gray-500 hover:text-amber-400 hover:bg-gray-800'
+                  ? 'text-amber-400 dark:text-amber-300 bg-amber-500/20' 
+                  : 'text-gray-500 dark:text-muted-foreground hover:text-amber-400 dark:hover:text-amber-300 hover:bg-gray-800'
               }`}
               title={
                   note.is_pinned
@@ -367,8 +367,8 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               onClick={() => onToggleImportant(note.id)}
               className={`p-2 rounded-lg transition-colors ${
                 note.is_important 
-                  ? 'text-red-400 bg-red-500/20' 
-                  : 'text-gray-500 hover:text-red-400 hover:bg-gray-800'
+                  ? 'text-red-400 dark:text-red-300 bg-red-500/20' 
+                  : 'text-gray-500 dark:text-muted-foreground hover:text-red-400 dark:hover:text-red-300 hover:bg-gray-800'
               }`}
               title={
                   note.is_important
@@ -387,7 +387,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => onEdit?.(note)}
-              className="p-2 rounded-lg text-gray-500 hover:text-blue-400 hover:bg-gray-800 transition-colors"
+              className="p-2 rounded-lg text-gray-500 dark:text-muted-foreground hover:text-blue-400 dark:hover:text-blue-300 hover:bg-gray-800 transition-colors"
               title={language === 'ar' ? 'تعديل الملاحظة' : 'Edit note'}
             >
               <Edit2 className="w-4 h-4" />
@@ -397,7 +397,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => onDelete(note.id)}
-              className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+              className="p-2 rounded-lg text-gray-500 dark:text-muted-foreground hover:text-red-400 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors"
               title={language === 'ar' ? 'حذف الملاحظة' : 'Delete note'}
             >
               <Trash2 className="w-4 h-4" />

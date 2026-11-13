@@ -8,10 +8,10 @@ import { useLanguage } from '../contexts/LanguageContext';
 export function MonthlyLeaderboardPage() {
   const { language, t, dir } = useLanguage();
   return (
-    <div className="min-h-screen bg-white pb-12 relative overflow-hidden">
+    <div className="min-h-screen bg-card pb-12 relative overflow-hidden">
       {/* Background with subtle gradient and texture */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#FFF8F0] via-[#FFFBEE] to-[#FFF3D6]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#FFF8F0] via-[#FFFBEE] to-[#FFF3D6] dark:from-[#171310] dark:via-[#1d1815] dark:to-[#241d17]" />
         <div className="absolute inset-0 opacity-30">
           <div className="absolute top-0 left-0 w-full h-full bg-grid-[#F59E0B]/10 bg-[size:40px_40px]" />
         </div>
@@ -24,7 +24,7 @@ export function MonthlyLeaderboardPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-2xl bg-white/80 backdrop-blur-md border border-[#F59E0B]/20 p-6 sm:p-8 mb-8 shadow-[0_4px_30px_rgba(245,158,11,0.08)]"
+          className="relative overflow-hidden rounded-2xl bg-card/80 backdrop-blur-md border border-[#F59E0B]/20 p-6 sm:p-8 mb-8 shadow-[0_4px_30px_rgba(245,158,11,0.08)]"
         >
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <motion.div
@@ -47,13 +47,13 @@ export function MonthlyLeaderboardPage() {
                 transition={{ delay: 0.2 }}
                 className="flex items-center gap-2 mb-4 justify-center md:justify-start"
               >
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7]/80 border border-[#F59E0B]/30 text-[#92400E] text-xs font-medium backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7]/80 dark:bg-amber-500/15 border border-[#F59E0B]/30 dark:border-amber-500/30 text-[#92400E] dark:text-amber-300 text-xs font-medium backdrop-blur-sm">
                   <Sparkles className="w-3 h-3" />
                   {language === "ar" ? "مركز المنافسة" : "Competition Center"}
                 </span>
               </motion.div>
               <motion.h1
-                className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1F2937] mb-4"
+                className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1F2937] dark:text-foreground mb-4"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
@@ -65,7 +65,7 @@ export function MonthlyLeaderboardPage() {
               )}
               </motion.h1>
               <motion.p
-                className="text-base text-[#4B5563] max-w-xl"
+                className="text-base text-[#4B5563] dark:text-muted-foreground max-w-xl"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}

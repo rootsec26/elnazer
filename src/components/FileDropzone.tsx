@@ -96,7 +96,7 @@ export function FileDropzone({
       <label
         className={`cursor-pointer block w-full h-full transition-colors ${
           isDragActive
-            ? "bg-blue-50 dark:bg-blue-900/20 border-blue-500 dark:border-blue-400"
+            ? "bg-blue-50 dark:bg-blue-500/10 dark:bg-blue-900/20 border-blue-500 dark:border-blue-400"
             : ""
         } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
       >
@@ -109,9 +109,9 @@ export function FileDropzone({
           disabled={disabled}
         />
         {children || (
-          <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
-            <Upload className="w-8 h-8 text-gray-400 mb-2" />
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+          <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 dark:border-white/15 dark:border-gray-600 rounded-lg">
+            <Upload className="w-8 h-8 text-gray-400 dark:text-muted-foreground mb-2" />
+            <p className="text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-400">
               {isDragActive
                 ? language === "ar"
                   ? "أفلت الملفات هنا"
@@ -126,7 +126,7 @@ export function FileDropzone({
         {/* Overlay for drag active state if children are provided */}
         {isDragActive && children && (
           <div className="absolute inset-0 bg-blue-500/10 dark:bg-blue-400/10 border-2 border-blue-500 dark:border-blue-400 rounded-lg pointer-events-none flex items-center justify-center">
-            <div className="bg-white dark:bg-gray-800 px-4 py-2 rounded-full shadow-lg text-blue-600 dark:text-blue-400 font-medium">
+            <div className="bg-card dark:bg-gray-800 px-4 py-2 rounded-full shadow-lg text-blue-600 dark:text-blue-400 dark:text-blue-400 font-medium">
 {language === "ar" ? "أفلت الملفات هنا" : "Drop files here"}
             </div>
           </div>

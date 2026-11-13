@@ -22,17 +22,17 @@ export default function PrivacyPolicyPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
+    <div className="min-h-screen bg-slate-50 dark:bg-muted dark:bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
       <div className="max-w-4xl mx-auto">
         {/* Header Section */}
         <div className="text-center mb-16">
           <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-brand-blue/10 dark:bg-brand-blue/20 mb-6 shadow-xl shadow-brand-blue/5 animate-in fade-in zoom-in duration-700">
             <Shield className="w-10 h-10 text-brand-blue" />
           </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-foreground dark:text-white mb-4 tracking-tight">
             {t("privacy.title")}
           </h1>
-          <p className="text-lg text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">
+          <p className="text-lg text-slate-600 dark:text-muted-foreground dark:text-slate-400 font-medium max-w-2xl mx-auto">
             {t("privacy.subtitle")}
           </p>
         </div>
@@ -42,14 +42,14 @@ export default function PrivacyPolicyPage() {
           {/* Introduction */}
           <section className="modern-card p-8 sm:p-10 hover:shadow-2xl transition-all duration-500 group">
             <div className="flex items-start gap-6">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                <FileText className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 dark:bg-emerald-900/20 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <FileText className="w-6 h-6 text-emerald-600 dark:text-emerald-400 dark:text-emerald-400" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-4">
                   {t("privacy.introTitle")}
                 </h2>
-                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-400 leading-relaxed">
                   {t("privacy.introBody")}
                 </p>
               </div>
@@ -63,25 +63,25 @@ export default function PrivacyPolicyPage() {
                 <Eye className="w-6 h-6 text-brand-blue" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-4">
                   {t("privacy.collectTitle")}
                 </h2>
                 <div className="space-y-4">
-                  <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-400 leading-relaxed">
                     {t("privacy.collectIntro")}
                   </p>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {collectedItems.map((item, i) => (
                       <li
                         key={i}
-                        className="flex items-center gap-3 text-slate-600 dark:text-slate-400 font-medium"
+                        className="flex items-center gap-3 text-slate-600 dark:text-muted-foreground dark:text-slate-400 font-medium"
                       >
                         <div className="w-1.5 h-1.5 rounded-full bg-brand-blue" />
                         {item}
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700">
+                  <div className="mt-6 pt-6 border-t border-border dark:border-slate-700">
                     <Link
                       to="/privacy/details"
                       className="inline-flex items-center gap-3 px-6 py-3 bg-brand-blue/10 hover:bg-brand-blue/20 text-brand-blue rounded-xl font-bold transition-all group border border-brand-blue/20 hover:border-brand-blue/40"
@@ -89,7 +89,7 @@ export default function PrivacyPolicyPage() {
                       <span>{t("privacy.moreDetails")}</span>
                       <ChevronRight className="w-4 h-4 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180 transition-transform" />
                     </Link>
-                    <p className="text-sm text-slate-500 dark:text-slate-500 mt-2">
+                    <p className="text-sm text-muted-foreground dark:text-muted-foreground mt-2">
                       {t("privacy.moreDetailsHint")}
                     </p>
                   </div>
@@ -101,14 +101,14 @@ export default function PrivacyPolicyPage() {
           {/* Data Protection */}
           <section className="modern-card p-8 sm:p-10 hover:shadow-2xl transition-all duration-500 group">
             <div className="flex items-start gap-6">
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                <Lock className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+              <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-500/10 dark:bg-purple-900/20 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <Lock className="w-6 h-6 text-purple-600 dark:text-purple-400 dark:text-purple-400" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-4">
                   {t("privacy.protectionTitle")}
                 </h2>
-                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-400 leading-relaxed">
                   {t("privacy.protectionBody")}
                 </p>
               </div>
@@ -129,7 +129,7 @@ export default function PrivacyPolicyPage() {
                 href="https://wa.me/201003157008"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 px-8 py-4 bg-white text-brand-blue rounded-2xl font-bold hover:bg-slate-50 transition-all shadow-xl shadow-black/10 group/btn"
+                className="inline-flex items-center gap-3 px-8 py-4 bg-card text-brand-blue rounded-2xl font-bold hover:bg-slate-50 dark:hover:bg-muted transition-all shadow-xl shadow-black/10 group/btn"
               >
                 <svg
                   width="20"

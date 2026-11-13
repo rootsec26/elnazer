@@ -20,12 +20,12 @@ const StarRatingInput = ({ rating, setRating }: { rating: number; setRating: (r:
         >
           <Star
             className={`w-6 h-6 ${
-              star <= rating ? "fill-brand-orange text-brand-orange" : "text-slate-300 dark:text-slate-700"
+              star <= rating ? "fill-brand-orange text-brand-orange" : "text-slate-300 dark:text-slate-200 dark:text-slate-700"
             }`}
           />
         </button>
       ))}
-      <span className="mr-3 text-sm font-bold text-slate-600 dark:text-slate-400">
+      <span className="mr-3 text-sm font-bold text-slate-600 dark:text-muted-foreground dark:text-slate-400">
         {rating} out of 5
       </span>
     </div>
@@ -39,7 +39,7 @@ const StarDisplay = ({ rating, size = "w-4 h-4" }: { rating: number; size?: stri
         <Star
           key={star}
           className={`${size} ${
-            star <= rating ? "fill-brand-orange text-brand-orange" : "text-slate-200 dark:text-slate-800"
+            star <= rating ? "fill-brand-orange text-brand-orange" : "text-slate-200 dark:text-slate-200 dark:text-slate-800"
           }`}
         />
       ))}
@@ -80,9 +80,9 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
   };
 
   return (
-    <div className="mt-12 pt-12 border-t border-slate-100 dark:border-slate-800">
+    <div className="mt-12 pt-12 border-t border-slate-100 dark:border-border dark:border-slate-800">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground dark:text-white flex items-center gap-3">
           <MessageSquare className="w-6 h-6 text-brand-blue" />
           Reviews & Ratings ({reviews.length})
         </h2>
@@ -90,17 +90,17 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
 
       {/* Rating Summary Section */}
       {reviews.length > 0 && (
-        <div className="modern-card p-6 mb-10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-3xl">
+        <div className="modern-card p-6 mb-10 bg-card/50 dark:bg-slate-900/50 backdrop-blur-sm border border-border dark:border-slate-800 rounded-3xl">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
             {/* Average Rating */}
-            <div className="text-center md:border-l border-slate-100 dark:border-slate-800">
-              <div className="text-5xl font-black text-slate-900 dark:text-white mb-2">
+            <div className="text-center md:border-l border-slate-100 dark:border-border dark:border-slate-800">
+              <div className="text-5xl font-black text-slate-900 dark:text-foreground dark:text-white mb-2">
                 {stats.average}
               </div>
               <div className="flex justify-center mb-2">
                 <StarDisplay rating={Math.round(stats.average)} size="w-5 h-5" />
               </div>
-              <div className="text-sm font-bold text-slate-500 dark:text-slate-400">
+              <div className="text-sm font-bold text-muted-foreground dark:text-slate-400">
                 Based on {stats.total} ratings
               </div>
             </div>
@@ -110,17 +110,17 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
               {stats.distribution.map((data) => (
                 <div key={data.rating} className="flex items-center gap-4">
                   <div className="flex items-center gap-1 w-12">
-                    <span className="text-sm font-bold text-slate-700 dark:text-slate-300">{data.rating}</span>
-                    <Star className="w-3 h-3 fill-slate-400 text-slate-400" />
+                    <span className="text-sm font-bold text-slate-700 dark:text-muted-foreground dark:text-slate-300">{data.rating}</span>
+                    <Star className="w-3 h-3 fill-slate-400 text-slate-400 dark:text-muted-foreground" />
                   </div>
-                  <div className="flex-grow h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="flex-grow h-2.5 bg-muted dark:bg-slate-800 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-brand-orange rounded-full transition-all duration-1000"
                       style={{ width: `${data.percentage}%` }}
                     />
                   </div>
                   <div className="w-12 text-left">
-                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{data.percentage}%</span>
+                    <span className="text-xs font-bold text-muted-foreground dark:text-slate-400">{data.percentage}%</span>
                   </div>
                 </div>
               ))}
@@ -132,14 +132,14 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
       {/* Add Review Form */}
       {user ? (
         <form onSubmit={handleSubmit} className="mb-12 modern-card p-6 bg-brand-blue/5 dark:bg-brand-blue/10 border-brand-blue/10">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">Add Your Review</h3>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-foreground dark:text-white mb-4">Add Your Review</h3>
           <StarRatingInput rating={rating} setRating={setRating} />
           <div className="relative">
             <textarea
               value={newReview}
               onChange={(e) => setNewReview(e.target.value)}
               placeholder="Share your thoughts..."
-              className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 pr-12 focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all resize-none min-h-[120px] text-slate-900 dark:text-white"
+              className="w-full bg-card dark:bg-slate-900 border border-border dark:border-slate-800 rounded-2xl p-4 pr-12 focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all resize-none min-h-[120px] text-slate-900 dark:text-foreground dark:text-white"
             />
             <button
               type="submit"
@@ -152,8 +152,8 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
           </div>
         </form>
       ) : (
-        <div className="bg-slate-50 dark:bg-slate-900/50 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center mb-10">
-          <p className="text-slate-600 dark:text-slate-400 font-medium">
+        <div className="bg-slate-50 dark:bg-muted dark:bg-slate-900/50 border border-dashed border-border dark:border-slate-800 rounded-2xl p-8 text-center mb-10">
+          <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-400 font-medium">
             You must log in to add a review
           </p>
         </div>
@@ -169,7 +169,7 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
           reviews.map((review) => (
             <div
               key={review.id}
-              className="group flex gap-4 p-6 rounded-3xl bg-white dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/50 hover:border-brand-blue/30 transition-all hover:shadow-xl hover:shadow-brand-blue/5"
+              className="group flex gap-4 p-6 rounded-3xl bg-card dark:bg-slate-900/40 border border-slate-100 dark:border-border dark:border-slate-800/50 hover:border-brand-blue/30 transition-all hover:shadow-xl hover:shadow-brand-blue/5"
             >
               <div className="flex-shrink-0">
                 {review.avatar_url ? (
@@ -187,12 +187,12 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
               <div className="flex-grow">
                 <div className="flex items-center justify-between mb-2">
                   <div>
-                    <h4 className="font-bold text-slate-900 dark:text-white text-base">
+                    <h4 className="font-bold text-slate-900 dark:text-foreground dark:text-white text-base">
                       {review.full_name || review.username || "User"}
                     </h4>
                     <div className="flex items-center gap-3 mt-1">
                       <StarDisplay rating={review.rating || 5} size="w-3 h-3" />
-                      <span className="text-[11px] text-slate-400 font-bold">
+                      <span className="text-[11px] text-slate-400 dark:text-muted-foreground font-bold">
                         {review.created_at && new Date(review.created_at).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "short",
@@ -204,14 +204,14 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
                   {(isAdmin || (user && user.id === review.user_id)) && (
                     <button
                       onClick={() => review.id && handleDelete(review.id)}
-                      className="opacity-0 group-hover:opacity-100 p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
+                      className="opacity-0 group-hover:opacity-100 p-2 text-slate-400 dark:text-muted-foreground hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 dark:hover:bg-red-900/20 rounded-xl transition-all"
                       title="Delete review"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
                 </div>
-                <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
+                <p className="text-slate-700 dark:text-muted-foreground dark:text-slate-300 text-sm leading-relaxed">
                   {review.content}
                 </p>
               </div>
@@ -219,9 +219,9 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
           ))
         ) : (
           <div className="text-center py-16 modern-card border-dashed">
-            <MessageSquare className="w-16 h-16 text-slate-200 dark:text-slate-800 mx-auto mb-4" />
-            <p className="text-slate-500 dark:text-slate-400 font-bold text-lg">No reviews yet.</p>
-            <p className="text-slate-400 dark:text-slate-500 text-sm mt-1">Be the first to rate this content!</p>
+            <MessageSquare className="w-16 h-16 text-slate-200 dark:text-slate-200 dark:text-slate-800 mx-auto mb-4" />
+            <p className="text-muted-foreground dark:text-slate-400 font-bold text-lg">No reviews yet.</p>
+            <p className="text-slate-400 dark:text-muted-foreground dark:text-muted-foreground text-sm mt-1">Be the first to rate this content!</p>
           </div>
         )}
       </div>

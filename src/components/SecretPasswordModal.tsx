@@ -29,9 +29,9 @@ export default function SecretPasswordModal({ onSuccess, onCancel }: SecretPassw
           value={password}
           onChange={e => { setPassword(e.target.value); setError(null); }}
           placeholder="••••••••"
-          className="w-full px-4 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+          className="w-full px-4 py-2 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-lg text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
         />
-        {error && <p className="mt-2 text-red-400 text-sm">{error}</p>}
+        {error && <p className="mt-2 text-red-400 dark:text-red-300 text-sm">{error}</p>}
         <div className="mt-4 flex justify-end gap-2">
           <button
             onClick={onCancel}

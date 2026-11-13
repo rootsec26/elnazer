@@ -10,15 +10,15 @@ interface BanScreenProps {
 export function BanScreen({ daysRemaining, banReason, bannedUntil }: BanScreenProps) {
   const { language, t, dir } = useLanguage();
   return (
-    <div className="min-h-screen bg-red-50 dark:bg-red-950 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden">
+    <div className="min-h-screen bg-red-50 dark:bg-red-500/10 dark:bg-red-950 flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-card dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="bg-gradient-to-r from-red-600 to-red-700 p-6 text-center">
           <Ban className="w-16 h-16 text-white mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-white mb-2">
             {language === "ar" ? "الحساب محظور" : "Account Suspended"}
           </h1>
-          <p className="text-red-100">
+          <p className="text-red-100 dark:text-red-300">
             {language === "ar" ? "تم تعليق حسابك مؤقتاً" : "Your account has been temporarily suspended"}
           </p>
         </div>
@@ -26,12 +26,12 @@ export function BanScreen({ daysRemaining, banReason, bannedUntil }: BanScreenPr
         {/* Content */}
         <div className="p-6 space-y-6">
           {/* Ban Duration */}
-          <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4 text-center">
-            <Clock className="w-8 h-8 text-red-600 dark:text-red-400 mx-auto mb-2" />
-            <p className="text-3xl font-bold text-red-600 dark:text-red-400">
+          <div className="bg-red-50 dark:bg-red-500/10 dark:bg-red-900/20 rounded-xl p-4 text-center">
+            <Clock className="w-8 h-8 text-red-600 dark:text-red-400 dark:text-red-400 mx-auto mb-2" />
+            <p className="text-3xl font-bold text-red-600 dark:text-red-400 dark:text-red-400">
               {daysRemaining} {language === "ar" ? "أيام" : "Days"}
             </p>
-            <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+            <p className="text-sm text-red-600 dark:text-red-400 dark:text-red-400 mt-1">
               {language === "ar" ? "متبقي حتى استعادة الحساب" : "Remaining until account restoration"}
             </p>
           </div>
@@ -39,12 +39,12 @@ export function BanScreen({ daysRemaining, banReason, bannedUntil }: BanScreenPr
           {/* Ban Details */}
           <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <Shield className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
+              <Shield className="w-5 h-5 text-red-600 dark:text-red-400 dark:text-red-400 mt-0.5" />
               <div>
-                <p className="font-semibold text-gray-900 dark:text-white">
+                <p className="font-semibold text-gray-900 dark:text-foreground dark:text-white">
                   {language === "ar" ? "سبب تعليق الحساب" : "Suspension Reason"}
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                <p className="text-sm text-gray-600 dark:text-muted-foreground dark:text-gray-400 mt-1">
                   {banReason || (language === "ar" ? "انتهاك شروط خدمة المنصة" : "Violation of platform terms of service")}
                 </p>
               </div>
@@ -52,12 +52,12 @@ export function BanScreen({ daysRemaining, banReason, bannedUntil }: BanScreenPr
 
             {bannedUntil && (
               <div className="flex items-start gap-3">
-                <Clock className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
+                <Clock className="w-5 h-5 text-red-600 dark:text-red-400 dark:text-red-400 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-gray-900 dark:text-white">
+                  <p className="font-semibold text-gray-900 dark:text-foreground dark:text-white">
                     {language === "ar" ? "نهاية التعليق" : "Suspension Ends"}
                   </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p className="text-sm text-gray-600 dark:text-muted-foreground dark:text-gray-400 mt-1">
                     {bannedUntil.toLocaleDateString("en-US", {
                       weekday: "long",
                       year: "numeric",
@@ -73,14 +73,14 @@ export function BanScreen({ daysRemaining, banReason, bannedUntil }: BanScreenPr
           </div>
 
           {/* Warning */}
-          <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg p-4">
+          <div className="bg-orange-50 dark:bg-orange-500/10 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-500/30 dark:border-orange-800 rounded-lg p-4">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-5 h-5 text-orange-600 dark:text-orange-400 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-orange-600 dark:text-orange-400 dark:text-orange-400 mt-0.5" />
               <div>
-                <p className="font-semibold text-orange-800 dark:text-orange-200 text-sm">
+                <p className="font-semibold text-orange-800 dark:text-orange-300 dark:text-orange-200 text-sm">
                   {language === "ar" ? "إشعار مهم" : "Important Notice"}
                 </p>
-                <p className="text-sm text-orange-700 dark:text-orange-300 mt-1">
+                <p className="text-sm text-orange-700 dark:text-orange-400 dark:text-orange-300 mt-1">
                   {language === "ar" ? "محاولة إنشاء حسابات جديدة أو التحايل على التعليق ده ستؤدي إلى الحظر الدائم من المنصة." : "Attempting to create new accounts or circumvent this suspension will result in permanent banning from the platform."}
                 </p>
               </div>
@@ -88,8 +88,8 @@ export function BanScreen({ daysRemaining, banReason, bannedUntil }: BanScreenPr
           </div>
 
           {/* Contact */}
-          <div className="text-center pt-4 border-t border-gray-200 dark:border-gray-700">
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+          <div className="text-center pt-4 border-t border-gray-200 dark:border-border dark:border-gray-700">
+            <p className="text-sm text-gray-600 dark:text-muted-foreground dark:text-gray-400">
               {language === "ar" ? "لو فاكر إن ده غلط، كلم الدعم:" : "If you believe this is an error, please contact support:"}
             </p>
             <a

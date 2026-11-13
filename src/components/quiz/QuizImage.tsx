@@ -114,10 +114,10 @@ export function QuizImage({
       >
         <div className="text-center">
           <div className="w-14 h-14 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-3">
-            <AlertCircle className="w-7 h-7 text-red-400" />
+            <AlertCircle className="w-7 h-7 text-red-400 dark:text-red-300" />
           </div>
-          <p className="text-sm font-medium text-zinc-400 mb-1">Invalid Image URL</p>
-          <p className="text-xs text-zinc-600 max-w-[250px] truncate">{rawUrl}</p>
+          <p className="text-sm font-medium text-zinc-400 dark:text-muted-foreground mb-1">Invalid Image URL</p>
+          <p className="text-xs text-zinc-600 dark:text-muted-foreground max-w-[250px] truncate">{rawUrl}</p>
         </div>
       </div>
     );
@@ -150,15 +150,15 @@ export function QuizImage({
       >
         <div className="text-center">
           <div className="w-14 h-14 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-3">
-            <Image className="w-7 h-7 text-amber-400" />
+            <Image className="w-7 h-7 text-amber-400 dark:text-amber-300" />
           </div>
-          <p className="text-sm font-medium text-zinc-400 mb-1">Image Could Not Be Loaded</p>
-          <p className="text-xs text-zinc-600 max-w-[250px] truncate mb-2">{imageUrl}</p>
+          <p className="text-sm font-medium text-zinc-400 dark:text-muted-foreground mb-1">Image Could Not Be Loaded</p>
+          <p className="text-xs text-zinc-600 dark:text-muted-foreground max-w-[250px] truncate mb-2">{imageUrl}</p>
           <a
             href={imageUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300 transition-colors"
+            className="inline-flex items-center gap-1 text-xs text-blue-400 dark:text-blue-300 hover:text-blue-300 dark:hover:text-blue-300 transition-colors"
           >
             <ExternalLink className="w-3 h-3" />
             Open in new tab
@@ -177,8 +177,8 @@ export function QuizImage({
       {loadState === "loading" && (
         <div className="absolute inset-0 flex items-center justify-center bg-slate-900/80 animate-pulse z-10">
           <div className="text-center">
-            <Image className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-            <p className="text-xs text-slate-500">Loading image...</p>
+            <Image className="w-8 h-8 text-slate-600 dark:text-muted-foreground mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">Loading image...</p>
           </div>
         </div>
       )}

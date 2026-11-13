@@ -62,7 +62,7 @@ const GlossaryWord: React.FC<{
               exit={{ opacity: 0, scale: 0 }}
               transition={{ duration: 0.3 }}
             >
-              <Sparkles className="w-3 h-3 text-amber-400" />
+              <Sparkles className="w-3 h-3 text-amber-400 dark:text-amber-300" />
             </motion.span>
             <motion.span
               className="absolute -bottom-1 -left-2 pointer-events-none"
@@ -71,7 +71,7 @@ const GlossaryWord: React.FC<{
               exit={{ opacity: 0, scale: 0 }}
               transition={{ duration: 0.3, delay: 0.1 }}
             >
-              <Sparkles className="w-2 h-2 text-yellow-400" />
+              <Sparkles className="w-2 h-2 text-yellow-400 dark:text-yellow-300" />
             </motion.span>
           </>
         )}
@@ -123,17 +123,17 @@ const GlossaryTooltip: React.FC<{
             
             <div className="relative">
               <div className="flex items-center gap-2 mb-2">
-                <BookOpen className="w-4 h-4 text-amber-400" />
-                <span className="font-semibold text-amber-400">{term}</span>
-                <Volume2 className="w-3 h-3 text-gray-500 ms-auto" />
+                <BookOpen className="w-4 h-4 text-amber-400 dark:text-amber-300" />
+                <span className="font-semibold text-amber-400 dark:text-amber-300">{term}</span>
+                <Volume2 className="w-3 h-3 text-gray-500 dark:text-muted-foreground ms-auto" />
               </div>
-              <p className="text-sm text-gray-300 line-clamp-3">{definition}</p>
-              <p className="text-xs text-amber-500/80 mt-2">{t("highlight.clickToLearn")}</p>
+              <p className="text-sm text-gray-300 dark:text-slate-200 line-clamp-3">{definition}</p>
+              <p className="text-xs text-amber-500/80 dark:text-amber-400/80 mt-2">{t("highlight.clickToLearn")}</p>
             </div>
             
             {/* Decorative corner sparkles */}
             <div className="absolute -top-1 -right-1">
-              <Sparkles className="w-4 h-4 text-amber-400/60" />
+              <Sparkles className="w-4 h-4 text-amber-400/60 dark:text-amber-300/60" />
             </div>
           </div>
         </motion.div>
@@ -225,7 +225,7 @@ export const HighlightText: React.FC<HighlightTextProps> = ({
   // Render text with highlighted terms
   const renderContent = useMemo(() => {
     if (!foundTerms.length) {
-      return <span className="text-gray-300">{text}</span>;
+      return <span className="text-gray-300 dark:text-slate-200">{text}</span>;
     }
 
     const elements: React.ReactNode[] = [];
@@ -235,7 +235,7 @@ export const HighlightText: React.FC<HighlightTextProps> = ({
       // Add text before match
       if (match.start > lastIndex) {
         elements.push(
-          <span key={`text-${index}`} className="text-gray-300">
+          <span key={`text-${index}`} className="text-gray-300 dark:text-slate-200">
             {text.slice(lastIndex, match.start)}
           </span>
         );
@@ -265,7 +265,7 @@ export const HighlightText: React.FC<HighlightTextProps> = ({
     // Add remaining text
     if (lastIndex < text.length) {
       elements.push(
-        <span key="text-end" className="text-gray-300">
+        <span key="text-end" className="text-gray-300 dark:text-slate-200">
           {text.slice(lastIndex)}
         </span>
       );
@@ -330,15 +330,15 @@ export const GlossarySearchInline: React.FC<{
           value={localQuery}
           onChange={(e) => setLocalQuery(e.target.value)}
           placeholder={t("highlight.searchPlaceholder")}
-          className="w-full px-4 py-2 ps-10 pe-12 rounded-xl bg-gray-800/50 border border-gray-700/50 text-white placeholder:text-gray-500 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all"
+          className="w-full px-4 py-2 ps-10 pe-12 rounded-xl bg-gray-800/50 border border-gray-700/50 text-white placeholder:text-gray-500 dark:placeholder:text-muted-foreground focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all"
         />
-        <BookOpen className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+        <BookOpen className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-muted-foreground" />
         
         <motion.button
           type="submit"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className="absolute end-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 transition-colors"
+          className="absolute end-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg bg-amber-500/20 text-amber-400 dark:text-amber-300 hover:bg-amber-500/30 transition-colors"
         >
           <Sparkles className="w-4 h-4" />
         </motion.button>

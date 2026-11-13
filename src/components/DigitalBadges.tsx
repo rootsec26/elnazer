@@ -9,67 +9,67 @@ const badgeColors = {
   gold: {
     bg: 'from-yellow-500/20 via-amber-500/10 to-yellow-500/20',
     border: 'border-yellow-500/50',
-    text: 'text-yellow-400',
+    text: 'text-yellow-400 dark:text-yellow-300',
     glow: 'shadow-yellow-500/30',
-    icon: 'text-yellow-300',
+    icon: 'text-yellow-300 dark:text-yellow-300',
     shine: 'from-yellow-400/0 via-yellow-400/30 to-yellow-400/0'
   },
   silver: {
     bg: 'from-gray-400/20 via-gray-500/10 to-gray-400/20',
-    border: 'border-gray-400/50',
-    text: 'text-gray-300',
+    border: 'border-gray-400/50 dark:border-white/50',
+    text: 'text-gray-300 dark:text-slate-200',
     glow: 'shadow-gray-400/30',
-    icon: 'text-gray-300',
+    icon: 'text-gray-300 dark:text-slate-200',
     shine: 'from-gray-300/0 via-gray-300/30 to-gray-300/0'
   },
   bronze: {
     bg: 'from-orange-600/20 via-orange-700/10 to-orange-600/20',
     border: 'border-orange-500/50',
-    text: 'text-orange-400',
+    text: 'text-orange-400 dark:text-orange-300',
     glow: 'shadow-orange-500/30',
-    icon: 'text-orange-400',
+    icon: 'text-orange-400 dark:text-orange-300',
     shine: 'from-orange-400/0 via-orange-400/30 to-orange-400/0'
   },
   platinum: {
     bg: 'from-cyan-400/20 via-blue-400/10 to-cyan-400/20',
     border: 'border-cyan-400/50',
-    text: 'text-cyan-300',
+    text: 'text-cyan-300 dark:text-cyan-300',
     glow: 'shadow-cyan-400/30',
-    icon: 'text-cyan-300',
+    icon: 'text-cyan-300 dark:text-cyan-300',
     shine: 'from-cyan-300/0 via-cyan-300/30 to-cyan-300/0'
   },
   emerald: {
     bg: 'from-emerald-500/20 via-green-500/10 to-emerald-500/20',
     border: 'border-emerald-500/50',
-    text: 'text-emerald-400',
+    text: 'text-emerald-400 dark:text-emerald-300',
     glow: 'shadow-emerald-500/30',
-    icon: 'text-emerald-400',
+    icon: 'text-emerald-400 dark:text-emerald-300',
     shine: 'from-emerald-400/0 via-emerald-400/30 to-emerald-400/0'
   },
   ruby: {
     bg: 'from-rose-500/20 via-red-500/10 to-rose-500/20',
     border: 'border-rose-500/50',
-    text: 'text-rose-400',
+    text: 'text-rose-400 dark:text-rose-300',
     glow: 'shadow-rose-500/30',
-    icon: 'text-rose-400',
+    icon: 'text-rose-400 dark:text-rose-300',
     shine: 'from-rose-400/0 via-rose-400/30 to-rose-400/0'
   },
   blue: {
     bg: 'from-blue-500/20 via-indigo-500/10 to-blue-500/20',
     border: 'border-blue-500/50',
-    text: 'text-blue-400',
+    text: 'text-blue-400 dark:text-blue-300',
     glow: 'shadow-blue-500/30',
-    icon: 'text-blue-400',
+    icon: 'text-blue-400 dark:text-blue-300',
     shine: 'from-blue-400/0 via-blue-400/30 to-blue-400/0'
   }
 };
 
 const rarityConfig = {
-  common: { label: 'Common', color: 'text-gray-400', bg: 'bg-gray-500/20' },
-  uncommon: { label: 'Uncommon', color: 'text-green-400', bg: 'bg-green-500/20' },
-  rare: { label: 'Rare', color: 'text-blue-400', bg: 'bg-blue-500/20' },
-  epic: { label: 'Epic', color: 'text-purple-400', bg: 'bg-purple-500/20' },
-  legendary: { label: 'Legendary', color: 'text-amber-400', bg: 'bg-amber-500/20' }
+  common: { label: 'Common', color: 'text-gray-400 dark:text-muted-foreground', bg: 'bg-gray-500/20' },
+  uncommon: { label: 'Uncommon', color: 'text-green-400 dark:text-green-300', bg: 'bg-green-500/20' },
+  rare: { label: 'Rare', color: 'text-blue-400 dark:text-blue-300', bg: 'bg-blue-500/20' },
+  epic: { label: 'Epic', color: 'text-purple-400 dark:text-purple-300', bg: 'bg-purple-500/20' },
+  legendary: { label: 'Legendary', color: 'text-amber-400 dark:text-amber-300', bg: 'bg-amber-500/20' }
 };
 
 // Individual Badge Card Component
@@ -131,7 +131,7 @@ const BadgeCard: React.FC<{
             className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl mb-3 ${
               isEarned 
                 ? `bg-gradient-to-br ${colors.bg} ${colors.icon}` 
-                : 'bg-gray-800 text-gray-600'
+                : 'bg-gray-800 text-gray-600 dark:text-muted-foreground'
             }`}
             whileHover={isEarned ? { rotate: [0, -10, 10, 0] } : {}}
             transition={{ duration: 0.5 }}
@@ -140,7 +140,7 @@ const BadgeCard: React.FC<{
           </motion.div>
 
           {/* Name & Rarity */}
-          <h3 className={`font-bold text-sm mb-1 ${isEarned ? colors.text : 'text-gray-500'}`}>
+          <h3 className={`font-bold text-sm mb-1 ${isEarned ? colors.text : 'text-gray-500 dark:text-muted-foreground'}`}>
             {badge.name}
           </h3>
           <Badge className={`text-xs ${rarity.bg} ${rarity.color} border-0`}>
@@ -148,14 +148,14 @@ const BadgeCard: React.FC<{
           </Badge>
 
           {/* Description */}
-          <p className="text-xs text-gray-500 mt-2 line-clamp-2">
+          <p className="text-xs text-gray-500 dark:text-muted-foreground mt-2 line-clamp-2">
             {badge.description}
           </p>
 
           {/* Earned Status */}
           {isEarned ? (
             <motion.div 
-              className="mt-3 flex items-center gap-1 text-xs text-emerald-400"
+              className="mt-3 flex items-center gap-1 text-xs text-emerald-400 dark:text-emerald-300"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3 }}
@@ -165,21 +165,21 @@ const BadgeCard: React.FC<{
             </motion.div>
           ) : (
             <div className="mt-3 space-y-1">
-              <div className="flex items-center gap-1 text-xs text-gray-500">
+              <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-muted-foreground">
                 <Lock className="w-3 h-3" />
                 <span>Locked</span>
               </div>
               {progress > 0 && (
                 <div className="space-y-1">
                   <Progress value={progress} className="h-1" />
-                  <span className="text-xs text-gray-600">{Math.round(progress)}% progress</span>
+                  <span className="text-xs text-gray-600 dark:text-muted-foreground">{Math.round(progress)}% progress</span>
                 </div>
               )}
             </div>
           )}
 
           {/* Points Reward */}
-          <div className="mt-2 flex items-center gap-1 text-xs text-amber-400/80">
+          <div className="mt-2 flex items-center gap-1 text-xs text-amber-400/80 dark:text-amber-300/80">
             <Sparkles className="w-3 h-3" />
             <span>+{badge.points_reward} pts</span>
           </div>
@@ -247,7 +247,7 @@ export const BadgeNotification: React.FC<{
               </motion.div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <Badge className="bg-emerald-500/20 text-emerald-400 border-0">
+                  <Badge className="bg-emerald-500/20 text-emerald-400 dark:text-emerald-300 border-0">
                     <Sparkles className="w-3 h-3 mr-1" />
                     New Badge!
                   </Badge>
@@ -255,17 +255,17 @@ export const BadgeNotification: React.FC<{
                 <h3 className={`font-bold text-lg ${colors.text}`}>
                   {currentBadge.name}
                 </h3>
-                <p className="text-sm text-gray-400 mt-1">
+                <p className="text-sm text-gray-400 dark:text-muted-foreground mt-1">
                   {currentBadge.description}
                 </p>
-                <div className="mt-2 flex items-center gap-2 text-sm text-amber-400">
+                <div className="mt-2 flex items-center gap-2 text-sm text-amber-400 dark:text-amber-300">
                   <Trophy className="w-4 h-4" />
                   <span>+{currentBadge.points_reward} points earned</span>
                 </div>
               </div>
               <button 
                 onClick={onDismiss}
-                className="text-gray-400 hover:text-white transition-colors"
+                className="text-gray-400 dark:text-muted-foreground hover:text-white transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -333,7 +333,7 @@ export const DigitalBadges: React.FC<{
       <Card className="bg-gray-900/50 border-gray-700">
         <CardContent className="p-8 text-center">
           <div className="w-8 h-8 border-2 border-amber-500/20 border-t-amber-500 rounded-full animate-spin mx-auto" />
-          <p className="text-gray-400 mt-3">{t("badges.loading")}</p>
+          <p className="text-gray-400 dark:text-muted-foreground mt-3">{t("badges.loading")}</p>
         </CardContent>
       </Card>
     );
@@ -361,14 +361,14 @@ export const DigitalBadges: React.FC<{
                 </div>
                 <div>
                   <CardTitle className="text-2xl font-bold text-white">{t("badges.title")}</CardTitle>
-                  <CardDescription className="text-gray-400">
+                  <CardDescription className="text-gray-400 dark:text-muted-foreground">
                     {t("badges.subtitle")}
                   </CardDescription>
                 </div>
               </div>
               <div className="text-end">
-                <p className="text-3xl font-bold text-amber-400">{studentBadges.length}/{badges.length}</p>
-                <p className="text-sm text-gray-500">{t("badges.collected")}</p>
+                <p className="text-3xl font-bold text-amber-400 dark:text-amber-300">{studentBadges.length}/{badges.length}</p>
+                <p className="text-sm text-gray-500 dark:text-muted-foreground">{t("badges.collected")}</p>
               </div>
             </div>
           </CardHeader>
@@ -393,11 +393,11 @@ export const DigitalBadges: React.FC<{
                     }`}
                   >
                     <Icon className={`w-5 h-5 mx-auto mb-1 ${
-                      selectedCategory === cat.id ? 'text-amber-400' : 'text-gray-400'
+                      selectedCategory === cat.id ? 'text-amber-400 dark:text-amber-300' : 'text-gray-400 dark:text-muted-foreground'
                     }`} />
-                    <p className="text-xs text-gray-400">{t(cat.labelKey)}</p>
+                    <p className="text-xs text-gray-400 dark:text-muted-foreground">{t(cat.labelKey)}</p>
                     <p className={`text-sm font-bold ${
-                      selectedCategory === cat.id ? 'text-amber-400' : 'text-white'
+                      selectedCategory === cat.id ? 'text-amber-400 dark:text-amber-300' : 'text-white'
                     }`}>
                       {earnedInCat}/{catBadges.length}
                     </p>
@@ -420,7 +420,7 @@ export const DigitalBadges: React.FC<{
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 selectedCategory === cat.id
                   ? 'bg-gradient-to-r from-amber-500 to-yellow-600 text-black'
-                  : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white'
+                  : 'bg-gray-800/50 text-gray-400 dark:text-muted-foreground hover:bg-gray-700/50 hover:text-white'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -454,7 +454,7 @@ export const DigitalBadges: React.FC<{
           transition={{ delay: 0.3 }}
         >
           <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-            <Gem className="w-5 h-5 text-amber-400" />
+            <Gem className="w-5 h-5 text-amber-400 dark:text-amber-300" />
             {t("badges.recentlyEarned")}
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -489,10 +489,10 @@ export const BadgesWidget: React.FC = () => {
       <CardHeader className="relative z-10">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
-            <Award className="w-5 h-5 text-amber-400" />
+            <Award className="w-5 h-5 text-amber-400 dark:text-amber-300" />
             {t("badges.yourBadges")}
           </CardTitle>
-          <Badge variant="outline" className="text-xs border-amber-500/30 text-amber-400">
+          <Badge variant="outline" className="text-xs border-amber-500/30 text-amber-400 dark:text-amber-300">
             {studentBadges.length}/{badges.length}
           </Badge>
         </div>
@@ -514,17 +514,17 @@ export const BadgesWidget: React.FC = () => {
                 className="aspect-square rounded-xl bg-gradient-to-br from-gray-800/50 to-gray-700/30 border border-gray-600/30 flex flex-col items-center justify-center p-2 hover:border-amber-500/30 transition-colors"
               >
                 <span className="text-2xl mb-1">{badge.icon}</span>
-                <span className="text-[10px] text-gray-400 text-center line-clamp-1">{badge.name}</span>
+                <span className="text-[10px] text-gray-400 dark:text-muted-foreground text-center line-clamp-1">{badge.name}</span>
               </motion.div>
             ))}
           </div>
         ) : (
           <div className="text-center py-6">
             <div className="w-12 h-12 rounded-full bg-gray-800 flex items-center justify-center mx-auto mb-3">
-              <Lock className="w-6 h-6 text-gray-600" />
+              <Lock className="w-6 h-6 text-gray-600 dark:text-muted-foreground" />
             </div>
-            <p className="text-sm text-gray-500">{t("badges.noBadges")}</p>
-            <p className="text-xs text-gray-600 mt-1">{t("badges.noBadgesHint")}</p>
+            <p className="text-sm text-gray-500 dark:text-muted-foreground">{t("badges.noBadges")}</p>
+            <p className="text-xs text-gray-600 dark:text-muted-foreground mt-1">{t("badges.noBadgesHint")}</p>
           </div>
         )}
       </CardContent>

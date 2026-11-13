@@ -86,20 +86,20 @@ export function ConfirmActionModal({
     switch (riskLevel) {
       case "critical":
         return {
-          header: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30",
-          icon: "bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400",
+          header: "text-red-600 dark:text-red-400 dark:text-red-400 bg-red-50 dark:bg-red-500/10 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 dark:border-red-500/30",
+          icon: "bg-red-100 dark:bg-red-500/15 dark:bg-red-500/20 text-red-600 dark:text-red-400 dark:text-red-400",
           button: "bg-red-600 hover:bg-red-700",
         };
       case "high":
         return {
-          header: "text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-500/10 border-orange-200 dark:border-orange-500/30",
-          icon: "bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400",
+          header: "text-orange-600 dark:text-orange-400 dark:text-orange-400 bg-orange-50 dark:bg-orange-500/10 dark:bg-orange-500/10 border-orange-200 dark:border-orange-500/30 dark:border-orange-500/30",
+          icon: "bg-orange-100 dark:bg-orange-500/15 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 dark:text-orange-400",
           button: "bg-orange-600 hover:bg-orange-700",
         };
       default:
         return {
-          header: "text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-500/10 border-yellow-200 dark:border-yellow-500/30",
-          icon: "bg-yellow-100 dark:bg-yellow-500/20 text-yellow-600 dark:text-yellow-400",
+          header: "text-yellow-600 dark:text-yellow-400 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-500/10 dark:bg-yellow-500/10 border-yellow-200 dark:border-yellow-500/30 dark:border-yellow-500/30",
+          icon: "bg-yellow-100 dark:bg-yellow-500/15 dark:bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 dark:text-yellow-400",
           button: "bg-yellow-600 hover:bg-yellow-700",
         };
     }
@@ -121,10 +121,10 @@ export function ConfirmActionModal({
                 <Shield className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-gray-900 dark:text-white">
+                <h3 className="font-bold text-gray-900 dark:text-foreground dark:text-white">
                   {config.actionLabel}
                 </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <p className="text-sm text-gray-600 dark:text-muted-foreground dark:text-gray-400">
                   {riskLevel.toUpperCase()} {L.riskSuffix}
                 </p>
               </div>
@@ -132,32 +132,32 @@ export function ConfirmActionModal({
             <button
               onClick={onClose}
               disabled={isLoading}
-              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
+              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-muted dark:hover:bg-white/5 transition-colors"
             >
-              <X className="w-5 h-5 text-gray-500" />
+              <X className="w-5 h-5 text-gray-500 dark:text-muted-foreground" />
             </button>
           </div>
         </div>
 
         {/* Content */}
         <div className="px-6 py-4 space-y-4">
-          <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-500/10 rounded-lg border border-amber-200 dark:border-amber-500/30">
-            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+          <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-500/10 dark:bg-amber-500/10 rounded-lg border border-amber-200 dark:border-amber-500/30 dark:border-amber-500/30">
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 dark:text-amber-400 mt-0.5 flex-shrink-0" />
             <div className="text-sm">
-              <p className="font-medium text-amber-800 dark:text-amber-300">
+              <p className="font-medium text-amber-800 dark:text-amber-300 dark:text-amber-300">
                 {L.manualConfirm}
               </p>
-              <p className="text-amber-700 dark:text-amber-400 mt-1">
+              <p className="text-amber-700 dark:text-amber-400 dark:text-amber-400 mt-1">
                 {config.description}
               </p>
             </div>
           </div>
 
           {config.targetIdentifier && (
-            <div className="p-3 bg-gray-50 dark:bg-white/[0.03] rounded-lg border border-gray-200 dark:border-white/[0.06]">
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+            <div className="p-3 bg-gray-50 dark:bg-muted dark:bg-card/[0.03] rounded-lg border border-gray-200 dark:border-border dark:border-white/[0.06]">
+              <p className="text-sm text-gray-600 dark:text-muted-foreground dark:text-gray-400">
                 Target:{" "}
-                <span className="font-medium text-gray-900 dark:text-white">
+                <span className="font-medium text-gray-900 dark:text-foreground dark:text-white">
                   {config.targetIdentifier}
                 </span>
               </p>
@@ -166,9 +166,9 @@ export function ConfirmActionModal({
 
           {/* Confirmation Input */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-gray-300">
               Type{" "}
-              <span className="font-mono font-bold text-red-600 dark:text-red-400">
+              <span className="font-mono font-bold text-red-600 dark:text-red-400 dark:text-red-400">
                 {confirmWord}
               </span>{" "}
               {L.typeToConfirm}
@@ -187,41 +187,41 @@ export function ConfirmActionModal({
               className={`w-full px-4 py-3 rounded-lg border font-mono text-sm transition-colors
                 ${
                   inputText && !isConfirmed
-                    ? "border-red-300 dark:border-red-500/50 focus:ring-red-500"
+                    ? "border-red-300 dark:border-red-500/40 dark:border-red-500/50 focus:ring-red-500"
                     : isConfirmed
-                    ? "border-green-300 dark:border-green-500/50 focus:ring-green-500"
-                    : "border-gray-300 dark:border-white/[0.06] focus:ring-blue-500"
+                    ? "border-green-300 dark:border-green-500/40 dark:border-green-500/50 focus:ring-green-500"
+                    : "border-gray-300 dark:border-white/15 dark:border-white/[0.06] focus:ring-blue-500"
                 }
-                bg-white dark:bg-white/[0.03] text-gray-900 dark:text-white
+                bg-card dark:bg-card/[0.03] text-gray-900 dark:text-foreground dark:text-white
                 placeholder-gray-400 dark:placeholder-gray-500
                 focus:outline-none focus:ring-2`}
             />
             {inputText && !isConfirmed && (
-              <p className="text-xs text-red-600 dark:text-red-400">
+              <p className="text-xs text-red-600 dark:text-red-400 dark:text-red-400">
                 {L.mismatch(confirmWord)}
               </p>
             )}
             {isConfirmed && (
-              <p className="text-xs text-green-600 dark:text-green-400">
+              <p className="text-xs text-green-600 dark:text-green-400 dark:text-green-400">
                 {L.matches}
               </p>
             )}
           </div>
 
           {error && (
-            <div className="p-3 bg-red-50 dark:bg-red-500/10 rounded-lg border border-red-200 dark:border-red-500/30">
-              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            <div className="p-3 bg-red-50 dark:bg-red-500/10 dark:bg-red-500/10 rounded-lg border border-red-200 dark:border-red-500/30 dark:border-red-500/30">
+              <p className="text-sm text-red-600 dark:text-red-400 dark:text-red-400">{error}</p>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-gray-50 dark:bg-white/[0.02] border-t border-gray-200 dark:border-white/[0.06]">
+        <div className="px-6 py-4 bg-gray-50 dark:bg-muted dark:bg-card/[0.02] border-t border-gray-200 dark:border-border dark:border-white/[0.06]">
           <div className="flex items-center justify-end gap-3">
             <button
               onClick={onClose}
               disabled={isLoading}
-              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-white/[0.05] border border-gray-300 dark:border-white/[0.06] rounded-lg hover:bg-gray-50 dark:hover:bg-white/[0.08] transition-colors disabled:opacity-50"
+              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-gray-300 bg-card dark:bg-card/[0.05] border border-gray-300 dark:border-white/15 dark:border-white/[0.06] rounded-lg hover:bg-gray-50 dark:hover:bg-muted dark:hover:bg-card/[0.08] transition-colors disabled:opacity-50"
             >
               {L.cancel}
             </button>

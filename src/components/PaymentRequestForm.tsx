@@ -267,33 +267,33 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
   const renderStatusCard = (req: PaymentRequest) => {
     const config = {
       pending: {
-        icon: <Clock className="w-8 h-8 text-amber-500" />,
+        icon: <Clock className="w-8 h-8 text-amber-500 dark:text-amber-400" />,
         title: ar ? "طلبك قيد المراجعة" : "Your request is under review",
         body: ar
           ? "استلمنا إثبات التحويل وسنقوم بمراجعته في أقرب وقت. هيت إشعارك فور الموافقة."
           : "We received your transfer proof and will review it shortly. You'll be notified once it's approved.",
-        cardClass: "border-amber-200 bg-amber-50",
+        cardClass: "border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10",
         canResubmit: false,
       },
       approved: {
-        icon: <Check className="w-8 h-8 text-emerald-500" />,
+        icon: <Check className="w-8 h-8 text-emerald-500 dark:text-emerald-400" />,
         title: ar ? "تمت الموافقة على طلبك" : "Your request was approved",
         body: ar ? "تم تفعيل وصولك للكورس." : "Your course access has been activated.",
-        cardClass: "border-emerald-200 bg-emerald-50",
+        cardClass: "border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10",
         canResubmit: false,
       },
       rejected: {
-        icon: <XCircle className="w-8 h-8 text-red-500" />,
+        icon: <XCircle className="w-8 h-8 text-red-500 dark:text-red-400" />,
         title: ar ? "تم رفض الطلب" : "Request rejected",
         body: req.admin_note || (ar ? "تأكد من بيانات التحويل وإعادة إرسال طلب جديد." : "Please check your transfer details and submit a new request."),
-        cardClass: "border-red-200 bg-red-50",
+        cardClass: "border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10",
         canResubmit: true,
       },
       cancelled: {
-        icon: <Ban className="w-8 h-8 text-slate-500" />,
+        icon: <Ban className="w-8 h-8 text-muted-foreground" />,
         title: ar ? "تم إلغاء الطلب" : "Request cancelled",
         body: req.admin_note || (ar ? "تم إلغاء طلب الدفع ده." : "This payment request was cancelled."),
-        cardClass: "border-slate-200 bg-slate-50",
+        cardClass: "border-border bg-slate-50 dark:bg-muted",
         canResubmit: true,
       },
     }[req.status];
@@ -301,15 +301,15 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
     return (
       <div className={`rounded-2xl border p-6 text-center ${config.cardClass}`}>
         <div className="flex justify-center mb-3">{config.icon}</div>
-        <h3 className="text-lg font-bold text-slate-800 mb-2">{config.title}</h3>
-        <p className="text-sm text-slate-600 leading-relaxed mb-1">{config.body}</p>
-        <p className="text-xs text-slate-400 mb-5">
+        <h3 className="text-lg font-bold text-slate-800 dark:text-foreground mb-2">{config.title}</h3>
+        <p className="text-sm text-slate-600 dark:text-muted-foreground leading-relaxed mb-1">{config.body}</p>
+        <p className="text-xs text-slate-400 dark:text-muted-foreground mb-5">
           {ar ? "المبلغ:" : "Amount:"} {req.amount} {priceLabel} — {new Date(req.created_at).toLocaleDateString(ar ? "ar-EG" : "en-US")}
         </p>
         {config.canResubmit && !showForm && (
           <button
             onClick={() => setShowForm(true)}
-            className="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow transition-all"
+            className="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 dark:text-foreground shadow transition-all"
           >
             {ar ? "إرسال طلب جديد" : "Submit a new request"}
           </button>
@@ -322,30 +322,30 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
   const renderForm = () => (
     <div className="space-y-5">
       {/* Price */}
-      <div className="bg-white rounded-2xl border border-amber-200/70 shadow-sm px-6 py-4 text-center">
-        <p className="text-sm text-slate-500 mb-1">{ar ? "سعر الكورس" : "Course Price"}</p>
-        <p className="text-3xl font-extrabold text-amber-600">
-          {price} <span className="text-base font-bold text-slate-500">{priceLabel}</span>
+      <div className="bg-card rounded-2xl border border-amber-200/70 dark:border-amber-500/70 shadow-sm px-6 py-4 text-center">
+        <p className="text-sm text-muted-foreground mb-1">{ar ? "سعر الكورس" : "Course Price"}</p>
+        <p className="text-3xl font-extrabold text-amber-600 dark:text-amber-400">
+          {price} <span className="text-base font-bold text-muted-foreground">{priceLabel}</span>
         </p>
       </div>
 
       {/* Instructions */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <h3 className="font-bold text-slate-800 mb-3 flex items-center gap-2">
-          <Smartphone className="w-5 h-5 text-amber-500" />
+      <div className="bg-card rounded-2xl border border-border shadow-sm p-5">
+        <h3 className="font-bold text-slate-800 dark:text-foreground mb-3 flex items-center gap-2">
+          <Smartphone className="w-5 h-5 text-amber-500 dark:text-amber-400" />
           {ar ? "خطوات الدفع" : "Payment steps"}
         </h3>
-        <ol className="space-y-3 text-sm text-slate-600">
+        <ol className="space-y-3 text-sm text-slate-600 dark:text-muted-foreground">
           <li className="flex gap-3">
-            <span className="shrink-0 w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-bold flex items-center justify-center">1</span>
+            <span className="shrink-0 w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 text-xs font-bold flex items-center justify-center">1</span>
             <span>
               {ar ? "حوّل سعر الكورس عبر فودافون كاش على الرقم:" : "Transfer the course price via Vodafone Cash to:"}
-              <span dir="ltr" className="inline-block font-bold text-slate-800 bg-slate-100 rounded-lg px-2 py-0.5 mx-1 tracking-wide">
+              <span dir="ltr" className="inline-block font-bold text-slate-800 dark:text-foreground bg-muted rounded-lg px-2 py-0.5 mx-1 tracking-wide">
                 {VODAFONE_CASH_NUMBER}
               </span>
               <button
                 onClick={copyNumber}
-                className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700 align-middle ms-1"
+                className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-400 align-middle ms-1"
                 title={ar ? "نسخ الرقم" : "Copy number"}
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -354,21 +354,21 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
             </span>
           </li>
           <li className="flex gap-3">
-            <span className="shrink-0 w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-bold flex items-center justify-center">2</span>
+            <span className="shrink-0 w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 text-xs font-bold flex items-center justify-center">2</span>
             <span>{ar ? "التقط صورة شاشة لإيصال التحويل." : "Take a screenshot of the transfer confirmation."}</span>
           </li>
           <li className="flex gap-3">
-            <span className="shrink-0 w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-bold flex items-center justify-center">3</span>
+            <span className="shrink-0 w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 text-xs font-bold flex items-center justify-center">3</span>
             <span>{ar ? "ارفع الصورة هنا وأرسل الطلب." : "Upload it here and submit."}</span>
           </li>
         </ol>
       </div>
 
       {/* Upload */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <div className="bg-card rounded-2xl border border-border shadow-sm p-5 space-y-4">
         <div>
-          <label className="block text-sm font-bold text-slate-700 mb-2">
-            {ar ? "صورة إيصال التحويل" : "Transfer receipt image"} <span className="text-red-500">*</span>
+          <label className="block text-sm font-bold text-slate-700 dark:text-muted-foreground mb-2">
+            {ar ? "صورة إيصال التحويل" : "Transfer receipt image"} <span className="text-red-500 dark:text-red-400">*</span>
           </label>
           <input
             ref={fileInputRef}
@@ -381,7 +381,7 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full border-2 border-dashed border-slate-300 hover:border-amber-400 rounded-xl p-6 flex flex-col items-center gap-2 text-slate-500 hover:text-amber-600 transition-colors"
+              className="w-full border-2 border-dashed border-slate-300 dark:border-white/15 hover:border-amber-400 rounded-xl p-6 flex flex-col items-center gap-2 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
               <Upload className="w-8 h-8" />
               <span className="text-sm font-semibold">
@@ -390,21 +390,21 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
             </button>
           ) : (
             <div className="relative">
-              <img src={previewUrl} alt="Receipt preview" className="w-full max-h-64 object-contain rounded-xl border border-slate-200 bg-slate-50" />
+              <img src={previewUrl} alt="Receipt preview" className="w-full max-h-64 object-contain rounded-xl border border-border bg-slate-50 dark:bg-muted" />
               <button
                 type="button"
                 onClick={() => { setFile(null); setPreviewUrl(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}
-                className="absolute top-2 end-2 p-1.5 bg-white/90 border border-slate-200 rounded-lg text-slate-500 hover:text-red-500 shadow-sm"
+                className="absolute top-2 end-2 p-1.5 bg-card/90 border border-border rounded-lg text-muted-foreground hover:text-red-500 dark:hover:text-red-400 shadow-sm"
               >
                 <XCircle className="w-4 h-4" />
               </button>
             </div>
           )}
-          {fileError && <p className="text-xs text-red-500 mt-2 font-semibold">{fileError}</p>}
+          {fileError && <p className="text-xs text-red-500 dark:text-red-400 mt-2 font-semibold">{fileError}</p>}
         </div>
 
         <div>
-          <label className="block text-sm font-bold text-slate-700 mb-2">
+          <label className="block text-sm font-bold text-slate-700 dark:text-muted-foreground mb-2">
             {ar ? "رقم فودافون كاش اللي دفعت منه (اختياري)" : "Vodafone Cash number you paid from (optional)"}
           </label>
           <input
@@ -413,12 +413,12 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
             value={senderPhone}
             onChange={(e) => setSenderPhone(e.target.value)}
             placeholder="01xxxxxxxxx"
-            className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition"
+            className="w-full px-4 py-2.5 border border-slate-300 dark:border-white/15 rounded-xl text-slate-800 dark:text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-bold text-slate-700 mb-2">
+          <label className="block text-sm font-bold text-slate-700 dark:text-muted-foreground mb-2">
             {ar ? "ملاحظات (اختياري)" : "Notes (optional)"}
           </label>
           <textarea
@@ -427,7 +427,7 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
             rows={2}
             maxLength={500}
             placeholder={ar ? "أي تفاصيل إضافية عن التحويل..." : "Any extra details about the transfer..."}
-            className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition resize-none"
+            className="w-full px-4 py-2.5 border border-slate-300 dark:border-white/15 rounded-xl text-slate-800 dark:text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition resize-none"
           />
         </div>
       </div>
@@ -454,28 +454,28 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
   );
 
   return (
-    <div dir={dir as any} className="bg-white/90 backdrop-blur-md rounded-3xl border border-amber-200/70 shadow-xl shadow-amber-900/5 overflow-hidden">
+    <div dir={dir as any} className="bg-card/90 backdrop-blur-md rounded-3xl border border-amber-200/70 dark:border-amber-500/70 shadow-xl shadow-amber-900/5 overflow-hidden">
       <div className="p-6 sm:p-8">
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200 flex items-center justify-center">
-            <Lock className="w-8 h-8 text-amber-600" />
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center">
+            <Lock className="w-8 h-8 text-amber-600 dark:text-amber-400" />
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-800 leading-relaxed">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-foreground leading-relaxed">
             {ar ? "عشان تدخل الكورس ده، كمّل الدفع" : "To access this course, please complete the payment"}
           </h2>
           {course.title && (
-            <p className="text-sm text-slate-500 mt-2 font-semibold">{course.title}</p>
+            <p className="text-sm text-muted-foreground mt-2 font-semibold">{course.title}</p>
           )}
         </div>
 
         {loadingRequest ? (
           <div className="flex items-center justify-center py-10">
-            <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
+            <Loader2 className="w-8 h-8 text-amber-500 dark:text-amber-400 animate-spin" />
           </div>
         ) : !user ? (
           <div className="text-center space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-muted-foreground">
               {ar ? "لازم تسجيل الدخول لإرسال طلب الدفع." : "You must be logged in to submit a payment request."}
             </p>
             <button
@@ -494,15 +494,15 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
         )}
 
         {/* Payment support line */}
-        <div className="mt-6 pt-4 border-t border-slate-100 text-center">
+        <div className="mt-6 pt-4 border-t border-slate-100 dark:border-border text-center">
           <a
             href={whatsappMido}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-slate-500 hover:text-emerald-600 transition-colors"
+            className="text-xs text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
           >
             {ar ? "محتاج مساعدة في الدفع؟ " : "Need help with payment? "}
-            <span className="font-semibold text-emerald-600">
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
               {ar ? "كلّم مستر ميدو" : "Contact Mr. Mido"}
             </span>
           </a>

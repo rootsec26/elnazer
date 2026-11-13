@@ -25,10 +25,10 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
       
       <CardHeader className="relative z-10">
         <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
-          <Target className="w-5 h-5 text-amber-400" />
+          <Target className="w-5 h-5 text-amber-400 dark:text-amber-300" />
           {language === "ar" ? "تقدم ترتيبك" : "Your Rank Progress"}
         </CardTitle>
-        <CardDescription className="text-gray-400">
+        <CardDescription className="text-gray-400 dark:text-muted-foreground">
           {language === "ar" ? "تتبع مركزك وتنافس على الصدارة" : "Track your position and compete for top ranks"}
         </CardDescription>
       </CardHeader>
@@ -38,21 +38,21 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-yellow-400" />
-              <span className="text-sm text-gray-300">{language === "ar" ? "الترتيب الأسبوعي" : "Weekly Rank"}</span>
+              <Zap className="w-4 h-4 text-yellow-400 dark:text-yellow-300" />
+              <span className="text-sm text-gray-300 dark:text-slate-200">{language === "ar" ? "الترتيب الأسبوعي" : "Weekly Rank"}</span>
             </div>
-            <span className="text-2xl font-bold text-yellow-400">
+            <span className="text-2xl font-bold text-yellow-400 dark:text-yellow-300">
               {studentRank?.weekly_rank ? `#${studentRank.weekly_rank}` : language === "ar" ? "غير مصنف" : 'Unranked'}
             </span>
           </div>
           {studentRank?.weekly_rank && (
-            <div className="flex items-center gap-2 text-xs text-gray-500">
+            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-muted-foreground">
               <span>{language === "ar" ? `ضمن أعلى ${studentRank.top_percentage}% من الطلاب` : `Top ${studentRank.top_percentage}% of students`}</span>
-              <TrendingUp className="w-3 h-3 text-emerald-400" />
+              <TrendingUp className="w-3 h-3 text-emerald-400 dark:text-emerald-300" />
             </div>
           )}
           <Progress value={progress} className="h-2" />
-          <div className="flex justify-between text-xs text-gray-500">
+          <div className="flex justify-between text-xs text-gray-500 dark:text-muted-foreground">
             <span>{studentRank?.weekly_score || 0} {language === "ar" ? "نقطة" : "pts"}</span>
             <span>{nextRankScore} {language === "ar" ? "نقطة للترتيب التالي" : "pts for next rank"}</span>
           </div>
@@ -62,15 +62,15 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-blue-400" />
-              <span className="text-sm text-gray-300">{language === "ar" ? "الترتيب الشهري" : "Monthly Rank"}</span>
+              <TrendingUp className="w-4 h-4 text-blue-400 dark:text-blue-300" />
+              <span className="text-sm text-gray-300 dark:text-slate-200">{language === "ar" ? "الترتيب الشهري" : "Monthly Rank"}</span>
             </div>
-            <span className="text-xl font-bold text-blue-400">
+            <span className="text-xl font-bold text-blue-400 dark:text-blue-300">
               {studentRank?.monthly_rank ? `#${studentRank.monthly_rank}` : language === "ar" ? "غير مصنف" : 'Unranked'}
             </span>
           </div>
           <Progress value={studentRank ? (studentRank.monthly_score / (Math.ceil(studentRank.monthly_score / 500) * 500 || 500)) * 100 : 0} className="h-2" />
-          <div className="flex justify-between text-xs text-gray-500">
+          <div className="flex justify-between text-xs text-gray-500 dark:text-muted-foreground">
             <span>{studentRank?.monthly_score || 0} {language === "ar" ? "نقطة" : "pts"}</span>
           </div>
         </div>
@@ -79,14 +79,14 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Crown className="w-4 h-4 text-purple-400" />
-              <span className="text-sm text-gray-300">{language === "ar" ? "الترتيب الكلي" : "All-Time Rank"}</span>
+              <Crown className="w-4 h-4 text-purple-400 dark:text-purple-300" />
+              <span className="text-sm text-gray-300 dark:text-slate-200">{language === "ar" ? "الترتيب الكلي" : "All-Time Rank"}</span>
             </div>
-            <span className="text-xl font-bold text-purple-400">
+            <span className="text-xl font-bold text-purple-400 dark:text-purple-300">
               {studentRank?.all_time_rank ? `#${studentRank.all_time_rank}` : language === "ar" ? "غير مصنف" : 'Unranked'}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-xs text-gray-500">
+          <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-muted-foreground">
             <span>{studentRank?.all_time_score?.toLocaleString() || 0} {language === "ar" ? "نقطة إجمالية" : "total points"}</span>
           </div>
         </div>
@@ -111,28 +111,28 @@ const StatsOverviewCard: React.FC<{
       label: language === "ar" ? 'إجمالي الشارات' : 'Total Badges', 
       value: studentBadges.length, 
       icon: Award,
-      color: 'text-amber-400',
+      color: 'text-amber-400 dark:text-amber-300',
       bg: 'bg-amber-500/20'
     },
     { 
       label: language === "ar" ? 'أسطورية' : 'Legendary', 
       value: legendaryBadges, 
       icon: Crown,
-      color: 'text-purple-400',
+      color: 'text-purple-400 dark:text-purple-300',
       bg: 'bg-purple-500/20'
     },
     { 
       label: language === "ar" ? 'شارات ملحمية' : 'Epic Badges', 
       value: epicBadges, 
       icon: Star,
-      color: 'text-blue-400',
+      color: 'text-blue-400 dark:text-blue-300',
       bg: 'bg-blue-500/20'
     },
     { 
       label: language === "ar" ? 'النقاط المكتسبة' : 'Points Earned', 
       value: totalPoints.toLocaleString(), 
       icon: Gem,
-      color: 'text-emerald-400',
+      color: 'text-emerald-400 dark:text-emerald-300',
       bg: 'bg-emerald-500/20'
     }
   ];
@@ -152,7 +152,7 @@ const StatsOverviewCard: React.FC<{
                 <stat.icon className={`w-5 h-5 ${stat.color}`} />
               </div>
               <p className="text-2xl font-bold text-white">{stat.value}</p>
-              <p className="text-sm text-gray-400">{stat.label}</p>
+              <p className="text-sm text-gray-400 dark:text-muted-foreground">{stat.label}</p>
             </CardContent>
           </Card>
         </motion.div>
@@ -180,7 +180,7 @@ const RecentActivity: React.FC<{ activities: any[] }> = ({ activities }) => {
     <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden">
       <CardHeader>
         <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-blue-400" />
+          <BarChart3 className="w-5 h-5 text-blue-400 dark:text-blue-300" />
           {language === "ar" ? "النشاط الأخير" : "Recent Activity"}
         </CardTitle>
       </CardHeader>
@@ -198,11 +198,11 @@ const RecentActivity: React.FC<{ activities: any[] }> = ({ activities }) => {
                   className="flex items-center gap-3 p-3 rounded-lg bg-gray-800/30 border border-gray-700/30"
                 >
                   <div className="w-10 h-10 rounded-lg bg-gray-700/50 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-gray-400" />
+                    <Icon className="w-5 h-5 text-gray-400 dark:text-muted-foreground" />
                   </div>
                   <div className="flex-1">
                     <p className="text-sm text-white">{activity.description}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-muted-foreground">
                       {new Date(activity.created_at).toLocaleDateString(getDateLocale(language), { 
                         month: 'short', 
                         day: 'numeric',
@@ -212,7 +212,7 @@ const RecentActivity: React.FC<{ activities: any[] }> = ({ activities }) => {
                     </p>
                   </div>
                   {activity.points_change > 0 && (
-                    <Badge className="bg-emerald-500/20 text-emerald-400 border-0">
+                    <Badge className="bg-emerald-500/20 text-emerald-400 dark:text-emerald-300 border-0">
                       +{activity.points_change}
                     </Badge>
                   )}
@@ -221,7 +221,7 @@ const RecentActivity: React.FC<{ activities: any[] }> = ({ activities }) => {
             })}
           </div>
         ) : (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-gray-500 dark:text-muted-foreground">
             <BarChart3 className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>{language === "ar" ? "لا يوجد نشاط حديث" : "No recent activity"}</p>
             <p className="text-sm mt-1">{language === "ar" ? "أكمل الاختبارات لكسب النقاط والشارات" : "Complete quizzes to earn points and badges"}</p>
@@ -297,7 +297,7 @@ const GamificationHero: React.FC = () => {
             )}
           </motion.h1>
           <motion.p 
-            className="text-lg text-gray-400 max-w-xl"
+            className="text-lg text-gray-400 dark:text-muted-foreground max-w-xl"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
@@ -341,8 +341,8 @@ const GamificationHero: React.FC = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.6 + index * 0.1 }}
           >
-            <stat.icon className="w-4 h-4 text-amber-400" />
-            <span className="text-sm text-gray-300">{stat.label}:</span>
+            <stat.icon className="w-4 h-4 text-amber-400 dark:text-amber-300" />
+            <span className="text-sm text-gray-300 dark:text-slate-200">{stat.label}:</span>
             <span className="text-sm font-semibold text-white">{stat.value}</span>
           </motion.div>
         ))}
@@ -380,7 +380,7 @@ const Gamification: React.FC = () => {
             <div className="w-20 h-20 rounded-full border-4 border-amber-500/20 border-t-amber-500 animate-spin mx-auto" />
             <div className="absolute inset-0 w-20 h-20 rounded-full bg-amber-500/10 blur-xl animate-pulse mx-auto" />
           </div>
-          <p className="text-gray-400 mt-6">{language === "ar" ? "بنحمّل مركز الألعاب..." : "Loading gamification center..."}</p>
+          <p className="text-gray-400 dark:text-muted-foreground mt-6">{language === "ar" ? "بنحمّل مركز الألعاب..." : "Loading gamification center..."}</p>
         </motion.div>
       </div>
     );
@@ -466,16 +466,16 @@ const Gamification: React.FC = () => {
                   <CardHeader className="flex flex-row items-center justify-between">
                     <div>
                       <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
-                        <Trophy className="w-5 h-5 text-amber-400" />
+                        <Trophy className="w-5 h-5 text-amber-400 dark:text-amber-300" />
                         {language === "ar" ? "لوحة الصدارة الأسبوعية" : "Weekly Leaderboard"}
                       </CardTitle>
-                      <CardDescription className="text-gray-400">
+                      <CardDescription className="text-gray-400 dark:text-muted-foreground">
                         {language === "ar" ? "أفضل 5 طلاب ده الأسبوع" : "Top 5 performers this week"}
                       </CardDescription>
                     </div>
                     <button 
                       onClick={() => setActiveTab('leaderboard')}
-                      className="flex items-center gap-1 text-sm text-amber-400 hover:text-amber-300 transition-colors"
+                      className="flex items-center gap-1 text-sm text-amber-400 dark:text-amber-300 hover:text-amber-300 dark:hover:text-amber-300 transition-colors"
                     >
                       {language === "ar" ? "عرض الكل" : "View All"}
                       <ChevronRight className="w-4 h-4" />
@@ -497,9 +497,9 @@ const Gamification: React.FC = () => {
                         >
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
                             index === 0 ? 'bg-yellow-500 text-black' :
-                            index === 1 ? 'bg-gray-400 text-gray-900' :
-                            index === 2 ? 'bg-orange-400 text-orange-900' :
-                            'bg-gray-700 text-gray-400'
+                            index === 1 ? 'bg-gray-400 text-gray-900 dark:text-foreground' :
+                            index === 2 ? 'bg-orange-400 text-orange-900 dark:text-orange-300' :
+                            'bg-gray-700 text-gray-400 dark:text-muted-foreground'
                           }`}>
                             {entry.rank}
                           </div>
@@ -510,7 +510,7 @@ const Gamification: React.FC = () => {
                             </AvatarFallback>
                           </Avatar>
                           <span className={`flex-1 text-sm ${
-                            entry.student_id === user?.id ? 'text-amber-400' : 'text-white'
+                            entry.student_id === user?.id ? 'text-amber-400 dark:text-amber-300' : 'text-white'
                           }`}>
                             {entry.display_name}
                           </span>

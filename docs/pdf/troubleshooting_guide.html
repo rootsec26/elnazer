@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دليل استكشاف الأخطاء — منصة الناظر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red-900:    #450a0a;
+      --red-800:    #7f1d1d;
+      --red-700:    #b91c1c;
+      --red-600:    #dc2626;
+      --red-500:    #ef4444;
+      --red-400:    #f87171;
+      --red-100:    #fee2e2;
+      --red-50:     #fff1f2;
+      --amber-600:  #d97706;
+      --amber-500:  #f59e0b;
+      --amber-100:  #fef3c7;
+      --amber-50:   #fffbeb;
+      --green-700:  #15803d;
+      --green-600:  #16a34a;
+      --green-100:  #dcfce7;
+      --blue-700:   #1d4ed8;
+      --blue-600:   #2563eb;
+      --blue-100:   #dbeafe;
+      --blue-50:    #eff6ff;
+      --gray-900:   #111827;
+      --gray-800:   #1f2937;
+      --gray-700:   #374151;
+      --gray-600:   #4b5563;
+      --gray-500:   #6b7280;
+      --gray-400:   #9ca3af;
+      --gray-300:   #d1d5db;
+      --gray-200:   #e5e7eb;
+      --gray-100:   #f3f4f6;
+      --gray-50:    #f9fafb;
+      --white:      #ffffff;
+      --shadow-sm:  0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md:  0 4px 12px rgba(0,0,0,0.12);
+      --radius:     12px;
+    }
+
+    html { font-size: 15px; }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Arial, sans-serif;
+      background: #f5f5f5;
+      color: var(--gray-900);
+      line-height: 1.8;
+      direction: rtl;
+    }
+
+    @media print {
+      body { background: white; font-size: 12px; }
+      .no-print { display: none !important; }
+      .page-break { page-break-before: always; }
+      .cover-page { page-break-after: always; }
+      .problem-card { box-shadow: none !important; border: 1px solid #d1d5db !important; }
+      @page { margin: 1.5cm 2cm; size: A4; }
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px 60px; }
+
+    /* ==============================  COVER  ============================== */
+    .cover-page {
+      min-height: 100vh;
+      background: linear-gradient(150deg, var(--gray-900) 0%, var(--red-900) 50%, var(--red-800) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 60px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M0 0h40v40H0V0zm40 40h40v40H40V40zm0-40h2l-2 2V0zm0 4l4-4h2l-6 6V4zm0 4l8-8h2L40 10V8zm0 4L52 0h2L40 14v-2zm0 4L56 0h2L40 18v-2zm0 4L60 0h2L40 22v-2zm0 4L64 0h2L40 26v-2zm0 4L68 0h2L40 30v-2zm0 4L72 0h2L40 34v-2zm0 4L76 0h2L40 38v-2zm0 4L80 0v2L42 40h-2zm4 0L80 4v2L46 40h-2zm4 0L80 8v2L50 40h-2zm4 0L80 12v2L54 40h-2zm4 0L80 16v2L58 40h-2zm4 0L80 20v2L62 40h-2zm4 0L80 24v2L66 40h-2zm4 0L80 28v2L70 40h-2zm4 0L80 32v2L74 40h-2zm4 0L80 36v2L78 40h-2zm4 0L80 40h-2l2-2v2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .cover-logo {
+      width: 90px;
+      height: 90px;
+      background: rgba(239,68,68,0.2);
+      border: 3px solid rgba(239,68,68,0.4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      margin-bottom: 30px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 50px;
+      padding: 8px 20px;
+      color: var(--red-400);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-title {
+      font-size: 3rem;
+      font-weight: 900;
+      color: white;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-subtitle {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-divider {
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--red-500), transparent);
+      border-radius: 2px;
+      margin: 0 auto 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-problems {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 600px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-problem-pill {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+      margin-top: 40px;
+    }
+
+    .cover-meta-item { text-align: center; color: rgba(255,255,255,0.65); }
+    .cover-meta-item strong { display: block; color: white; font-size: 1.1rem; font-weight: 700; }
+    .cover-meta-item span { font-size: 0.8rem; }
+
+    .cover-footer {
+      position: absolute;
+      bottom: 30px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: rgba(255,255,255,0.35);
+      font-size: 0.75rem;
+      z-index: 1;
+    }
+
+    /* ==============================  TOC  ============================== */
+    .toc-page {
+      background: white;
+      padding: 50px;
+    }
+
+    .toc-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 3px solid var(--red-100);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toc-list { list-style: none; display: grid; gap: 3px; }
+
+    .toc-item {
+      display: flex;
+      align-items: center;
+      padding: 9px 14px;
+      border-radius: 8px;
+      transition: background 0.2s;
+      border-right: 3px solid transparent;
+    }
+
+    .toc-item:hover { background: var(--red-50); border-right-color: var(--red-500); }
+
+    .toc-item a {
+      text-decoration: none;
+      color: var(--gray-700);
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .toc-num {
+      width: 26px; height: 26px;
+      background: var(--red-600);
+      color: white;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .toc-severity {
+      margin-right: auto;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 50px;
+    }
+
+    .sev-critical { background: var(--red-100); color: var(--red-700); }
+    .sev-high     { background: var(--amber-100); color: var(--amber-600); }
+    .sev-medium   { background: var(--blue-100); color: var(--blue-700); }
+    .sev-low      { background: var(--gray-100); color: var(--gray-600); }
+
+    /* ==============================  PROBLEM CARD  ============================== */
+    .problem-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .problem-header {
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+    }
+
+    .problem-header.critical { background: linear-gradient(135deg, var(--red-900), var(--red-700)); }
+    .problem-header.high     { background: linear-gradient(135deg, #78350f, #b45309); }
+    .problem-header.medium   { background: linear-gradient(135deg, #1e3a8a, var(--blue-700)); }
+    .problem-header.low      { background: linear-gradient(135deg, var(--gray-800), var(--gray-700)); }
+
+    .problem-header-icon {
+      width: 46px; height: 46px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .problem-header-text h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1.3;
+    }
+
+    .problem-header-text p {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.65);
+      margin-top: 2px;
+    }
+
+    .severity-badge-header {
+      margin-right: auto;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 50px;
+      white-space: nowrap;
+    }
+
+    .problem-body { padding: 28px; }
+
+    /* ==============================  SUBSECTION  ============================== */
+    .subsection { margin-bottom: 24px; }
+
+    .subsection-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subsection-title .bar { display: inline-block; width: 4px; height: 16px; border-radius: 2px; flex-shrink: 0; }
+    .bar-red    { background: var(--red-600); }
+    .bar-amber  { background: var(--amber-500); }
+    .bar-blue   { background: var(--blue-600); }
+    .bar-gray   { background: var(--gray-500); }
+    .bar-green  { background: var(--green-600); }
+
+    /* ==============================  ROOT CAUSE  ============================== */
+    .root-cause-box {
+      background: linear-gradient(135deg, #1a1a1a, #2d1111);
+      border: 1px solid var(--red-900);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 14px 0;
+      position: relative;
+    }
+
+    .root-cause-box::before {
+      content: 'السبب الجذري';
+      position: absolute;
+      top: -10px;
+      right: 16px;
+      background: var(--red-700);
+      color: white;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 50px;
+      letter-spacing: 0.05em;
+    }
+
+    .root-cause-box p {
+      color: #e2e8f0;
+      font-size: 0.88rem;
+      margin: 0;
+    }
+
+    /* ==============================  STEPS  ============================== */
+    .steps-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    .step-item { display: flex; gap: 14px; align-items: flex-start; }
+
+    .step-num {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 3px;
+      color: white;
+    }
+
+    .step-num.red    { background: linear-gradient(135deg, var(--red-700), var(--red-500)); box-shadow: 0 2px 8px rgba(220,38,38,0.3); }
+    .step-num.amber  { background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 2px 8px rgba(245,158,11,0.3); }
+    .step-num.blue   { background: linear-gradient(135deg, var(--blue-700), var(--blue-600)); box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
+    .step-num.green  { background: linear-gradient(135deg, var(--green-700), var(--green-600)); box-shadow: 0 2px 8px rgba(22,163,74,0.25); }
+    .step-num.gray   { background: linear-gradient(135deg, var(--gray-700), var(--gray-500)); }
+
+    .step-content { flex: 1; font-size: 0.88rem; color: var(--gray-700); line-height: 1.7; }
+    .step-content strong { color: var(--gray-900); }
+
+    /* ==============================  CODE  ============================== */
+    .code-block {
+      background: var(--gray-900);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      margin: 12px 0;
+      direction: ltr;
+      text-align: left;
+      line-height: 1.7;
+      border: 1px solid #374151;
+    }
+
+    .code-block .comment  { color: #6b7280; }
+    .code-block .keyword  { color: #60a5fa; }
+    .code-block .string   { color: #86efac; }
+    .code-block .value    { color: #fca5a5; }
+    .code-block .func     { color: #c084fc; }
+    .code-block .type     { color: #fdba74; }
+    .code-block .sql-key  { color: #67e8f9; }
+    .code-block .sql-val  { color: #fde68a; }
+
+    .code-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gray-500);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .code-label span {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+
+    /* ==============================  ALERT  ============================== */
+    .alert {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 0.87rem;
+      line-height: 1.6;
+    }
+
+    .alert-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+
+    .alert-danger  { background: var(--red-50);   border-right: 4px solid var(--red-600);   color: var(--red-900); }
+    .alert-warning { background: var(--amber-50); border-right: 4px solid var(--amber-500); color: #78350f; }
+    .alert-success { background: var(--green-100); border-right: 4px solid var(--green-600); color: #14532d; }
+    .alert-info    { background: var(--blue-50);  border-right: 4px solid var(--blue-600);  color: #1e3a8a; }
+    .alert-gray    { background: var(--gray-100); border-right: 4px solid var(--gray-500);  color: var(--gray-700); }
+
+    /* ==============================  TABLE  ============================== */
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .styled-table.red-header thead tr { background: linear-gradient(135deg, var(--red-900), var(--red-700)); }
+    .styled-table.gray-header thead tr { background: linear-gradient(135deg, var(--gray-800), var(--gray-700)); }
+    .styled-table.amber-header thead tr { background: linear-gradient(135deg, #78350f, #d97706); }
+
+    .styled-table thead tr { color: white; }
+    .styled-table th { padding: 12px 16px; text-align: right; font-weight: 700; font-size: 0.8rem; }
+    .styled-table td { padding: 10px 16px; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); vertical-align: top; }
+    .styled-table tbody tr:nth-child(even) { background: var(--gray-50); }
+    .styled-table tbody tr:hover { background: var(--red-50); }
+    .styled-table tbody tr:last-child td { border-bottom: none; }
+
+    code {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+      background: rgba(0,0,0,0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--red-700);
+    }
+
+    /* ==============================  ERROR BOX  ============================== */
+    .error-box {
+      background: #0f0f0f;
+      border: 1px solid #dc2626;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.78rem;
+      color: #fca5a5;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .error-box .label { color: #6b7280; font-size: 0.68rem; margin-bottom: 4px; display: block; }
+
+    /* ==============================  DIAGNOSIS FLOW  ============================== */
+    .diagnosis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .diagnosis-card {
+      border-radius: 8px;
+      padding: 12px 14px;
+      border: 1px solid;
+    }
+
+    .diag-red    { background: var(--red-50);   border-color: var(--red-200, #fecaca); }
+    .diag-amber  { background: var(--amber-50); border-color: var(--amber-200, #fde68a); }
+    .diag-green  { background: var(--green-100); border-color: #bbf7d0; }
+
+    .diagnosis-card h4 { font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; }
+    .diag-red h4    { color: var(--red-800); }
+    .diag-amber h4  { color: #b45309; }
+    .diag-green h4  { color: var(--green-700); }
+    .diagnosis-card p { font-size: 0.75rem; line-height: 1.5; color: var(--gray-600); }
+
+    /* ==============================  MISC  ============================== */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .badge-red    { background: var(--red-100); color: var(--red-700); }
+    .badge-amber  { background: var(--amber-100); color: #92400e; }
+    .badge-green  { background: var(--green-100); color: var(--green-700); }
+    .badge-gray   { background: var(--gray-100); color: var(--gray-600); }
+    .badge-blue   { background: var(--blue-100); color: var(--blue-700); }
+
+    p { margin-bottom: 10px; color: var(--gray-700); font-size: 0.88rem; }
+    strong { color: var(--gray-900); }
+    ul { padding-right: 20px; margin-bottom: 12px; }
+    ul li { margin-bottom: 6px; font-size: 0.88rem; color: var(--gray-700); }
+
+    .print-btn {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      background: var(--red-600);
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 50px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(220,38,38,0.4);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .print-btn:hover {
+      background: var(--red-700);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(220,38,38,0.5);
+    }
+
+    .doc-footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray-500);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--gray-200);
+      margin-top: 40px;
+    }
+
+    @media (max-width: 768px) {
+      .cover-title { font-size: 2rem; }
+      .cover-problems { grid-template-columns: 1fr; }
+      .cover-meta { flex-direction: column; gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================== COVER PAGE ===================== -->
+<div class="cover-page">
+  <div class="cover-logo">🛠️</div>
+  <div class="cover-badge">🔴 وثيقة تقنية داخلية — للمطورين والأدمن فقط</div>
+  <h1 class="cover-title">دليل استكشاف وإصلاح الأخطاء</h1>
+  <p class="cover-subtitle">منصة الناظر — Al-Nazir Platform</p>
+  <div class="cover-divider"></div>
+
+  <div class="cover-problems">
+    <div class="cover-problem-pill">🔴 خطأ UUID "39" — unit_id</div>
+    <div class="cover-problem-pill">🟠 أخطاء 500 على Vercel</div>
+    <div class="cover-problem-pill">🟡 الوحدات مش بتظهر في الكويز</div>
+    <div class="cover-problem-pill">🔵 مشاكل Routing اللوكال</div>
+    <div class="cover-problem-pill">⚫ مشاكل RLS / الصلاحيات</div>
+    <div class="cover-problem-pill">🟢 أخطاء TypeScript</div>
+  </div>
+
+  <div class="cover-meta">
+    <div class="cover-meta-item"><strong>10 مشاكل</strong><span>موثّقة ومحلولة</span></div>
+    <div class="cover-meta-item"><strong>أسباب جذرية</strong><span>تشخيص دقيق</span></div>
+    <div class="cover-meta-item"><strong>أكتوبر 2026</strong><span>آخر تحديث</span></div>
+  </div>
+  <div class="cover-footer">منصة الناظر — Al-Nazir Platform | وثيقة تقنية داخلية 2026</div>
+</div>
+
+<!-- ===================== TOC ===================== -->
+<div class="toc-page">
+  <div class="toc-title">📋 فهرس المشاكل</div>
+  <ul class="toc-list">
+    <li class="toc-item"><a href="#prob1"><span class="toc-num">1</span> خطأ UUID: "39" — فشل إنشاء الكويز<span class="toc-severity sev-critical">حرج</span></a></li>
+    <li class="toc-item"><a href="#prob2"><span class="toc-num">2</span> أخطاء 500 في صفحات الكورسات على Vercel<span class="toc-severity sev-high">عالي</span></a></li>
+    <li class="toc-item"><a href="#prob3"><span class="toc-num">3</span> الوحدات مش بتظهر في قائمة الكويزات<span class="toc-severity sev-high">عالي</span></a></li>
+    <li class="toc-item"><a href="#prob4"><span class="toc-num">4</span> مشاكل توجيهات اللوكال (Routing / localhost)<span class="toc-severity sev-medium">متوسط</span></a></li>
+    <li class="toc-item"><a href="#prob5"><span class="toc-num">5</span> الطالب مش قادر يدخل المنصة (حظر / Banned)<span class="toc-severity sev-medium">متوسط</span></a></li>
+    <li class="toc-item"><a href="#prob6"><span class="toc-num">6</span> الكويز مش بيحفظ أو بيرجع خطأ عند الإنشاء<span class="toc-severity sev-high">عالي</span></a></li>
+    <li class="toc-item"><a href="#prob7"><span class="toc-num">7</span> فيديوهات مش بتظهر أو بتظهر فارغة<span class="toc-severity sev-medium">متوسط</span></a></li>
+    <li class="toc-item"><a href="#prob8"><span class="toc-num">8</span> مشكلة الصلاحيات — أدمن مش قادر يوصل لتبويب<span class="toc-severity sev-medium">متوسط</span></a></li>
+    <li class="toc-item"><a href="#prob9"><span class="toc-num">9</span> مشكلة فلترة الصفوف في الكويز<span class="toc-severity sev-medium">متوسط</span></a></li>
+    <li class="toc-item"><a href="#prob10"><span class="toc-num">10</span> أخطاء TypeScript عند البيلد<span class="toc-severity sev-low">منخفض</span></a></li>
+  </ul>
+</div>
+
+<div style="height:40px; background: linear-gradient(to bottom, white, #f5f5f5);"></div>
+
+<!-- ===================== PROBLEMS ===================== -->
+<div class="container">
+
+  <!-- PROBLEM 1 -->
+  <div class="problem-card page-break" id="prob1">
+    <div class="problem-header critical">
+      <div class="problem-header-icon">🔴</div>
+      <div class="problem-header-text">
+        <h2>1. خطأ UUID: "39" — فشل إنشاء الكويز</h2>
+        <p>invalid input syntax for type uuid: "39"</p>
+      </div>
+      <span class="severity-badge-header">🔴 حرج</span>
+    </div>
+    <div class="problem-body">
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-red"></span>رسالة الخطأ</div>
+        <div class="error-box">
+          <span class="label">Supabase Error</span>
+          invalid input syntax for type uuid: "39"<br>
+          <span style="color:#6b7280;">at: quizzes.unit_id column</span>
+        </div>
+        <div class="error-box">
+          <span class="label">Console Log — [CreateQuizModal]</span>
+          [CreateQuizModal] Error: invalid input syntax for type uuid: "39"<br>
+          [CreateQuizModal] Code: 22P02
+        </div>
+      </div>
+
+      <div class="root-cause-box">
+        <p>جدول <code style="color:#86efac;font-family:monospace;">quizzes</code> عنده عمود <code style="color:#86efac;font-family:monospace;">unit_id</code> من نوع <strong style="color:white;">UUID</strong>. لكن جدول <code style="color:#86efac;font-family:monospace;">units</code> بيخزن الـ primary key كـ <strong style="color:white;">INTEGER</strong> (زي 39، 40، 41). الكود القديم كان بيبعت الـ integer id مباشرةً لعمود UUID — وده بيسبب الخطأ.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-amber"></span>شرح المشكلة تقنياً</div>
+        <div class="code-block">
+<span class="comment">// جدول units في Supabase:</span>
+{
+  <span class="keyword">id</span>:      <span class="value">39</span>,                    <span class="comment">// INTEGER — المفتاح القديم</span>
+  <span class="keyword">uuid_id</span>: <span class="string">"a3f2-xxxx-..."</span>  <span class="comment">// UUID   — المُضاف لاحقاً ✅</span>
+}
+
+<span class="comment">// جدول quizzes:</span>
+{
+  <span class="keyword">unit_id</span>: <span class="type">UUID</span>  <span class="comment">// يقبل UUID فقط — مش رقم!</span>
+}
+
+<span class="comment">// الخطأ القديم:</span>
+quizPayload.unit_id = <span class="value">"39"</span>        <span class="comment">// ❌ بيفشل!</span>
+
+<span class="comment">// الإصلاح الصحيح:</span>
+quizPayload.unit_id = <span class="func">resolveUnitUuid</span>(unit) <span class="comment">// ✅ يجيب uuid_id</span>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-green"></span>الحل المُطبَّق في الكود</div>
+        <p>تم إضافة دوال في <code>src/lib/uuid.ts</code>:</p>
+        <div class="code-block">
+<span class="comment">// ✅ isValidUuid — يشيك لو القيمة UUID صحيحة</span>
+<span class="keyword">export function</span> <span class="func">isValidUuid</span>(value: unknown): value <span class="keyword">is</span> <span class="type">string</span> {
+  <span class="keyword">return</span> <span class="keyword">typeof</span> value === <span class="string">"string"</span> && UUID_REGEX.<span class="func">test</span>(value.trim());
+}
+
+<span class="comment">// ✅ toUuidOrNull — يحوّل أي value لـ UUID أو null</span>
+<span class="keyword">export function</span> <span class="func">toUuidOrNull</span>(value: unknown): <span class="type">string | null</span> {
+  <span class="keyword">if</span> (<span class="keyword">typeof</span> value !== <span class="string">"string"</span>) <span class="keyword">return null</span>;
+  <span class="keyword">return</span> UUID_REGEX.<span class="func">test</span>(value.trim()) ? value.trim() : <span class="keyword">null</span>;
+}
+
+<span class="comment">// ✅ resolveUnitUuid — بيجيب uuid_id ويتجاهل الـ integer id</span>
+<span class="keyword">export function</span> <span class="func">resolveUnitUuid</span>(unit): <span class="type">string | null</span> {
+  <span class="keyword">if</span> (!unit) <span class="keyword">return null</span>;
+  <span class="keyword">return</span> <span class="func">toUuidOrNull</span>(unit.uuid_id) || <span class="func">toUuidOrNull</span>(unit.id);
+}
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-blue"></span>إصلاح الداتابيز — لو في وحدات مالهاش uuid_id</div>
+        <div class="code-label"><span style="background:#67e8f9;"></span>SQL — Supabase SQL Editor</div>
+        <div class="code-block">
+<span class="comment">-- 1. شوف الوحدات اللي مالهاش uuid_id</span>
+<span class="sql-key">SELECT</span> id, unit_name, uuid_id
+<span class="sql-key">FROM</span> units
+<span class="sql-key">WHERE</span> uuid_id <span class="sql-key">IS NULL</span>;
+
+<span class="comment">-- 2. اعمل UUID للوحدات الفاضية</span>
+<span class="sql-key">UPDATE</span> units
+<span class="sql-key">SET</span> uuid_id = <span class="func">gen_random_uuid</span>()
+<span class="sql-key">WHERE</span> uuid_id <span class="sql-key">IS NULL</span>;
+
+<span class="comment">-- 3. تأكيد النتيجة</span>
+<span class="sql-key">SELECT</span> id, unit_name, uuid_id <span class="sql-key">FROM</span> units;
+        </div>
+      </div>
+
+      <div class="alert alert-success">
+        <span class="alert-icon">✅</span>
+        <span><strong>الوقاية في المستقبل:</strong> دايماً استخدم <code>resolveUnitUuid(unit)</code> عشان تجيب الـ UUID. مش بعت الـ ID الرقمي لأي عمود UUID في Supabase أبداً.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM 2 -->
+  <div class="problem-card" id="prob2">
+    <div class="problem-header high">
+      <div class="problem-header-icon">🟠</div>
+      <div class="problem-header-text">
+        <h2>2. أخطاء 500 في صفحات الكورسات على Vercel</h2>
+        <p>الصفحة بترجع HTTP 500 عند الدخول المباشر أو Refresh</p>
+      </div>
+      <span class="severity-badge-header">🟠 عالي</span>
+    </div>
+    <div class="problem-body">
+      <div class="root-cause-box">
+        <p>المنصة React SPA — الراوتنج بيتعمل في الفرونت إند بالكامل. لما المستخدم يعمل <strong style="color:white;">Refresh</strong> على صفحة زي <code style="color:#86efac;font-family:monospace;">/courses/123</code>، السيرفر بيدور على ملف اسمه <code style="color:#86efac;font-family:monospace;">courses/123/index.html</code> — وطبعاً مش موجود — فبيرجع 500.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-green"></span>الحل — ملف vercel.json في جذر المشروع</div>
+        <div class="code-label"><span style="background:#86efac;"></span>vercel.json</div>
+        <div class="code-block">
+{
+  <span class="keyword">"rewrites"</span>: [
+    {
+      <span class="keyword">"source"</span>: <span class="string">"/((?!api/).*)"</span>,
+      <span class="keyword">"destination"</span>: <span class="string">"/index.html"</span>
+    }
+  ]
+}
+        </div>
+        <p style="font-size:0.82rem;color:#6b7280;margin-top:4px;"> ده بيقول لـ Vercel: "أي طلب مش بيبدأ بـ /api/، وجّهه لـ index.html عشان React Router يتحكم فيه."</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-amber"></span>التحقق من الإصلاح</div>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num amber">1</span><span class="step-content">Deploy المشروع على Vercel بعد إضافة <code>vercel.json</code>.</span></li>
+          <li class="step-item"><span class="step-num amber">2</span><span class="step-content">افتح أي صفحة مباشرة (مش من الهوم).</span></li>
+          <li class="step-item"><span class="step-num amber">3</span><span class="step-content">اعمل <strong>Refresh</strong> على صفحة كورس أو وحدة.</span></li>
+          <li class="step-item"><span class="step-num amber">4</span><span class="step-content">المفروض تشتغل بدون أي 500.</span></li>
+        </ul>
+      </div>
+
+      <div class="alert alert-danger">
+        <span class="alert-icon">🔴</span>
+        <span><strong>لو المشكلة رجعت:</strong> تأكد إن <code>vercel.json</code> موجود في الـ root مباشرةً (مش جوه مجلد). تشغيل <code>ls vercel.json</code> في terminal يأكد إنه موجود.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM 3 -->
+  <div class="problem-card page-break" id="prob3">
+    <div class="problem-header high">
+      <div class="problem-header-icon">🟡</div>
+      <div class="problem-header-text">
+        <h2>3. الوحدات مش بتظهر في قائمة الكويزات</h2>
+        <p>اختار النظام والصف بس القائمة فاضية</p>
+      </div>
+      <span class="severity-badge-header">🟠 عالي</span>
+    </div>
+    <div class="problem-body">
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-red"></span>الأسباب المحتملة</div>
+        <div class="diagnosis-grid">
+          <div class="diagnosis-card diag-red">
+            <h4>الوحدة مش موجودة أصلاً</h4>
+            <p>لم تُضف وحدة لهذا النظام/الصف — أضفها من تبويب الوحدات أولاً</p>
+          </div>
+          <div class="diagnosis-card diag-amber">
+            <h4>النظام مش متطابق</h4>
+            <p>الوحدة اتحفظت بـ system مختلف — راجع system الوحدة في Supabase</p>
+          </div>
+          <div class="diagnosis-card diag-amber">
+            <h4>الصف مش متطابق</h4>
+            <p>secondary_level الوحدة مش بنفس الصيغة المتوقعة</p>
+          </div>
+          <div class="diagnosis-card diag-red">
+            <h4>الوحدة مالهاش uuid_id</h4>
+            <p>الكود بيتجاهل الوحدات اللي مالهاش UUID — راجع المشكلة الأولى</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-blue"></span>التشخيص — خطوات</div>
+        <div class="code-label"><span style="background:#67e8f9;"></span>SQL — Supabase SQL Editor</div>
+        <div class="code-block">
+<span class="comment">-- شوف الوحدات الموجودة وبياناتها</span>
+<span class="sql-key">SELECT</span> id, uuid_id, unit_name, secondary_level, system
+<span class="sql-key">FROM</span> units
+<span class="sql-key">ORDER BY</span> system, secondary_level;
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-amber"></span>الصيغة الصحيحة لقيم secondary_level</div>
+        <table class="styled-table amber-header">
+          <thead><tr><th>الصف</th><th>القيمة المتوقعة (إنجليزي)</th><th>النظام</th></tr></thead>
+          <tbody>
+            <tr><td>أولى ثانوي</td><td><code>1st Secondary</code></td><td>general</td></tr>
+            <tr><td>ثانية ثانوي</td><td><code>2nd Secondary</code></td><td>general</td></tr>
+            <tr><td>ثالثة ثانوي</td><td><code>3rd Secondary</code></td><td>general</td></tr>
+            <tr><td>أولى أزهر</td><td><code>Azhari 1st Secondary</code></td><td>azhari</td></tr>
+            <tr><td>بكالوريا</td><td><code>Baccalaureate 2nd Secondary</code></td><td>baccalaureate</td></tr>
+            <tr><td>أولى إعدادي</td><td><code>1st Preparatory</code></td><td>preparatory</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-green"></span>إصلاح الصيغ الغلط</div>
+        <div class="code-block">
+<span class="comment">-- مثال: تصحيح وحدات كتب فيها صيغة غلط</span>
+<span class="sql-key">UPDATE</span> units
+<span class="sql-key">SET</span> secondary_level = <span class="sql-val">'1st Secondary'</span>
+<span class="sql-key">WHERE</span> secondary_level = <span class="sql-val">'1 Secondary'</span>
+  <span class="sql-key">AND</span> system = <span class="sql-val">'general'</span>;
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">💡</span>
+          <span>الكود في <code>src/constants/systems.ts</code> عنده دالة <code>resolveContentLevel()</code> بتعمل fuzzy matching على القيم القديمة. لو الوحدة عندها قيمة قريبة، المنصة ممكن تطابقها تلقائياً.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM 4 -->
+  <div class="problem-card" id="prob4">
+    <div class="problem-header medium">
+      <div class="problem-header-icon">🔵</div>
+      <div class="problem-header-text">
+        <h2>4. مشاكل توجيهات اللوكال (Routing / localhost)</h2>
+        <p>الروابط مش بتشتغل محلياً أو على البرودكشن</p>
+      </div>
+      <span class="severity-badge-header">🔵 متوسط</span>
+    </div>
+    <div class="problem-body">
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-red"></span>المشكلة (أ) — الصفحة مش بتفتح على اللوكال</div>
+        <p>رابط <code>http://localhost:5173/unit/5</code> بيرجع خطأ أو صفحة فارغة.</p>
+        <div class="alert alert-warning">
+          <span class="alert-icon">⚠️</span>
+          <span>تأكد إن Dev Server شغّال أولاً بـ <code>pnpm dev</code> أو <code>npm run dev</code>. المنصة React SPA — مش بتشتغل غير مع السيرفر.</span>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-amber"></span>المشكلة (ب) — Legacy Routes القديمة</div>
+        <p>روابط قديمة زي <code>/level/1</code> مش بتشتغل.</p>
+        <div class="code-block">
+<span class="comment">// src/constants/systems.ts</span>
+<span class="comment">// الكود بيشيك لو الرابط legacy (رقم بس = 1, 2, 3)</span>
+<span class="keyword">export const</span> isLegacyRouteId = (raw: <span class="type">string</span>) =>
+  <span class="value">/^(1|2|3)$/</span>.<span class="func">test</span>(raw);
+        </div>
+        <p>لو عندك روابط قديمة، تأكد إن الراوتر بيعمل redirect صح في <code>src/App.tsx</code>.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-blue"></span>الروابط الصحيحة بعد التحديث</div>
+        <table class="styled-table gray-header">
+          <thead><tr><th>الرابط القديم</th><th>الرابط الجديد</th></tr></thead>
+          <tbody>
+            <tr><td><code>/level/1</code></td><td><code>/level/general-1</code></td></tr>
+            <tr><td><code>/level/2</code></td><td><code>/level/general-2</code></td></tr>
+            <tr><td><code>/level/3</code></td><td><code>/level/general-3</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM 5 -->
+  <div class="problem-card" id="prob5">
+    <div class="problem-header medium">
+      <div class="problem-header-icon">🚫</div>
+      <div class="problem-header-text">
+        <h2>5. الطالب مش قادر يدخل المنصة (حظر / Banned)</h2>
+        <p>شاشة الحظر بتظهر للطالب</p>
+      </div>
+      <span class="severity-badge-header">🔵 متوسط</span>
+    </div>
+    <div class="problem-body">
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-red"></span>رفع الحظر العادي</div>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num red">1</span><span class="step-content">افتح لوحة التحكم → تبويب <strong>"الحظر"</strong> <code>(student_bans)</code></span></li>
+          <li class="step-item"><span class="step-num red">2</span><span class="step-content">ابحث عن الطالب بالاسم أو الإيميل.</span></li>
+          <li class="step-item"><span class="step-num red">3</span><span class="step-content">اضغط <strong>"رفع الحظر"</strong> واكتب السبب.</span></li>
+          <li class="step-item"><span class="step-num red">4</span><span class="step-content">اضغط <strong>"تأكيد"</strong>.</span></li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-red"></span>رفع الحظر الحرج (Super Admin فقط)</div>
+        <p>لو الحظر من نوع "حرج" (Critical Ban):</p>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num gray">1</span><span class="step-content">افتح لوحة التحكم → <code>critical_unban</code></span></li>
+          <li class="step-item"><span class="step-num gray">2</span><span class="step-content">ابحث عن الطالب واتبع إجراءات التحقق الإضافي.</span></li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-amber"></span>مشكلة تبديل الأجهزة (Device Kickout)</div>
+        <div class="alert alert-gray">
+          <span class="alert-icon">ℹ️</span>
+          <span>لو الطالب دخل من جهاز ثاني، ممكن يتعمله kickout. ده مش حظر كامل. الحل: اطلب منه يعمل <strong>Clear Cookies</strong> للمتصفح أو يجرب <strong>Incognito Mode</strong>.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM 6 -->
+  <div class="problem-card page-break" id="prob6">
+    <div class="problem-header high">
+      <div class="problem-header-icon">❌</div>
+      <div class="problem-header-text">
+        <h2>6. الكويز مش بيحفظ أو بيرجع خطأ عند الإنشاء</h2>
+        <p>زر "إنشاء الاختبار" مش بيشتغل</p>
+      </div>
+      <span class="severity-badge-header">🟠 عالي</span>
+    </div>
+    <div class="problem-body">
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-red"></span>جدول تشخيص الأخطاء</div>
+        <table class="styled-table red-header">
+          <thead><tr><th>رسالة الخطأ</th><th>السبب</th><th>الحل</th></tr></thead>
+          <tbody>
+            <tr><td><code>invalid input syntax for type uuid</code></td><td>UUID غلط في unit_id</td><td>راجع المشكلة رقم 1</td></tr>
+            <tr><td><code>violates foreign key constraint</code></td><td>الوحدة أو الصف غير موجودين</td><td>أضف الوحدة والصف أولاً</td></tr>
+            <tr><td><code>null value in column "grade_id"</code></td><td>ما اخترتش صف</td><td>اختار صف من القائمة</td></tr>
+            <tr><td><code>null value in column "unit_id"</code></td><td>ما اخترتش وحدة</td><td>اختار وحدة من القائمة</td></tr>
+            <tr><td><code>permission denied</code></td><td>مش عندك صلاحية RLS</td><td>تواصل مع Super Admin</td></tr>
+            <tr><td><code>Quiz title is required</code></td><td>الحقل فاضي</td><td>اكتب عنوان للكويز</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-blue"></span>كيف تشوف الخطأ بالتفصيل</div>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num blue">1</span><span class="step-content">افتح Developer Tools بالضغط على <strong>F12</strong> في المتصفح.</span></li>
+          <li class="step-item"><span class="step-num blue">2</span><span class="step-content">روح لتبويب <strong>Console</strong>.</span></li>
+          <li class="step-item"><span class="step-num blue">3</span><span class="step-content">ابحث عن رسائل بتبدأ بـ <code>[CreateQuizModal] Error:</code></span></li>
+        </ul>
+      </div>
+
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <span><strong>تذكير بالترتيب الصحيح:</strong> النظام الدراسي أولاً ← الصف ← الوحدة ← باقي البيانات. مخالفة الترتيب ده ممكن تسبب مشاكل في الفلترة.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM 7 -->
+  <div class="problem-card" id="prob7">
+    <div class="problem-header medium">
+      <div class="problem-header-icon">🎬</div>
+      <div class="problem-header-text">
+        <h2>7. فيديوهات مش بتظهر أو بتظهر فارغة</h2>
+        <p>تبويب الفيديوهات في الوحدة فاضي رغم وجود فيديوهات</p>
+      </div>
+      <span class="severity-badge-header">🔵 متوسط</span>
+    </div>
+    <div class="problem-body">
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-red"></span>الأسباب والحلول</div>
+        <table class="styled-table gray-header">
+          <thead><tr><th>السبب</th><th>الشرح</th><th>الحل</th></tr></thead>
+          <tbody>
+            <tr><td>الفيديو اتضاف لكورس مش وحدة</td><td>في <code>course_videos</code> مش <code>content_items</code></td><td>تأكد إنك اخترت الوحدة وقت الإضافة</td></tr>
+            <tr><td>رابط الفيديو غلط</td><td>الرابط مش شغّال</td><td>افتح الرابط يدوياً في المتصفح</td></tr>
+            <tr><td>رابط YouTube مش صح</td><td>مش بيتحوّل لـ embed</td><td>استخدم embed رابط مباشر</td></tr>
+            <tr><td>مشكلة RLS</td><td>الطالب مش عنده صلاحية العرض</td><td>راجع policies في Supabase</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-green"></span>تحويل روابط YouTube يدوياً</div>
+        <div class="code-block">
+<span class="comment">// من:</span>
+https://www.youtube.com/watch?v=<span class="value">VIDEO_ID</span>
+
+<span class="comment">// لـ:</span>
+https://www.youtube.com/embed/<span class="value">VIDEO_ID</span>
+
+<span class="comment">// أو من:</span>
+https://youtu.be/<span class="value">VIDEO_ID</span>
+
+<span class="comment">// لـ:</span>
+https://www.youtube.com/embed/<span class="value">VIDEO_ID</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM 8 & 9 -->
+  <div class="problem-card" id="prob8">
+    <div class="problem-header medium">
+      <div class="problem-header-icon">🛡️</div>
+      <div class="problem-header-text">
+        <h2>8. مشكلة الصلاحيات — أدمن مش قادر يوصل لتبويب</h2>
+        <p>بيترحّل من التبويب تلقائياً</p>
+      </div>
+      <span class="severity-badge-header">🔵 متوسط</span>
+    </div>
+    <div class="problem-body">
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-red"></span>التبويبات المحمية (super_admin فقط)</div>
+        <div class="alert alert-danger">
+          <span class="alert-icon">🔒</span>
+          <span>التبويبات دي للـ <code>super_admin</code> بس: <code>critical_unban</code>، <code>admin_management</code>، <code>super_analytics</code>، <code>super_control</code>. لو دورك <code>admin</code> أو <code>doctor</code>، هتترحّل تلقائياً.</span>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-green"></span>رفع الصلاحية في Supabase</div>
+        <div class="code-block">
+<span class="sql-key">UPDATE</span> admins
+<span class="sql-key">SET</span> admin_role = <span class="sql-val">'super_admin'</span>
+<span class="sql-key">WHERE</span> email = <span class="sql-val">'your-email@example.com'</span>;
+        </div>
+      </div>
+
+      <div class="subsection" id="prob9">
+        <div class="subsection-title"><span class="bar bar-amber"></span>مشكلة 9: فلترة الصفوف في الكويز (مشاكل grades)</div>
+        <p>لو بتظهر صفوف من أنظمة تانية في قائمة الصفوف:</p>
+        <div class="code-block">
+<span class="comment">-- تحديث system لجدول grades</span>
+<span class="sql-key">UPDATE</span> grades <span class="sql-key">SET</span> system = <span class="sql-val">'general'</span>
+<span class="sql-key">WHERE</span> name <span class="sql-key">LIKE</span> <span class="sql-val">'%Secondary%'</span>
+  <span class="sql-key">AND</span> name <span class="sql-key">NOT LIKE</span> <span class="sql-val">'%Azhari%'</span>
+  <span class="sql-key">AND</span> name <span class="sql-key">NOT LIKE</span> <span class="sql-val">'%Baccalaureate%'</span>;
+
+<span class="sql-key">UPDATE</span> grades <span class="sql-key">SET</span> system = <span class="sql-val">'azhari'</span>       <span class="sql-key">WHERE</span> name <span class="sql-key">LIKE</span> <span class="sql-val">'%Azhari%'</span>;
+<span class="sql-key">UPDATE</span> grades <span class="sql-key">SET</span> system = <span class="sql-val">'baccalaureate'</span>  <span class="sql-key">WHERE</span> name <span class="sql-key">LIKE</span> <span class="sql-val">'%Baccalaureate%'</span>;
+<span class="sql-key">UPDATE</span> grades <span class="sql-key">SET</span> system = <span class="sql-val">'preparatory'</span>   <span class="sql-key">WHERE</span> name <span class="sql-key">LIKE</span> <span class="sql-val">'%Preparatory%'</span>;
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM 10 -->
+  <div class="problem-card" id="prob10">
+    <div class="problem-header low">
+      <div class="problem-header-icon">⌨️</div>
+      <div class="problem-header-text">
+        <h2>10. أخطاء TypeScript عند البيلد</h2>
+        <p>npx tsc --noEmit بيرجع أخطاء</p>
+      </div>
+      <span class="severity-badge-header">⚫ منخفض</span>
+    </div>
+    <div class="problem-body">
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-gray"></span>تشغيل فحص TypeScript</div>
+        <div class="code-block">
+<span class="comment"># شغّل الأمر ده في terminal</span>
+npx tsc --noEmit
+
+<span class="comment"># لو عايز تحفظ النتيجة</span>
+npx tsc --noEmit > tsc_result.txt 2>&1
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-amber"></span>أشهر أخطاء TypeScript في المشروع</div>
+        <table class="styled-table gray-header">
+          <thead><tr><th>الخطأ</th><th>السبب</th><th>الحل</th></tr></thead>
+          <tbody>
+            <tr><td><code>Type 'string' is not assignable to type 'SystemId'</code></td><td>بتبعت string عادي لـ SystemId</td><td>استخدم <code>as SystemId</code></td></tr>
+            <tr><td><code>Object is possibly 'null'</code></td><td>قيمة ممكن تكون null</td><td>استخدم <code>?.</code> أو null check</td></tr>
+            <tr><td><code>Property 'uuid_id' does not exist</code></td><td>الـ type مش بيشمل uuid_id</td><td>أضف <code>uuid_id?: string</code> للـ interface</td></tr>
+            <tr><td><code>Cannot find module</code></td><td>import من مسار غلط</td><td>تحقق من مسار الـ import</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert alert-success">
+        <span class="alert-icon">✅</span>
+        <span><strong>الوضع الحالي:</strong> <code>npx tsc --noEmit</code> بيشتغل بدون أخطاء. كل الإصلاحات السابقة تم اختبارها ومحدش بيكسر الـ TypeScript.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMERGENCY SECTION -->
+  <div class="problem-card">
+    <div class="problem-header critical">
+      <div class="problem-header-icon">🚨</div>
+      <div class="problem-header-text">
+        <h2>ماذا تفعل في حالات الطوارئ؟</h2>
+        <p>لو المنصة وقفت أو في بيانات اتمسحت</p>
+      </div>
+      <span class="severity-badge-header">🔴 طوارئ</span>
+    </div>
+    <div class="problem-body">
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-red"></span>لو المنصة وقفت خالص</div>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num red">1</span><span class="step-content">تحقق من حالة Supabase: <code>status.supabase.com</code></span></li>
+          <li class="step-item"><span class="step-num red">2</span><span class="step-content">تحقق من حالة Vercel: <code>vercel-status.com</code></span></li>
+          <li class="step-item"><span class="step-num red">3</span><span class="step-content">لو في Deployment فاشل على Vercel، اعمل <strong>Rollback</strong> للآخر deployment ناجح.</span></li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-red"></span>لو في بيانات اتمسحت غلط</div>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num red">1</span><span class="step-content"><strong>لا تعمل حاجة تانية</strong> عشان متكتبش فوق البيانات.</span></li>
+          <li class="step-item"><span class="step-num red">2</span><span class="step-content">افتح Supabase → SQL Editor وشوف إذا كان عندك <code>soft delete</code> (حقل <code>deleted_at</code>).</span></li>
+          <li class="step-item"><span class="step-num red">3</span><span class="step-content">راجع Supabase Logs عشان تشوف آخر التغييرات وتحدد اللي اتمسح.</span></li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title"><span class="bar bar-amber"></span>لو مش قادر تدخل لوحة التحكم</div>
+        <div class="code-block">
+<span class="comment">-- 1. تأكد إن الإيميل موجود في جدول admins</span>
+<span class="sql-key">SELECT</span> * <span class="sql-key">FROM</span> admins <span class="sql-key">WHERE</span> email = <span class="sql-val">'your-email@example.com'</span>;
+
+<span class="comment">-- 2. تأكد إن admin_role مش null</span>
+<span class="sql-key">UPDATE</span> admins
+<span class="sql-key">SET</span> admin_role = <span class="sql-val">'admin'</span>
+<span class="sql-key">WHERE</span> email = <span class="sql-val">'your-email@example.com'</span>
+  <span class="sql-key">AND</span> admin_role <span class="sql-key">IS NULL</span>;
+        </div>
+        <div class="alert alert-gray">
+          <span class="alert-icon">💻</span>
+          <span>بعدها جرب تعمل <strong>Sign Out وتدخل تاني</strong>. لو مش شغّال، امسح الـ cookies والـ cache وجرب تاني.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="doc-footer">
+  <strong>منصة الناظر — Al-Nazir Platform</strong><br>
+  دليل استكشاف وإصلاح الأخطاء | النسخة 2.0 | أكتوبر 2026<br>
+  وثيقة تقنية داخلية للمطورين والأدمن فقط
+</div>
+
+<!-- PRINT BUTTON -->
+<button class="print-btn no-print" onclick="window.print()">
+  🖨️ طباعة / تحويل لـ PDF
+</button>
+
+</body>
+</html>

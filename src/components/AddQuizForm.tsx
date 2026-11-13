@@ -114,14 +114,14 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-              <Award className="w-5 h-5 text-blue-400" />
+              <Award className="w-5 h-5 text-blue-400 dark:text-blue-300" />
             </div>
             <h2 className="text-xl font-bold text-white">{language === "ar" ? "ربط اختبار" : "Link a Quiz"}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition-all"
+            className="w-8 h-8 flex items-center justify-center rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 dark:text-muted-foreground hover:text-white transition-all"
           >
             <X className="w-4 h-4" />
           </button>
@@ -130,12 +130,12 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Quiz Selector Dropdown */}
           <div>
-            <label className="block text-sm font-medium text-zinc-300 mb-1.5">
+            <label className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-1.5">
               {language === "ar" ? "اختر من الاختبارات المتاحة" : "Select from Available Quizzes"}
             </label>
             <div className="relative">
               {loadingQuizzes ? (
-                <div className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 flex items-center gap-2 text-neutral-500">
+                <div className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 flex items-center gap-2 text-neutral-500 dark:text-muted-foreground">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   <span className="text-sm">{language === "ar" ? "جاري تحميل الاختبارات..." : "Loading quizzes..."}</span>
                 </div>
@@ -144,21 +144,21 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
                   <select
                     value={selectedQuizId}
                     onChange={(e) => setSelectedQuizId(e.target.value)}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 appearance-none focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all cursor-pointer"
+                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 dark:text-slate-200 appearance-none focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all cursor-pointer"
                   >
-                    <option value="" className="bg-zinc-900 text-zinc-100">{language === "ar" ? "— اختر اختباراً —" : "— Choose a quiz —"}</option>
+                    <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{language === "ar" ? "— اختر اختباراً —" : "— Choose a quiz —"}</option>
                     {availableQuizzes.map((q) => (
-                      <option key={q.id} value={q.id} className="bg-zinc-900 text-zinc-100">
+                      <option key={q.id} value={q.id} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                         {q.title}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 dark:text-muted-foreground pointer-events-none" />
                 </>
               )}
             </div>
             {availableQuizzes.length === 0 && !loadingQuizzes && (
-              <p className="text-xs text-amber-400 mt-1.5">
+              <p className="text-xs text-amber-400 dark:text-amber-300 mt-1.5">
                 {language === "ar" ? "لم يتم العثور على اختبارات. أنشئ واحداً في لوحة الاختبارات أولاً." : "No quizzes found. Create one in the Quiz Dashboard first."}
               </p>
             )}
@@ -167,10 +167,10 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
           {/* Selected quiz preview */}
           {selectedQuiz && (
             <div className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 rounded-xl px-4 py-3">
-              <Award className="w-4 h-4 text-blue-400 shrink-0" />
+              <Award className="w-4 h-4 text-blue-400 dark:text-blue-300 shrink-0" />
               <div>
                 <p className="text-white text-sm font-medium">{selectedQuiz.title}</p>
-                <p className="text-blue-400 text-xs mt-0.5">
+                <p className="text-blue-400 dark:text-blue-300 text-xs mt-0.5">
                   → {courseId ? (language === "ar" ? "مرتبط بالكورس" : "Linked to course") : `/quiz-play/${selectedQuiz.id}`}
                 </p>
               </div>
@@ -179,7 +179,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
 
           {error && (
             <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
-              <p className="text-red-400 text-sm">{error}</p>
+              <p className="text-red-400 dark:text-red-300 text-sm">{error}</p>
             </div>
           )}
 
@@ -188,7 +188,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 bg-neutral-800 text-neutral-300 rounded-xl hover:bg-neutral-700 hover:text-white transition-all font-medium text-sm border border-neutral-700"
+              className="flex-1 px-4 py-2.5 bg-neutral-800 text-neutral-300 dark:text-slate-200 rounded-xl hover:bg-neutral-700 hover:text-white transition-all font-medium text-sm border border-neutral-700"
             >
               {language === "ar" ? "إلغاء" : "Cancel"}
             </button>

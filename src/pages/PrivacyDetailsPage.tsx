@@ -124,22 +124,22 @@ export default function PrivacyDetailsPage() {
   const getNecessityColor = (necessity: NecessityId) => {
     switch (necessity) {
       case "auth":
-        return "text-red-600 bg-red-50 dark:bg-red-900/20";
+        return "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/10 dark:bg-red-900/20";
       case "content":
-        return "text-orange-600 bg-orange-50 dark:bg-orange-900/20";
+        return "text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-500/10 dark:bg-orange-900/20";
       case "personalization":
-        return "text-blue-600 bg-blue-50 dark:bg-blue-900/20";
+        return "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 dark:bg-blue-900/20";
       case "engagement":
-        return "text-green-600 bg-green-50 dark:bg-green-900/20";
+        return "text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-500/10 dark:bg-green-900/20";
       case "tracking":
-        return "text-purple-600 bg-purple-50 dark:bg-purple-900/20";
+        return "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-500/10 dark:bg-purple-900/20";
       default:
-        return "text-gray-600 bg-gray-50 dark:bg-gray-900/20";
+        return "text-gray-600 dark:text-muted-foreground bg-gray-50 dark:bg-muted dark:bg-gray-900/20";
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
+    <div className="min-h-screen bg-slate-50 dark:bg-muted dark:bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-12">
@@ -155,10 +155,10 @@ export default function PrivacyDetailsPage() {
             <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-brand-blue/10 dark:bg-brand-blue/20 mb-6 shadow-xl shadow-brand-blue/5 animate-in fade-in zoom-in duration-700">
               <Eye className="w-10 h-10 text-brand-blue" />
             </div>
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-foreground dark:text-white mb-4 tracking-tight">
               {t("privacy.details.title")}
             </h1>
-            <p className="text-lg text-slate-600 dark:text-slate-400 font-medium max-w-3xl mx-auto">
+            <p className="text-lg text-slate-600 dark:text-muted-foreground dark:text-slate-400 font-medium max-w-3xl mx-auto">
               {t("privacy.details.subtitle")}
             </p>
           </div>
@@ -177,7 +177,7 @@ export default function PrivacyDetailsPage() {
                 </div>
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-4 mb-4">
-                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+                    <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground dark:text-white">
                       {t(dataType.titleKey)}
                     </h2>
                     <span
@@ -191,20 +191,20 @@ export default function PrivacyDetailsPage() {
                     </span>
                   </div>
 
-                  <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 mb-6">
+                  <div className="bg-blue-50 dark:bg-blue-500/10 dark:bg-blue-900/20 rounded-xl p-4 mb-6">
                     <div className="flex items-center gap-2 mb-2">
-                      <Info className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                      <span className="font-semibold text-blue-900 dark:text-blue-100">
+                      <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 dark:text-blue-400" />
+                      <span className="font-semibold text-blue-900 dark:text-blue-300 dark:text-blue-100">
                         {t("privacy.details.purposeLabel")}
                       </span>
                     </div>
-                    <p className="text-blue-800 dark:text-blue-200 font-medium">
+                    <p className="text-blue-800 dark:text-blue-300 dark:text-blue-200 font-medium">
                       {t(dataType.purposeKey)}
                     </p>
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-foreground dark:text-white mb-4 flex items-center gap-2">
                       <ChevronRight className="w-5 h-5 text-brand-blue rtl:rotate-180" />
                       {t("privacy.details.detailsLabel")}
                     </h3>
@@ -212,9 +212,9 @@ export default function PrivacyDetailsPage() {
                       {dataType.detailKeys.map((detailKey, detailIndex) => (
                         <li
                           key={detailIndex}
-                          className="flex items-start gap-3 text-slate-600 dark:text-slate-400 font-medium"
+                          className="flex items-start gap-3 text-slate-600 dark:text-muted-foreground dark:text-slate-400 font-medium"
                         >
-                          <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
+                          <CheckCircle className="w-5 h-5 text-green-500 dark:text-green-400 shrink-0 mt-0.5" />
                           <span>{t(detailKey)}</span>
                         </li>
                       ))}
@@ -227,16 +227,16 @@ export default function PrivacyDetailsPage() {
         </div>
 
         {/* Security Notice */}
-        <div className="mt-12 modern-card p-8 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 border-green-200 dark:border-green-800">
+        <div className="mt-12 modern-card p-8 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 border-green-200 dark:border-green-500/30 dark:border-green-800">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-green-100 dark:bg-green-900/40 flex items-center justify-center shrink-0">
-              <Shield className="w-6 h-6 text-green-600 dark:text-green-400" />
+            <div className="w-12 h-12 rounded-2xl bg-green-100 dark:bg-green-500/15 dark:bg-green-900/40 flex items-center justify-center shrink-0">
+              <Shield className="w-6 h-6 text-green-600 dark:text-green-400 dark:text-green-400" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-3">
                 {t("privacy.details.securityTitle")}
               </h3>
-              <div className="space-y-2 text-slate-600 dark:text-slate-400">
+              <div className="space-y-2 text-slate-600 dark:text-muted-foreground dark:text-slate-400">
                 <p>{t("privacy.details.securityBody1")}</p>
                 <p>{t("privacy.details.securityBody2")}</p>
               </div>

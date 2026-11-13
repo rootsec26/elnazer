@@ -22,13 +22,31 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // to /banned — this is how a mid-session ban is enforced in the UI.
 export const BAN_POLICY_VIOLATION_EVENT = 'supabase:ban-policy-violation';
 
+// Re-entrancy guard: the is_user_banned() check below goes through this
+// same fetch wrapper — never recurse into the RLS-denial path twice.
+let banCheckInFlight = false;
+
 const banAwareFetch: typeof fetch = async (input, init) => {
   const response = await fetch(input, init);
   try {
     if (response.status === 401 || response.status === 403) {
       const body = await response.clone().text();
-      if (/row.level security|42501|permission denied/i.test(body)) {
-        window.dispatchEvent(new CustomEvent(BAN_POLICY_VIOLATION_EVENT));
+      if (/row.level security|42501|permission denied/i.test(body) && !banCheckInFlight) {
+        // Only escalate when the CURRENT user is actually banned.
+        // Normal RLS denials for guests / non-banned users are ignored,
+        // so their error handling stays exactly as before.
+        banCheckInFlight = true;
+        try {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) {
+            const { data: banned } = await supabase.rpc("is_user_banned", { uid: user.id });
+            if (banned === true) {
+              window.dispatchEvent(new CustomEvent(BAN_POLICY_VIOLATION_EVENT));
+            }
+          }
+        } finally {
+          banCheckInFlight = false;
+        }
       }
     }
   } catch {

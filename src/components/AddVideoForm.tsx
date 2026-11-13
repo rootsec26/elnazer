@@ -70,14 +70,14 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-              <Video className="w-5 h-5 text-blue-400" />
+              <Video className="w-5 h-5 text-blue-400 dark:text-blue-300" />
             </div>
             <h2 className="text-xl font-bold text-white">Add Video</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition-all"
+            className="w-8 h-8 flex items-center justify-center rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 dark:text-muted-foreground hover:text-white transition-all"
           >
             <X className="w-4 h-4" />
           </button>
@@ -85,7 +85,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-neutral-300 mb-1.5">
+            <label className="block text-sm font-medium text-neutral-300 dark:text-slate-200 mb-1.5">
               Title
             </label>
             <input
@@ -99,7 +99,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-neutral-300 mb-1.5">
+            <label className="block text-sm font-medium text-neutral-300 dark:text-slate-200 mb-1.5">
               Academic System
             </label>
             <select
@@ -119,7 +119,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-neutral-300 mb-1.5">
+            <label className="block text-sm font-medium text-neutral-300 dark:text-slate-200 mb-1.5">
               Video URL
             </label>
             <input
@@ -133,7 +133,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-neutral-300 mb-1.5">
+            <label className="block text-sm font-medium text-neutral-300 dark:text-slate-200 mb-1.5">
               Cover Image URL (optional)
             </label>
             <input
@@ -143,12 +143,12 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
               onChange={(e) => setImageUrl(e.target.value)}
               className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
             />
-            <p className="text-[10px] text-neutral-400 mt-1">Paste an external image link. Empty = no image.</p>
+            <p className="text-[10px] text-neutral-400 dark:text-muted-foreground mt-1">Paste an external image link. Empty = no image.</p>
           </div>
 
           {error && (
             <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
-              <p className="text-red-400 text-sm">{error}</p>
+              <p className="text-red-400 dark:text-red-300 text-sm">{error}</p>
             </div>
           )}
 
@@ -156,7 +156,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 bg-neutral-800 text-neutral-300 rounded-xl hover:bg-neutral-700 hover:text-white transition-all font-medium text-sm border border-neutral-700"
+              className="flex-1 px-4 py-2.5 bg-neutral-800 text-neutral-300 dark:text-slate-200 rounded-xl hover:bg-neutral-700 hover:text-white transition-all font-medium text-sm border border-neutral-700"
             >
               Cancel
             </button>

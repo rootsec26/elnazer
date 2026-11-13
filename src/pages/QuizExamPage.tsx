@@ -515,10 +515,10 @@ function QuizExamContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-muted flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">{language === "ar" ? "بنحمّل الاختبار..." : "Loading quiz..."}</p>
+          <Loader2 className="w-12 h-12 text-blue-600 dark:text-blue-400 animate-spin mx-auto mb-4" />
+          <p className="text-gray-600 dark:text-muted-foreground">{language === "ar" ? "بنحمّل الاختبار..." : "Loading quiz..."}</p>
         </div>
       </div>
     );
@@ -526,13 +526,13 @@ function QuizExamContent() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-lg p-8 text-center max-w-md w-full">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <AlertTriangle className="w-8 h-8 text-red-600" />
+      <div className="min-h-screen bg-gray-50 dark:bg-muted flex items-center justify-center p-4">
+        <div className="bg-card rounded-2xl shadow-lg p-8 text-center max-w-md w-full">
+          <div className="w-16 h-16 bg-red-100 dark:bg-red-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+            <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
           </div>
-          <h2 className="text-xl font-bold text-gray-800 mb-2">{language === "ar" ? "غلط" : "Error"}</h2>
-          <p className="text-gray-600 mb-6">{error}</p>
+          <h2 className="text-xl font-bold text-gray-800 dark:text-foreground mb-2">{language === "ar" ? "غلط" : "Error"}</h2>
+          <p className="text-gray-600 dark:text-muted-foreground mb-6">{error}</p>
           <button
             onClick={() => navigate("/quizzes")}
             className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
@@ -546,22 +546,22 @@ function QuizExamContent() {
 
   if (attemptBlocked) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-lg p-8 text-center max-w-md w-full">
-          <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <AlertTriangle className="w-8 h-8 text-amber-600" />
+      <div className="min-h-screen bg-gray-50 dark:bg-muted flex items-center justify-center p-4">
+        <div className="bg-card rounded-2xl shadow-lg p-8 text-center max-w-md w-full">
+          <div className="w-16 h-16 bg-amber-100 dark:bg-amber-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+            <AlertTriangle className="w-8 h-8 text-amber-600 dark:text-amber-400" />
           </div>
-          <h2 className="text-xl font-bold text-gray-800 mb-2">{language === "ar" ? "تم الوصول إلى الحد الأقصى للمحاولات" : "Attempt Limit Reached"}</h2>
-          <p className="text-gray-600 mb-4">
-            {language === "ar" ? "لقد استخدمت كل المحاولات المسموحة" : "You have used all"} <span className="font-bold text-amber-600">{attemptBlocked.maxAttempts}</span> {language === "ar" ? "لالاختبار ده." : `allowed attempt${attemptBlocked.maxAttempts !== 1 ? 's' : ''} for this quiz.`}
+          <h2 className="text-xl font-bold text-gray-800 dark:text-foreground mb-2">{language === "ar" ? "تم الوصول إلى الحد الأقصى للمحاولات" : "Attempt Limit Reached"}</h2>
+          <p className="text-gray-600 dark:text-muted-foreground mb-4">
+            {language === "ar" ? "لقد استخدمت كل المحاولات المسموحة" : "You have used all"} <span className="font-bold text-amber-600 dark:text-amber-400">{attemptBlocked.maxAttempts}</span> {language === "ar" ? "لالاختبار ده." : `allowed attempt${attemptBlocked.maxAttempts !== 1 ? 's' : ''} for this quiz.`}
           </p>
-          <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-gray-100 rounded-xl mb-6">
-            <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">{language === "ar" ? "المحاولات" : "Attempts"}</span>
-            <span className="text-sm font-bold text-gray-700">{attemptBlocked.attemptsUsed}</span>
-            <span className="text-gray-400">/</span>
-            <span className="text-sm font-bold text-gray-700">{attemptBlocked.maxAttempts}</span>
+          <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-gray-100 dark:bg-muted rounded-xl mb-6">
+            <span className="text-xs text-gray-500 dark:text-muted-foreground uppercase tracking-wider font-medium">{language === "ar" ? "المحاولات" : "Attempts"}</span>
+            <span className="text-sm font-bold text-gray-700 dark:text-muted-foreground">{attemptBlocked.attemptsUsed}</span>
+            <span className="text-gray-400 dark:text-muted-foreground">/</span>
+            <span className="text-sm font-bold text-gray-700 dark:text-muted-foreground">{attemptBlocked.maxAttempts}</span>
           </div>
-          <p className="text-gray-500 text-sm mb-6">
+          <p className="text-gray-500 dark:text-muted-foreground text-sm mb-6">
             {language === "ar" ? "كلم مدرّسك لو فاكر إن ده غلط." : "Please contact your instructor if you believe this is an error."}
           </p>
           <button
@@ -576,26 +576,26 @@ function QuizExamContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-brand-navy flex flex-col">
+    <div className="min-h-screen bg-gray-50 dark:bg-muted dark:bg-brand-navy flex flex-col">
       {/* Header */}
       <QuizHeader onReviewSubmit={handleReviewSubmit} onExit={handleExit} isSubmitting={isSubmitting} />
 
       {/* Desktop Layout: 3-column grid (lg screens and up) */}
       <div className="hidden lg:flex flex-1">
         {/* Left Sidebar - Question Palette */}
-        <div className="w-64 flex-shrink-0 p-4 border-r border-gray-200 dark:border-white/[0.06] bg-white dark:bg-[#070A0F] overflow-y-auto">
+        <div className="w-64 flex-shrink-0 p-4 border-r border-gray-200 dark:border-border dark:border-white/[0.06] bg-card dark:bg-[#070A0F] overflow-y-auto">
           <QuestionSidebar onQuestionSelect={handleQuestionSelect} />
         </div>
 
         {/* Center - Question Card */}
-        <div className="flex-1 p-6 overflow-y-auto bg-gray-50 dark:bg-[#0A0D12]">
+        <div className="flex-1 p-6 overflow-y-auto bg-gray-50 dark:bg-muted dark:bg-[#0A0D12]">
           <div className="max-w-3xl mx-auto">
             <QuestionCard onSaveAndNext={handleSaveAndNext} />
           </div>
         </div>
 
         {/* Right Sidebar - Timer & Overview */}
-        <div className="w-72 flex-shrink-0 p-4 border-l border-gray-200 dark:border-white/[0.06] bg-white dark:bg-[#070A0F] overflow-y-auto space-y-4">
+        <div className="w-72 flex-shrink-0 p-4 border-l border-gray-200 dark:border-border dark:border-white/[0.06] bg-card dark:bg-[#070A0F] overflow-y-auto space-y-4">
           {!showResults && <QuizTimer onTimeUp={handleTimeUp} />}
           <QuizOverview />
         </div>
@@ -604,21 +604,21 @@ function QuizExamContent() {
       {/* Mobile/Tablet Layout: Single column (below lg breakpoint) */}
       <div className="lg:hidden flex-1 flex flex-col">
         {/* Top Bar - Timer, Progress, Review & Submit (sticky) */}
-        <div className="sticky top-0 z-20 bg-white dark:bg-[#070A0F] border-b border-gray-200 dark:border-white/[0.06] p-3">
+        <div className="sticky top-0 z-20 bg-card dark:bg-[#070A0F] border-b border-gray-200 dark:border-border dark:border-white/[0.06] p-3">
           {!showResults && <QuizTimer onTimeUp={handleTimeUp} compact />}
         </div>
 
         {/* Middle/Main Area - Question Content */}
-        <div className="flex-1 p-3 sm:p-4 overflow-y-auto bg-gray-50 dark:bg-[#0A0D12]">
+        <div className="flex-1 p-3 sm:p-4 overflow-y-auto bg-gray-50 dark:bg-muted dark:bg-[#0A0D12]">
           <QuestionCard onSaveAndNext={handleSaveAndNext} />
         </div>
 
         {/* Bottom Area - Collapsible Palette & Overview */}
-        <div className="border-t border-gray-200 dark:border-white/[0.06] bg-white dark:bg-[#070A0F]">
+        <div className="border-t border-gray-200 dark:border-border dark:border-white/[0.06] bg-card dark:bg-[#070A0F]">
           {/* Toggle Button */}
           <button
             onClick={() => setShowMobilePalette(!showMobilePalette)}
-            className="w-full flex items-center justify-between p-3 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors"
+            className="w-full flex items-center justify-between p-3 text-sm font-semibold text-gray-700 dark:text-muted-foreground dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-muted dark:hover:bg-card/[0.03] transition-colors"
           >
             <span>{language === "ar" ? "لوحة الأسئلة والنظرة العامة" : "Question Palette & Overview"}</span>
             {showMobilePalette ? (

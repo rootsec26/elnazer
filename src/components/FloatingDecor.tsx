@@ -8,15 +8,15 @@ interface FloatingDecorProps {
 
 const MOOD_COLORS: Record<StudyMood, { shapes: string[]; orbs: string[] }> = {
   focus: {
-    shapes: ["text-indigo-400/10", "text-indigo-400/8", "text-violet-400/8", "text-indigo-300/6", "text-violet-300/6"],
+    shapes: ["text-indigo-400/10 dark:text-indigo-300/10", "text-indigo-400/8 dark:text-indigo-300/8", "text-violet-400/8 dark:text-violet-300/8", "text-indigo-300/6 dark:text-indigo-300/6", "text-violet-300/6 dark:text-violet-300/6"],
     orbs: ["bg-indigo-500/[0.04]", "bg-violet-500/[0.03]", "bg-indigo-400/[0.02]"],
   },
   relax: {
-    shapes: ["text-blue-400/10", "text-cyan-400/8", "text-blue-300/8", "text-cyan-300/6", "text-sky-400/6"],
+    shapes: ["text-blue-400/10 dark:text-blue-300/10", "text-cyan-400/8 dark:text-cyan-300/8", "text-blue-300/8 dark:text-blue-300/8", "text-cyan-300/6 dark:text-cyan-300/6", "text-sky-400/6 dark:text-sky-300/6"],
     orbs: ["bg-blue-500/[0.04]", "bg-cyan-500/[0.03]", "bg-sky-400/[0.02]"],
   },
   achievement: {
-    shapes: ["text-amber-400/12", "text-orange-400/10", "text-amber-300/10", "text-orange-300/8", "text-yellow-400/8"],
+    shapes: ["text-amber-400/12 dark:text-amber-300/12", "text-orange-400/10 dark:text-orange-300/10", "text-amber-300/10 dark:text-amber-300/10", "text-orange-300/8 dark:text-orange-300/8", "text-yellow-400/8 dark:text-yellow-300/8"],
     orbs: ["bg-amber-500/[0.05]", "bg-orange-500/[0.04]", "bg-yellow-400/[0.03]"],
   },
 };

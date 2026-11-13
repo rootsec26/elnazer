@@ -108,43 +108,43 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
   if (!showAddCourse) return null;
 
   const inputClass =
-    "w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+    "w-full bg-slate-50 dark:bg-muted border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 dark:text-foreground placeholder-slate-400 focus:bg-card focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
   const textareaClass =
-    "w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+    "w-full bg-slate-50 dark:bg-muted border border-slate-300 dark:border-white/15 rounded-xl p-4 text-sm font-medium text-slate-900 dark:text-foreground placeholder-slate-400 focus:bg-card focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
   const selectClass =
-    "w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none cursor-pointer";
+    "w-full bg-card text-slate-900 dark:text-foreground border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium focus:bg-card focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none cursor-pointer";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-2xl p-6 sm:p-8 max-w-2xl w-full text-slate-900 overflow-y-auto max-h-[90vh]">
+      <div className="bg-card rounded-2xl border border-slate-100 dark:border-border shadow-2xl p-6 sm:p-8 max-w-2xl w-full text-slate-900 dark:text-foreground overflow-y-auto max-h-[90vh]">
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-amber-500" />
+            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-amber-500 dark:text-amber-400" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-foreground flex items-center gap-2">
                 {editingCourse ? "Edit Course" : "Add New Course"}
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {editingCourse ? "Update course details" : "Create a new course on the platform"}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-900 rounded-lg bg-slate-100 hover:bg-slate-200 transition-all"
+            className="p-2 text-slate-400 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-foreground rounded-lg bg-muted hover:bg-slate-200 dark:hover:bg-white/10 transition-all"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="my-6 border-t border-slate-100" />
+        <div className="my-6 border-t border-slate-100 dark:border-border" />
 
         <div className="space-y-5">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Course Title <span className="text-red-500">*</span>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">
+              Course Title <span className="text-red-500 dark:text-red-400">*</span>
             </label>
             <input
               type="text"
@@ -157,8 +157,8 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Course Description <span className="text-red-500">*</span>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">
+              Course Description <span className="text-red-500 dark:text-red-400">*</span>
             </label>
             <textarea
               value={description}
@@ -171,7 +171,7 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">
               Price (EGP)
             </label>
             <input
@@ -183,13 +183,13 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
               min="0"
               step="0.01"
             />
-            <p className="text-xs text-slate-500 mt-1.5">
+            <p className="text-xs text-muted-foreground mt-1.5">
               Leave empty or 0 to make the course free
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">
               Academic Level
             </label>
             <select
@@ -197,25 +197,25 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
               onChange={(e) => setAcademicLevel(e.target.value)}
               className={selectClass}
             >
-              <option value="" className="bg-white text-slate-900">All Levels</option>
-              <option value="1st Secondary" className="bg-white text-slate-900">1st Secondary</option>
-              <option value="2nd Secondary" className="bg-white text-slate-900">2nd Secondary</option>
-              <option value="3rd Secondary" className="bg-white text-slate-900">3rd Secondary</option>
-              <option value="Azhari 1st Secondary" className="bg-white text-slate-900">Azhari 1st Secondary</option>
-              <option value="Azhari 2nd Secondary" className="bg-white text-slate-900">Azhari 2nd Secondary</option>
-              <option value="Azhari 3rd Secondary" className="bg-white text-slate-900">Azhari 3rd Secondary</option>
-              <option value="Baccalaureate 2nd Secondary" className="bg-white text-slate-900">Baccalaureate 2nd Secondary</option>
-              <option value="1st Preparatory" className="bg-white text-slate-900">1st Preparatory</option>
-              <option value="2nd Preparatory" className="bg-white text-slate-900">2nd Preparatory</option>
-              <option value="3rd Preparatory" className="bg-white text-slate-900">3rd Preparatory</option>
+              <option value="" className="bg-card text-slate-900 dark:text-foreground">All Levels</option>
+              <option value="1st Secondary" className="bg-card text-slate-900 dark:text-foreground">1st Secondary</option>
+              <option value="2nd Secondary" className="bg-card text-slate-900 dark:text-foreground">2nd Secondary</option>
+              <option value="3rd Secondary" className="bg-card text-slate-900 dark:text-foreground">3rd Secondary</option>
+              <option value="Azhari 1st Secondary" className="bg-card text-slate-900 dark:text-foreground">Azhari 1st Secondary</option>
+              <option value="Azhari 2nd Secondary" className="bg-card text-slate-900 dark:text-foreground">Azhari 2nd Secondary</option>
+              <option value="Azhari 3rd Secondary" className="bg-card text-slate-900 dark:text-foreground">Azhari 3rd Secondary</option>
+              <option value="Baccalaureate 2nd Secondary" className="bg-card text-slate-900 dark:text-foreground">Baccalaureate 2nd Secondary</option>
+              <option value="1st Preparatory" className="bg-card text-slate-900 dark:text-foreground">1st Preparatory</option>
+              <option value="2nd Preparatory" className="bg-card text-slate-900 dark:text-foreground">2nd Preparatory</option>
+              <option value="3rd Preparatory" className="bg-card text-slate-900 dark:text-foreground">3rd Preparatory</option>
             </select>
-            <p className="text-xs text-slate-500 mt-1.5">
+            <p className="text-xs text-muted-foreground mt-1.5">
               Select the target academic level for this course (optional)
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">
               Course Image URL
             </label>
             <input
@@ -225,37 +225,37 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
               className={inputClass}
               placeholder="https://example.com/image.jpg"
             />
-            <p className="text-xs text-slate-500 mt-1.5">
+            <p className="text-xs text-muted-foreground mt-1.5">
               Paste a URL for the course thumbnail (optional)
             </p>
           </div>
 
-          <div className="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div className="flex items-start gap-3 p-4 rounded-xl border border-border bg-slate-50 dark:bg-muted">
             <input
               type="checkbox"
               id="publish-course"
               checked={isPublished}
               onChange={(e) => setIsPublished(e.target.checked)}
-              className="w-4 h-4 mt-0.5 text-amber-500 rounded focus:ring-amber-500"
+              className="w-4 h-4 mt-0.5 text-amber-500 dark:text-amber-400 rounded focus:ring-amber-500"
             />
             <div>
-              <label htmlFor="publish-course" className="block text-sm font-bold text-slate-800 cursor-pointer">
+              <label htmlFor="publish-course" className="block text-sm font-bold text-slate-800 dark:text-foreground cursor-pointer">
                 Publish immediately — visible to all students
               </label>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Leave unchecked to save as a draft (visible only to you). You can publish/unpublish anytime from the Courses tab.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="my-6 border-t border-slate-100" />
+        <div className="my-6 border-t border-slate-100 dark:border-border" />
 
         <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
             disabled={saving}
-            className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer disabled:opacity-50"
+            className="bg-muted hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-muted-foreground font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>

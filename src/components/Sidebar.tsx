@@ -158,7 +158,7 @@ export const Sidebar = React.memo(function Sidebar() {
         {/* Admin Section */}
         {user && (
           <div className="mt-6 px-3">
-            <p className="px-4 mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#4B5563]">
+            <p className="px-4 mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#4B5563] dark:text-muted-foreground">
               {t("sidebar.account")}
             </p>
             <div className="space-y-1">

@@ -44,15 +44,15 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
-        <div className="text-center bg-white rounded-2xl border border-slate-100 shadow-sm p-8 max-w-sm w-full">
-          <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-4">
-            <User className="w-8 h-8 text-slate-400" />
+      <div className="min-h-screen bg-slate-50 dark:bg-muted flex items-center justify-center px-4">
+        <div className="text-center bg-card rounded-2xl border border-slate-100 dark:border-border shadow-sm p-8 max-w-sm w-full">
+          <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
+            <User className="w-8 h-8 text-slate-400 dark:text-muted-foreground" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-800 mb-4">
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-foreground mb-4">
             {t("profile.pleaseSignIn")}
           </h1>
-          <p className="text-slate-500 mb-6">
+          <p className="text-muted-foreground mb-6">
             {t("profile.signInDesc")}
           </p>
           <button
@@ -92,23 +92,23 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 bg-slate-50 min-h-screen">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 bg-slate-50 dark:bg-muted min-h-screen">
       {/* Page Title */}
       <div className="flex items-center gap-3 mb-2">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-200">
           <User className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">{t("profile.myProfile")}</h1>
-          <p className="text-slate-500 text-sm">{t("profile.manageAccount")}</p>
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-foreground">{t("profile.myProfile")}</h1>
+          <p className="text-muted-foreground text-sm">{t("profile.manageAccount")}</p>
         </div>
       </div>
 
       {/* Main Profile Card */}
-      <div className="relative rounded-2xl overflow-hidden bg-white border border-slate-100 shadow-sm">
+      <div className="relative rounded-2xl overflow-hidden bg-card border border-slate-100 dark:border-border shadow-sm">
         {/* Background Effects */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-50/50 rounded-full -mr-48 -mt-48 blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-50/50 rounded-full -ml-32 -mb-32 blur-3xl" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-50/50 dark:bg-indigo-500/50 rounded-full -mr-48 -mt-48 blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-50/50 dark:bg-purple-500/50 rounded-full -ml-32 -mb-32 blur-3xl" />
         
         <div className="relative z-10 p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
@@ -125,12 +125,12 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
             {/* User Info */}
             <div className="flex-1 text-center sm:text-left">
               <div className="flex flex-col sm:flex-row items-center gap-3 mb-2">
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-800">{displayName}</h2>
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-foreground">{displayName}</h2>
                 {getRoleBadge()}
               </div>
               
               <div className="flex items-center justify-center sm:justify-start gap-4 text-sm">
-                <span className="flex items-center gap-1.5 text-slate-500">
+                <span className="flex items-center gap-1.5 text-muted-foreground">
                   {getRoleIcon()}
                   {isAdmin
                     ? adminRole === "super_admin"
@@ -142,11 +142,11 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
                           : t("profile.student")
                     : t("profile.student")}
                 </span>
-                <span className="text-slate-300">|</span>
+                <span className="text-slate-300 dark:text-slate-200">|</span>
                 <button 
                   onClick={() => refreshAdminStatus()}
                   disabled={isAdminLoading}
-                  className="flex items-center gap-1.5 text-blue-600 hover:text-blue-700 transition-colors disabled:opacity-50"
+                  className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isAdminLoading ? "animate-spin" : ""}`} />
                   <span>{t("profile.refreshStatus")}</span>
@@ -160,18 +160,18 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
       {/* Info Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Display Name Card */}
-        <div className="group p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300">
+        <div className="group p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm hover:shadow-md transition-all duration-300">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                 <User className="w-5 h-5" />
               </div>
-              <span className="text-xs font-semibold text-slate-400 tracking-wider">{t("profile.displayName")}</span>
+              <span className="text-xs font-semibold text-slate-400 dark:text-muted-foreground tracking-wider">{t("profile.displayName")}</span>
             </div>
             {!isEditing && (
               <button
                 onClick={() => setIsEditing(true)}
-                className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg transition-all opacity-0 group-hover:opacity-100"
               >
                 <Edit3 className="w-4 h-4" />
               </button>
@@ -184,7 +184,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
                 type="text"
                 value={newDisplayName}
                 onChange={(e) => setNewDisplayName(e.target.value)}
-                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                className="w-full px-4 py-2.5 bg-slate-50 dark:bg-muted border border-border rounded-xl text-slate-800 dark:text-foreground focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                 placeholder={t("profile.displayNamePlaceholder")}
                 maxLength={50}
               />
@@ -199,37 +199,37 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
                 </button>
                 <button
                   onClick={handleCancelEdit}
-                  className="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl hover:bg-slate-200 transition-all"
+                  className="px-4 py-2 bg-muted text-slate-600 dark:text-muted-foreground rounded-xl hover:bg-slate-200 dark:hover:bg-white/10 transition-all"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
           ) : (
-            <p className="text-base font-bold text-slate-800">{displayName || t("profile.notSet")}</p>
+            <p className="text-base font-bold text-slate-800 dark:text-foreground">{displayName || t("profile.notSet")}</p>
           )}
         </div>
 
         {/* Email Card */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300">
+        <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm hover:shadow-md transition-all duration-300">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <Mail className="w-5 h-5" />
             </div>
-            <span className="text-xs font-semibold text-slate-400 tracking-wider">{t("profile.emailAddress")}</span>
+            <span className="text-xs font-semibold text-slate-400 dark:text-muted-foreground tracking-wider">{t("profile.emailAddress")}</span>
           </div>
-          <p className="text-base font-bold text-slate-800 truncate">{user.email}</p>
+          <p className="text-base font-bold text-slate-800 dark:text-foreground truncate">{user.email}</p>
         </div>
 
         {/* Registration Date Card */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300">
+        <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm hover:shadow-md transition-all duration-300">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
               <Calendar className="w-5 h-5" />
             </div>
-            <span className="text-xs font-semibold text-slate-400 tracking-wider">{t("profile.memberSince")}</span>
+            <span className="text-xs font-semibold text-slate-400 dark:text-muted-foreground tracking-wider">{t("profile.memberSince")}</span>
           </div>
-          <p className="text-base font-bold text-slate-800">
+          <p className="text-base font-bold text-slate-800 dark:text-foreground">
             {user.created_at
               ? new Date(user.created_at).toLocaleDateString(getDateLocale(language), {
                   year: "numeric",
@@ -241,14 +241,14 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
         </div>
 
         {/* Last Sign In Card */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300">
+        <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm hover:shadow-md transition-all duration-300">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <Clock className="w-5 h-5" />
             </div>
-            <span className="text-xs font-semibold text-slate-400 tracking-wider">{t("profile.lastSignIn")}</span>
+            <span className="text-xs font-semibold text-slate-400 dark:text-muted-foreground tracking-wider">{t("profile.lastSignIn")}</span>
           </div>
-          <p className="text-base font-bold text-slate-800">
+          <p className="text-base font-bold text-slate-800 dark:text-foreground">
             {user.last_sign_in_at
               ? new Date(user.last_sign_in_at).toLocaleDateString(getDateLocale(language), {
                   year: "numeric",
@@ -263,14 +263,14 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
       </div>
 
       {/* Notification Settings Card */}
-      <div className="rounded-2xl bg-white border border-slate-100 shadow-sm p-6 mb-6">
+      <div className="rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm p-6 mb-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center p-2.5">
+          <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400 flex items-center justify-center p-2.5">
             <Bell className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-800">{t("profile.notificationSettings")}</h3>
-            <p className="text-slate-500 text-sm">{t("profile.manageNotifications")}</p>
+            <h3 className="text-lg font-bold text-slate-800 dark:text-foreground">{t("profile.notificationSettings")}</h3>
+            <p className="text-muted-foreground text-sm">{t("profile.manageNotifications")}</p>
           </div>
         </div>
         <div>
@@ -282,7 +282,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
       <div className="flex flex-wrap gap-3">
         <button
           onClick={() => onNavigate("home")}
-          className="flex items-center gap-2 px-5 py-2.5 bg-amber-100/70 hover:bg-amber-100 text-amber-800 font-semibold rounded-xl transition-all"
+          className="flex items-center gap-2 px-5 py-2.5 bg-amber-100/70 dark:bg-amber-500/70 hover:bg-amber-100 dark:hover:bg-amber-500/15 text-amber-800 dark:text-amber-300 font-semibold rounded-xl transition-all"
         >
           <ArrowLeft className="w-4 h-4" />
           {t("profile.backToHome")}
@@ -291,7 +291,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
         {isAdmin && (
           <button
             onClick={() => onNavigate("admin")}
-            className="flex items-center gap-2 px-5 py-2.5 bg-blue-100/70 hover:bg-blue-100 text-blue-700 font-semibold rounded-xl transition-all"
+            className="flex items-center gap-2 px-5 py-2.5 bg-blue-100/70 dark:bg-blue-500/70 hover:bg-blue-100 dark:hover:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold rounded-xl transition-all"
           >
             <Zap className="w-4 h-4" />
             {t("profile.adminPanel")}
@@ -300,7 +300,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
         
         <button
           onClick={() => setIsEditing(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-all"
+          className="flex items-center gap-2 px-5 py-2.5 bg-muted hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-muted-foreground font-semibold rounded-xl transition-all"
         >
           <Settings className="w-4 h-4" />
           {t("profile.editProfile")}

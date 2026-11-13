@@ -36,10 +36,10 @@ export function ToastContainer() {
           key={toast.id}
           className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${
             toast.type === "success"
-              ? "bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-800 dark:text-green-300"
+              ? "bg-green-50 dark:bg-green-500/10 dark:bg-green-900/30 border-green-200 dark:border-green-500/30 dark:border-green-800 text-green-800 dark:text-green-300 dark:text-green-300"
               : toast.type === "error"
-                ? "bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-800 dark:text-red-300"
-                : "bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300"
+                ? "bg-red-50 dark:bg-red-500/10 dark:bg-red-900/30 border-red-200 dark:border-red-500/30 dark:border-red-800 text-red-800 dark:text-red-300 dark:text-red-300"
+                : "bg-amber-50 dark:bg-amber-500/10 dark:bg-amber-900/30 border-amber-200 dark:border-amber-500/30 dark:border-amber-800 text-amber-800 dark:text-amber-300 dark:text-amber-300"
           }`}
         >
           {toast.type === "success" && (

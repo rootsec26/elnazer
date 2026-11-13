@@ -52,17 +52,17 @@ function FloatingBlobs() {
         transition={floatLoop(11)}
       />
       <motion.div
-        className="absolute top-1/3 -right-32 h-[28rem] w-[28rem] rounded-full bg-amber-200/25 blur-3xl dark:bg-amber-500/10"
+        className="absolute top-1/3 -right-32 h-[28rem] w-[28rem] rounded-full bg-amber-200/25 dark:bg-amber-500/25 blur-3xl dark:bg-amber-500/10"
         animate={{ y: [0, -70, 0], x: [0, -40, 0], scale: [1, 1.1, 1] }}
         transition={floatLoop(13, 1.5)}
       />
       <motion.div
-        className="absolute bottom-[-6rem] left-1/4 h-80 w-80 rounded-full bg-emerald-200/20 blur-3xl dark:bg-emerald-500/10"
+        className="absolute bottom-[-6rem] left-1/4 h-80 w-80 rounded-full bg-emerald-200/20 dark:bg-emerald-500/20 blur-3xl dark:bg-emerald-500/10"
         animate={{ y: [0, -50, 0], x: [0, 45, 0] }}
         transition={floatLoop(10, 3)}
       />
       <motion.div
-        className="absolute top-2/3 right-1/4 h-64 w-64 rounded-full bg-purple-200/15 blur-3xl dark:bg-purple-500/10"
+        className="absolute top-2/3 right-1/4 h-64 w-64 rounded-full bg-purple-200/15 dark:bg-purple-500/15 blur-3xl dark:bg-purple-500/10"
         animate={{ rotate: 360 }}
         transition={driftLoop(24)}
       />
@@ -220,7 +220,7 @@ function HomePage({ onNavigate }: HomePageProps) {
       count: formatStat(liveStats.videos, liveStats.loading),
       label: t("home.featureVideo"),
       iconBox: "bg-gradient-to-br from-blue-500 to-blue-700 shadow-lg shadow-blue-500/30",
-      countColor: "text-blue-600 dark:text-blue-400",
+      countColor: "text-blue-600 dark:text-blue-400 dark:text-blue-400",
       buttonBg: "bg-blue-600 shadow-md shadow-blue-600/30",
     },
     {
@@ -229,7 +229,7 @@ function HomePage({ onNavigate }: HomePageProps) {
       count: formatStat(liveStats.materials, liveStats.loading),
       label: t("home.featureResources"),
       iconBox: "bg-gradient-to-br from-purple-500 to-purple-700 shadow-lg shadow-purple-500/30",
-      countColor: "text-purple-600 dark:text-purple-400",
+      countColor: "text-purple-600 dark:text-purple-400 dark:text-purple-400",
       buttonBg: "bg-purple-600 shadow-md shadow-purple-600/30",
     },
     {
@@ -238,7 +238,7 @@ function HomePage({ onNavigate }: HomePageProps) {
       count: formatStat(liveStats.quizzes, liveStats.loading),
       label: t("home.featureQuizzes"),
       iconBox: "bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-lg shadow-emerald-500/30",
-      countColor: "text-emerald-600 dark:text-emerald-400",
+      countColor: "text-emerald-600 dark:text-emerald-400 dark:text-emerald-400",
       buttonBg: "bg-emerald-600 shadow-md shadow-emerald-600/30",
     },
   ];
@@ -298,21 +298,21 @@ function HomePage({ onNavigate }: HomePageProps) {
   ];
 
   return (
-    <div className="space-y-8 bg-[#FAF8F5] dark:bg-background">
+    <div className="space-y-8 bg-[#FAF8F5] dark:bg-background dark:bg-background">
         <FloatingBlobs />
 
         {/* ── BAN RESTRICTION BANNER ── */}
         {restrictedHome && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 dark:border-red-500/30 dark:bg-red-500/10">
+          <div className="rounded-2xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 dark:border-red-500/30 dark:bg-red-500/10">
             <div className="flex items-center gap-3 text-center sm:text-start">
-              <div className="w-11 h-11 rounded-xl bg-red-100 flex items-center justify-center shrink-0 dark:bg-red-500/20">
-                <ShieldAlert className="w-6 h-6 text-red-600 dark:text-red-400" />
+              <div className="w-11 h-11 rounded-xl bg-red-100 dark:bg-red-500/15 flex items-center justify-center shrink-0 dark:bg-red-500/20">
+                <ShieldAlert className="w-6 h-6 text-red-600 dark:text-red-400 dark:text-red-400" />
               </div>
               <div>
-                <p className="font-bold text-red-900 dark:text-red-300">
+                <p className="font-bold text-red-900 dark:text-red-300 dark:text-red-300">
                   {language === "ar" ? "حسابك مقيّد" : "Your account is restricted"}
                 </p>
-                <p className="text-sm text-red-700 dark:text-red-400">
+                <p className="text-sm text-red-700 dark:text-red-400 dark:text-red-400">
                   {language === "ar"
                     ? "تم تقييد وصولك إلى محتوى المنصة. تقدر مراجعة سبب الحظر وإرسال تماسك."
                     : "Your access to platform content has been restricted. You can review the ban reason and submit an appeal."}
@@ -343,14 +343,14 @@ function HomePage({ onNavigate }: HomePageProps) {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-60px" }}
-          className="bg-[#FAF9F6] p-6 md:p-10 rounded-[36px] border border-amber-100/60 shadow-xl relative overflow-hidden mt-8 dark:bg-card dark:border-amber-500/20"
+          className="bg-[#FAF9F6] dark:bg-card p-6 md:p-10 rounded-[36px] border border-amber-100/60 shadow-xl relative overflow-hidden mt-8 dark:bg-card dark:border-amber-500/20"
         >
           {/* Two-Column Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start w-full">
             {/* ── LEFT COLUMN: TEXT + MR. MIDO CARD ── */}
             <motion.div variants={fadeUp} className="lg:col-span-5">
               {/* Top Badge */}
-              <span className="bg-amber-100/80 border border-amber-300/60 text-amber-900 text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5 mb-4 dark:bg-amber-500/10 dark:border-amber-500/40 dark:text-amber-300">
+              <span className="bg-amber-100/80 dark:bg-amber-500/80 border border-amber-300/60 dark:border-amber-500/60 text-amber-900 dark:text-amber-300 text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5 mb-4 dark:bg-amber-500/10 dark:border-amber-500/40 dark:text-amber-300">
                 🟡 {t("home.aboutBadge")}
               </span>
 
@@ -368,9 +368,9 @@ function HomePage({ onNavigate }: HomePageProps) {
               </h2>
 
               {/* Description */}
-              <p className="mt-6 text-slate-600 dark:text-muted-foreground text-sm leading-relaxed">
+              <p className="mt-6 text-slate-600 dark:text-muted-foreground dark:text-muted-foreground text-sm leading-relaxed">
                 {t("home.aboutDescPart1")}{" "}
-                <span className="text-blue-600 dark:text-blue-400 font-semibold">
+                <span className="text-blue-600 dark:text-blue-400 dark:text-blue-400 font-semibold">
                   {t("home.aboutDescHighlight")}
                 </span>{" "}
                 {t("home.aboutDescPart2")}{" "}
@@ -409,15 +409,15 @@ function HomePage({ onNavigate }: HomePageProps) {
                   </div>
 
                   <div>
-                    <h3 className="text-amber-400 text-2xl font-bold font-serif">
+                    <h3 className="text-amber-400 dark:text-amber-300 text-2xl font-bold font-serif">
                       {t("home.instructorShortName")}
                     </h3>
-                    <span className="bg-amber-500/20 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-500/40 inline-block mt-2">
+                    <span className="bg-amber-500/20 text-amber-300 dark:text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-500/40 inline-block mt-2">
                       {t("home.instructorBadge")}
                     </span>
                   </div>
                 </div>
-                <p className="text-slate-400 text-xs mt-3 flex items-center gap-1.5">
+                <p className="text-slate-400 dark:text-muted-foreground text-xs mt-3 flex items-center gap-1.5">
                   🏆 {t("home.instructorTagline")}
                 </p>
               </motion.div>
@@ -437,7 +437,7 @@ function HomePage({ onNavigate }: HomePageProps) {
                     whileHover={{ y: -6 }}
                     whileTap={{ scale: 0.96 }}
                     onClick={() => handleAboutFeatureClick(card.id)}
-                    className="group relative cursor-pointer hover:shadow-xl hover:border-amber-300/60 bg-white/80 dark:bg-card/80 backdrop-blur-md rounded-2xl p-5 border border-slate-100 dark:border-border shadow-lg"
+                    className="group relative cursor-pointer hover:shadow-xl hover:border-amber-300/60 dark:hover:border-amber-500/60 bg-card/80 dark:bg-card/80 backdrop-blur-md rounded-2xl p-5 border border-slate-100 dark:border-border dark:border-border shadow-lg"
                   >
                     <div className="flex items-start justify-between">
                       <motion.div
@@ -454,7 +454,7 @@ function HomePage({ onNavigate }: HomePageProps) {
                     <p className={`mt-4 text-2xl font-extrabold leading-none tabular-nums ${card.countColor}`}>
                       {card.count}
                     </p>
-                    <p className="mt-1.5 text-xs text-slate-600 dark:text-muted-foreground font-semibold leading-snug group-hover:text-slate-900 dark:group-hover:text-foreground transition-colors">
+                    <p className="mt-1.5 text-xs text-slate-600 dark:text-muted-foreground dark:text-muted-foreground font-semibold leading-snug group-hover:text-slate-900 dark:group-hover:text-foreground dark:group-hover:text-foreground transition-colors">
                       {card.label}
                     </p>
                   </motion.div>
@@ -473,7 +473,7 @@ function HomePage({ onNavigate }: HomePageProps) {
                     whileHover={{ y: -6 }}
                     whileTap={{ scale: 0.96 }}
                     onClick={() => handleAboutFeatureClick(card.id)}
-                    className="group relative cursor-pointer hover:shadow-xl hover:border-amber-300/60 bg-white/80 dark:bg-card/80 backdrop-blur-md rounded-2xl p-5 border border-slate-100 dark:border-border shadow-lg"
+                    className="group relative cursor-pointer hover:shadow-xl hover:border-amber-300/60 dark:hover:border-amber-500/60 bg-card/80 dark:bg-card/80 backdrop-blur-md rounded-2xl p-5 border border-slate-100 dark:border-border dark:border-border shadow-lg"
                   >
                     <div className="flex items-start justify-between">
                       <motion.div
@@ -487,10 +487,10 @@ function HomePage({ onNavigate }: HomePageProps) {
                         <ArrowRight className="h-4 w-4" />
                       </div>
                     </div>
-                    <h3 className="mt-4 text-base font-bold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    <h3 className="mt-4 text-base font-bold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 dark:group-hover:text-blue-400 transition-colors">
                       {card.title}
                     </h3>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-muted-foreground font-medium leading-snug">
+                    <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground font-medium leading-snug">
                       {card.subtitle}
                     </p>
                   </motion.div>
@@ -529,10 +529,10 @@ function HomePage({ onNavigate }: HomePageProps) {
                     format={counterFormat}
                     className="text-2xl font-extrabold text-white leading-none tabular-nums block"
                   />
-                  <p className="text-xs text-amber-100/70 font-semibold mt-1">
+                  <p className="text-xs text-amber-100/70 dark:text-amber-300/70 font-semibold mt-1">
                     {stat.label}
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
+                  <p className="text-[10px] text-slate-400 dark:text-muted-foreground mt-0.5">
                     {stat.subtitle}
                   </p>
                 </div>
@@ -566,36 +566,36 @@ function HomePage({ onNavigate }: HomePageProps) {
             </div>
             <button
               onClick={() => onNavigate("subjects")}
-              className="group inline-flex items-center gap-2 text-sm font-bold text-blue-600 transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+              className="group inline-flex items-center gap-2 text-sm font-bold text-blue-600 dark:text-blue-400 transition-colors hover:text-blue-700 dark:hover:text-blue-400 dark:text-blue-400 dark:hover:text-blue-300"
             >
               {t("home.viewAll")}
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-blue-100 bg-blue-50 transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:group-hover:bg-blue-500/20">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-blue-100 bg-blue-50 dark:bg-blue-500/10 transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-blue-100 dark:group-hover:bg-blue-500/15 dark:border-blue-500/30 dark:bg-blue-500/10 dark:group-hover:bg-blue-500/20">
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </button>
           </motion.div>
 
           {summariesLoading || subjectsLoading ? (
-            <div className="rounded-[28px] border border-white/70 bg-white/60 dark:border-border dark:bg-card/60 p-14 text-center shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur-xl">
+            <div className="rounded-[28px] border border-white/70 bg-card/60 dark:border-border dark:bg-card/60 p-14 text-center shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur-xl">
               <div className="mx-auto mb-5 h-24 w-24 animate-pulse opacity-70">
                 <Paper3DGlass />
               </div>
-              <p className="font-medium text-slate-500 dark:text-muted-foreground">{t("home.loadingSummaries")}</p>
+              <p className="font-medium text-muted-foreground dark:text-muted-foreground">{t("home.loadingSummaries")}</p>
             </div>
           ) : displaySummaries.length === 0 ? (
-            <div className="rounded-[28px] border border-white/70 bg-white/60 dark:border-border dark:bg-card/60 p-14 text-center shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur-xl">
+            <div className="rounded-[28px] border border-white/70 bg-card/60 dark:border-border dark:bg-card/60 p-14 text-center shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur-xl">
               <div className="mx-auto mb-6 h-28 w-28 opacity-80">
                 <Paper3DGlass />
               </div>
-              <p className="text-base font-semibold text-slate-600 dark:text-foreground">
+              <p className="text-base font-semibold text-slate-600 dark:text-muted-foreground dark:text-foreground">
                 {t("home.noSummaries")}
               </p>
-              <p className="mt-2 text-sm text-slate-400 dark:text-muted-foreground">
+              <p className="mt-2 text-sm text-slate-400 dark:text-muted-foreground dark:text-muted-foreground">
                 {t("home.noSummariesDesc")}
               </p>
             </div>
           ) : (
-            <div className="rounded-[28px] border border-white/70 bg-white/60 dark:border-border dark:bg-card/60 p-6 shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur-xl sm:p-8">
+            <div className="rounded-[28px] border border-white/70 bg-card/60 dark:border-border dark:bg-card/60 p-6 shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur-xl sm:p-8">
               <motion.div
                 variants={staggerContainer}
                 initial="hidden"
@@ -611,14 +611,14 @@ function HomePage({ onNavigate }: HomePageProps) {
                       key={summary.id}
                       variants={fadeUp}
                       whileHover={{ y: -6, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-                      className="group rounded-[24px] border border-white/70 bg-white/80 dark:border-border dark:bg-card/80 p-5 shadow-sm backdrop-blur-md transition-colors duration-300 hover:border-blue-200 dark:hover:border-blue-500/40 hover:shadow-md hover:shadow-blue-500/10 cursor-pointer"
+                      className="group rounded-[24px] border border-white/70 bg-card/80 dark:border-border dark:bg-card/80 p-5 shadow-sm backdrop-blur-md transition-colors duration-300 hover:border-blue-200 dark:hover:border-blue-500/30 dark:hover:border-blue-500/40 hover:shadow-md hover:shadow-blue-500/10 cursor-pointer"
                       onClick={() => {
                         trackSummaryClick(summary.id, "trending_click");
                         onNavigate("summary", summary.id);
                       }}
                     >
                       <div className="flex justify-between items-start mb-3">
-                        <h3 className="text-base font-bold text-foreground line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                        <h3 className="text-base font-bold text-foreground line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 dark:group-hover:text-blue-400 transition-colors">
                           {summary.title}
                         </h3>
                         {canEdit && (
@@ -627,7 +627,7 @@ function HomePage({ onNavigate }: HomePageProps) {
                               e.stopPropagation();
                               handleEditSummary(summary);
                             }}
-                            className="text-slate-400 hover:text-blue-600 dark:text-muted-foreground dark:hover:text-blue-400 p-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-all"
+                            className="text-slate-400 dark:text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 dark:text-muted-foreground dark:hover:text-blue-400 p-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-500/10 dark:hover:bg-blue-500/10 transition-all"
                             title={t("home.editSummary")}
                           >
                             <svg
@@ -649,26 +649,26 @@ function HomePage({ onNavigate }: HomePageProps) {
 
                       <div className="space-y-2 mb-4">
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-muted-foreground">
-                            <BookOpen className="w-3.5 h-3.5 text-blue-500" />
+                          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground dark:text-muted-foreground">
+                            <BookOpen className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
                             <span className="truncate">{summary.subject}</span>
                           </div>
                           {summary.avg_rating > 0 && (
-                            <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-lg text-[10px] font-bold border border-amber-100 dark:border-amber-500/30">
-                              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                            <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-500/10 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 dark:text-amber-400 px-2 py-0.5 rounded-lg text-[10px] font-bold border border-amber-100 dark:border-amber-500/30">
+                              <Star className="w-3 h-3 fill-amber-400 text-amber-400 dark:text-amber-300" />
                               <span>{summary.avg_rating}</span>
                             </div>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-muted-foreground">
-                          <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-muted-foreground" />
+                        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground dark:text-muted-foreground">
+                          <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-muted-foreground dark:text-muted-foreground" />
                           <span className="truncate">{summary.year}</span>
                         </div>
                       </div>
 
-                      <div className="pt-4 border-t border-slate-100 dark:border-border">
-                        <p className="text-xs text-slate-500 dark:text-muted-foreground line-clamp-2 leading-relaxed">
+                      <div className="pt-4 border-t border-slate-100 dark:border-border dark:border-border">
+                        <p className="text-xs text-muted-foreground dark:text-muted-foreground line-clamp-2 leading-relaxed">
                           {summary.content}
                         </p>
                       </div>

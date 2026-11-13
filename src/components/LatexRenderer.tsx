@@ -70,7 +70,7 @@ export const LatexRenderer: React.FC<LatexRendererProps> = ({ text, className = 
           );
         } catch (error) {
           console.error('KaTeX rendering error:', error);
-          return <span key={index} className="text-red-500">{part}</span>;
+          return <span key={index} className="text-red-500 dark:text-red-400">{part}</span>;
         }
       }
       return <span key={index}>{part}</span>;

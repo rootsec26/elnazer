@@ -172,7 +172,7 @@ export default function UnitPage() {
           <div className="relative z-10">
             <button
               onClick={() => navigate(`/level/${levelId}`)}
-              className="flex items-center gap-2 text-sm text-slate-400 hover:text-amber-400 transition-colors mb-6 group"
+              className="flex items-center gap-2 text-sm text-slate-400 dark:text-muted-foreground hover:text-amber-400 dark:hover:text-amber-300 transition-colors mb-6 group"
             >
               <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
               {language === "ar" ? "ارجع للوحدات" : "Back to Units"}
@@ -180,16 +180,16 @@ export default function UnitPage() {
 
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div className="flex-1">
-                <span className="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-bold px-3 py-0.5 rounded-full">
+                <span className="inline-block bg-amber-400/20 text-amber-300 dark:text-amber-300 border border-amber-400/40 text-[10px] font-bold px-3 py-0.5 rounded-full">
                   {language === "ar" ? "الوحدة الحالية" : "CURRENT UNIT"}
                 </span>
                 <h1 className="text-2xl md:text-3xl font-extrabold mt-2">
                   {dynamicUnitTitle}
                 </h1>
-                <p className="text-slate-300 text-xs mt-1">
+                <p className="text-slate-300 dark:text-slate-200 text-xs mt-1">
                   {unit.description || (language === "ar" ? "أتقن الكتابة المقنعة والتقنيات" : "Master persuasive writing and rhetorical techniques")}
                 </p>
-                <div className="text-xs text-slate-400 mt-4 flex items-center gap-2">
+                <div className="text-xs text-slate-400 dark:text-muted-foreground mt-4 flex items-center gap-2">
                   <span>{levelName}</span>
                   <span>•</span>
                   <span>{language === "ar" ? "وحدة" : "Unit"} {unitNumber}</span>
@@ -232,19 +232,19 @@ export default function UnitPage() {
         >
           <button
             onClick={() => setShowAddVideo(true)}
-            className="flex items-center gap-2 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-purple-200/80 transition-all shadow-2xs cursor-pointer"
+            className="flex items-center gap-2 bg-purple-50 dark:bg-purple-500/10 hover:bg-purple-100 dark:hover:bg-purple-500/15 text-purple-700 dark:text-purple-400 font-bold text-xs px-5 py-2.5 rounded-2xl border border-purple-200/80 dark:border-purple-500/80 transition-all shadow-2xs cursor-pointer"
           >
             <span className="text-sm">🎥</span> {language === "ar" ? "ضيف فيديو" : "Add Video"}
           </button>
           <button
             onClick={() => setShowAddFile(true)}
-            className="flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-emerald-200/80 transition-all shadow-2xs cursor-pointer"
+            className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold text-xs px-5 py-2.5 rounded-2xl border border-emerald-200/80 dark:border-emerald-500/80 transition-all shadow-2xs cursor-pointer"
           >
             <span className="text-sm">📄</span> {language === "ar" ? "ضيف ملف" : "Add File"}
           </button>
           <button
             onClick={() => setShowAddQuiz(true)}
-            className="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs px-5 py-2.5 rounded-2xl border border-amber-200/80 transition-all shadow-2xs cursor-pointer"
+            className="flex items-center gap-2 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/15 text-amber-700 dark:text-amber-400 font-bold text-xs px-5 py-2.5 rounded-2xl border border-amber-200/80 dark:border-amber-500/80 transition-all shadow-2xs cursor-pointer"
           >
             <span className="text-sm">🏆</span> {language === "ar" ? "ضيف اختبار" : "Add Quiz"}
           </button>
@@ -256,7 +256,7 @@ export default function UnitPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.2 }}
-        className="bg-slate-100/90 border border-slate-200/70 p-1.5 rounded-2xl flex items-center mb-6"
+        className="bg-muted/90 border border-border/70 p-1.5 rounded-2xl flex items-center mb-6"
       >
         {tabConfig.map((tab) => (
           <button
@@ -265,7 +265,7 @@ export default function UnitPage() {
             className={`flex items-center gap-2 py-2 px-6 text-xs font-semibold transition-all rounded-xl ${
               activeTab === tab.key
                 ? "bg-[#1E1B4B] text-white shadow-md"
-                : "text-slate-500 hover:text-slate-800"
+                : "text-muted-foreground hover:text-slate-800 dark:hover:text-foreground"
             }`}
           >
             {tab.icon}
@@ -274,8 +274,8 @@ export default function UnitPage() {
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
                   activeTab === tab.key
-                    ? "bg-purple-500/30 text-purple-200"
-                    : "bg-slate-200 text-slate-600"
+                    ? "bg-purple-500/30 text-purple-200 dark:text-purple-300"
+                    : "bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-muted-foreground"
                 }`}
               >
                 {tab.count}
@@ -318,22 +318,22 @@ export default function UnitPage() {
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
-                        <Video className="w-4 h-4 text-blue-400 shrink-0" />
-                        <h3 className="text-base font-bold text-white leading-snug group-hover:text-blue-300 transition-colors">
+                        <Video className="w-4 h-4 text-blue-400 dark:text-blue-300 shrink-0" />
+                        <h3 className="text-base font-bold text-white leading-snug group-hover:text-blue-300 dark:group-hover:text-blue-300 transition-colors">
                           {v.title}
                         </h3>
                       </div>
-                      <span className="inline-block bg-blue-500/10 text-blue-400 text-xs px-2 py-0.5 rounded-full border border-blue-500/20 font-medium shrink-0">
+                      <span className="inline-block bg-blue-500/10 text-blue-400 dark:text-blue-300 text-xs px-2 py-0.5 rounded-full border border-blue-500/20 font-medium shrink-0">
                         {language === "ar" ? "فيديو" : "Video"}
                       </span>
                     </div>
                     {v.description && v.description !== "No description provided" && (
-                      <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{v.description}</p>
+                      <p className="text-zinc-400 dark:text-muted-foreground text-sm leading-relaxed line-clamp-2">{v.description}</p>
                     )}
                     {isAdmin && (
                       <div className="flex gap-2 mt-4 pt-3 border-t border-zinc-800/60">
-                        <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
-                        <button className="flex-grow text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
+                        <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 dark:text-slate-200 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
+                        <button className="flex-grow text-sm bg-red-600/10 text-red-400 dark:text-red-300 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
                       </div>
                     )}
                   </div>
@@ -341,14 +341,14 @@ export default function UnitPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full w-full bg-slate-50/50 border-2 border-dashed border-purple-200/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 text-purple-600 flex items-center justify-center text-2xl shadow-inner">
+              <div className="col-span-full w-full bg-slate-50/50 dark:bg-muted/50 border-2 border-dashed border-purple-200/80 dark:border-purple-500/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 dark:bg-purple-500/80 text-purple-600 dark:text-purple-400 flex items-center justify-center text-2xl shadow-inner">
                   🎥
                 </div>
-                <h4 className="text-base font-extrabold text-[#1E1B4B]">
+                <h4 className="text-base font-extrabold text-[#1E1B4B] dark:text-slate-100">
                   {language === "ar" ? "لسه ما رفع فيديوهات بعد" : "No videos uploaded yet"}
                 </h4>
-                <p className="text-xs text-slate-500 font-medium max-w-sm">
+                <p className="text-xs text-muted-foreground font-medium max-w-sm">
                   {isAdmin
                     ? language === "ar"
                       ? "أضف أول فيديو للبدء."
@@ -384,41 +384,41 @@ export default function UnitPage() {
                   <div className="h-56 w-full bg-gradient-to-br from-zinc-900 to-zinc-800 relative flex items-center justify-center">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.08)_0%,transparent_70%)]" />
                     <div className="relative w-24 h-24 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-emerald-500/10">
-                      <FileText className="w-12 h-12 text-emerald-400" />
+                      <FileText className="w-12 h-12 text-emerald-400 dark:text-emerald-300" />
                     </div>
                   </div>
                   {/* Card Info */}
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <h3 className="text-base font-bold text-white leading-snug group-hover:text-emerald-300 transition-colors">
+                        <FileText className="w-4 h-4 text-emerald-400 dark:text-emerald-300 shrink-0" />
+                        <h3 className="text-base font-bold text-white leading-snug group-hover:text-emerald-300 dark:group-hover:text-emerald-300 transition-colors">
                           {f.title}
                         </h3>
                       </div>
-                      <span className="inline-block bg-emerald-500/10 text-emerald-400 text-xs px-2 py-0.5 rounded-full border border-emerald-500/20 font-medium shrink-0">
+                      <span className="inline-block bg-emerald-500/10 text-emerald-400 dark:text-emerald-300 text-xs px-2 py-0.5 rounded-full border border-emerald-500/20 font-medium shrink-0">
                         PDF
                       </span>
                     </div>
                     {f.description ? (
-                      <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{f.description}</p>
+                      <p className="text-zinc-400 dark:text-muted-foreground text-sm leading-relaxed line-clamp-2">{f.description}</p>
                     ) : (
-                      <p className="text-zinc-500 text-sm italic">{language === "ar" ? "لسه ما تقديم وصف." : "No description provided."}</p>
+                      <p className="text-zinc-500 dark:text-muted-foreground text-sm italic">{language === "ar" ? "لسه ما تقديم وصف." : "No description provided."}</p>
                     )}
                     <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
                       <a
                         href={f.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl transition font-medium text-sm"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 dark:text-emerald-300 hover:text-emerald-300 dark:hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl transition font-medium text-sm"
                       >
                         <Download className="w-4 h-4" />
                         {language === "ar" ? "تحميل الملف" : "Download File"}
                       </a>
                       {isAdmin && (
                         <div className="flex gap-2">
-                          <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
-                          <button className="flex-grow text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
+                          <button className="flex-grow text-sm bg-zinc-800/80 text-zinc-300 dark:text-slate-200 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
+                          <button className="flex-grow text-sm bg-red-600/10 text-red-400 dark:text-red-300 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
                         </div>
                       )}
                     </div>
@@ -427,14 +427,14 @@ export default function UnitPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full w-full bg-slate-50/50 border-2 border-dashed border-purple-200/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 text-purple-600 flex items-center justify-center text-2xl shadow-inner">
+              <div className="col-span-full w-full bg-slate-50/50 dark:bg-muted/50 border-2 border-dashed border-purple-200/80 dark:border-purple-500/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 dark:bg-purple-500/80 text-purple-600 dark:text-purple-400 flex items-center justify-center text-2xl shadow-inner">
                   📄
                 </div>
-                <h4 className="text-base font-extrabold text-[#1E1B4B]">
+                <h4 className="text-base font-extrabold text-[#1E1B4B] dark:text-slate-100">
                   {language === "ar" ? "لسه ما رفع ملفات بعد" : "No files uploaded yet"}
                 </h4>
-                <p className="text-xs text-slate-500 font-medium max-w-sm">
+                <p className="text-xs text-muted-foreground font-medium max-w-sm">
                   {isAdmin
                     ? language === "ar"
                       ? "أضف أول ملف للبدء."
@@ -469,21 +469,21 @@ export default function UnitPage() {
                   {/* Icon Container */}
                   <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center">
                     <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-amber-500/10">
-                      <Award className="w-10 h-10 text-amber-400" />
+                      <Award className="w-10 h-10 text-amber-400 dark:text-amber-300" />
                     </div>
                   </div>
                   {/* Card Info */}
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-base font-bold text-white leading-snug group-hover:text-amber-300 transition-colors">
+                      <h3 className="text-base font-bold text-white leading-snug group-hover:text-amber-300 dark:group-hover:text-amber-300 transition-colors">
                         {q.title}
                       </h3>
-                      <span className="shrink-0 inline-block bg-amber-500/10 text-amber-400 text-xs px-2 py-0.5 rounded-full border border-amber-500/20 font-medium">
+                      <span className="shrink-0 inline-block bg-amber-500/10 text-amber-400 dark:text-amber-300 text-xs px-2 py-0.5 rounded-full border border-amber-500/20 font-medium">
                         {language === "ar" ? "اختبار" : "Quiz"}
                       </span>
                     </div>
                     {q.description && q.description !== "No description provided" && (
-                      <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{q.description}</p>
+                      <p className="text-zinc-400 dark:text-muted-foreground text-sm leading-relaxed line-clamp-2">{q.description}</p>
                     )}
                     <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
                       <button
@@ -504,8 +504,8 @@ export default function UnitPage() {
                       </button>
                       {isAdmin && (
                         <div className="flex gap-2">
-                          <button className="flex-1 text-sm bg-zinc-800/80 text-zinc-300 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
-                          <button className="flex-1 text-sm bg-red-600/10 text-red-400 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
+                          <button className="flex-1 text-sm bg-zinc-800/80 text-zinc-300 dark:text-slate-200 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
+                          <button className="flex-1 text-sm bg-red-600/10 text-red-400 dark:text-red-300 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
                         </div>
                       )}
                     </div>
@@ -514,14 +514,14 @@ export default function UnitPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full w-full bg-slate-50/50 border-2 border-dashed border-purple-200/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 text-purple-600 flex items-center justify-center text-2xl shadow-inner">
+              <div className="col-span-full w-full bg-slate-50/50 dark:bg-muted/50 border-2 border-dashed border-purple-200/80 dark:border-purple-500/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 dark:bg-purple-500/80 text-purple-600 dark:text-purple-400 flex items-center justify-center text-2xl shadow-inner">
                   🏆
                 </div>
-                <h4 className="text-base font-extrabold text-[#1E1B4B]">
+                <h4 className="text-base font-extrabold text-[#1E1B4B] dark:text-slate-100">
                   {language === "ar" ? "لسه ما ربط اختبارات بعد" : "No quizzes linked yet"}
                 </h4>
-                <p className="text-xs text-slate-500 font-medium max-w-sm">
+                <p className="text-xs text-muted-foreground font-medium max-w-sm">
                   {isAdmin
                     ? language === "ar"
                       ? "أضف أول اختبار للبدء."

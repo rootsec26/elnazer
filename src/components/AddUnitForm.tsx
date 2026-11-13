@@ -70,34 +70,34 @@ export const AddUnitForm: React.FC<AddUnitFormProps> = ({ levelId }) => {
     <form onSubmit={handleSubmit} className="space-y-4 max-w-md rtl:direction-rtl rtl:text-align-right">
       <h2 className="text-xl font-semibold {isRtl ? 'text-right' : ''}">Add New Unit</h2>
 
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
 
       <div>
-        <label className="block font-medium text-zinc-300 rtl:text-right">Title</label>
+        <label className="block font-medium text-zinc-300 dark:text-slate-200 rtl:text-right">Title</label>
         <input
           type="text"
           value={title}
           onChange={e => setTitle(e.target.value)}
           required
-          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
         />
       </div>
 
       <div>
-        <label className="block font-medium text-zinc-300 rtl:text-right">Description</label>
+        <label className="block font-medium text-zinc-300 dark:text-slate-200 rtl:text-right">Description</label>
         <textarea
           value={description}
           onChange={e => setDescription(e.target.value)}
-          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
         />
       </div>
 
       <div>
-        <label className="block font-medium text-zinc-300 rtl:text-right">Academic System</label>
+        <label className="block font-medium text-zinc-300 dark:text-slate-200 rtl:text-right">Academic System</label>
         <select
           value={systemId}
           onChange={e => setSystemId(e.target.value as SystemId)}
-          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
         >
           {ACADEMIC_SYSTEMS.map((sys) => (
             <option key={sys.id} value={sys.id}>
@@ -111,11 +111,11 @@ export const AddUnitForm: React.FC<AddUnitFormProps> = ({ levelId }) => {
       </div>
 
       <div>
-        <label className="block font-medium text-zinc-300 rtl:text-right">Grade Level</label>
+        <label className="block font-medium text-zinc-300 dark:text-slate-200 rtl:text-right">Grade Level</label>
         <select
           value={selectedGrade}
           onChange={e => setSelectedGrade(e.target.value as GradeId)}
-          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
         >
           {gradeOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -126,12 +126,12 @@ export const AddUnitForm: React.FC<AddUnitFormProps> = ({ levelId }) => {
       </div>
 
       <div>
-        <label className="block font-medium text-zinc-300 rtl:text-right">Order Index</label>
+        <label className="block font-medium text-zinc-300 dark:text-slate-200 rtl:text-right">Order Index</label>
         <input
           type="number"
           value={orderIndex}
           onChange={e => setOrderIndex(parseInt(e.target.value, 10))}
-          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+          className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
         />
       </div>
 

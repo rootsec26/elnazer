@@ -17,11 +17,11 @@ export function NotificationHeader({
 }: NotificationHeaderProps) {
   const { language, t, dir } = useLanguage();
   return (
-    <div className="p-5 border-b border-amber-100/70 bg-amber-50/40 backdrop-blur-sm">
+    <div className="p-5 border-b border-amber-100/70 bg-amber-50/40 dark:bg-amber-500/40 backdrop-blur-sm">
       <div className="flex items-center justify-between flex-row-reverse">
         <button
           onClick={onClose}
-          className="p-2 hover:bg-slate-100 rounded-full transition-all duration-200 text-slate-400 hover:text-slate-600"
+          className="p-2 hover:bg-muted rounded-full transition-all duration-200 text-slate-400 dark:text-muted-foreground hover:text-slate-600 dark:hover:text-muted-foreground"
           title={language === "ar" ? "اقفل قائمة الإشعارات" : NOTIFICATION_ACCESSIBILITY.closeButton}
           aria-label={language === "ar" ? "اقفل قائمة الإشعارات" : NOTIFICATION_ACCESSIBILITY.closeButton}
         >
@@ -35,8 +35,8 @@ export function NotificationHeader({
               disabled={isMarkingAll}
               className={`text-xs font-bold tracking-wide uppercase transition-all duration-200 rounded-lg px-3 py-1.5 ${
                 isMarkingAll
-                  ? "text-slate-400 cursor-not-allowed bg-slate-100"
-                  : "text-amber-600 hover:text-white bg-amber-50 hover:bg-amber-600 shadow-sm"
+                  ? "text-slate-400 dark:text-muted-foreground cursor-not-allowed bg-muted"
+                  : "text-amber-600 dark:text-amber-400 hover:text-white bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-600 shadow-sm"
               }`}
               title={language === "ar" ? "تحديد كل الإشعارات كمقروءة" : "Mark all notifications as read"}
               aria-label={
@@ -57,10 +57,10 @@ export function NotificationHeader({
           )}
         </div>
 
-        <h3 className="text-xl font-bold text-slate-800 flex-shrink-0 tracking-tight">
+        <h3 className="text-xl font-bold text-slate-800 dark:text-foreground flex-shrink-0 tracking-tight">
           {language === "ar" ? "الإشعارات" : "Notifications"}
           {unreadCount > 0 && (
-            <span className="ms-2 text-sm font-medium px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full">
+            <span className="ms-2 text-sm font-medium px-2 py-0.5 bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 rounded-full">
               {unreadCount}
             </span>
           )}

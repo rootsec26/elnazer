@@ -66,38 +66,38 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
 
   if (verified) {
     return (
-      <div className="bg-green-50 border border-green-200 rounded-xl p-8 text-center">
-        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <Check className="w-8 h-8 text-green-600" />
+      <div className="bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/30 rounded-xl p-8 text-center">
+        <div className="w-16 h-16 bg-green-100 dark:bg-green-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+          <Check className="w-8 h-8 text-green-600 dark:text-green-400" />
         </div>
-        <h3 className="text-xl font-bold text-green-800 mb-2">{language === 'ar' ? 'تم التحقق بنجاح!' : 'Verified Successfully!'}</h3>
-        <p className="text-green-600">{language === 'ar' ? `بنفّتح ${getTypeLabel(contentType)}...` : `Opening ${getTypeLabel(contentType)}...`}</p>
+        <h3 className="text-xl font-bold text-green-800 dark:text-green-300 mb-2">{language === 'ar' ? 'تم التحقق بنجاح!' : 'Verified Successfully!'}</h3>
+        <p className="text-green-600 dark:text-green-400">{language === 'ar' ? `بنفّتح ${getTypeLabel(contentType)}...` : `Opening ${getTypeLabel(contentType)}...`}</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+    <div className="bg-card border border-gray-200 dark:border-border rounded-xl p-6 shadow-sm">
       <div className="text-center mb-6">
-        <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <Lock className="w-8 h-8 text-blue-600" />
+        <div className="w-16 h-16 bg-blue-100 dark:bg-blue-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+          <Lock className="w-8 h-8 text-blue-600 dark:text-blue-400" />
         </div>
-        <h3 className="text-xl font-bold text-gray-900 mb-2">
+        <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-2">
           {getTypeLabel(contentType)} {language === 'ar' ? 'محمي برمز وصول' : 'is protected by a code'}
         </h3>
-        <p className="text-gray-500">{contentTitle}</p>
+        <p className="text-gray-500 dark:text-muted-foreground">{contentTitle}</p>
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4 flex items-start gap-2">
-          <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-red-600">{error}</p>
+        <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-lg p-3 mb-4 flex items-start gap-2">
+          <AlertCircle className="w-5 h-5 text-red-500 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
         </div>
       )}
 
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-muted-foreground mb-2">
             {language === 'ar' ? 'أدخل رمز الوصول' : 'Enter access code'}
           </label>
           <div className="relative">
@@ -117,12 +117,12 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
             <button
               type="button"
               onClick={() => setShowCode(!showCode)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-muted-foreground"
             >
               {showCode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
-          <p className="text-xs text-gray-500 mt-2 text-center">
+          <p className="text-xs text-gray-500 dark:text-muted-foreground mt-2 text-center">
             {language === 'ar' ? 'اتبعت الرمز إلى بريدك الإلكتروني بواسطة المدرّس' : 'The code was sent to your email by the instructor'}
           </p>
         </div>
@@ -159,8 +159,8 @@ export const AccessCodeInput: React.FC<AccessCodeInputProps> = ({
         </div>
       </div>
 
-      <div className="mt-6 pt-4 border-t border-gray-200">
-        <p className="text-xs text-gray-500 text-center">
+      <div className="mt-6 pt-4 border-t border-gray-200 dark:border-border">
+        <p className="text-xs text-gray-500 dark:text-muted-foreground text-center">
           {language === 'ar' ? 'الرمز مرتبط ببريدك الإلكتروني ومش ممكن استخدامه من حساب آخر' : 'The code is linked to your email and cannot be used from another account'}
         </p>
       </div>

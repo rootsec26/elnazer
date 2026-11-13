@@ -21,7 +21,7 @@ export default function AddLessonPage() {
   if (!user || !(isAdmin || adminRole === 'doctor' || adminRole === 'super_admin')) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-600">{language === "ar" ? "ليس لديك صلاحية لإضافة دروس." : "You do not have permission to add lessons."}</p>
+        <p className="text-gray-600 dark:text-muted-foreground">{language === "ar" ? "ليس لديك صلاحية لإضافة دروس." : "You do not have permission to add lessons."}</p>
       </div>
     );
   }
@@ -93,11 +93,11 @@ export default function AddLessonPage() {
               type="file" 
               accept="video/*" 
               onChange={e => setVideoFile(e.target.files?.[0] ?? null)} 
-              className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" 
+              className="w-full text-sm text-gray-500 dark:text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 dark:file:bg-blue-500/10 file:text-blue-700 dark:file:text-blue-400 hover:file:bg-blue-100 dark:hover:file:bg-blue-500/15" 
             />
           </div>
           
-          {statusMessage && <p className="text-sm text-gray-600">{statusMessage}</p>}
+          {statusMessage && <p className="text-sm text-gray-600 dark:text-muted-foreground">{statusMessage}</p>}
           
           <Button onClick={handleSubmit} disabled={uploading} className="w-full flex items-center justify-center">
             {uploading ? (

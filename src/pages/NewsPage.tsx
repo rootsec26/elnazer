@@ -65,9 +65,9 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
   ];
 
   const badgeStyles: Record<string, { bg: string; text: string; border: string }> = {
-    announcement: { bg: "bg-amber-500/10", text: "text-amber-400", border: "border-amber-500/20" },
-    update: { bg: "bg-emerald-500/10", text: "text-emerald-400", border: "border-emerald-500/20" },
-    important: { bg: "bg-red-500/10", text: "text-red-400", border: "border-red-500/20" },
+    announcement: { bg: "bg-amber-500/10", text: "text-amber-400 dark:text-amber-300", border: "border-amber-500/20" },
+    update: { bg: "bg-emerald-500/10", text: "text-emerald-400 dark:text-emerald-300", border: "border-emerald-500/20" },
+    important: { bg: "bg-red-500/10", text: "text-red-400 dark:text-red-300", border: "border-red-500/20" },
   };
 
   useEffect(() => {
@@ -167,19 +167,19 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
   return (
     <div className="space-y-6">
       {/* News Hero Banner - Optimized Image Focus & Framing */}
-      <div className="w-full bg-[#F4F5F7] rounded-3xl p-8 md:p-10 mb-10 relative overflow-hidden shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-2 md:items-center gap-6">
+      <div className="w-full bg-[#F4F5F7] dark:bg-card rounded-3xl p-8 md:p-10 mb-10 relative overflow-hidden shadow-sm border border-slate-100 dark:border-border grid grid-cols-1 md:grid-cols-2 md:items-center gap-6">
 
         {/* Left Content Container */}
         <div className="max-w-xl z-20 space-y-3 order-1">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-100 px-4 py-1 rounded-full uppercase tracking-wider border border-amber-200">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/15 px-4 py-1 rounded-full uppercase tracking-wider border border-amber-200 dark:border-amber-500/30">
             {"✦ " + t("news.badge")}
           </span>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-[#0F172A] tracking-tight">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-[#0F172A] dark:text-foreground tracking-tight">
             {t("news.headingLead")}{" "}
-            <span className="text-purple-600">{t("news.headingAccent")}</span>{" "}
+            <span className="text-purple-600 dark:text-purple-400">{t("news.headingAccent")}</span>{" "}
             {t("news.headingTail")}
           </h1>
-          <p className="text-base font-medium text-slate-600 max-w-lg leading-relaxed">
+          <p className="text-base font-medium text-slate-600 dark:text-muted-foreground max-w-lg leading-relaxed">
             {t("news.desc")} ✨
           </p>
           <div className="pt-3">
@@ -210,22 +210,22 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
         </div>
 
         {/* Ambient Transition Overlay */}
-        <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#F4F5F7] to-transparent z-10 pointer-events-none" />
+        <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#F4F5F7] to-transparent dark:from-card z-10 pointer-events-none" />
 
       </div>
 
       {/* Search, Category Filters & Sorting Bar */}
       <div className="space-y-4 mb-8">
         <div className="relative w-full">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-muted-foreground text-sm">🔍</span>
           <input
             type="text"
             placeholder={t("news.searchPlaceholder")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-50/80 border border-slate-200/80 rounded-2xl pl-11 pr-10 py-3 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:bg-white transition-all shadow-2xs"
+            className="w-full bg-slate-50/80 dark:bg-muted/80 border border-border/80 rounded-2xl pl-11 pr-10 py-3 text-xs font-medium text-slate-700 dark:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:bg-card transition-all shadow-2xs"
           />
-          <button className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+          <button className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-muted-foreground hover:text-slate-600 dark:hover:text-muted-foreground">
             🎛️
           </button>
         </div>
@@ -234,25 +234,25 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setSelectedCategory("all")}
-              className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "all" ? "bg-amber-100/80 text-amber-800 border-amber-200/80" : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100"}`}
+              className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "all" ? "bg-amber-100/80 dark:bg-amber-500/80 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-500/80" : "bg-slate-50 dark:bg-muted text-slate-600 dark:text-muted-foreground border-border/60 hover:bg-muted"}`}
             >
               📄 {t("news.filterAll")}
             </button>
             <button
               onClick={() => setSelectedCategory("announcement")}
-              className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "announcement" ? "bg-purple-50 text-purple-700 border-purple-200/60" : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100"}`}
+              className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "announcement" ? "bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-200/60 dark:border-purple-500/60" : "bg-slate-50 dark:bg-muted text-slate-600 dark:text-muted-foreground border-border/60 hover:bg-muted"}`}
             >
               ⚠️ {t("news.filterImportant")}
             </button>
             <button
               onClick={() => setSelectedCategory("update")}
-              className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "update" ? "bg-indigo-50 text-indigo-700 border-indigo-200/60" : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100"}`}
+              className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "update" ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200/60 dark:border-indigo-500/60" : "bg-slate-50 dark:bg-muted text-slate-600 dark:text-muted-foreground border-border/60 hover:bg-muted"}`}
             >
               ✨ {t("news.filterUpdates")}
             </button>
             <button
               onClick={() => setSelectedCategory("important")}
-              className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "important" ? "bg-rose-50 text-rose-700 border-rose-200/60" : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100"}`}
+              className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "important" ? "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200/60 dark:border-rose-500/60" : "bg-slate-50 dark:bg-muted text-slate-600 dark:text-muted-foreground border-border/60 hover:bg-muted"}`}
             >
               <span className="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1"></span>
               {t("news.filterVeryImportant")}
@@ -263,19 +263,19 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as "latest" | "oldest")}
-              className="bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl focus:outline-none cursor-pointer"
+              className="bg-slate-50 dark:bg-muted border border-border text-slate-700 dark:text-muted-foreground font-bold text-xs px-3.5 py-2 rounded-xl focus:outline-none cursor-pointer"
             >
               <option value="latest">{t("news.sortLatest")}</option>
               <option value="oldest">{t("news.sortOldest")}</option>
             </select>
-            <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60">
+            <div className="flex items-center bg-muted p-1 rounded-xl border border-border/60">
               <button
                 onClick={() => setViewMode("grid")}
                 aria-label={t("news.gridView")}
                 className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "grid"
-                    ? "bg-white text-purple-700 shadow-2xs font-bold"
-                    : "text-slate-400 hover:text-slate-700"
+                    ? "bg-card text-purple-700 dark:text-purple-400 shadow-2xs font-bold"
+                    : "text-slate-400 dark:text-muted-foreground hover:text-slate-700 dark:hover:text-muted-foreground"
                 }`}
               >
                 ≡
@@ -285,8 +285,8 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                 aria-label={t("news.listView")}
                 className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "list"
-                    ? "bg-white text-purple-700 shadow-2xs font-bold"
-                    : "text-slate-400 hover:text-slate-700"
+                    ? "bg-card text-purple-700 dark:text-purple-400 shadow-2xs font-bold"
+                    : "text-slate-400 dark:text-muted-foreground hover:text-slate-700 dark:hover:text-muted-foreground"
                 }`}
               >
                 :::
@@ -307,14 +307,14 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
 
       {/* Empty State */}
       {filteredNews.length === 0 ? (
-        <div className="w-full bg-slate-50/40 border border-slate-200/60 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-4 shadow-2xs">
-          <div className="w-20 h-20 rounded-3xl bg-purple-100/60 border border-purple-200/60 flex items-center justify-center text-4xl shadow-inner mb-2">
+        <div className="w-full bg-slate-50/40 dark:bg-muted/40 border border-border/60 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-4 shadow-2xs">
+          <div className="w-20 h-20 rounded-3xl bg-purple-100/60 dark:bg-purple-500/60 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center text-4xl shadow-inner mb-2">
             📰
           </div>
-          <h3 className="text-lg font-extrabold text-[#1E1B4B]">
+          <h3 className="text-lg font-extrabold text-[#1E1B4B] dark:text-slate-100">
             {t("news.noNews")}
           </h3>
-          <p className="text-xs font-medium text-slate-500 max-w-sm">
+          <p className="text-xs font-medium text-muted-foreground max-w-sm">
             {t("news.noNewsDesc")}
           </p>
           {canAddNews && (
@@ -333,7 +333,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
             return (
               <div
                 key={item.id}
-                className="bg-white border border-slate-200/60 rounded-2xl p-6 group hover:border-purple-200/60 hover:shadow-lg hover:shadow-purple-500/5 transition-all duration-300 flex flex-col"
+                className="bg-card border border-border/60 rounded-2xl p-6 group hover:border-purple-200/60 dark:hover:border-purple-500/60 hover:shadow-lg hover:shadow-purple-500/5 transition-all duration-300 flex flex-col"
               >
                 {/* Category Badge */}
                 <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium mb-4 ${style.bg} ${style.text} ${style.border} border w-fit`}>
@@ -350,31 +350,31 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                   </span>
                 </div>
 
-                <h2 className="text-lg font-bold text-[#1E1B4B] mb-3 leading-snug group-hover:text-purple-700 transition-colors">
+                <h2 className="text-lg font-bold text-[#1E1B4B] dark:text-slate-100 mb-3 leading-snug group-hover:text-purple-700 dark:group-hover:text-purple-400 transition-colors">
                   {item.title}
                 </h2>
 
-                <p className="text-sm text-slate-500 leading-relaxed mb-4 flex-1 line-clamp-3">
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4 flex-1 line-clamp-3">
                   {item.content}
                 </p>
 
                 {/* AI Summary */}
                 {item.summary && (
-                  <div className="bg-purple-50/60 border border-purple-100/60 rounded-xl p-4 mb-4">
+                  <div className="bg-purple-50/60 dark:bg-purple-500/60 border border-purple-100/60 rounded-xl p-4 mb-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <Sparkles className="w-4 h-4 text-purple-500" />
-                      <span className="text-sm font-medium text-purple-700">
+                      <Sparkles className="w-4 h-4 text-purple-500 dark:text-purple-400" />
+                      <span className="text-sm font-medium text-purple-700 dark:text-purple-400">
                         {t("news.summary")}
                       </span>
                     </div>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-muted-foreground">
                       {item.summary}
                     </p>
                   </div>
                 )}
 
                 {/* Card Footer */}
-                <div className="flex items-center justify-between pt-4 border-t border-slate-100 mt-auto">
+                <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-border mt-auto">
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() =>
@@ -384,7 +384,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                           contentTitle: item.title,
                         })
                       }
-                      className="flex items-center gap-1.5 text-slate-400 hover:text-purple-600 text-xs font-medium transition-colors"
+                      className="flex items-center gap-1.5 text-slate-400 dark:text-muted-foreground hover:text-purple-600 dark:hover:text-purple-400 text-xs font-medium transition-colors"
                     >
                       <Flag className="w-3.5 h-3.5" />
                       <span>{t("news.appeal")}</span>
@@ -393,7 +393,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                     {(adminRole === "admin" || adminRole === "super_admin") && (
                       <button
                         onClick={() => deleteNews(item.id)}
-                        className="flex items-center gap-1.5 text-slate-400 hover:text-red-400 text-xs font-medium transition-colors"
+                        className="flex items-center gap-1.5 text-slate-400 dark:text-muted-foreground hover:text-red-400 dark:hover:text-red-300 text-xs font-medium transition-colors"
                       >
                         <Trash className="w-3.5 h-3.5" />
                         <span>{t("news.delete")}</span>
@@ -401,7 +401,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                     )}
                   </div>
 
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-400 dark:text-muted-foreground">
                     {item.created_at
                       ? formatDate(item.created_at, language)
                       : t("news.unknown")}

@@ -77,17 +77,17 @@ export function PWAInstallPrompt() {
 
   return (
     <div className="fixed bottom-4 left-3 right-3 sm:left-4 sm:right-4 z-50 md:left-auto md:right-4 md:w-96">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-3 sm:p-4">
+      <div className="bg-card dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-border dark:border-gray-700 p-3 sm:p-4">
         <div className="flex items-start justify-between">
           <div className="flex items-center space-x-3 rtl:space-x-reverse">
-            <div className="bg-blue-100 dark:bg-blue-900 p-2 rounded-full">
-              <Download className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <div className="bg-blue-100 dark:bg-blue-500/15 dark:bg-blue-900 p-2 rounded-full">
+              <Download className="w-5 h-5 text-blue-600 dark:text-blue-400 dark:text-blue-400" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-foreground dark:text-white">
                 {language === "ar" ? "تثبيت التطبيق" : "Install App"}
               </h3>
-              <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+              <p className="text-xs text-gray-600 dark:text-muted-foreground dark:text-gray-400 mt-1">
                 {language === "ar"
                   ? "ثبّت الناظر كتطبيق على جهازك للوصول السريع"
                   : "Install Al-Nazir as an app on your device for quick access"}
@@ -96,7 +96,7 @@ export function PWAInstallPrompt() {
           </div>
           <button
             onClick={handleDismiss}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1"
+            className="text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-muted-foreground dark:hover:text-gray-300 p-1"
           >
             <X className="w-4 h-4" />
           </button>
@@ -110,7 +110,7 @@ export function PWAInstallPrompt() {
           </button>
           <button
             onClick={handleDismiss}
-            className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 text-sm font-medium py-2 px-4"
+            className="text-gray-600 dark:text-muted-foreground dark:text-gray-400 hover:text-gray-800 dark:hover:text-foreground dark:hover:text-gray-200 text-sm font-medium py-2 px-4"
           >
             {language === "ar" ? "بعدين" : "Later"}
           </button>

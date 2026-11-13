@@ -57,7 +57,7 @@ function RankBadge({ rank }: { rank: number }) {
   if (rank === 2) {
     return (
       <div className="w-12 h-12 rounded-full bg-gradient-to-br from-slate-300 via-slate-200 to-slate-300 flex items-center justify-center shadow-md shadow-slate-200">
-        <Medal className="w-6 h-6 text-slate-700" />
+        <Medal className="w-6 h-6 text-slate-700 dark:text-muted-foreground" />
       </div>
     );
   }
@@ -69,8 +69,8 @@ function RankBadge({ rank }: { rank: number }) {
     );
   }
   return (
-    <div className="w-12 h-12 rounded-full bg-purple-50 border border-purple-200 flex items-center justify-center">
-      <span className="text-sm font-bold text-purple-600">#{rank}</span>
+    <div className="w-12 h-12 rounded-full bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/30 flex items-center justify-center">
+      <span className="text-sm font-bold text-purple-600 dark:text-purple-400">#{rank}</span>
     </div>
   );
 }
@@ -90,20 +90,20 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
         transition={{ delay: 0.2, type: 'spring', stiffness: 120 }}
       >
         <div className="relative mb-3">
-          <div className="w-16 h-16 rounded-full border-[3px] border-slate-200 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center shadow-md relative overflow-hidden">
-            <span className="text-2xl font-bold text-slate-700">
+          <div className="w-16 h-16 rounded-full border-[3px] border-border bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center shadow-md relative overflow-hidden">
+            <span className="text-2xl font-bold text-slate-700 dark:text-muted-foreground">
               {second?.display_name?.charAt(0) || '?'}
             </span>
           </div>
-          <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-gradient-to-br from-slate-300 to-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 shadow-md border border-slate-300">
+          <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-gradient-to-br from-slate-300 to-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 dark:text-muted-foreground shadow-md border border-slate-300 dark:border-white/15">
             2
           </div>
         </div>
-        <div className="w-28 h-24 bg-gradient-to-t from-slate-100 via-slate-50 to-white rounded-t-xl border-t-2 border-slate-200 flex flex-col items-center justify-center relative overflow-hidden">
-          <span className="text-[10px] text-slate-500 mb-1 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
-          <span className="text-lg font-bold text-slate-800">{second ? `${second.average_score}%` : '-'}</span>
+        <div className="w-28 h-24 bg-gradient-to-t from-slate-100 via-slate-50 to-white rounded-t-xl border-t-2 border-border flex flex-col items-center justify-center relative overflow-hidden">
+          <span className="text-[10px] text-muted-foreground mb-1 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
+          <span className="text-lg font-bold text-slate-800 dark:text-foreground">{second ? `${second.average_score}%` : '-'}</span>
         </div>
-        <p className="mt-2.5 text-sm text-slate-600 font-semibold truncate max-w-[90px] text-center">{second?.display_name || (language === "ar" ? 'مش محدد' : 'TBD')}</p>
+        <p className="mt-2.5 text-sm text-slate-600 dark:text-muted-foreground font-semibold truncate max-w-[90px] text-center">{second?.display_name || (language === "ar" ? 'مش محدد' : 'TBD')}</p>
       </motion.div>
 
       <motion.div
@@ -122,10 +122,10 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
             animate={{ rotate: [0, 10, -10, 0] }}
             transition={{ duration: 3, repeat: Infinity }}
           >
-            <Sparkles className="w-5 h-5 text-amber-500" />
+            <Sparkles className="w-5 h-5 text-amber-500 dark:text-amber-400" />
           </motion.div>
           <motion.div
-            className="w-20 h-20 rounded-full border-[3px] border-amber-300 bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-lg shadow-amber-200 relative overflow-hidden"
+            className="w-20 h-20 rounded-full border-[3px] border-amber-300 dark:border-amber-500/40 bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-lg shadow-amber-200 relative overflow-hidden"
             whileHover={{ scale: 1.12 }}
           >
             <motion.div
@@ -138,24 +138,24 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
             </span>
           </motion.div>
           <motion.div
-            className="absolute -bottom-2 -right-1 w-9 h-9 rounded-full bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center text-sm font-bold text-white shadow-lg border border-amber-300"
+            className="absolute -bottom-2 -right-1 w-9 h-9 rounded-full bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center text-sm font-bold text-white shadow-lg border border-amber-300 dark:border-amber-500/40"
             animate={{ rotate: [0, 360] }}
             transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
           >
             <Crown className="w-4 h-4" />
           </motion.div>
         </motion.div>
-        <div className="w-32 h-32 bg-gradient-to-t from-amber-100 via-amber-50 to-white rounded-t-xl border-t-2 border-amber-200 flex flex-col items-center justify-center relative overflow-hidden">
+        <div className="w-32 h-32 bg-gradient-to-t from-amber-100 via-amber-50 to-white rounded-t-xl border-t-2 border-amber-200 dark:border-amber-500/30 flex flex-col items-center justify-center relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-amber-100/30 to-transparent animate-pulse" />
           <motion.div
             className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-100/50 to-transparent"
             animate={{ x: ['-100%', '100%'] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
           />
-          <span className="text-[10px] text-amber-600 mb-1 relative z-10 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
-          <span className="text-2xl font-bold text-slate-800 relative z-10">{first ? `${first.average_score}%` : '-'}</span>
+          <span className="text-[10px] text-amber-600 dark:text-amber-400 mb-1 relative z-10 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
+          <span className="text-2xl font-bold text-slate-800 dark:text-foreground relative z-10">{first ? `${first.average_score}%` : '-'}</span>
         </div>
-        <p className="mt-2.5 text-sm text-amber-600 font-bold truncate max-w-[110px] text-center">
+        <p className="mt-2.5 text-sm text-amber-600 dark:text-amber-400 font-bold truncate max-w-[110px] text-center">
           {first?.display_name || (language === "ar" ? 'مش محدد' : 'TBD')}
         </p>
       </motion.div>
@@ -167,7 +167,7 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
         transition={{ delay: 0.3, type: 'spring', stiffness: 120 }}
       >
         <div className="relative mb-3">
-          <div className="w-16 h-16 rounded-full border-[3px] border-amber-200 bg-gradient-to-br from-amber-600 to-amber-500 flex items-center justify-center shadow-md relative overflow-hidden">
+          <div className="w-16 h-16 rounded-full border-[3px] border-amber-200 dark:border-amber-500/30 bg-gradient-to-br from-amber-600 to-amber-500 flex items-center justify-center shadow-md relative overflow-hidden">
             <span className="text-2xl font-bold text-white">
               {third?.display_name?.charAt(0) || '?'}
             </span>
@@ -177,10 +177,10 @@ function TopThreePodium({ entries }: { entries: LeaderboardEntry[] }) {
           </div>
         </div>
         <div className="w-28 h-24 bg-gradient-to-t from-amber-50 via-white to-white rounded-t-xl border-t-2 border-amber-100 flex flex-col items-center justify-center relative overflow-hidden">
-          <span className="text-[10px] text-amber-600 mb-1 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
-          <span className="text-lg font-bold text-slate-800">{third ? `${third.average_score}%` : '-'}</span>
+          <span className="text-[10px] text-amber-600 dark:text-amber-400 mb-1 font-medium uppercase tracking-wider">{language === "ar" ? "الدرجة" : "Score"}</span>
+          <span className="text-lg font-bold text-slate-800 dark:text-foreground">{third ? `${third.average_score}%` : '-'}</span>
         </div>
-        <p className="mt-2.5 text-sm text-amber-700 font-semibold truncate max-w-[90px] text-center">{third?.display_name || (language === "ar" ? 'مش محدد' : 'TBD')}</p>
+        <p className="mt-2.5 text-sm text-amber-700 dark:text-amber-400 font-semibold truncate max-w-[90px] text-center">{third?.display_name || (language === "ar" ? 'مش محدد' : 'TBD')}</p>
       </motion.div>
     </div>
   );
@@ -194,27 +194,27 @@ function LeaderboardRow({ entry, index, isCurrentUser }: { entry: LeaderboardEnt
       whileHover={{ scale: 1.015, y: -1 }}
       className={`flex items-center gap-4 p-4 rounded-xl transition-all duration-200 cursor-pointer ${
         isCurrentUser
-          ? 'bg-gradient-to-r from-purple-50 to-transparent border border-purple-200 shadow-sm'
-          : 'bg-white border border-slate-100 hover:border-purple-200 hover:shadow-sm'
+          ? 'bg-gradient-to-r from-purple-50 to-transparent border border-purple-200 dark:border-purple-500/30 shadow-sm'
+          : 'bg-card border border-slate-100 dark:border-border hover:border-purple-200 dark:hover:border-purple-500/30 hover:shadow-sm'
       }`}
     >
       <RankBadge rank={entry.rank} />
 
-      <div className="w-12 h-12 rounded-full border-2 border-purple-200 bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center shrink-0">
+      <div className="w-12 h-12 rounded-full border-2 border-purple-200 dark:border-purple-500/30 bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center shrink-0">
         <span className="text-lg font-bold text-white">
           {entry.display_name?.charAt(0)?.toUpperCase() || '?'}
         </span>
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className={`font-semibold truncate ${isCurrentUser ? 'text-purple-600' : 'text-slate-800'}`}>
+        <p className={`font-semibold truncate ${isCurrentUser ? 'text-purple-600 dark:text-purple-400' : 'text-slate-800 dark:text-foreground'}`}>
           {entry.display_name || (language === "ar" ? 'مجهول' : 'Anonymous')}
           {isCurrentUser && (
-            <span className="ml-2 text-[10px] text-purple-400 font-medium">{language === "ar" ? "(إنت)" : "(You)"}</span>
+            <span className="ml-2 text-[10px] text-purple-400 dark:text-purple-300 font-medium">{language === "ar" ? "(إنت)" : "(You)"}</span>
           )}
         </p>
         <div className="flex items-center gap-3 mt-1">
-          <span className="flex items-center gap-1 text-xs text-slate-400">
+          <span className="flex items-center gap-1 text-xs text-slate-400 dark:text-muted-foreground">
             <BookOpen className="w-3 h-3" />
             {entry.quizzes_completed} {entry.quizzes_completed === 1 ? (language === "ar" ? 'اختبار محلول' : 'Quiz Solved') : (language === "ar" ? 'اختبارات محلولة' : 'Quizzes Solved')}
           </span>
@@ -222,10 +222,10 @@ function LeaderboardRow({ entry, index, isCurrentUser }: { entry: LeaderboardEnt
       </div>
 
       <div className="text-right">
-        <p className={`text-lg font-bold ${isCurrentUser ? 'text-purple-600' : 'text-slate-800'}`}>
+        <p className={`text-lg font-bold ${isCurrentUser ? 'text-purple-600 dark:text-purple-400' : 'text-slate-800 dark:text-foreground'}`}>
           {entry.average_score}%
         </p>
-        <p className="text-xs text-slate-400">{language === "ar" ? "المتوسط الشهري" : "Monthly Average"}</p>
+        <p className="text-xs text-slate-400 dark:text-muted-foreground">{language === "ar" ? "المتوسط الشهري" : "Monthly Average"}</p>
       </div>
     </motion.div>
   );
@@ -285,18 +285,18 @@ export function MonthlyLeaderboard() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden"
+        className="bg-card rounded-2xl border border-slate-100 dark:border-border shadow-sm overflow-hidden"
       >
-        <div className="p-6 sm:p-8 border-b border-slate-100 bg-gradient-to-r from-purple-50/50 to-indigo-50/50">
+        <div className="p-6 sm:p-8 border-b border-slate-100 dark:border-border bg-gradient-to-r from-purple-50/50 to-indigo-50/50">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-xl bg-purple-100 shrink-0">
-              <Trophy className="w-7 h-7 text-purple-600" />
+            <div className="p-3 rounded-xl bg-purple-100 dark:bg-purple-500/15 shrink-0">
+              <Trophy className="w-7 h-7 text-purple-600 dark:text-purple-400" />
             </div>
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-foreground tracking-tight">
                 {language === "ar" ? "لوحة الشرف الشهرية" : "Monthly Honor Roll"}
               </h2>
-              <p className="text-sm text-slate-500 mt-0.5">
+              <p className="text-sm text-muted-foreground mt-0.5">
                 {currentMonth}
               </p>
             </div>
@@ -304,14 +304,14 @@ export function MonthlyLeaderboard() {
         </div>
 
         <div className="p-6 sm:p-8">
-          <div className="flex flex-wrap gap-3 bg-slate-50 border border-slate-100 p-2 rounded-xl w-fit mb-8">
+          <div className="flex flex-wrap gap-3 bg-slate-50 dark:bg-muted border border-slate-100 dark:border-border p-2 rounded-xl w-fit mb-8">
             {ACADEMIC_LEVELS.map((stage) => (
               <button
                 key={stage}
                 onClick={() => setSelectedStage(stage)}
                 className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${(selectedStage === stage
-                    ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-purple-100 border border-purple-200'
-                    : 'text-slate-500 hover:text-slate-800 hover:bg-white hover:border-slate-200 border border-transparent'
+                    ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-purple-100 border border-purple-200 dark:border-purple-500/30'
+                    : 'text-muted-foreground hover:text-slate-800 dark:hover:text-foreground hover:bg-card hover:border-border border border-transparent'
                   )}`}
               >
                 {language === "ar" ? (stageLabelsAr[stage] || stage) : (stageLabels[stage] || stage)}
@@ -322,9 +322,9 @@ export function MonthlyLeaderboard() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-4">
               <div className="relative">
-                <div className="w-12 h-12 border-[3px] border-purple-200 border-t-purple-600 rounded-full animate-spin" />
+                <div className="w-12 h-12 border-[3px] border-purple-200 dark:border-purple-500/30 border-t-purple-600 rounded-full animate-spin" />
               </div>
-              <p className="text-slate-500 text-sm">{language === "ar" ? "بنحمّل لوحة الصدارة..." : "Loading leaderboard..."}</p>
+              <p className="text-muted-foreground text-sm">{language === "ar" ? "بنحمّل لوحة الصدارة..." : "Loading leaderboard..."}</p>
             </div>
           ) : isDataEmpty || leaderboard.length === 0 ? (
             <motion.div
@@ -336,21 +336,21 @@ export function MonthlyLeaderboard() {
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
               >
-                <Trophy className="w-16 h-16 mx-auto mb-4 text-purple-300" />
+                <Trophy className="w-16 h-16 mx-auto mb-4 text-purple-300 dark:text-purple-300" />
               </motion.div>
-              <h3 className="text-xl font-bold text-slate-800 mb-2">{language === "ar" ? "مفيش ترتيبات بعد" : "No Rankings Yet"}</h3>
-              <p className="text-slate-500 max-w-md mx-auto">
+              <h3 className="text-xl font-bold text-slate-800 dark:text-foreground mb-2">{language === "ar" ? "مفيش ترتيبات بعد" : "No Rankings Yet"}</h3>
+              <p className="text-muted-foreground max-w-md mx-auto">
                 {language === "ar" ? (
                   <>لسه ما إجراء اختبارات ده الشهر لمرحلة{' '}
-                  <span className="text-purple-600 font-medium">{selectedStage}</span>.
+                  <span className="text-purple-600 dark:text-purple-400 font-medium">{selectedStage}</span>.
                   أكمل اختباراً لتحجز المركز الأول!</>
                 ) : (
                   <>No quizzes have been completed this month for{' '}
-                  <span className="text-purple-600 font-medium">{selectedStage}</span>.
+                  <span className="text-purple-600 dark:text-purple-400 font-medium">{selectedStage}</span>.
                   Complete a quiz to claim the top spot!</>
                 )}
               </p>
-              <div className="flex items-center justify-center gap-2 mt-4 text-xs text-purple-600 bg-purple-50 rounded-full px-4 py-2 inline-flex">
+              <div className="flex items-center justify-center gap-2 mt-4 text-xs text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-500/10 rounded-full px-4 py-2 inline-flex">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{language === "ar" ? "تُعاد لوحة الصدارة في بداية كل شهر" : "Leaderboard resets at the start of each month"}</span>
               </div>
@@ -379,17 +379,17 @@ export function MonthlyLeaderboard() {
               </motion.div>
 
               {/* Stats footer */}
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-6 text-xs text-slate-400">
+              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-border flex items-center justify-center gap-6 text-xs text-slate-400 dark:text-muted-foreground">
                 <span className="flex items-center gap-1.5">
-                  <TrendingUp className="w-3.5 h-3.5 text-purple-400" />
+                  <TrendingUp className="w-3.5 h-3.5 text-purple-400 dark:text-purple-300" />
                   {language === "ar" ? "مرتبة حسب متوسط نسبة الدرجات" : "Ranked by average score percentage"}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 text-purple-400" />
+                  <Award className="w-3.5 h-3.5 text-purple-400 dark:text-purple-300" />
                   {language === "ar" ? "عرض أفضل 10 طلاب" : "Top 10 students displayed"}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Zap className="w-3.5 h-3.5 text-purple-400" />
+                  <Zap className="w-3.5 h-3.5 text-purple-400 dark:text-purple-300" />
                   {language === "ar" ? "تُعاد شهرياً" : "Resets monthly"}
                 </span>
               </div>

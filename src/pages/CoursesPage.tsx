@@ -38,21 +38,21 @@ const GRADIENT_POOL = [
 
 function SkeletonCard() {
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden animate-pulse">
-      <div className="h-44 bg-slate-200" />
+    <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden animate-pulse">
+      <div className="h-44 bg-slate-200 dark:bg-white/10" />
       <div className="p-6 space-y-4">
-        <div className="h-4 bg-slate-200 rounded-full w-1/3" />
-        <div className="h-5 bg-slate-200 rounded-full w-3/4" />
+        <div className="h-4 bg-slate-200 dark:bg-white/10 rounded-full w-1/3" />
+        <div className="h-5 bg-slate-200 dark:bg-white/10 rounded-full w-3/4" />
         <div className="space-y-2">
-          <div className="h-3 bg-slate-100 rounded-full w-full" />
-          <div className="h-3 bg-slate-100 rounded-full w-2/3" />
+          <div className="h-3 bg-muted rounded-full w-full" />
+          <div className="h-3 bg-muted rounded-full w-2/3" />
         </div>
-        <div className="flex justify-between pt-3 border-t border-slate-100">
-          <div className="h-3 bg-slate-100 rounded-full w-1/4" />
-          <div className="h-3 bg-slate-100 rounded-full w-1/4" />
-          <div className="h-3 bg-slate-100 rounded-full w-1/4" />
+        <div className="flex justify-between pt-3 border-t border-slate-100 dark:border-border">
+          <div className="h-3 bg-muted rounded-full w-1/4" />
+          <div className="h-3 bg-muted rounded-full w-1/4" />
+          <div className="h-3 bg-muted rounded-full w-1/4" />
         </div>
-        <div className="h-10 bg-slate-200 rounded-2xl w-full" />
+        <div className="h-10 bg-slate-200 dark:bg-white/10 rounded-2xl w-full" />
       </div>
     </div>
   );
@@ -75,12 +75,12 @@ function SkeletonPage() {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm animate-pulse flex items-center justify-between">
+          <div key={i} className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm animate-pulse flex items-center justify-between">
             <div className="space-y-2">
-              <div className="h-3 bg-slate-200 rounded-full w-28" />
-              <div className="h-7 bg-slate-200 rounded-full w-32" />
+              <div className="h-3 bg-slate-200 dark:bg-white/10 rounded-full w-28" />
+              <div className="h-7 bg-slate-200 dark:bg-white/10 rounded-full w-32" />
             </div>
-            <div className="w-12 h-12 bg-slate-100 rounded-2xl" />
+            <div className="w-12 h-12 bg-muted rounded-2xl" />
           </div>
         ))}
       </div>
@@ -230,11 +230,11 @@ export default function CoursesPage() {
             <span className="text-2xl">✅</span>
             <div>
               <p className="font-bold text-sm">{t("courses.welcomeTitle")}</p>
-              <p className="text-emerald-100 text-xs">{welcomeToast}</p>
+              <p className="text-emerald-100 dark:text-emerald-300 text-xs">{welcomeToast}</p>
             </div>
             <button
               onClick={() => setWelcomeToast(null)}
-              className="ml-2 text-emerald-200 hover:text-white cursor-pointer"
+              className="ml-2 text-emerald-200 dark:text-emerald-300 hover:text-white cursor-pointer"
             >
               ✕
             </button>
@@ -259,7 +259,7 @@ export default function CoursesPage() {
           >
             <motion.div
               variants={fadeUp}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-[10px] md:text-xs uppercase tracking-wider"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 dark:text-amber-300 font-bold text-[10px] md:text-xs uppercase tracking-wider"
             >
               ✦ {t("courses.badge")}
             </motion.div>
@@ -274,7 +274,7 @@ export default function CoursesPage() {
             </motion.h1>
             <motion.p
               variants={fadeUp}
-              className="text-purple-200/80 text-xs md:text-sm font-medium leading-relaxed max-w-xl"
+              className="text-purple-200/80 dark:text-purple-300/80 text-xs md:text-sm font-medium leading-relaxed max-w-xl"
             >
               {t("courses.desc")}
             </motion.p>
@@ -322,17 +322,17 @@ export default function CoursesPage() {
         <motion.div
           variants={popIn}
           whileHover={{ y: -6 }}
-          className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between"
+          className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between"
         >
           <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">
               {t("courses.availableCourses")}
             </p>
-            <h3 className="text-2xl font-black text-slate-900 mt-1">
+            <h3 className="text-2xl font-black text-slate-900 dark:text-foreground mt-1">
               {publishedCount || courses.length} {t("courses.bundles")}
             </h3>
           </div>
-          <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 font-bold text-xl">
+          <div className="w-12 h-12 bg-purple-50 dark:bg-purple-500/10 rounded-2xl flex items-center justify-center text-purple-600 dark:text-purple-400 font-bold text-xl">
             📚
           </div>
         </motion.div>
@@ -340,17 +340,17 @@ export default function CoursesPage() {
         <motion.div
           variants={popIn}
           whileHover={{ y: -6 }}
-          className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between"
+          className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between"
         >
           <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">
               {t("courses.activeEnrollments")}
             </p>
-            <h3 className="text-2xl font-black text-emerald-600 mt-1">
+            <h3 className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
               {totalStudents.toLocaleString()} {t("courses.students")}
             </h3>
           </div>
-          <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 font-bold text-xl">
+          <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-bold text-xl">
             👥
           </div>
         </motion.div>
@@ -358,27 +358,27 @@ export default function CoursesPage() {
         <motion.div
           variants={popIn}
           whileHover={{ y: -6 }}
-          className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between"
+          className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between"
         >
           <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">
               {t("courses.totalLessons")}
             </p>
-            <h3 className="text-2xl font-black text-amber-500 mt-1">
+            <h3 className="text-2xl font-black text-amber-500 dark:text-amber-400 mt-1">
               {totalLessons} {t("courses.lessons")}
             </h3>
           </div>
-          <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-500 font-bold text-xl">
+          <div className="w-12 h-12 bg-amber-50 dark:bg-amber-500/10 rounded-2xl flex items-center justify-center text-amber-500 dark:text-amber-400 font-bold text-xl">
             📖
           </div>
         </motion.div>
       </motion.div>
 
       {/* Search Bar */}
-      <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
+      <div className="bg-card p-4 rounded-3xl border border-border/80 shadow-sm">
         <div className="relative flex-1">
           <svg
-            className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"
+            className="w-5 h-5 text-slate-400 dark:text-muted-foreground absolute left-4 top-1/2 -translate-y-1/2"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -395,21 +395,21 @@ export default function CoursesPage() {
             placeholder={t("courses.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-white transition-all"
+            className="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-muted border border-border rounded-2xl text-sm text-slate-800 dark:text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-card transition-all"
           />
         </div>
       </div>
 
       {/* Course Grid */}
       {filteredCourses.length === 0 ? (
-        <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm space-y-4">
-          <div className="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto text-3xl">
+        <div className="bg-card rounded-3xl p-12 text-center border border-border shadow-sm space-y-4">
+          <div className="w-16 h-16 bg-muted text-slate-400 dark:text-muted-foreground rounded-full flex items-center justify-center mx-auto text-3xl">
             🎓
           </div>
-          <h3 className="text-xl font-extrabold text-slate-800">
+          <h3 className="text-xl font-extrabold text-slate-800 dark:text-foreground">
             {t("courses.noCourses")}
           </h3>
-          <p className="text-slate-500 text-sm max-w-md mx-auto">
+          <p className="text-muted-foreground text-sm max-w-md mx-auto">
             {searchQuery
               ? t("courses.noCoursesSearch")
               : t("courses.noCoursesSoon")}
@@ -432,7 +432,7 @@ export default function CoursesPage() {
                 variants={fadeUp}
                 whileHover={{ y: -10, transition: { type: "spring", stiffness: 280, damping: 20 } }}
                 onClick={() => navigate(`/courses/${course.id}`)}
-                className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-shadow duration-300 overflow-hidden flex flex-col group cursor-pointer"
+                className="bg-card rounded-3xl border border-border shadow-sm hover:shadow-xl transition-shadow duration-300 overflow-hidden flex flex-col group cursor-pointer"
               >
                 {course.course_image ? (
                   <div className="h-44 overflow-hidden">
@@ -453,8 +453,8 @@ export default function CoursesPage() {
                       <span
                         className={`text-[11px] font-black px-3 py-1 rounded-full shadow-sm ${
                           course.price === 0
-                            ? 'bg-emerald-400/90 text-emerald-950'
-                            : 'bg-amber-400/90 text-amber-950'
+                            ? 'bg-emerald-400/90 text-emerald-950 dark:text-emerald-300'
+                            : 'bg-amber-400/90 text-amber-950 dark:text-amber-300'
                         }`}
                       >
                         {course.price === 0
@@ -463,7 +463,7 @@ export default function CoursesPage() {
                       </span>
                     </div>
                     <div>
-                      <h3 className="text-lg font-black leading-snug line-clamp-1 group-hover:text-amber-300 transition-colors">
+                      <h3 className="text-lg font-black leading-snug line-clamp-1 group-hover:text-amber-300 dark:group-hover:text-amber-300 transition-colors">
                         {course.title}
                       </h3>
                     </div>
@@ -476,8 +476,8 @@ export default function CoursesPage() {
                       <span
                         className={`text-[11px] font-black px-3 py-1 rounded-full ${
                           course.price === 0
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+                            : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
                         }`}
                       >
                         {course.price === 0
@@ -485,22 +485,22 @@ export default function CoursesPage() {
                           : `${course.price} EGP`}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-purple-700 transition-colors">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-foreground line-clamp-2 leading-snug group-hover:text-purple-700 dark:group-hover:text-purple-400 transition-colors">
                       {course.title}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-muted-foreground mt-2 line-clamp-2 leading-relaxed">
                       {course.description}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-500 pt-3 border-t border-slate-100">
+                  <div className="flex items-center justify-between text-xs font-bold text-muted-foreground pt-3 border-t border-slate-100 dark:border-border">
                     <span className="flex items-center gap-1">
                       📖 {course.lessons_count || 0} {t("courses.lessons")}
                     </span>
                     <span className="flex items-center gap-1">
                       🎓 {course.academic_level || t("courses.allLevels")}
                     </span>
-                    <span className="flex items-center gap-1 text-amber-600">
+                    <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
                       ⭐ {course.average_rating || '—'}
                     </span>
                   </div>

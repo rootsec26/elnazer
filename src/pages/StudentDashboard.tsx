@@ -185,7 +185,7 @@ const CircularProgress: React.FC<CircularProgressProps> = ({
       </motion.p>
       {sublabel && (
         <motion.p 
-          className="text-sm text-gray-400"
+          className="text-sm text-gray-400 dark:text-muted-foreground"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.1 }}
@@ -216,7 +216,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ percentage, label, value, var
   return (
     <div className="space-y-3">
       <div className="flex justify-between items-center">
-        <span className="text-sm text-gray-300 font-medium">{label}</span>
+        <span className="text-sm text-gray-300 dark:text-slate-200 font-medium">{label}</span>
         <span className="text-sm font-bold text-white bg-white/10 px-2 py-0.5 rounded">{value}</span>
       </div>
       <div className="h-3 bg-gray-800/50 rounded-full overflow-hidden backdrop-blur-sm border border-white/5">
@@ -252,16 +252,16 @@ const StatCard: React.FC<StatCardProps> = ({ icon, label, value, subvalue, color
   };
 
   const iconColors = {
-    gold: "text-amber-400 bg-amber-500/10",
-    blue: "text-blue-400 bg-blue-500/10",
-    emerald: "text-emerald-400 bg-emerald-500/10",
-    purple: "text-purple-400 bg-purple-500/10",
-    rose: "text-rose-400 bg-rose-500/10"
+    gold: "text-amber-400 dark:text-amber-300 bg-amber-500/10",
+    blue: "text-blue-400 dark:text-blue-300 bg-blue-500/10",
+    emerald: "text-emerald-400 dark:text-emerald-300 bg-emerald-500/10",
+    purple: "text-purple-400 dark:text-purple-300 bg-purple-500/10",
+    rose: "text-rose-400 dark:text-rose-300 bg-rose-500/10"
   };
 
   const trendIcons = {
-    up: <TrendingUp className="w-4 h-4 text-emerald-400" />,
-    down: <TrendingDown className="w-4 h-4 text-rose-400" />,
+    up: <TrendingUp className="w-4 h-4 text-emerald-400 dark:text-emerald-300" />,
+    down: <TrendingDown className="w-4 h-4 text-rose-400 dark:text-rose-300" />,
     neutral: null
   };
 
@@ -302,7 +302,7 @@ const StatCard: React.FC<StatCardProps> = ({ icon, label, value, subvalue, color
             >
               {value}
             </motion.p>
-            <p className="text-sm text-gray-400 mt-1">{label}</p>
+            <p className="text-sm text-gray-400 dark:text-muted-foreground mt-1">{label}</p>
             {subvalue && (
               <p className={`text-xs mt-2 ${iconColors[color].split(' ')[0]}`}>{subvalue}</p>
             )}
@@ -370,14 +370,14 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
                   <Crown className="w-10 h-10 text-black" />
                 </div>
                 <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-black border-2 border-amber-400 flex items-center justify-center shadow-lg">
-                  <span className="text-xs font-bold text-amber-400">{level}</span>
+                  <span className="text-xs font-bold text-amber-400 dark:text-amber-300">{level}</span>
                 </div>
                 {/* Glow ring */}
                 <div className="absolute inset-0 rounded-full border-2 border-amber-400/30 animate-ping" style={{ animationDuration: '2s' }} />
               </motion.div>
               <div>
                 <p className="text-xl font-bold text-white">{language === "ar" ? `المستوى ${level}` : `Level ${level}`}</p>
-                <p className="text-sm text-amber-400 font-medium">{points.toLocaleString()} {language === "ar" ? "نقطة" : "Points"}</p>
+                <p className="text-sm text-amber-400 dark:text-amber-300 font-medium">{points.toLocaleString()} {language === "ar" ? "نقطة" : "Points"}</p>
               </div>
             </div>
             
@@ -389,8 +389,8 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
                 transition={{ delay: 0.3 }}
                 whileHover={{ scale: 1.05 }}
               >
-                <Flame className="w-5 h-5 text-orange-500 animate-pulse" />
-                <span className="font-bold text-orange-400">{streakDays} {language === "ar" ? "يوم على بعض" : "Day Streak"}</span>
+                <Flame className="w-5 h-5 text-orange-500 dark:text-orange-400 animate-pulse" />
+                <span className="font-bold text-orange-400 dark:text-orange-300">{streakDays} {language === "ar" ? "يوم على بعض" : "Day Streak"}</span>
               </motion.div>
             )}
           </div>
@@ -398,8 +398,8 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
           {/* Progress to next level */}
           <div className="mt-6">
             <div className="flex justify-between text-sm mb-2">
-              <span className="text-gray-400">{language === "ar" ? `التقدم لمستوى ${level + 1}` : `Progress to Level ${level + 1}`}</span>
-              <span className="text-amber-400 font-semibold">{Math.round(progress)}%</span>
+              <span className="text-gray-400 dark:text-muted-foreground">{language === "ar" ? `التقدم لمستوى ${level + 1}` : `Progress to Level ${level + 1}`}</span>
+              <span className="text-amber-400 dark:text-amber-300 font-semibold">{Math.round(progress)}%</span>
             </div>
             <div className="h-3 bg-gray-800/50 rounded-full overflow-hidden backdrop-blur-sm border border-white/5">
               <motion.div
@@ -409,7 +409,7 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
                 transition={{ duration: 1.5, ease: "easeOut", delay: 0.5 }}
               />
             </div>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-gray-500 dark:text-muted-foreground mt-2">
               {(nextLevelPoints - points).toLocaleString()} {language === "ar" ? "نقطة عشان مستوى" : "points needed for Level"} {level + 1}
             </p>
           </div>
@@ -446,18 +446,18 @@ const AchievementBadge: React.FC<{ achievement: any; earned: boolean; index: num
       >
         {achievement.icon || "🏆"}
       </motion.div>
-      <p className={`font-bold text-sm ${earned ? "text-white" : "text-gray-500"}`}>
+      <p className={`font-bold text-sm ${earned ? "text-white" : "text-gray-500 dark:text-muted-foreground"}`}>
         {achievement.name}
       </p>
-      <p className="text-xs text-gray-400 mt-1 line-clamp-2">{achievement.description}</p>
+      <p className="text-xs text-gray-400 dark:text-muted-foreground mt-1 line-clamp-2">{achievement.description}</p>
       {earned && achievement.earned_at && (
-        <p className="text-xs text-amber-400 mt-2 flex items-center gap-1">
+        <p className="text-xs text-amber-400 dark:text-amber-300 mt-2 flex items-center gap-1">
           <CheckCircle2 className="w-3 h-3" />
           {language === "ar" ? `اتجمعت ${new Date(achievement.earned_at).toLocaleDateString(getDateLocale(language), { month: "short", day: "numeric" })}` : `Earned ${new Date(achievement.earned_at).toLocaleDateString(getDateLocale(language), { month: "short", day: "numeric" })}`}
         </p>
       )}
       {!earned && (
-        <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
+        <p className="text-xs text-gray-500 dark:text-muted-foreground mt-2 flex items-center gap-1">
           <Sparkles className="w-3 h-3" />
           {achievement.points_reward} {language === "ar" ? "نقطة" : "points"}
         </p>
@@ -481,9 +481,9 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
 
   const currentAlert = pendingItems[currentAlertIndex];
   const priorityColors = {
-    high: 'from-rose-500/20 to-red-600/20 border-rose-500/50 text-rose-400',
-    medium: 'from-amber-500/20 to-yellow-600/20 border-amber-500/50 text-amber-400',
-    low: 'from-blue-500/20 to-cyan-600/20 border-blue-500/50 text-blue-400'
+    high: 'from-rose-500/20 to-red-600/20 border-rose-500/50 text-rose-400 dark:text-rose-300',
+    medium: 'from-amber-500/20 to-yellow-600/20 border-amber-500/50 text-amber-400 dark:text-amber-300',
+    low: 'from-blue-500/20 to-cyan-600/20 border-blue-500/50 text-blue-400 dark:text-blue-300'
   };
 
   const priorityIcons = {
@@ -538,7 +538,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
                     <span className="ml-1">{typeLabels[currentAlert.type]}</span>
                   </Badge>
                   {currentAlert.deadline && (
-                    <span className="text-xs text-gray-400 flex items-center gap-1">
+                    <span className="text-xs text-gray-400 dark:text-muted-foreground flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
                       {language === "ar" ? `المعاد ${new Date(currentAlert.deadline).toLocaleDateString(getDateLocale(language), { month: 'short', day: 'numeric' })}` : `Due ${new Date(currentAlert.deadline).toLocaleDateString(getDateLocale(language), { month: 'short', day: 'numeric' })}`}
                     </span>
@@ -548,10 +548,10 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
                   {currentAlert.type === 'lesson' ? (language === "ar" ? 'كمّل تعلّمك' : 'Continue Your Learning') :
                    currentAlert.type === 'exam' ? (language === "ar" ? 'كمّل اختبارك' : 'Complete Your Exam') : (language === "ar" ? 'خلّص اختبارك' : 'Take Your Quiz')}
                 </h3>
-                <p className="text-sm text-gray-300">
+                <p className="text-sm text-gray-300 dark:text-slate-200">
                   <span className="font-semibold text-white">{currentAlert.title}</span>
                   {' '}{language === "ar" ? 'في' : 'in'}{' '}
-                  <span className="text-amber-400">{currentAlert.courseName}</span>
+                  <span className="text-amber-400 dark:text-amber-300">{currentAlert.courseName}</span>
                 </p>
               </div>
             </div>
@@ -568,7 +568,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
                 size="sm"
                 variant="ghost"
                 onClick={() => onDismiss(currentAlert.id)}
-                className="text-gray-400 hover:text-white hover:bg-white/10"
+                className="text-gray-400 dark:text-muted-foreground hover:text-white hover:bg-white/10"
               >
                 <X className="w-4 h-4" />
               </Button>
@@ -578,7 +578,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
           {/* Progress indicator for multiple alerts */}
           {pendingItems.length > 1 && (
             <div className="flex items-center gap-2 mt-4">
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-gray-500 dark:text-muted-foreground">
                 {language === "ar" ? `${currentAlertIndex + 1} من ${pendingItems.length}` : `${currentAlertIndex + 1} of ${pendingItems.length}`}
               </span>
               <div className="flex-1 flex gap-1">
@@ -722,7 +722,7 @@ const StudyTimeDistribution: React.FC<{ studyMinutes: number }> = ({ studyMinute
         {data.map((item) => (
           <div key={item.name} className="flex items-center gap-1">
             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-            <span className="text-xs text-gray-400">{item.name}</span>
+            <span className="text-xs text-gray-400 dark:text-muted-foreground">{item.name}</span>
           </div>
         ))}
       </div>
@@ -882,7 +882,7 @@ export default function StudentDashboard() {
             <div className="w-20 h-20 rounded-full border-4 border-amber-500/20 border-t-amber-500 animate-spin mx-auto" />
             <div className="absolute inset-0 w-20 h-20 rounded-full bg-amber-500/10 blur-xl animate-pulse mx-auto" />
           </div>
-          <p className="text-gray-400 mt-6">
+          <p className="text-gray-400 dark:text-muted-foreground mt-6">
             {checkingSecurity ? (language === "ar" ? "بنتأكد من الأمان والشروط..." : "Verifying security and terms...") : (language === "ar" ? "بنحمّل لوحة المعلومات..." : "Loading your dashboard...")}
           </p>
         </motion.div>
@@ -899,9 +899,9 @@ export default function StudentDashboard() {
           animate={{ opacity: 1, y: 0 }}
         >
           <div className="w-16 h-16 rounded-full bg-rose-500/20 flex items-center justify-center mx-auto mb-4">
-            <AlertCircle className="w-8 h-8 text-rose-400" />
+            <AlertCircle className="w-8 h-8 text-rose-400 dark:text-rose-300" />
           </div>
-          <p className="text-rose-400 text-xl mb-4">{error}</p>
+          <p className="text-rose-400 dark:text-rose-300 text-xl mb-4">{error}</p>
           <Button onClick={handleRefresh} className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold">
             <RefreshCw className="w-4 h-4 mr-2" />
             {language === "ar" ? "جرّب تاني" : "Try Again"}
@@ -946,7 +946,7 @@ export default function StudentDashboard() {
                 Student Dashboard
               </motion.h1>
               <motion.p 
-                className="text-gray-400"
+                className="text-gray-400 dark:text-muted-foreground"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
@@ -1004,8 +1004,8 @@ export default function StudentDashboard() {
             <Card className="mb-6 border-yellow-500/50 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 backdrop-blur-xl">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <AlertTriangle className="w-5 h-5 text-yellow-500" />
-                  <h3 className="font-semibold text-yellow-200">{language === "ar" ? "تحذيرات أمنية" : "Security Warnings"}</h3>
+                  <AlertTriangle className="w-5 h-5 text-yellow-500 dark:text-yellow-400" />
+                  <h3 className="font-semibold text-yellow-200 dark:text-yellow-300">{language === "ar" ? "تحذيرات أمنية" : "Security Warnings"}</h3>
                 </div>
                 <ViolationWarnings
                   logoutCount={logoutCount}
@@ -1088,18 +1088,18 @@ export default function StudentDashboard() {
             <CardContent className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-amber-500/20">
-                  <Trophy className="w-5 h-5 text-amber-400" />
+                  <Trophy className="w-5 h-5 text-amber-400 dark:text-amber-300" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-white">{language === "ar" ? "شوف مركز الألعاب كله" : "View Full Gamification Center"}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-muted-foreground">
                     {studentRank?.weekly_rank 
                       ? language === "ar" ? `ترتيبك الأسبوعي: #${studentRank.weekly_rank}` : `Your weekly rank: #${studentRank.weekly_rank}`
                       : language === "ar" ? 'نافس على لوحة الصدارة واجمع الشارات' : 'Compete on the leaderboard and earn badges'}
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
+              <ChevronRight className="w-5 h-5 text-gray-400 dark:text-muted-foreground group-hover:text-amber-400 dark:group-hover:text-amber-300 group-hover:translate-x-1 transition-all" />
             </CardContent>
           </Card>
         </motion.div>
@@ -1117,16 +1117,16 @@ export default function StudentDashboard() {
             <CardContent className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-red-500/20">
-                  <AlertTriangle className="w-5 h-5 text-red-400" />
+                  <AlertTriangle className="w-5 h-5 text-red-400 dark:text-red-300" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-white">{language === "ar" ? "تحليل نقاط الضعف" : "Weak Points Analysis"}</p>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-gray-400 dark:text-muted-foreground">
                     {language === "ar" ? "شوف نقاط ضعفك وحسّنها بتوصيات ليك" : "Identify and improve your weak areas with personalized recommendations"}
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-red-400 group-hover:translate-x-1 transition-all" />
+              <ChevronRight className="w-5 h-5 text-gray-400 dark:text-muted-foreground group-hover:text-red-400 dark:group-hover:text-red-300 group-hover:translate-x-1 transition-all" />
             </CardContent>
           </Card>
         </motion.div>
@@ -1171,10 +1171,10 @@ export default function StudentDashboard() {
                   <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <CardHeader className="relative z-10">
                     <CardTitle className="text-white flex items-center gap-2">
-                      <Target className="w-5 h-5 text-amber-400" />
+                      <Target className="w-5 h-5 text-amber-400 dark:text-amber-300" />
                       {language === "ar" ? "إنهاء المنهج" : "Curriculum Completion"}
                     </CardTitle>
-                    <CardDescription className="text-gray-400">
+                    <CardDescription className="text-gray-400 dark:text-muted-foreground">
                       {language === "ar" ? "التقدم الكلي في كل الكورسات اللي مسجل فيها" : "Overall progress across all enrolled courses"}
                     </CardDescription>
                   </CardHeader>
@@ -1199,10 +1199,10 @@ export default function StudentDashboard() {
                   <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <CardHeader className="relative z-10">
                     <CardTitle className="text-white flex items-center gap-2">
-                      <TrendingUp className="w-5 h-5 text-emerald-400" />
+                      <TrendingUp className="w-5 h-5 text-emerald-400 dark:text-emerald-300" />
                       {language === "ar" ? "رسم بياني لأدائك في الاختبارات" : "Exam Performance Trend"}
                     </CardTitle>
-                    <CardDescription className="text-gray-400">
+                    <CardDescription className="text-gray-400 dark:text-muted-foreground">
                       {language === "ar" ? "درجات آخر اختبارات بتوضّح تقدمك" : "Recent quiz scores showing your progress"}
                     </CardDescription>
                   </CardHeader>
@@ -1250,10 +1250,10 @@ export default function StudentDashboard() {
                           animate={{ scale: 1 }}
                         >
                           <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
-                            <TrendingUp className="w-8 h-8 text-emerald-400" />
+                            <TrendingUp className="w-8 h-8 text-emerald-400 dark:text-emerald-300" />
                           </div>
-                          <p className="text-gray-400 font-medium">{language === "ar" ? "لسه ماخدتش أي اختبار" : "No quizzes taken yet"}</p>
-                          <p className="text-sm text-gray-500 mt-1">{language === "ar" ? "نتايج الاختبارات هتظهر هنا بعد أول محاولة" : "Quiz data will appear here after your first attempt"}</p>
+                          <p className="text-gray-400 dark:text-muted-foreground font-medium">{language === "ar" ? "لسه ماخدتش أي اختبار" : "No quizzes taken yet"}</p>
+                          <p className="text-sm text-gray-500 dark:text-muted-foreground mt-1">{language === "ar" ? "نتايج الاختبارات هتظهر هنا بعد أول محاولة" : "Quiz data will appear here after your first attempt"}</p>
                           <Button 
                             className="mt-4 bg-gradient-to-r from-emerald-500 to-green-600 text-white"
                             onClick={() => navigate('/quizzes')}
@@ -1281,10 +1281,10 @@ export default function StudentDashboard() {
                 <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl h-full">
                   <CardHeader>
                     <CardTitle className="text-white flex items-center gap-2">
-                      <BarChart3 className="w-5 h-5 text-blue-400" />
+                      <BarChart3 className="w-5 h-5 text-blue-400 dark:text-blue-300" />
                       {language === "ar" ? "التقدم حسب الكورس" : "Progress by Course"}
                     </CardTitle>
-                    <CardDescription className="text-gray-400">
+                    <CardDescription className="text-gray-400 dark:text-muted-foreground">
                       {language === "ar" ? "نسبة الإكمال لكل كورس مسجل فيها" : "Completion percentage for each enrolled course"}
                     </CardDescription>
                   </CardHeader>
@@ -1292,7 +1292,7 @@ export default function StudentDashboard() {
                     {courseProgress.length > 0 ? (
                       <CurriculumCompletionChart courseProgress={courseProgress} />
                     ) : (
-                      <div className="h-48 flex items-center justify-center text-gray-500">
+                      <div className="h-48 flex items-center justify-center text-gray-500 dark:text-muted-foreground">
                         <p>{language === "ar" ? "سجّل في كورس عشان تشوف تقدمك" : "Enroll in courses to see progress"}</p>
                       </div>
                     )}
@@ -1309,10 +1309,10 @@ export default function StudentDashboard() {
                 <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl h-full">
                   <CardHeader>
                     <CardTitle className="text-white flex items-center gap-2">
-                      <Clock className="w-5 h-5 text-purple-400" />
+                      <Clock className="w-5 h-5 text-purple-400 dark:text-purple-300" />
                       {language === "ar" ? "توزيع المذاكرة" : "Study Distribution"}
                     </CardTitle>
-                    <CardDescription className="text-gray-400">
+                    <CardDescription className="text-gray-400 dark:text-muted-foreground">
                       {language === "ar" ? "الوقت اللي بتقضيه على الأنشطة" : "Time spent on different activities"}
                     </CardDescription>
                   </CardHeader>
@@ -1338,44 +1338,44 @@ export default function StudentDashboard() {
                       whileHover={{ scale: 1.05 }}
                     >
                       <div className="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center mx-auto">
-                        <Award className="w-6 h-6 text-amber-400" />
+                        <Award className="w-6 h-6 text-amber-400 dark:text-amber-300" />
                       </div>
                       <p className="text-3xl font-bold text-white">{analytics?.achievements_count || 0}</p>
-                      <p className="text-sm text-gray-400">{language === "ar" ? "الإنجازات" : "Achievements"}</p>
+                      <p className="text-sm text-gray-400 dark:text-muted-foreground">{language === "ar" ? "الإنجازات" : "Achievements"}</p>
                     </motion.div>
                     <motion.div 
                       className="space-y-2"
                       whileHover={{ scale: 1.05 }}
                     >
                       <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto">
-                        <FileText className="w-6 h-6 text-blue-400" />
+                        <FileText className="w-6 h-6 text-blue-400 dark:text-blue-300" />
                       </div>
                       <p className="text-3xl font-bold text-white">{analytics?.total_quizzes_taken || 0}</p>
-                      <p className="text-sm text-gray-400">{language === "ar" ? "الاختبارات اللي خلصتها" : "Quizzes Taken"}</p>
+                      <p className="text-sm text-gray-400 dark:text-muted-foreground">{language === "ar" ? "الاختبارات اللي خلصتها" : "Quizzes Taken"}</p>
                     </motion.div>
                     <motion.div 
                       className="space-y-2"
                       whileHover={{ scale: 1.05 }}
                     >
                       <div className="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto">
-                        <Clock3 className="w-6 h-6 text-emerald-400" />
+                        <Clock3 className="w-6 h-6 text-emerald-400 dark:text-emerald-300" />
                       </div>
                       <p className="text-3xl font-bold text-white">
                         {courseProgress.reduce((sum, c) => sum + c.total_study_seconds, 0) > 0
                           ? Math.floor(courseProgress.reduce((sum, c) => sum + c.total_study_seconds, 0) / 3600)
                           : 0}
                       </p>
-                      <p className="text-sm text-gray-400">{language === "ar" ? "ساعات المذاكرة" : "Learning Hours"}</p>
+                      <p className="text-sm text-gray-400 dark:text-muted-foreground">{language === "ar" ? "ساعات المذاكرة" : "Learning Hours"}</p>
                     </motion.div>
                     <motion.div 
                       className="space-y-2"
                       whileHover={{ scale: 1.05 }}
                     >
                       <div className="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto">
-                        <Sparkles className="w-6 h-6 text-purple-400" />
+                        <Sparkles className="w-6 h-6 text-purple-400 dark:text-purple-300" />
                       </div>
                       <p className="text-3xl font-bold text-white">{analytics?.points?.toLocaleString() || 0}</p>
-                      <p className="text-sm text-gray-400">{language === "ar" ? "كل النقاط" : "Total Points"}</p>
+                      <p className="text-sm text-gray-400 dark:text-muted-foreground">{language === "ar" ? "كل النقاط" : "Total Points"}</p>
                     </motion.div>
                   </div>
                 </CardContent>
@@ -1398,17 +1398,17 @@ export default function StudentDashboard() {
                       <CardContent className="p-6">
                         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
                           <div>
-                            <h3 className="text-xl font-bold text-white group-hover:text-amber-400 transition-colors">{course.course_title}</h3>
-                            <p className="text-sm text-gray-400 mt-1">
+                            <h3 className="text-xl font-bold text-white group-hover:text-amber-400 dark:group-hover:text-amber-300 transition-colors">{course.course_title}</h3>
+                            <p className="text-sm text-gray-400 dark:text-muted-foreground mt-1">
                               {language === "ar" ? `مع ${course.instructor_name || "المدرس"} • ${course.total_content} درس` : `with ${course.instructor_name || "Instructor"} • ${course.total_content} lectures`}
                             </p>
                           </div>
                           <Badge 
                             className={course.progress_percentage >= 100 
-                              ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" 
+                              ? "bg-emerald-500/20 text-emerald-400 dark:text-emerald-300 border-emerald-500/30" 
                               : course.progress_percentage >= 80 
-                                ? "bg-amber-500/20 text-amber-400 border-amber-500/30"
-                                : "bg-gray-700/50 text-gray-400 border-gray-600"
+                                ? "bg-amber-500/20 text-amber-400 dark:text-amber-300 border-amber-500/30"
+                                : "bg-gray-700/50 text-gray-400 dark:text-muted-foreground border-gray-600"
                             }
                           >
                             {course.progress_percentage >= 100
@@ -1429,24 +1429,24 @@ export default function StudentDashboard() {
                             className="p-3 rounded-xl bg-blue-500/10 backdrop-blur-sm border border-blue-500/20"
                             whileHover={{ scale: 1.02 }}
                           >
-                            <p className="text-lg font-bold text-blue-400">{course.completed_videos}</p>
-                            <p className="text-xs text-gray-500">{language === "ar" ? "فيديوهات اتفرجت عليها" : "Videos Watched"}</p>
+                            <p className="text-lg font-bold text-blue-400 dark:text-blue-300">{course.completed_videos}</p>
+                            <p className="text-xs text-gray-500 dark:text-muted-foreground">{language === "ar" ? "فيديوهات اتفرجت عليها" : "Videos Watched"}</p>
                           </motion.div>
                           <motion.div 
                             className="p-3 rounded-xl bg-emerald-500/10 backdrop-blur-sm border border-emerald-500/20"
                             whileHover={{ scale: 1.02 }}
                           >
-                            <p className="text-lg font-bold text-emerald-400">{course.completed_summaries}</p>
-                            <p className="text-xs text-gray-500">{language === "ar" ? "ملخصات اتقريت" : "Summaries Read"}</p>
+                            <p className="text-lg font-bold text-emerald-400 dark:text-emerald-300">{course.completed_summaries}</p>
+                            <p className="text-xs text-gray-500 dark:text-muted-foreground">{language === "ar" ? "ملخصات اتقريت" : "Summaries Read"}</p>
                           </motion.div>
                           <motion.div 
                             className="p-3 rounded-xl bg-amber-500/10 backdrop-blur-sm border border-amber-500/20"
                             whileHover={{ scale: 1.02 }}
                           >
-                            <p className="text-lg font-bold text-amber-400">
+                            <p className="text-lg font-bold text-amber-400 dark:text-amber-300">
                               {Math.floor(course.total_study_seconds / 60)}{language === "ar" ? "د" : "m"}
                             </p>
-                            <p className="text-xs text-gray-500">{language === "ar" ? "وقت المذاكرة" : "Study Time"}</p>
+                            <p className="text-xs text-gray-500 dark:text-muted-foreground">{language === "ar" ? "وقت المذاكرة" : "Study Time"}</p>
                           </motion.div>
                         </div>
 
@@ -1454,7 +1454,7 @@ export default function StudentDashboard() {
                           <div className="mt-4 pt-4 border-t border-gray-700/50">
                             <Button 
                               variant="ghost" 
-                              className="text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 w-full"
+                              className="text-amber-400 dark:text-amber-300 hover:text-amber-300 dark:hover:text-amber-300 hover:bg-amber-500/10 w-full"
                               onClick={() => navigate(`/courses/${course.course_id}`)}
                             >
                               <PlayCircle className="w-4 h-4 mr-2" />
@@ -1475,10 +1475,10 @@ export default function StudentDashboard() {
                   <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl">
                     <CardContent className="p-12 text-center">
                       <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-4">
-                        <GraduationCap className="w-10 h-10 text-amber-400" />
+                        <GraduationCap className="w-10 h-10 text-amber-400 dark:text-amber-300" />
                       </div>
                       <h3 className="text-xl font-bold text-white mb-2">{language === "ar" ? "لسه مسجلش في أي كورس" : "No Courses Enrolled Yet"}</h3>
-                      <p className="text-gray-400 max-w-md mx-auto mb-6">
+                      <p className="text-gray-400 dark:text-muted-foreground max-w-md mx-auto mb-6">
                         {language === "ar" ? "ابدأ رحلة التعلّم بتاعتك وسجّل في الكورسات المتاحة وشوف تقدمك هنا" : "Start your learning journey by enrolling in available courses and track your progress here"}
                       </p>
                       <Button 
@@ -1546,7 +1546,7 @@ export default function StudentDashboard() {
                             </div>
                           </div>
                           <div className="mt-3 flex items-center justify-between">
-                            <span className="text-xs text-gray-500">{language === "ar" ? "دوس للعرض" : "Click to view"}</span>
+                            <span className="text-xs text-gray-500 dark:text-muted-foreground">{language === "ar" ? "دوس للعرض" : "Click to view"}</span>
                             <Download className="w-3.5 h-3.5 text-gold/50" />
                           </div>
                         </div>
@@ -1565,10 +1565,10 @@ export default function StudentDashboard() {
                 <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl mt-6">
                   <CardContent className="p-8 text-center">
                     <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-4">
-                      <Star className="w-10 h-10 text-amber-400" />
+                      <Star className="w-10 h-10 text-amber-400 dark:text-amber-300" />
                     </div>
                     <h3 className="text-lg font-bold text-white mb-2">{language === "ar" ? "يلا نبدأ رحلة إنجازاتك!" : "Start Your Achievement Journey!"}</h3>
-                    <p className="text-gray-400 text-sm max-w-md mx-auto">
+                    <p className="text-gray-400 dark:text-muted-foreground text-sm max-w-md mx-auto">
                       {language === "ar" ? "خلّص الدروس، واعمل الاختبارات، وداوم على التعلّم كل يوم عشان تجمع الإنجازات والنقاط" : "Complete lectures, take quizzes, and maintain your daily learning streak to earn achievements and points"}
                     </p>
                   </CardContent>
@@ -1605,11 +1605,11 @@ export default function StudentDashboard() {
                 </div>
                 <p className="text-xs text-gold/60 tracking-widest uppercase mb-1">{language === "ar" ? "منصة الناظر" : "Al-Nazir Platform"}</p>
                 <h3 className="text-xl font-bold text-white mb-3">{language === "ar" ? "شهادة تميّز" : "Certificate of Excellence"}</h3>
-                <p className="text-gray-400 text-sm mb-1">{language === "ar" ? "اتمنحت لـ" : "Awarded to"}</p>
+                <p className="text-gray-400 dark:text-muted-foreground text-sm mb-1">{language === "ar" ? "اتمنحت لـ" : "Awarded to"}</p>
                 <p className="text-2xl font-bold text-gold mb-3">{user?.email?.split("@")[0] || (language === "ar" ? "طالب" : "Student")}</p>
-                <p className="text-gray-400 text-sm mb-1">{language === "ar" ? "عن الاختبار:" : "For the quiz:"}</p>
+                <p className="text-gray-400 dark:text-muted-foreground text-sm mb-1">{language === "ar" ? "عن الاختبار:" : "For the quiz:"}</p>
                 <p className="text-base font-semibold text-white mb-3">{selectedCert.quiz_title || (language === "ar" ? "اختبار" : "Quiz")}</p>
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-sm font-bold mb-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 dark:text-emerald-300 text-sm font-bold mb-4">
                   <Trophy className="w-3.5 h-3.5" />
                   {language === "ar" ? "الدرجة:" : "Score:"} {selectedCert.score || selectedCert.percentage || 0}%
                 </div>
@@ -1628,7 +1628,7 @@ export default function StudentDashboard() {
                   </button>
                   <button
                     onClick={() => setShowCertModal(false)}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-400 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-400 dark:text-muted-foreground bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors"
                   >
                     {language === "ar" ? "إغلاق" : "Close"}
                   </button>

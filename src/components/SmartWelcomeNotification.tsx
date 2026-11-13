@@ -160,8 +160,8 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
   };
 
   const typeIcons = {
-    welcome: <BookOpen className="w-6 h-6 text-blue-400" />,
-    reminder: <Zap className="w-6 h-6 text-amber-400" />,
+    welcome: <BookOpen className="w-6 h-6 text-blue-400 dark:text-blue-300" />,
+    reminder: <Zap className="w-6 h-6 text-amber-400 dark:text-amber-300" />,
     achievement: '🏆',
     motivation: '💪'
   };
@@ -194,7 +194,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-white">{currentMessage.title}</h3>
-                    <p className="text-sm text-gray-400">
+                    <p className="text-sm text-gray-400 dark:text-muted-foreground">
                       {language === "ar" ? `رسالة ${currentMessageIndex + 1} من ${messages.length}` : `Message ${currentMessageIndex + 1} of ${messages.length}`}
                     </p>
                   </div>
@@ -203,7 +203,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
                   onClick={handleClose}
                   className="p-1 rounded-full hover:bg-white/10 transition-colors"
                 >
-                  <X className="w-5 h-5 text-gray-400" />
+                  <X className="w-5 h-5 text-gray-400 dark:text-muted-foreground" />
                 </button>
               </div>
 
@@ -230,8 +230,8 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
                   disabled={currentMessageIndex === 0}
                   className={`text-sm transition-colors ${
                     currentMessageIndex === 0 
-                      ? 'text-gray-600 cursor-not-allowed' 
-                      : 'text-gray-400 hover:text-white'
+                      ? 'text-gray-600 dark:text-muted-foreground cursor-not-allowed' 
+                      : 'text-gray-400 dark:text-muted-foreground hover:text-white'
                   }`}
                 >
                   {language === "ar" ? "السابق" : "Previous"}
@@ -253,7 +253,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
                 
                 <button
                   onClick={handleNext}
-                  className="text-sm text-gray-400 hover:text-white transition-colors"
+                  className="text-sm text-gray-400 dark:text-muted-foreground hover:text-white transition-colors"
                 >
                   {language === "ar" ? (currentMessageIndex === messages.length - 1 ? 'اقفل' : 'التالي') : (currentMessageIndex === messages.length - 1 ? 'Close' : 'Next')}
                 </button>

@@ -527,7 +527,7 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
     return (
       <div className={`relative bg-black rounded-lg overflow-hidden ${className}`} style={{ aspectRatio: '16/9' }}>
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center text-red-400">
+          <div className="text-center text-red-400 dark:text-red-300">
             <AlertTriangle className="w-12 h-12 mx-auto mb-4" />
             <p className="mb-4">{state.error}</p>
             <button
@@ -554,12 +554,12 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
       {showSecurityAlert && (
         <div className="absolute inset-0 bg-red-900/90 z-50 flex items-center justify-center">
           <div className="text-center text-white p-8">
-            <AlertTriangle className="w-16 h-16 mx-auto mb-4 text-red-300" />
+            <AlertTriangle className="w-16 h-16 mx-auto mb-4 text-red-300 dark:text-red-300" />
             <h3 className="text-xl font-bold mb-2">Screen recording detected!</h3>
             <p className="mb-4">Recording content is prohibited. An alert will be sent to administration.</p>
             <button
               onClick={() => setShowSecurityAlert(false)}
-              className="px-6 py-2 bg-white text-red-900 rounded-lg font-medium"
+              className="px-6 py-2 bg-card text-red-900 dark:text-red-300 rounded-lg font-medium"
             >
               Understood
             </button>
@@ -664,7 +664,7 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
               step={0.1}
               value={state.volume}
               onChange={handleVolumeChange}
-              className="w-20 h-1 bg-white/30 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:rounded-full"
+              className="w-20 h-1 bg-white/30 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:bg-card [&::-webkit-slider-thumb]:rounded-full"
             />
           </div>
 

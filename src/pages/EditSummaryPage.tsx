@@ -152,14 +152,14 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
   if (success) {
     return (
       <div className="max-w-2xl mx-auto">
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 sm:p-8 text-center transition-colors">
-          <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-600 dark:text-green-400 mx-auto mb-4" />
-          <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mb-2">
+        <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm p-6 sm:p-8 text-center transition-colors">
+          <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-600 dark:text-green-400 dark:text-green-400 mx-auto mb-4" />
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-foreground dark:text-white mb-2">
             {language === "ar"
               ? "تم تحديث الملخص بنجاح!"
               : "Summary updated successfully!"}
           </h2>
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-500">
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-500">
             {language === "ar"
               ? "جاري التحويل إلى صفحة الملخص..."
               : "Redirecting to summary page..."}
@@ -171,21 +171,21 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 sm:p-6 lg:p-8 transition-colors">
+      <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm p-4 sm:p-6 lg:p-8 transition-colors">
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={() => onNavigate("summary", summaryId)}
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-muted dark:hover:bg-gray-700 rounded-full transition-colors"
           >
-            <ArrowRight className="w-6 h-6 text-gray-600 dark:text-gray-400" />
+            <ArrowRight className="w-6 h-6 text-gray-600 dark:text-muted-foreground dark:text-gray-400" />
           </button>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-foreground dark:text-white">
             {language === "ar" ? "تعديل الملخص" : "Edit Summary"}
           </h1>
         </div>
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300 rounded-lg p-4 mb-6">
+          <div className="bg-red-50 dark:bg-red-500/10 dark:bg-red-900/30 border border-red-200 dark:border-red-500/30 dark:border-red-800 text-red-800 dark:text-red-300 dark:text-red-300 rounded-lg p-4 mb-6">
             {error}
           </div>
         )}
@@ -194,10 +194,10 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
           <div>
             <label
               htmlFor="summary-title"
-              className="block text-sm font-medium text-zinc-300 mb-2"
+              className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-2"
             >
               {language === "ar" ? "عنوان الملخص " : "Summary Title "}
-              <span className="text-red-500">*</span>
+              <span className="text-red-500 dark:text-red-400">*</span>
             </label>
             <input
               id="summary-title"
@@ -209,7 +209,7 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
               onChange={(e) =>
                 setFormData({ ...formData, title: e.target.value })
               }
-              className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500 text-base"
+              className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500 text-base"
             />
           </div>
 
@@ -217,10 +217,10 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
             <div>
               <label
                 htmlFor="summary-department"
-                className="block text-sm font-medium text-zinc-300 mb-2"
+                className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-2"
               >
                 {language === "ar" ? "القسم " : "Department "}
-                <span className="text-red-500">*</span>
+                <span className="text-red-500 dark:text-red-400">*</span>
               </label>
               <select
                 id="summary-department"
@@ -231,18 +231,18 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                 onChange={(e) =>
                   setFormData({ ...formData, department: e.target.value })
                 }
-                className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100"
+                className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100 dark:text-slate-200"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">
+                <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                   {language === "ar" ? "اختر القسم" : "Select Department"}
                 </option>
-                <option value="Artificial Intelligence" className="bg-zinc-900 text-zinc-100">
+                <option value="Artificial Intelligence" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                   {language === "ar" ? "الذكاء الاصطناعي" : "Artificial Intelligence ☝"}
                 </option>
-                <option value="Software Engineering" className="bg-zinc-900 text-zinc-100">
+                <option value="Software Engineering" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                   {language === "ar" ? "هندسة البرمجيات" : "Software Engineering"}
                 </option>
-                <option value="Computer Science & Information Systems" className="bg-zinc-900 text-zinc-100">
+                <option value="Computer Science & Information Systems" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                   {language === "ar"
                     ? "علوم الحاسب ونظم المعلومات"
                     : "Computer Science & Information Systems"}
@@ -253,10 +253,10 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
             <div>
               <label
                 htmlFor="summary-year"
-                className="block text-sm font-medium text-zinc-300 mb-2"
+                className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-2"
               >
                 {language === "ar" ? "المستوى الأكاديمي " : "Academic Level "}
-                <span className="text-red-500">*</span>
+                <span className="text-red-500 dark:text-red-400">*</span>
               </label>
               <select
                 id="summary-year"
@@ -267,12 +267,12 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                 onChange={(e) =>
                   setFormData({ ...formData, year: e.target.value })
                 }
-                className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100"
+                className="w-full px-4 py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-900 text-zinc-100 dark:text-slate-200"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">
+                <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                   {language === "ar" ? "اختر المستوى" : "Select Level"}
                 </option>
-                <option value="First Level" className="bg-zinc-900 text-zinc-100">
+                <option value="First Level" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                   {language === "ar" ? "المستوى الأول" : "First Level"}
                 </option>
               </select>
@@ -282,10 +282,10 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
           <div>
             <label
               htmlFor="summary-subject"
-              className="block text-sm font-medium text-zinc-300 mb-2"
+              className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-2"
             >
               {language === "ar" ? "اسم المادة " : "Subject Name "}
-              <span className="text-red-500">*</span>
+              <span className="text-red-500 dark:text-red-400">*</span>
             </label>
             <input
               id="summary-subject"
@@ -297,17 +297,17 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
               onChange={(e) =>
                 setFormData({ ...formData, subject: e.target.value })
               }
-              className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500 text-base"
+              className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500 text-base"
             />
           </div>
 
           <div>
             <label
               htmlFor="summary-content"
-              className="block text-sm font-medium text-zinc-300 mb-2"
+              className="block text-sm font-medium text-zinc-300 dark:text-slate-200 mb-2"
             >
               {language === "ar" ? "محتوى الملخص " : "Summary Content "}
-              <span className="text-red-500">*</span>
+              <span className="text-red-500 dark:text-red-400">*</span>
             </label>
             <textarea
               id="summary-content"
@@ -319,16 +319,16 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
                 setFormData({ ...formData, content: e.target.value })
               }
               rows={10}
-              className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 placeholder-zinc-500 text-base"
+              className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-zinc-800 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 dark:text-slate-200 placeholder-zinc-500 text-base"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-gray-300 mb-2">
               {language === "ar" ? "تحديث ملف PDF (اختياري)" : "Update PDF file (Optional)"}
             </label>
             {currentPdfUrl && !pdfFile && (
-              <div className="mb-2 text-sm text-blue-600 dark:text-blue-400">
+              <div className="mb-2 text-sm text-blue-600 dark:text-blue-400 dark:text-blue-400">
                 {language === "ar"
                   ? "يوجد ملف PDF بالفعل. ارفع ملفاً جديداً لاستبداله."
                   : "A PDF file already exists. Upload a new file to replace it."}
@@ -354,23 +354,23 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
               accept=".pdf"
               className="w-full h-32"
             >
-              <div className="flex flex-col items-center justify-center w-full h-full border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div className="flex flex-col items-center justify-center w-full h-full border-2 border-gray-300 dark:border-white/15 dark:border-gray-600 border-dashed rounded-lg bg-gray-50 dark:bg-muted dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-muted dark:hover:bg-gray-600 transition-colors">
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                  <Upload className="w-8 h-8 text-gray-500 dark:text-gray-400 mb-2" />
+                  <Upload className="w-8 h-8 text-gray-500 dark:text-muted-foreground dark:text-gray-400 mb-2" />
                   {pdfFile ? (
-                    <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <p className="text-sm text-gray-700 dark:text-muted-foreground dark:text-gray-300">
                       {pdfFile.name}
                     </p>
                   ) : (
                     <>
-                      <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+                      <p className="mb-2 text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-400">
                         <span className="font-semibold">
                           {language === "ar"
                             ? "انقر أو اسحب لرفع ملف PDF جديد"
                             : "Click or drag to upload a new PDF file"}
                         </span>
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-muted-foreground dark:text-gray-500">
                         {language === "ar" ? "PDF فقط (حتى 10 ميجابايت)" : "PDF only (up to 10MB)"}
                       </p>
                     </>

@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دليل الأدمن — منصة الناظر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ==============================
+       RESET & BASE
+    ============================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-900: #0c1f4a;
+      --blue-800: #1a3570;
+      --blue-700: #1e4db7;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-400: #60a5fa;
+      --blue-100: #dbeafe;
+      --blue-50:  #eff6ff;
+      --gold:     #f59e0b;
+      --gold-light: #fef3c7;
+      --green:    #16a34a;
+      --green-light: #dcfce7;
+      --red:      #dc2626;
+      --red-light: #fee2e2;
+      --gray-900: #111827;
+      --gray-700: #374151;
+      --gray-500: #6b7280;
+      --gray-300: #d1d5db;
+      --gray-100: #f3f4f6;
+      --gray-50:  #f9fafb;
+      --white:    #ffffff;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+      --shadow-lg: 0 10px 30px rgba(0,0,0,0.12);
+      --radius:   12px;
+    }
+
+    html { font-size: 15px; }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Arial, sans-serif;
+      background: #f0f4fc;
+      color: var(--gray-900);
+      line-height: 1.8;
+      direction: rtl;
+    }
+
+    /* ==============================
+       PRINT STYLES
+    ============================== */
+    @media print {
+      body { background: white; font-size: 12px; }
+      .no-print { display: none !important; }
+      .page-break { page-break-before: always; }
+      .cover-page { page-break-after: always; }
+      .section-card { box-shadow: none !important; border: 1px solid #d1d5db !important; }
+      a { color: var(--blue-700) !important; }
+      @page { margin: 1.5cm 2cm; size: A4; }
+    }
+
+    /* ==============================
+       LAYOUT
+    ============================== */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ==============================
+       COVER PAGE
+    ============================== */
+    .cover-page {
+      min-height: 100vh;
+      background: linear-gradient(150deg, var(--blue-900) 0%, var(--blue-700) 55%, var(--blue-500) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 60px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .cover-logo {
+      width: 90px;
+      height: 90px;
+      background: rgba(255,255,255,0.15);
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      margin-bottom: 30px;
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 50px;
+      padding: 8px 20px;
+      color: rgba(255,255,255,0.85);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-title {
+      font-size: 3rem;
+      font-weight: 900;
+      color: white;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-subtitle {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--blue-200, #bfdbfe);
+      margin-bottom: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-divider {
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      border-radius: 2px;
+      margin: 0 auto 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-meta-item {
+      text-align: center;
+      color: rgba(255,255,255,0.75);
+    }
+
+    .cover-meta-item strong {
+      display: block;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .cover-meta-item span {
+      font-size: 0.8rem;
+    }
+
+    .cover-footer {
+      position: absolute;
+      bottom: 30px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.75rem;
+      z-index: 1;
+    }
+
+    /* ==============================
+       TOC (Table of Contents)
+    ============================== */
+    .toc-page {
+      background: white;
+      padding: 60px 50px;
+      margin-bottom: 0;
+    }
+
+    .toc-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 3px solid var(--blue-100);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: grid;
+      gap: 4px;
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-radius: 8px;
+      transition: background 0.2s;
+      border-right: 3px solid transparent;
+    }
+
+    .toc-item:hover { background: var(--blue-50); border-right-color: var(--blue-500); }
+
+    .toc-item a {
+      text-decoration: none;
+      color: var(--gray-700);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toc-num {
+      width: 28px;
+      height: 28px;
+      background: var(--blue-600);
+      color: white;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ==============================
+       SECTION CARDS
+    ============================== */
+    .section-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      background: linear-gradient(135deg, var(--blue-800), var(--blue-600));
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .section-header-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .section-header-text h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1.3;
+    }
+
+    .section-header-text p {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.7);
+      margin-top: 2px;
+    }
+
+    .section-body {
+      padding: 28px;
+    }
+
+    /* ==============================
+       SUBSECTION
+    ============================== */
+    .subsection {
+      margin-bottom: 28px;
+    }
+
+    .subsection-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--blue-800);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--blue-100);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subsection-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: var(--blue-600);
+      border-radius: 2px;
+    }
+
+    /* ==============================
+       STEPS
+    ============================== */
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+      color: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+      box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+    }
+
+    .step-content {
+      flex: 1;
+      font-size: 0.9rem;
+      color: var(--gray-700);
+      line-height: 1.7;
+    }
+
+    .step-content strong { color: var(--blue-800); }
+
+    /* ==============================
+       FLOW (numbered process)
+    ============================== */
+    .flow-box {
+      background: linear-gradient(135deg, var(--blue-50), #e0f2fe);
+      border: 1px solid var(--blue-100);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 16px 0;
+    }
+
+    .flow-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--blue-700);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .flow-steps {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .flow-step {
+      flex: 1;
+      min-width: 120px;
+      background: white;
+      border: 2px solid var(--blue-200, #bfdbfe);
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-align: center;
+      position: relative;
+    }
+
+    .flow-step + .flow-step {
+      margin-right: 8px;
+    }
+
+    .flow-step::after {
+      content: '←';
+      position: absolute;
+      left: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--blue-400);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .flow-step:last-child::after { display: none; }
+
+    .flow-step-num {
+      width: 22px;
+      height: 22px;
+      background: var(--blue-600);
+      color: white;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 6px;
+    }
+
+    .flow-step-text {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--blue-900);
+    }
+
+    /* ==============================
+       TABLES
+    ============================== */
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .styled-table thead tr {
+      background: linear-gradient(135deg, var(--blue-800), var(--blue-700));
+      color: white;
+    }
+
+    .styled-table th {
+      padding: 12px 16px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+    }
+
+    .styled-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-700);
+      vertical-align: top;
+    }
+
+    .styled-table tbody tr:nth-child(even) { background: var(--blue-50); }
+    .styled-table tbody tr:hover { background: #e0ecff; }
+    .styled-table tbody tr:last-child td { border-bottom: none; }
+
+    .styled-table td code, .styled-table th code {
+      background: rgba(37,99,235,0.1);
+      color: var(--blue-700);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+    }
+
+    .styled-table thead th code {
+      background: rgba(255,255,255,0.2);
+      color: white;
+    }
+
+    /* ==============================
+       BADGES / CHIPS
+    ============================== */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-blue   { background: var(--blue-100); color: var(--blue-800); }
+    .badge-green  { background: var(--green-light); color: var(--green); }
+    .badge-gold   { background: var(--gold-light); color: #b45309; }
+    .badge-red    { background: var(--red-light); color: var(--red); }
+    .badge-gray   { background: var(--gray-100); color: var(--gray-500); }
+
+    /* ==============================
+       ALERT BOXES
+    ============================== */
+    .alert {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .alert-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .alert-info {
+      background: var(--blue-50);
+      border-right: 4px solid var(--blue-500);
+      color: var(--blue-900);
+    }
+
+    .alert-warning {
+      background: #fffbeb;
+      border-right: 4px solid var(--gold);
+      color: #78350f;
+    }
+
+    .alert-success {
+      background: var(--green-light);
+      border-right: 4px solid var(--green);
+      color: #14532d;
+    }
+
+    .alert-danger {
+      background: var(--red-light);
+      border-right: 4px solid var(--red);
+      color: #7f1d1d;
+    }
+
+    /* ==============================
+       CODE BLOCK
+    ============================== */
+    .code-block {
+      background: var(--gray-900);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      margin: 14px 0;
+      direction: ltr;
+      text-align: left;
+      line-height: 1.7;
+    }
+
+    .code-block .comment { color: #6b7280; }
+    .code-block .keyword { color: #60a5fa; }
+    .code-block .string  { color: #86efac; }
+    .code-block .value   { color: #fca5a5; }
+
+    /* ==============================
+       PERMISSION TABLE
+    ============================== */
+    .perm-yes { color: var(--green); font-weight: 700; font-size: 1.1rem; }
+    .perm-no  { color: var(--gray-300); font-size: 1.1rem; }
+
+    /* ==============================
+       PILL TABS LIST
+    ============================== */
+    .tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .tab-pill {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200, #e5e7eb);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tab-pill-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--blue-100);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .tab-pill-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gray-700);
+      line-height: 1.2;
+    }
+
+    .tab-pill-key {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.68rem;
+      color: var(--gray-500);
+    }
+
+    /* ==============================
+       QUICK-REF CARDS
+    ============================== */
+    .quick-ref-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .quick-ref-card {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .quick-ref-card h4 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--blue-800);
+      margin-bottom: 6px;
+    }
+
+    .quick-ref-card code {
+      display: block;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.78rem;
+      color: var(--blue-600);
+      background: white;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--blue-200, #bfdbfe);
+    }
+
+    /* ==============================
+       PAGE HEADER BAND
+    ============================== */
+    .page-band {
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-800));
+      padding: 32px 50px;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-band-title {
+      color: white;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .page-band-logo {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.8rem;
+    }
+
+    /* ==============================
+       FOOTER
+    ============================== */
+    .doc-footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray-500);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--gray-200, #e5e7eb);
+      margin-top: 40px;
+    }
+
+    /* ==============================
+       PRINT BUTTON
+    ============================== */
+    .print-btn {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      background: var(--blue-600);
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 50px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(37,99,235,0.4);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .print-btn:hover {
+      background: var(--blue-700);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(37,99,235,0.5);
+    }
+
+    p { margin-bottom: 10px; color: var(--gray-700); font-size: 0.9rem; }
+    strong { color: var(--gray-900); }
+    ul { padding-right: 20px; margin-bottom: 12px; }
+    ul li { margin-bottom: 6px; font-size: 0.9rem; color: var(--gray-700); }
+
+    @media (max-width: 768px) {
+      .cover-title { font-size: 2rem; }
+      .flow-steps { flex-direction: column; }
+      .flow-step::after { display: none; }
+      .quick-ref-grid { grid-template-columns: 1fr; }
+      .cover-meta { flex-direction: column; gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================== COVER PAGE ===================== -->
+<div class="cover-page">
+  <div class="cover-logo">🎓</div>
+  <div class="cover-badge">📋 وثيقة داخلية — للاستخدام الإداري فقط</div>
+  <h1 class="cover-title">دليل الأدمن الشامل</h1>
+  <p class="cover-subtitle">منصة الناظر — Al-Nazir Platform</p>
+  <div class="cover-divider"></div>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <strong>11 قسم</strong>
+      <span>محتوى كامل</span>
+    </div>
+    <div class="cover-meta-item">
+      <strong>خطوة بخطوة</strong>
+      <span>دليل تفصيلي</span>
+    </div>
+    <div class="cover-meta-item">
+      <strong>أكتوبر 2026</strong>
+      <span>آخر تحديث</span>
+    </div>
+    <div class="cover-meta-item">
+      <strong>النسخة 2.0</strong>
+      <span>مُحدَّث</span>
+    </div>
+  </div>
+  <div class="cover-footer">منصة الناظر — Al-Nazir Platform | جميع الحقوق محفوظة 2026</div>
+</div>
+
+<!-- ===================== TOC ===================== -->
+<div style="background:white; padding: 50px; margin-bottom:0;">
+  <div class="toc-title">📋 فهرس المحتويات</div>
+  <ul class="toc-list">
+    <li class="toc-item"><a href="#sec1"><span class="toc-num">1</span> الدخول للوحة التحكم</a></li>
+    <li class="toc-item"><a href="#sec2"><span class="toc-num">2</span> نظرة عامة على تبويبات لوحة التحكم</a></li>
+    <li class="toc-item"><a href="#sec3"><span class="toc-num">3</span> إزاي ترفع وحدة دراسية جديدة (Units)</a></li>
+    <li class="toc-item"><a href="#sec4"><span class="toc-num">4</span> إزاي تنشئ اختبار جديد (Quizzes)</a></li>
+    <li class="toc-item"><a href="#sec5"><span class="toc-num">5</span> إزاي ترفع فيديو جديد</a></li>
+    <li class="toc-item"><a href="#sec6"><span class="toc-num">6</span> إزاي ترفع ملف جديد</a></li>
+    <li class="toc-item"><a href="#sec7"><span class="toc-num">7</span> إزاي ترفع ملخص جديد</a></li>
+    <li class="toc-item"><a href="#sec8"><span class="toc-num">8</span> إدارة الطلاب</a></li>
+    <li class="toc-item"><a href="#sec9"><span class="toc-num">9</span> الكورسات (Courses)</a></li>
+    <li class="toc-item"><a href="#sec10"><span class="toc-num">10</span> الأخبار والإعلانات</a></li>
+    <li class="toc-item"><a href="#sec11"><span class="toc-num">11</span> جدول صلاحيات الأدمن</a></li>
+  </ul>
+</div>
+
+<div style="height:40px; background: linear-gradient(to bottom, white, #f0f4fc);"></div>
+
+<!-- ===================== CONTENT ===================== -->
+<div class="container">
+
+  <!-- SECTION 1 -->
+  <div class="section-card page-break" id="sec1">
+    <div class="section-header">
+      <div class="section-header-icon">🔐</div>
+      <div class="section-header-text">
+        <h2>1. الدخول للوحة التحكم</h2>
+        <p>كيفية الوصول وأنواع الصلاحيات</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="subsection">
+        <div class="subsection-title">خطوات الدخول</div>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num">1</span><span class="step-content">افتح منصة الناظر من الرابط الأساسي المخصص للمنصة.</span></li>
+          <li class="step-item"><span class="step-num">2</span><span class="step-content">سجّل دخولك بالإيميل والباسورد اللي عندك.</span></li>
+          <li class="step-item"><span class="step-num">3</span><span class="step-content">بعد تسجيل الدخول، هيظهرلك زر <strong>"لوحة التحكم"</strong> في القائمة الجانبية (Sidebar).</span></li>
+          <li class="step-item"><span class="step-num">4</span><span class="step-content">اضغط عليه وهتوصل مباشرة لرابط <code style="font-family:monospace;background:var(--blue-50);padding:2px 6px;border-radius:4px;color:var(--blue-700);">/admin</code></span></li>
+        </ul>
+        <div class="alert alert-warning">
+          <span class="alert-icon">⚠️</span>
+          <span><strong>تنبيه:</strong> لو مفيش زر لوحة التحكم ظاهرلك، يبقى حسابك مش معاه صلاحية أدمن. اتواصل مع الـ Super Admin عشان يضيفك لجدول <code style="font-family:monospace;">admins</code> في Supabase.</span>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">أنواع الأدمن في منصة الناظر</div>
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>النوع</th>
+              <th>الصلاحيات الأساسية</th>
+              <th>مثال الاستخدام</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>admin</code></td>
+              <td>يضيف وحدات، فيديوهات، ملفات، ملخصات، أخبار</td>
+              <td>المشرف العادي</td>
+            </tr>
+            <tr>
+              <td><code>doctor</code></td>
+              <td>زي الأدمن + وصول لتبويب الكورسات</td>
+              <td>مدرس / محاضر</td>
+            </tr>
+            <tr>
+              <td><code>super_admin</code></td>
+              <td>كل الصلاحيات + إدارة الأدمن والطلاب والأمان</td>
+              <td>مدير المنصة</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section-card" id="sec2">
+    <div class="section-header">
+      <div class="section-header-icon">🗂️</div>
+      <div class="section-header-text">
+        <h2>2. نظرة عامة على تبويبات لوحة التحكم</h2>
+        <p>كل التبويبات المتاحة وإيه وظيفة كل واحدة</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <p>لما تفتح لوحة التحكم، هتلاقي القائمة الجانبية (Sidebar) على اليمين بالتبويبات دي:</p>
+      <div class="tabs-grid">
+        <div class="tab-pill"><div class="tab-pill-icon">📚</div><div><div class="tab-pill-name">الكورسات</div><div class="tab-pill-key">courses</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">📝</div><div><div class="tab-pill-name">الملخصات</div><div class="tab-pill-key">summaries</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">📰</div><div><div class="tab-pill-name">الأخبار</div><div class="tab-pill-key">news</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">🧪</div><div><div class="tab-pill-name">الاختبارات</div><div class="tab-pill-key">quizzes</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">🗂️</div><div><div class="tab-pill-name">الوحدات</div><div class="tab-pill-key">units</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">👨‍🎓</div><div><div class="tab-pill-name">الطلاب</div><div class="tab-pill-key">students</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">🎬</div><div><div class="tab-pill-name">الفيديوهات</div><div class="tab-pill-key">manage_videos</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">📁</div><div><div class="tab-pill-name">الملفات</div><div class="tab-pill-key">manage_files</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">📊</div><div><div class="tab-pill-name">الإحصائيات</div><div class="tab-pill-key">analytics</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">🔔</div><div><div class="tab-pill-name">الإشعارات</div><div class="tab-pill-key">notifications</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">🚫</div><div><div class="tab-pill-name">الحظر</div><div class="tab-pill-key">student_bans</div></div></div>
+        <div class="tab-pill"><div class="tab-pill-icon">🛡️</div><div><div class="tab-pill-name">الأمان</div><div class="tab-pill-key">security</div></div></div>
+      </div>
+      <div class="alert alert-info">
+        <span class="alert-icon">💡</span>
+        <span>تقدر توصل لأي تبويب مباشرة بإضافة <code style="font-family:monospace;">?tab=اسم_التبويب</code> للرابط. مثلاً: <code style="font-family:monospace;">/admin?tab=quizzes</code></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section-card page-break" id="sec3">
+    <div class="section-header">
+      <div class="section-header-icon">🗂️</div>
+      <div class="section-header-text">
+        <h2>3. إزاي ترفع وحدة دراسية جديدة (Units)</h2>
+        <p>الخطوات التفصيلية مع اختيار النظام والصف بدقة</p>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="alert alert-danger">
+        <span class="alert-icon">🔴</span>
+        <span><strong>قبل ما تبدأ — مهم جداً:</strong> الوحدة لازم تتربط بـ <strong>النظام الدراسي</strong> (<code style="font-family:monospace;">system</code>) و<strong>الصف</strong> (<code style="font-family:monospace;">secondary_level</code>) الصح. ده اللي بيخلي الوحدة تظهر في قائمة الكويزات لما تختار نفس النظام والصف.</span>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">الخطوات التفصيلية</div>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num">1</span><span class="step-content">افتح لوحة التحكم على <code style="font-family:monospace;">/admin</code></span></li>
+          <li class="step-item"><span class="step-num">2</span><span class="step-content">اضغط على <strong>"الوحدات"</strong> في الشريط الجانبي.</span></li>
+          <li class="step-item"><span class="step-num">3</span><span class="step-content">اضغط على زر <strong>"+ إضافة وحدة"</strong>.</span></li>
+          <li class="step-item"><span class="step-num">4</span><span class="step-content">امملأ الفورم كاملاً زي ما موضح في الجدول تحت.</span></li>
+          <li class="step-item"><span class="step-num">5</span><span class="step-content">اضغط <strong>"حفظ"</strong> وتأكد من ظهور الوحدة في القائمة.</span></li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">بيانات فورم الوحدة</div>
+        <table class="styled-table">
+          <thead><tr><th>الحقل</th><th>الشرح</th><th>مثال</th><th>إلزامي؟</th></tr></thead>
+          <tbody>
+            <tr><td><strong>العنوان</strong></td><td>اسم الوحدة الدراسية</td><td>الوحدة الأولى: المقدمة</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>الوصف</strong></td><td>وصف مختصر للوحدة</td><td>وحدة تغطي قواعد أساسية</td><td><span class="badge badge-gray">اختياري</span></td></tr>
+            <tr><td><strong>النظام الدراسي</strong></td><td>اختار النظام الصح أولاً</td><td>الثانوية العامة</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>الصف</strong></td><td>بيتفلتر بعد اختيار النظام</td><td>أولى ثانوي</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>ترتيب العرض</strong></td><td>رقم يحدد مكان الوحدة في القائمة</td><td>1</td><td><span class="badge badge-gray">اختياري</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">الأنظمة الدراسية والصفوف المتاحة في منصة الناظر</div>
+        <table class="styled-table">
+          <thead><tr><th>النظام</th><th>ID في الكود</th><th>الصفوف المتاحة</th><th>ملاحظة</th></tr></thead>
+          <tbody>
+            <tr><td>الثانوية العامة</td><td><code>general</code></td><td>أولى / ثانية / ثالثة ثانوي</td><td>—</td></tr>
+            <tr><td>الثانوية الأزهرية</td><td><code>azhari</code></td><td>أولى / ثانية / ثالثة أزهر</td><td>—</td></tr>
+            <tr><td>البكالوريا</td><td><code>baccalaureate</code></td><td>ثانية ثانوي فقط</td><td><span class="badge badge-gold">صف واحد بس</span></td></tr>
+            <tr><td>الإعدادية</td><td><code>preparatory</code></td><td>أولى / ثانية / ثالثة إعدادي</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert alert-success">
+        <span class="alert-icon">✅</span>
+        <span><strong>تحقق من النجاح:</strong> بعد الحفظ، الوحدة لازم تظهر في قائمة الوحدات. تأكد إن النظام والصف اتحفظوا صح، لأنهم هيحددوا إذا كانت الوحدة هتظهر في الكويزات ولا لأ.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section-card" id="sec4">
+    <div class="section-header">
+      <div class="section-header-icon">🧪</div>
+      <div class="section-header-text">
+        <h2>4. إزاي تنشئ اختبار جديد (Quizzes)</h2>
+        <p>ربط الكويز بالوحدة الصحيحة عبر uuid_id</p>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="alert alert-danger">
+        <span class="alert-icon">🔴</span>
+        <span><strong>شرط أساسي:</strong> لازم الوحدة اللي هتربط الكويز بيها تكون <strong>موجودة ومضافة مسبقاً</strong>. لو الوحدة مش موجودة، ارجع للقسم الثالث وأضفها الأول.</span>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">ترتيب الاختيار — مهم جداً</div>
+        <div class="flow-box">
+          <div class="flow-title">امشي بالترتيب ده بالظبط عشان متتعبش:</div>
+          <div class="flow-steps">
+            <div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-text">اختار النظام الدراسي أولاً</div></div>
+            <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-text">اختار الصف (هيتفلتر حسب النظام)</div></div>
+            <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-text">اختار الوحدة (هتظهر المناسبة فقط)</div></div>
+            <div class="flow-step"><div class="flow-step-num">4</div><div class="flow-step-text">امملأ باقي البيانات</div></div>
+          </div>
+        </div>
+        <div class="alert alert-warning">
+          <span class="alert-icon">⚠️</span>
+          <span><strong>تحذير تقني:</strong> المنصة بتخزن <code style="font-family:monospace;">uuid_id</code> بتاع الوحدة في عمود <code style="font-family:monospace;">quizzes.unit_id</code> (وهو من نوع UUID). إرسال الـ ID الرقمي (زي 39) هيسبب خطأ قاعدة البيانات. الكود بيتعامل مع ده تلقائياً عبر دالة <code style="font-family:monospace;">resolveUnitUuid()</code>.</span>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">حقول فورم الكويز</div>
+        <table class="styled-table">
+          <thead><tr><th>الحقل</th><th>الشرح</th><th>إلزامي؟</th></tr></thead>
+          <tbody>
+            <tr><td><strong>عنوان الاختبار</strong></td><td>اسم الكويز اللي هيظهر للطلاب</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>النظام الدراسي</strong></td><td>الافتراضي: الثانوية العامة</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>الصف</strong></td><td>اختار بعد النظام</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>الوحدة</strong></td><td>اختار بعد الصف — هتظهر المطابقة بس</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>الكورس</strong></td><td>لو الكويز تابع لكورس معين</td><td><span class="badge badge-gray">اختياري</span></td></tr>
+            <tr><td><strong>المدة (بالدقائق)</strong></td><td>مثلاً: 30 دقيقة</td><td><span class="badge badge-gray">اختياري</span></td></tr>
+            <tr><td><strong>صورة الغلاف</strong></td><td>لينك صورة خارجي</td><td><span class="badge badge-gray">اختياري</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">إعدادات مكافحة الغش</div>
+        <table class="styled-table">
+          <thead><tr><th>الإعداد</th><th>الشرح</th><th>التوصية</th></tr></thead>
+          <tbody>
+            <tr><td><strong>تعطيل النسخ</strong></td><td>يمنع الطالب من نسخ الأسئلة أو لصق إجابات</td><td><span class="badge badge-blue">شغّله في الرسمي</span></td></tr>
+            <tr><td><strong>حد تبديل التبويب</strong></td><td>عدد مرات مسموح بيها يغير التبويب</td><td><span class="badge badge-blue">مثلاً: 3</span></td></tr>
+            <tr><td><strong>حد المحاولات</strong></td><td>فاضي = لا نهائي</td><td><span class="badge badge-gray">حسب الاختبار</span></td></tr>
+            <tr><td><strong>خلط الأسئلة</strong></td><td>ترتيب مختلف لكل طالب</td><td><span class="badge badge-green">موصى بيه دايماً</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">إعدادات ظهور النتائج</div>
+        <table class="styled-table">
+          <thead><tr><th>الخيار</th><th>المعنى</th><th>متى تستخدمه</th></tr></thead>
+          <tbody>
+            <tr><td><strong>فوري</strong></td><td>الطالب يشوف نتيجته فور الانتهاء</td><td>اختبارات تدريبية</td></tr>
+            <tr><td><strong>مؤجل</strong></td><td>النتائج تظهر بعد تاريخ معين</td><td>اختبارات شهرية</td></tr>
+            <tr><td><strong>يدوي</strong></td><td>الأدمن يفتح النتائج يدوياً</td><td>اختبارات رسمية مهمة</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section-card" id="sec5">
+    <div class="section-header">
+      <div class="section-header-icon">🎬</div>
+      <div class="section-header-text">
+        <h2>5. إزاي ترفع فيديو جديد</h2>
+        <p>رفع فيديو لوحدة دراسية أو لكورس</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="subsection">
+        <div class="subsection-title">الخطوات</div>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num">1</span><span class="step-content">افتح لوحة التحكم وروح لتبويب <strong>"الفيديوهات"</strong>.</span></li>
+          <li class="step-item"><span class="step-num">2</span><span class="step-content">اضغط <strong>"+ إضافة فيديو"</strong>.</span></li>
+          <li class="step-item"><span class="step-num">3</span><span class="step-content">امملأ الحقول كاملة (العنوان، النظام، رابط الفيديو).</span></li>
+          <li class="step-item"><span class="step-num">4</span><span class="step-content">اضغط <strong>"Save Video"</strong>.</span></li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">بيانات فورم الفيديو</div>
+        <table class="styled-table">
+          <thead><tr><th>الحقل</th><th>الشرح</th><th>مثال</th></tr></thead>
+          <tbody>
+            <tr><td><strong>العنوان</strong></td><td>اسم الفيديو</td><td>شرح درس الفعل المضارع</td></tr>
+            <tr><td><strong>النظام الدراسي</strong></td><td>اختار النظام الصح</td><td>general</td></tr>
+            <tr><td><strong>رابط الفيديو</strong></td><td>لينك YouTube أو رابط مباشر</td><td>https://youtube.com/watch?v=...</td></tr>
+            <tr><td><strong>رابط صورة الغلاف</strong></td><td>Thumbnail اختياري</td><td>https://img.jpg</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert alert-info">
+        <span class="alert-icon">💡</span>
+        <span><strong>ملحوظة تقنية:</strong> المنصة بتحوّل رابط YouTube العادي <code style="font-family:monospace;">watch?v=</code> تلقائياً لـ embed format عن طريق دالة <code style="font-family:monospace;">getYouTubeEmbedUrl()</code>. مش محتاج تعمل حاجة يدوي.</span>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">الفرق بين رفع فيديو لوحدة ورفع فيديو لكورس</div>
+        <table class="styled-table">
+          <thead><tr><th>الوضع</th><th>الجدول في الداتابيز</th><th>متى تستخدمه</th></tr></thead>
+          <tbody>
+            <tr><td>وحدة دراسية</td><td><code>content_items</code></td><td>الفيديو تابع لوحدة معينة من المنهج</td></tr>
+            <tr><td>كورس مدفوع</td><td><code>course_videos</code></td><td>الفيديو تابع لكورس منفصل</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6 -->
+  <div class="section-card" id="sec6">
+    <div class="section-header">
+      <div class="section-header-icon">📁</div>
+      <div class="section-header-text">
+        <h2>6. إزاي ترفع ملف جديد</h2>
+        <p>رفع ملفات PDF أو مستندات للطلاب</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="subsection">
+        <div class="subsection-title">الخطوات</div>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num">1</span><span class="step-content">ارفع الملف الأول على Google Drive أو Cloudinary واحصل على لينك مباشر.</span></li>
+          <li class="step-item"><span class="step-num">2</span><span class="step-content">روح لتبويب <strong>"الملفات"</strong> في لوحة التحكم.</span></li>
+          <li class="step-item"><span class="step-num">3</span><span class="step-content">اضغط <strong>"+ إضافة ملف"</strong> وامملأ الحقول.</span></li>
+          <li class="step-item"><span class="step-num">4</span><span class="step-content">اضغط <strong>"حفظ الملف"</strong>.</span></li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">تحويل رابط Google Drive لرابط عرض مباشر</div>
+        <div class="code-block">
+<span class="comment"># من هيئة الرابط العادي:</span>
+https://drive.google.com/file/d/<span class="value">FILE_ID</span>/view?usp=sharing
+
+<span class="comment"># لهيئة رابط العرض المباشر:</span>
+https://drive.google.com/file/d/<span class="value">FILE_ID</span>/preview
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">💡</span>
+          <span>تأكد من ضبط صلاحية الملف على <strong>"أي شخص لديه الرابط"</strong> قبل نسخ الرابط.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7 -->
+  <div class="section-card" id="sec7">
+    <div class="section-header">
+      <div class="section-header-icon">📝</div>
+      <div class="section-header-text">
+        <h2>7. إزاي ترفع ملخص جديد</h2>
+        <p>إضافة محتوى نصي مع PDF اختياري للطلاب</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <p>الملخصات مختلفة عن الملفات — هي محتوى نصي منسّق، مع خيار إرفاق PDF.</p>
+      <div class="subsection">
+        <div class="subsection-title">بيانات فورم الملخص</div>
+        <table class="styled-table">
+          <thead><tr><th>الحقل</th><th>الشرح</th><th>مثال</th><th>إلزامي؟</th></tr></thead>
+          <tbody>
+            <tr><td><strong>العنوان</strong></td><td>اسم الملخص</td><td>ملخص الوحدة الأولى - قواعد</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>المادة</strong></td><td>اسم المادة الدراسية</td><td>English</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>الصف</strong></td><td>الصف الدراسي</td><td>Grade 1</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>القسم</strong></td><td>علمي أو أدبي</td><td>علمي</td><td><span class="badge badge-gray">اختياري</span></td></tr>
+            <tr><td><strong>النظام</strong></td><td>النظام الدراسي</td><td>general</td><td><span class="badge badge-red">مطلوب</span></td></tr>
+            <tr><td><strong>المحتوى</strong></td><td>النص الأساسي — يقبل HTML</td><td>—</td><td><span class="badge badge-gray">اختياري</span></td></tr>
+            <tr><td><strong>رابط PDF</strong></td><td>لينك ملف PDF</td><td>https://...</td><td><span class="badge badge-gray">اختياري</span></td></tr>
+            <tr><td><strong>رابط صورة الغلاف</strong></td><td>صورة تظهر مع الملخص</td><td>https://...</td><td><span class="badge badge-gray">اختياري</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alert alert-success">
+        <span class="alert-icon">🔔</span>
+        <span>بعد نشر الملخص، المنصة بتبعت <strong>إشعار تلقائي</strong> للطلاب إن في محتوى جديد.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 8 -->
+  <div class="section-card" id="sec8">
+    <div class="section-header">
+      <div class="section-header-icon">👨‍🎓</div>
+      <div class="section-header-text">
+        <h2>8. إدارة الطلاب</h2>
+        <p>عرض وحظر ومتابعة الطلاب المسجلين</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="subsection">
+        <div class="subsection-title">ما تقدر تعمله من تبويب الطلاب</div>
+        <table class="styled-table">
+          <thead><tr><th>العملية</th><th>الشرح</th></tr></thead>
+          <tbody>
+            <tr><td>🔍 <strong>البحث</strong></td><td>ابحث بالاسم أو الإيميل</td></tr>
+            <tr><td>👁️ <strong>عرض التفاصيل</strong></td><td>اضغط على الطالب عشان تشوف كل بياناته ونشاطه</td></tr>
+            <tr><td>🚫 <strong>حظر طالب</strong></td><td>اكتب السبب وتأكد الحظر</td></tr>
+            <tr><td>✅ <strong>رفع حظر</strong></td><td>من تبويب "الحظر" اضغط "رفع الحظر"</td></tr>
+            <tr><td>📊 <strong>الإحصائيات</strong></td><td>مشاهدة نشاط الطالب ودرجاته في المنصة</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">خطوات حظر طالب</div>
+        <ul class="steps-list">
+          <li class="step-item"><span class="step-num">1</span><span class="step-content">افتح تبويب <strong>"الحظر"</strong> <code style="font-family:monospace;">(student_bans)</code></span></li>
+          <li class="step-item"><span class="step-num">2</span><span class="step-content">ابحث عن الطالب بالاسم أو الإيميل.</span></li>
+          <li class="step-item"><span class="step-num">3</span><span class="step-content">اضغط <strong>"حظر"</strong> واكتب السبب (مطلوب).</span></li>
+          <li class="step-item"><span class="step-num">4</span><span class="step-content">اضغط <strong>"تأكيد الحظر"</strong>.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 9 & 10 -->
+  <div class="section-card" id="sec9">
+    <div class="section-header">
+      <div class="section-header-icon">📚</div>
+      <div class="section-header-text">
+        <h2>9. الكورسات والأخبار</h2>
+        <p>إنشاء كورسات وإعلانات للطلاب</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="subsection">
+        <div class="subsection-title">إضافة كورس جديد</div>
+        <p>اضغط على تبويب <strong>"الكورسات"</strong> ← <strong>"+ إضافة كورس"</strong>. امملأ الفورم (العنوان، الوصف، السعر بالجنيه، صورة الغلاف). بعد إنشاء الكورس تقدر تضيف فيديوهاته وملفاته واختباراته.</p>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ️</span>
+          <span>السعر 0 يعني الكورس مجاني. تبويب الكورسات متاح لـ <code style="font-family:monospace;">admin</code> و<code style="font-family:monospace;">doctor</code> و<code style="font-family:monospace;">super_admin</code>.</span>
+        </div>
+      </div>
+
+      <div class="subsection" id="sec10">
+        <div class="subsection-title">إضافة خبر أو إعلان</div>
+        <p>اضغط على تبويب <strong>"الأخبار"</strong> ← <strong>"+ إضافة خبر"</strong>. امملأ العنوان، المحتوى، نوع الخبر (خبر/إعلان/تحديث)، وأهميته (عادي/مهم/عاجل).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 11: PERMISSIONS -->
+  <div class="section-card page-break" id="sec11">
+    <div class="section-header">
+      <div class="section-header-icon">🛡️</div>
+      <div class="section-header-text">
+        <h2>11. جدول صلاحيات الأدمن</h2>
+        <p>مقارنة كاملة لما يقدر يعمله كل نوع أدمن</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th>الوظيفة</th>
+            <th style="text-align:center;">admin</th>
+            <th style="text-align:center;">doctor</th>
+            <th style="text-align:center;">super_admin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>إضافة وحدات دراسية</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>إنشاء اختبارات</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>رفع فيديوهات</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>رفع ملفات</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>رفع ملخصات</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>إنشاء كورسات</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>نشر أخبار وإعلانات</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>حظر الطلاب</td><td class="perm-no" style="text-align:center;">—</td><td class="perm-no" style="text-align:center;">—</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>إدارة الأدمن</td><td class="perm-no" style="text-align:center;">—</td><td class="perm-no" style="text-align:center;">—</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>إعدادات الأمان</td><td class="perm-no" style="text-align:center;">—</td><td class="perm-no" style="text-align:center;">—</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>تقارير متقدمة</td><td class="perm-no" style="text-align:center;">—</td><td class="perm-no" style="text-align:center;">—</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+          <tr><td>رفع الحظر الحرج</td><td class="perm-no" style="text-align:center;">—</td><td class="perm-no" style="text-align:center;">—</td><td class="perm-yes" style="text-align:center;">✔</td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:28px;">
+        <div class="subsection-title">الروابط السريعة — لوحة التحكم</div>
+        <div class="quick-ref-grid">
+          <div class="quick-ref-card"><h4>لوحة التحكم</h4><code>/admin</code></div>
+          <div class="quick-ref-card"><h4>تبويب الاختبارات</h4><code>/admin?tab=quizzes</code></div>
+          <div class="quick-ref-card"><h4>تبويب الوحدات</h4><code>/admin?tab=units</code></div>
+          <div class="quick-ref-card"><h4>تبويب الطلاب</h4><code>/admin?tab=students</code></div>
+          <div class="quick-ref-card"><h4>تبويب الكورسات</h4><code>/admin?tab=courses</code></div>
+          <div class="quick-ref-card"><h4>تبويب الحظر</h4><code>/admin?tab=student_bans</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="doc-footer">
+  <strong>منصة الناظر — Al-Nazir Platform</strong><br>
+  دليل الأدمن الشامل | النسخة 2.0 | أكتوبر 2026<br>
+  وثيقة داخلية للاستخدام الإداري فقط
+</div>
+
+<!-- PRINT BUTTON -->
+<button class="print-btn no-print" onclick="window.print()">
+  🖨️ طباعة / تحويل لـ PDF
+</button>
+
+</body>
+</html>

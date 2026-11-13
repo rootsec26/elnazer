@@ -107,14 +107,14 @@ export default function QuizAttemptsPage() {
           <h1 className="text-2xl font-bold text-white">
             {language === "ar" ? "النتائج السابقة للاختبارات" : "Previous Exam Results"}
           </h1>
-          <p className="text-neutral-400 mt-1">
+          <p className="text-neutral-400 dark:text-muted-foreground mt-1">
             {language === "ar" ? "عرض محاولاتك السابقة بالتفصيل" : "View your previous attempts in detail"}
           </p>
         </div>
 
         <button
           onClick={() => navigate("/quizzes")}
-          className="flex items-center gap-2 px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white border border-neutral-700 rounded-xl transition-all text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 dark:text-slate-200 hover:text-white border border-neutral-700 rounded-xl transition-all text-sm font-medium"
         >
           <ChevronLeft className="w-4 h-4" />
           {language === "ar" ? "ارجع لـ الاختبارات" : "Back to Quizzes"}
@@ -127,7 +127,7 @@ export default function QuizAttemptsPage() {
         </div>
       ) : attemptsWithDerived.length === 0 ? (
         <div className="bg-[#18181b] border border-neutral-800 rounded-2xl p-6">
-          <div className="text-neutral-400">
+          <div className="text-neutral-400 dark:text-muted-foreground">
             {language === "ar" ? "مفيش محاولات سابقة بعد." : "No previous attempts yet."}
           </div>
         </div>
@@ -152,7 +152,7 @@ export default function QuizAttemptsPage() {
                     <div className="font-bold text-white">
                       {title}
                     </div>
-                    <div className="text-xs text-neutral-500 mt-1">
+                    <div className="text-xs text-neutral-500 dark:text-muted-foreground mt-1">
                       {a.created_at
                         ? new Date(a.created_at).toLocaleString(language === "ar" ? "ar-EG" : "en-US")
                         : ""}
@@ -168,15 +168,15 @@ export default function QuizAttemptsPage() {
                           : ""}
                       </div>
                     ) : (
-                      <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 text-amber-400 text-sm font-medium">
+                      <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 text-amber-400 dark:text-amber-300 text-sm font-medium">
                         <Clock className="w-4 h-4" />
                         {language === "ar" ? "النتائج معلقة" : "Results Pending"}
                       </div>
                     )}
                     {isExpanded ? (
-                      <ChevronUp className="w-5 h-5 text-neutral-500" />
+                      <ChevronUp className="w-5 h-5 text-neutral-500 dark:text-muted-foreground" />
                     ) : (
-                      <ChevronDown className="w-5 h-5 text-neutral-500" />
+                      <ChevronDown className="w-5 h-5 text-neutral-500 dark:text-muted-foreground" />
                     )}
                   </div>
                 </button>
@@ -185,7 +185,7 @@ export default function QuizAttemptsPage() {
                   <div className="p-4 border-t border-neutral-800">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                       <div className="p-3 bg-neutral-900/60 rounded-xl border border-neutral-800">
-                        <div className="text-xs text-neutral-500">
+                        <div className="text-xs text-neutral-500 dark:text-muted-foreground">
                           {language === "ar" ? "بدأ في" : "Started at"}
                         </div>
                         <div className="font-semibold text-white">
@@ -193,7 +193,7 @@ export default function QuizAttemptsPage() {
                         </div>
                       </div>
                       <div className="p-3 bg-neutral-900/60 rounded-xl border border-neutral-800">
-                        <div className="text-xs text-neutral-500">
+                        <div className="text-xs text-neutral-500 dark:text-muted-foreground">
                           {language === "ar" ? "انتهى في" : "Finished at"}
                         </div>
                         <div className="font-semibold text-white">
@@ -211,10 +211,10 @@ export default function QuizAttemptsPage() {
                       if (showScoreOnly || !showFullAnswers) {
                         return (
                           <div className="mt-4 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 text-center">
-                            <p className="text-blue-400 font-medium">
+                            <p className="text-blue-400 dark:text-blue-300 font-medium">
                               {language === "ar" ? `الدرجة: ${a.score}/${a.total_questions}` : `Score: ${a.score}/${a.total_questions}`}
                             </p>
-                            <p className="text-xs text-blue-400/70 mt-1">
+                            <p className="text-xs text-blue-400/70 dark:text-blue-300/70 mt-1">
                               {language === "ar" ? "الإجابات التفصيلية مش متاحة لالاختبار ده." : "Detailed answers are not available for this quiz."}
                             </p>
                           </div>
@@ -226,7 +226,7 @@ export default function QuizAttemptsPage() {
                           <div className="text-sm font-bold text-white mb-2">
                             {language === "ar" ? "الإجابات" : "Answers"}
                           </div>
-                          <pre className="text-xs bg-neutral-900/60 p-3 rounded-xl overflow-auto border border-neutral-800 text-neutral-300">
+                          <pre className="text-xs bg-neutral-900/60 p-3 rounded-xl overflow-auto border border-neutral-800 text-neutral-300 dark:text-slate-200">
                             {JSON.stringify(a.answers ?? [], null, 2)}
                           </pre>
                         </div>
@@ -235,12 +235,12 @@ export default function QuizAttemptsPage() {
 
                     {!showResults && (
                       <div className="mt-4 p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 text-center">
-                        <Clock className="w-8 h-8 text-amber-500 mx-auto mb-2" />
-                        <p className="text-amber-400 font-medium">
+                        <Clock className="w-8 h-8 text-amber-500 dark:text-amber-400 mx-auto mb-2" />
+                        <p className="text-amber-400 dark:text-amber-300 font-medium">
                           {language === "ar" ? "اتبعت اختبارك بنجاح! حدد المعلم موعداً لإصدار النتائج بعدين." : "Your exam has been submitted successfully! The instructor has scheduled the results to be released at a later time."}
                         </p>
                         {a._quizMeta?.results_visibility_mode === "delayed" && a._quizMeta?.results_visible_at && (
-                          <p className="text-sm text-amber-500 mt-2">
+                          <p className="text-sm text-amber-500 dark:text-amber-400 mt-2">
                             {language === "ar" ? "هتكون النتائج يوم" : "Results will be available on"}{" "}
                             {new Date(a._quizMeta.results_visible_at).toLocaleDateString(language === "ar" ? "ar-EG" : "en-US", {
                               weekday: "long",

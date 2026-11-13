@@ -123,18 +123,18 @@ export function BannedPage() {
   const whatsappNada = 'https://wa.me/201095071752';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50 via-[#FFF9EC] to-amber-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-b from-amber-50 via-[#FFF9EC] to-amber-50 dark:from-[#171310] dark:via-[#241d17] dark:to-[#171310] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <div className="bg-white border border-amber-200 rounded-3xl p-8 shadow-[0_24px_60px_-20px_rgba(217,119,6,0.25)] text-center">
-          <div className="w-20 h-20 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center mx-auto mb-6">
-            <Ban className="w-10 h-10 text-amber-600" />
+        <div className="bg-card border border-amber-200 dark:border-amber-500/30 rounded-3xl p-8 shadow-[0_24px_60px_-20px_rgba(217,119,6,0.25)] text-center">
+          <div className="w-20 h-20 rounded-2xl bg-amber-100 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center mx-auto mb-6">
+            <Ban className="w-10 h-10 text-amber-600 dark:text-amber-400" />
           </div>
 
-          <h1 className="text-2xl font-bold text-slate-900 mb-2">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-foreground mb-2">
             {ar ? 'الحساب متقفل' : 'Account Suspended'}
           </h1>
 
-          <p className="text-slate-500 text-sm leading-relaxed mb-6">
+          <p className="text-muted-foreground text-sm leading-relaxed mb-6">
             {ar
               ? 'حسابك اتقفل بسبب مخالفة شروط المنصة. مش هتقدر توصل للدروس أو الاختبارات غير لما الحظر يتشال.'
               : 'Your account has been restricted for violating the platform terms. You cannot access lessons or quizzes until the ban is lifted.'}
@@ -143,40 +143,40 @@ export function BannedPage() {
           {/* Ban details */}
           {loadingBan ? (
             <div className="flex items-center justify-center py-4 mb-6">
-              <Clock className="w-5 h-5 animate-spin text-amber-500" />
+              <Clock className="w-5 h-5 animate-spin text-amber-500 dark:text-amber-400" />
             </div>
           ) : ban ? (
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 text-start space-y-3">
-              <div className="flex items-center gap-2 text-amber-800 font-semibold text-sm">
+            <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-2xl p-4 mb-6 text-start space-y-3">
+              <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-semibold text-sm">
                 <ShieldAlert className="w-4 h-4" />
                 {ar ? 'تفاصيل الحظر' : 'Ban Details'}
               </div>
               {ban.ban_reason && (
-                <p className="text-sm text-slate-700 leading-relaxed">{ban.ban_reason}</p>
+                <p className="text-sm text-slate-700 dark:text-muted-foreground leading-relaxed">{ban.ban_reason}</p>
               )}
               <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-500">{ar ? 'نوع الحظر' : 'Ban type'}</span>
-                <span className="font-medium text-slate-800">
+                <span className="text-muted-foreground">{ar ? 'نوع الحظر' : 'Ban type'}</span>
+                <span className="font-medium text-slate-800 dark:text-foreground">
                   {ban.ban_type === 'manual'
                     ? (ar ? 'يدوي (الإدارة)' : 'Manual (Admin)')
                     : ban.ban_type.replace(/_/g, ' ')}
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-500">{ar ? 'الحالة' : 'Status'}</span>
+                <span className="text-muted-foreground">{ar ? 'الحالة' : 'Status'}</span>
                 {isPermanent ? (
-                  <span className="font-bold text-red-600">{ar ? 'حظر نهائي' : 'Permanent'}</span>
+                  <span className="font-bold text-red-600 dark:text-red-400">{ar ? 'حظر نهائي' : 'Permanent'}</span>
                 ) : (
-                  <span className="font-bold text-amber-700">
+                  <span className="font-bold text-amber-700 dark:text-amber-400">
                     {daysRemaining} {ar ? 'يوم فاضل' : daysRemaining === 1 ? 'day left' : 'days left'}
                   </span>
                 )}
               </div>
               {expiry && (
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-500">{ar ? 'بينتهي في' : 'Ends on'}</span>
-                  <span className="font-medium text-slate-800 flex items-center gap-1">
-                    <CalendarClock className="w-4 h-4 text-amber-600" />
+                  <span className="text-muted-foreground">{ar ? 'بينتهي في' : 'Ends on'}</span>
+                  <span className="font-medium text-slate-800 dark:text-foreground flex items-center gap-1">
+                    <CalendarClock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                     {new Date(expiry).toLocaleDateString(getDateLocale(language), {
                       year: 'numeric', month: 'long', day: 'numeric',
                     })}
@@ -189,30 +189,30 @@ export function BannedPage() {
           {/* Appeal */}
           {checkingAppeal ? (
             <div className="flex items-center justify-center py-4 mb-6">
-              <Clock className="w-5 h-5 animate-spin text-slate-400" />
+              <Clock className="w-5 h-5 animate-spin text-slate-400 dark:text-muted-foreground" />
             </div>
           ) : existingAppeal ? (
             <div className={`p-4 rounded-xl border mb-6 ${
               existingAppeal.status === 'pending'
-                ? 'bg-amber-50 border-amber-200'
+                ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30'
                 : existingAppeal.status === 'approved'
-                ? 'bg-emerald-50 border-emerald-200'
-                : 'bg-red-50 border-red-200'
+                ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30'
+                : 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30'
             }`}>
               <div className="flex items-center gap-2 mb-1">
                 {existingAppeal.status === 'pending' ? (
-                  <Clock className="w-4 h-4 text-amber-600" />
+                  <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 ) : existingAppeal.status === 'approved' ? (
-                  <CheckCircle className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 ) : (
-                  <Ban className="w-4 h-4 text-red-600" />
+                  <Ban className="w-4 h-4 text-red-600 dark:text-red-400" />
                 )}
                 <span className={`text-sm font-semibold ${
                   existingAppeal.status === 'pending'
-                    ? 'text-amber-800'
+                    ? 'text-amber-800 dark:text-amber-300'
                     : existingAppeal.status === 'approved'
-                    ? 'text-emerald-800'
-                    : 'text-red-800'
+                    ? 'text-emerald-800 dark:text-emerald-300'
+                    : 'text-red-800 dark:text-red-300'
                 }`}>
                   {existingAppeal.status === 'pending'
                     ? (ar ? 'اتبعت التظلّم وهو بيتراجع' : 'Appeal submitted — under review')
@@ -221,7 +221,7 @@ export function BannedPage() {
                     : (ar ? 'تم رفض التظلّم' : 'Appeal Rejected')}
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 {ar
                   ? 'اتبعت التظلّم وهو بيتراجع دلوقتي عند الإدارة.'
                   : 'Your appeal has been submitted and is currently under review by the admin.'}
@@ -234,7 +234,7 @@ export function BannedPage() {
                 onChange={(e) => setAppealText(e.target.value)}
                 placeholder={ar ? 'اكتب التظلّم ووضّح ليه تحب ترجعلك حسابك...' : 'Write your appeal explaining why your account should be reinstated...'}
                 rows={4}
-                className="w-full px-4 py-3 rounded-xl bg-amber-50/60 border border-amber-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/60 focus:border-amber-400 text-sm resize-none transition-all"
+                className="w-full px-4 py-3 rounded-xl bg-amber-50/60 dark:bg-amber-500/60 border border-amber-200 dark:border-amber-500/30 text-slate-800 dark:text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/60 focus:border-amber-400 text-sm resize-none transition-all"
               />
               <button
                 onClick={handleSubmitAppeal}
@@ -248,8 +248,8 @@ export function BannedPage() {
           )}
 
           {/* Support */}
-          <div className="pt-5 border-t border-slate-200 mb-6">
-            <p className="text-sm text-slate-500 font-medium mb-3">
+          <div className="pt-5 border-t border-border mb-6">
+            <p className="text-sm text-muted-foreground font-medium mb-3">
               {ar ? 'كلّم الدعم الفني' : 'Contact Support'}
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -276,13 +276,13 @@ export function BannedPage() {
 
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-amber-600/10 border border-amber-600/30 text-amber-800 hover:bg-amber-600/20 transition-all font-semibold"
+            className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-amber-600/10 border border-amber-600/30 text-amber-800 dark:text-amber-300 hover:bg-amber-600/20 transition-all font-semibold"
           >
             <LogOut className="w-5 h-5" />
             {ar ? 'تسجيل الخروج' : 'Logout'}
           </button>
         </div>
-        <p className="text-center text-xs text-slate-400 mt-6">
+        <p className="text-center text-xs text-slate-400 dark:text-muted-foreground mt-6">
           {ar ? 'شروط المنصة شغالة' : 'Platform Terms & Conditions apply'}
         </p>
       </div>

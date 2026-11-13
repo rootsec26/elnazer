@@ -25,10 +25,10 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 const priorityColors: Record<string, { bg: string; text: string; border: string }> = {
-  urgent: { bg: 'bg-red-100 dark:bg-red-500/15', text: 'text-red-700 dark:text-red-400', border: 'border-red-200 dark:border-red-500/30' },
-  high: { bg: 'bg-orange-100 dark:bg-orange-500/15', text: 'text-orange-700 dark:text-orange-400', border: 'border-orange-200 dark:border-orange-500/30' },
-  normal: { bg: 'bg-amber-100 dark:bg-amber-500/15', text: 'text-amber-700 dark:text-amber-400', border: 'border-amber-200 dark:border-amber-500/30' },
-  low: { bg: 'bg-slate-100 dark:bg-muted', text: 'text-slate-500 dark:text-muted-foreground', border: 'border-slate-200 dark:border-border' }
+  urgent: { bg: 'bg-red-100 dark:bg-red-500/15 dark:bg-red-500/15', text: 'text-red-700 dark:text-red-400 dark:text-red-400', border: 'border-red-200 dark:border-red-500/30 dark:border-red-500/30' },
+  high: { bg: 'bg-orange-100 dark:bg-orange-500/15 dark:bg-orange-500/15', text: 'text-orange-700 dark:text-orange-400 dark:text-orange-400', border: 'border-orange-200 dark:border-orange-500/30 dark:border-orange-500/30' },
+  normal: { bg: 'bg-amber-100 dark:bg-amber-500/15 dark:bg-amber-500/15', text: 'text-amber-700 dark:text-amber-400 dark:text-amber-400', border: 'border-amber-200 dark:border-amber-500/30 dark:border-amber-500/30' },
+  low: { bg: 'bg-muted dark:bg-muted', text: 'text-muted-foreground dark:text-muted-foreground', border: 'border-border dark:border-border' }
 };
 
 export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBellProps) {
@@ -113,9 +113,9 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2.5 rounded-xl bg-card border border-border hover:border-amber-400/60 hover:text-amber-600 text-muted-foreground transition-all duration-300 group dark:hover:text-amber-400"
+        className="relative p-2.5 rounded-xl bg-card border border-border hover:border-amber-400/60 hover:text-amber-600 dark:hover:text-amber-400 text-muted-foreground transition-all duration-300 group dark:hover:text-amber-400"
       >
-        <Bell className="w-5 h-5 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors" />
+        <Bell className="w-5 h-5 group-hover:text-amber-600 dark:group-hover:text-amber-400 dark:group-hover:text-amber-400 transition-colors" />
 
         {/* Unread Badge */}
         <AnimatePresence>
@@ -145,25 +145,25 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="absolute left-1/2 top-full z-40 mt-3 w-[min(92vw,26rem)] -translate-x-1/2 rounded-2xl border border-amber-200/60 dark:border-amber-500/30 bg-white/95 dark:bg-popover/95 backdrop-blur-md shadow-xl dark:shadow-black/40 sm:start-auto sm:end-0 sm:translate-x-0"
+            className="absolute left-1/2 top-full z-40 mt-3 w-[min(92vw,26rem)] -translate-x-1/2 rounded-2xl border border-amber-200/60 dark:border-amber-500/60 dark:border-amber-500/30 bg-card/95 dark:bg-popover/95 backdrop-blur-md shadow-xl dark:shadow-black/40 sm:start-auto sm:end-0 sm:translate-x-0"
           >
             <div className="max-h-[82vh] overflow-hidden rounded-2xl">
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="w-full bg-white/95 dark:bg-popover/95"
+                className="w-full bg-card/95 dark:bg-popover/95"
               >
                 {/* Header */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-amber-100 dark:border-amber-500/20 bg-amber-50/50 dark:bg-amber-500/5">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-amber-100 dark:border-amber-500/20 bg-amber-50/50 dark:bg-amber-500/50 dark:bg-amber-500/5">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-500/15 flex items-center justify-center">
-                      <Bell className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-500/15 dark:bg-amber-500/15 flex items-center justify-center">
+                      <Bell className="w-4 h-4 text-amber-600 dark:text-amber-400 dark:text-amber-400" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-800 dark:text-foreground text-sm">{language === "ar" ? "الإشعارات" : "Notifications"}</h3>
+                      <h3 className="font-bold text-slate-800 dark:text-foreground dark:text-foreground text-sm">{language === "ar" ? "الإشعارات" : "Notifications"}</h3>
                       {unreadCount > 0 && (
-                        <p className="text-xs text-amber-600 dark:text-amber-400">
+                        <p className="text-xs text-amber-600 dark:text-amber-400 dark:text-amber-400">
                           {language === "ar" ? `${unreadCount} مش مقروء` : `${unreadCount} unread`}
                         </p>
                       )}
@@ -173,7 +173,7 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                     {unreadCount > 0 && (
                       <button
                         onClick={markAllAsRead}
-                        className="p-2 text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 rounded-lg transition-colors"
+                        className="p-2 text-slate-400 dark:text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 dark:hover:bg-amber-500/10 rounded-lg transition-colors"
                         title={language === "ar" ? "تحديد الكل كمقروء" : "Mark all as read"}
                       >
                         <Check className="w-4 h-4" />
@@ -185,7 +185,7 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                           setIsOpen(false);
                           onOpenSettings();
                         }}
-                        className="p-2 text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 rounded-lg transition-colors"
+                        className="p-2 text-slate-400 dark:text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 dark:hover:bg-amber-500/10 rounded-lg transition-colors"
                         title={language === "ar" ? "إعدادات الإشعارات" : "Notification Settings"}
                       >
                         <Settings className="w-4 h-4" />
@@ -193,7 +193,7 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                     )}
                     <button
                       onClick={() => setIsOpen(false)}
-                      className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-foreground hover:bg-slate-100 dark:hover:bg-muted rounded-lg transition-colors"
+                      className="p-2 text-slate-400 dark:text-muted-foreground hover:text-slate-600 dark:hover:text-muted-foreground dark:hover:text-foreground hover:bg-muted dark:hover:bg-muted rounded-lg transition-colors"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -204,15 +204,15 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                 <div className="max-h-[70vh] overflow-y-auto">
                   {loading ? (
                     <div className="p-8 text-center">
-                      <div className="w-8 h-8 border-2 border-amber-300 border-t-amber-500 rounded-full animate-spin mx-auto mb-3" />
-                      <p className="text-slate-500 dark:text-muted-foreground text-sm">{language === "ar" ? "بنحمّل..." : "Loading..."}</p>
+                      <div className="w-8 h-8 border-2 border-amber-300 dark:border-amber-500/40 border-t-amber-500 rounded-full animate-spin mx-auto mb-3" />
+                      <p className="text-muted-foreground dark:text-muted-foreground text-sm">{language === "ar" ? "بنحمّل..." : "Loading..."}</p>
                     </div>
                   ) : notifications.length === 0 ? (
                     <div className="p-8 text-center">
-                      <div className="w-16 h-16 bg-amber-50 dark:bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <Bell className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+                      <div className="w-16 h-16 bg-amber-50 dark:bg-amber-500/10 dark:bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Bell className="w-8 h-8 text-amber-600 dark:text-amber-400 dark:text-amber-400" />
                       </div>
-                      <p className="text-slate-600 dark:text-muted-foreground text-sm">{language === "ar" ? "مفيش إشعارات" : "No notifications"}</p>
+                      <p className="text-slate-600 dark:text-muted-foreground dark:text-muted-foreground text-sm">{language === "ar" ? "مفيش إشعارات" : "No notifications"}</p>
                     </div>
                   ) : (
                     <div className="divide-y divide-amber-100/70 dark:divide-amber-500/15">
@@ -225,8 +225,8 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                             key={notification.id}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className={`group relative p-4 hover:bg-amber-50/60 dark:hover:bg-amber-500/5 transition-colors cursor-pointer ${
-                              !notification.is_read ? 'bg-amber-50/80 dark:bg-amber-500/10' : ''
+                            className={`group relative p-4 hover:bg-amber-50/60 dark:hover:bg-amber-500/60 dark:hover:bg-amber-500/5 transition-colors cursor-pointer ${
+                              !notification.is_read ? 'bg-amber-50/80 dark:bg-amber-500/80 dark:bg-amber-500/10' : ''
                             }`}
                             onClick={() => handleNotificationClick(notification)}
                           >
@@ -242,21 +242,21 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-start justify-between gap-2">
                                   <h4 className={`font-semibold text-sm truncate ${
-                                    notification.is_read ? 'text-slate-800 dark:text-foreground' : 'text-amber-600 dark:text-amber-400'
+                                    notification.is_read ? 'text-slate-800 dark:text-foreground dark:text-foreground' : 'text-amber-600 dark:text-amber-400 dark:text-amber-400'
                                   }`}>
                                     {notification.title}
                                   </h4>
-                                  <span className="text-xs text-slate-400 dark:text-muted-foreground whitespace-nowrap shrink-0">
+                                  <span className="text-xs text-slate-400 dark:text-muted-foreground dark:text-muted-foreground whitespace-nowrap shrink-0">
                                     {formatTime(notification.created_at)}
                                   </span>
                                 </div>
-                                <p className="text-slate-500 dark:text-muted-foreground text-sm mt-1 line-clamp-2">
+                                <p className="text-muted-foreground dark:text-muted-foreground text-sm mt-1 line-clamp-2">
                                   {notification.message}
                                 </p>
 
                                 {/* Action indicator */}
                                 {notification.action_url && (
-                                  <div className="flex items-center gap-1 mt-2 text-amber-600 dark:text-amber-400 text-xs">
+                                  <div className="flex items-center gap-1 mt-2 text-amber-600 dark:text-amber-400 dark:text-amber-400 text-xs">
                                     <ExternalLink className="w-3 h-3" />
                                     <span>{language === "ar" ? "اضغط للعرض" : "Click to view"}</span>
                                     <ChevronRight className="w-3 h-3 rtl:-scale-x-100" />
@@ -270,7 +270,7 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                                   e.stopPropagation();
                                   deleteNotification(notification.id);
                                 }}
-                                className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-all"
+                                className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 dark:text-muted-foreground hover:text-red-600 dark:hover:text-red-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 dark:hover:bg-red-500/10 rounded-lg transition-all"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -288,13 +288,13 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
                 </div>
 
                 {/* Footer */}
-                <div className="px-4 py-3 border-t border-amber-100 dark:border-amber-500/20 bg-amber-50/40 dark:bg-amber-500/5">
+                <div className="px-4 py-3 border-t border-amber-100 dark:border-amber-500/20 bg-amber-50/40 dark:bg-amber-500/40 dark:bg-amber-500/5">
                   <button
                     onClick={() => {
                       setIsOpen(false);
                       onNavigate('notifications');
                     }}
-                    className="w-full py-2 text-center text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 text-sm font-medium bg-amber-50/50 dark:bg-amber-500/10 hover:bg-amber-100/60 dark:hover:bg-amber-500/20 rounded-lg transition-colors"
+                    className="w-full py-2 text-center text-amber-600 dark:text-amber-400 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-400 dark:hover:text-amber-300 text-sm font-medium bg-amber-50/50 dark:bg-amber-500/50 dark:bg-amber-500/10 hover:bg-amber-100/60 dark:hover:bg-amber-500/60 dark:hover:bg-amber-500/20 rounded-lg transition-colors"
                   >
                     {language === "ar" ? "عرض كل الإشعارات" : "View all notifications"}
                   </button>

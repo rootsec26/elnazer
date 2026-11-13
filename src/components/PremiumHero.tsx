@@ -244,12 +244,12 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
               </h1>
 
               {/* Elegant Arabic Tag Badge */}
-              <span className="text-xl md:text-2xl font-bold text-amber-900/60 dark:text-amber-200/60 font-serif border-r-2 border-amber-300/60 pr-3 mr-2">
+              <span className="text-xl md:text-2xl font-bold text-amber-900/60 dark:text-amber-300/60 dark:text-amber-200/60 font-serif border-r-2 border-amber-300/60 dark:border-amber-500/60 pr-3 mr-2">
                 الناظر
               </span>
             </div>
 
-            <p className="text-xs font-semibold text-amber-900/60 dark:text-amber-200/60 tracking-wider uppercase">
+            <p className="text-xs font-semibold text-amber-900/60 dark:text-amber-300/60 dark:text-amber-200/60 tracking-wider uppercase">
               {language === "ar" ? "منصة تعلم متميزة" : "Premium Learning Platform"}
             </p>
           </div>
@@ -261,7 +261,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
           {/* INNER CARD WITH GLASSMORPHISM & LIGHT SHINE */}
           <div className="w-full h-full bg-gradient-to-br from-amber-100/90 via-amber-50/80 to-yellow-100/90 dark:from-amber-950/50 dark:via-[#2b2013]/80 dark:to-amber-950/40 backdrop-blur-md rounded-[22px] p-6 md:p-8 flex items-center gap-5 relative overflow-hidden min-h-[230px] dark:border dark:border-amber-500/20">
             {/* Background Decorative Gloss/Shine */}
-            <div className="absolute -top-12 -left-12 w-32 h-32 bg-white/40 dark:bg-white/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute -top-12 -left-12 w-32 h-32 bg-card/40 dark:bg-white/10 rounded-full blur-2xl pointer-events-none" />
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent opacity-60 pointer-events-none" />
 
             {/* 1. Golden 3D Lock Visual */}
@@ -273,11 +273,11 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
             {/* 2. Text & Locked Badge */}
             <div className="w-2/3 space-y-2.5 relative z-10">
-              <h2 className="text-2xl md:text-3xl font-black text-amber-950 dark:text-amber-100 tracking-tight leading-none">
+              <h2 className="text-2xl md:text-3xl font-black text-amber-950 dark:text-amber-300 dark:text-amber-100 tracking-tight leading-none">
                 {language === "ar" ? "الغرفة السرية" : "Secret Room"}
               </h2>
 
-              <p className="text-xs font-medium text-amber-900/80 dark:text-amber-200/80 leading-relaxed">
+              <p className="text-xs font-medium text-amber-900/80 dark:text-amber-300/80 dark:text-amber-200/80 leading-relaxed">
                 {language === "ar" ? "محتوى حصري — أدخل رمز الدخول وكلمة المرور للدخول" : "Exclusive Content — Enter access code and password to enter"}
               </p>
 
@@ -285,7 +285,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
               <div className="pt-1">
                 <button
                   type="button"
-                  className="bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-500 hover:to-amber-600 text-amber-950 font-extrabold px-4 py-2 rounded-xl text-xs shadow-md shadow-amber-500/20 border border-amber-300/80 flex items-center gap-1.5 transition-all active:scale-95"
+                  className="bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-500 hover:to-amber-600 text-amber-950 dark:text-amber-300 font-extrabold px-4 py-2 rounded-xl text-xs shadow-md shadow-amber-500/20 border border-amber-300/80 dark:border-amber-500/80 flex items-center gap-1.5 transition-all active:scale-95"
                 >
                   <Lock className="h-3.5 w-3.5" />
                   <span className="tracking-wider uppercase text-[11px]">
@@ -298,12 +298,14 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
           </div>
         </div>
 
-        {/* RIGHT: Pure Image (NO WHITE BACKGROUND DIV, NO WRAPPERS) */}
+        {/* RIGHT: Pure Image — light mode blends into the page, dark mode
+            gets a warm "photo print" mat so it doesn't turn into a dark ghost
+            (mix-blend-multiply fades it) or a white box (normal blend). */}
         <div className="w-full lg:w-[55%] flex justify-center lg:justify-end items-center bg-transparent border-none p-0 shadow-none">
           <img
             src="/ChatGPT Image Aug 1, 2026, 10_07_44 PM.png"
             alt={language === "ar" ? "لابتوب مستر محمد عبد النبي" : "Mr. Mohamed Abdelnaby Laptop Showcase"}
-            className="w-full max-w-2xl h-auto max-h-[280px] sm:max-h-[450px] object-contain mix-blend-multiply dark:mix-blend-multiply dark:brightness-125 dark:saturate-125 bg-transparent border-none outline-none shadow-none"
+            className="w-full max-w-2xl h-auto max-h-[280px] sm:max-h-[450px] object-contain mix-blend-multiply dark:mix-blend-normal dark:bg-[#f5efe4] dark:p-3 sm:dark:p-5 dark:rounded-[28px] dark:shadow-[0_20px_60px_rgba(0,0,0,0.5)] dark:ring-1 dark:ring-amber-500/20 bg-transparent border-none outline-none shadow-none"
           />
         </div>
       </motion.div>
@@ -333,7 +335,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
               {/* Close */}
               <button
                 onClick={() => setShowLockScreen(false)}
-                className="absolute right-4 top-4 z-10 rounded-full border border-white/10 bg-white/5 p-1.5 text-amber-200/70 transition-colors hover:bg-white/10 hover:text-white"
+                className="absolute right-4 top-4 z-10 rounded-full border border-white/10 bg-white/5 p-1.5 text-amber-200/70 dark:text-amber-300/70 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -345,10 +347,10 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                     transition={{ duration: 2.2, repeat: Infinity }}
                     className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-amber-400/50 bg-gradient-to-br from-amber-400/20 to-amber-500/5"
                   >
-                    <Lock className="h-9 w-9 text-amber-300" />
+                    <Lock className="h-9 w-9 text-amber-300 dark:text-amber-300" />
                   </motion.div>
-                  <h2 className="mb-1 text-2xl font-black tracking-tight text-amber-50">{language === "ar" ? "الغرفة السرية" : "Secret Room"}</h2>
-                  <p className="text-sm text-amber-200/60">
+                  <h2 className="mb-1 text-2xl font-black tracking-tight text-amber-50 dark:text-amber-300">{language === "ar" ? "الغرفة السرية" : "Secret Room"}</h2>
+                  <p className="text-sm text-amber-200/60 dark:text-amber-300/60">
                     {gradeId ? (language === "ar" ? `مخصصة لـ ${gradeLabel}` : `Gated for ${gradeLabel}`) : (language === "ar" ? 'اختار سنتك الدراسية أولاً' : 'Please select your academic year first')}
                   </p>
                 </div>
@@ -356,37 +358,37 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 {gradeId ? (
                   <form onSubmit={handleValidate} className="space-y-4">
                     <div>
-                      <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-amber-200/70">
+                      <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-amber-200/70 dark:text-amber-300/70">
                         {language === "ar" ? "رمز الدخول الشخصي" : "Personal Access Code"}
                       </label>
                       <div className="relative">
-                        <Key className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-200/40" />
+                        <Key className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-200/40 dark:text-amber-300/40" />
                         <input
                           type="text"
                           placeholder="SR-XX-XXXXXXXX"
                           value={accessCode}
                           onChange={e => { setAccessCode(e.target.value.toUpperCase()); setError(''); }}
-                          className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-4 font-mono text-sm text-amber-50 placeholder-amber-200/30 backdrop-blur-sm transition-colors focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
+                          className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-4 font-mono text-sm text-amber-50 dark:text-amber-300 placeholder-amber-200/30 backdrop-blur-sm transition-colors focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
                           autoComplete="off" spellCheck={false}
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-amber-200/70">
+                      <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-amber-200/70 dark:text-amber-300/70">
                         {language === "ar" ? "كلمة مرور الغرفة" : "Room Password"}
                       </label>
                       <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-200/40" />
+                        <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-200/40 dark:text-amber-300/40" />
                         <input
                           type={showPassword ? 'text' : 'password'}
                           placeholder={language === "ar" ? "أدخل كلمة المرور" : "Enter password"}
                           value={password}
                           onChange={e => { setPassword(e.target.value); setError(''); }}
-                          className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-10 text-sm text-amber-50 placeholder-amber-200/30 backdrop-blur-sm transition-colors focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
+                          className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-10 text-sm text-amber-50 dark:text-amber-300 placeholder-amber-200/30 backdrop-blur-sm transition-colors focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
                         />
                         <button type="button" onClick={() => setShowPassword(v => !v)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-amber-200/50 transition-colors hover:text-amber-100">
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-amber-200/50 dark:text-amber-300/50 transition-colors hover:text-amber-100 dark:hover:text-amber-300">
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
@@ -395,7 +397,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                     <AnimatePresence>
                       {error && (
                         <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                          className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-center text-sm text-red-400">
+                          className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-center text-sm text-red-400 dark:text-red-300">
                           {error}
                         </motion.div>
                       )}
@@ -417,9 +419,9 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                       )}
                     </motion.button>
 
-                    <p className="text-center text-xs text-amber-200/50">
+                    <p className="text-center text-xs text-amber-200/50 dark:text-amber-300/50">
                       {language === "ar" ? "لا تملك رمزاً؟" : "Don't have a code?"}{' '}
-                      <span className="cursor-pointer font-semibold text-amber-400 hover:underline">
+                      <span className="cursor-pointer font-semibold text-amber-400 dark:text-amber-300 hover:underline">
                         {language === "ar" ? "كلم معلمك للحصول على رمز الدخول" : "Contact your teacher to get your access code"}
                       </span>
                     </p>
@@ -427,7 +429,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 ) : (
                   <div className="space-y-4 text-center">
                     <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4">
-                      <p className="text-sm text-red-400">{language === "ar" ? "اختار سنتك الدراسية في إعدادات حسابك أولاً" : "Please select your academic year in your profile settings first"}</p>
+                      <p className="text-sm text-red-400 dark:text-red-300">{language === "ar" ? "اختار سنتك الدراسية في إعدادات حسابك أولاً" : "Please select your academic year in your profile settings first"}</p>
                     </div>
                     <button onClick={() => setShowLockScreen(false)}
                       className="w-full rounded-xl bg-white/10 py-3 text-white transition-colors hover:bg-white/15">

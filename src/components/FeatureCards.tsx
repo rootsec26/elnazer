@@ -18,7 +18,7 @@ export const FeatureCards = () => {
       title: t("features.videoTitle"),
       subtitle: t("features.videoSub"),
       icon: "🎥",
-      iconBg: "bg-rose-50 dark:bg-rose-500/10",
+      iconBg: "bg-rose-50 dark:bg-rose-500/10 dark:bg-rose-500/10",
       btnBg: "bg-[#FF4757]",
       textColor: "text-[#FF4757] dark:text-rose-400",
       glow: "group-hover:shadow-rose-200/60",
@@ -29,7 +29,7 @@ export const FeatureCards = () => {
       title: t("features.filesTitle"),
       subtitle: t("features.filesSub"),
       icon: "📄",
-      iconBg: "bg-blue-50 dark:bg-blue-500/10",
+      iconBg: "bg-blue-50 dark:bg-blue-500/10 dark:bg-blue-500/10",
       btnBg: "bg-[#1E66F5]",
       textColor: "text-[#1E66F5] dark:text-blue-400",
       glow: "group-hover:shadow-blue-200/60",
@@ -40,7 +40,7 @@ export const FeatureCards = () => {
       title: t("features.quizzesTitle"),
       subtitle: t("features.quizzesSub"),
       icon: "📋",
-      iconBg: "bg-emerald-50 dark:bg-emerald-500/10",
+      iconBg: "bg-emerald-50 dark:bg-emerald-500/10 dark:bg-emerald-500/10",
       btnBg: "bg-[#00B894]",
       textColor: "text-[#00B894] dark:text-emerald-400",
       glow: "group-hover:shadow-emerald-200/60",
@@ -51,9 +51,9 @@ export const FeatureCards = () => {
       title: t("features.certsTitle"),
       subtitle: t("features.certsSub"),
       icon: "🎓",
-      iconBg: "bg-purple-50 dark:bg-purple-500/10",
+      iconBg: "bg-purple-50 dark:bg-purple-500/10 dark:bg-purple-500/10",
       btnBg: "bg-[#8E44AD]",
-      textColor: "text-[#8E44AD] dark:text-purple-400",
+      textColor: "text-[#8E44AD] dark:text-purple-300 dark:text-purple-400",
       glow: "group-hover:shadow-purple-200/60",
       route: "/profile",
     },
@@ -101,7 +101,7 @@ export const FeatureCards = () => {
             </motion.button>
           </div>
           <div className="relative">
-            <h3 className="text-sm sm:text-lg font-bold sm:font-extrabold text-foreground leading-tight group-hover:text-slate-800 dark:group-hover:text-foreground">
+            <h3 className="text-sm sm:text-lg font-bold sm:font-extrabold text-foreground leading-tight group-hover:text-slate-800 dark:group-hover:text-foreground dark:group-hover:text-foreground">
               {card.title}
             </h3>
             <p className={`text-[10px] sm:text-xs font-bold ${card.textColor} mt-0.5 sm:mt-1`}>

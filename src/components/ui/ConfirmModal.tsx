@@ -36,32 +36,32 @@ export function ConfirmModal({
           <div
             className={`p-2 rounded-xl ${
               variant === "danger"
-                ? "bg-red-100 dark:bg-red-900/30"
-                : "bg-amber-100 dark:bg-amber-900/30"
+                ? "bg-red-100 dark:bg-red-500/15 dark:bg-red-900/30"
+                : "bg-amber-100 dark:bg-amber-500/15 dark:bg-amber-900/30"
             }`}
           >
             <AlertTriangle
               className={`w-5 h-5 ${
                 variant === "danger"
-                  ? "text-red-600 dark:text-red-400"
-                  : "text-amber-600 dark:text-amber-400"
+                  ? "text-red-600 dark:text-red-400 dark:text-red-400"
+                  : "text-amber-600 dark:text-amber-400 dark:text-amber-400"
               }`}
             />
           </div>
           <h2
             id="confirm-modal-title"
-            className="text-lg font-bold text-gray-900 dark:text-white"
+            className="text-lg font-bold text-gray-900 dark:text-foreground dark:text-white"
           >
             {title}
           </h2>
         </div>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
+        <p className="text-sm text-gray-600 dark:text-muted-foreground dark:text-gray-400 mb-6 leading-relaxed">
           {message}
         </p>
         <div className="flex gap-3 justify-end">
           <button
             onClick={onCancel}
-            className="px-4 py-2 text-sm font-semibold rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="px-4 py-2 text-sm font-semibold rounded-lg border border-gray-300 dark:border-white/15 dark:border-gray-600 text-gray-700 dark:text-muted-foreground dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-muted dark:hover:bg-gray-700 transition-colors"
           >
             {cancelLabel}
           </button>

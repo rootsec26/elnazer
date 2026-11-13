@@ -36,7 +36,7 @@ export const TrackedLink: React.FC<TrackedLinkProps> = ({
       target={target}
       rel={target === "_blank" ? "noopener noreferrer" : undefined}
       onClick={handleClick}
-      className={`inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 transition-colors ${className}`}
+      className={`inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors ${className}`}
     >
       {children}
       {target === "_blank" && <ExternalLink size={14} />}

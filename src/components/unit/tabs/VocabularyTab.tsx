@@ -152,13 +152,13 @@ export default function VocabularyTab({ unitId }: VocabularyTabProps) {
               <BookOpen className="h-16 w-16 text-white" />
             </div>
           </div>
-          <h3 className="text-3xl font-bold text-gray-800 dark:text-white mb-3">
+          <h3 className="text-3xl font-bold text-gray-800 dark:text-foreground dark:text-white mb-3">
             📚 Vocabulary Coming Soon
           </h3>
           <p className="text-lg text-muted-foreground max-w-md mb-6 leading-relaxed">
             Key words and terms with pronunciation will be added here to help you learn effectively!
           </p>
-          <div className="flex items-center gap-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-5 py-3 rounded-full font-medium">
+          <div className="flex items-center gap-2 bg-green-100 dark:bg-green-500/15 dark:bg-green-900/30 text-green-700 dark:text-green-400 dark:text-green-300 px-5 py-3 rounded-full font-medium">
             <Sparkles className="h-5 w-5 animate-bounce" />
             <span>Stay tuned for updates!</span>
           </div>
@@ -174,7 +174,7 @@ export default function VocabularyTab({ unitId }: VocabularyTabProps) {
               {isSuperAdmin && (
                 <button
                   onClick={() => handleDeleteWord(word.id)}
-                  className="absolute top-3 right-3 p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors z-10"
+                  className="absolute top-3 right-3 p-2 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 dark:hover:bg-red-900/20 rounded-lg transition-colors z-10"
                   title="Delete word"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -182,24 +182,24 @@ export default function VocabularyTab({ unitId }: VocabularyTabProps) {
               )}
 
               {/* Word Number */}
-              <div className="absolute top-3 left-3 w-7 h-7 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full flex items-center justify-center text-xs font-bold">
+              <div className="absolute top-3 left-3 w-7 h-7 bg-green-100 dark:bg-green-500/15 dark:bg-green-900/30 text-green-700 dark:text-green-400 dark:text-green-300 rounded-full flex items-center justify-center text-xs font-bold">
                 {index + 1}
               </div>
 
               <div className="pt-6">
                 {/* Word */}
                 <div className="flex items-center gap-2 mb-3">
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-foreground dark:text-white">
                     {word.word}
                   </h3>
                   {word.phonetic && (
-                    <span className="text-sm text-slate-500 dark:text-slate-400 italic">
+                    <span className="text-sm text-muted-foreground dark:text-slate-400 italic">
                       /{word.phonetic}/
                     </span>
                   )}
                   <button
                     onClick={() => speakWord(word.word)}
-                    className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors"
+                    className="p-1.5 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-500/10 dark:hover:bg-green-900/20 rounded-lg transition-colors"
                     title="Listen to pronunciation"
                   >
                     <Volume2 className="w-4 h-4" />
@@ -208,15 +208,15 @@ export default function VocabularyTab({ unitId }: VocabularyTabProps) {
 
                 {/* Arabic Meaning */}
                 <div className="mb-2">
-                  <span className="text-base font-medium text-green-700 dark:text-green-400" dir="rtl">
+                  <span className="text-base font-medium text-green-700 dark:text-green-400 dark:text-green-400" dir="rtl">
                     {word.meaning_arabic}
                   </span>
                 </div>
 
                 {/* Example Sentence */}
                 {word.example_sentence && (
-                  <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <p className="text-sm text-slate-600 dark:text-slate-400 italic leading-relaxed">
+                  <div className="mt-2 pt-2 border-t border-slate-100 dark:border-border dark:border-slate-800">
+                    <p className="text-sm text-slate-600 dark:text-muted-foreground dark:text-slate-400 italic leading-relaxed">
                       "{word.example_sentence}"
                     </p>
                   </div>
@@ -230,20 +230,20 @@ export default function VocabularyTab({ unitId }: VocabularyTabProps) {
       {/* Add Word Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/50 dark:bg-brand-navy/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+          <div className="bg-card dark:bg-slate-900 rounded-xl max-w-md w-full p-6 shadow-2xl border border-border dark:border-slate-700">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Add New Word</h3>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-foreground dark:text-white">Add New Word</h3>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                className="p-2 hover:bg-muted dark:hover:bg-slate-800 rounded-lg text-muted-foreground dark:text-slate-400 hover:text-slate-700 dark:hover:text-muted-foreground dark:hover:text-slate-200 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleAddWord} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  English Word <span className="text-red-500">*</span>
+                <label className="block text-sm font-medium text-slate-700 dark:text-muted-foreground dark:text-slate-300 mb-1">
+                  English Word <span className="text-red-500 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -256,8 +256,8 @@ export default function VocabularyTab({ unitId }: VocabularyTabProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Arabic Meaning <span className="text-red-500">*</span>
+                <label className="block text-sm font-medium text-slate-700 dark:text-muted-foreground dark:text-slate-300 mb-1">
+                  Arabic Meaning <span className="text-red-500 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -270,8 +270,8 @@ export default function VocabularyTab({ unitId }: VocabularyTabProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Phonetic <span className="text-slate-400">(Optional)</span>
+                <label className="block text-sm font-medium text-slate-700 dark:text-muted-foreground dark:text-slate-300 mb-1">
+                  Phonetic <span className="text-slate-400 dark:text-muted-foreground">(Optional)</span>
                 </label>
                 <input
                   type="text"
@@ -283,8 +283,8 @@ export default function VocabularyTab({ unitId }: VocabularyTabProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Example Sentence <span className="text-slate-400">(Optional)</span>
+                <label className="block text-sm font-medium text-slate-700 dark:text-muted-foreground dark:text-slate-300 mb-1">
+                  Example Sentence <span className="text-slate-400 dark:text-muted-foreground">(Optional)</span>
                 </label>
                 <textarea
                   value={newWord.example_sentence}
@@ -299,7 +299,7 @@ export default function VocabularyTab({ unitId }: VocabularyTabProps) {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
+                  className="flex-1 px-4 py-2 border border-slate-300 dark:border-white/15 dark:border-slate-600 rounded-lg hover:bg-muted dark:hover:bg-slate-800 text-slate-700 dark:text-muted-foreground dark:text-slate-300 font-medium"
                 >
                   Cancel
                 </button>

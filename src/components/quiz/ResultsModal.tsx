@@ -57,14 +57,14 @@ export function ResultsModal({
   if (!canShowResults) {
     return (
       <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-        <div className="bg-white dark:bg-[#070A0F] rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.4)] max-w-md w-full border border-gray-200 dark:border-white/[0.08] p-8 text-center">
-          <div className="w-20 h-20 bg-amber-100 dark:bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Clock className="w-10 h-10 text-amber-500 dark:text-amber-400" />
+        <div className="bg-card dark:bg-[#070A0F] rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.4)] max-w-md w-full border border-gray-200 dark:border-border dark:border-white/[0.08] p-8 text-center">
+          <div className="w-20 h-20 bg-amber-100 dark:bg-amber-500/15 dark:bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Clock className="w-10 h-10 text-amber-500 dark:text-amber-400 dark:text-amber-400" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-foreground dark:text-white mb-3">
             Results Not Available Yet
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">
+          <p className="text-gray-600 dark:text-muted-foreground dark:text-gray-400 mb-6">
             {displaySettings?.results_visibility_mode === "delayed" && displaySettings?.results_visible_at
               ? `Results will be available on ${new Date(displaySettings.results_visible_at).toLocaleDateString("en-US", {
                   weekday: "long",
@@ -97,14 +97,14 @@ export function ResultsModal({
 
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-[#070A0F] rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.4)] max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200 dark:border-white/[0.08]">
+      <div className="bg-card dark:bg-[#070A0F] rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.4)] max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200 dark:border-border dark:border-white/[0.08]">
         {/* Header */}
-        <div className="p-6 border-b border-gray-200 dark:border-white/[0.06]">
+        <div className="p-6 border-b border-gray-200 dark:border-border dark:border-white/[0.06]">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Quiz Results</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-foreground dark:text-white">Quiz Results</h2>
             <button
               onClick={onClose}
-              className="p-2 text-gray-500 hover:text-gold rounded-lg hover:bg-white/5 dark:hover:bg-white/5 transition-all duration-300"
+              className="p-2 text-gray-500 dark:text-muted-foreground hover:text-gold rounded-lg hover:bg-white/5 dark:hover:bg-white/5 transition-all duration-300"
             >
               <X className="w-5 h-5" />
             </button>
@@ -120,8 +120,8 @@ export function ResultsModal({
                 inline-flex items-center gap-2 px-6 py-3 rounded-full text-lg font-bold
                 ${
                   passed
-                    ? "bg-green-100 dark:bg-emerald-500/10 text-green-700 dark:text-emerald-400 border border-green-200 dark:border-emerald-500/30"
-                    : "bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/30"
+                    ? "bg-green-100 dark:bg-green-500/15 dark:bg-emerald-500/10 text-green-700 dark:text-green-400 dark:text-emerald-400 border border-green-200 dark:border-green-500/30 dark:border-emerald-500/30"
+                    : "bg-red-100 dark:bg-red-500/15 dark:bg-red-500/10 text-red-700 dark:text-red-400 dark:text-red-400 border border-red-200 dark:border-red-500/30 dark:border-red-500/30"
                 }
               `}
             >
@@ -137,34 +137,34 @@ export function ResultsModal({
           {/* Stats Grid */}
           {showScoreOnly || !showFullAnswers ? (
             <div className="flex justify-center mb-8">
-              <div className="text-center p-6 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
+              <div className="text-center p-6 bg-gray-50 dark:bg-muted dark:bg-card/[0.03] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06]">
                 <Star className="w-8 h-8 text-gold mx-auto mb-3" />
-                <div className="text-5xl font-bold text-gray-900 dark:text-white">{percentage}%</div>
-                <div className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                <div className="text-5xl font-bold text-gray-900 dark:text-foreground dark:text-white">{percentage}%</div>
+                <div className="text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-400 mt-2">
                   {score} / {totalQuestions} correct
                 </div>
               </div>
             </div>
           ) : (
             <div className="grid grid-cols-3 gap-4 mb-8">
-              <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
+              <div className="text-center p-4 bg-gray-50 dark:bg-muted dark:bg-card/[0.03] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06]">
                 <Star className="w-6 h-6 text-gold mx-auto mb-2" />
-                <div className="text-3xl font-bold text-gray-900 dark:text-white">{percentage}%</div>
-                <div className="text-sm text-gray-500 dark:text-gray-400">Accuracy</div>
+                <div className="text-3xl font-bold text-gray-900 dark:text-foreground dark:text-white">{percentage}%</div>
+                <div className="text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-400">Accuracy</div>
               </div>
-              <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
+              <div className="text-center p-4 bg-gray-50 dark:bg-muted dark:bg-card/[0.03] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06]">
                 <Target className="w-6 h-6 text-gold mx-auto mb-2" />
-                <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                <div className="text-3xl font-bold text-gray-900 dark:text-foreground dark:text-white">
                   {score}/{totalQuestions}
                 </div>
-                <div className="text-sm text-gray-500 dark:text-gray-400">Score</div>
+                <div className="text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-400">Score</div>
               </div>
-              <div className="text-center p-4 bg-gray-50 dark:bg-white/[0.03] rounded-xl border border-gray-200 dark:border-white/[0.06]">
+              <div className="text-center p-4 bg-gray-50 dark:bg-muted dark:bg-card/[0.03] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06]">
                 <Clock className="w-6 h-6 text-gold mx-auto mb-2" />
-                <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                <div className="text-3xl font-bold text-gray-900 dark:text-foreground dark:text-white">
                   {minutes}:{String(seconds).padStart(2, "0")}
                 </div>
-                <div className="text-sm text-gray-500 dark:text-gray-400">Time Taken</div>
+                <div className="text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-400">Time Taken</div>
               </div>
             </div>
           )}
@@ -172,7 +172,7 @@ export function ResultsModal({
           {/* Answer Review */}
           {!showScoreOnly && showFullAnswers && (
           <div className="space-y-3">
-            <h3 className="font-semibold text-gray-700 dark:text-gray-300 mb-3">Answer Review</h3>
+            <h3 className="font-semibold text-gray-700 dark:text-muted-foreground dark:text-gray-300 mb-3">Answer Review</h3>
             {detailedResults.map((result, index) => (
               <div
                 key={result.questionId}
@@ -180,24 +180,24 @@ export function ResultsModal({
                   p-4 rounded-xl border
                   ${
                     result.isCorrect
-                      ? "bg-green-50 dark:bg-emerald-500/10 border-green-200 dark:border-emerald-500/30"
-                      : "bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30"
+                      ? "bg-green-50 dark:bg-green-500/10 dark:bg-emerald-500/10 border-green-200 dark:border-green-500/30 dark:border-emerald-500/30"
+                      : "bg-red-50 dark:bg-red-500/10 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 dark:border-red-500/30"
                   }
                 `}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-sm font-semibold text-gray-600 dark:text-gray-400">
+                      <span className="text-sm font-semibold text-gray-600 dark:text-muted-foreground dark:text-gray-400">
                         Q{index + 1}
                       </span>
                       {result.isCorrect ? (
-                        <span className="text-xs font-bold text-green-600 dark:text-emerald-400">Correct</span>
+                        <span className="text-xs font-bold text-green-600 dark:text-green-400 dark:text-emerald-400">Correct</span>
                       ) : (
-                        <span className="text-xs font-bold text-red-600 dark:text-red-400">Incorrect</span>
+                        <span className="text-xs font-bold text-red-600 dark:text-red-400 dark:text-red-400">Incorrect</span>
                       )}
                     </div>
-                    <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-2">
+                    <p className="text-sm text-gray-700 dark:text-muted-foreground dark:text-gray-300 line-clamp-2">
                       {result.questionText}
                     </p>
                     {result.image_url && (
@@ -211,11 +211,11 @@ export function ResultsModal({
                     )}
                     {!result.isCorrect && (
                       <div className="mt-2 text-xs space-y-1">
-                        <div className="text-red-600 dark:text-red-400">
+                        <div className="text-red-600 dark:text-red-400 dark:text-red-400">
                           Your answer: {result.userAnswer !== undefined ? result.options[result.userAnswer] : "No answer"}
                         </div>
                         {result.correctAnswer !== undefined && (
-                          <div className="text-green-600 dark:text-emerald-400">
+                          <div className="text-green-600 dark:text-green-400 dark:text-emerald-400">
                             Correct answer: {result.options[result.correctAnswer]}
                           </div>
                         )}
@@ -242,7 +242,7 @@ export function ResultsModal({
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-gray-200 dark:border-white/[0.06]">
+        <div className="p-6 border-t border-gray-200 dark:border-border dark:border-white/[0.06]">
           <button
             onClick={onClose}
             className="w-full py-3 bg-gradient-to-br from-gold to-gold-light text-brand-navy dark:text-brand-black font-semibold rounded-lg hover:from-gold-light hover:to-gold hover:shadow-[0_0_25px_rgba(226,183,85,0.4)] hover:-translate-y-0.5 transition-all duration-300"

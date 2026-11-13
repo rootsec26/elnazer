@@ -491,14 +491,14 @@ export function HonorRoll() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
             <Trophy className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-800">
+            <h2 className="text-xl font-bold text-slate-800 dark:text-foreground">
               Honor Roll
             </h2>
-            <p className="text-sm text-slate-400 mt-0.5">
+            <p className="text-sm text-slate-400 dark:text-muted-foreground mt-0.5">
               Honor Roll Hub — Quiz leaderboard &amp; digital certificates
             </p>
           </div>
@@ -506,17 +506,17 @@ export function HonorRoll() {
       </div>
 
       {/* Controls */}
-      <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+      <div className="bg-card rounded-2xl p-5 border border-slate-100 dark:border-border shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Quiz selector */}
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1.5">
+            <label className="block text-xs font-medium text-muted-foreground mb-1.5">
               Select Quiz
             </label>
             <select
               value={selectedQuizId}
               onChange={(e) => setSelectedQuizId(e.target.value)}
-              className="appearance-none w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
+              className="appearance-none w-full text-sm px-3 py-2.5 rounded-xl border border-border bg-card text-slate-700 dark:text-muted-foreground hover:border-purple-300 dark:hover:border-purple-500/40 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
             >
               <option value="">-- Select a Quiz --</option>
               {quizzes.map((q) => (
@@ -529,7 +529,7 @@ export function HonorRoll() {
 
           {/* Top N selector */}
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1.5">
+            <label className="block text-xs font-medium text-muted-foreground mb-1.5">
               Top N
             </label>
             <div className="flex gap-2">
@@ -540,7 +540,7 @@ export function HonorRoll() {
                   className={`flex-1 px-3 py-2.5 text-sm font-medium rounded-xl border transition-all ${
                     topN === n
                       ? "bg-purple-600 text-white border-purple-600 shadow-sm"
-                      : "bg-white text-slate-500 border-slate-200 hover:border-purple-300 hover:text-purple-600"
+                      : "bg-card text-muted-foreground border-border hover:border-purple-300 dark:hover:border-purple-500/40 hover:text-purple-600 dark:hover:text-purple-400"
                   }`}
                 >
                   {n}
@@ -554,7 +554,7 @@ export function HonorRoll() {
             <button
               onClick={loadLeaderboard}
               disabled={!selectedQuizId || loading}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 disabled:opacity-50 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-muted-foreground bg-slate-50 dark:bg-muted border border-border rounded-xl hover:bg-muted disabled:opacity-50 transition-colors"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
               Refresh
@@ -565,36 +565,36 @@ export function HonorRoll() {
 
       {/* Content */}
       {!selectedQuizId ? (
-        <div className="text-center py-20 text-slate-400">
-          <Search className="w-16 h-16 mx-auto mb-4 text-slate-300" />
+        <div className="text-center py-20 text-slate-400 dark:text-muted-foreground">
+          <Search className="w-16 h-16 mx-auto mb-4 text-slate-300 dark:text-slate-200" />
           <p className="text-lg font-medium">Select a quiz to view the honor roll</p>
         </div>
       ) : loading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-2 border-purple-200 border-t-purple-600" />
+          <div className="animate-spin rounded-full h-12 w-12 border-2 border-purple-200 dark:border-purple-500/30 border-t-purple-600" />
         </div>
       ) : students.length === 0 ? (
-        <div className="text-center py-20 text-slate-400">
-          <Users className="w-16 h-16 mx-auto mb-4 text-slate-300" />
+        <div className="text-center py-20 text-slate-400 dark:text-muted-foreground">
+          <Users className="w-16 h-16 mx-auto mb-4 text-slate-300 dark:text-slate-200" />
           <p className="text-lg font-medium">No submissions found for this quiz yet</p>
-          <p className="text-sm mt-2 text-slate-400">
+          <p className="text-sm mt-2 text-slate-400 dark:text-muted-foreground">
             Once students take the quiz, results will appear here
           </p>
         </div>
       ) : (
         <>
           {/* Leaderboard Banner Preview */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm" ref={bannerRef}>
+          <div className="bg-card rounded-2xl p-5 border border-slate-100 dark:border-border shadow-sm" ref={bannerRef}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-slate-600 flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-purple-500" />
+              <h3 className="text-sm font-semibold text-slate-600 dark:text-muted-foreground flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-purple-500 dark:text-purple-400" />
                 Leaderboard Preview
               </h3>
               <div className="flex gap-2">
                 <button
                   onClick={handleDownloadPng}
                   disabled={generatingPng}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-500/15 disabled:opacity-50 transition-colors"
                 >
                   {generatingPng ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -606,7 +606,7 @@ export function HonorRoll() {
                 <button
                   onClick={handleIssueCertificates}
                   disabled={issuing}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-purple-600 bg-purple-50 border border-purple-200 rounded-lg hover:bg-purple-100 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/30 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-500/15 disabled:opacity-50 transition-colors"
                 >
                   {issuing ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -622,20 +622,20 @@ export function HonorRoll() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100">
-                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-slate-500 w-12">#</th>
-                    <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500">Student</th>
-                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-slate-500">Score</th>
-                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-slate-500">Grade</th>
-                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-slate-500">Time</th>
-                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-slate-500">Certificate</th>
+                  <tr className="border-b border-slate-100 dark:border-border">
+                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-muted-foreground w-12">#</th>
+                    <th className="text-left px-3 py-2.5 text-xs font-semibold text-muted-foreground">Student</th>
+                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-muted-foreground">Score</th>
+                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-muted-foreground">Grade</th>
+                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-muted-foreground">Time</th>
+                    <th className="text-center px-3 py-2.5 text-xs font-semibold text-muted-foreground">Certificate</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-border">
                   {students.map((s, i) => {
                     const isIssued = issuedIds.has(s.user_id);
                     return (
-                      <tr key={s.user_id} className="hover:bg-slate-50 transition-colors">
+                      <tr key={s.user_id} className="hover:bg-slate-50 dark:hover:bg-muted transition-colors">
                         <td className="text-center px-3 py-3">
                           {i === 0 ? (
                             <span className="text-lg">🥇</span>
@@ -644,7 +644,7 @@ export function HonorRoll() {
                           ) : i === 2 ? (
                             <span className="text-lg">🥉</span>
                           ) : (
-                            <span className="text-sm text-slate-400">#{s.rank}</span>
+                            <span className="text-sm text-slate-400 dark:text-muted-foreground">#{s.rank}</span>
                           )}
                         </td>
                         <td className="px-3 py-3">
@@ -653,11 +653,11 @@ export function HonorRoll() {
                               {(s.name?.[0] || s.email?.[0] || "?").toUpperCase()}
                             </div>
                             <div>
-                              <p className="text-sm font-medium text-slate-700">
+                              <p className="text-sm font-medium text-slate-700 dark:text-muted-foreground">
                                 {s.name || s.email?.split("@")[0] || "Student"}
                               </p>
                               {s.academic_level && (
-                                <p className="text-[10px] text-slate-400">{isDeveloperEmail(s.email) ? 'Developer' : s.academic_level}</p>
+                                <p className="text-[10px] text-slate-400 dark:text-muted-foreground">{isDeveloperEmail(s.email) ? 'Developer' : s.academic_level}</p>
                               )}
                             </div>
                           </div>
@@ -666,15 +666,15 @@ export function HonorRoll() {
                           <span
                             className={`text-sm font-bold tabular-nums ${
                               s.percentage >= 90
-                                ? "text-emerald-600"
+                                ? "text-emerald-600 dark:text-emerald-400"
                                 : s.percentage >= 75
-                                  ? "text-amber-600"
-                                  : "text-red-500"
+                                  ? "text-amber-600 dark:text-amber-400"
+                                  : "text-red-500 dark:text-red-400"
                             }`}
                           >
                             {s.percentage}%
                           </span>
-                          <div className="w-20 h-1.5 bg-slate-100 rounded-full mx-auto mt-1 overflow-hidden">
+                          <div className="w-20 h-1.5 bg-muted rounded-full mx-auto mt-1 overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all ${
                                 s.percentage >= 90
@@ -687,10 +687,10 @@ export function HonorRoll() {
                             />
                           </div>
                         </td>
-                        <td className="text-center px-3 py-3 text-slate-500 text-sm">
+                        <td className="text-center px-3 py-3 text-muted-foreground text-sm">
                           {s.score}/{s.total_questions}
                         </td>
-                        <td className="text-center px-3 py-3 text-slate-500 text-sm">
+                        <td className="text-center px-3 py-3 text-muted-foreground text-sm">
                           <div className="flex items-center justify-center gap-1">
                             <Clock className="w-3 h-3" />
                             {formatTime(s.time_taken_seconds)}
@@ -698,14 +698,14 @@ export function HonorRoll() {
                         </td>
                         <td className="text-center px-3 py-3">
                           {isIssued ? (
-                            <span className="inline-flex items-center gap-1 text-xs text-emerald-600">
+                            <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
                               <FileCheck className="w-3.5 h-3.5" />
                               Issued
                             </span>
                           ) : (
                             <button
                               onClick={() => handleViewCertificate(s)}
-                              className="inline-flex items-center gap-1 text-xs text-purple-600 hover:text-purple-700 transition-colors"
+                              className="inline-flex items-center gap-1 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-400 transition-colors"
                             >
                               <Award className="w-3.5 h-3.5" />
                               View
@@ -722,7 +722,7 @@ export function HonorRoll() {
 
           {/* Issuance summary */}
           {issuedIds.size > 0 && (
-            <div className="flex items-center gap-2 px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-600 text-sm">
+            <div className="flex items-center gap-2 px-4 py-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-lg text-emerald-600 dark:text-emerald-400 text-sm">
               <CheckCircle className="w-4 h-4" />
               {issuedIds.size} digital certificate(s) issued successfully
             </div>
@@ -735,8 +735,8 @@ export function HonorRoll() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onClick={() => setShowCertModal(false)}>
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             {/* Certificate card */}
-            <div className="relative bg-white rounded-2xl border border-slate-200 shadow-xl p-1">
-              <div className="bg-gradient-to-br from-slate-50 to-white rounded-xl p-8 border border-slate-100 text-center">
+            <div className="relative bg-card rounded-2xl border border-border shadow-xl p-1">
+              <div className="bg-gradient-to-br from-slate-50 to-white dark:from-card dark:to-muted rounded-xl p-8 border border-slate-100 dark:border-border text-center">
                 {/* Decorative top */}
                 <div className="flex justify-center gap-2 mb-6">
                   {[...Array(5)].map((_, i) => (
@@ -745,37 +745,37 @@ export function HonorRoll() {
                 </div>
 
                 {/* Icon */}
-                <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-purple-50 border-2 border-purple-200 flex items-center justify-center">
-                  <Star className="w-10 h-10 text-purple-500" />
+                <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-purple-50 dark:bg-purple-500/10 border-2 border-purple-200 dark:border-purple-500/30 flex items-center justify-center">
+                  <Star className="w-10 h-10 text-purple-500 dark:text-purple-400" />
                 </div>
 
                 {/* Platform */}
-                <p className="text-sm text-purple-500 tracking-widest uppercase mb-2">Al-Nazir Platform</p>
+                <p className="text-sm text-purple-500 dark:text-purple-400 tracking-widest uppercase mb-2">Al-Nazir Platform</p>
 
                 {/* Title */}
-                <h3 className="text-2xl font-bold text-slate-800 mb-2">Certificate of Excellence</h3>
+                <h3 className="text-2xl font-bold text-slate-800 dark:text-foreground mb-2">Certificate of Excellence</h3>
 
                 {/* Body */}
-                <p className="text-slate-500 mb-1">This is proudly presented to</p>
-                <p className="text-3xl font-bold text-purple-600 mb-3">
+                <p className="text-muted-foreground mb-1">This is proudly presented to</p>
+                <p className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-3">
                   {selectedStudent.name || selectedStudent.email?.split("@")[0] || "Student"}
                 </p>
 
-                <p className="text-slate-500 mb-1">
+                <p className="text-muted-foreground mb-1">
                   for outstanding performance in
                 </p>
-                <p className="text-lg font-semibold text-slate-800 mb-4">
+                <p className="text-lg font-semibold text-slate-800 dark:text-foreground mb-4">
                   {selectedQuiz.title}
                 </p>
 
                 {/* Score */}
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 border border-emerald-200 rounded-full text-emerald-600 text-sm font-bold mb-6">
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-full text-emerald-600 dark:text-emerald-400 text-sm font-bold mb-6">
                   <Trophy className="w-4 h-4" />
                   Score: {selectedStudent.percentage}%
                 </div>
 
                 {/* Date + hash */}
-                <div className="text-xs text-slate-400 space-y-1 mt-4">
+                <div className="text-xs text-slate-400 dark:text-muted-foreground space-y-1 mt-4">
                   <p>Issued on: {formatDate(new Date(), language)}</p>
                   <p className="font-mono">
                     {[...Array(16)].map(() => Math.random().toString(36)[2]).join("").toUpperCase()}
@@ -800,7 +800,7 @@ export function HonorRoll() {
                   </button>
                   <button
                     onClick={() => setShowCertModal(false)}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 dark:text-muted-foreground bg-muted border border-border rounded-lg hover:bg-slate-200 dark:hover:bg-white/10 transition-colors"
                   >
                     Close
                   </button>

@@ -49,18 +49,18 @@ export function GlobalAnnouncementBanner() {
             {banner?.author_name || (language === "ar" ? "أ. ميدو" : 'mr.mido')}
           </span>
           <div className="flex items-center gap-3 min-w-0 flex-1 justify-center">
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 border border-blue-200 shrink-0">
-              <Megaphone className="w-4 h-4 text-blue-600" />
+            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 shrink-0">
+              <Megaphone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-blue-900 truncate">
+              <p className="text-sm font-semibold text-blue-900 dark:text-blue-300 truncate">
                 {banner?.message}
               </p>
             </div>
           </div>
           <button
             onClick={() => setDismissed(true)}
-            className="p-1.5 rounded-lg bg-white/60 hover:bg-white text-slate-400 hover:text-blue-600 transition-colors shrink-0"
+            className="p-1.5 rounded-lg bg-card/60 hover:bg-card text-slate-400 dark:text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors shrink-0"
             aria-label={language === "ar" ? "اقفل الإعلان" : "Dismiss announcement"}
           >
             <X className="w-4 h-4" />

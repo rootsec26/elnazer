@@ -1,6 +1,6 @@
 import { ReactNode, createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { supabase } from "../lib/supabase";
+import { supabase, BAN_POLICY_VIOLATION_EVENT } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 
 /**
@@ -82,6 +82,16 @@ export function BanAllowlistGuard({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [user, authLoading, checkBan]);
+
+  // Mid-session ban: the fetch interceptor in lib/supabase.ts dispatches
+  // BAN_POLICY_VIOLATION_EVENT only after confirming is_user_banned() —
+  // re-verify here (cheap) and the allowlist redirect below does the rest.
+  useEffect(() => {
+    if (!user) return;
+    const onViolation = () => checkBan();
+    window.addEventListener(BAN_POLICY_VIOLATION_EVENT, onViolation);
+    return () => window.removeEventListener(BAN_POLICY_VIOLATION_EVENT, onViolation);
+  }, [user, checkBan]);
 
   const banned = !!user && !isAdmin && isBanned;
 

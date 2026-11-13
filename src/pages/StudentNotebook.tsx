@@ -183,7 +183,7 @@ export const StudentNotebook: React.FC = () => {
         <div className="p-2 rounded-lg bg-white/10">{icon}</div>
         <div>
           <p className="text-2xl font-bold text-white">{value}</p>
-          <p className="text-xs text-gray-400">{label}</p>
+          <p className="text-xs text-gray-400 dark:text-muted-foreground">{label}</p>
         </div>
       </div>
     </motion.div>
@@ -218,7 +218,7 @@ export const StudentNotebook: React.FC = () => {
               </motion.div>
               <div>
                 <h1 className="text-3xl font-bold text-white">{language === 'ar' ? 'دفتر الطالب' : 'My Notebook'}</h1>
-                <p className="text-gray-400 mt-1">
+                <p className="text-gray-400 dark:text-muted-foreground mt-1">
                   {language === 'ar'
                     ? `${stats?.total_notes || 0} ملاحظات فيديو متزامنة عبر ${stats?.courses_with_notes || 0} كورسات`
                     : `${stats?.total_notes || 0} synchronized video notes across ${stats?.courses_with_notes || 0} courses`}
@@ -231,19 +231,19 @@ export const StudentNotebook: React.FC = () => {
               <div className="flex items-center bg-gray-900/50 border border-gray-800/50 rounded-xl p-1">
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`p-2 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                  className={`p-2 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-gray-800 text-white' : 'text-gray-500 dark:text-muted-foreground hover:text-gray-300 dark:hover:text-slate-200'}`}
                 >
                   <Grid className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`p-2 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                  className={`p-2 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-gray-800 text-white' : 'text-gray-500 dark:text-muted-foreground hover:text-gray-300 dark:hover:text-slate-200'}`}
                 >
                   <List className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setViewMode('timeline')}
-                  className={`p-2 rounded-lg transition-colors ${viewMode === 'timeline' ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                  className={`p-2 rounded-lg transition-colors ${viewMode === 'timeline' ? 'bg-gray-800 text-white' : 'text-gray-500 dark:text-muted-foreground hover:text-gray-300 dark:hover:text-slate-200'}`}
                 >
                   <Clock className="w-4 h-4" />
                 </button>
@@ -252,7 +252,7 @@ export const StudentNotebook: React.FC = () => {
               {/* Stats Toggle */}
               <button
                 onClick={() => setShowStats(!showStats)}
-                className={`p-2 rounded-xl border transition-colors ${showStats ? 'bg-gray-800 border-gray-700 text-white' : 'border-gray-800 text-gray-500 hover:text-gray-300'}`}
+                className={`p-2 rounded-xl border transition-colors ${showStats ? 'bg-gray-800 border-gray-700 text-white' : 'border-gray-800 text-gray-500 dark:text-muted-foreground hover:text-gray-300 dark:hover:text-slate-200'}`}
               >
                 <BarChart3 className="w-5 h-5" />
               </button>
@@ -271,25 +271,25 @@ export const StudentNotebook: React.FC = () => {
             >
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <StatCard
-                  icon={<StickyNote className="w-5 h-5 text-blue-400" />}
+                  icon={<StickyNote className="w-5 h-5 text-blue-400 dark:text-blue-300" />}
                   label={language === 'ar' ? 'إجمالي الملاحظات' : 'Total Notes'}
                   value={stats.total_notes}
                   color="from-blue-500/20 to-blue-600/10"
                 />
                 <StatCard
-                  icon={<Pin className="w-5 h-5 text-amber-400" />}
+                  icon={<Pin className="w-5 h-5 text-amber-400 dark:text-amber-300" />}
                   label={language === 'ar' ? 'المثبتة' : 'Pinned'}
                   value={stats.pinned_notes}
                   color="from-amber-500/20 to-amber-600/10"
                 />
                 <StatCard
-                  icon={<Star className="w-5 h-5 text-red-400" />}
+                  icon={<Star className="w-5 h-5 text-red-400 dark:text-red-300" />}
                   label={language === 'ar' ? 'المهمة' : 'Important'}
                   value={stats.important_notes}
                   color="from-red-500/20 to-red-600/10"
                 />
                 <StatCard
-                  icon={<Calendar className="w-5 h-5 text-emerald-400" />}
+                  icon={<Calendar className="w-5 h-5 text-emerald-400 dark:text-emerald-300" />}
                   label={language === 'ar' ? 'ده الأسبوع' : 'This Week'}
                   value={stats.notes_this_week}
                   color="from-emerald-500/20 to-emerald-600/10"
@@ -304,12 +304,12 @@ export const StudentNotebook: React.FC = () => {
                   className="mt-4 p-4 rounded-xl bg-gradient-to-r from-amber-500/10 to-yellow-600/10 border border-amber-500/20"
                 >
                   <div className="flex items-center gap-3">
-                    <GraduationCap className="w-6 h-6 text-amber-400" />
+                    <GraduationCap className="w-6 h-6 text-amber-400 dark:text-amber-300" />
                     <div>
-                      <p className="text-sm text-gray-400">{language === 'ar' ? 'الكورس الأكثر نشاطاً' : 'Most Active Course'}</p>
+                      <p className="text-sm text-gray-400 dark:text-muted-foreground">{language === 'ar' ? 'الكورس الأكثر نشاطاً' : 'Most Active Course'}</p>
                       <p className="text-lg font-semibold text-white">
                         {stats.most_active_course.name}
-                        <span className="text-sm text-gray-500 font-normal ml-2">
+                        <span className="text-sm text-gray-500 dark:text-muted-foreground font-normal ml-2">
                           {language === 'ar' ? `(${stats.most_active_course.count} ملاحظات)` : `(${stats.most_active_course.count} notes)`}
                         </span>
                       </p>
@@ -325,17 +325,17 @@ export const StudentNotebook: React.FC = () => {
         <div className="mb-6 space-y-4">
           {/* Search Bar */}
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 dark:text-muted-foreground" />
             <Input
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder={language === 'ar' ? 'دوّر في ملاحظاتك...' : 'Search your notes...'}
-              className="pl-12 pr-4 py-6 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 text-lg focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              className="pl-12 pr-4 py-6 bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 text-lg focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
             />
             {searchQuery && (
               <button
                 onClick={() => handleSearch('')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-muted-foreground hover:text-gray-300 dark:hover:text-slate-200"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -353,7 +353,7 @@ export const StudentNotebook: React.FC = () => {
                   className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                     activeFilter === key
                       ? 'bg-gradient-to-r from-amber-500 to-yellow-600 text-black'
-                      : 'bg-gray-900/50 text-gray-400 hover:text-white border border-gray-800/50'
+                      : 'bg-gray-900/50 text-gray-400 dark:text-muted-foreground hover:text-white border border-gray-800/50'
                   }`}
                 >
                   {filterTypeLabels[key] || key.charAt(0).toUpperCase() + key.slice(1)}
@@ -371,11 +371,11 @@ export const StudentNotebook: React.FC = () => {
                   setSelectedCourse(e.target.value || null);
                   setSelectedChapter(null);
                 }}
-                className="px-4 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none"
+                className="px-4 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">{language === 'ar' ? 'كل الكورسات' : 'All Courses'}</option>
+                <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{language === 'ar' ? 'كل الكورسات' : 'All Courses'}</option>
                 {courses.map(course => (
-                  <option key={course.id} value={course.id} className="bg-zinc-900 text-zinc-100">{course.name}</option>
+                  <option key={course.id} value={course.id} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{course.name}</option>
                 ))}
               </select>
             )}
@@ -385,11 +385,11 @@ export const StudentNotebook: React.FC = () => {
               <select
                 value={selectedChapter || ''}
                 onChange={(e) => setSelectedChapter(e.target.value || null)}
-                className="px-4 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none"
+                className="px-4 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">{language === 'ar' ? 'كل الفصول' : 'All Chapters'}</option>
+                <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{language === 'ar' ? 'كل الفصول' : 'All Chapters'}</option>
                 {chapters.map(chapter => (
-                  <option key={chapter.id} value={chapter.id} className="bg-zinc-900 text-zinc-100">{chapter.name}</option>
+                  <option key={chapter.id} value={chapter.id} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{chapter.name}</option>
                 ))}
               </select>
             )}
@@ -419,14 +419,14 @@ export const StudentNotebook: React.FC = () => {
               transition={{ duration: 2, repeat: Infinity }}
               className="w-24 h-24 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-amber-500/20 to-yellow-600/20 flex items-center justify-center"
             >
-              <BookOpen className="w-12 h-12 text-amber-400" />
+              <BookOpen className="w-12 h-12 text-amber-400 dark:text-amber-300" />
             </motion.div>
             <h3 className="text-2xl font-semibold text-white mb-2">
               {searchQuery 
                 ? (language === 'ar' ? 'مفيش ملاحظات مطابقة' : 'No notes found')
                 : (language === 'ar' ? 'دفترك فارغ' : 'Your notebook is empty')}
             </h3>
-            <p className="text-gray-400 max-w-md mx-auto">
+            <p className="text-gray-400 dark:text-muted-foreground max-w-md mx-auto">
               {searchQuery 
                 ? (language === 'ar' ? 'جرّب مصطلح بحث مختلف أو امسح عوامل التصفية' : 'Try a different search term or clear the filters')
                 : (language === 'ar' ? 'ابدأ بمشاهدة الفيديوهات وأضف ملاحظات في اللحظات المهمة. هتظهر ملاحظاتك هنا منظمة حسب الكورس.' : 'Start watching videos and add notes at important moments. Your notes will appear here organized by course.')}
@@ -435,7 +435,7 @@ export const StudentNotebook: React.FC = () => {
               <Button
                 onClick={() => handleSearch('')}
                 variant="outline"
-                className="mt-4 border-gray-700 text-gray-400 hover:text-white"
+                className="mt-4 border-gray-700 text-gray-400 dark:text-muted-foreground hover:text-white"
               >
                 {language === 'ar' ? 'مسح البحث' : 'Clear Search'}
               </Button>
@@ -445,12 +445,12 @@ export const StudentNotebook: React.FC = () => {
           <>
             {/* Results count */}
             <div className="flex items-center justify-between mb-4">
-              <p className="text-gray-400">
+              <p className="text-gray-400 dark:text-muted-foreground">
                 {language === 'ar'
                   ? <>عرض <span className="text-white font-semibold">{filteredNotes.length}</span> ملاحظات</>
                   : <>Showing <span className="text-white font-semibold">{filteredNotes.length}</span> notes</>}
               </p>
-              <div className="flex items-center gap-2 text-sm text-gray-500">
+              <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-muted-foreground">
                 <Sparkles className="w-4 h-4" />
                 {language === 'ar' ? 'انقر على أي ملاحظة للانتقال إلى دي اللحظة في الفيديو' : 'Click any note to jump to that moment in the video'}
               </div>
@@ -522,10 +522,10 @@ export const StudentNotebook: React.FC = () => {
                       <div>
                         <h3 className="font-semibold text-white">{group.courseName || (language === 'ar' ? 'غير مصنف' : 'Uncategorized')}</h3>
                         {group.chapterName && (
-                          <p className="text-sm text-gray-500">{group.chapterName}</p>
+                          <p className="text-sm text-gray-500 dark:text-muted-foreground">{group.chapterName}</p>
                         )}
                       </div>
-                      <Badge className="ml-auto bg-gray-800 text-gray-400">
+                      <Badge className="ml-auto bg-gray-800 text-gray-400 dark:text-muted-foreground">
                         {language === 'ar' ? `${group.notes.length} ملاحظات` : `${group.notes.length} notes`}
                       </Badge>
                     </div>

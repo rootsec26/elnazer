@@ -76,13 +76,13 @@ export default function Mistakes() {
       {/* Banner */}
       <div className="bg-gradient-to-r from-purple-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-8 shadow-xl border border-purple-500/20">
         <div className="space-y-3 max-w-2xl">
-          <span className="bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+          <span className="bg-amber-400/20 text-amber-300 dark:text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
             {language === "ar" ? "✦ ممارسة ومراجعة" : "✦ Practice & Review"}
           </span>
           <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
             {language === "ar" ? "أخطائي وبنك المراجعة 🎯" : "My Mistakes & Review Bank 🎯"}
           </h1>
-          <p className="text-slate-300 text-sm md:text-base leading-relaxed">
+          <p className="text-slate-300 dark:text-slate-200 text-sm md:text-base leading-relaxed">
             {language === "ar" ? "راجع أخطاءك في الاختبارات السابقة، وافهم قواعد اللغة مع الشروحات، وأتقن نقاط الضعف." : "Review your previous quiz errors, understand grammar rules with explanations, and master weak points."}
           </p>
         </div>
@@ -91,36 +91,36 @@ export default function Mistakes() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+        <div className="bg-card p-5 rounded-2xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{language === "ar" ? "الأخطاء المعلقة" : "Pending Mistakes"}</p>
-            <h3 className="text-2xl font-black text-rose-600 mt-1">{mistakes.length} {language === "ar" ? "سؤال" : "Questions"}</h3>
+            <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">{language === "ar" ? "الأخطاء المعلقة" : "Pending Mistakes"}</p>
+            <h3 className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1">{mistakes.length} {language === "ar" ? "سؤال" : "Questions"}</h3>
           </div>
-          <div className="w-12 h-12 bg-rose-50 rounded-2xl flex items-center justify-center text-rose-500 text-xl font-bold">⚠️</div>
+          <div className="w-12 h-12 bg-rose-50 dark:bg-rose-500/10 rounded-2xl flex items-center justify-center text-rose-500 dark:text-rose-400 text-xl font-bold">⚠️</div>
         </div>
 
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+        <div className="bg-card p-5 rounded-2xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{language === "ar" ? "العناصر المتقنة" : "Mastered Items"}</p>
-            <h3 className="text-2xl font-black text-emerald-600 mt-1">14 {language === "ar" ? "تم إتقانها" : "Cleared"}</h3>
+            <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">{language === "ar" ? "العناصر المتقنة" : "Mastered Items"}</p>
+            <h3 className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">14 {language === "ar" ? "تم إتقانها" : "Cleared"}</h3>
           </div>
-          <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-500 text-xl font-bold">✅</div>
+          <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-500 dark:text-emerald-400 text-xl font-bold">✅</div>
         </div>
 
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+        <div className="bg-card p-5 rounded-2xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{language === "ar" ? "نسبة الدقة" : "Accuracy Rate"}</p>
-            <h3 className="text-2xl font-black text-indigo-600 mt-1">84%</h3>
+            <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">{language === "ar" ? "نسبة الدقة" : "Accuracy Rate"}</p>
+            <h3 className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1">84%</h3>
           </div>
-          <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-500 text-xl font-bold">📈</div>
+          <div className="w-12 h-12 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl flex items-center justify-center text-indigo-500 dark:text-indigo-400 text-xl font-bold">📈</div>
         </div>
       </div>
 
 
       {/* Filter Bar */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-4">
+      <div className="flex items-center gap-2 border-b border-border pb-4">
         {['All', 'Grammar', 'Vocabulary'].map((cat) => (
           <button
             key={cat}
@@ -128,7 +128,7 @@ export default function Mistakes() {
             className={`px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               filter === cat
                 ? 'bg-[#0F172A] text-white shadow-md'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                : 'bg-card text-slate-600 dark:text-muted-foreground border border-border hover:bg-slate-50 dark:hover:bg-muted'
             }`}
           >
             {categoryLabel(cat)} {cat === 'All' ? `(${mistakes.length})` : ''}
@@ -140,50 +140,50 @@ export default function Mistakes() {
       {/* Mistakes List */}
       <div className="space-y-4">
         {filtered.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-100 space-y-3">
-            <div className="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto text-2xl">🎉</div>
-            <h3 className="text-xl font-extrabold text-slate-800">{language === "ar" ? "رائع! مفيش أخطاء معلقة" : "Awesome! No Pending Mistakes"}</h3>
-            <p className="text-slate-500 text-sm max-w-md mx-auto">{language === "ar" ? "لقد أجبت على كل الأسئلة في دي النافذة. واصل العمل الرائع!" : "You have cleared all questions in this view. Keep up the great work!"}</p>
+          <div className="bg-card rounded-3xl p-12 text-center border border-slate-100 dark:border-border space-y-3">
+            <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto text-2xl">🎉</div>
+            <h3 className="text-xl font-extrabold text-slate-800 dark:text-foreground">{language === "ar" ? "رائع! مفيش أخطاء معلقة" : "Awesome! No Pending Mistakes"}</h3>
+            <p className="text-muted-foreground text-sm max-w-md mx-auto">{language === "ar" ? "لقد أجبت على كل الأسئلة في دي النافذة. واصل العمل الرائع!" : "You have cleared all questions in this view. Keep up the great work!"}</p>
           </div>
         ) : (
           filtered.map((item) => (
-            <div key={item.id} className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div key={item.id} className="bg-card rounded-3xl p-6 border border-border shadow-sm space-y-4">
 
-              <div className="flex items-center justify-between text-xs border-b border-slate-100 pb-3">
-                <span className="font-extrabold text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
+              <div className="flex items-center justify-between text-xs border-b border-slate-100 dark:border-border pb-3">
+                <span className="font-extrabold text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-500/10 px-3 py-1 rounded-full border border-purple-200 dark:border-purple-500/30">
                   {item.unit}
                 </span>
-                <span className="text-slate-400 font-medium">{item.date}</span>
+                <span className="text-slate-400 dark:text-muted-foreground font-medium">{item.date}</span>
               </div>
 
 
-              <h3 className="text-base md:text-lg font-bold text-slate-900 leading-snug">
+              <h3 className="text-base md:text-lg font-bold text-slate-900 dark:text-foreground leading-snug">
                 {item.question}
               </h3>
 
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                <div className="bg-rose-50/80 border border-rose-200 rounded-2xl p-3.5 space-y-1">
-                  <span className="text-xs font-bold text-rose-600 uppercase tracking-wider">{language === "ar" ? "إجابتك:" : "Your Answer:"}</span>
-                  <p className="font-extrabold text-rose-900 flex items-center gap-2">
+                <div className="bg-rose-50/80 dark:bg-rose-500/80 border border-rose-200 dark:border-rose-500/30 rounded-2xl p-3.5 space-y-1">
+                  <span className="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">{language === "ar" ? "إجابتك:" : "Your Answer:"}</span>
+                  <p className="font-extrabold text-rose-900 dark:text-rose-300 flex items-center gap-2">
                     <span>❌</span> {item.userAnswer}
                   </p>
                 </div>
 
 
-                <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 space-y-1">
-                  <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">{language === "ar" ? "الإجابة الصح:" : "Correct Answer:"}</span>
-                  <p className="font-extrabold text-emerald-900 flex items-center gap-2">
+                <div className="bg-emerald-50/80 dark:bg-emerald-500/80 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl p-3.5 space-y-1">
+                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">{language === "ar" ? "الإجابة الصح:" : "Correct Answer:"}</span>
+                  <p className="font-extrabold text-emerald-900 dark:text-emerald-300 flex items-center gap-2">
                     <span>✅</span> {item.correctAnswer}
                   </p>
                 </div>
               </div>
 
 
-              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="bg-slate-50 dark:bg-muted rounded-2xl p-4 border border-slate-100 dark:border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{language === "ar" ? "القاعدة والتفسير:" : "Rule & Explanation:"}</span>
-                  <p className="text-xs md:text-sm font-medium text-slate-700">{item.explanation}</p>
+                  <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{language === "ar" ? "القاعدة والتفسير:" : "Rule & Explanation:"}</span>
+                  <p className="text-xs md:text-sm font-medium text-slate-700 dark:text-muted-foreground">{item.explanation}</p>
                 </div>
 
 

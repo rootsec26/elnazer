@@ -103,12 +103,12 @@ export function AddNewsModal({
                 <h2 className="text-xl font-bold text-white">
                   {t("admin.news.addTitle")}
                 </h2>
-                <p className="text-xs text-gray-500 mt-0.5">{t("admin.news.addSubtitle")}</p>
+                <p className="text-xs text-gray-500 dark:text-muted-foreground mt-0.5">{t("admin.news.addSubtitle")}</p>
               </div>
             </div>
             <button
               onClick={() => onSetShowAddNews(false)}
-              className="p-2 text-gray-500 hover:text-gold rounded-lg hover:bg-white/5 transition-all duration-300"
+              className="p-2 text-gray-500 dark:text-muted-foreground hover:text-gold rounded-lg hover:bg-white/5 transition-all duration-300"
             >
               <X className="w-5 h-5" />
             </button>
@@ -117,14 +117,14 @@ export function AddNewsModal({
           <div className="divider-gold mb-6" />
 
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-4 mb-6 text-sm">
+            <div className="bg-red-500/10 border border-red-500/20 text-red-400 dark:text-red-300 rounded-xl p-4 mb-6 text-sm">
               {error}
             </div>
           )}
 
           <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                 {t("admin.news.titleLabel")}
               </label>
               <input
@@ -139,7 +139,7 @@ export function AddNewsModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                 {t("admin.news.typeLabel")}
               </label>
               <select
@@ -152,16 +152,16 @@ export function AddNewsModal({
                 }
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
-                <option value="announcement" className="bg-zinc-900 text-zinc-100">{t("news.typeAnnouncement")}</option>
-                <option value="update" className="bg-zinc-900 text-zinc-100">{t("news.typeUpdate")}</option>
-                <option value="important" className="bg-zinc-900 text-zinc-100">{t("admin.news.typeImportant")}</option>
-                <option value="custom" className="bg-zinc-900 text-zinc-100">{t("admin.news.typeCustom")}</option>
+                <option value="announcement" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{t("news.typeAnnouncement")}</option>
+                <option value="update" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{t("news.typeUpdate")}</option>
+                <option value="important" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{t("admin.news.typeImportant")}</option>
+                <option value="custom" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{t("admin.news.typeCustom")}</option>
               </select>
             </div>
 
             {(newNews.type as any) === "custom" && (
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                   {t("admin.news.customCategoryLabel")}
                 </label>
                 <input
@@ -175,7 +175,7 @@ export function AddNewsModal({
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                 {t("admin.news.contentLabel")}
               </label>
               <textarea
@@ -190,7 +190,7 @@ export function AddNewsModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                   {t("admin.news.levelLabel")}
                 </label>
               <select
@@ -200,9 +200,9 @@ export function AddNewsModal({
                 }
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">{t("summaries.allLevels")}</option>
+                <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{t("summaries.allLevels")}</option>
                 {ACADEMIC_LEVELS.map((level) => (
-                  <option key={level} value={level} className="bg-zinc-900 text-zinc-100">
+                  <option key={level} value={level} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                     {level}
                   </option>
                 ))}
@@ -210,7 +210,7 @@ export function AddNewsModal({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                   {t("admin.news.departmentLabel")}
                 </label>
               <select
@@ -223,9 +223,9 @@ export function AddNewsModal({
                 }
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
-                <option value="" className="bg-zinc-900 text-zinc-100">{t("admin.news.allDepartments")}</option>
+                <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{t("admin.news.allDepartments")}</option>
                 {DEPARTMENTS.map((dept) => (
-                  <option key={dept} value={dept} className="bg-zinc-900 text-zinc-100">
+                  <option key={dept} value={dept} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                     {dept}
                   </option>
                 ))}
@@ -233,7 +233,7 @@ export function AddNewsModal({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                   {t("admin.news.subjectLabel")}
                 </label>
                 <input
@@ -252,7 +252,7 @@ export function AddNewsModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                 Upload file (PDF or Word) (Optional)
               </label>
               <FileDropzone
@@ -277,21 +277,21 @@ export function AddNewsModal({
                 accept=".pdf,.doc,.docx"
                 className="w-full h-32"
               >
-                <div className="flex flex-col items-center justify-center w-full h-full border-2 border-white/[0.06] border-dashed rounded-xl bg-white/[0.02] hover:bg-white/[0.04] hover:border-gold/30 transition-all duration-300 cursor-pointer">
+                <div className="flex flex-col items-center justify-center w-full h-full border-2 border-white/[0.06] border-dashed rounded-xl bg-card/[0.02] hover:bg-card/[0.04] hover:border-gold/30 transition-all duration-300 cursor-pointer">
                   <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                    <Upload className="w-8 h-8 text-gray-500 mb-2" />
+                    <Upload className="w-8 h-8 text-gray-500 dark:text-muted-foreground mb-2" />
                     {fileFile ? (
                       <p className="text-sm text-gold">
                         {fileFile.name}
                       </p>
                     ) : (
                       <>
-                        <p className="mb-2 text-sm text-gray-400">
+                        <p className="mb-2 text-sm text-gray-400 dark:text-muted-foreground">
                           <span className="font-semibold">
                             Click or drag to upload file
                           </span>
                         </p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-gray-500 dark:text-muted-foreground">
                           PDF, Word (up to 10MB)
                         </p>
                       </>
@@ -302,7 +302,7 @@ export function AddNewsModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                 Upload images (Optional)
               </label>
               <FileDropzone
@@ -332,15 +332,15 @@ export function AddNewsModal({
                 multiple
                 className="w-full h-32"
               >
-                <div className="flex flex-col items-center justify-center w-full h-full border-2 border-white/[0.06] border-dashed rounded-xl bg-white/[0.02] hover:bg-white/[0.04] hover:border-gold/30 transition-all duration-300 cursor-pointer">
+                <div className="flex flex-col items-center justify-center w-full h-full border-2 border-white/[0.06] border-dashed rounded-xl bg-card/[0.02] hover:bg-card/[0.04] hover:border-gold/30 transition-all duration-300 cursor-pointer">
                   <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                    <Upload className="w-8 h-8 text-gray-500 mb-2" />
-                    <p className="mb-2 text-sm text-gray-400">
+                    <Upload className="w-8 h-8 text-gray-500 dark:text-muted-foreground mb-2" />
+                    <p className="mb-2 text-sm text-gray-400 dark:text-muted-foreground">
                       <span className="font-semibold">
                         Click or drag to upload images
                       </span>
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-muted-foreground">
                       JPEG, PNG, GIF, WebP (up to 5MB per image)
                     </p>
                   </div>
@@ -371,7 +371,7 @@ export function AddNewsModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-gray-300 dark:text-slate-200 mb-2">
                 Priority
               </label>
               <input
@@ -403,7 +403,7 @@ export function AddNewsModal({
             </button>
             <button
               onClick={() => onSetShowAddNews(false)}
-              className="px-6 py-2.5 rounded-lg border border-white/[0.08] text-gray-400 hover:text-white hover:border-white/20 transition-all duration-300 text-sm font-medium"
+              className="px-6 py-2.5 rounded-lg border border-white/[0.08] text-gray-400 dark:text-muted-foreground hover:text-white hover:border-white/20 transition-all duration-300 text-sm font-medium"
             >
               Cancel
             </button>

@@ -277,7 +277,7 @@ export function ResourceGuard({
     return (
       <div className="min-h-screen bg-brand-black flex items-center justify-center p-4">
         <div className="rounded-xl border border-white/[0.08] bg-brand-navy/80 backdrop-blur-xl p-8 max-w-md w-full text-center shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
-          <Lock className="w-16 h-16 text-red-500 mx-auto mb-4" />
+          <Lock className="w-16 h-16 text-red-500 dark:text-red-400 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-white mb-2">
             {language === "ar" ? "مش مسموح لك بالوصول" : "Unauthorized"}
           </h2>

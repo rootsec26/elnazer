@@ -290,7 +290,7 @@ export default function CourseDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-muted dark:bg-gray-900 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
@@ -298,12 +298,12 @@ export default function CourseDetailPage() {
 
   if (!course) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-muted dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-foreground dark:text-white mb-2">
             {language === "ar" ? "الكورس غير موجود" : "Course Not Found"}
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-gray-600 dark:text-muted-foreground dark:text-gray-400">
             {language === "ar" ? "الكورس المطلوب مش متاح أو تم إلغاؤه." : "The requested course is not available or has been cancelled."}
           </p>
         </div>
@@ -318,7 +318,7 @@ export default function CourseDetailPage() {
   // Admins/Super Admins bypass this completely
   if (!hasCourseAccess && !isAdminOrSuperAdmin && !isFreeCourse) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 dark:from-[#1d1815] dark:via-[#171310] dark:to-[#14100c] flex items-center justify-center p-4">
         <div className="max-w-lg w-full">
           <PaymentRequestForm
             course={course}
@@ -351,7 +351,7 @@ export default function CourseDetailPage() {
           <div className="relative z-10 p-8">
             <button
               onClick={() => navigate(`/courses`)}
-              className="flex items-center gap-2 text-sm text-zinc-500 hover:text-amber-400 transition-colors mb-6 group"
+              className="flex items-center gap-2 text-sm text-zinc-500 dark:text-muted-foreground hover:text-amber-400 dark:hover:text-amber-300 transition-colors mb-6 group"
             >
               <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
               {language === "ar" ? "ارجع للكورسات" : "Back to Courses"}
@@ -359,12 +359,12 @@ export default function CourseDetailPage() {
 
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/30 flex items-center justify-center shadow-lg shadow-amber-500/10 shrink-0">
-                <Layers className="w-7 h-7 text-amber-400" />
+                <Layers className="w-7 h-7 text-amber-400 dark:text-amber-300" />
               </div>
               <div>
                 <h1 className="text-3xl sm:text-4xl font-bold text-white">{course.title}</h1>
                 {course.description && (
-                  <p className="mt-1 text-zinc-400 text-sm">{course.description}</p>
+                  <p className="mt-1 text-zinc-400 dark:text-muted-foreground text-sm">{course.description}</p>
                 )}
               </div>
             </div>
@@ -386,7 +386,7 @@ export default function CourseDetailPage() {
             className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
               activeTab === tab.key
                 ? "bg-zinc-800/80 text-white border border-zinc-700/60 shadow-lg"
-                : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/30"
+                : "text-zinc-500 dark:text-muted-foreground hover:text-zinc-300 dark:hover:text-slate-200 hover:bg-zinc-800/30"
             }`}
           >
             {tab.icon}
@@ -395,8 +395,8 @@ export default function CourseDetailPage() {
               <span
                 className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                   activeTab === tab.key
-                    ? "bg-amber-500/15 text-amber-400 border border-amber-500/20"
-                    : "bg-zinc-800 text-zinc-500"
+                    ? "bg-amber-500/15 text-amber-400 dark:text-amber-300 border border-amber-500/20"
+                    : "bg-zinc-800 text-zinc-500 dark:text-muted-foreground"
                 }`}
               >
                 {tab.count}
@@ -437,17 +437,17 @@ export default function CourseDetailPage() {
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
-                        <Video className="w-4 h-4 text-blue-400 shrink-0" />
-                        <h3 className="text-base font-bold text-white leading-snug group-hover:text-blue-300 transition-colors">
+                        <Video className="w-4 h-4 text-blue-400 dark:text-blue-300 shrink-0" />
+                        <h3 className="text-base font-bold text-white leading-snug group-hover:text-blue-300 dark:group-hover:text-blue-300 transition-colors">
                           {v.title}
                         </h3>
                       </div>
-                      <span className="inline-block bg-blue-500/10 text-blue-400 text-xs px-2 py-0.5 rounded-full border border-blue-500/20 font-medium shrink-0">
+                      <span className="inline-block bg-blue-500/10 text-blue-400 dark:text-blue-300 text-xs px-2 py-0.5 rounded-full border border-blue-500/20 font-medium shrink-0">
                         {language === "ar" ? "فيديو" : "Video"}
                       </span>
                     </div>
                     {v.description && v.description !== "No description provided" && (
-                      <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{v.description}</p>
+                      <p className="text-zinc-400 dark:text-muted-foreground text-sm leading-relaxed line-clamp-2">{v.description}</p>
                     )}
                   </div>
                 </motion.div>
@@ -456,10 +456,10 @@ export default function CourseDetailPage() {
             ) : (
               <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 border-dashed">
                 <div className="w-20 h-20 rounded-2xl bg-blue-500/5 border border-blue-500/10 flex items-center justify-center mb-4">
-                  <Video className="w-10 h-10 text-blue-500/30" />
+                  <Video className="w-10 h-10 text-blue-500/30 dark:text-blue-400/30" />
                 </div>
-                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لسه ما رفع فيديوهات بعد." : "No videos uploaded yet."}</p>
-                <p className="text-zinc-500 text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريب." : "Check back soon for new content."}</p>
+                <p className="text-zinc-400 dark:text-muted-foreground text-center font-medium">{language === "ar" ? "لسه ما رفع فيديوهات بعد." : "No videos uploaded yet."}</p>
+                <p className="text-zinc-500 dark:text-muted-foreground text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريب." : "Check back soon for new content."}</p>
               </div>
             )}
           </motion.div>
@@ -486,25 +486,25 @@ export default function CourseDetailPage() {
                   <div className="h-56 w-full bg-gradient-to-br from-zinc-900 to-zinc-800 relative flex items-center justify-center">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.08)_0%,transparent_70%)]" />
                     <div className="relative w-24 h-24 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-emerald-500/10">
-                      <FileText className="w-12 h-12 text-emerald-400" />
+                      <FileText className="w-12 h-12 text-emerald-400 dark:text-emerald-300" />
                     </div>
                   </div>
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <h3 className="text-base font-bold text-white leading-snug group-hover:text-emerald-300 transition-colors">
+                        <FileText className="w-4 h-4 text-emerald-400 dark:text-emerald-300 shrink-0" />
+                        <h3 className="text-base font-bold text-white leading-snug group-hover:text-emerald-300 dark:group-hover:text-emerald-300 transition-colors">
                           {f.title}
                         </h3>
                       </div>
-                      <span className="inline-block bg-emerald-500/10 text-emerald-400 text-xs px-2 py-0.5 rounded-full border border-emerald-500/20 font-medium shrink-0">
+                      <span className="inline-block bg-emerald-500/10 text-emerald-400 dark:text-emerald-300 text-xs px-2 py-0.5 rounded-full border border-emerald-500/20 font-medium shrink-0">
                         PDF
                       </span>
                     </div>
                     {f.description ? (
-                      <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{f.description}</p>
+                      <p className="text-zinc-400 dark:text-muted-foreground text-sm leading-relaxed line-clamp-2">{f.description}</p>
                     ) : (
-                      <p className="text-zinc-500 text-sm italic">{language === "ar" ? "لسه ما تقديم وصف." : "No description provided."}</p>
+                      <p className="text-zinc-500 dark:text-muted-foreground text-sm italic">{language === "ar" ? "لسه ما تقديم وصف." : "No description provided."}</p>
                     )}
                     <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
                       <button
@@ -512,7 +512,7 @@ export default function CourseDetailPage() {
                           setPreviewPdfUrl(f.url || '');
                           setPreviewPdfTitle(f.title);
                         }}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl transition font-medium text-sm"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 dark:text-emerald-300 hover:text-emerald-300 dark:hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl transition font-medium text-sm"
                       >
                         <Eye className="w-4 h-4" />
                         {language === "ar" ? "معاينة الملف" : "Preview File"}
@@ -521,7 +521,7 @@ export default function CourseDetailPage() {
                         href={f.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-zinc-800/50 hover:bg-zinc-700/50 text-zinc-400 hover:text-zinc-200 border border-zinc-700/50 rounded-xl transition font-medium text-xs"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-zinc-800/50 hover:bg-zinc-700/50 text-zinc-400 dark:text-muted-foreground hover:text-zinc-200 dark:hover:text-slate-200 border border-zinc-700/50 rounded-xl transition font-medium text-xs"
                       >
                         <Download className="w-3.5 h-3.5" />
                         {language === "ar" ? "تحميل" : "Download"}
@@ -534,10 +534,10 @@ export default function CourseDetailPage() {
             ) : (
               <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 border-dashed">
                 <div className="w-20 h-20 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 flex items-center justify-center mb-4">
-                  <FileText className="w-10 h-10 text-emerald-500/30" />
+                  <FileText className="w-10 h-10 text-emerald-500/30 dark:text-emerald-400/30" />
                 </div>
-                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لسه ما رفع ملفات بعد." : "No files uploaded yet."}</p>
-                <p className="text-zinc-500 text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريب." : "Check back soon for new content."}</p>
+                <p className="text-zinc-400 dark:text-muted-foreground text-center font-medium">{language === "ar" ? "لسه ما رفع ملفات بعد." : "No files uploaded yet."}</p>
+                <p className="text-zinc-500 dark:text-muted-foreground text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريب." : "Check back soon for new content."}</p>
               </div>
             )}
           </motion.div>
@@ -563,20 +563,20 @@ export default function CourseDetailPage() {
                   >
                   <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center">
                     <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-amber-500/10">
-                      <Award className="w-10 h-10 text-amber-400" />
+                      <Award className="w-10 h-10 text-amber-400 dark:text-amber-300" />
                     </div>
                   </div>
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-base font-bold text-white leading-snug group-hover:text-amber-300 transition-colors">
+                      <h3 className="text-base font-bold text-white leading-snug group-hover:text-amber-300 dark:group-hover:text-amber-300 transition-colors">
                         {q.title}
                       </h3>
-                      <span className="shrink-0 inline-block bg-amber-500/10 text-amber-400 text-xs px-2 py-0.5 rounded-full border border-amber-500/20 font-medium">
+                      <span className="shrink-0 inline-block bg-amber-500/10 text-amber-400 dark:text-amber-300 text-xs px-2 py-0.5 rounded-full border border-amber-500/20 font-medium">
                         {language === "ar" ? "اختبار" : "Quiz"}
                       </span>
                     </div>
                     {q.description && q.description !== "No description provided" && (
-                      <p className="text-zinc-400 text-sm leading-relaxed line-clamp-2">{q.description}</p>
+                      <p className="text-zinc-400 dark:text-muted-foreground text-sm leading-relaxed line-clamp-2">{q.description}</p>
                     )}
                     <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
                       <button
@@ -599,10 +599,10 @@ export default function CourseDetailPage() {
             ) : (
               <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 border-dashed">
                 <div className="w-20 h-20 rounded-2xl bg-amber-500/5 border border-amber-500/10 flex items-center justify-center mb-4">
-                  <Award className="w-10 h-10 text-amber-500/30" />
+                  <Award className="w-10 h-10 text-amber-500/30 dark:text-amber-400/30" />
                 </div>
-                <p className="text-zinc-400 text-center font-medium">{language === "ar" ? "لسه ما ربط اختبارات بعد." : "No quizzes linked yet."}</p>
-                <p className="text-zinc-500 text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريب." : "Check back soon for new content."}</p>
+                <p className="text-zinc-400 dark:text-muted-foreground text-center font-medium">{language === "ar" ? "لسه ما ربط اختبارات بعد." : "No quizzes linked yet."}</p>
+                <p className="text-zinc-500 dark:text-muted-foreground text-sm text-center mt-1">{language === "ar" ? "ترقب محتوى جديد قريب." : "Check back soon for new content."}</p>
               </div>
             )}
           </motion.div>

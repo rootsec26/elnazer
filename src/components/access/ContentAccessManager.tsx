@@ -204,20 +204,20 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
   };
 
   return (
-    <div className="bg-gray-50 rounded-xl p-4 space-y-4">
+    <div className="bg-gray-50 dark:bg-muted rounded-xl p-4 space-y-4">
       <div className="flex items-center gap-3 mb-4">
         <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
           <Key className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h3 className="font-bold text-gray-900">{language === 'ar' ? 'إدارة أكواد الوصول' : 'Access Code Management'}</h3>
-          <p className="text-sm text-gray-500">{language === 'ar' ? 'أنشئ أكواداً للدروس والفيديوهات والاختبارات' : 'Create codes for lectures, videos, and quizzes'}</p>
+          <h3 className="font-bold text-gray-900 dark:text-foreground">{language === 'ar' ? 'إدارة أكواد الوصول' : 'Access Code Management'}</h3>
+          <p className="text-sm text-gray-500 dark:text-muted-foreground">{language === 'ar' ? 'أنشئ أكواداً للدروس والفيديوهات والاختبارات' : 'Create codes for lectures, videos, and quizzes'}</p>
         </div>
       </div>
 
       {allContent.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">
-          <AlertCircle className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+        <div className="text-center py-8 text-gray-500 dark:text-muted-foreground">
+          <AlertCircle className="w-12 h-12 mx-auto mb-3 text-gray-400 dark:text-muted-foreground" />
           <p>{language === 'ar' ? 'لا يوجد محتوى في الوحدة دي' : 'No content in this unit'}</p>
         </div>
       ) : (
@@ -228,9 +228,9 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
             const isExpanded = expandedType === `${content.type}-${content.id}`;
 
             return (
-              <div key={`${content.type}-${content.id}`} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div key={`${content.type}-${content.id}`} className="bg-card rounded-lg border border-gray-200 dark:border-border overflow-hidden">
                 <div
-                  className="p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50"
+                  className="p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50 dark:hover:bg-muted"
                   onClick={() => toggleExpand(`${content.type}-${content.id}`)}
                 >
                   <div className="flex items-center gap-3">
@@ -238,26 +238,26 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
                       {hasCodes ? (
                         <Lock className={`w-4 h-4 text-${typeConfig.color}-600`} />
                       ) : (
-                        <Unlock className="w-4 h-4 text-gray-400" />
+                        <Unlock className="w-4 h-4 text-gray-400 dark:text-muted-foreground" />
                       )}
                     </div>
                     <div>
-                      <p className="font-medium text-gray-900">{content.title}</p>
-                      <p className="text-xs text-gray-500">{getTypeLabel(content.type)}</p>
+                      <p className="font-medium text-gray-900 dark:text-foreground">{content.title}</p>
+                      <p className="text-xs text-gray-500 dark:text-muted-foreground">{getTypeLabel(content.type)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     {hasCodes && (
-                      <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full">
+                      <span className="bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 text-xs px-2 py-1 rounded-full">
                         {contentCodes[`${content.type}-${content.id}`].length} {language === 'ar' ? 'رمز' : 'code(s)'}
                       </span>
                     )}
-                    {isExpanded ? <ChevronUp className="w-5 h-5 text-gray-400" /> : <ChevronDown className="w-5 h-5 text-gray-400" />}
+                    {isExpanded ? <ChevronUp className="w-5 h-5 text-gray-400 dark:text-muted-foreground" /> : <ChevronDown className="w-5 h-5 text-gray-400 dark:text-muted-foreground" />}
                   </div>
                 </div>
 
                 {isExpanded && (
-                  <div className="p-4 border-t border-gray-100 bg-gray-50">
+                  <div className="p-4 border-t border-gray-100 dark:border-border bg-gray-50 dark:bg-muted">
                     {!hasCodes ? (
                       <AccessCodeGenerator
                         contentType={content.type}
@@ -283,7 +283,7 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
                           <Button
                             onClick={() => handleRemoveCode(content.type, content.id, content.title)}
                             variant="outline"
-                            className="text-red-600 hover:bg-red-50"
+                            className="text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10"
                             disabled={loading}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -302,18 +302,18 @@ export const ContentAccessManager: React.FC<ContentAccessManagerProps> = ({
                         />
 
                         {/* Existing Codes List */}
-                        <div className="bg-white rounded-lg p-4">
-                          <h5 className="font-medium text-gray-900 mb-3">{language === 'ar' ? 'الأكواد الحالية' : 'Current Codes'}</h5>
+                        <div className="bg-card rounded-lg p-4">
+                          <h5 className="font-medium text-gray-900 dark:text-foreground mb-3">{language === 'ar' ? 'الأكواد الحالية' : 'Current Codes'}</h5>
                           <div className="max-h-40 overflow-y-auto space-y-2">
                             {contentCodes[`${content.type}-${content.id}`].map((code) => (
-                              <div key={code.id} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm">
+                              <div key={code.id} className="flex items-center justify-between p-2 bg-gray-50 dark:bg-muted rounded-lg text-sm">
                                 <div>
                                   <p className="font-medium">{code.studentName || code.studentEmail}</p>
-                                  <p className="text-xs text-gray-500">
+                                  <p className="text-xs text-gray-500 dark:text-muted-foreground">
                                     {code.currentUses} / {code.maxUses} {language === 'ar' ? 'استخدامات' : 'use(s)'}
                                   </p>
                                 </div>
-                                <code className={`px-2 py-1 rounded font-mono ${code.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>
+                                <code className={`px-2 py-1 rounded font-mono ${code.isActive ? 'bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-400' : 'bg-gray-200 dark:bg-white/10 text-gray-600 dark:text-muted-foreground'}`}>
                                   {code.code}
                                 </code>
                               </div>

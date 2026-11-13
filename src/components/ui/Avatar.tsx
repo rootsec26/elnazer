@@ -45,7 +45,7 @@ export const AvatarFallback = React.forwardRef<HTMLDivElement, AvatarFallbackPro
     return (
       <div
         ref={ref}
-        className={`flex h-full w-full items-center justify-center rounded-full bg-gray-700 text-gray-300 ${className}`}
+        className={`flex h-full w-full items-center justify-center rounded-full bg-gray-700 text-gray-300 dark:text-slate-200 ${className}`}
         {...props}
       >
         {children}

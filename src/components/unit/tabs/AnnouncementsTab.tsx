@@ -16,7 +16,7 @@ export default function AnnouncementsTab({ announcements = [] }: AnnouncementsTa
         </div>
       </div>
       
-      <h3 className="text-3xl font-bold text-gray-800 dark:text-white mb-3">
+      <h3 className="text-3xl font-bold text-gray-800 dark:text-foreground dark:text-white mb-3">
         📢 {language === "ar" ? "محتوى الإعلانات قادم قريب" : "Announcement content coming soon"}
       </h3>
       
@@ -26,7 +26,7 @@ export default function AnnouncementsTab({ announcements = [] }: AnnouncementsTa
           : "All important notifications about classes and schedules will be posted here directly by the teacher!"}
       </p>
       
-      <div className="flex items-center gap-2 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 px-5 py-3 rounded-full font-medium">
+      <div className="flex items-center gap-2 bg-orange-100 dark:bg-orange-500/15 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 dark:text-orange-300 px-5 py-3 rounded-full font-medium">
         <Sparkles className="h-5 w-5 animate-bounce" />
         <span>{language === "ar" ? "ترقبوا التحديثات!" : "Stay tuned for updates!"}</span>
       </div>

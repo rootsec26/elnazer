@@ -298,16 +298,16 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-4">
+    <div className="bg-card rounded-lg border border-gray-200 dark:border-border p-4">
       {!showGenerator ? (
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-              <TypeIcon className="w-5 h-5 text-blue-600" />
+            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-500/15 rounded-lg flex items-center justify-center">
+              <TypeIcon className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <p className="font-medium text-gray-900">{contentTitle}</p>
-              <p className="text-sm text-gray-500">{typeLabel}</p>
+              <p className="font-medium text-gray-900 dark:text-foreground">{contentTitle}</p>
+              <p className="text-sm text-gray-500 dark:text-muted-foreground">{typeLabel}</p>
             </div>
           </div>
           <Button
@@ -328,7 +328,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                 setShowGenerator(false);
                 setGeneratedCodes(null);
               }}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-muted-foreground"
             >
               <X className="w-5 h-5" />
             </button>
@@ -338,7 +338,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
             <>
               {/* Students List */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                <label className="text-sm font-medium text-gray-700 dark:text-muted-foreground flex items-center gap-2">
                   <Users className="w-4 h-4" />
                   {language === 'ar' ? 'قائمة الطلاب (البريد الإلكتروني)' : 'Student List (Email)'}
                 </label>
@@ -355,7 +355,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                     {students.length > 1 && (
                       <button
                         onClick={() => removeStudent(index)}
-                        className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                        className="p-2 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -375,7 +375,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
               {/* Settings */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-700 block mb-1">
+                  <label className="text-sm font-medium text-gray-700 dark:text-muted-foreground block mb-1">
                     {language === 'ar' ? 'عدد الاستخدامات' : 'Number of Uses'}
                   </label>
                   <Input
@@ -387,7 +387,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-700 block mb-1">
+                  <label className="text-sm font-medium text-gray-700 dark:text-muted-foreground block mb-1">
                     {language === 'ar' ? 'صلاحية الرمز (أيام)' : 'Code Validity (days)'}
                   </label>
                   <Input
@@ -397,13 +397,13 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                     value={expiryDays}
                     onChange={(e) => setExpiryDays(parseInt(e.target.value) || 0)}
                   />
-                  <p className="text-xs text-gray-500 mt-1">{language === 'ar' ? '0 = بلا حدود' : '0 = Unlimited'}</p>
+                  <p className="text-xs text-gray-500 dark:text-muted-foreground mt-1">{language === 'ar' ? '0 = بلا حدود' : '0 = Unlimited'}</p>
                 </div>
               </div>
 
               {/* Notes */}
               <div>
-                <label className="text-sm font-medium text-gray-700 block mb-1">
+                <label className="text-sm font-medium text-gray-700 dark:text-muted-foreground block mb-1">
                   {language === 'ar' ? 'ملاحظات (اختياري)' : 'Notes (optional)'}
                 </label>
                 <Input
@@ -435,20 +435,20 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
             </>
           ) : (
             <div className="space-y-4">
-              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                <div className="flex items-center gap-2 text-green-700 mb-2">
+              <div className="bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/30 rounded-lg p-4">
+                <div className="flex items-center gap-2 text-green-700 dark:text-green-400 mb-2">
                   <Check className="w-5 h-5" />
                   <span className="font-semibold">{language === 'ar' ? 'تم إنشاء الأكواد بنجاح!' : 'Codes generated successfully!'}</span>
                 </div>
-                <p className="text-sm text-green-600">
+                <p className="text-sm text-green-600 dark:text-green-400">
                   {language === 'ar' ? `تم إنشاء ${generatedCodes.length} رمز وصول للطلاب` : `${generatedCodes.length} access code(s) created for students`}
                 </p>
               </div>
 
               {/* Preview */}
-              <div className="bg-gray-50 rounded-lg p-4 max-h-60 overflow-y-auto">
+              <div className="bg-gray-50 dark:bg-muted rounded-lg p-4 max-h-60 overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="text-gray-500">
+                  <thead className="text-gray-500 dark:text-muted-foreground">
                     <tr>
                       <th className="text-right py-2">{language === 'ar' ? 'الطالب' : 'Student'}</th>
                       <th className="text-right py-2">{language === 'ar' ? 'الرمز' : 'Code'}</th>
@@ -456,10 +456,10 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                   </thead>
                   <tbody>
                     {generatedCodes.map((code, idx) => (
-                      <tr key={idx} className="border-t border-gray-200">
+                      <tr key={idx} className="border-t border-gray-200 dark:border-border">
                         <td className="py-2 font-medium">{code.studentName || code.studentEmail}</td>
                         <td className="py-2">
-                          <code className="bg-white px-2 py-1 rounded border font-mono text-red-600">
+                          <code className="bg-card px-2 py-1 rounded border font-mono text-red-600 dark:text-red-400">
                             {code.code}
                           </code>
                         </td>
@@ -486,7 +486,7 @@ export const AccessCodeGenerator: React.FC<AccessCodeGeneratorProps> = ({
                 </Button>
               </div>
 
-              <p className="text-xs text-gray-500 text-center">
+              <p className="text-xs text-gray-500 dark:text-muted-foreground text-center">
                 {language === 'ar' ? 'الرمز مرتبط ببريد الطالب ومش ممكن استخدامه من قبل طالب آخر' : "The code is linked to the student's email and cannot be used by another student"}
               </p>
             </div>

@@ -113,10 +113,10 @@ function GamificationHeader({
         {/* Points */}
         <div className="flex items-center gap-3 flex-1 min-w-[160px]">
           <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center shrink-0">
-            <Trophy className="w-6 h-6 text-purple-300" />
+            <Trophy className="w-6 h-6 text-purple-300 dark:text-purple-300" />
           </div>
           <div>
-            <p className="text-xs text-purple-400 font-mono uppercase tracking-wider">{language === "ar" ? "نقاط التحدي" : "Challenge Points"}</p>
+            <p className="text-xs text-purple-400 dark:text-purple-300 font-mono uppercase tracking-wider">{language === "ar" ? "نقاط التحدي" : "Challenge Points"}</p>
             <motion.p
               key={points}
               initial={{ scale: 1.2 }}
@@ -169,14 +169,14 @@ function GamificationHeader({
               border: `1px solid ${isHighStreak ? 'rgba(249,115,22,0.5)' : 'rgba(100,100,100,0.2)'}`
             }}
           >
-            <Flame className={`w-6 h-6 ${isHighStreak ? 'text-orange-400' : 'text-gray-500'}`} />
+            <Flame className={`w-6 h-6 ${isHighStreak ? 'text-orange-400 dark:text-orange-300' : 'text-gray-500 dark:text-muted-foreground'}`} />
           </motion.div>
           <div>
             <p className="text-xs font-mono uppercase tracking-wider" style={{ color: isHighStreak ? '#fb923c' : '#6b7280' }}>
               {language === "ar" ? "المواظبة" : "Streak"}
             </p>
             <div className="flex items-end gap-1">
-              <span className={`text-2xl font-bold ${isHighStreak ? 'text-orange-300' : 'text-gray-400'}`}>
+              <span className={`text-2xl font-bold ${isHighStreak ? 'text-orange-300 dark:text-orange-300' : 'text-gray-400 dark:text-muted-foreground'}`}>
                 {streak}
               </span>
               <span className="text-xs text-brand-gray mb-1">{language === "ar" ? (streak === 1 ? 'يوم' : 'أيام') : (streak === 1 ? 'Day' : 'Days')} 🔥</span>
@@ -275,14 +275,14 @@ function QuizCard({
     >
       <div className="flex items-center gap-3 mb-4">
         <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-          <Brain className="w-5 h-5 text-indigo-400" />
+          <Brain className="w-5 h-5 text-indigo-400 dark:text-indigo-300" />
         </div>
         <div className="flex-1">
           <h4 className="text-white font-bold text-sm">{quiz.title}</h4>
           <span className="text-brand-gold text-xs font-semibold font-mono">{language === "ar" ? `+${points} نقطة تحدي` : `+${points} Challenge Points`}</span>
         </div>
         {isCompleted && (
-          <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-medium flex items-center gap-1">
+          <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 dark:text-emerald-300 text-xs font-medium flex items-center gap-1">
             <CheckCircle className="w-3.5 h-3.5" /> {language === "ar" ? "مكتمل" : "Completed"}
           </span>
         )}
@@ -336,7 +336,7 @@ function QuizCard({
               className="p-3.5 rounded-xl text-left text-sm transition-all hover:bg-white/5 disabled:hover:bg-transparent flex items-start gap-2"
               style={optStyle}
             >
-              <span className="font-mono font-bold text-indigo-400 shrink-0">{letter}.</span>
+              <span className="font-mono font-bold text-indigo-400 dark:text-indigo-300 shrink-0">{letter}.</span>
               <span>{opt}</span>
             </button>
           );
@@ -360,15 +360,15 @@ function QuizCard({
         {submitted && isCorrect === false && (
           <button
             onClick={handleRetry}
-            className="w-full py-2.5 rounded-lg text-sm font-semibold transition-all hover:bg-white/10 flex items-center justify-center gap-2 text-indigo-300 border border-indigo-500/30 bg-indigo-500/5"
+            className="w-full py-2.5 rounded-lg text-sm font-semibold transition-all hover:bg-white/10 flex items-center justify-center gap-2 text-indigo-300 dark:text-indigo-300 border border-indigo-500/30 bg-indigo-500/5"
           >
             {language === "ar" ? "جرّب تاني" : "Try Again"}
           </button>
         )}
 
         {submitted && isCorrect && (
-          <div className="w-full py-2.5 text-center text-emerald-400 text-sm font-bold bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-center gap-2">
-            <Award className="w-4 h-4 text-emerald-400" /> {language === "ar" ? "رائع! اتضاف النقاط إلى حسابك." : "Success! Points added to your profile."}
+          <div className="w-full py-2.5 text-center text-emerald-400 dark:text-emerald-300 text-sm font-bold bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-center gap-2">
+            <Award className="w-4 h-4 text-emerald-400 dark:text-emerald-300" /> {language === "ar" ? "رائع! اتضاف النقاط إلى حسابك." : "Success! Points added to your profile."}
           </div>
         )}
       </div>
@@ -561,19 +561,19 @@ function TeacherAdminPanel({
           <div className="flex gap-1 p-1 bg-gray-900 rounded-lg">
             <button
               onClick={() => setActiveTab('tips')}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all ${activeTab === 'tips' ? 'bg-brand-gold text-black' : 'text-gray-400 hover:text-white'}`}
+              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all ${activeTab === 'tips' ? 'bg-brand-gold text-black' : 'text-gray-400 dark:text-muted-foreground hover:text-white'}`}
             >
               {language === "ar" ? "نصيحة سرية" : "Secret Tip"}
             </button>
             <button
               onClick={() => setActiveTab('videos')}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all ${activeTab === 'videos' ? 'bg-brand-gold text-black' : 'text-gray-400 hover:text-white'}`}
+              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all ${activeTab === 'videos' ? 'bg-brand-gold text-black' : 'text-gray-400 dark:text-muted-foreground hover:text-white'}`}
             >
               {language === "ar" ? "درس فيديو" : "Video Lecture"}
             </button>
             <button
               onClick={() => setActiveTab('quizzes')}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all ${activeTab === 'quizzes' ? 'bg-brand-gold text-black' : 'text-gray-400 hover:text-white'}`}
+              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all ${activeTab === 'quizzes' ? 'bg-brand-gold text-black' : 'text-gray-400 dark:text-muted-foreground hover:text-white'}`}
             >
               {language === "ar" ? "اختبار تفاعلي" : "Interactive Quiz"}
             </button>
@@ -590,25 +590,25 @@ function TeacherAdminPanel({
                 className="space-y-3"
               >
                 <div>
-                  <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "محتوى النصيحة السرية" : "Secret Tip Content"}</label>
+                  <label className="block text-xs text-zinc-300 dark:text-slate-200 mb-1">{language === "ar" ? "محتوى النصيحة السرية" : "Secret Tip Content"}</label>
                   <textarea
                     value={tipText}
                     onChange={e => setTipText(e.target.value)}
                     placeholder={language === "ar" ? "أدخل ملاحظة خاصة أو سراً من أسرار الاختبار..." : "Enter special note or exam secret..."}
                     rows={3}
-                    className="w-full px-3 py-2 text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "الصف المستهدف" : "Target Grade"}</label>
+                  <label className="block text-xs text-zinc-300 dark:text-slate-200 mb-1">{language === "ar" ? "الصف المستهدف" : "Target Grade"}</label>
                   <select
                     value={tipGrade}
                     onChange={e => setTipGrade(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                   >
-                    <option className="bg-zinc-900 text-zinc-100" value="Grade10">{language === "ar" ? "أولى ثانوي (Grade 10)" : "1st Secondary (Grade 10)"}</option>
-                    <option className="bg-zinc-900 text-zinc-100" value="Grade11">{language === "ar" ? "ثانية ثانوي (Grade 11)" : "2nd Secondary (Grade 11)"}</option>
-                    <option className="bg-zinc-900 text-zinc-100" value="Grade12">{language === "ar" ? "ثالثة ثانوي (Grade 12)" : "3rd Secondary (Grade 12)"}</option>
+                    <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade10">{language === "ar" ? "أولى ثانوي (Grade 10)" : "1st Secondary (Grade 10)"}</option>
+                    <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade11">{language === "ar" ? "ثانية ثانوي (Grade 11)" : "2nd Secondary (Grade 11)"}</option>
+                    <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade12">{language === "ar" ? "ثالثة ثانوي (Grade 12)" : "3rd Secondary (Grade 12)"}</option>
                   </select>
                 </div>
                 <button
@@ -631,35 +631,35 @@ function TeacherAdminPanel({
                 className="space-y-3"
               >
                 <div>
-                  <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "عنوان الفيديو" : "Video Title"}</label>
+                  <label className="block text-xs text-zinc-300 dark:text-slate-200 mb-1">{language === "ar" ? "عنوان الفيديو" : "Video Title"}</label>
                   <input
                     type="text"
                     value={videoTitle}
                     onChange={e => setVideoTitle(e.target.value)}
                     placeholder={language === "ar" ? "مثال: أتقن جمل الشرط" : "e.g. Master Conditional If Clauses"}
-                    className="w-full px-3 py-2 text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "رابط تضمين الفيديو" : "Video Embed URL"}</label>
+                  <label className="block text-xs text-zinc-300 dark:text-slate-200 mb-1">{language === "ar" ? "رابط تضمين الفيديو" : "Video Embed URL"}</label>
                   <input
                     type="text"
                     value={videoUrl}
                     onChange={e => setVideoUrl(e.target.value)}
                     placeholder="https://youtube.com/embed/..."
-                    className="w-full px-3 py-2 text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 font-mono"
+                    className="w-full px-3 py-2 text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "الصف المستهدف" : "Target Grade"}</label>
+                  <label className="block text-xs text-zinc-300 dark:text-slate-200 mb-1">{language === "ar" ? "الصف المستهدف" : "Target Grade"}</label>
                   <select
                     value={videoGrade}
                     onChange={e => setVideoGrade(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                   >
-                    <option className="bg-zinc-900 text-zinc-100" value="Grade10">{language === "ar" ? "أولى ثانوي (Grade 10)" : "1st Secondary (Grade 10)"}</option>
-                    <option className="bg-zinc-900 text-zinc-100" value="Grade11">{language === "ar" ? "ثانية ثانوي (Grade 11)" : "2nd Secondary (Grade 11)"}</option>
-                    <option className="bg-zinc-900 text-zinc-100" value="Grade12">{language === "ar" ? "ثالثة ثانوي (Grade 12)" : "3rd Secondary (Grade 12)"}</option>
+                    <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade10">{language === "ar" ? "أولى ثانوي (Grade 10)" : "1st Secondary (Grade 10)"}</option>
+                    <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade11">{language === "ar" ? "ثانية ثانوي (Grade 11)" : "2nd Secondary (Grade 11)"}</option>
+                    <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade12">{language === "ar" ? "ثالثة ثانوي (Grade 12)" : "3rd Secondary (Grade 12)"}</option>
                   </select>
                 </div>
                 <button
@@ -682,91 +682,91 @@ function TeacherAdminPanel({
                 className="space-y-3"
               >
                 <div>
-                  <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "نص السؤال" : "Question Text"}</label>
+                  <label className="block text-xs text-zinc-300 dark:text-slate-200 mb-1">{language === "ar" ? "نص السؤال" : "Question Text"}</label>
                   <textarea
                     value={quizQuestion}
                     onChange={e => setQuizQuestion(e.target.value)}
                     placeholder={language === "ar" ? "أدخل سؤال الاختبار..." : "Enter quiz question..."}
                     rows={2}
-                    className="w-full px-3 py-2 text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-0.5">{language === "ar" ? "الخيار A" : "Option A"}</label>
+                    <label className="block text-[10px] text-zinc-500 dark:text-muted-foreground mb-0.5">{language === "ar" ? "الخيار A" : "Option A"}</label>
                     <input
                       type="text"
                       value={quizOptA}
                       onChange={e => setQuizOptA(e.target.value)}
                       placeholder={language === "ar" ? "اختيار الإجابة A" : "Answer choice A"}
-                      className="w-full px-2 py-1 text-xs bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-2 py-1 text-xs bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-0.5">{language === "ar" ? "الخيار B" : "Option B"}</label>
+                    <label className="block text-[10px] text-zinc-500 dark:text-muted-foreground mb-0.5">{language === "ar" ? "الخيار B" : "Option B"}</label>
                     <input
                       type="text"
                       value={quizOptB}
                       onChange={e => setQuizOptB(e.target.value)}
                       placeholder={language === "ar" ? "اختيار الإجابة B" : "Answer choice B"}
-                      className="w-full px-2 py-1 text-xs bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-2 py-1 text-xs bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-0.5">{language === "ar" ? "الخيار C" : "Option C"}</label>
+                    <label className="block text-[10px] text-zinc-500 dark:text-muted-foreground mb-0.5">{language === "ar" ? "الخيار C" : "Option C"}</label>
                     <input
                       type="text"
                       value={quizOptC}
                       onChange={e => setQuizOptC(e.target.value)}
                       placeholder={language === "ar" ? "اختيار الإجابة C" : "Answer choice C"}
-                      className="w-full px-2 py-1 text-xs bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-2 py-1 text-xs bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-0.5">{language === "ar" ? "الخيار D" : "Option D"}</label>
+                    <label className="block text-[10px] text-zinc-500 dark:text-muted-foreground mb-0.5">{language === "ar" ? "الخيار D" : "Option D"}</label>
                     <input
                       type="text"
                       value={quizOptD}
                       onChange={e => setQuizOptD(e.target.value)}
                       placeholder={language === "ar" ? "اختيار الإجابة D" : "Answer choice D"}
-                      className="w-full px-2 py-1 text-xs bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-2 py-1 text-xs bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="col-span-2">
-                    <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "الإجابة الصح" : "Correct Answer"}</label>
+                    <label className="block text-xs text-zinc-300 dark:text-slate-200 mb-1">{language === "ar" ? "الإجابة الصح" : "Correct Answer"}</label>
                     <select
                       value={quizCorrect}
                       onChange={e => setQuizCorrect(e.target.value)}
-                      className="w-full px-2 py-1.5 text-xs border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                      className="w-full px-2 py-1.5 text-xs border border-zinc-800 bg-zinc-900 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                     >
-                      <option className="bg-zinc-900 text-zinc-100" value="A">A</option>
-                      <option className="bg-zinc-900 text-zinc-100" value="B">B</option>
-                      <option className="bg-zinc-900 text-zinc-100" value="C">C</option>
-                      <option className="bg-zinc-900 text-zinc-100" value="D">D</option>
+                      <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="A">A</option>
+                      <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="B">B</option>
+                      <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="C">C</option>
+                      <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="D">D</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "النقاط" : "Points"}</label>
+                    <label className="block text-xs text-zinc-300 dark:text-slate-200 mb-1">{language === "ar" ? "النقاط" : "Points"}</label>
                     <input
                       type="number"
                       value={quizPoints}
                       onChange={e => setQuizPoints(Number(e.target.value))}
-                      className="w-full px-2 py-1 text-xs bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 font-mono"
+                      className="w-full px-2 py-1 text-xs bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 text-zinc-100 dark:text-slate-200 placeholder-zinc-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 font-mono"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs text-zinc-300 mb-1">{language === "ar" ? "الصف المستهدف" : "Target Grade"}</label>
+                  <label className="block text-xs text-zinc-300 dark:text-slate-200 mb-1">{language === "ar" ? "الصف المستهدف" : "Target Grade"}</label>
                   <select
                     value={quizGrade}
                     onChange={e => setQuizGrade(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-zinc-800 bg-zinc-900 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                   >
-                    <option className="bg-zinc-900 text-zinc-100" value="Grade10">{language === "ar" ? "أولى ثانوي (Grade 10)" : "1st Secondary (Grade 10)"}</option>
-                    <option className="bg-zinc-900 text-zinc-100" value="Grade11">{language === "ar" ? "ثانية ثانوي (Grade 11)" : "2nd Secondary (Grade 11)"}</option>
-                    <option className="bg-zinc-900 text-zinc-100" value="Grade12">{language === "ar" ? "ثالثة ثانوي (Grade 12)" : "3rd Secondary (Grade 12)"}</option>
+                    <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade10">{language === "ar" ? "أولى ثانوي (Grade 10)" : "1st Secondary (Grade 10)"}</option>
+                    <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade11">{language === "ar" ? "ثانية ثانوي (Grade 11)" : "2nd Secondary (Grade 11)"}</option>
+                    <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade12">{language === "ar" ? "ثالثة ثانوي (Grade 12)" : "3rd Secondary (Grade 12)"}</option>
                   </select>
                 </div>
                 <button
@@ -793,15 +793,15 @@ function TeacherAdminPanel({
               <div>
                 <h5 className="text-xs font-bold text-brand-gold border-b border-gray-800 pb-1 mb-2">{language === "ar" ? `النصائح السرية (${secretTips.length})` : `Secret Tips (${secretTips.length})`}</h5>
                 {secretTips.length === 0 ? (
-                  <p className="text-[10px] text-gray-500">{language === "ar" ? "مفيش نصائح سرية منشورة بعد." : "No secret tips published yet."}</p>
+                  <p className="text-[10px] text-gray-500 dark:text-muted-foreground">{language === "ar" ? "مفيش نصائح سرية منشورة بعد." : "No secret tips published yet."}</p>
                 ) : (
                   <div className="space-y-1.5">
                     {secretTips.map(tip => (
                       <div key={tip.id} className="flex items-center justify-between p-2 rounded bg-black/40 border border-gray-800/50 text-xs">
-                        <span className="text-gray-300 truncate max-w-[280px]">{tip.tip_text}</span>
+                        <span className="text-gray-300 dark:text-slate-200 truncate max-w-[280px]">{tip.tip_text}</span>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-[9px] px-1 bg-gray-800 text-gray-400 rounded font-mono">{tip.academic_year}</span>
-                          <button onClick={() => handleDeleteTip(tip.id)} className="text-red-400 hover:text-red-300">
+                          <span className="text-[9px] px-1 bg-gray-800 text-gray-400 dark:text-muted-foreground rounded font-mono">{tip.academic_year}</span>
+                          <button onClick={() => handleDeleteTip(tip.id)} className="text-red-400 dark:text-red-300 hover:text-red-300 dark:hover:text-red-300">
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
@@ -815,7 +815,7 @@ function TeacherAdminPanel({
               <div>
                 <h5 className="text-xs font-bold text-brand-gold border-b border-gray-800 pb-1 mb-2">{language === "ar" ? `الفيديوهات والاختبارات (${allContent.length})` : `Videos & Quizzes (${allContent.length})`}</h5>
                 {allContent.length === 0 ? (
-                  <p className="text-[10px] text-gray-500">{language === "ar" ? "مفيش دروس فيديو أو اختبارات منشورة بعد." : "No video lectures or quizzes published yet."}</p>
+                  <p className="text-[10px] text-gray-500 dark:text-muted-foreground">{language === "ar" ? "مفيش دروس فيديو أو اختبارات منشورة بعد." : "No video lectures or quizzes published yet."}</p>
                 ) : (
                   <div className="space-y-1.5">
                     {allContent.map(item => {
@@ -823,14 +823,14 @@ function TeacherAdminPanel({
                       return (
                         <div key={item.id} className="flex items-center justify-between p-2 rounded bg-black/40 border border-gray-800/50 text-xs">
                           <div className="flex items-center gap-2 max-w-[280px]">
-                            <span className={`px-1 py-0.5 rounded text-[8px] font-bold ${item.content_type === 'video' ? 'bg-blue-500/20 text-blue-300' : 'bg-indigo-500/20 text-indigo-300'}`}>
+                            <span className={`px-1 py-0.5 rounded text-[8px] font-bold ${item.content_type === 'video' ? 'bg-blue-500/20 text-blue-300 dark:text-blue-300' : 'bg-indigo-500/20 text-indigo-300 dark:text-indigo-300'}`}>
                               {item.content_type.toUpperCase()}
                             </span>
-                            <span className="text-gray-300 truncate">{item.title}</span>
+                            <span className="text-gray-300 dark:text-slate-200 truncate">{item.title}</span>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-[9px] px-1 bg-gray-800 text-gray-400 rounded font-mono">{grade}</span>
-                            <button onClick={() => handleDeleteContent(item.id)} className="text-red-400 hover:text-red-300">
+                            <span className="text-[9px] px-1 bg-gray-800 text-gray-400 dark:text-muted-foreground rounded font-mono">{grade}</span>
+                            <button onClick={() => handleDeleteContent(item.id)} className="text-red-400 dark:text-red-300 hover:text-red-300 dark:hover:text-red-300">
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -922,7 +922,7 @@ export function StudentRoomView({
             <>
               <button
                 onClick={() => setShowAdminPanel(!showAdminPanel)}
-                className="px-3.5 py-1.5 text-xs font-bold rounded-lg border transition-all bg-purple-500/10 border-purple-500/30 text-purple-300 hover:bg-purple-500/20"
+                className="px-3.5 py-1.5 text-xs font-bold rounded-lg border transition-all bg-purple-500/10 border-purple-500/30 text-purple-300 dark:text-purple-300 hover:bg-purple-500/20"
               >
                 {language === "ar" ? (showAdminPanel ? 'عرض غرفة الطالب' : 'إدارة المحتوى') : (showAdminPanel ? 'Show Student Room' : 'Manage Content')}
               </button>
@@ -931,11 +931,11 @@ export function StudentRoomView({
                 <select
                   value={previewGrade}
                   onChange={e => setPreviewGrade(e.target.value)}
-                  className="px-2.5 py-1.5 text-xs border border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
+                  className="px-2.5 py-1.5 text-xs border border-zinc-800 bg-zinc-900 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg"
                 >
-                  <option className="bg-zinc-900 text-zinc-100" value="Grade10">{language === "ar" ? "معاينة الصف 10" : "Grade 10 Preview"}</option>
-                  <option className="bg-zinc-900 text-zinc-100" value="Grade11">{language === "ar" ? "معاينة الصف 11" : "Grade 11 Preview"}</option>
-                  <option className="bg-zinc-900 text-zinc-100" value="Grade12">{language === "ar" ? "معاينة الصف 12" : "Grade 12 Preview"}</option>
+                  <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade10">{language === "ar" ? "معاينة الصف 10" : "Grade 10 Preview"}</option>
+                  <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade11">{language === "ar" ? "معاينة الصف 11" : "Grade 11 Preview"}</option>
+                  <option className="bg-zinc-900 text-zinc-100 dark:text-slate-200" value="Grade12">{language === "ar" ? "معاينة الصف 12" : "Grade 12 Preview"}</option>
                 </select>
               )}
             </>
@@ -1007,7 +1007,7 @@ export function StudentRoomView({
             <div className="flex gap-4 border-b border-gray-900 pb-px">
               <button
                 onClick={() => setActiveTab('video')}
-                className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 relative ${activeTab === 'video' ? 'text-brand-gold font-bold' : 'text-gray-400 hover:text-white'}`}
+                className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 relative ${activeTab === 'video' ? 'text-brand-gold font-bold' : 'text-gray-400 dark:text-muted-foreground hover:text-white'}`}
               >
                 <Video className="w-4 h-4" /> {language === "ar" ? `دروس الفيديو (${videos.length})` : `Video Lectures (${videos.length})`}
                 {activeTab === 'video' && (
@@ -1016,7 +1016,7 @@ export function StudentRoomView({
               </button>
               <button
                 onClick={() => setActiveTab('quiz')}
-                className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 relative ${activeTab === 'quiz' ? 'text-brand-gold font-bold' : 'text-gray-400 hover:text-white'}`}
+                className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 relative ${activeTab === 'quiz' ? 'text-brand-gold font-bold' : 'text-gray-400 dark:text-muted-foreground hover:text-white'}`}
               >
                 <Brain className="w-4 h-4" /> {language === "ar" ? `اختبارات تفاعلية (${quizzes.length})` : `Interactive Quizzes (${quizzes.length})`}
                 {activeTab === 'quiz' && (
@@ -1031,10 +1031,10 @@ export function StudentRoomView({
               {/* Videos Grid */}
               {activeTab === 'video' && (
                 videos.length === 0 ? (
-                  <div className="text-center py-16 border border-dashed border-gray-800 rounded-2xl bg-white/[0.01]">
-                    <Video className="w-10 h-10 text-gray-700 mx-auto mb-2" />
-                    <p className="text-sm text-gray-400 font-semibold">{language === "ar" ? "مفيش دروس فيديو منشورة" : "No Video Lectures Published"}</p>
-                    <p className="text-xs text-gray-500 mt-1">{language === "ar" ? "ارجع بعدين عشان تشوف التحديثات الحصرية من المدرّس." : "Check back later for exclusive updates from the teacher."}</p>
+                  <div className="text-center py-16 border border-dashed border-gray-800 rounded-2xl bg-card/[0.01]">
+                    <Video className="w-10 h-10 text-gray-700 dark:text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-gray-400 dark:text-muted-foreground font-semibold">{language === "ar" ? "مفيش دروس فيديو منشورة" : "No Video Lectures Published"}</p>
+                    <p className="text-xs text-gray-500 dark:text-muted-foreground mt-1">{language === "ar" ? "ارجع بعدين عشان تشوف التحديثات الحصرية من المدرّس." : "Check back later for exclusive updates from the teacher."}</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1046,7 +1046,7 @@ export function StudentRoomView({
                       >
                         <div>
                           <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-4">
-                            <Play className="w-5 h-5 text-blue-400 fill-blue-400" />
+                            <Play className="w-5 h-5 text-blue-400 dark:text-blue-300 fill-blue-400" />
                           </div>
                           <h4 className="text-white font-bold text-sm mb-2 leading-snug">{vid.title}</h4>
                           {vid.description && <p className="text-brand-gray text-xs">{vid.description}</p>}
@@ -1057,7 +1057,7 @@ export function StudentRoomView({
                               setActiveVideoUrl(vid.content_url);
                             }
                           }}
-                          className="mt-4 w-full py-2.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 text-xs font-bold rounded-lg border border-blue-500/20 transition-all flex items-center justify-center gap-1.5"
+                          className="mt-4 w-full py-2.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 dark:text-blue-300 text-xs font-bold rounded-lg border border-blue-500/20 transition-all flex items-center justify-center gap-1.5"
                         >
                           <Play className="w-4 h-4" /> {language === "ar" ? "مشاهدة الدرس" : "Watch Lecture"}
                         </button>
@@ -1070,10 +1070,10 @@ export function StudentRoomView({
               {/* Quizzes List */}
               {activeTab === 'quiz' && (
                 quizzes.length === 0 ? (
-                  <div className="text-center py-16 border border-dashed border-gray-800 rounded-2xl bg-white/[0.01]">
-                    <Brain className="w-10 h-10 text-gray-700 mx-auto mb-2" />
-                    <p className="text-sm text-gray-400 font-semibold">{language === "ar" ? "مفيش اختبارات منشورة" : "No Quizzes Published"}</p>
-                    <p className="text-xs text-gray-500 mt-1">{language === "ar" ? "ارجع بعدين لتحديات اختبارات جديدة." : "Check back later for new interactive quiz challenges."}</p>
+                  <div className="text-center py-16 border border-dashed border-gray-800 rounded-2xl bg-card/[0.01]">
+                    <Brain className="w-10 h-10 text-gray-700 dark:text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-gray-400 dark:text-muted-foreground font-semibold">{language === "ar" ? "مفيش اختبارات منشورة" : "No Quizzes Published"}</p>
+                    <p className="text-xs text-gray-500 dark:text-muted-foreground mt-1">{language === "ar" ? "ارجع بعدين لتحديات اختبارات جديدة." : "Check back later for new interactive quiz challenges."}</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-4">

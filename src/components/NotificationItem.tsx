@@ -59,7 +59,7 @@ export function NotificationItem({
     >
       <div className="flex items-start gap-4 rtl:gap-4">
         <div 
-          className="w-12 h-12 flex-shrink-0 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-2xl shadow-inner group-hover:scale-110 transition-transform duration-300" 
+          className="w-12 h-12 flex-shrink-0 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 flex items-center justify-center text-2xl shadow-inner group-hover:scale-110 transition-transform duration-300" 
           aria-hidden="true"
         >
           {getNotificationIcon(notification.type)}
@@ -67,15 +67,15 @@ export function NotificationItem({
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
-              <h4 className="text-[15px] font-bold text-slate-800 truncate tracking-tight">
+              <h4 className="text-[15px] font-bold text-slate-800 dark:text-foreground truncate tracking-tight">
                 {notification.title}
               </h4>
-              <p className="text-[14px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+              <p className="text-[14px] text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
                 {notification.message}
               </p>
               <div className="flex items-center gap-2 mt-2">
                 <time
-                  className="text-[11px] font-medium text-slate-400 uppercase tracking-wider"
+                  className="text-[11px] font-medium text-slate-400 dark:text-muted-foreground uppercase tracking-wider"
                   dateTime={notification.created_at || undefined}
                 >
                   {notification.created_at ? formatTimeAgo(notification.created_at, language) : language === "ar" ? "مش معروف" : "Unknown"}
@@ -89,7 +89,7 @@ export function NotificationItem({
               <button
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className={`p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all duration-200 rounded-xl opacity-0 group-hover:opacity-100 focus:opacity-100 ${
+                className={`p-2 text-slate-400 dark:text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all duration-200 rounded-xl opacity-0 group-hover:opacity-100 focus:opacity-100 ${
                   isDeleting ? "opacity-100 cursor-not-allowed" : ""
                 }`}
                 title={language === "ar" ? "حذف الإشعار" : NOTIFICATION_ACCESSIBILITY.deleteNotification}
