@@ -51,6 +51,21 @@ export interface SecretTipItem {
   created_at: string;
   created_by: string | null;
 }
+
+// Result returned by the submit_secret_room_quiz RPC. Grading, points and
+// level are computed server-side — the client never sends points or the
+// correct answer.
+export interface SecretQuizSubmitResult {
+  success: boolean;
+  is_correct: boolean;
+  already_completed?: boolean;
+  points_earned: number;
+  correct_answer?: string;
+  points?: number;
+  level?: number;
+  streak_days?: number;
+  error?: string;
+}
 // ─────────────────────────────────────────────
 // Sub-Components
 // ─────────────────────────────────────────────
@@ -176,16 +191,18 @@ function GamificationHeader({
 // Interactive Quiz Card Component
 function QuizCard({
   quiz,
-  onAwardPoints,
+  onSubmitAnswer,
   isCompleted
 }: {
   quiz: SecretRoomContentItem;
-  onAwardPoints: (points: number, title: string) => void;
+  onSubmitAnswer: (quizId: string, selectedLetter: string) => Promise<SecretQuizSubmitResult>;
   isCompleted: boolean;
 }) {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [revealedAnswer, setRevealedAnswer] = useState<string | null>(null);
 
   const { language, t, dir } = useLanguage();
 
@@ -194,25 +211,46 @@ function QuizCard({
 
   const question = qData.quiz_question || '';
   const options = qData.quiz_options || [];
-  const correctAnswer = qData.quiz_correct_answer || '';
+  // Legacy fallback: pre-migration quizzes still carry the answer inside
+  // content_data. Post-migration the answer only arrives in the RPC result.
+  const correctAnswer = revealedAnswer || qData.quiz_correct_answer || '';
   const points = qData.points_rewarded || 10;
 
-  const handleSubmit = () => {
-    if (!selectedOption || submitted) return;
-    setSubmitted(true);
-    
-    // Check answer mapping (A->index 0, B->index 1, C->index 2, D->index 3)
+  const handleSubmit = async () => {
+    if (!selectedOption || submitted || submitting) return;
+    setSubmitting(true);
+
+    // Map the chosen option text back to its letter (A->index 0, ...).
     const optionLetters = ['A', 'B', 'C', 'D'];
     const selectedIndex = options.indexOf(selectedOption);
     const selectedLetter = selectedIndex !== -1 ? optionLetters[selectedIndex] : '';
-    
-    const correct = selectedLetter === correctAnswer || selectedOption === correctAnswer;
-    setIsCorrect(correct);
-    if (correct) {
-      onAwardPoints(points, quiz.title);
-      toast.success(language === "ar" ? `صح! لقد حصلت على +${points} نقطة!` : `Correct! You earned +${points} points!`);
-    } else {
-      toast.error(language === "ar" ? 'إجابة خاطئة. جرّب تاني!' : 'Incorrect answer. Try again!');
+    if (!selectedLetter) {
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      const result = await onSubmitAnswer(quiz.id, selectedLetter);
+      if (!result || result.success === false) {
+        toast.error(result?.error || (language === "ar" ? 'حصلت مشكلة. جرّب مرة أخرى.' : 'Something went wrong. Please try again.'));
+        return;
+      }
+      setSubmitted(true);
+      setIsCorrect(result.is_correct);
+      if (result.correct_answer) setRevealedAnswer(result.correct_answer);
+      if (result.is_correct) {
+        toast.success(
+          result.already_completed
+            ? (language === "ar" ? 'الاختبار ده متسجل قبل كده — مفيش نقاط إضافية.' : 'Quiz already completed — no extra points.')
+            : (language === "ar" ? `صح! لقد حصلت على +${result.points_earned} نقطة!` : `Correct! You earned +${result.points_earned} points!`)
+        );
+      } else {
+        toast.error(language === "ar" ? 'إجابة خاطئة. جرّب تاني!' : 'Incorrect answer. Try again!');
+      }
+    } catch (err: any) {
+      toast.error(err?.message || (language === "ar" ? 'حصلت مشكلة. جرّب مرة أخرى.' : 'Something went wrong. Please try again.'));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -309,11 +347,13 @@ function QuizCard({
         {!submitted && !isCompleted && (
           <button
             onClick={handleSubmit}
-            disabled={!selectedOption}
+            disabled={!selectedOption || submitting}
             className="w-full py-2.5 rounded-lg text-sm font-bold transition-all disabled:opacity-30 flex items-center justify-center gap-2"
             style={{ background: 'linear-gradient(135deg, #6366f1, #4f46e5)', color: 'white' }}
           >
-            {language === "ar" ? "إرسال الإجابة" : "Submit Answer"}
+            {submitting
+              ? (language === "ar" ? 'جاري التصحيح...' : 'Checking...')
+              : (language === "ar" ? "إرسال الإجابة" : "Submit Answer")}
           </button>
         )}
 
@@ -441,22 +481,18 @@ function TeacherAdminPanel({
     setPublishing(true);
     try {
       const options = [quizOptA.trim(), quizOptB.trim(), quizOptC.trim() || 'C', quizOptD.trim() || 'D'];
-      const { error } = await supabase
-        .from('secret_room_content')
-        .insert({
-          title: `Challenge Quiz (${quizGrade})`,
-          content_type: 'quiz',
-          description: quizQuestion.trim().substring(0, 100),
-          content_data: {
-            academic_year: quizGrade,
-            quiz_question: quizQuestion.trim(),
-            quiz_options: options,
-            quiz_correct_answer: quizCorrect,
-            points_rewarded: Number(quizPoints)
-          },
-          created_by: user?.id
-        });
+      // Admin-only SECURITY DEFINER RPC: writes the quiz row AND stores the
+      // correct answer in the protected secret_room_quiz_answers table —
+      // never inside client-readable content_data.
+      const { data, error } = await supabase.rpc('admin_publish_secret_room_quiz', {
+        p_grade: quizGrade,
+        p_question: quizQuestion.trim(),
+        p_options: options,
+        p_correct_answer: quizCorrect,
+        p_points: Number(quizPoints)
+      });
       if (error) throw error;
+      if (data?.success === false) throw new Error(data?.error || 'Failed to publish quiz');
       toast.success(language === "ar" ? 'تم نشر الاختبار التفاعلي بنجاح!' : 'Interactive quiz published successfully!');
       setQuizQuestion('');
       setQuizOptA('');
@@ -822,7 +858,7 @@ export function StudentRoomView({
   secretTips,
   onRefresh,
   completedQuizzes,
-  onAwardPoints,
+  onSubmitAnswer,
   studentPoints,
   studentLevel,
   studentStreak,
@@ -835,7 +871,7 @@ export function StudentRoomView({
   secretTips: SecretTipItem[];
   onRefresh: () => void;
   completedQuizzes: string[];
-  onAwardPoints: (points: number, title: string) => void;
+  onSubmitAnswer: (quizId: string, selectedLetter: string) => Promise<SecretQuizSubmitResult>;
   studentPoints: number;
   studentLevel: number;
   studentStreak: number;
@@ -1048,7 +1084,7 @@ export function StudentRoomView({
                           key={quiz.id}
                           quiz={quiz}
                           isCompleted={isCompleted}
-                          onAwardPoints={onAwardPoints}
+                          onSubmitAnswer={onSubmitAnswer}
                         />
                       );
                     })}

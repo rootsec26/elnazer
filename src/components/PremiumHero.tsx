@@ -14,7 +14,8 @@ import {
   getGradeLabel,
   SESSION_KEY,
   type SecretRoomContentItem,
-  type SecretTipItem
+  type SecretTipItem,
+  type SecretQuizSubmitResult
 } from './SecretRoomEntry';
 
 // ─────────────────────────────────────────────
@@ -67,6 +68,21 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
     }
   };
 
+  // Durable completion state lives in secret_room_quiz_attempts (written only
+  // by the submit_secret_room_quiz RPC). If the table/RPC isn't deployed yet
+  // this returns an empty list instead of breaking the room.
+  const fetchCompletedQuizzes = async () => {
+    if (!user) return;
+    const { data, error: err } = await supabase
+      .from('secret_room_quiz_attempts')
+      .select('content_id')
+      .eq('student_id', user.id)
+      .eq('is_correct', true);
+    if (!err && data) {
+      setCompletedQuizzes(data.map((r: any) => r.content_id));
+    }
+  };
+
   const fetchSecretRoomContent = async () => {
     try {
       const { data, error: err } = await supabase
@@ -98,6 +114,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
     fetchSecretRoomContent();
     fetchSecretTips();
     fetchProfileStats();
+    fetchCompletedQuizzes();
   };
 
   useEffect(() => {
@@ -106,7 +123,10 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
   }, []);
 
   useEffect(() => {
-    if (user) fetchProfileStats();
+    if (user) {
+      fetchProfileStats();
+      fetchCompletedQuizzes();
+    }
   }, [user]);
 
   // Restore session unlock
@@ -153,37 +173,28 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
     }
   };
 
-  const handleAwardPoints = async (pointsToAward: number, quizTitle: string) => {
-    if (!user) return;
-    const currentQuiz = allContent.find(c => c.title === quizTitle || (c.content_type === 'quiz' && c.title === quizTitle));
-    if (!currentQuiz) return;
-    if (completedQuizzes.includes(currentQuiz.id)) return;
-
-    const newPoints = studentPoints + pointsToAward;
-    const newLevel = Math.max(1, Math.floor(Math.sqrt(newPoints) / 10) + 1);
-    setStudentPoints(newPoints);
-    setStudentLevel(newLevel);
-
-    const newCompleted = [...completedQuizzes, currentQuiz.id];
-    setCompletedQuizzes(newCompleted);
-
-    try {
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .update({ points: newPoints, level: newLevel })
-        .eq('id', user.id);
-      if (profileError) throw profileError;
-      await supabase
-        .from('gamification_activity')
-        .insert({
-          student_id: user.id,
-          activity_type: 'points_earned',
-          description: `Completed Secret Room Quiz: ${quizTitle}`,
-          points_change: pointsToAward
-        });
-    } catch (err) {
-      console.error('Error awarding quiz points:', err);
+  // Grading + points are computed inside the submit_secret_room_quiz RPC.
+  // The client only sends the quiz id and the chosen letter — never points,
+  // never the correct answer, never its own user id.
+  const handleSubmitQuiz = async (quizId: string, selectedLetter: string): Promise<SecretQuizSubmitResult> => {
+    if (!user) throw new Error('Not authenticated');
+    const { data, error } = await supabase.rpc('submit_secret_room_quiz', {
+      p_content_id: quizId,
+      p_selected_option: selectedLetter
+    });
+    if (error) throw error;
+    const result = (data || { success: false, error: 'Empty response' }) as SecretQuizSubmitResult;
+    if (result.success === false) {
+      throw new Error(result.error || 'Quiz submission failed');
     }
+    // Sync local gamification state from the authoritative server values.
+    if (typeof result.points === 'number') setStudentPoints(result.points);
+    if (typeof result.level === 'number') setStudentLevel(result.level);
+    if (typeof result.streak_days === 'number') setStudentStreak(result.streak_days);
+    if (result.is_correct && !result.already_completed) {
+      setCompletedQuizzes(prev => (prev.includes(quizId) ? prev : [...prev, quizId]));
+    }
+    return result;
   };
 
   if (authLoading) return null;
@@ -198,7 +209,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         secretTips={secretTips}
         onRefresh={handleRefreshAll}
         completedQuizzes={completedQuizzes}
-        onAwardPoints={handleAwardPoints}
+        onSubmitAnswer={handleSubmitQuiz}
         studentPoints={studentPoints}
         studentLevel={studentLevel}
         studentStreak={studentStreak}
