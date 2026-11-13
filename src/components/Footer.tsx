@@ -16,7 +16,7 @@ export function Footer() {
   const whatsappNada = `https://wa.me/201095071752?text=${message}`;
 
   return (
-    <footer id="footer" className="relative bg-[#FAF7F2] border-t-2 border-b-2 border-amber-400/60 py-10 px-6 md:px-12 text-slate-800 overflow-hidden">
+    <footer id="footer" className="relative bg-[#FAF7F2] dark:bg-[#1a1512] border-t-2 border-b-2 border-amber-400/60 py-10 px-6 md:px-12 text-slate-800 dark:text-foreground overflow-hidden">
       <div className="max-w-7xl mx-auto">
         {/* Decorative corner patterns */}
         <div className="absolute top-0 left-0 w-20 h-20 border-l-2 border-t-2 border-amber-400/30 opacity-50" />
@@ -33,21 +33,21 @@ export function Footer() {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <span className="text-3xl" aria-hidden="true">📖</span>
-              <span className="text-2xl font-serif font-bold text-amber-800">{t("brandName")}</span>
+              <span className="text-2xl font-serif font-bold text-amber-800 dark:text-amber-300">{t("brandName")}</span>
             </div>
-            <p className="text-xs md:text-sm text-slate-600 leading-relaxed max-w-xs">
+            <p className="text-xs md:text-sm text-slate-600 dark:text-muted-foreground leading-relaxed max-w-xs">
               {t("footer.brandDesc")}
             </p>
           </div>
 
           {/* Column 2: Quick Links */}
           <div>
-            <h3 className="text-base font-serif font-bold text-amber-800 mb-3">{t("footer.quickLinks")}</h3>
+            <h3 className="text-base font-serif font-bold text-amber-800 dark:text-amber-300 mb-3">{t("footer.quickLinks")}</h3>
             <ul className="space-y-2">
               <li>
                 <Link
                   to="/"
-                  className="flex items-center gap-2 text-xs md:text-sm text-slate-700 font-medium hover:text-amber-700 transition-colors group"
+                  className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-medium hover:text-amber-700 dark:hover:text-amber-400 transition-colors group"
                 >
                   <span className="text-amber-600" aria-hidden="true">●</span>
                   <span>{t("nav.home")}</span>
@@ -56,7 +56,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/news"
-                  className="flex items-center gap-2 text-xs md:text-sm text-slate-700 font-medium hover:text-amber-700 transition-colors group"
+                  className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-medium hover:text-amber-700 dark:hover:text-amber-400 transition-colors group"
                 >
                   <span className="text-amber-600" aria-hidden="true">●</span>
                   <span>{t("nav.news")}</span>
@@ -65,7 +65,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/subjects"
-                  className="flex items-center gap-2 text-xs md:text-sm text-slate-700 font-medium hover:text-amber-700 transition-colors group"
+                  className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-medium hover:text-amber-700 dark:hover:text-amber-400 transition-colors group"
                 >
                   <span className="text-amber-600" aria-hidden="true">●</span>
                   <span>{t("nav.subjects")}</span>
@@ -74,7 +74,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/quizzes"
-                  className="flex items-center gap-2 text-xs md:text-sm text-slate-700 font-medium hover:text-amber-700 transition-colors group"
+                  className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-medium hover:text-amber-700 dark:hover:text-amber-400 transition-colors group"
                 >
                   <span className="text-amber-600" aria-hidden="true">●</span>
                   <span>{t("nav.quizzes")}</span>
@@ -83,7 +83,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/privacy"
-                  className="flex items-center gap-2 text-xs md:text-sm text-slate-700 font-medium hover:text-amber-700 transition-colors group"
+                  className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-medium hover:text-amber-700 dark:hover:text-amber-400 transition-colors group"
                 >
                   <span className="text-amber-600" aria-hidden="true">●</span>
                   <span>{t("nav.privacy")}</span>
@@ -94,8 +94,8 @@ export function Footer() {
 
           {/* Column 3: Support & Help */}
           <div className="relative z-10">
-            <h3 className="text-base font-serif font-bold text-amber-800 mb-1">{t("footer.supportHeading")}</h3>
-            <p className="text-xs text-slate-600 mb-4">{t("footer.supportDesc")}</p>
+            <h3 className="text-base font-serif font-bold text-amber-800 dark:text-amber-300 mb-1">{t("footer.supportHeading")}</h3>
+            <p className="text-xs text-slate-600 dark:text-muted-foreground mb-4">{t("footer.supportDesc")}</p>
             <div className="space-y-2.5">
               {/* Mr. Mido Button */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-1.5">
@@ -133,16 +133,16 @@ export function Footer() {
           {/* Column 4: Developed By */}
           <div className="space-y-3">
              {/* Ashraf Omar Card */}
-             <div className="relative rounded-2xl bg-gradient-to-br from-white via-amber-50 to-orange-100 border border-amber-300/60 p-5 shadow-md shadow-amber-500/10 overflow-hidden group transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-1">
+             <div className="relative rounded-2xl bg-gradient-to-br from-white via-amber-50 to-orange-100 dark:from-[#241d17] dark:via-[#2b2013] dark:to-[#1f1508] border border-amber-300/60 dark:border-amber-500/30 p-5 shadow-md shadow-amber-500/10 overflow-hidden group transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-1">
                <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-amber-300/40 to-transparent rounded-bl-full" aria-hidden="true" />
                <div className="flex items-center gap-2 mb-2.5">
                  <Code2 className="text-amber-600 w-4 h-4 inline-block mr-1.5" aria-hidden="true" />
-                 <h4 className="text-xs font-semibold uppercase tracking-widest text-amber-800">Developed By</h4>
+                 <h4 className="text-xs font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">Developed By</h4>
                </div>
-               <p className="text-xl font-extrabold bg-gradient-to-r from-blue-800 via-blue-600 to-sky-500 bg-clip-text text-transparent leading-snug">
+               <p className="text-xl font-extrabold bg-gradient-to-r from-blue-800 via-blue-600 to-sky-500 dark:from-blue-300 dark:via-blue-400 dark:to-sky-300 bg-clip-text text-transparent leading-snug">
                  Ashraf Omar
                </p>
-               <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5 mt-1.5">
+               <p className="text-xs font-semibold text-slate-500 dark:text-muted-foreground flex items-center gap-1.5 mt-1.5">
                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
                  AI Student
                </p>
@@ -204,7 +204,7 @@ export function Footer() {
 
         {/* Bottom Copyright */}
         <div className="relative border-t border-amber-300/40 pt-4 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-slate-600 font-medium">
+          <p className="text-xs text-slate-600 dark:text-muted-foreground font-medium">
             {t("footer.copyright")}
           </p>
         </div>

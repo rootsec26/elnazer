@@ -142,54 +142,54 @@ const SYSTEM_COLORS: Record<
   general: {
     gradient: "from-sky-400 to-blue-500",
     glow: "bg-sky-400/40",
-    badgeBg: "bg-sky-50",
-    badgeText: "text-sky-700",
-    badgeBorder: "border-sky-200/80",
-    blobBg: "bg-gradient-to-br from-sky-100 via-blue-50 to-cyan-100",
-    blobRing: "ring-sky-200/60",
+    badgeBg: "bg-sky-50 dark:bg-sky-500/10",
+    badgeText: "text-sky-700 dark:text-sky-300",
+    badgeBorder: "border-sky-200/80 dark:border-sky-500/30",
+    blobBg: "bg-gradient-to-br from-sky-100 via-blue-50 to-cyan-100 dark:from-sky-900/50 dark:via-blue-950/40 dark:to-card",
+    blobRing: "ring-sky-200/60 dark:ring-sky-500/30",
     buttonBg: "bg-gradient-to-r from-blue-500 to-cyan-400",
-    buttonShadow: "shadow-blue-200",
+    buttonShadow: "shadow-blue-200 dark:shadow-blue-900/40",
     hoverShadow: "hover:shadow-sky-500/25",
-    cardBg: "bg-gradient-to-b from-blue-50/60 to-white",
+    cardBg: "bg-gradient-to-b from-blue-50/60 to-white dark:from-blue-950/30 dark:to-card",
   },
   azhari: {
     gradient: "from-emerald-400 to-green-500",
     glow: "bg-emerald-400/40",
-    badgeBg: "bg-emerald-50",
-    badgeText: "text-emerald-700",
-    badgeBorder: "border-emerald-200/80",
-    blobBg: "bg-gradient-to-br from-emerald-100 via-green-50 to-teal-100",
-    blobRing: "ring-emerald-200/60",
+    badgeBg: "bg-emerald-50 dark:bg-emerald-500/10",
+    badgeText: "text-emerald-700 dark:text-emerald-300",
+    badgeBorder: "border-emerald-200/80 dark:border-emerald-500/30",
+    blobBg: "bg-gradient-to-br from-emerald-100 via-green-50 to-teal-100 dark:from-emerald-900/50 dark:via-green-950/40 dark:to-card",
+    blobRing: "ring-emerald-200/60 dark:ring-emerald-500/30",
     buttonBg: "bg-gradient-to-r from-emerald-500 to-teal-400",
-    buttonShadow: "shadow-emerald-200",
+    buttonShadow: "shadow-emerald-200 dark:shadow-emerald-900/40",
     hoverShadow: "hover:shadow-emerald-500/25",
-    cardBg: "bg-gradient-to-b from-emerald-50/60 to-white",
+    cardBg: "bg-gradient-to-b from-emerald-50/60 to-white dark:from-emerald-950/30 dark:to-card",
   },
   baccalaureate: {
     gradient: "from-amber-400 to-orange-500",
     glow: "bg-amber-400/40",
-    badgeBg: "bg-amber-50",
-    badgeText: "text-amber-700",
-    badgeBorder: "border-amber-200/80",
-    blobBg: "bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100",
-    blobRing: "ring-amber-200/60",
+    badgeBg: "bg-amber-50 dark:bg-amber-500/10",
+    badgeText: "text-amber-700 dark:text-amber-300",
+    badgeBorder: "border-amber-200/80 dark:border-amber-500/30",
+    blobBg: "bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100 dark:from-amber-900/50 dark:via-orange-950/40 dark:to-card",
+    blobRing: "ring-amber-200/60 dark:ring-amber-500/30",
     buttonBg: "bg-gradient-to-r from-amber-500 to-orange-400",
-    buttonShadow: "shadow-amber-200",
+    buttonShadow: "shadow-amber-200 dark:shadow-amber-900/40",
     hoverShadow: "hover:shadow-amber-500/25",
-    cardBg: "bg-gradient-to-b from-amber-50/60 to-white",
+    cardBg: "bg-gradient-to-b from-amber-50/60 to-white dark:from-amber-950/30 dark:to-card",
   },
   preparatory: {
     gradient: "from-violet-400 to-purple-500",
     glow: "bg-violet-400/40",
-    badgeBg: "bg-violet-50",
-    badgeText: "text-violet-700",
-    badgeBorder: "border-violet-200/80",
-    blobBg: "bg-gradient-to-br from-violet-100 via-purple-50 to-indigo-100",
-    blobRing: "ring-violet-200/60",
+    badgeBg: "bg-violet-50 dark:bg-violet-500/10",
+    badgeText: "text-violet-700 dark:text-violet-300",
+    badgeBorder: "border-violet-200/80 dark:border-violet-500/30",
+    blobBg: "bg-gradient-to-br from-violet-100 via-purple-50 to-indigo-100 dark:from-violet-900/50 dark:via-purple-950/40 dark:to-card",
+    blobRing: "ring-violet-200/60 dark:ring-violet-500/30",
     buttonBg: "bg-gradient-to-r from-purple-600 to-indigo-500",
-    buttonShadow: "shadow-purple-200",
+    buttonShadow: "shadow-purple-200 dark:shadow-purple-900/40",
     hoverShadow: "hover:shadow-violet-500/25",
-    cardBg: "bg-gradient-to-b from-purple-50/60 to-white",
+    cardBg: "bg-gradient-to-b from-purple-50/60 to-white dark:from-violet-950/30 dark:to-card",
   },
 };
 
@@ -218,17 +218,17 @@ const BADGE_ICONS: Record<SystemId, React.ComponentType<{ className?: string }>>
 
 const GRADE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "1": () => (
-    <svg viewBox="0 0 24 24" className="h-14 w-14 text-slate-700" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" className="h-14 w-14 text-slate-700 dark:text-slate-200" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 21h18" /><path d="M5 21V7l7-4 7 4v14" /><path d="M9 21v-6h6v6" />
     </svg>
   ),
   "2": () => (
-    <svg viewBox="0 0 24 24" className="h-14 w-14 text-slate-700" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" className="h-14 w-14 text-slate-700 dark:text-slate-200" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
     </svg>
   ),
   "3": () => (
-    <svg viewBox="0 0 24 24" className="h-14 w-14 text-slate-700" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" className="h-14 w-14 text-slate-700 dark:text-slate-200" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M22 10L12 5 2 10l10 5 10-5z" /><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5" />
     </svg>
   ),
@@ -262,7 +262,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
   return (
     <div className="relative pt-12 pb-6">
       <div className="pointer-events-none absolute inset-x-0 top-32 -z-10 flex justify-center">
-        <div className="h-72 w-full max-w-5xl rounded-full bg-gradient-to-r from-blue-200/50 via-emerald-100/60 to-amber-200/50 blur-3xl" />
+        <div className="h-72 w-full max-w-5xl rounded-full bg-gradient-to-r from-blue-200/50 via-emerald-100/60 to-amber-200/50 blur-3xl dark:from-blue-500/10 dark:via-emerald-500/10 dark:to-amber-500/10" />
       </div>
 
       <div className="pointer-events-none absolute -left-8 top-20 -z-10 hidden lg:block">
@@ -271,7 +271,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           className="rotate-[-8deg]"
         >
-          <span className="font-serif text-2xl italic text-slate-400/60">
+          <span className="font-serif text-2xl italic text-slate-400/60 dark:text-muted-foreground/50">
             Your goal, Our mission
           </span>
         </motion.div>
@@ -289,13 +289,13 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
       </div>
 
       <div className="mb-10 text-center md:mb-12">
-        <h2 className="text-3xl font-black leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[44px]">
+        <h2 className="text-3xl font-black leading-tight tracking-tight text-foreground sm:text-4xl lg:text-[44px]">
           {t("home.chooseLevel")}{" "}
           <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent">
             {t("home.chooseLevelHighlight")}
           </span>
         </h2>
-        <p className="mx-auto mt-4 max-w-3xl text-base text-slate-500 sm:text-lg">
+        <p className="mx-auto mt-4 max-w-3xl text-base text-slate-500 dark:text-muted-foreground sm:text-lg">
           {t("home.chooseLevelDesc")}
         </p>
       </div>
@@ -324,12 +324,12 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
                   whileHover={{ y: -10 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => handleSystemClick(system.id)}
-                  className={`group relative cursor-pointer overflow-hidden rounded-[28px] border border-white/70 ${colors.cardBg} p-7 shadow-[inset_0_2px_8px_rgba(255,255,255,0.75),0_14px_34px_rgba(15,23,42,0.10)] backdrop-blur-xl transition-all duration-300 hover:shadow-[inset_0_2px_8px_rgba(255,255,255,0.85),0_24px_56px_rgba(15,23,42,0.16)] sm:p-8 ${colors.hoverShadow}`}
+                  className={`group relative cursor-pointer overflow-hidden rounded-[28px] border border-white/70 ${colors.cardBg} p-7 shadow-[inset_0_2px_8px_rgba(255,255,255,0.75),0_14px_34px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-300 hover:shadow-[inset_0_2px_8px_rgba(255,255,255,0.85),0_24px_56px_rgba(15,23,42,0.16)] dark:hover:shadow-[0_24px_56px_rgba(0,0,0,0.55)] sm:p-8 ${colors.hoverShadow}`}
                 >
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/60 via-white/10 to-transparent" />
-                  <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/50 blur-2xl" />
-                  <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent" />
-                  <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-[900ms] ease-out bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/60 via-white/10 to-transparent dark:from-white/5 dark:via-white/[0.02]" />
+                  <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/50 blur-2xl dark:bg-white/5" />
+                  <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/20" />
+                  <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-[900ms] ease-out bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12 dark:via-white/10" />
 
                   <div className="relative z-10 flex justify-end">
                     <span className={`inline-flex items-center gap-1.5 rounded-full ${colors.badgeBg} ${colors.badgeText} border ${colors.badgeBorder} text-[11px] font-extrabold px-3 py-1`}>
@@ -357,10 +357,10 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
                     </motion.div>
                   </div>
 
-                  <h3 className="relative z-10 mt-5 text-center text-2xl font-extrabold tracking-tight text-slate-900">
+                  <h3 className="relative z-10 mt-5 text-center text-2xl font-extrabold tracking-tight text-foreground">
                     {labels.title}
                   </h3>
-                  <p className="relative z-10 mt-2 text-center text-sm leading-relaxed text-slate-500">
+                  <p className="relative z-10 mt-2 text-center text-sm leading-relaxed text-slate-500 dark:text-muted-foreground">
                     {labels.description}
                   </p>
 
@@ -387,7 +387,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
             <div className="mb-6 flex items-center justify-between">
               <button
                 onClick={handleBackClick}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition-all hover:bg-slate-50 hover:shadow-md"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-bold text-foreground shadow-sm transition-all hover:bg-muted hover:shadow-md dark:hover:bg-secondary"
               >
                 <ArrowLeft className="h-4 w-4" />
                 {t("home.backToSystems")}
@@ -413,10 +413,10 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
                     whileHover={{ y: -6 }}
                     whileTap={{ scale: 0.96 }}
                     onClick={() => handleGradeClick(gradeId as GradeId)}
-                    className={`group relative cursor-pointer overflow-hidden rounded-[20px] border border-white/70 ${colors.cardBg} p-6 shadow-[inset_0_2px_8px_rgba(255,255,255,0.75),0_14px_34px_rgba(15,23,42,0.10)] backdrop-blur-xl transition-all duration-300 hover:shadow-[inset_0_2px_8px_rgba(255,255,255,0.85),0_24px_56px_rgba(15,23,42,0.16)]`}
+                    className={`group relative cursor-pointer overflow-hidden rounded-[20px] border border-white/70 ${colors.cardBg} p-6 shadow-[inset_0_2px_8px_rgba(255,255,255,0.75),0_14px_34px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-300 hover:shadow-[inset_0_2px_8px_rgba(255,255,255,0.85),0_24px_56px_rgba(15,23,42,0.16)] dark:hover:shadow-[0_24px_56px_rgba(0,0,0,0.55)]`}
                   >
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/60 via-white/10 to-transparent" />
-                    <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-[900ms] ease-out bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/60 via-white/10 to-transparent dark:from-white/5 dark:via-white/[0.02]" />
+                    <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-[900ms] ease-out bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12 dark:via-white/10" />
 
                     <div className="relative z-10 flex justify-center">
                       <motion.div
@@ -431,10 +431,10 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
                       </motion.div>
                     </div>
 
-                    <h3 className="relative z-10 mt-4 text-center text-xl font-extrabold tracking-tight text-slate-900">
+                    <h3 className="relative z-10 mt-4 text-center text-xl font-extrabold tracking-tight text-foreground">
                       {labels.title}
                     </h3>
-                    <p className="relative z-10 mt-2 text-center text-sm leading-relaxed text-slate-500">
+                    <p className="relative z-10 mt-2 text-center text-sm leading-relaxed text-slate-500 dark:text-muted-foreground">
                       {labels.description}
                     </p>
 

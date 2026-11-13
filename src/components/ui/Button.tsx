@@ -27,14 +27,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
 
     const variantClasses = {
-      default: "bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-700 shadow-md shadow-purple-100 transition-all duration-300 font-semibold",
+      default: "bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-700 shadow-md shadow-purple-100 dark:shadow-purple-900/30 transition-all duration-300 font-semibold",
       destructive:
-        "bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-all duration-300",
+        "bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-all duration-300 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/30 dark:hover:bg-red-500/20",
       outline:
-        "border border-slate-200 bg-white text-slate-600 hover:border-purple-300 hover:text-purple-600 hover:bg-purple-50 transition-all duration-300",
-      secondary: "bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all duration-300",
-      ghost: "hover:bg-slate-100 text-slate-500 transition-all duration-300",
-      link: "text-purple-600 underline-offset-4 hover:underline hover:text-purple-700 transition-all duration-300",
+        "border border-border bg-card text-muted-foreground hover:border-purple-300 hover:text-purple-600 hover:bg-purple-50 transition-all duration-300 dark:hover:bg-muted dark:hover:border-primary/40 dark:hover:text-primary",
+      secondary: "bg-muted text-muted-foreground hover:bg-slate-200 dark:hover:bg-secondary transition-all duration-300",
+      ghost: "hover:bg-muted text-muted-foreground dark:hover:bg-white/5 transition-all duration-300",
+      link: "text-purple-600 underline-offset-4 hover:underline hover:text-purple-700 transition-all duration-300 dark:text-purple-400 dark:hover:text-purple-300",
     };
 
     const sizeClasses = {

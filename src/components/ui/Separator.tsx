@@ -13,7 +13,7 @@ export const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
           orientation === "horizontal" 
             ? "h-px w-full" 
             : "w-px h-full"
-        } bg-gray-700 ${className}`}
+        } bg-gray-700 dark:bg-white/10 ${className}`}
         {...props}
       />
     );

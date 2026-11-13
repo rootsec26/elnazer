@@ -244,12 +244,12 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
               </h1>
 
               {/* Elegant Arabic Tag Badge */}
-              <span className="text-xl md:text-2xl font-bold text-amber-900/60 font-serif border-r-2 border-amber-300/60 pr-3 mr-2">
+              <span className="text-xl md:text-2xl font-bold text-amber-900/60 dark:text-amber-200/60 font-serif border-r-2 border-amber-300/60 pr-3 mr-2">
                 الناظر
               </span>
             </div>
 
-            <p className="text-xs font-semibold text-amber-900/60 tracking-wider uppercase">
+            <p className="text-xs font-semibold text-amber-900/60 dark:text-amber-200/60 tracking-wider uppercase">
               {language === "ar" ? "منصة تعلم متميزة" : "Premium Learning Platform"}
             </p>
           </div>
@@ -259,10 +259,10 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
             className="relative group rounded-3xl p-[2px] bg-gradient-to-r from-amber-300/80 via-yellow-200/60 to-amber-400/80 shadow-[0_10px_30px_rgba(251,191,36,0.18)] cursor-pointer"
           >
           {/* INNER CARD WITH GLASSMORPHISM & LIGHT SHINE */}
-          <div className="w-full h-full bg-gradient-to-br from-amber-100/90 via-amber-50/80 to-yellow-100/90 backdrop-blur-md rounded-[22px] p-6 md:p-8 flex items-center gap-5 relative overflow-hidden min-h-[230px]">
+          <div className="w-full h-full bg-gradient-to-br from-amber-100/90 via-amber-50/80 to-yellow-100/90 dark:from-amber-950/50 dark:via-[#2b2013]/80 dark:to-amber-950/40 backdrop-blur-md rounded-[22px] p-6 md:p-8 flex items-center gap-5 relative overflow-hidden min-h-[230px] dark:border dark:border-amber-500/20">
             {/* Background Decorative Gloss/Shine */}
-            <div className="absolute -top-12 -left-12 w-32 h-32 bg-white/40 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-60 pointer-events-none" />
+            <div className="absolute -top-12 -left-12 w-32 h-32 bg-white/40 dark:bg-white/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent opacity-60 pointer-events-none" />
 
             {/* 1. Golden 3D Lock Visual */}
             <div className="w-1/3 flex-shrink-0 flex justify-center items-center relative z-10">
@@ -273,11 +273,11 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
             {/* 2. Text & Locked Badge */}
             <div className="w-2/3 space-y-2.5 relative z-10">
-              <h2 className="text-2xl md:text-3xl font-black text-amber-950 tracking-tight leading-none">
+              <h2 className="text-2xl md:text-3xl font-black text-amber-950 dark:text-amber-100 tracking-tight leading-none">
                 {language === "ar" ? "الغرفة السرية" : "Secret Room"}
               </h2>
 
-              <p className="text-xs font-medium text-amber-900/80 leading-relaxed">
+              <p className="text-xs font-medium text-amber-900/80 dark:text-amber-200/80 leading-relaxed">
                 {language === "ar" ? "محتوى حصري — أدخل رمز الدخول وكلمة المرور للدخول" : "Exclusive Content — Enter access code and password to enter"}
               </p>
 
@@ -303,7 +303,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
           <img
             src="/ChatGPT Image Aug 1, 2026, 10_07_44 PM.png"
             alt={language === "ar" ? "لابتوب مستر محمد عبد النبي" : "Mr. Mohamed Abdelnaby Laptop Showcase"}
-            className="w-full max-w-2xl h-auto max-h-[280px] sm:max-h-[450px] object-contain mix-blend-multiply bg-transparent border-none outline-none shadow-none"
+            className="w-full max-w-2xl h-auto max-h-[280px] sm:max-h-[450px] object-contain mix-blend-multiply dark:mix-blend-multiply dark:brightness-125 dark:saturate-125 bg-transparent border-none outline-none shadow-none"
           />
         </div>
       </motion.div>

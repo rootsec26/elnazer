@@ -70,5 +70,12 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    function ({ addVariant }) {
+      // "light:" variant — applies only when .dark is NOT on <html>.
+      // Used for components that are dark-by-default and need explicit
+      // light-mode styling without touching dark mode.
+      addVariant('light', ':root:not(.dark) &');
+    },
+  ],
 }

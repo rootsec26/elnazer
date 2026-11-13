@@ -18,9 +18,9 @@ export const FeatureCards = () => {
       title: t("features.videoTitle"),
       subtitle: t("features.videoSub"),
       icon: "🎥",
-      iconBg: "bg-rose-50",
+      iconBg: "bg-rose-50 dark:bg-rose-500/10",
       btnBg: "bg-[#FF4757]",
-      textColor: "text-[#FF4757]",
+      textColor: "text-[#FF4757] dark:text-rose-400",
       glow: "group-hover:shadow-rose-200/60",
       route: "/courses",
     },
@@ -29,9 +29,9 @@ export const FeatureCards = () => {
       title: t("features.filesTitle"),
       subtitle: t("features.filesSub"),
       icon: "📄",
-      iconBg: "bg-blue-50",
+      iconBg: "bg-blue-50 dark:bg-blue-500/10",
       btnBg: "bg-[#1E66F5]",
-      textColor: "text-[#1E66F5]",
+      textColor: "text-[#1E66F5] dark:text-blue-400",
       glow: "group-hover:shadow-blue-200/60",
       route: "/subjects",
     },
@@ -40,9 +40,9 @@ export const FeatureCards = () => {
       title: t("features.quizzesTitle"),
       subtitle: t("features.quizzesSub"),
       icon: "📋",
-      iconBg: "bg-emerald-50",
+      iconBg: "bg-emerald-50 dark:bg-emerald-500/10",
       btnBg: "bg-[#00B894]",
-      textColor: "text-[#00B894]",
+      textColor: "text-[#00B894] dark:text-emerald-400",
       glow: "group-hover:shadow-emerald-200/60",
       route: "/quizzes",
     },
@@ -51,9 +51,9 @@ export const FeatureCards = () => {
       title: t("features.certsTitle"),
       subtitle: t("features.certsSub"),
       icon: "🎓",
-      iconBg: "bg-purple-50",
+      iconBg: "bg-purple-50 dark:bg-purple-500/10",
       btnBg: "bg-[#8E44AD]",
-      textColor: "text-[#8E44AD]",
+      textColor: "text-[#8E44AD] dark:text-purple-400",
       glow: "group-hover:shadow-purple-200/60",
       route: "/profile",
     },
@@ -74,10 +74,10 @@ export const FeatureCards = () => {
           whileHover={{ y: -8, transition: springTransition }}
           whileTap={{ scale: 0.96 }}
           onClick={() => navigate(card.route)}
-          className={`bg-white rounded-2xl sm:rounded-[2rem] p-3.5 sm:p-6 border border-slate-100/80 shadow-sm hover:shadow-xl ${card.glow} transition-shadow duration-300 cursor-pointer flex flex-col justify-between h-36 sm:h-44 group relative overflow-hidden`}
+          className={`bg-card rounded-2xl sm:rounded-[2rem] p-3.5 sm:p-6 border border-border shadow-sm hover:shadow-xl ${card.glow} transition-shadow duration-300 cursor-pointer flex flex-col justify-between h-36 sm:h-44 group relative overflow-hidden`}
         >
           {/* Shine sweep on hover */}
-          <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full dark:via-white/10" />
 
           <div className="flex items-center justify-between relative">
             <motion.div
@@ -101,7 +101,7 @@ export const FeatureCards = () => {
             </motion.button>
           </div>
           <div className="relative">
-            <h3 className="text-sm sm:text-lg font-bold sm:font-extrabold text-slate-900 leading-tight group-hover:text-slate-800">
+            <h3 className="text-sm sm:text-lg font-bold sm:font-extrabold text-foreground leading-tight group-hover:text-slate-800 dark:group-hover:text-foreground">
               {card.title}
             </h3>
             <p className={`text-[10px] sm:text-xs font-bold ${card.textColor} mt-0.5 sm:mt-1`}>

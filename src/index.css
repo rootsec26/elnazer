@@ -15,6 +15,7 @@
 }
 
 :root {
+  color-scheme: light;
   --background: 0 0% 100%;
   --foreground: 222.2 84% 4.9%;
 
@@ -39,6 +40,9 @@
   --border: 214.3 31.8% 91.4%;
   --input: 214.3 31.8% 91.4%;
   --ring: 38 92% 50%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
 
   --radius: 0.5rem;
 
@@ -97,52 +101,58 @@
 }
 
 .dark {
-  --background: 0 0% 2%;
-  --foreground: 0 0% 100%;
+  /* Warm dark palette — brown/charcoal surfaces + amber accents.
+     HSL triplets feed the Tailwind CSS-var colors (bg-background,
+     bg-card, text-foreground, border-border, ...). */
+  --background: 28 10% 8%;
+  --foreground: 40 25% 92%;
 
-  --card: 0 0% 7%;
-  --card-foreground: 0 0% 100%;
+  --card: 28 8% 12%;
+  --card-foreground: 40 25% 92%;
 
   --primary: 38 92% 50%;
-  --primary-foreground: 0 0% 0%;
+  --primary-foreground: 28 10% 8%;
 
-  --secondary: 0 0% 7%;
-  --secondary-foreground: 0 0% 100%;
+  --secondary: 28 8% 16%;
+  --secondary-foreground: 40 25% 92%;
 
-  --muted: 0 0% 15%;
-  --muted-foreground: 220 9% 64%;
+  --muted: 28 7% 16%;
+  --muted-foreground: 35 12% 62%;
 
-  --accent: 217 91% 60%;
-  --accent-foreground: 0 0% 100%;
+  --accent: 36 60% 45%;
+  --accent-foreground: 40 25% 95%;
 
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive: 0 72% 55%;
+  --destructive-foreground: 40 25% 95%;
 
-  --border: 0 0% 12%;
-  --input: 0 0% 7%;
+  --border: 30 10% 22%;
+  --input: 30 10% 20%;
   --ring: 38 92% 50%;
 
-  /* Dark Mode Brand Colors - UI Specification */
+  --popover: 28 8% 12%;
+  --popover-foreground: 40 25% 92%;
+
+  /* Brand Colors - Dark Mode */
   --brand-black: 5, 5, 5;
   --brand-dark: 2, 2, 2;
   --brand-navy: 17, 17, 17;
-  --brand-charcoal: 21, 27, 43;
+  --brand-charcoal: 24, 20, 16;
   --brand-blue: 59, 130, 246;
   --brand-blue-bright: 96, 165, 250;
   --brand-gold: 245, 158, 11;
   --brand-gold-bright: 251, 191, 36;
   --brand-gray: 156, 163, 175;
 
-  /* Dark Mode Gradients - UI Specification */
+  /* Dark Mode Gradients */
   --primary-gradient: linear-gradient(
     135deg,
-    #050505 0%,
-    #111111 100%
+    #241d17 0%,
+    #171310 100%
   );
   --secondary-gradient: linear-gradient(
     135deg,
-    #111111 0%,
-    #1a1a1a 100%
+    #2b241e 0%,
+    #1d1815 100%
   );
   --accent-gradient: linear-gradient(
     135deg,
@@ -167,13 +177,15 @@
   );
   --success-gradient: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
 
-  /* Enhanced Glassmorphism */
-  --glass-bg: rgba(17, 17, 17, 0.9);
-  --glass-border: rgba(245, 158, 11, 0.15);
-  --glass-highlight: rgba(59, 130, 246, 0.1);
+  /* Warm-tinted glassmorphism for dark surfaces */
+  --glass-bg: rgba(29, 24, 21, 0.9);
+  --glass-border: rgba(245, 158, 11, 0.18);
+  --glass-highlight: rgba(245, 158, 11, 0.08);
   --card-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.6);
-  --luxury-shadow: 0 0 50px rgba(245, 158, 11, 0.25);
-  --blue-shadow: 0 0 50px rgba(59, 130, 246, 0.25);
+  --luxury-shadow: 0 0 50px rgba(245, 158, 11, 0.22);
+  --blue-shadow: 0 0 50px rgba(59, 130, 246, 0.2);
+
+  color-scheme: dark;
 }
 
 /* Glass morphism effect */

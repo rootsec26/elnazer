@@ -26,13 +26,12 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex items-center justify-center transition-all duration-800 ${
+      className={`fixed inset-0 z-[9999] flex items-center justify-center transition-all duration-800 bg-gradient-to-br from-[#F8FAFC] via-[#EFF6FF] to-[#FFFBEB] dark:from-[#171310] dark:via-[#1d1815] dark:to-[#241d17] ${
         isFading ? "opacity-0 scale-95" : "opacity-100 scale-100"
       }`}
-      style={{ background: "linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 50%, #FFFBEB 100%)" }}
     >
       {/* Animated Message Card */}
-      <div className="relative bg-white/90 backdrop-blur-md rounded-3xl p-12 border border-slate-100 shadow-2xl shadow-slate-200/60 max-w-lg w-full mx-4 animate-fade-in">
+      <div className="relative bg-white/90 dark:bg-card/90 backdrop-blur-md rounded-3xl p-12 border border-slate-100 dark:border-border shadow-2xl shadow-slate-200/60 dark:shadow-black/40 max-w-lg w-full mx-4 animate-fade-in">
 
         {/* Glow effect behind card */}
         <div className="absolute -inset-1 bg-gradient-to-r from-blue-300/40 via-transparent to-amber-300/40 rounded-3xl blur-xl opacity-50 animate-pulse" />
@@ -51,10 +50,10 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
 
           {/* English Subtitle - Pencil Sketch Style */}
           <div className="text-center space-y-2 -mt-4">
-            <p className="text-lg font-mono font-light text-slate-500 tracking-wide -rotate-1">
+            <p className="text-lg font-mono font-light text-slate-500 dark:text-muted-foreground tracking-wide -rotate-1">
               {language === "ar" ? "التميز في التعليم" : "Excellence in Education"}
             </p>
-            <p className="text-base font-mono font-light text-slate-500 tracking-wide rotate-[0.5deg]">
+            <p className="text-base font-mono font-light text-slate-500 dark:text-muted-foreground tracking-wide rotate-[0.5deg]">
               {language === "ar" ? "إتقان الإنجليزية بسهولة" : "Mastering English with Ease"}
             </p>
           </div>
@@ -82,7 +81,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
             <p className="text-xl sm:text-2xl font-black text-amber-500">
               مع ابن عبدالنبي
             </p>
-            <p className="text-lg sm:text-xl font-bold text-slate-700 mt-1">
+            <p className="text-lg sm:text-xl font-bold text-slate-700 dark:text-slate-200 mt-1">
               ماتخافش من الأجنبي
             </p>
           </div>

@@ -112,7 +112,7 @@ export function ConfirmActionModal({
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white dark:bg-[#0A0D12] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/[0.06] w-full max-w-md overflow-hidden">
+      <div className="relative bg-card rounded-2xl shadow-2xl border border-border w-full max-w-md overflow-hidden">
         {/* Header */}
         <div className={`px-6 py-4 border-b ${styles.header}`}>
           <div className="flex items-center justify-between">

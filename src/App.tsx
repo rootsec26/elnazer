@@ -263,10 +263,10 @@ function AppContent() {
   
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-background flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-slate-500">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-amber-500 mx-auto"></div>
+          <p className="mt-4 text-slate-500 dark:text-muted-foreground">
             Loading...
           </p>
         </div>
@@ -623,7 +623,16 @@ function AppContent() {
       {/* Toast Notifications Container */}
       <ToastContainer />
       {/* react-hot-toast container — required for toast.* calls app-wide */}
-      <Toaster position="top-center" />
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          style: {
+            background: "hsl(var(--popover))",
+            color: "hsl(var(--popover-foreground))",
+            border: "1px solid hsl(var(--border))",
+          },
+        }}
+      />
     </>
   );
 }

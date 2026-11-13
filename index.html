@@ -5,7 +5,29 @@
     <link rel="icon" type="image/jpeg" href="/alnazer_logo.png.jpeg" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FAF8F5" />
     <title>Al-Nazir English Platform</title>
+    <script>
+      // Apply persisted theme BEFORE first paint (prevents theme flash).
+      // Must stay in sync with THEME_STORAGE_KEY in src/contexts/ThemeContext.tsx
+      (function () {
+        try {
+          var stored = localStorage.getItem("platform_theme");
+          var choice = stored === "dark" || stored === "system" ? stored : "light";
+          var isDark =
+            choice === "dark" ||
+            (choice === "system" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (isDark) {
+            document.documentElement.classList.add("dark");
+          }
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", isDark ? "#171310" : "#FAF8F5");
+        } catch (e) {
+          /* localStorage unavailable — keep light default */
+        }
+      })();
+    </script>
     <script>
       // Sync document lang/dir from persisted language BEFORE first paint (prevents FOUC).
       // Must stay in sync with LANG_STORAGE_KEY / LEGACY_LANG_STORAGE_KEY in src/contexts/LanguageContext.tsx

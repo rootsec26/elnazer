@@ -29,7 +29,7 @@ export function ConfirmModal({
       aria-labelledby="confirm-modal-title"
     >
       <div
-        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md p-6 border border-gray-200 dark:border-gray-700"
+        className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-6 border border-border"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 mb-3">
