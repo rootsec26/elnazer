@@ -1,13 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-const IntroScene3D = lazy(() => import('./IntroScene3D'));
+const IntroScene = lazy(() => import('./IntroScene'));
 
-const SESSION_KEY = 'al_nazir_intro_seen_v1';
-const FADE_MS = 600;
-const HARD_CAP_MS = 3300; // never stay longer than ~4s total
+const SESSION_KEY = 'al_nazir_intro_seen_v2';
+const FADE_MS = 550;
+const HARD_CAP_MS = 5100; // never block longer than ~5s
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' &&
@@ -32,6 +31,8 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
   const [mode, setMode] = useState<'boot' | '3d' | '2d'>('boot');
   const [fading, setFading] = useState(false);
   const [brandIn, setBrandIn] = useState(false);
+  const [flash, setFlash] = useState(false);
+  const [skipVisible, setSkipVisible] = useState(false);
   const finished = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -48,7 +49,6 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
   }, [onComplete]);
 
   useEffect(() => {
-    // Once per session only
     try {
       if (sessionStorage.getItem(SESSION_KEY)) { onComplete(); return; }
     } catch { /* ignore */ }
@@ -57,14 +57,16 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
     const gl = webglAvailable();
     const next = reduced || !gl ? '2d' : '3d';
     setMode(next);
+    later(() => setSkipVisible(true), 500);
 
     if (next === '2d') {
-      later(() => setBrandIn(true), 500);
-      later(finish, 2300);
+      later(() => setBrandIn(true), 350);
+      later(finish, 2400);
     } else {
-      later(() => setBrandIn(true), 2500);
+      later(() => setBrandIn(true), 3250);
+      later(() => setFlash(true), 3750);
+      later(finish, 4450);
     }
-    // Hard cap: intro never blocks longer than ~4s
     later(finish, HARD_CAP_MS);
 
     return () => { timers.current.forEach(clearTimeout); };
@@ -73,93 +75,114 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
 
   const skip = () => finish();
 
-  const tagline = language === 'ar'
+  const isAr = language === 'ar';
+  const brandName = isAr ? 'الناظر' : 'Al-Nazir';
+  const tagline = isAr
     ? 'منصة الإنجليزي الأولى لطلاب الثانوية'
     : 'The first English platform for secondary students';
+  const word2 = isAr ? 'الناظر' : 'Al-Nazir';
+  const isMobile = typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 768px)').matches;
+  const particleCount = isMobile ? 11000 : 34000;
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] overflow-hidden bg-[#FAF7F2] dark:bg-[#1a1512] transition-all duration-500 ${
-        fading ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
+      className={`fixed inset-0 z-[9999] overflow-hidden bg-[#05050A] transition-opacity duration-500 ${
+        fading ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
-      dir={language === 'ar' ? 'rtl' : 'ltr'}
+      dir={isAr ? 'rtl' : 'ltr'}
       role="dialog"
       aria-label={t('brandName')}
     >
-      {/* ambient amber glow */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.22),transparent_60%)]" />
+      {/* ambient gold glow */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,185,66,0.10),transparent_55%)]" />
 
-      {/* 3D scene (lazy chunk — site keeps loading underneath) */}
+      {/* 3D scene (lazy chunk — the site keeps loading underneath) */}
       {mode === '3d' && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-amber-400 shadow-[0_0_18px_6px_rgba(251,191,36,0.45)]" />
+            </div>
+          }
+        >
           <div className="absolute inset-0">
-            <IntroScene3D />
+            <IntroScene
+              particleCount={particleCount}
+              word1="Hello"
+              word2={word2}
+            />
           </div>
         </Suspense>
       )}
 
-      {/* 2D fallback / reduced-motion: logo + name, gentle fade/scale */}
+      {/* 2D fallback / reduced-motion: dark + gold glow + name fade */}
       {mode === '2d' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-6">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6">
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-400 to-amber-600 shadow-xl shadow-amber-500/25"
-          >
-            <BookOpen className="h-12 w-12 text-amber-950" aria-hidden="true" />
-          </motion.div>
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+            className="h-16 w-16 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.5),transparent_70%)] blur-md"
+          />
           <motion.h1
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="text-4xl font-black tracking-tight text-amber-700 dark:text-amber-300"
+            transition={{ duration: 0.7, delay: 0.2 }}
+            className="bg-gradient-to-b from-amber-200 to-amber-500 bg-clip-text text-5xl font-black tracking-tight text-transparent"
           >
-            {t('brandName')}
+            {brandName}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            className="text-sm font-semibold text-slate-500 dark:text-slate-400"
+            transition={{ duration: 0.7, delay: 0.5 }}
+            className="text-sm font-semibold text-amber-100/50"
           >
             {tagline}
           </motion.p>
         </div>
       )}
 
-      {/* Brand reveal + loading bar (bottom) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-14 flex flex-col items-center gap-3 px-6">
+      {/* Tagline + hairline gold progress (bottom) */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-16 flex flex-col items-center gap-4 px-6">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={brandIn ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.55, ease: 'easeOut' }}
+          initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
+          animate={brandIn ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+          transition={{ duration: 0.7, ease: 'easeOut' }}
           className="text-center"
         >
-          <div className="text-3xl font-black tracking-tight text-amber-700 dark:text-amber-300 sm:text-4xl">
-            {t('brandName')}
-          </div>
-          <div className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">
-            {tagline}
-          </div>
+          <div className="text-sm font-bold text-amber-100/90 sm:text-base">{tagline}</div>
         </motion.div>
-        <div className="h-1 w-44 overflow-hidden rounded-full bg-amber-200/70 dark:bg-amber-500/20">
+        <div className="h-px w-40 overflow-hidden bg-amber-200/15 sm:w-52">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-400"
-            initial={{ width: '0%' }}
-            animate={{ width: '100%' }}
-            transition={{ duration: mode === '2d' ? 1.8 : 3.1, ease: 'linear' }}
+            className="h-full bg-gradient-to-r from-transparent via-amber-400 to-transparent"
+            initial={{ x: '-100%' }}
+            animate={{ x: '100%' }}
+            transition={{ duration: mode === '2d' ? 1.6 : 3.6, ease: 'easeInOut' }}
           />
         </div>
       </div>
+
+      {/* Golden bloom flash before the reveal */}
+      {flash && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 0.85, 0] }}
+          transition={{ duration: 0.9, times: [0, 0.45, 1], ease: 'easeInOut' }}
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,236,190,0.95),rgba(245,185,66,0.35)_45%,transparent_75%)]"
+        />
+      )}
 
       {/* Skip */}
       <button
         type="button"
         onClick={skip}
-        className="absolute end-5 top-5 z-10 rounded-full border border-amber-300/60 bg-card/80 px-4 py-1.5 text-xs font-bold text-amber-800 backdrop-blur transition-colors hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-amber-500/40 dark:bg-card/60 dark:text-amber-200 dark:hover:bg-amber-500/10"
+        className={`absolute end-5 top-5 z-10 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white/50 backdrop-blur transition-all duration-300 hover:border-amber-300/40 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 ${
+          skipVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
       >
-        {language === 'ar' ? 'تخطي' : 'Skip'}
+        {isAr ? 'تخطي' : 'Skip'}
       </button>
     </div>
   );
