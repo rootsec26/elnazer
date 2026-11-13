@@ -241,15 +241,11 @@ BEGIN
     END IF;
 
     -- Award points atomically with an increment (no lost updates).
+    -- NOTE: last_activity_date does NOT exist in the live profiles schema,
+    -- so streak_days is left untouched here — it keeps its current value.
     UPDATE public.profiles
        SET points = COALESCE(points, 0) + v_points,
            level = GREATEST(1, FLOOR(SQRT(COALESCE(points, 0) + v_points) / 10) + 1),
-           last_activity_date = CURRENT_DATE,
-           streak_days = CASE
-               WHEN last_activity_date = CURRENT_DATE THEN COALESCE(streak_days, 0)
-               WHEN last_activity_date = CURRENT_DATE - 1 THEN COALESCE(streak_days, 0) + 1
-               ELSE 1
-           END,
            updated_at = now()
      WHERE id = v_uid
     RETURNING points, level, streak_days
