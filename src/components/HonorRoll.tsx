@@ -444,33 +444,25 @@ export function HonorRoll() {
           newIds.add(s.user_id);
           issuedCount++;
         } catch {
-          // table may not exist — fallback to profile JSON
+          // issued_certificates unavailable — fallback to profiles.certificates
+          // through the admin-only SECURITY DEFINER RPC (column grants would
+          // block a direct profiles UPDATE even for admins).
           try {
-            const { data: profile } = await supabase
-              .from("profiles")
-              .select("certificates")
-              .eq("id", s.user_id)
-              .single();
-            const existing = (profile as any)?.certificates || [];
-            await supabase
-              .from("profiles")
-              .update({
-                certificates: [
-                  ...existing,
-                  {
-                    quiz_id: selectedQuizId,
-                    quiz_title: selectedQuiz?.title,
-                    rank: s.rank,
-                    score: s.percentage,
-                    issued_at: new Date().toISOString(),
-                  },
-                ],
-              })
-              .eq("id", s.user_id);
+            const { data, error } = await supabase.rpc("admin_append_profile_certificate", {
+              p_student_id: s.user_id,
+              p_quiz_id: selectedQuizId,
+              p_quiz_title: selectedQuiz?.title || null,
+              p_rank: s.rank,
+              p_score: s.percentage,
+            });
+            if (error) throw error;
+            if (data?.success === false) {
+              throw new Error(data?.error || data?.message || "Certificate fallback failed");
+            }
             newIds.add(s.user_id);
             issuedCount++;
           } catch {
-            // both failed — continue
+            // both paths failed — continue with the next student
           }
         }
       }
