@@ -772,15 +772,9 @@ export default function StudentDashboard() {
           .order("issued_at", { ascending: false });
         if (issued) all.push(...issued);
 
-        // Try profiles.certificates JSON
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("certificates")
-          .eq("id", user.id)
-          .single();
-        if (profile && (profile as any).certificates) {
-          all.push(...(profile as any).certificates);
-        }
+        // profiles.certificates does not exist in the live schema — the
+        // normalized issued_certificates table + localStorage are the only
+        // certificate sources now.
 
         // localStorage fallback
         try {

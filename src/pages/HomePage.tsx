@@ -109,7 +109,7 @@ function HomePage({ onNavigate }: HomePageProps) {
     const fetchStats = async () => {
       try {
         const promises: any[] = [
-          supabase.from("profiles").select("*", { count: "exact", head: true }),
+          supabase.from("profiles").select("id", { count: "exact", head: true }),
           supabase.from("summaries").select("id", { count: "exact", head: true }),
           supabase.from("quizzes").select("id", { count: "exact", head: true }),
         ];

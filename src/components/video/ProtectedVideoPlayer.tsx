@@ -142,13 +142,13 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
       // Get user info for watermark
       const { data: profile } = await supabase
         .from('profiles')
-        .select('full_name, student_phone, email')
+        .select('full_name, phone, email')
         .eq('id', user.id)
         .single();
 
       if (profile) {
         const name = profile.full_name || profile.email?.split('@')[0] || 'Unknown';
-        const phone = profile.student_phone || 'N/A';
+        const phone = profile.phone || 'N/A';
         const userIdShort = user.id.substring(0, 8);
         
         setWatermarkText(`${name} | ${phone} | ${userIdShort}`);

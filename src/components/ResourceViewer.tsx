@@ -32,13 +32,13 @@ export const ResourceViewer: React.FC<{
     (async () => {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('full_name, student_phone, email')
+        .select('full_name, phone, email')
         .eq('id', user.id)
         .single();
       if (profile) {
         setStudentInfo({
           name: profile.full_name || profile.email?.split('@')[0] || (language === 'ar' ? 'مش معروف' : 'Unknown'),
-          phone: profile.student_phone || '',
+          phone: profile.phone || '',
           email: profile.email || '',
         });
       }
