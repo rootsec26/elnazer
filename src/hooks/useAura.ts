@@ -228,6 +228,19 @@ export function useAura() {
     }
   }, [session, verdictLoading, t]);
 
+  const transcribe = useCallback(async (audioBase64: string, mimeType: string): Promise<string | null> => {
+    try {
+      const result = await invokeAura({
+        action: 'transcribe', audio_base64: audioBase64, mime_type: mimeType, mode: session?.mode || 'english_only',
+      });
+      return typeof result?.transcript === 'string' ? result.transcript : null;
+    } catch (err: any) {
+      const msg = err?.data?.error || err?.message || 'Transcription failed';
+      toast.error(msg);
+      return null;
+    }
+  }, [session?.mode]);
+
   const resetSession = useCallback(() => {
     setSession(null);
     setMessages([]);
@@ -248,6 +261,7 @@ export function useAura() {
     startSession,
     sendMessage,
     getVerdict,
+    transcribe,
     resetSession,
   };
 }

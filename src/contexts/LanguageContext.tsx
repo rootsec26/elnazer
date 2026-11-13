@@ -494,7 +494,24 @@ export type TranslationKey =
   | "aura.reasonRounds"
   | "aura.reasonWords"
   | "aura.tryAgain"
-  | "aura.viewBadges";
+  | "aura.viewBadges"
+  | "aura.voice"
+  | "aura.recording"
+  | "aura.stopRecording"
+  | "aura.voiceDenied"
+  | "aura.voicePrivacy"
+  | "aura.voicePrivacyOk"
+  | "aura.transcribing"
+  | "aura.voiceUnavailable"
+  | "aura.ttsOn"
+  | "aura.ttsOff"
+  | "aura.stopSpeaking"
+  | "aura.printReport"
+  | "aura.history"
+  | "aura.historyTitle"
+  | "aura.historyEmpty"
+  | "aura.scoreOverTime"
+  | "aura.badgeStatus";
 
 type Translations = Record<TranslationKey, string>;
 
@@ -1022,6 +1039,23 @@ export const translations: Record<Language, Translations> = {
     "aura.reasonWords": "You need to write at least 60 words explaining your ideas",
     "aura.tryAgain": "Try again",
     "aura.viewBadges": "View my badges",
+    "aura.voice": "Voice input",
+    "aura.recording": "Recording… tap to stop",
+    "aura.stopRecording": "Stop recording",
+    "aura.voiceDenied": "Microphone permission denied — you can still type.",
+    "aura.voicePrivacy": "Your voice is sent to an AI service for transcription only and is never stored.",
+    "aura.voicePrivacyOk": "OK, I understand",
+    "aura.transcribing": "Transcribing…",
+    "aura.voiceUnavailable": "Voice is unavailable right now — please type.",
+    "aura.ttsOn": "Read replies aloud",
+    "aura.ttsOff": "Stop reading",
+    "aura.stopSpeaking": "Stop",
+    "aura.printReport": "Print / Save as PDF",
+    "aura.history": "My AuraAI history",
+    "aura.historyTitle": "AuraAI history",
+    "aura.historyEmpty": "No sessions yet — start your first AuraAI session!",
+    "aura.scoreOverTime": "Score over time",
+    "aura.badgeStatus": "Badge",
   },
   ar: {
     // ── Brand / Nav ──
@@ -1529,6 +1563,23 @@ export const translations: Record<Language, Translations> = {
     "aura.reasonWords": "لازم تكتب 60 كلمة على الأقل وأنت بتشرح",
     "aura.tryAgain": "جرّب تاني",
     "aura.viewBadges": "شوف ميدالياتي",
+    "aura.voice": "إدخال صوتي",
+    "aura.recording": "بيسجّل… اضغط للإيقاف",
+    "aura.stopRecording": "أوقف التسجيل",
+    "aura.voiceDenied": "إذن المايك اتمنع — تقدر تكتب عادي.",
+    "aura.voicePrivacy": "صوتك بيتبعت لخدمة AI للنسخ الصوتي بس ومش بيتخزن خالص.",
+    "aura.voicePrivacyOk": "تمام، فهمت",
+    "aura.transcribing": "بيفرّغ الصوت…",
+    "aura.voiceUnavailable": "الصوت مش متاح دلوقتي — اكتب من فضلك.",
+    "aura.ttsOn": "اقرأ الردود بصوت عالي",
+    "aura.ttsOff": "وقف القراءة",
+    "aura.stopSpeaking": "وقّف",
+    "aura.printReport": "اطبع / احفظ PDF",
+    "aura.history": "سجل AuraAI بتاعي",
+    "aura.historyTitle": "سجل AuraAI",
+    "aura.historyEmpty": "مفيش جلسات لسه — ابدأ أول جلسة AuraAI!",
+    "aura.scoreOverTime": "الدرجة عبر الوقت",
+    "aura.badgeStatus": "البادج",
   },
 };
 

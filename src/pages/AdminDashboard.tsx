@@ -51,6 +51,7 @@ const HonorRoll = lazy(() => import("../components/HonorRoll").then(m => ({ defa
 const SuperAdminControlPanel = lazy(() => import("../components/SuperAdminControlPanel").then(m => ({ default: m.SuperAdminControlPanel })));
 const InactiveBacklogRadar = lazy(() => import("../components/InactiveBacklogRadar").then(m => ({ default: m.InactiveBacklogRadar })));
 const PaymentRequestsTab = lazy(() => import("../components/PaymentRequestsTab").then(m => ({ default: m.PaymentRequestsTab })));
+const AuraAdminTab = lazy(() => import("../components/AuraAdminTab").then(m => ({ default: m.AuraAdminTab })));
 
 const TabFallback = () => (
   <div className="flex items-center justify-center py-12">
@@ -469,6 +470,14 @@ export function AdminDashboard() {
         ) : (
           <div className="p-8 text-center text-gray-500">
             {language === "ar" ? "يمكن للمديرين فقط إدارة البانر العام" : "Only admins can manage the global banner"}
+          </div>
+        );
+      case "auraai":
+        return (adminRole === "super_admin" || adminRole === "admin") ? (
+          <AuraAdminTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500">
+            {language === "ar" ? "يمكن للمديرين فقط إدارة AuraAI" : "Only admins can manage AuraAI"}
           </div>
         );
       case "notifications":

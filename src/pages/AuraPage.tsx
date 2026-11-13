@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAura, AuraVerdict } from '../hooks/useAura';
 import { Button } from '../components/ui/Button';
@@ -9,6 +9,7 @@ import { BRAND } from '../lib/brand';
 import {
   Send, Loader2, User, GraduationCap, MessageCircle,
   BookOpen, ArrowLeft, RefreshCw, Clock, Check, Award, Target,
+  Mic, Square, Volume2, Printer, History,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -73,8 +74,9 @@ export const AuraPage: React.FC = () => {
   const {
     lessons, lessonsLoading, session, messages, sending, loadingHistory,
     verdict, verdictLoading,
-    startSession, sendMessage, getVerdict, resetSession,
+    startSession, sendMessage, getVerdict, resetSession, transcribe,
   } = useAura();
+  const [searchParams] = useSearchParams();
 
   const [selectedLesson, setSelectedLesson] = useState<string | null>(null);
   const [persona, setPersona] = useState<Persona>('peer');
@@ -82,6 +84,21 @@ export const AuraPage: React.FC = () => {
   const [input, setInput] = useState('');
   const [starting, setStarting] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  // ---- voice input state ----
+  const [recording, setRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [transcribing, setTranscribing] = useState(false);
+  const [ttsOn, setTtsOn] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordTimerRef = useRef<number | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+
+  // Preselect lesson from ?lesson= (admin "Preview as student")
+  useEffect(() => {
+    const preset = searchParams.get('lesson');
+    if (preset && lessons.some(l => l.id === preset)) setSelectedLesson(preset);
+  }, [searchParams, lessons]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -149,6 +166,79 @@ export const AuraPage: React.FC = () => {
   };
 
   const canType = !!session && session.status === 'active';
+
+  // ---------- voice input (Phase 4a) ----------
+  const blobToBase64 = (blob: Blob): Promise<string> => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] || '');
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+
+  const startRecording = async () => {
+    // One-time privacy notice
+    if (!localStorage.getItem('aura_voice_notice')) {
+      const ok = window.confirm(tt('aura.voicePrivacy'));
+      if (!ok) return;
+      localStorage.setItem('aura_voice_notice', '1');
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+      const rec = new MediaRecorder(stream, { mimeType: mime });
+      chunksRef.current = [];
+      rec.ondataavailable = (e) => { if (e.data.size) chunksRef.current.push(e.data); };
+      rec.onstop = async () => {
+        stream.getTracks().forEach(tr => tr.stop());
+        const blob = new Blob(chunksRef.current, { type: mime });
+        if (blob.size < 100) { setRecording(false); return; }
+        setTranscribing(true);
+        try {
+          const b64 = await blobToBase64(blob);
+          const transcript = await transcribe(b64, mime);
+          if (transcript) setInput(prev => (prev ? prev + ' ' : '') + transcript);
+        } finally {
+          setTranscribing(false);
+          setRecording(false);
+        }
+      };
+      mediaRecorderRef.current = rec;
+      rec.start();
+      setRecording(true);
+      setRecordSeconds(0);
+      recordTimerRef.current = window.setInterval(() => {
+        setRecordSeconds(s => {
+          if (s >= 59) { stopRecording(); return s; }
+          return s + 1;
+        });
+      }, 1000);
+    } catch {
+      toast.error(tt('aura.voiceDenied'));
+    }
+  };
+
+  const stopRecording = () => {
+    if (recordTimerRef.current) { clearInterval(recordTimerRef.current); recordTimerRef.current = null; }
+    mediaRecorderRef.current?.stop();
+  };
+
+  // ---------- TTS (browser speechSynthesis, off by default) ----------
+  const speak = (text: string) => {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  };
+  useEffect(() => {
+    if (!ttsOn) { window.speechSynthesis?.cancel(); return; }
+    const last = [...messages].reverse().find(m => m.role === 'assistant');
+    if (last) speak(last.content);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, ttsOn]);
+
+  // ---------- print ----------
+  const printReport = () => window.print();
 
   // ---------- Step 2b: verdict results ----------
   if (session && verdict) {
@@ -267,6 +357,9 @@ export const AuraPage: React.FC = () => {
             <Button onClick={resetSession} className="text-white px-8" style={{ backgroundColor: 'var(--aura-accent-strong)' }}>
               {t.tryAgain}
             </Button>
+            <Button variant="outline" onClick={printReport} className={`border-[var(--aura-card-border)] ${AURA_MUTED}`}>
+              <Printer className="w-4 h-4 me-1" /> {tt('aura.printReport')}
+            </Button>
             <Link to="/gamification">
               <Button variant="outline" className={`border-[var(--aura-card-border)] ${AURA_MUTED}`}>
                 {t.viewBadges}
@@ -303,6 +396,23 @@ export const AuraPage: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => setTtsOn(v => !v)}
+              title={ttsOn ? tt('aura.ttsOff') : tt('aura.ttsOn')}
+              className={`p-2 rounded-xl border ${ttsOn ? AURA_SELECTED : AURA_IDLE} ${AURA_MUTED} transition`}
+            >
+              <Volume2 className="w-4 h-4" />
+            </button>
+            {ttsOn && (
+              <button onClick={() => window.speechSynthesis?.cancel()} title={tt('aura.stopSpeaking')}
+                className={`p-2 rounded-xl border ${AURA_IDLE} ${AURA_MUTED} transition`}>
+                <Square className="w-3.5 h-3.5" />
+              </button>
+            )}
+            <Link to="/aura/history" title={tt('aura.history')}
+              className={`p-2 rounded-xl border ${AURA_IDLE} ${AURA_MUTED} transition`}>
+              <History className="w-4 h-4" />
+            </Link>
             <Badge className={session.status === 'active'
               ? 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30'
               : 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30'}>
@@ -389,6 +499,16 @@ export const AuraPage: React.FC = () => {
               maxLength={1500}
               className={`flex-1 px-4 py-2.5 rounded-xl text-sm border border-[var(--aura-card-border)] bg-[var(--aura-bg)] text-[var(--aura-text)] placeholder:text-[var(--aura-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--aura-ring)] focus:border-[var(--aura-accent)] transition disabled:opacity-60`}
             />
+            {canType && (
+              <button
+                onClick={recording ? stopRecording : startRecording}
+                disabled={transcribing}
+                title={recording ? tt('aura.stopRecording') : tt('aura.voice')}
+                className={`px-3 rounded-xl border transition ${recording ? 'border-red-400 bg-red-50 text-red-600 animate-pulse' : `${AURA_IDLE} ${AURA_MUTED}`}`}
+              >
+                {transcribing ? <Loader2 className="w-4 h-4 animate-spin" /> : recording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
+            )}
             <Button
               onClick={handleSend}
               disabled={!canType || sending || !input.trim()}
@@ -400,6 +520,11 @@ export const AuraPage: React.FC = () => {
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 rtl:-scale-x-100" />}
             </Button>
             </div>
+            {recording && (
+              <p className={`text-center text-xs mt-1 ${AURA_MUTED}`}>
+                ● {tt('aura.recording')} {recordSeconds}s / 60s
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -417,6 +542,9 @@ export const AuraPage: React.FC = () => {
           </div>
           <h1 className="aura-serif text-3xl font-black text-[var(--aura-text)]">{t.title}</h1>
           <p className={`${AURA_MUTED} max-w-xl mx-auto`}>{t.subtitle}</p>
+          <Link to="/aura/history" className={`inline-flex items-center gap-1.5 text-sm ${AURA_MUTED} hover:${AURA_ACCENT} transition`}>
+            <History className="w-4 h-4" /> {tt('aura.history')}
+          </Link>
         </div>
 
         {/* Lesson picker */}

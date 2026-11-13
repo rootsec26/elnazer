@@ -28,6 +28,7 @@ import {
   Bell,
   Swords,
   Clock,
+  Sparkles,
 } from "lucide-react";
 
 interface MenuItem {
@@ -65,6 +66,7 @@ const menuItems: MenuItem[] = [
   { key: "analytics", label: "Analytics", icon: BarChart3, roles: ["doctor", "super_admin"], section: "tools" },
   { key: "analytics_hub", label: "Diagnostic Insights", icon: BrainCircuit, roles: ["doctor", "super_admin"], section: "tools" },
   { key: "notifications", label: "Notifications", icon: Bell, roles: ["super_admin", "admin"], section: "tools" },
+  { key: "auraai", label: "AuraAI", icon: Sparkles, roles: ["super_admin", "admin"], section: "tools" },
   { key: "page_management", label: "Page Management", icon: Layout, roles: ["doctor", "super_admin", "admin"], section: "tools" },
   { key: "admin_management", label: "Super Admin Panel", icon: Crown, roles: ["super_admin"], section: "system" },
   { key: "super_analytics", label: "Super Analytics", icon: BarChart3, roles: ["super_admin"], section: "system" },
@@ -109,6 +111,7 @@ const arabicTabLabels: Record<string, string> = {
   analytics: "التحليلات",
   analytics_hub: "الرؤى التشخيصية",
   notifications: "الإشعارات",
+  auraai: "AuraAI",
   page_management: "إدارة الصفحات",
   admin_management: "لوحة المدير العام",
   super_analytics: "تحليلات شاملة",
