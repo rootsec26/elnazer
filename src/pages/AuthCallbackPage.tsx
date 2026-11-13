@@ -73,20 +73,32 @@ export default function AuthCallbackPage() {
       return "signin";
     };
 
-    // Is this email a registered platform account? profiles is the platform's
-    // user registry (populated by the on_auth_user_created trigger + the signup
-    // flow below). RLS permits any authenticated user to read profiles. We use
-    // limit(1) (not maybeSingle) so a duplicate-email edge case can't throw
-    // and accidentally bypass the gate.
+    // Is this email a registered platform account? profiles.email is
+    // client-editable, so we must NOT use it for this gate. Instead resolve
+    // auth.users by email via all_users_view (auth-side data), then check
+    // whether any of those auth user ids has a profiles row. The same email
+    // can map to more than one auth user (e.g. Google created a fresh auth
+    // user for an email that already had a password account), so we check all
+    // matches with limit(1) — not maybeSingle — so a duplicate can't throw.
     const emailHasProfile = async (user: User): Promise<boolean> => {
       if (!user.email) return false;
-      const { data, error } = await supabase
+      const { data: authRows, error: authError } = await supabase
+        .from("all_users_view")
+        .select("user_id")
+        .eq("email", user.email)
+        .limit(10);
+      if (authError) throw authError;
+      const authUserIds = (authRows || [])
+        .map((row: any) => row.user_id as string | undefined)
+        .filter((id): id is string => !!id);
+      if (authUserIds.length === 0) return false;
+      const { data: profileRows, error: profileError } = await supabase
         .from("profiles")
         .select("id")
-        .eq("email", user.email)
+        .in("id", authUserIds)
         .limit(1);
-      if (error) throw error;
-      return !!data?.length;
+      if (profileError) throw profileError;
+      return !!profileRows?.length;
     };
 
     // Defensive profile creation for brand-new Google sign-ups. The DB trigger
@@ -102,15 +114,11 @@ export default function AuthCallbackPage() {
         (firstName && lastName ? `${firstName} ${lastName}` : null) ||
         user.email?.split("@")[0] ||
         null;
-      const username = user.email?.split("@")[0]?.toLowerCase() || null;
-
       const { error } = await supabase
         .from("profiles")
         .upsert(
           {
             id: user.id,
-            email: user.email,
-            username,
             full_name: fullName,
             avatar_url: (meta.avatar_url as string) || null,
           },

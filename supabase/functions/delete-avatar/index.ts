@@ -109,8 +109,7 @@ Deno.serve(async (req) => {
     const { error: updateError } = await supabaseClient
       .from('profiles')
       .update({
-        avatar_url: null,
-        updated_at: new Date().toISOString()
+        avatar_url: null
       })
       .eq('id', user.id)
 

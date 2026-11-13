@@ -146,9 +146,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
           id: user.id,
           academic_level: academicLevel,
           academic_system: selectedSystem,
-          email: user.email,
           full_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0],
-          updated_at: new Date().toISOString(),
         },
         { onConflict: "id" }
       );

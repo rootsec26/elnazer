@@ -128,8 +128,7 @@ Deno.serve(async (req: Request) => {
         .from('profiles')
         .upsert({
           id: user.id,
-          avatar_url: cloudinaryData.secure_url,
-          updated_at: new Date().toISOString()
+          avatar_url: cloudinaryData.secure_url
         }, {
           onConflict: 'id'
         })
