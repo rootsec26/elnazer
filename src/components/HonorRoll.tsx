@@ -448,10 +448,9 @@ export function HonorRoll() {
           // through the admin-only SECURITY DEFINER RPC (column grants would
           // block a direct profiles UPDATE even for admins).
           try {
-            const { data, error } = await supabase.rpc("admin_append_profile_certificate", {
+            const { data, error } = await supabase.rpc("admin_issue_certificate", {
               p_student_id: s.user_id,
               p_quiz_id: selectedQuizId,
-              p_quiz_title: selectedQuiz?.title || null,
               p_rank: s.rank,
               p_score: s.percentage,
             });
