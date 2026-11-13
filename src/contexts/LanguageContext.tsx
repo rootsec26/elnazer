@@ -511,7 +511,56 @@ export type TranslationKey =
   | "aura.historyTitle"
   | "aura.historyEmpty"
   | "aura.scoreOverTime"
-  | "aura.badgeStatus";
+  | "aura.badgeStatus"
+  // ── Teacher public profile ("Mr Mido") ──
+  | "teacher.verifiedBadge"
+  | "teacher.followOn"
+  | "teacher.facebookAria"
+  | "teacher.officialAccount"
+  | "teacher.openProfile"
+  | "teacher.widgetAria"
+  | "teacher.pageTitle"
+  | "teacher.metaDescription"
+  | "teacher.statStudents"
+  | "teacher.statVideos"
+  | "teacher.statCourses"
+  | "teacher.statQuizzes"
+  | "teacher.statNews"
+  | "teacher.statSummaries"
+  | "teacher.statsTitle"
+  | "teacher.aboutTitle"
+  | "teacher.experience"
+  | "teacher.years"
+  | "teacher.wordTitle"
+  | "teacher.latestTitle"
+  | "teacher.kindVideo"
+  | "teacher.kindNews"
+  | "teacher.followTitle"
+  | "teacher.auraPromoTitle"
+  | "teacher.auraPromoDesc"
+  | "teacher.emptyState"
+  | "teacher.admin.displayName"
+  | "teacher.admin.years"
+  | "teacher.admin.taglineEn"
+  | "teacher.admin.taglineAr"
+  | "teacher.admin.bioEn"
+  | "teacher.admin.bioAr"
+  | "teacher.admin.messageEn"
+  | "teacher.admin.messageAr"
+  | "teacher.admin.photo"
+  | "teacher.admin.uploadPhoto"
+  | "teacher.admin.socialLinks"
+  | "teacher.admin.addLink"
+  | "teacher.admin.showStats"
+  | "teacher.admin.save"
+  | "teacher.admin.preview"
+  | "teacher.admin.saved"
+  | "teacher.admin.uploaded"
+  | "teacher.admin.imageOnly"
+  | "teacher.admin.maxSize"
+  | "teacher.admin.invalidLink"
+  | "teacher.admin.invalidPhoto"
+  | "teacher.admin.invalidYears";
 
 type Translations = Record<TranslationKey, string>;
 
@@ -1056,6 +1105,55 @@ export const translations: Record<Language, Translations> = {
     "aura.historyEmpty": "No sessions yet — start your first AuraAI session!",
     "aura.scoreOverTime": "Score over time",
     "aura.badgeStatus": "Badge",
+    // ── Teacher public profile ("Mr Mido") ──
+    "teacher.verifiedBadge": "Verified teacher",
+    "teacher.followOn": "Follow on",
+    "teacher.facebookAria": "Mr Mido on Facebook",
+    "teacher.officialAccount": "Official teacher account",
+    "teacher.openProfile": "Open teacher profile",
+    "teacher.widgetAria": "Mr Mido, official teacher — activate for details",
+    "teacher.pageTitle": "Teacher Profile",
+    "teacher.metaDescription": "Official profile of Mr Mido — English lessons, courses, quizzes, summaries and more.",
+    "teacher.statStudents": "Students",
+    "teacher.statVideos": "Videos",
+    "teacher.statCourses": "Courses",
+    "teacher.statQuizzes": "Quizzes",
+    "teacher.statNews": "News",
+    "teacher.statSummaries": "Summaries",
+    "teacher.statsTitle": "By the numbers",
+    "teacher.aboutTitle": "About",
+    "teacher.experience": "Experience",
+    "teacher.years": "years",
+    "teacher.wordTitle": "Word from Mr Mido",
+    "teacher.latestTitle": "Latest content",
+    "teacher.kindVideo": "Video",
+    "teacher.kindNews": "News",
+    "teacher.followTitle": "Follow Mr Mido",
+    "teacher.auraPromoTitle": "Practice English with AuraAI",
+    "teacher.auraPromoDesc": "AI English tutor — debate, explain, get instant feedback.",
+    "teacher.emptyState": "This profile is being prepared — check back soon.",
+    "teacher.admin.displayName": "Display name",
+    "teacher.admin.years": "Experience (years)",
+    "teacher.admin.taglineEn": "Tagline (English)",
+    "teacher.admin.taglineAr": "Tagline (Arabic)",
+    "teacher.admin.bioEn": "Bio (English)",
+    "teacher.admin.bioAr": "Bio (Arabic)",
+    "teacher.admin.messageEn": "Word from teacher (English)",
+    "teacher.admin.messageAr": "Word from teacher (Arabic)",
+    "teacher.admin.photo": "Photo",
+    "teacher.admin.uploadPhoto": "Upload photo",
+    "teacher.admin.socialLinks": "Social links",
+    "teacher.admin.addLink": "Add link",
+    "teacher.admin.showStats": "Show public stats on /teacher",
+    "teacher.admin.save": "Save profile",
+    "teacher.admin.preview": "Live preview",
+    "teacher.admin.saved": "Teacher profile saved",
+    "teacher.admin.uploaded": "Photo uploaded",
+    "teacher.admin.imageOnly": "Please select an image file only.",
+    "teacher.admin.maxSize": "Image must be under 2 MB.",
+    "teacher.admin.invalidLink": "Invalid social link",
+    "teacher.admin.invalidPhoto": "Invalid photo URL",
+    "teacher.admin.invalidYears": "Experience must be a number between 0 and 80.",
   },
   ar: {
     // ── Brand / Nav ──
@@ -1580,6 +1678,55 @@ export const translations: Record<Language, Translations> = {
     "aura.historyEmpty": "مفيش جلسات لسه — ابدأ أول جلسة AuraAI!",
     "aura.scoreOverTime": "الدرجة عبر الوقت",
     "aura.badgeStatus": "البادج",
+    // ── Teacher public profile ("Mr Mido") ──
+    "teacher.verifiedBadge": "مدرس موثّق",
+    "teacher.followOn": "تابع على",
+    "teacher.facebookAria": "Mr Mido على فيسبوك",
+    "teacher.officialAccount": "الحساب الرسمي للمدرس",
+    "teacher.openProfile": "افتح صفحة المدرس",
+    "teacher.widgetAria": "Mr Mido، المدرس الرسمي — اضغط للتفاصيل",
+    "teacher.pageTitle": "صفحة المدرس",
+    "teacher.metaDescription": "الملف الرسمي للمدرس Mr Mido — دروس وكورسات وكويزات وملخصات والمزيد.",
+    "teacher.statStudents": "طالب",
+    "teacher.statVideos": "فيديو",
+    "teacher.statCourses": "كورس",
+    "teacher.statQuizzes": "كويز",
+    "teacher.statNews": "خبر",
+    "teacher.statSummaries": "ملخص",
+    "teacher.statsTitle": "بالأرقام",
+    "teacher.aboutTitle": "نبذة",
+    "teacher.experience": "الخبرة",
+    "teacher.years": "سنة",
+    "teacher.wordTitle": "كلمة من Mr Mido",
+    "teacher.latestTitle": "أحدث المحتوى",
+    "teacher.kindVideo": "فيديو",
+    "teacher.kindNews": "خبر",
+    "teacher.followTitle": "تابع Mr Mido",
+    "teacher.auraPromoTitle": "اتكلم إنجليزي مع AuraAI",
+    "teacher.auraPromoDesc": "مدرس إنجليزي بالذكاء الاصطناعي — ناقش واشرح وخد تقييم فوري.",
+    "teacher.emptyState": "الملف الشخصي بيتجهز — ارجع قريب.",
+    "teacher.admin.displayName": "الاسم المعروض",
+    "teacher.admin.years": "سنين الخبرة",
+    "teacher.admin.taglineEn": "الشعار (إنجليزي)",
+    "teacher.admin.taglineAr": "الشعار (عربي)",
+    "teacher.admin.bioEn": "النبذة (إنجليزي)",
+    "teacher.admin.bioAr": "النبذة (عربي)",
+    "teacher.admin.messageEn": "كلمة المدرس (إنجليزي)",
+    "teacher.admin.messageAr": "كلمة المدرس (عربي)",
+    "teacher.admin.photo": "الصورة",
+    "teacher.admin.uploadPhoto": "رفع صورة",
+    "teacher.admin.socialLinks": "روابط التواصل",
+    "teacher.admin.addLink": "أضف رابط",
+    "teacher.admin.showStats": "عرض الإحصائيات العامة في /teacher",
+    "teacher.admin.save": "حفظ الملف",
+    "teacher.admin.preview": "معاينة مباشرة",
+    "teacher.admin.saved": "تم حفظ ملف المدرس",
+    "teacher.admin.uploaded": "تم رفع الصورة",
+    "teacher.admin.imageOnly": "من فضلك اختر ملف صورة فقط.",
+    "teacher.admin.maxSize": "الصورة لازم تكون أقل من 2 ميجا.",
+    "teacher.admin.invalidLink": "رابط تواصل غير صالح",
+    "teacher.admin.invalidPhoto": "رابط صورة غير صالح",
+    "teacher.admin.invalidYears": "الخبرة لازم تكون رقم بين 0 و 80.",
   },
 };
 
