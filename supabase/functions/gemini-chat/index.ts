@@ -29,6 +29,9 @@ async function sha256Hex(text: string): Promise<string> {
 }
 
 function isQuotaError(error: any): boolean {
+  // Prefer structured status: HTTP 429 or Google status RESOURCE_EXHAUSTED
+  const status = error?.status ?? error?.code ?? error?.error?.status ?? error?.error?.code
+  if (status === 429 || String(status).toUpperCase() === 'RESOURCE_EXHAUSTED') return true
   const msg = String(error?.message || error || '')
   return /429|quota|resource.?exhausted|rate.?limit/i.test(msg)
 }

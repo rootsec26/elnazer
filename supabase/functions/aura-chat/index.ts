@@ -56,6 +56,9 @@ async function getExhaustedKeyRows(): Promise<Map<string, string>> {
 }
 
 function isQuotaError(err: any): boolean {
+  // Prefer structured status: HTTP 429 or Google status RESOURCE_EXHAUSTED
+  const status = err?.status ?? err?.code ?? err?.error?.status ?? err?.error?.code
+  if (status === 429 || String(status).toUpperCase() === 'RESOURCE_EXHAUSTED') return true
   const msg = String(err?.message || err || '')
   return /429|quota|resource.?exhausted|rate.?limit/i.test(msg)
 }
