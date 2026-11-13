@@ -1,12 +1,14 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { IntroText } from './IntroText';
+import { TIMELINE } from './introTimeline';
 
 const IntroScene = lazy(() => import('./IntroScene'));
 
 const SESSION_KEY = 'al_nazir_intro_seen_v2';
-const FADE_MS = 550;
-const HARD_CAP_MS = 5100; // never block longer than ~5s
+const FADE_MS = 600;
+const HARD_CAP_MS = 8000; // absolute ceiling — intro never blocks longer
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' &&
@@ -22,19 +24,30 @@ function webglAvailable() {
   }
 }
 
+function forceReplay() {
+  try {
+    return new URLSearchParams(window.location.search).get('intro') === '1';
+  } catch {
+    return false;
+  }
+}
+
 interface IntroSplashProps {
   onComplete: () => void;
 }
 
 export function IntroSplash({ onComplete }: IntroSplashProps) {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const [mode, setMode] = useState<'boot' | '3d' | '2d'>('boot');
   const [fading, setFading] = useState(false);
   const [brandIn, setBrandIn] = useState(false);
   const [flash, setFlash] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [skipVisible, setSkipVisible] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
   const finished = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const raf = useRef(0);
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(setTimeout(fn, ms));
@@ -44,36 +57,32 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
     if (finished.current) return;
     finished.current = true;
     try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* private mode */ }
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
     setFading(true);
     later(() => onComplete(), FADE_MS);
   }, [onComplete]);
 
+  const skip = useCallback(() => finish(), [finish]);
+
+  // lock scroll while the intro owns the screen
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem(SESSION_KEY)) { onComplete(); return; }
-    } catch { /* ignore */ }
-
-    const reduced = prefersReducedMotion();
-    const gl = webglAvailable();
-    const next = reduced || !gl ? '2d' : '3d';
-    setMode(next);
-    later(() => setSkipVisible(true), 500);
-
-    if (next === '2d') {
-      later(() => setBrandIn(true), 350);
-      later(finish, 2400);
-    } else {
-      later(() => setBrandIn(true), 3250);
-      later(() => setFlash(true), 3750);
-      later(finish, 4450);
-    }
-    later(finish, HARD_CAP_MS);
-
-    return () => { timers.current.forEach(clearTimeout); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
   }, []);
 
-  const skip = () => finish();
+  // skip via Esc / Enter
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter') skip();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [skip]);
 
   const isAr = language === 'ar';
   const brandName = isAr ? 'الناظر' : 'Al-Nazir';
@@ -83,7 +92,52 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
   const word2 = isAr ? 'الناظر' : 'Al-Nazir';
   const isMobile = typeof window !== 'undefined' &&
     window.matchMedia('(max-width: 768px)').matches;
-  const particleCount = isMobile ? 11000 : 34000;
+  const particleCount = isMobile ? 12000 : 40000;
+
+  useEffect(() => {
+    const forced = forceReplay();
+    if (!forced) {
+      try {
+        if (sessionStorage.getItem(SESSION_KEY)) { onComplete(); return; }
+      } catch { /* ignore */ }
+    }
+
+    const reduced = prefersReducedMotion();
+    const gl = webglAvailable();
+    const next = reduced || !gl ? '2d' : '3d';
+    setMode(next);
+    later(() => setSkipVisible(true), 600);
+    later(finish, HARD_CAP_MS);
+
+    if (next === '2d') {
+      later(() => setBrandIn(true), 350);
+      later(finish, 2500);
+    }
+    // 3d timers are armed when the scene reports ready (fonts + glyphs sampled)
+    return () => {
+      timers.current.forEach(clearTimeout);
+      cancelAnimationFrame(raf.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // once the scene is ready, run the DOM half of the timeline in sync
+  useEffect(() => {
+    if (mode !== '3d' || !sceneReady || finished.current) return;
+    const t0 = performance.now();
+    const T = TIMELINE;
+    later(() => setBrandIn(true), (T.textInEnd - 0.2) * 1000);
+    later(() => setFlash(true), (T.textInEnd - 0.1) * 1000);
+    later(finish, T.sceneDone * 1000 + 150);
+
+    const tick = () => {
+      const t = (performance.now() - t0) / 1000;
+      setProgress(Math.min(1, Math.max(0, (t - T.textInEnd + 0.1) / (T.flashEnd - T.textInEnd + 0.35))));
+      if (!finished.current && t < T.sceneDone + 1) raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, sceneReady]);
 
   return (
     <div
@@ -92,12 +146,12 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
       }`}
       dir={isAr ? 'rtl' : 'ltr'}
       role="dialog"
-      aria-label={t('brandName')}
+      aria-label={brandName}
     >
-      {/* ambient gold glow */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,185,66,0.10),transparent_55%)]" />
+      {/* faint gold ambience */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,185,66,0.08),transparent_55%)]" />
 
-      {/* 3D scene (lazy chunk — the site keeps loading underneath) */}
+      {/* 3D scene — lazy chunk; golden pulsing dot until fonts+glyphs are ready */}
       {mode === '3d' && (
         <Suspense
           fallback={
@@ -109,14 +163,15 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
           <div className="absolute inset-0">
             <IntroScene
               particleCount={particleCount}
-              word1="Hello"
-              word2={word2}
+              helloText="Hello"
+              nameText={word2}
+              onReady={() => setSceneReady(true)}
             />
           </div>
         </Suspense>
       )}
 
-      {/* 2D fallback / reduced-motion: dark + gold glow + name fade */}
+      {/* 2D fallback / reduced-motion / no-WebGL */}
       {mode === '2d' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6">
           <motion.div
@@ -144,37 +199,22 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
         </div>
       )}
 
-      {/* Tagline + hairline gold progress (bottom) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-16 flex flex-col items-center gap-4 px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
-          animate={brandIn ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
-          transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="text-center"
-        >
-          <div className="text-sm font-bold text-amber-100/90 sm:text-base">{tagline}</div>
-        </motion.div>
-        <div className="h-px w-40 overflow-hidden bg-amber-200/15 sm:w-52">
-          <motion.div
-            className="h-full bg-gradient-to-r from-transparent via-amber-400 to-transparent"
-            initial={{ x: '-100%' }}
-            animate={{ x: '100%' }}
-            transition={{ duration: mode === '2d' ? 1.6 : 3.6, ease: 'easeInOut' }}
-          />
-        </div>
-      </div>
+      {/* DOM timeline: tagline + hairline gold bar (3d) — synced to scene clock */}
+      {mode === '3d' && (
+        <IntroText tagline={tagline} visible={brandIn} progress={progress} />
+      )}
 
-      {/* Golden bloom flash before the reveal */}
+      {/* golden bloom flash -> reveal */}
       {flash && (
         <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.85, 0] }}
+          animate={{ opacity: [0, 0.9, 0] }}
           transition={{ duration: 0.9, times: [0, 0.45, 1], ease: 'easeInOut' }}
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,236,190,0.95),rgba(245,185,66,0.35)_45%,transparent_75%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,240,205,0.95),rgba(245,185,66,0.35)_45%,transparent_75%)]"
         />
       )}
 
-      {/* Skip */}
+      {/* Skip — capsule, appears after 0.6s, click / Esc / Enter */}
       <button
         type="button"
         onClick={skip}
