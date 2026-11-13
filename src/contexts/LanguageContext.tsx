@@ -441,7 +441,37 @@ export type TranslationKey =
   // ── HighlightText ──
   | "highlight.clickToLearn"
   | "highlight.searchPlaceholder"
-  | "highlight.lookUp";
+  | "highlight.lookUp"
+  // ── Aura (AI tutor) ──
+  | "nav.aura"
+  | "aura.title"
+  | "aura.subtitle"
+  | "aura.chooseLesson"
+  | "aura.noLessons"
+  | "aura.personaLabel"
+  | "aura.peer"
+  | "aura.peerDesc"
+  | "aura.examiner"
+  | "aura.examinerDesc"
+  | "aura.modeLabel"
+  | "aura.englishOnly"
+  | "aura.arabicAssist"
+  | "aura.start"
+  | "aura.starting"
+  | "aura.newSession"
+  | "aura.inputPlaceholder"
+  | "aura.send"
+  | "aura.thinking"
+  | "aura.verdictPending"
+  | "aura.round"
+  | "aura.inputDisabled"
+  | "aura.back"
+  | "aura.statusActive"
+  | "aura.statusVerdict"
+  | "aura.maxRounds"
+  | "aura.resumed"
+  | "aura.restricted"
+  | "aura.rateLimited";
 
 type Translations = Record<TranslationKey, string>;
 
@@ -916,6 +946,36 @@ export const translations: Record<Language, Translations> = {
     "highlight.clickToLearn": "Click to learn more",
     "highlight.searchPlaceholder": "Search glossary...",
     "highlight.lookUp": "Look up in Glossary",
+    // ── Aura (AI tutor) ──
+    "nav.aura": "Aura",
+    "aura.title": "Aura — English Tutor",
+    "aura.subtitle": "Learn conditionals through conversation. Aura won't lecture you — YOU explain!",
+    "aura.chooseLesson": "Choose a lesson",
+    "aura.noLessons": "No lessons available yet",
+    "aura.personaLabel": "Aura persona",
+    "aura.peer": "Classmate",
+    "aura.peerDesc": "A friendly classmate who asks you to explain simply",
+    "aura.examiner": "Examiner",
+    "aura.examinerDesc": "A strict examiner who challenges every answer",
+    "aura.modeLabel": "Explanation language",
+    "aura.englishOnly": "English only",
+    "aura.arabicAssist": "Arabic assist",
+    "aura.start": "Start session",
+    "aura.starting": "Getting ready...",
+    "aura.newSession": "New session",
+    "aura.inputPlaceholder": "Type your explanation in English...",
+    "aura.send": "Send",
+    "aura.thinking": "Aura is thinking...",
+    "aura.verdictPending": "Aura is reviewing your last answer...",
+    "aura.round": "Round",
+    "aura.inputDisabled": "Session is not active",
+    "aura.back": "Back",
+    "aura.statusActive": "Active",
+    "aura.statusVerdict": "Under review",
+    "aura.maxRounds": "Up to 5 rounds per session",
+    "aura.resumed": "Resumed your previous session",
+    "aura.restricted": "Your account is restricted",
+    "aura.rateLimited": "Rate limit reached. Try again later.",
   },
   ar: {
     // ── Brand / Nav ──
@@ -1370,6 +1430,36 @@ export const translations: Record<Language, Translations> = {
     "highlight.clickToLearn": "دوس عشان تعرف أكتر",
     "highlight.searchPlaceholder": "دوّر في القاموس...",
     "highlight.lookUp": "دوّر في القاموس",
+    // ── Aura (AI tutor) ──
+    "nav.aura": "أورا",
+    "aura.title": "أورا — مدرّسة الإنجليزي",
+    "aura.subtitle": "اتعلم الشرطيات (Conditionals) بأسلوب حواري. أورا مش هتشرحلك — إنت اللي هتشرح!",
+    "aura.chooseLesson": "اختار الدرس",
+    "aura.noLessons": "مفيش دروس متاحة دلوقتي",
+    "aura.personaLabel": "أسلوب أورا",
+    "aura.peer": "زميلة",
+    "aura.peerDesc": "صاحبة مقربة بتسألك تشرح ببساطة",
+    "aura.examiner": "مصحّحة",
+    "aura.examinerDesc": "مدققة صارمة بتختبر كل إجابة",
+    "aura.modeLabel": "لغة الشرح",
+    "aura.englishOnly": "إنجليزي بس",
+    "aura.arabicAssist": "عربي مساعدة",
+    "aura.start": "ابدأ الجلسة",
+    "aura.starting": "جاري التحضير...",
+    "aura.newSession": "جلسة جديدة",
+    "aura.inputPlaceholder": "اكتب شرحك بالإنجليزي...",
+    "aura.send": "ابعت",
+    "aura.thinking": "أورا بتفكر...",
+    "aura.verdictPending": "أورا بتراجع إجابتك الأخيرة...",
+    "aura.round": "الجولة",
+    "aura.inputDisabled": "الجلسة مش نشطة",
+    "aura.back": "رجوع",
+    "aura.statusActive": "نشط",
+    "aura.statusVerdict": "قيد المراجعة",
+    "aura.maxRounds": "٥ جولات كحد أقصى في الجلسة",
+    "aura.resumed": "كمّلت جلستك السابقة",
+    "aura.restricted": "حسابك مقيّد",
+    "aura.rateLimited": "وصلت للحد المسموح، جرّب بعد شوية",
   },
 };
 

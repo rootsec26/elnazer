@@ -1,0 +1,203 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import toast from 'react-hot-toast';
+
+export interface AuraLesson {
+  id: string;
+  title: string;
+  level: string;
+}
+
+export interface AuraMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  created_at: string;
+}
+
+export interface AuraSession {
+  id: string;
+  lesson_id: string;
+  persona: 'peer' | 'examiner';
+  mode: 'english_only' | 'arabic_assist';
+  status: 'active' | 'awaiting_verdict' | 'completed' | 'abandoned';
+  round_count: number;
+}
+
+interface StartResult {
+  session_id: string;
+  status: AuraSession['status'];
+  round_count: number;
+  opening: string;
+  resumed?: boolean;
+}
+
+interface SendResult {
+  reply_text: string;
+  round_count: number;
+  status: AuraSession['status'];
+}
+
+async function invokeAura(body: Record<string, any>): Promise<any> {
+  const { data, error } = await supabase.functions.invoke('aura-chat', { body });
+  if (error) {
+    let payload: any = {};
+    try { payload = await (error as any).context?.json?.() ?? {}; } catch { /* ignore */ }
+    const err: any = new Error(payload?.error || error.message || 'Request failed');
+    err.status = (error as any).context?.status;
+    err.data = payload;
+    throw err;
+  }
+  return data;
+}
+
+export function useAura() {
+  const { user } = useAuth();
+  const { t } = useLanguage();
+  const [lessons, setLessons] = useState<AuraLesson[]>([]);
+  const [lessonsLoading, setLessonsLoading] = useState(true);
+  const [session, setSession] = useState<AuraSession | null>(null);
+  const [messages, setMessages] = useState<AuraMessage[]>([]);
+  const [sending, setSending] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+
+  const loadLessons = useCallback(async () => {
+    setLessonsLoading(true);
+    try {
+      const { data, error } = await supabase.rpc('aura_list_lessons');
+      if (error) throw error;
+      setLessons((data || []) as AuraLesson[]);
+    } catch (err: any) {
+      console.error('Aura: failed to load lessons', err);
+      toast.error(err?.message || 'Failed to load lessons');
+    } finally {
+      setLessonsLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => { loadLessons(); }, [loadLessons]);
+
+  const loadSessionMessages = useCallback(async (sessionId: string) => {
+    setLoadingHistory(true);
+    try {
+      const { data, error } = await supabase
+        .from('aura_messages')
+        .select('id, role, content, created_at')
+        .eq('session_id', sessionId)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      setMessages((data || []) as AuraMessage[]);
+    } catch (err: any) {
+      console.error('Aura: failed to load messages', err);
+      toast.error(err?.message || 'Failed to load conversation');
+    } finally {
+      setLoadingHistory(false);
+    }
+  }, []);
+
+  const startSession = useCallback(async (
+    lessonId: string,
+    persona: 'peer' | 'examiner',
+    mode: 'english_only' | 'arabic_assist',
+  ): Promise<StartResult | null> => {
+    try {
+      const result = (await invokeAura({ action: 'start', lesson_id: lessonId, persona, mode })) as StartResult;
+      setSession({
+        id: result.session_id,
+        lesson_id: lessonId,
+        persona,
+        mode,
+        status: result.status,
+        round_count: result.round_count,
+      });
+      setMessages([{ id: 'opening', role: 'assistant', content: result.opening, created_at: new Date().toISOString() }]);
+      if (!result.resumed) {
+        // Reload real messages so the opening row has a proper id/order
+        await loadSessionMessages(result.session_id);
+      } else {
+        await loadSessionMessages(result.session_id);
+      }
+      return result;
+    } catch (err: any) {
+      const msg = err?.data?.error || err?.message || 'Failed to start session';
+      if (err?.status === 403) {
+        toast.error(t('aura.restricted'));
+      } else if (err?.status === 429) {
+        toast.error(t('aura.rateLimited'));
+      } else {
+        toast.error(msg);
+      }
+      return null;
+    }
+  }, [loadSessionMessages, t]);
+
+  const sendMessage = useCallback(async (text: string): Promise<SendResult | null> => {
+    if (!session || session.status !== 'active' || sending) return null;
+    const trimmed = text.trim();
+    if (!trimmed) return null;
+
+    setSending(true);
+    // Optimistic user bubble
+    const optimistic: AuraMessage = {
+      id: `local-${Date.now()}`,
+      role: 'user',
+      content: trimmed,
+      created_at: new Date().toISOString(),
+    };
+    setMessages(prev => [...prev, optimistic]);
+
+    try {
+      const result = (await invokeAura({ action: 'send', session_id: session.id, message: trimmed })) as SendResult;
+      setSession(prev => prev ? { ...prev, round_count: result.round_count, status: result.status } : prev);
+      setMessages(prev => [
+        ...prev.filter(m => m.id !== optimistic.id),
+        optimistic,
+        { id: `reply-${Date.now()}`, role: 'assistant', content: result.reply_text, created_at: new Date().toISOString() },
+      ]);
+      // Re-sync with server truth (real ids/order)
+      await loadSessionMessages(session.id);
+      return result;
+    } catch (err: any) {
+      // Roll back optimistic bubble
+      setMessages(prev => prev.filter(m => m.id !== optimistic.id));
+      const msg = err?.data?.error || err?.message || 'Aura is unavailable right now';
+      if (err?.status === 429) {
+        toast.error(t('aura.rateLimited'));
+      } else if (err?.status === 403) {
+        toast.error(t('aura.restricted'));
+      } else if (err?.status === 409) {
+        toast.error(msg);
+        if (session) {
+          const { data } = await supabase.from('aura_sessions').select('status, round_count').eq('id', session.id).single();
+          if (data) setSession(prev => prev ? { ...prev, status: data.status as any, round_count: data.round_count } : prev);
+        }
+      } else {
+        toast.error(msg);
+      }
+      return null;
+    } finally {
+      setSending(false);
+    }
+  }, [session, sending, loadSessionMessages, t]);
+
+  const resetSession = useCallback(() => {
+    setSession(null);
+    setMessages([]);
+  }, []);
+
+  return {
+    user,
+    lessons,
+    lessonsLoading,
+    session,
+    messages,
+    sending,
+    loadingHistory,
+    loadLessons,
+    startSession,
+    sendMessage,
+    resetSession,
+  };
+}
