@@ -36,6 +36,7 @@ import { FeatureCards } from "../components/FeatureCards";
 import { SummaryWithRatings } from "../types/database";
 import { normalizeAcademicLevel } from "../constants/academic";
 import { ChooseLevelSection } from "../components/home/ChooseLevelSection";
+import { TeacherHomeCard } from "../components/TeacherHomeCard";
 import { useBanRestriction } from "../components/BanAllowlistGuard";
 
 interface HomePageProps {
@@ -336,6 +337,9 @@ function HomePage({ onNavigate }: HomePageProps) {
 
         {/* ── 4. "SECRET ROOM" HERO BANNER ── */}
         <PremiumHero onNavigate={onNavigate} />
+
+        {/* ── 4b. Featured teacher card (Mr Mido) — opens identity modal ── */}
+        <TeacherHomeCard />
 
         {/* ── 5. BOTTOM SECTION ("ABOUT AL-NAZIR PLATFORM") ── */}
         <motion.div

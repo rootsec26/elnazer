@@ -8,14 +8,14 @@ import { parseSocialLinks, type SocialLink } from '../lib/teacherProfile';
 const OPEN_DELAY = 100;   // ms hover-intent before expanding
 const CLOSE_DELAY = 150;  // ms grace period before collapsing
 
-interface TeacherHeaderData {
+export interface TeacherHeaderData {
   name: string;
   tagline: string | null;
   photo: string | null;
   facebookUrl: string | null;
 }
 
-function useTeacherHeaderData(): { data: TeacherHeaderData | null; loading: boolean } {
+export function useTeacherHeaderData(): { data: TeacherHeaderData | null; loading: boolean } {
   const { language } = useLanguage();
   const [data, setData] = useState<TeacherHeaderData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,7 +55,7 @@ function useTeacherHeaderData(): { data: TeacherHeaderData | null; loading: bool
   return { data, loading };
 }
 
-function TeacherAvatar({
+export function TeacherAvatar({
   photo,
   name,
   size = 'md',
@@ -84,6 +84,48 @@ function TeacherAvatar({
       )}
       <VerifiedBadge className="absolute -bottom-1 -end-1 w-4 h-4 border-2 border-background" />
     </span>
+  );
+}
+
+/** Shared expanded-card content: avatar+name+badge (links /teacher),
+ *  tagline, and the labeled Facebook button. Used by the header hover
+ *  overlay AND the Home featured card modal — single source of truth. */
+export function TeacherIdentityCard({ data }: { data: TeacherHeaderData }) {
+  const { t } = useLanguage();
+  const fbLabel = t('teacher.facebookAria');
+  return (
+    <>
+      <Link
+        to="/teacher"
+        className="flex items-center gap-2 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+      >
+        <TeacherAvatar photo={data.photo} name={data.name} size="lg" />
+        <span className="min-w-0">
+          <span className="flex items-center gap-1">
+            <span dir="ltr" className="truncate text-sm font-extrabold text-foreground">{data.name}</span>
+            <VerifiedBadge className="w-4 h-4" />
+          </span>
+          <span className="block truncate text-[11px] font-semibold text-muted-foreground">
+            {t('teacher.officialAccount')}
+          </span>
+        </span>
+      </Link>
+      {data.tagline && (
+        <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">{data.tagline}</p>
+      )}
+      {data.facebookUrl && (
+        <a
+          href={data.facebookUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={fbLabel}
+          className="mt-2 flex min-h-[44px] w-full items-center gap-2 rounded-xl bg-[#1877F2] px-3 text-sm font-bold text-white hover:bg-[#166fe5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1877F2] focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+        >
+          <FacebookIcon className="w-4 h-4 shrink-0" />
+          <span dir="ltr">Facebook</span>
+        </a>
+      )}
+    </>
   );
 }
 
@@ -125,8 +167,7 @@ export function TeacherHeaderWidget() {
   }
   if (!data) return null;
 
-  const fbLabel = `${t('teacher.facebookAria')}`;
-  const tagline = data.tagline;
+  const fbLabel = t('teacher.facebookAria');
 
   return (
     <div
@@ -171,38 +212,7 @@ export function TeacherHeaderWidget() {
             : 'invisible -translate-y-1 opacity-0 pointer-events-none'
         }`}
       >
-        <Link
-          to="/teacher"
-          tabIndex={open ? 0 : -1}
-          className="flex items-center gap-2 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-        >
-          <TeacherAvatar photo={data.photo} name={data.name} size="lg" />
-          <span className="min-w-0">
-            <span className="flex items-center gap-1">
-              <span dir="ltr" className="truncate text-sm font-extrabold text-foreground">{data.name}</span>
-              <VerifiedBadge className="w-4 h-4" />
-            </span>
-            <span className="block truncate text-[11px] font-semibold text-muted-foreground">
-              {t('teacher.officialAccount')}
-            </span>
-          </span>
-        </Link>
-        {tagline && (
-          <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">{tagline}</p>
-        )}
-        {data.facebookUrl && (
-          <a
-            href={data.facebookUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            tabIndex={open ? 0 : -1}
-            aria-label={fbLabel}
-            className="mt-2 flex min-h-[44px] w-full items-center gap-2 rounded-xl bg-[#1877F2] px-3 text-sm font-bold text-white hover:bg-[#166fe5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1877F2] focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
-          >
-            <FacebookIcon className="w-4 h-4 shrink-0" />
-            <span dir="ltr">Facebook</span>
-          </a>
-        )}
+        <TeacherIdentityCard data={data} />
       </div>
     </div>
   );
