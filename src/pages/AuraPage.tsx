@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
-import { useAura } from '../hooks/useAura';
+import { useAura, AuraVerdict } from '../hooks/useAura';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import AuraMark from '../components/AuraMark';
 import { BRAND } from '../lib/brand';
 import {
   Send, Loader2, User, GraduationCap, MessageCircle,
-  BookOpen, ArrowLeft, RefreshCw, Clock, Check,
+  BookOpen, ArrowLeft, RefreshCw, Clock, Check, Award, Target,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -28,11 +29,51 @@ const TypingDots: React.FC = () => (
   </span>
 );
 
+const SCORE_DIMS: { key: keyof AuraVerdict['scores']; labelKey: string }[] = [
+  { key: 'accuracy', labelKey: 'aura.dimAccuracy' },
+  { key: 'simplicity', labelKey: 'aura.dimSimplicity' },
+  { key: 'defense', labelKey: 'aura.dimDefense' },
+  { key: 'examples', labelKey: 'aura.dimExamples' },
+  { key: 'language_quality', labelKey: 'aura.dimLanguage' },
+];
+
+const REASON_KEYS: Record<string, string> = {
+  overall_below_80: 'aura.reasonOverall',
+  accuracy_below_75: 'aura.reasonAccuracy',
+  unresolved_critical: 'aura.reasonCritical',
+  insufficient_rounds: 'aura.reasonRounds',
+  insufficient_words: 'aura.reasonWords',
+};
+
+const ScoreRing: React.FC<{ value: number }> = ({ value }) => {
+  const r = 52;
+  const c = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(100, value)) / 100;
+  return (
+    <div className="relative w-32 h-32 shrink-0">
+      <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--aura-card-border)" strokeWidth="10" />
+        <circle
+          cx="60" cy="60" r={r} fill="none"
+          stroke="var(--aura-accent)" strokeWidth="10" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - pct)}
+          className="aura-ring-fill"
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="aura-serif text-3xl font-black" style={{ color: 'var(--aura-text)' }}>{Math.round(value)}</span>
+        <span className="text-[10px] uppercase tracking-wide" style={{ color: 'var(--aura-muted)' }}>/ 100</span>
+      </div>
+    </div>
+  );
+};
+
 export const AuraPage: React.FC = () => {
   const { t: tt } = useLanguage();
   const {
     lessons, lessonsLoading, session, messages, sending, loadingHistory,
-    startSession, sendMessage, resetSession,
+    verdict, verdictLoading,
+    startSession, sendMessage, getVerdict, resetSession,
   } = useAura();
 
   const [selectedLesson, setSelectedLesson] = useState<string | null>(null);
@@ -73,6 +114,19 @@ export const AuraPage: React.FC = () => {
     statusVerdict: tt('aura.statusVerdict'),
     maxRounds: tt('aura.maxRounds'),
     resumed: tt('aura.resumed'),
+    getResult: tt('aura.getResult'),
+    gettingResult: tt('aura.gettingResult'),
+    resultTitle: tt('aura.resultTitle'),
+    overallScore: tt('aura.overallScore'),
+    strengths: tt('aura.strengths'),
+    gapsToImprove: tt('aura.gapsToImprove'),
+    improvementPlan: tt('aura.improvementPlan'),
+    modelAnswer: tt('aura.modelAnswer'),
+    badgeEarned: tt('aura.badgeEarned'),
+    badgeNotEarned: tt('aura.badgeNotEarned'),
+    previewNote: tt('aura.previewNote'),
+    tryAgain: tt('aura.tryAgain'),
+    viewBadges: tt('aura.viewBadges'),
   };
 
   const handleStart = async () => {
@@ -95,6 +149,134 @@ export const AuraPage: React.FC = () => {
   };
 
   const canType = !!session && session.status === 'active';
+
+  // ---------- Step 2b: verdict results ----------
+  if (session && verdict) {
+    const reasonText = (code: string) => tt((REASON_KEYS[code] || 'aura.reasonOverall') as any);
+    const dimLabel = (key: keyof AuraVerdict['scores']) =>
+      tt(SCORE_DIMS.find(d => d.key === key)!.labelKey as any);
+    return (
+      <div className="aura-theme min-h-[calc(100vh-5rem)] px-4 py-10">
+        <div className="max-w-3xl mx-auto space-y-6">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={resetSession}
+              className={`p-2 rounded-xl border ${AURA_IDLE} ${AURA_MUTED} transition shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aura-ring)]`}
+              title={t.back}
+            >
+              <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+            </button>
+            <div>
+              <h1 className="aura-serif text-2xl font-black" style={{ color: 'var(--aura-text)' }}>{t.resultTitle}</h1>
+              <p className={`text-sm ${AURA_MUTED}`}>{t.round(session.round_count)}</p>
+            </div>
+          </div>
+
+          {/* Badge celebration / status */}
+          {verdict.badge_newly_awarded ? (
+            <div className="aura-badge-pop rounded-3xl border p-6 flex items-center gap-4"
+              style={{ borderColor: 'var(--aura-accent-line)', background: 'var(--aura-accent-soft)' }}>
+              <div className="w-14 h-14 rounded-2xl bg-[var(--aura-accent)] text-white flex items-center justify-center shrink-0">
+                <Award className="w-7 h-7" />
+              </div>
+              <div>
+                <p className="font-bold aura-serif" style={{ color: 'var(--aura-text)' }}>{t.badgeEarned}</p>
+                <p className={`text-sm ${AURA_MUTED}`}>{t.viewBadges}</p>
+              </div>
+            </div>
+          ) : (
+            <div className={`rounded-3xl border ${AURA_CARD} p-5`}>
+              <p className={`font-semibold ${AURA_TEXT}`}>{t.badgeNotEarned}</p>
+              {verdict.preview && (
+                <p className={`text-sm mt-1 ${AURA_MUTED}`}>{t.previewNote}</p>
+              )}
+              {verdict.reasons.length > 0 && (
+                <ul className={`mt-2 space-y-1 text-sm ${AURA_MUTED}`}>
+                  {verdict.reasons.map(r => <li key={r}>• {reasonText(r)}</li>)}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {/* Score ring + bars */}
+          <div className={`rounded-3xl border ${AURA_CARD} p-6 flex flex-col sm:flex-row items-center gap-6`}>
+            <div className="text-center space-y-2">
+              <ScoreRing value={verdict.overall} />
+              <p className={`text-xs font-semibold uppercase tracking-wide ${AURA_MUTED}`}>{t.overallScore}</p>
+            </div>
+            <div className="flex-1 w-full space-y-3">
+              {SCORE_DIMS.map(d => {
+                const v = verdict.scores[d.key] ?? 0;
+                return (
+                  <div key={d.key}>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className={`font-medium ${AURA_TEXT}`}>{dimLabel(d.key)}</span>
+                      <span className={AURA_MUTED}>{v}</span>
+                    </div>
+                    <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--aura-card-border)' }}>
+                      <div
+                        className="h-full rounded-full aura-bar-fill"
+                        style={{ width: `${v}%`, background: 'var(--aura-accent)' }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Lists */}
+          <div className="grid sm:grid-cols-2 gap-4">
+            {verdict.strengths.length > 0 && (
+              <section className={`rounded-3xl border ${AURA_CARD} p-5 space-y-2`}>
+                <h3 className={`font-bold aura-serif ${AURA_TEXT} flex items-center gap-2`}>
+                  <Target className="w-4 h-4" style={{ color: 'var(--aura-accent)' }} /> {t.strengths}
+                </h3>
+                <ul className={`text-sm space-y-1 ${AURA_MUTED}`}>
+                  {verdict.strengths.map((s, i) => <li key={i}>• {s}</li>)}
+                </ul>
+              </section>
+            )}
+            {verdict.gaps.length > 0 && (
+              <section className={`rounded-3xl border ${AURA_CARD} p-5 space-y-2`}>
+                <h3 className={`font-bold aura-serif ${AURA_TEXT}`}>{t.gapsToImprove}</h3>
+                <ul className={`text-sm space-y-1 ${AURA_MUTED}`}>
+                  {verdict.gaps.map((s, i) => <li key={i}>• {s}</li>)}
+                </ul>
+              </section>
+            )}
+          </div>
+
+          {verdict.improvement_plan.length > 0 && (
+            <section className={`rounded-3xl border ${AURA_CARD} p-5 space-y-2`}>
+              <h3 className={`font-bold aura-serif ${AURA_TEXT}`}>{t.improvementPlan}</h3>
+              <ol className={`text-sm space-y-1 ${AURA_MUTED} list-decimal ps-5`}>
+                {verdict.improvement_plan.map((s, i) => <li key={i}>{s}</li>)}
+              </ol>
+            </section>
+          )}
+
+          {verdict.model_explanation && (
+            <section className={`rounded-3xl border ${AURA_CARD} p-5 space-y-2`}>
+              <h3 className={`font-bold aura-serif ${AURA_TEXT}`}>{t.modelAnswer}</h3>
+              <p className={`text-sm leading-relaxed whitespace-pre-wrap ${AURA_TEXT}`}>{verdict.model_explanation}</p>
+            </section>
+          )}
+
+          <div className="flex flex-wrap justify-center gap-3 pb-8">
+            <Button onClick={resetSession} className="text-white px-8" style={{ backgroundColor: 'var(--aura-accent-strong)' }}>
+              {t.tryAgain}
+            </Button>
+            <Link to="/gamification">
+              <Button variant="outline" className={`border-[var(--aura-card-border)] ${AURA_MUTED}`}>
+                {t.viewBadges}
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // ---------- Step 2: chat ----------
   if (session) {
@@ -177,9 +359,26 @@ export const AuraPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Input */}
+        {/* Input / verdict CTA */}
         <div className={`border-t border-[var(--aura-card-border)] bg-[var(--aura-card)]/80 backdrop-blur px-4 py-3 sticky bottom-0`}>
-          <div className="max-w-3xl mx-auto flex gap-2">
+          <div className="max-w-3xl mx-auto">
+            {session.status === 'awaiting_verdict' && (
+              <div className="flex flex-col items-center gap-2 pb-2">
+                <Button
+                  onClick={getVerdict}
+                  disabled={verdictLoading}
+                  className="text-white px-8"
+                  style={{ backgroundColor: 'var(--aura-accent-strong)' }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--aura-accent)'; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--aura-accent-strong)'; }}
+                >
+                  {verdictLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4" />}
+                  {verdictLoading ? t.gettingResult : t.getResult}
+                </Button>
+                <p className={`text-xs ${AURA_MUTED}`}>{t.verdictPending}</p>
+              </div>
+            )}
+            <div className="flex gap-2">
             <input
               type="text"
               value={input}
@@ -200,6 +399,7 @@ export const AuraPage: React.FC = () => {
             >
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 rtl:-scale-x-100" />}
             </Button>
+            </div>
           </div>
         </div>
       </div>

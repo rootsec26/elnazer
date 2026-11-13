@@ -1193,3 +1193,23 @@ select option:checked {
 @media (prefers-reduced-motion: reduce) {
   .aura-typing-dots span { animation: none; opacity: 0.7; }
 }
+
+/* AuraAI verdict results — score ring fill, bar grow, badge pop.
+   All motion is disabled under prefers-reduced-motion. */
+.aura-ring-fill {
+  transition: stroke-dashoffset 1s ease-out;
+}
+.aura-bar-fill {
+  transition: width 0.8s ease-out;
+}
+.aura-badge-pop {
+  animation: aura-badge-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes aura-badge-pop {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-ring-fill, .aura-bar-fill { transition: none; }
+  .aura-badge-pop { animation: none; }
+}

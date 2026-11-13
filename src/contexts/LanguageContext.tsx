@@ -471,7 +471,30 @@ export type TranslationKey =
   | "aura.maxRounds"
   | "aura.resumed"
   | "aura.restricted"
-  | "aura.rateLimited";
+  | "aura.rateLimited"
+  | "aura.getResult"
+  | "aura.gettingResult"
+  | "aura.resultTitle"
+  | "aura.overallScore"
+  | "aura.dimAccuracy"
+  | "aura.dimSimplicity"
+  | "aura.dimDefense"
+  | "aura.dimExamples"
+  | "aura.dimLanguage"
+  | "aura.strengths"
+  | "aura.gapsToImprove"
+  | "aura.improvementPlan"
+  | "aura.modelAnswer"
+  | "aura.badgeEarned"
+  | "aura.badgeNotEarned"
+  | "aura.previewNote"
+  | "aura.reasonOverall"
+  | "aura.reasonAccuracy"
+  | "aura.reasonCritical"
+  | "aura.reasonRounds"
+  | "aura.reasonWords"
+  | "aura.tryAgain"
+  | "aura.viewBadges";
 
 type Translations = Record<TranslationKey, string>;
 
@@ -976,6 +999,29 @@ export const translations: Record<Language, Translations> = {
     "aura.resumed": "Resumed your previous session",
     "aura.restricted": "Your account is restricted",
     "aura.rateLimited": "Rate limit reached. Try again later.",
+    "aura.getResult": "Get my result",
+    "aura.gettingResult": "AuraAI is grading your explanation...",
+    "aura.resultTitle": "Your result",
+    "aura.overallScore": "Overall score",
+    "aura.dimAccuracy": "Accuracy",
+    "aura.dimSimplicity": "Simplicity",
+    "aura.dimDefense": "Defense of ideas",
+    "aura.dimExamples": "Examples",
+    "aura.dimLanguage": "Language quality",
+    "aura.strengths": "What you did well",
+    "aura.gapsToImprove": "Gaps to improve",
+    "aura.improvementPlan": "How to improve",
+    "aura.modelAnswer": "Model explanation",
+    "aura.badgeEarned": "Badge earned!",
+    "aura.badgeNotEarned": "Badge not earned this time",
+    "aura.previewNote": "Preview mode — this is a draft lesson, so no badge or points were awarded.",
+    "aura.reasonOverall": "Your overall score needs to reach 80",
+    "aura.reasonAccuracy": "Your accuracy needs to reach 75",
+    "aura.reasonCritical": "You still have critical mistakes that were never corrected",
+    "aura.reasonRounds": "You need at least 3 rounds of explanation",
+    "aura.reasonWords": "You need to write at least 60 words explaining your ideas",
+    "aura.tryAgain": "Try again",
+    "aura.viewBadges": "View my badges",
   },
   ar: {
     // ── Brand / Nav ──
@@ -1460,6 +1506,29 @@ export const translations: Record<Language, Translations> = {
     "aura.resumed": "كمّلت جلستك السابقة",
     "aura.restricted": "حسابك مقيّد",
     "aura.rateLimited": "وصلت للحد المسموح، جرّب بعد شوية",
+    "aura.getResult": "جيب نتيجتي",
+    "aura.gettingResult": "AuraAI بيصحّح شرحك...",
+    "aura.resultTitle": "نتيجتك",
+    "aura.overallScore": "النتيجة الكلية",
+    "aura.dimAccuracy": "الدقة",
+    "aura.dimSimplicity": "البساطة",
+    "aura.dimDefense": "الدفاع عن الأفكار",
+    "aura.dimExamples": "الأمثلة",
+    "aura.dimLanguage": "جودة اللغة",
+    "aura.strengths": "اللي عملته كويس",
+    "aura.gapsToImprove": "نقاط للتحسين",
+    "aura.improvementPlan": "إزاي تحسّن",
+    "aura.modelAnswer": "الشرح النموذجي",
+    "aura.badgeEarned": "ميدالية جديدة!",
+    "aura.badgeNotEarned": "مفيش ميدالية المرة دي",
+    "aura.previewNote": "وضع المعاينة — الدرس لسه مسودة، فمفيش ميدالية أو نقاط اتمنحت.",
+    "aura.reasonOverall": "لازم النتيجة الكلية توصل 80",
+    "aura.reasonAccuracy": "لازم الدقة توصل 75",
+    "aura.reasonCritical": "لسه في أخطاء جوهرية ماتصلحتش",
+    "aura.reasonRounds": "لازم 3 جولات شرح على الأقل",
+    "aura.reasonWords": "لازم تكتب 60 كلمة على الأقل وأنت بتشرح",
+    "aura.tryAgain": "جرّب تاني",
+    "aura.viewBadges": "شوف ميدالياتي",
   },
 };
 

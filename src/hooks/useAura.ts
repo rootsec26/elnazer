@@ -41,6 +41,28 @@ interface SendResult {
   status: AuraSession['status'];
 }
 
+export interface AuraVerdict {
+  verdict_id: string;
+  scores: {
+    accuracy: number;
+    simplicity: number;
+    defense: number;
+    examples: number;
+    language_quality: number;
+  };
+  overall: number;
+  badge_awarded: boolean;
+  badge_newly_awarded: boolean;
+  preview: boolean | null;
+  already_existed?: boolean;
+  strengths: string[];
+  gaps: string[];
+  model_explanation: string;
+  improvement_plan: string[];
+  reasons: string[];
+  unresolved_critical_count?: number;
+}
+
 async function invokeAura(body: Record<string, any>): Promise<any> {
   const { data, error } = await supabase.functions.invoke('aura-chat', { body });
   if (error) {
@@ -63,6 +85,8 @@ export function useAura() {
   const [messages, setMessages] = useState<AuraMessage[]>([]);
   const [sending, setSending] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [verdict, setVerdict] = useState<AuraVerdict | null>(null);
+  const [verdictLoading, setVerdictLoading] = useState(false);
 
   const loadLessons = useCallback(async () => {
     setLessonsLoading(true);
@@ -183,9 +207,31 @@ export function useAura() {
     }
   }, [session, sending, loadSessionMessages, t]);
 
+  const getVerdict = useCallback(async (): Promise<AuraVerdict | null> => {
+    if (!session || session.status !== 'awaiting_verdict' || verdictLoading) return null;
+    setVerdictLoading(true);
+    try {
+      const result = (await invokeAura({ action: 'verdict', session_id: session.id })) as AuraVerdict;
+      setVerdict(result);
+      setSession(prev => prev ? { ...prev, status: 'completed' } : prev);
+      return result;
+    } catch (err: any) {
+      const msg = err?.data?.error || err?.message || 'Could not get your result';
+      if (err?.status === 429) {
+        toast.error(t('aura.rateLimited'));
+      } else {
+        toast.error(msg);
+      }
+      return null;
+    } finally {
+      setVerdictLoading(false);
+    }
+  }, [session, verdictLoading, t]);
+
   const resetSession = useCallback(() => {
     setSession(null);
     setMessages([]);
+    setVerdict(null);
   }, []);
 
   return {
@@ -196,9 +242,12 @@ export function useAura() {
     messages,
     sending,
     loadingHistory,
+    verdict,
+    verdictLoading,
     loadLessons,
     startSession,
     sendMessage,
+    getVerdict,
     resetSession,
   };
 }
