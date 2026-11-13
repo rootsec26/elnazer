@@ -82,7 +82,6 @@ export function TeacherAvatar({
           {name.trim().charAt(0) || 'M'}
         </span>
       )}
-      <VerifiedBadge className="absolute -bottom-1 -end-1 w-4 h-4 border-2 border-background" />
     </span>
   );
 }

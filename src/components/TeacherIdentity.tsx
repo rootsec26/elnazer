@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { BadgeCheck } from 'lucide-react';
 import type { SocialLink } from '../lib/teacherProfile';
@@ -15,6 +16,50 @@ export function VerifiedBadge({ className = '' }: { className?: string }) {
     >
       <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
     </span>
+  );
+}
+
+/** Scalloped/starburst verified seal (Instagram/X style) — blue gradient,
+ *  white check, soft glow. Reusable SVG, no external libs. */
+function scallopPath(cx: number, cy: number, r: number, teeth = 16, innerRatio = 0.86) {
+  const pts: string[] = [];
+  const inner = r * innerRatio;
+  for (let i = 0; i < teeth * 2; i++) {
+    const rad = i % 2 === 0 ? r : inner;
+    const a = (Math.PI * i) / teeth - Math.PI / 2;
+    pts.push(`${(cx + rad * Math.cos(a)).toFixed(2)},${(cy + rad * Math.sin(a)).toFixed(2)}`);
+  }
+  return `M${pts.join('L')}Z`;
+}
+
+export function VerifiedSeal({ className = '' }: { className?: string }) {
+  const { t } = useLanguage();
+  const label = t('teacher.verifiedBadge');
+  const gid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={`inline-block align-middle ${className}`}
+      role="img"
+      aria-label={label}
+    >
+      <title>{label}</title>
+      <defs>
+        <linearGradient id={`vseal-${gid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#1D9BF0" />
+          <stop offset="100%" stopColor="#0A6FD8" />
+        </linearGradient>
+      </defs>
+      <path d={scallopPath(12, 12, 11)} fill={`url(#vseal-${gid})`} />
+      <path
+        d="M7.4 12.7l3 3 6.4-7"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
