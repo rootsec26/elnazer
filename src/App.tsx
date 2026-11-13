@@ -77,6 +77,7 @@ const WeakPointsDashboard = lazy(() => import("./components/WeakPointsDashboard"
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const MistakeReviewHub = lazy(() => import("./components/MistakeReviewHub").then(m => ({ default: m.MistakeReviewHub })));
 const AuraPage = lazy(() => import("./pages/AuraPage"));
+const TeacherPage = lazy(() => import("./pages/TeacherPage"));
 const AuraHistoryPage = lazy(() => import("./pages/AuraHistoryPage").then(m => ({ default: m.AuraHistoryPage })));
 
 // Lazy load non-essential components (deferred to after main UI)
@@ -605,6 +606,7 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
+            <Route path="/teacher" element={<TeacherPage />} />
             <Route path="/banned" element={<BannedPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
