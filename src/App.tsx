@@ -19,7 +19,7 @@ import { OnboardingModal } from "./components/OnboardingModal";
 import { GlossarySidePanel, GlossaryTrigger } from "./components/GlossarySidePanel";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AuthGuard, SuperAdminRoute } from "./components/AuthGuard";
-import { SplashScreen } from "./components/SplashScreen";
+import { IntroSplash } from "./components/intro/IntroSplash";
 import { DeviceProtectionWrapper } from "./components/DeviceProtectionWrapper";
 import { SmartWelcomeNotification, useShouldShowWelcome } from "./components/SmartWelcomeNotification";
 const DevImpersonationBanner = import.meta.env.DEV ? lazy(() => import("./components/DevImpersonationBanner").then(m => ({ default: m.DevImpersonationBanner }))) : () => null;
@@ -261,7 +261,7 @@ function AppContent() {
   }
   
   if (showSplash) {
-    return <SplashScreen onComplete={handleSplashComplete} />;
+    return <IntroSplash onComplete={handleSplashComplete} />;
   }
   
   if (loading) {
