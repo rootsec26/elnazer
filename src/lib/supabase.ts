@@ -111,7 +111,6 @@ interface ChatHelpers {
   getAdminAnalyticsSummary(): Promise<any>;
   getAssistantMessages(userId?: string, limit?: number): Promise<any>;
   generateResetToken(): string;
-  createPasswordResetToken(email: string): Promise<{ success: boolean; error?: string; token?: string }>;
   verifyPasswordResetToken(token: string): Promise<{ valid: boolean; userId?: string; email?: string; error?: string }>;
   markTokenAsUsed(token: string): Promise<boolean>;
 }
@@ -536,58 +535,6 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
     const array = new Uint8Array(32);
     crypto.getRandomValues(array);
     return Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
-  },
-
-  // Create password reset token for user
-  async createPasswordResetToken(email: string): Promise<{ success: boolean; error?: string; token?: string }> {
-    try {
-      // Find user by email from profiles table
-      const { data: userFromProfiles, error: userFromProfilesError } = await supabase
-        .from('profiles')
-        .select('id, email')
-        .eq('email', email.toLowerCase())
-        .single();
-
-      let user: { id: string; email: string | undefined; } | null = userFromProfiles;
-
-      // NOTE: auth.admin.* (GoTrueAdminApi) requires a service-role key and is
-      // not available on the browser client — calling getUserByEmail() here
-      // throws at runtime. The profiles table is the authoritative lookup
-      // source for email → user resolution from the client.
-      if (userFromProfilesError || !user?.id) {
-        return { success: false, error: 'Email not registered in the system' };
-      }
-
-      // Generate token and expiry (24 hours from now)
-      const token = this.generateResetToken();
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-
-      // Clean up any existing tokens for this user
-      await supabase
-        .from('password_reset_tokens')
-        .delete()
-        .eq('user_id', user.id);
-
-      // Insert new token
-      const { error: insertError } = await supabase
-        .from('password_reset_tokens')
-        .insert({
-          user_id: user.id,
-          email: email.toLowerCase(),
-          token,
-          expires_at: expiresAt.toISOString()
-        });
-
-      if (insertError) {
-        console.error('Error creating reset token:', insertError);
-        return { success: false, error: 'Failed to create reset token' };
-      }
-
-      return { success: true, token };
-    } catch (error: any) {
-      console.error('Error in createPasswordResetToken:', error);
-      return { success: false, error: 'An unexpected error occurred' };
-    }
   },
 
   // Verify password reset token
