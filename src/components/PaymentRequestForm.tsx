@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { toast } from "react-hot-toast";
+import { useLanguage } from "../contexts/LanguageContext";
+import { WHATSAPP_MIDO_URL } from "./Footer";
 import {
   Lock,
   Upload,
@@ -38,7 +40,14 @@ interface PaymentRequestFormProps {
 
 export function PaymentRequestForm({ course, user, language, dir, onAccessGranted }: PaymentRequestFormProps) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const ar = language === "ar";
+
+  // Same WhatsApp link the footer uses — single source via WHATSAPP_MIDO_URL.
+  const supportMessage = encodeURIComponent(
+    t("footer.whatsappMsg") || "Hello! I'm interested in learning more about your English courses and available programs. Can you please provide me with more details about the courses, schedules, and fees? Thank you!"
+  );
+  const whatsappMido = `${WHATSAPP_MIDO_URL}?text=${supportMessage}`;
 
   const [request, setRequest] = useState<PaymentRequest | null>(null);
   const [loadingRequest, setLoadingRequest] = useState(true);
@@ -483,6 +492,21 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
         ) : (
           renderForm()
         )}
+
+        {/* Payment support line */}
+        <div className="mt-6 pt-4 border-t border-slate-100 text-center">
+          <a
+            href={whatsappMido}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-slate-500 hover:text-emerald-600 transition-colors"
+          >
+            {ar ? "محتاج مساعدة في الدفع؟ " : "Need help with payment? "}
+            <span className="font-semibold text-emerald-600">
+              {ar ? "كلّم مستر ميدو" : "Contact Mr. Mido"}
+            </span>
+          </a>
+        </div>
       </div>
     </div>
   );

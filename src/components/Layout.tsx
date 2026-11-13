@@ -54,7 +54,7 @@ export function Layout({ children }: LayoutProps) {
         </main>
         <PWAInstallPrompt />
         <NotificationPrompt />
-        <Footer />
+        {isHomePage && <Footer />}
       </div>
     </div>
   );

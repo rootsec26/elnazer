@@ -2,13 +2,17 @@ import { Link, useLocation } from "react-router-dom";
 import { Code2, Github } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 
+// Single source of truth for the Mr. Mido WhatsApp link — reused by the
+// payment paywall support line so the number is never duplicated.
+export const WHATSAPP_MIDO_URL = "https://wa.me/201003157008";
+
 export function Footer() {
   const { t, language } = useLanguage();
   const location = useLocation();
   const message = encodeURIComponent(
     t("footer.whatsappMsg") || "Hello! I'm interested in learning more about your English courses and available programs. Can you please provide me with more details about the courses, schedules, and fees? Thank you!"
   );
-  const whatsappMido = `https://wa.me/201003157008?text=${message}`;
+  const whatsappMido = `${WHATSAPP_MIDO_URL}?text=${message}`;
   const whatsappNada = `https://wa.me/201095071752?text=${message}`;
 
   return (
