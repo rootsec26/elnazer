@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { IntroText } from './IntroText';
-import { TIMELINE, debugClock } from './introTimeline';
+import { TIMELINE, debugClock, easeIO } from './introTimeline';
 
 const IntroScene = lazy(() => import('./IntroScene'));
 // Dev-only: resolves to null in production builds so the panel is
@@ -12,8 +12,8 @@ const IntroDebugPanel = import.meta.env.DEV
   : null;
 
 const SESSION_KEY = 'al_nazir_intro_seen_v2';
-const FADE_MS = 600;
-const HARD_CAP_MS = 8000; // absolute ceiling — intro never blocks longer
+const IRIS_MS = 1200;          // soft circular reveal of the home page
+const HARD_CAP_MS = 8200;      // absolute ceiling — intro never blocks longer
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' &&
@@ -54,9 +54,9 @@ interface IntroSplashProps {
 export function IntroSplash({ onComplete }: IntroSplashProps) {
   const { language } = useLanguage();
   const [mode, setMode] = useState<'boot' | '3d' | '2d'>('boot');
-  const [fading, setFading] = useState(false);
+  const [revealing, setRevealing] = useState(false);
+  const [iris, setIris] = useState(0);
   const [brandIn, setBrandIn] = useState(false);
-  const [flash, setFlash] = useState(false);
   const [progress, setProgress] = useState(0);
   const [skipVisible, setSkipVisible] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
@@ -64,20 +64,44 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
   const finished = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const raf = useRef(0);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(setTimeout(fn, ms));
   };
 
+  // soft iris reveal: circular mask opens from center -> home shows through
+  const runIris = useCallback(() => {
+    setRevealing(true);
+    const t0 = performance.now();
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - t0) / IRIS_MS);
+      const e = easeIO(p);
+      setIris(e);
+      const el = rootRef.current;
+      if (el) {
+        const r = e * 100;
+        const mask = `radial-gradient(farthest-corner circle at 50% 50%, transparent ${r}%, black ${Math.min(100, r + 9)}%)`;
+        el.style.maskImage = mask;
+        el.style.webkitMaskImage = mask;
+      }
+      if (p < 1) {
+        raf.current = requestAnimationFrame(tick);
+      } else {
+        try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* private mode */ }
+        onComplete();
+      }
+    };
+    raf.current = requestAnimationFrame(tick);
+  }, [onComplete]);
+
   const finish = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
-    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* private mode */ }
     document.documentElement.style.overflow = '';
     document.body.style.overflow = '';
-    setFading(true);
-    later(() => onComplete(), FADE_MS);
-  }, [onComplete]);
+    runIris();
+  }, [runIris]);
 
   const skip = useCallback(() => finish(), [finish]);
 
@@ -134,7 +158,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
 
     if (next === '2d') {
       later(() => setBrandIn(true), 350);
-      later(finish, 2500);
+      later(finish, 2600);
     }
     // 3d timers are armed when the scene reports ready (fonts + glyphs sampled)
     return () => {
@@ -150,51 +174,56 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
     const T = TIMELINE;
 
     if (isDebug) {
-      // DOM mirrors debugClock.time so scrubbing moves text/bar/flash too
+      // DOM mirrors debugClock.time so scrubbing moves text/bar too
       const loop = () => {
         if (finished.current) return;
         const t = debugClock.time;
-        setBrandIn(t > T.textInEnd - 0.2);
-        setFlash(t > T.textInEnd - 0.1 && t < T.flashEnd + 0.4);
-        setProgress(Math.min(1, Math.max(0, (t - T.textInEnd + 0.1) / (T.flashEnd - T.textInEnd + 0.35))));
+        setBrandIn(t > T.nameEnd + 0.1);
+        setProgress(Math.min(1, Math.max(0, (t - T.nameEnd) / (T.fadeEnd - T.nameEnd))));
         raf.current = requestAnimationFrame(loop);
       };
       raf.current = requestAnimationFrame(loop);
       return () => cancelAnimationFrame(raf.current);
     }
 
-    const t0 = performance.now();
-    later(() => setBrandIn(true), (T.textInEnd - 0.2) * 1000);
-    later(() => setFlash(true), (T.textInEnd - 0.1) * 1000);
-    later(finish, T.sceneDone * 1000 + 150);
+    later(() => setBrandIn(true), (T.nameEnd + 0.1) * 1000);
+    later(finish, (T.fadeEnd + 0.1) * 1000);
 
+    const t0 = performance.now();
     const tick = () => {
       const t = (performance.now() - t0) / 1000;
-      setProgress(Math.min(1, Math.max(0, (t - T.textInEnd + 0.1) / (T.flashEnd - T.textInEnd + 0.35))));
-      if (!finished.current && t < T.sceneDone + 1) raf.current = requestAnimationFrame(tick);
+      setProgress(Math.min(1, Math.max(0, (t - T.nameEnd) / (T.fadeEnd - T.nameEnd))));
+      if (!finished.current && t < T.fadeEnd + 0.5) raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, sceneReady]);
 
+  const maskStyle = revealing
+    ? {
+        maskImage: `radial-gradient(farthest-corner circle at 50% 50%, transparent ${iris * 100}%, black ${Math.min(100, iris * 100 + 9)}%)`,
+        WebkitMaskImage: `radial-gradient(farthest-corner circle at 50% 50%, transparent ${iris * 100}%, black ${Math.min(100, iris * 100 + 9)}%)`,
+      }
+    : undefined;
+
   return (
     <div
-      className={`fixed inset-0 z-[9999] overflow-hidden bg-[#05050A] transition-opacity duration-500 ${
-        fading ? 'pointer-events-none opacity-0' : 'opacity-100'
-      }`}
+      ref={rootRef}
+      className="fixed inset-0 z-[9999] overflow-hidden bg-[#07070C]"
+      style={maskStyle}
       dir={isAr ? 'rtl' : 'ltr'}
       role="dialog"
       aria-label={brandName}
     >
-      {/* faint gold ambience */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,185,66,0.08),transparent_55%)]" />
+      {/* faint warm ambience */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,185,66,0.07),transparent_55%)]" />
 
       {/* 3D scene — lazy chunk; golden pulsing dot until fonts+glyphs are ready */}
       {mode === '3d' && (
         <Suspense
           fallback={
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-amber-400 shadow-[0_0_18px_6px_rgba(251,191,36,0.45)]" />
+              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-amber-400 shadow-[0_0_18px_6px_rgba(251,191,36,0.4)]" />
             </div>
           }
         >
@@ -216,7 +245,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, ease: 'easeOut' }}
-            className="h-16 w-16 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.5),transparent_70%)] blur-md"
+            className="h-16 w-16 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.4),transparent_70%)] blur-md"
           />
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
@@ -230,7 +259,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.5 }}
-            className="text-sm font-semibold text-amber-100/50"
+            className="text-sm font-semibold text-amber-100/60"
           >
             {tagline}
           </motion.p>
@@ -240,16 +269,6 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
       {/* DOM timeline: tagline + hairline gold bar (3d) — synced to scene clock */}
       {mode === '3d' && (
         <IntroText tagline={tagline} visible={brandIn} progress={progress} />
-      )}
-
-      {/* golden bloom flash -> reveal */}
-      {flash && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.9, 0] }}
-          transition={{ duration: 0.9, times: [0, 0.45, 1], ease: 'easeInOut' }}
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,240,205,0.95),rgba(245,185,66,0.35)_45%,transparent_75%)]"
-        />
       )}
 
       {/* Dev-only debug console (scrub / pause / restart / fps) */}

@@ -273,18 +273,18 @@ export function NeuralOrb({ nodeCount = NODE_COUNT }: { nodeCount?: number }) {
     g.scale.setScalar(breathe * (1 - s.p1 * 0.4 - s.p2 * 0.55));
 
     const pr = state.gl.getPixelRatio();
-    const alive = 1 - s.p1 * 0.85 - s.p2 * 0.15; // orb dissolves into "Hello"
+    const alive = (1 - s.p1 * 0.85 - s.p2 * 0.15) * 0.7; // orb dissolves into "Hello", dimmed
     nodeMaterial.uniforms.uTime.value = t;
     nodeMaterial.uniforms.uPR.value = pr;
     nodeMaterial.uniforms.uAlpha.value = Math.max(0, alive);
     nodeMaterial.uniforms.uAssemble.value = s.gather;
-    edgeMaterial.uniforms.uAlpha.value = Math.max(0, alive) * 0.9;
+    edgeMaterial.uniforms.uAlpha.value = Math.max(0, alive) * 0.6;
     pulseMaterial.uniforms.uTime.value = t;
     pulseMaterial.uniforms.uPR.value = pr;
-    pulseMaterial.uniforms.uAlpha.value = Math.max(0, alive);
+    pulseMaterial.uniforms.uAlpha.value = Math.max(0, alive) * 0.7;
     coreMaterial.uniforms.uTime.value = t;
     coreMaterial.uniforms.uPR.value = pr;
-    coreMaterial.uniforms.uAlpha.value = Math.max(0, alive) * 1.4;
+    coreMaterial.uniforms.uAlpha.value = Math.max(0, alive) * 0.85;
     coreMaterial.uniforms.uAssemble.value = s.gather;
   });
 

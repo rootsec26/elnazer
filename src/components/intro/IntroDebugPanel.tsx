@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { debugClock } from './introTimeline';
-import { TIMELINE } from './introTimeline';
+import { debugClock, TIMELINE } from './introTimeline';
 
 interface IntroDebugPanelProps {
   particleCount: number;
 }
 
-const MAX_T = TIMELINE.sceneDone;
+const MAX_T = TIMELINE.irisEnd;
 
 // Dev-only scrubbing console for the intro timeline.
 // Mounted exclusively when import.meta.env.DEV && ?introDebug=1,

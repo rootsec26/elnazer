@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { EffectComposer, Bloom, Vignette, Noise, ChromaticAberration } from '@react-three/postprocessing';
+import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { NeuralOrb } from './NeuralOrb';
 import { ParticleMorph } from './ParticleMorph';
 import { OrbitalRings } from './OrbitalRings';
 import { DustField } from './DustField';
-import { introStage, sceneTime, debugClock, TIMELINE } from './introTimeline';
+import { introStage, sceneTime, TIMELINE } from './introTimeline';
 import { ensureFontsReady, sampleTextToPoints, type TextSamples } from './textSampler';
 
 export type IntroQuality = 'high' | 'low';
@@ -52,6 +52,21 @@ function CameraRig() {
   return null;
 }
 
+// eases bloom intensity to 0 during the final calm fade — nothing ever
+// gets brighter than its resting level
+function BloomDriver({ bloom, dim }: { bloom: React.RefObject<any>; dim: boolean }) {
+  useFrame((state, delta) => {
+    const t = sceneTime(state.clock.elapsedTime, delta);
+    const s = introStage(t);
+    const base = dim ? 0.45 : 0.6;
+    const fx = bloom.current;
+    if (fx && typeof fx.intensity === 'number') {
+      fx.intensity = base * (1 - s.out);
+    }
+  });
+  return null;
+}
+
 interface IntroSceneProps {
   particleCount: number;
   helloText: string;
@@ -67,8 +82,7 @@ export default function IntroScene({ particleCount, helloText, nameText, onReady
   );
   const [samples, setSamples] = useState<{ hello: TextSamples; name: TextSamples } | null>(null);
   const [fxLow, setFxLow] = useState(quality === 'low');
-  const [flash, setFlash] = useState(false);
-  const flashFired = useRef(false);
+  const bloomRef = useRef<any>(null);
 
   const fontHello = '700 170px system-ui, -apple-system, "Segoe UI", sans-serif';
   const fontName = '700 190px "Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif';
@@ -95,12 +109,12 @@ export default function IntroScene({ particleCount, helloText, nameText, onReady
       camera={{ position: [0, 0.15, 4.9], fov: 45 }}
       gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
       dpr={isMobile ? [1, 1.5] : [1, 2]}
-      style={{ background: '#05050A' }}
+      style={{ background: '#07070C' }}
     >
-      <color attach="background" args={['#05050A']} />
+      <color attach="background" args={['#07070C']} />
       <CameraRig />
       <FpsProbe onLow={handleLow} />
-      <FlashWatcher onFlash={() => { if (!flashFired.current) { flashFired.current = true; setFlash(true); } }} />
+      <BloomDriver bloom={bloomRef} dim={fxLow} />
 
       <DustField />
       <OrbitalRings />
@@ -111,40 +125,18 @@ export default function IntroScene({ particleCount, helloText, nameText, onReady
 
       <EffectComposer multisampling={0}>
         <Bloom
-          intensity={flash ? 2.6 : fxLow ? 0.7 : 1.0}
-          luminanceThreshold={0.1}
-          luminanceSmoothing={0.3}
+          ref={bloomRef}
+          intensity={fxLow ? 0.45 : 0.6}
+          luminanceThreshold={0.5}
+          luminanceSmoothing={0.4}
           mipmapBlur
-          radius={0.75}
+          radius={0.7}
         />
-        <Vignette offset={0.24} darkness={0.74} />
-        {!fxLow && (
-          <>
-            <Noise opacity={0.035} />
-            <ChromaticAberration
-              offset={new THREE.Vector2(flash ? 0.0032 : 0.0007, flash ? 0.0032 : 0.0007)}
-              radialModulation
-              modulationOffset={0.35}
-            />
-          </>
-        )}
+        <Vignette offset={0.22} darkness={0.6} />
+        {!fxLow && <Noise opacity={0.02} />}
       </EffectComposer>
     </Canvas>
   );
-}
-
-// flips `flash` state once when the timeline enters the flash window
-function FlashWatcher({ onFlash }: { onFlash: () => void }) {
-  const firedEpoch = useRef(-1);
-  useFrame((state, delta) => {
-    const t = sceneTime(state.clock.elapsedTime, delta);
-    const epoch = debugClock.active ? debugClock.epoch : 0;
-    if (firedEpoch.current === epoch) return;
-    firedEpoch.current = epoch;
-    const s = introStage(t);
-    if (s.flash > 0.02) onFlash();
-  });
-  return null;
 }
 
 export { TIMELINE };

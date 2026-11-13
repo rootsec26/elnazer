@@ -57,10 +57,10 @@ const VERT = /* glsl */ `
     float settle = 1.0 - 0.32 * p2; // letters read crisper when smaller
     gl_PointSize = aSize * uPR * (380.0 / max(1.0, -mv.z)) * settle;
 
-    // alpha: fade in on arrival, excess particles evaporate during morph 2,
-    // everything dissolves under the flash
+    // alpha: gentle ceiling so additive blending never blows out to white,
+    // excess particles evaporate during morph 2, calm fade at the end
     float evap = mix(1.0, 1.0 - p2, aEvap);
-    vAlpha = (0.10 + 0.90 * g) * evap * (1.0 - uOut);
+    vAlpha = (0.08 + 0.40 * g) * evap * (1.0 - uOut);
     vTint = aTint;
   }
 `;
@@ -72,14 +72,15 @@ const FRAG = /* glsl */ `
   void main() {
     vec2 uv = gl_PointCoord - 0.5;
     float d = length(uv);
-    // soft round point with a hot core
-    float core = smoothstep(0.28, 0.0, d);
-    float halo = smoothstep(0.5, 0.12, d) * 0.55;
-    float a = (core * 0.9 + halo) * vAlpha;
+    // soft round point with a warm core — capped so it never reaches white
+    float core = smoothstep(0.26, 0.0, d);
+    float halo = smoothstep(0.5, 0.12, d) * 0.4;
+    float a = (core * 0.55 + halo) * vAlpha;
     if (a < 0.004) discard;
-    vec3 gold = vec3(0.98, 0.70, 0.28);
-    vec3 warm = vec3(1.0, 0.93, 0.78);
-    vec3 col = mix(gold, warm, vTint) + vec3(0.35) * core * vTint;
+    vec3 gold = vec3(0.92, 0.62, 0.22);
+    vec3 warm = vec3(0.98, 0.82, 0.55);
+    vec3 col = min(mix(gold, warm, vTint) + vec3(0.12, 0.06, 0.0) * core * vTint,
+                   vec3(1.0, 0.74, 0.34));
     gl_FragColor = vec4(col * a, a);
   }
 `;
@@ -201,7 +202,7 @@ export function ParticleMorph({ count, hello, name }: ParticleMorphProps) {
     mat.uniforms.uGather.value = s.gather;
     mat.uniforms.uP1.value = s.p1;
     mat.uniforms.uP2.value = s.p2;
-    mat.uniforms.uOut.value = Math.max(s.out, s.flash * 0.9);
+    mat.uniforms.uOut.value = s.out;
   });
 
   return <points geometry={geo} material={mat} frustumCulled={false} />;

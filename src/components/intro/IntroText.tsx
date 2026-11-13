@@ -17,7 +17,7 @@ export function IntroText({ tagline, visible, progress }: IntroTextProps) {
         transition={{ duration: 0.8, ease: 'easeOut' }}
         className="text-center"
       >
-        <div className="text-sm font-bold tracking-wide text-amber-100/90 sm:text-base">
+        <div className="text-sm font-bold tracking-wide text-amber-100/75 sm:text-base">
           {tagline}
         </div>
       </motion.div>
