@@ -18,6 +18,22 @@ export const easeIO = (x: number) => {
 };
 const seg = (t: number, a: number, b: number) => easeIO((t - a) / (b - a));
 
+// ── Dev-only debug clock (?introDebug=1, development builds only) ─────────
+// When active, sceneTime() returns the manual clock instead of the R3F
+// elapsed time, so the whole GPU timeline can be scrubbed/paused.
+export const debugClock = {
+  active: false,
+  paused: false,
+  time: 0,
+  epoch: 0, // bumped on restart so one-shot effects can retrigger
+};
+
+export function sceneTime(elapsed: number, dt: number): number {
+  if (!debugClock.active) return elapsed;
+  if (!debugClock.paused) debugClock.time += dt;
+  return debugClock.time;
+}
+
 export interface IntroStage {
   /** 0..1 particles fly in and form the orb */
   gather: number;

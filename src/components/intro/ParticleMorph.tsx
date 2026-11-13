@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { introStage } from './introTimeline';
+import { introStage, sceneTime } from './introTimeline';
 import type { TextSamples } from './textSampler';
 
 const VERT = /* glsl */ `
@@ -193,8 +193,8 @@ export function ParticleMorph({ count, hello, name }: ParticleMorphProps) {
     mat.dispose();
   }, [geo, mat]);
 
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
+  useFrame((state, delta) => {
+    const t = sceneTime(state.clock.elapsedTime, delta);
     const s = introStage(t);
     mat.uniforms.uTime.value = t;
     mat.uniforms.uPR.value = state.gl.getPixelRatio();

@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { introStage } from './introTimeline';
+import { introStage, sceneTime } from './introTimeline';
 
 const DUST_COUNT = 650;
 
@@ -23,8 +23,8 @@ export function DustField() {
     return arr;
   }, []);
 
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
+  useFrame((state, delta) => {
+    const t = sceneTime(state.clock.elapsedTime, delta);
     const s = introStage(t);
     const g = points.current;
     g.rotation.y = t * 0.012;

@@ -2,9 +2,14 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { IntroText } from './IntroText';
-import { TIMELINE } from './introTimeline';
+import { TIMELINE, debugClock } from './introTimeline';
 
 const IntroScene = lazy(() => import('./IntroScene'));
+// Dev-only: resolves to null in production builds so the panel is
+// tree-shaken out of the bundle entirely.
+const IntroDebugPanel = import.meta.env.DEV
+  ? lazy(() => import('./IntroDebugPanel'))
+  : null;
 
 const SESSION_KEY = 'al_nazir_intro_seen_v2';
 const FADE_MS = 600;
@@ -26,7 +31,17 @@ function webglAvailable() {
 
 function forceReplay() {
   try {
-    return new URLSearchParams(window.location.search).get('intro') === '1';
+    const q = new URLSearchParams(window.location.search);
+    return q.get('intro') === '1' || q.get('introDebug') === '1';
+  } catch {
+    return false;
+  }
+}
+
+function debugEnabled() {
+  if (!import.meta.env.DEV) return false;
+  try {
+    return new URLSearchParams(window.location.search).get('introDebug') === '1';
   } catch {
     return false;
   }
@@ -45,6 +60,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
   const [progress, setProgress] = useState(0);
   const [skipVisible, setSkipVisible] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  const isDebug = useRef(debugEnabled()).current;
   const finished = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const raf = useRef(0);
@@ -107,7 +123,14 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
     const next = reduced || !gl ? '2d' : '3d';
     setMode(next);
     later(() => setSkipVisible(true), 600);
-    later(finish, HARD_CAP_MS);
+    if (isDebug) {
+      // manual timeline — no auto-finish, no wall-clock DOM timers
+      debugClock.active = true;
+      debugClock.paused = false;
+      debugClock.time = 0;
+    } else {
+      later(finish, HARD_CAP_MS);
+    }
 
     if (next === '2d') {
       later(() => setBrandIn(true), 350);
@@ -124,8 +147,23 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
   // once the scene is ready, run the DOM half of the timeline in sync
   useEffect(() => {
     if (mode !== '3d' || !sceneReady || finished.current) return;
-    const t0 = performance.now();
     const T = TIMELINE;
+
+    if (isDebug) {
+      // DOM mirrors debugClock.time so scrubbing moves text/bar/flash too
+      const loop = () => {
+        if (finished.current) return;
+        const t = debugClock.time;
+        setBrandIn(t > T.textInEnd - 0.2);
+        setFlash(t > T.textInEnd - 0.1 && t < T.flashEnd + 0.4);
+        setProgress(Math.min(1, Math.max(0, (t - T.textInEnd + 0.1) / (T.flashEnd - T.textInEnd + 0.35))));
+        raf.current = requestAnimationFrame(loop);
+      };
+      raf.current = requestAnimationFrame(loop);
+      return () => cancelAnimationFrame(raf.current);
+    }
+
+    const t0 = performance.now();
     later(() => setBrandIn(true), (T.textInEnd - 0.2) * 1000);
     later(() => setFlash(true), (T.textInEnd - 0.1) * 1000);
     later(finish, T.sceneDone * 1000 + 150);
@@ -212,6 +250,13 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
           transition={{ duration: 0.9, times: [0, 0.45, 1], ease: 'easeInOut' }}
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,240,205,0.95),rgba(245,185,66,0.35)_45%,transparent_75%)]"
         />
+      )}
+
+      {/* Dev-only debug console (scrub / pause / restart / fps) */}
+      {isDebug && mode === '3d' && IntroDebugPanel && (
+        <Suspense fallback={null}>
+          <IntroDebugPanel particleCount={particleCount} />
+        </Suspense>
       )}
 
       {/* Skip — capsule, appears after 0.6s, click / Esc / Enter */}

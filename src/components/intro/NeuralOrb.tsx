@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { introStage } from './introTimeline';
+import { introStage, sceneTime } from './introTimeline';
 
 const NODE_COUNT = 140;
 const HUB_COUNT = 14;
@@ -263,8 +263,8 @@ export function NeuralOrb({ nodeCount = NODE_COUNT }: { nodeCount?: number }) {
     nodeMaterial.dispose(); edgeMaterial.dispose(); pulseMaterial.dispose(); coreMaterial.dispose();
   }, [nodeMaterial, edgeMaterial, pulseMaterial, coreMaterial]);
 
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
+  useFrame((state, delta) => {
+    const t = sceneTime(state.clock.elapsedTime, delta);
     const s = introStage(t);
     const g = group.current;
     g.rotation.y = t * 0.18;

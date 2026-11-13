@@ -6,7 +6,7 @@ import { NeuralOrb } from './NeuralOrb';
 import { ParticleMorph } from './ParticleMorph';
 import { OrbitalRings } from './OrbitalRings';
 import { DustField } from './DustField';
-import { introStage, TIMELINE } from './introTimeline';
+import { introStage, sceneTime, debugClock, TIMELINE } from './introTimeline';
 import { ensureFontsReady, sampleTextToPoints, type TextSamples } from './textSampler';
 
 export type IntroQuality = 'high' | 'low';
@@ -41,8 +41,8 @@ function FpsProbe({ onLow }: { onLow: () => void }) {
 function CameraRig() {
   const { camera, pointer } = useThree();
   const tmp = useRef(new THREE.Vector3());
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
+  useFrame((state, delta) => {
+    const t = sceneTime(state.clock.elapsedTime, delta);
     const s = introStage(t);
     const z = THREE.MathUtils.lerp(4.9, 7.1, s.push) + Math.sin(t * 0.4) * 0.05;
     tmp.current.set(pointer.x * 0.35, 0.15 + pointer.y * 0.22, z);
@@ -135,14 +135,14 @@ export default function IntroScene({ particleCount, helloText, nameText, onReady
 
 // flips `flash` state once when the timeline enters the flash window
 function FlashWatcher({ onFlash }: { onFlash: () => void }) {
-  const fired = useRef(false);
-  useFrame((state) => {
-    if (fired.current) return;
-    const s = introStage(state.clock.elapsedTime);
-    if (s.flash > 0.02) {
-      fired.current = true;
-      onFlash();
-    }
+  const firedEpoch = useRef(-1);
+  useFrame((state, delta) => {
+    const t = sceneTime(state.clock.elapsedTime, delta);
+    const epoch = debugClock.active ? debugClock.epoch : 0;
+    if (firedEpoch.current === epoch) return;
+    firedEpoch.current = epoch;
+    const s = introStage(t);
+    if (s.flash > 0.02) onFlash();
   });
   return null;
 }

@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { introStage } from './introTimeline';
+import { introStage, sceneTime } from './introTimeline';
 
 interface RingCfg {
   radius: number;
@@ -25,8 +25,8 @@ function OrbitalRing({ cfg }: { cfg: RingCfg }) {
     [cfg.radius]
   );
 
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
+  useFrame((state, delta) => {
+    const t = sceneTime(state.clock.elapsedTime, delta);
     const s = introStage(t);
     ref.current.rotation.z = t * cfg.speed;
     // rings exist only while the orb does
