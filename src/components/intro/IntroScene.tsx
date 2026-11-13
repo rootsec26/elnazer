@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing';
 import * as THREE from 'three';
-import { NeuralNetwork } from './NeuralNetwork';
+import { StarField } from './StarField';
+import { WordField } from './WordField';
+import { Constellation } from './Constellation';
 import { ParticleMorph } from './ParticleMorph';
-import { DustField } from './DustField';
 import { introStage, sceneTime, TIMELINE } from './introTimeline';
 import { ensureFontsReady, sampleTextToPoints, type TextSamples } from './textSampler';
+import { buildSky, type SkyData } from './skyLayout';
 import { INK } from './introPalette';
 
 export type IntroQuality = 'high' | 'low';
@@ -37,28 +39,27 @@ function FpsProbe({ onLow }: { onLow: () => void }) {
   return null;
 }
 
-// camera: slow push-out + barely-there pointer parallax
+// camera: slow confident dolly forward into the sky + light pointer parallax
 function CameraRig() {
   const { camera, pointer } = useThree();
   const tmp = useRef(new THREE.Vector3());
   useFrame((state, delta) => {
     const t = sceneTime(state.clock.elapsedTime, delta);
     const s = introStage(t);
-    const z = THREE.MathUtils.lerp(5.0, 7.4, s.push) + Math.sin(t * 0.4) * 0.05;
-    tmp.current.set(pointer.x * 0.3, 0.1 + pointer.y * 0.2, z);
-    camera.position.lerp(tmp.current, 0.06);
-    camera.lookAt(0, 0, 0);
+    const z = THREE.MathUtils.lerp(11.5, 6.6, s.push) + Math.sin(t * 0.3) * 0.08;
+    tmp.current.set(pointer.x * 0.3, pointer.y * 0.18, z);
+    camera.position.lerp(tmp.current, 0.05);
+    camera.lookAt(0, 0, -3);
   });
   return null;
 }
 
-// eases bloom intensity to 0 during the final calm fade — nothing ever
-// gets brighter than its resting level
+// eases bloom to 0 during the final calm fade — never brighter than rest
 function BloomDriver({ bloom, dim }: { bloom: React.RefObject<any>; dim: boolean }) {
   useFrame((state, delta) => {
     const t = sceneTime(state.clock.elapsedTime, delta);
     const s = introStage(t);
-    const base = dim ? 0.35 : 0.45;
+    const base = dim ? 0.2 : 0.3;
     const fx = bloom.current;
     if (fx && typeof fx.intensity === 'number') {
       fx.intensity = base * (1 - s.out);
@@ -80,11 +81,11 @@ export default function IntroScene({ particleCount, nameText, mobile, onReady }:
   const [nameSamples, setNameSamples] = useState<TextSamples | null>(null);
   const [fxLow, setFxLow] = useState(quality === 'low');
   const bloomRef = useRef<any>(null);
-  // particle count is decided once (hardware-based) so it never rebuilds mid-flight
   const count = useMemo(
-    () => Math.max(4000, Math.round(particleCount * (quality === 'low' ? 0.65 : 1))),
+    () => Math.max(3000, Math.round(particleCount * (quality === 'low' ? 0.6 : 1))),
     [particleCount, quality]
   );
+  const sky: SkyData = useMemo(() => buildSky(isMobile), [isMobile]);
 
   const fontName = '700 190px "Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif';
 
@@ -106,7 +107,7 @@ export default function IntroScene({ particleCount, nameText, mobile, onReady }:
 
   return (
     <Canvas
-      camera={{ position: [0, 0.1, 5.0], fov: 45 }}
+      camera={{ position: [0, 0, 11.5], fov: 45 }}
       gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
       dpr={isMobile ? [1, 1.5] : [1, 2]}
       style={{ background: INK.bg }}
@@ -116,17 +117,18 @@ export default function IntroScene({ particleCount, nameText, mobile, onReady }:
       <FpsProbe onLow={handleLow} />
       <BloomDriver bloom={bloomRef} dim={fxLow} />
 
-      <DustField />
-      <NeuralNetwork mobile={isMobile} />
+      <StarField sky={sky} />
+      <WordField sky={sky} mobile={isMobile} />
+      <Constellation sky={sky} />
       {nameSamples && (
-        <ParticleMorph count={count} name={nameSamples} mobile={isMobile} />
+        <ParticleMorph count={count} name={nameSamples} skyPoints={sky.skyPoints} />
       )}
 
       <EffectComposer multisampling={0}>
         <Bloom
           ref={bloomRef}
-          intensity={fxLow ? 0.35 : 0.45}
-          luminanceThreshold={0.55}
+          intensity={fxLow ? 0.2 : 0.3}
+          luminanceThreshold={0.6}
           luminanceSmoothing={0.4}
           mipmapBlur
           radius={0.7}

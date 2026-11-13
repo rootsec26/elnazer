@@ -11,7 +11,7 @@ const VERT = /* glsl */ `
   uniform float uAppear;
   uniform float uMorph;
   uniform float uOut;
-  attribute vec3 aCloud;
+  attribute vec3 aSky;
   attribute vec3 aName;
   attribute float aSeed;
   attribute float aSize;
@@ -25,69 +25,65 @@ const VERT = /* glsl */ `
 
   void main() {
     float d = aSeed * 0.32;
-    float g = eio((uAppear - d * 0.35) / 0.65);
+    float g = eio((uAppear - d * 0.3) / 0.7);
     float m = eio((uMorph - d * 0.25) / 0.75);
 
-    // deep-space start -> network volume cloud (spiral inflow)
-    vec3 p = mix(position, aCloud, g);
-    float infl = sin(g * 3.14159);
-    float ang = aSeed * 40.0 + uTime * 0.5;
-    p += vec3(cos(ang), sin(ang * 0.7), sin(ang * 1.3)) * 0.55 * infl;
+    // start distributed across the sky (star/word positions), tiny drift
+    vec3 p = mix(position, aSky, g);
+    float drift = sin(g * 3.14159);
+    float ang = aSeed * 40.0 + uTime * 0.4;
+    p += vec3(cos(ang), sin(ang * 0.7), sin(ang * 1.3)) * 0.3 * drift;
 
-    // liquid curl while morphing network -> name
+    // liquid curl while morphing sky -> name
     float mw = m * (1.0 - m) * 4.0;
-    float sw = uTime * 2.1 + aSeed * 47.0;
+    float sw = uTime * 2.0 + aSeed * 47.0;
     p += vec3(
-      sin(sw + p.y * 2.6),
-      cos(sw * 0.83 + p.x * 2.6),
-      sin(sw * 1.29 + p.z * 2.6)
-    ) * 0.14 * mw;
+      sin(sw + p.y * 2.2),
+      cos(sw * 0.83 + p.x * 2.2),
+      sin(sw * 1.29 + p.z * 2.2)
+    ) * 0.22 * mw;
 
     p = mix(p, aName, m);
-    p.z += m * 0.35; // settle toward camera plane
+    p.z += m * 0.3;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    float settle = 1.0 - 0.34 * m;
-    gl_PointSize = aSize * uPR * (360.0 / max(1.0, -mv.z)) * settle;
+
+    // tiny sharp points — css px clamped to [0.8, 3.5], settles smaller
+    float css = aSize * (620.0 / max(1.0, -mv.z)) * (1.0 - 0.4 * m);
+    gl_PointSize = clamp(css, 0.8, 3.5) * uPR;
 
     float evap = mix(1.0, 1.0 - m, aEvap);
     vMorph = m;
     vTint = aTint;
-    vAlpha = (0.05 + 0.30 * g) * (0.45 + 0.55 * m) * evap * (1.0 - uOut);
+    // ambient motes stay faint; the name reads clearly at the end
+    vAlpha = (0.05 + 0.20 * g) * (0.5 + 0.9 * m) * evap * (1.0 - uOut);
   }
 `;
 
 const FRAG = /* glsl */ `
   precision highp float;
-  uniform float uMorph;
   varying float vTint;
   varying float vMorph;
   varying float vAlpha;
   void main() {
     vec2 uv = gl_PointCoord - 0.5;
     float d = length(uv);
-    float core = smoothstep(0.26, 0.0, d);
-    float halo = smoothstep(0.5, 0.12, d) * 0.4;
-    float a = (core * 0.6 + halo) * vAlpha;
+    float a = smoothstep(0.5, 0.15, d) * vAlpha;
     if (a < 0.004) discard;
-    // teal cloud -> warm amber name, hard-capped — never white
-    vec3 teal = vec3(0.16, 0.70, 0.62);
-    vec3 tealHi = vec3(${GLSL_CAP_TEAL});
+    vec3 teal = vec3(${GLSL_CAP_TEAL});
     vec3 amber = vec3(${GLSL_CAP_AMBER});
-    vec3 cloudCol = mix(teal, tealHi, vTint * 0.6);
-    vec3 nameCol = mix(vec3(0.85, 0.58, 0.20), amber, 0.4 + vTint * 0.6);
-    vec3 col = mix(cloudCol, nameCol, vMorph);
+    vec3 col = mix(teal, amber, vMorph);
+    col = mix(col, vec3(0.88, 0.60, 0.22), vTint * 0.3 * vMorph);
     col = min(col, vec3(0.92, 0.74, 0.45));
     gl_FragColor = vec4(col * a, a);
   }
 `;
 
-interface CloudBounds { x: number; y: number; z: number }
-
-function buildParticles(count: number, cloud: CloudBounds, name: TextSamples, mobile: boolean) {
+function buildParticles(count: number, skyPoints: Float32Array, name: TextSamples) {
+  const skyCount = Math.max(1, skyPoints.length / 3);
   const pos = new Float32Array(count * 3);
-  const aCloud = new Float32Array(count * 3);
+  const aSky = new Float32Array(count * 3);
   const aName = new Float32Array(count * 3);
   const aSeed = new Float32Array(count);
   const aSize = new Float32Array(count);
@@ -96,40 +92,39 @@ function buildParticles(count: number, cloud: CloudBounds, name: TextSamples, mo
 
   const nameCount = name.count;
   for (let i = 0; i < count; i++) {
-    // deep-space start
-    const r = 15 + Math.random() * 15;
+    // particles begin scattered across the sky volume (star/word spots)
+    const s = Math.floor(Math.random() * skyCount);
+    aSky[i * 3] = skyPoints[s * 3] + (Math.random() - 0.5) * 0.35;
+    aSky[i * 3 + 1] = skyPoints[s * 3 + 1] + (Math.random() - 0.5) * 0.35;
+    aSky[i * 3 + 2] = skyPoints[s * 3 + 2] + (Math.random() - 0.5) * 0.3;
+    // `position` doubles as the pre-gather deep start for a quick spiral-in
+    const r = 10 + Math.random() * 8;
     const th = Math.random() * Math.PI * 2;
     const ph = Math.acos(2 * Math.random() - 1);
-    pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
-    pos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th) * 0.7;
-    pos[i * 3 + 2] = -Math.abs(r * Math.cos(ph)) - 7;
-
-    // ambient cloud filling the network volume
-    aCloud[i * 3] = (Math.random() - 0.5) * 2 * cloud.x;
-    aCloud[i * 3 + 1] = (Math.random() - 0.5) * 2 * cloud.y;
-    aCloud[i * 3 + 2] = (Math.random() - 0.5) * 2 * cloud.z;
+    pos[i * 3] = aSky[i * 3] * 2.2 + r * Math.sin(ph) * Math.cos(th) * 0.4;
+    pos[i * 3 + 1] = aSky[i * 3 + 1] * 2.2 + r * Math.sin(ph) * Math.sin(th) * 0.3;
+    pos[i * 3 + 2] = aSky[i * 3 + 2] - 4 - Math.random() * 4;
 
     if (nameCount > 0) {
       const hasSlot = i < nameCount;
-      const s = Math.floor(Math.random() * nameCount);
-      aName[i * 3] = name.positions[s * 3] + (Math.random() - 0.5) * 0.04;
-      aName[i * 3 + 1] = name.positions[s * 3 + 1] + (Math.random() - 0.5) * 0.04;
-      aName[i * 3 + 2] = name.positions[s * 3 + 2];
+      const n = Math.floor(Math.random() * nameCount);
+      aName[i * 3] = name.positions[n * 3] + (Math.random() - 0.5) * 0.035;
+      aName[i * 3 + 1] = name.positions[n * 3 + 1] + (Math.random() - 0.5) * 0.035;
+      aName[i * 3 + 2] = name.positions[n * 3 + 2];
       aEvap[i] = hasSlot ? 0 : 1;
     } else {
-      aName[i * 3] = aCloud[i * 3]; aName[i * 3 + 1] = aCloud[i * 3 + 1]; aName[i * 3 + 2] = aCloud[i * 3 + 2];
+      aName[i * 3] = aSky[i * 3]; aName[i * 3 + 1] = aSky[i * 3 + 1]; aName[i * 3 + 2] = aSky[i * 3 + 2];
       aEvap[i] = 0;
     }
 
     aSeed[i] = Math.random();
-    aSize[i] = 1.0 + Math.random() * 2.2;
+    aSize[i] = 0.010 + Math.random() * 0.030; // world units -> ~1-3.5px
     aTint[i] = Math.random();
   }
-  void mobile;
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('aCloud', new THREE.BufferAttribute(aCloud, 3));
+  geo.setAttribute('aSky', new THREE.BufferAttribute(aSky, 3));
   geo.setAttribute('aName', new THREE.BufferAttribute(aName, 3));
   geo.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 1));
   geo.setAttribute('aSize', new THREE.BufferAttribute(aSize, 1));
@@ -156,18 +151,13 @@ function buildParticles(count: number, cloud: CloudBounds, name: TextSamples, mo
 interface ParticleMorphProps {
   count: number;
   name: TextSamples;
-  mobile: boolean;
+  skyPoints: Float32Array;
 }
 
-export function ParticleMorph({ count, name, mobile }: ParticleMorphProps) {
-  // cloud volume mirrors the network bounding box (desktop wide / mobile tall)
-  const cloud = useMemo<CloudBounds>(
-    () => mobile ? { x: 1.6, y: 3.4, z: 0.9 } : { x: 3.4, y: 2.0, z: 0.9 },
-    [mobile]
-  );
+export function ParticleMorph({ count, name, skyPoints }: ParticleMorphProps) {
   const { geo, mat } = useMemo(
-    () => buildParticles(count, cloud, name, mobile),
-    [count, cloud, name, mobile]
+    () => buildParticles(count, skyPoints, name),
+    [count, skyPoints, name]
   );
 
   useEffect(() => () => {
@@ -180,7 +170,7 @@ export function ParticleMorph({ count, name, mobile }: ParticleMorphProps) {
     const s = introStage(t);
     mat.uniforms.uTime.value = t;
     mat.uniforms.uPR.value = state.gl.getPixelRatio();
-    mat.uniforms.uAppear.value = s.appear;
+    mat.uniforms.uAppear.value = s.stars;
     mat.uniforms.uMorph.value = s.morph;
     mat.uniforms.uOut.value = s.out;
   });

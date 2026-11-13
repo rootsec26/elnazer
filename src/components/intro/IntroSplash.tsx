@@ -132,7 +132,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
   const word2 = isAr ? 'الناظر' : 'Al-Nazir';
   const isMobile = typeof window !== 'undefined' &&
     window.matchMedia('(max-width: 768px)').matches;
-  const particleCount = isMobile ? 9000 : 28000;
+  const particleCount = isMobile ? 8000 : 22000;
 
   useEffect(() => {
     const forced = forceReplay();

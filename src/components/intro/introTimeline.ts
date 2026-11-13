@@ -2,11 +2,10 @@
 // Adjust these values to retime the whole cinematic sequence.
 export const TIMELINE = {
   dotPulseEnd: 0.8,   // calm teal dot heartbeat + halo
-  appearEnd: 2.6,     // neural network layers + edges draw on (L -> R)
-  wordsEnd: 3.2,      // English input words finish appearing
-  wavesStart: 3.0,    // forward-pass signal waves begin
-  wavesEnd: 5.0,      // last wave reaches the output layer
-  nameEnd: 6.0,       // network morphs into "الناظر"
+  starsEnd: 2.0,      // starfield fades in, camera starts dolly
+  wordsEnd: 4.0,      // English words appear one by one (1.6 -> 4.0)
+  linesEnd: 4.6,      // constellation lines draw on + pulses (2.6 -> 4.6)
+  nameEnd: 6.0,       // sky morphs into "الناظر" (4.6 -> 6.0)
   holdEnd: 7.4,       // name + tagline hold, readable (>=1.2s)
   fadeEnd: 8.0,       // particles calm down, bloom -> 0
   irisEnd: 9.2,       // ~1.2s soft iris reveal of the home page
@@ -21,13 +20,11 @@ export const easeIO = (x: number) => {
 const seg = (t: number, a: number, b: number) => easeIO((t - a) / (b - a));
 
 // ── Dev-only debug clock (?introDebug=1, development builds only) ─────────
-// When active, sceneTime() returns the manual clock instead of the R3F
-// elapsed time, so the whole GPU timeline can be scrubbed/paused.
 export const debugClock = {
   active: false,
   paused: false,
   time: 0,
-  epoch: 0, // bumped on restart so one-shot effects can retrigger
+  epoch: 0,
 };
 
 export function sceneTime(elapsed: number, dt: number): number {
@@ -37,28 +34,28 @@ export function sceneTime(elapsed: number, dt: number): number {
 }
 
 export interface IntroStage {
-  /** 0..1 network layers/edges draw on */
-  appear: number;
-  /** 0..1 input English words fade/scale in */
+  /** 0..1 starfield fade-in */
+  stars: number;
+  /** 0..1 word labels appearing */
   words: number;
-  /** 0..1 forward-pass wave clock */
-  wave: number;
-  /** 0..1 network -> "الناظر" morph */
+  /** 0..1 constellation draw-on */
+  lines: number;
+  /** 0..1 sky -> "الناظر" morph */
   morph: number;
   /** 0..1 final calm fade-out */
   out: number;
-  /** camera push-out progress */
+  /** camera dolly progress */
   push: number;
 }
 
 export function introStage(t: number): IntroStage {
-  const { appearEnd, wordsEnd, wavesStart, wavesEnd, nameEnd, holdEnd, fadeEnd } = TIMELINE;
+  const { starsEnd, wordsEnd, linesEnd, nameEnd, holdEnd, fadeEnd } = TIMELINE;
   return {
-    appear: seg(t, 0.8, appearEnd),
-    words: seg(t, 2.0, wordsEnd),
-    wave: seg(t, wavesStart, wavesEnd),
-    morph: seg(t, nameEnd - 0.4, nameEnd + 0.4),
+    stars: seg(t, 0.8, starsEnd),
+    words: seg(t, 1.6, wordsEnd),
+    lines: seg(t, 2.6, linesEnd),
+    morph: seg(t, nameEnd - 0.6, nameEnd + 0.2),
     out: seg(t, holdEnd, fadeEnd),
-    push: seg(t, 0.8, appearEnd),
+    push: seg(t, 0.8, 5.4),
   };
 }
