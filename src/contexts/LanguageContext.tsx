@@ -538,6 +538,8 @@ export type TranslationKey =
   | "teacher.followTitle"
   | "teacher.auraPromoTitle"
   | "teacher.auraPromoDesc"
+  | "teacher.roleLine"
+  | "teacher.startNow"
   | "teacher.emptyState"
   | "teacher.admin.displayName"
   | "teacher.admin.years"
@@ -1131,6 +1133,8 @@ export const translations: Record<Language, Translations> = {
     "teacher.followTitle": "Follow Mr Mido",
     "teacher.auraPromoTitle": "Practice English with AuraAI",
     "teacher.auraPromoDesc": "AI English tutor — debate, explain, get instant feedback.",
+    "teacher.roleLine": "English teacher",
+    "teacher.startNow": "Start now",
     "teacher.emptyState": "This profile is being prepared — check back soon.",
     "teacher.admin.displayName": "Display name",
     "teacher.admin.years": "Experience (years)",
@@ -1704,6 +1708,8 @@ export const translations: Record<Language, Translations> = {
     "teacher.followTitle": "تابع Mr Mido",
     "teacher.auraPromoTitle": "اتكلم إنجليزي مع AuraAI",
     "teacher.auraPromoDesc": "مدرس إنجليزي بالذكاء الاصطناعي — ناقش واشرح وخد تقييم فوري.",
+    "teacher.roleLine": "مدرس اللغة الإنجليزية",
+    "teacher.startNow": "ابدأ دلوقتي",
     "teacher.emptyState": "الملف الشخصي بيتجهز — ارجع قريب.",
     "teacher.admin.displayName": "الاسم المعروض",
     "teacher.admin.years": "سنين الخبرة",
