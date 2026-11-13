@@ -4,7 +4,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import {
   Ban, Unlock, Search, AlertTriangle, UserX, Lock,
   Smartphone, Shield, CheckCircle, X, RefreshCw, Plus, Clock,
-  ChevronDown, UserCheck, CalendarClock,
+  ChevronDown, UserCheck, CalendarClock, Trash2, Archive,
 } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/Card';
@@ -25,6 +25,8 @@ interface StudentBan {
   banned_by: string | null;
   lifted_at: string | null;
   lifted_by: string | null;
+  archived_at: string | null;
+  archived_by: string | null;
   student_name?: string;
   student_email?: string;
   banned_by_name?: string;
@@ -91,6 +93,11 @@ export const StudentBansTab: React.FC = () => {
   const [selectedBan, setSelectedBan] = useState<StudentBan | null>(null);
   const [pendingLiftConfirm, setPendingLiftConfirm] = useState(false);
   const [lifting, setLifting] = useState(false);
+
+  // Archive state
+  const [pendingArchiveBan, setPendingArchiveBan] = useState<StudentBan | null>(null);
+  const [pendingArchiveAll, setPendingArchiveAll] = useState(false);
+  const [archiving, setArchiving] = useState(false);
 
   const debouncedStudentSearch = useDebounce(studentSearch, 300);
 
@@ -160,6 +167,20 @@ export const StudentBansTab: React.FC = () => {
     unknown: ar ? 'غير معروف' : 'Unknown',
     never: ar ? 'لا يوجد' : 'Never',
     liftedOn: (d: string) => ar ? `رُفع في ${d}` : `Lifted on ${d}`,
+    archivedBadge: ar ? 'مؤرشف' : 'Archived',
+    archive: ar ? 'حذف' : 'Delete',
+    archiveNeedLift: ar ? 'ارفع الحظر أولاً' : 'Lift the ban first',
+    archiveAll: ar ? 'تنظيف المرفوعين' : 'Clean Lifted',
+    archiveTitle: ar ? 'حذف سجل الحظر' : 'Delete Ban Record',
+    archiveDesc: ar ? 'سيتم إخفاء سجل الحظر من القايمة (يفضل محفوظاً في الأرشيف). متأكد؟' : 'The ban record will be hidden from the list (kept in the archive). Are you sure?',
+    archiveAllTitle: ar ? 'تنظيف كل السجلات المنتهية' : 'Clean All Closed Records',
+    archiveAllDesc: (n: number) => ar ? `سيتم إخفاء ${n} سجل حظر منتهي/مرفوع من القايمة (تفضل محفوظة في الأرشيف). متأكد؟` : `${n} lifted/expired ban record(s) will be hidden from the list (kept in the archive). Are you sure?`,
+    archiveConfirm: ar ? 'تأكيد الحذف' : 'Confirm Delete',
+    archiving: ar ? 'جاري الحذف...' : 'Deleting...',
+    archiveSuccess: (n: number) => ar ? `تم إخفاء ${n} سجل بنجاح` : `${n} record(s) archived`,
+    archiveError: ar ? 'فشل حذف سجل الحظر' : 'Failed to archive ban record',
+    dbUpdateNeeded: ar ? 'الميزة محتاجة تحديث الداتابيز' : 'This feature needs a database update',
+    filterArchived: ar ? 'المؤرشف' : 'Archived',
   }), [ar]);
 
   // ---------- Load bans ----------
@@ -266,23 +287,36 @@ export const StudentBansTab: React.FC = () => {
   }, [students, debouncedStudentSearch]);
 
   // ---------- Derived stats & filtered list ----------
+  const nonArchivedBans = useMemo(() => bans.filter(b => !b.archived_at), [bans]);
+
   const stats = useMemo(() => {
     let active = 0, permanent = 0, closed = 0;
-    bans.forEach(b => {
+    nonArchivedBans.forEach(b => {
       const st = getStatus(b);
       if (st === 'active') { active++; if (!getExpiry(b)) permanent++; }
       else closed++;
     });
-    return { total: bans.length, active, permanent, closed };
-  }, [bans]);
+    return { total: nonArchivedBans.length, active, permanent, closed };
+  }, [nonArchivedBans]);
+
+  const closedCount = useMemo(
+    () => nonArchivedBans.filter(b => getStatus(b) !== 'active').length,
+    [nonArchivedBans]
+  );
 
   const filteredBans = useMemo(() => {
     const term = searchTerm.toLowerCase().trim();
     return bans.filter(b => {
-      if (filterType !== 'all' && b.ban_type !== filterType) return false;
-      if (filterStatus !== 'all') {
-        const st = filterStatus === 'active_only' ? 'active' : filterStatus;
-        if (getStatus(b) !== st) return false;
+      const isArchived = !!b.archived_at;
+      if (filterStatus === 'archived') {
+        if (!isArchived) return false;
+      } else {
+        if (isArchived) return false;
+        if (filterType !== 'all' && b.ban_type !== filterType) return false;
+        if (filterStatus !== 'all') {
+          const st = filterStatus === 'active_only' ? 'active' : filterStatus;
+          if (getStatus(b) !== st) return false;
+        }
       }
       if (term) {
         const hay = `${b.student_name || ''} ${b.student_email || ''} ${b.ban_reason || ''}`.toLowerCase();
@@ -359,6 +393,43 @@ export const StudentBansTab: React.FC = () => {
     }
   };
 
+  const isMissingRpc = (err: any) =>
+    err?.code === 'PGRST202' ||
+    /could not find the function|does not exist/i.test(err?.message || '');
+
+  const handleArchiveBan = async () => {
+    if (!pendingArchiveBan) return;
+    setArchiving(true);
+    try {
+      const { data, error } = await supabase.rpc('admin_archive_student_bans', {
+        p_ban_ids: [pendingArchiveBan.id],
+      });
+      if (error) throw error;
+      toast.success(t.archiveSuccess(typeof data === 'number' ? data : 1));
+      setPendingArchiveBan(null);
+      await loadBans();
+    } catch (err: any) {
+      toast.error(isMissingRpc(err) ? t.dbUpdateNeeded : (err?.message || t.archiveError));
+    } finally {
+      setArchiving(false);
+    }
+  };
+
+  const handleArchiveAll = async () => {
+    setArchiving(true);
+    try {
+      const { data, error } = await supabase.rpc('admin_archive_all_lifted_bans');
+      if (error) throw error;
+      toast.success(t.archiveSuccess(typeof data === 'number' ? data : 0));
+      setPendingArchiveAll(false);
+      await loadBans();
+    } catch (err: any) {
+      toast.error(isMissingRpc(err) ? t.dbUpdateNeeded : (err?.message || t.archiveError));
+    } finally {
+      setArchiving(false);
+    }
+  };
+
   const banTypeLabel = (type: string) => {
     const map: Record<string, string> = {
       account_switching: ar ? 'تبديل الحساب' : 'Account Switching',
@@ -418,6 +489,15 @@ export const StudentBansTab: React.FC = () => {
             <Plus className="w-4 h-4" />
             {t.banStudent}
           </Button>
+          <Button
+            onClick={() => setPendingArchiveAll(true)}
+            disabled={closedCount === 0 || archiving}
+            variant="outline"
+            className="flex items-center gap-2 border-slate-200 text-slate-600 hover:bg-slate-50"
+          >
+            <Archive className="w-4 h-4" />
+            {t.archiveAll}
+          </Button>
           <Button onClick={loadBans} variant="outline" className="flex items-center gap-2 border-slate-200 text-slate-600 hover:bg-slate-50">
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             {t.refresh}
@@ -465,6 +545,7 @@ export const StudentBansTab: React.FC = () => {
                   <option value="active">{t.statusActive}</option>
                   <option value="expired">{t.statusExpired}</option>
                   <option value="lifted">{t.statusLifted}</option>
+                  <option value="archived">{t.filterArchived}</option>
                 </select>
                 <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
               </div>
@@ -582,6 +663,27 @@ export const StudentBansTab: React.FC = () => {
                           )}
                           {st === 'lifted' && ban.lifted_at && (
                             <span className="text-[11px] text-slate-400">{t.liftedOn(new Date(ban.lifted_at).toLocaleDateString())}</span>
+                          )}
+                          {!ban.archived_at && st !== 'active' && (
+                            <button
+                              onClick={() => setPendingArchiveBan(ban)}
+                              title={t.archive}
+                              className="ms-2 p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                          {!ban.archived_at && st === 'active' && (
+                            <button
+                              disabled
+                              title={t.archiveNeedLift}
+                              className="ms-2 p-1.5 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                          {ban.archived_at && (
+                            <span className="text-[11px] text-slate-400">{t.archivedBadge}</span>
                           )}
                         </td>
                       </tr>
@@ -738,6 +840,57 @@ export const StudentBansTab: React.FC = () => {
                   className="flex-1 bg-red-600 hover:bg-red-700 text-white"
                 >
                   {banning ? t.banning : t.confirmBan}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* ===== Archive Confirm ===== */}
+      {(pendingArchiveBan || pendingArchiveAll) && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <Card className="w-full max-w-md border-slate-200 shadow-2xl">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="flex items-center gap-2 text-slate-900">
+                <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                {pendingArchiveBan ? t.archiveTitle : t.archiveAllTitle}
+              </CardTitle>
+              <button
+                onClick={() => { setPendingArchiveBan(null); setPendingArchiveAll(false); }}
+                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </CardHeader>
+            <CardContent className="space-y-5 pt-2">
+              <p className="text-sm text-slate-600 leading-relaxed">
+                {pendingArchiveBan
+                  ? t.archiveDesc
+                  : t.archiveAllDesc(closedCount)}
+              </p>
+              {pendingArchiveBan && (
+                <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                  <p className="font-medium text-slate-900">{pendingArchiveBan.student_name}</p>
+                  <p className="text-xs text-slate-500 truncate">{pendingArchiveBan.ban_reason}</p>
+                </div>
+              )}
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => { setPendingArchiveBan(null); setPendingArchiveAll(false); }}
+                  className="flex-1 border-slate-200 text-slate-600 hover:bg-slate-50"
+                >
+                  {t.cancel}
+                </Button>
+                <Button
+                  onClick={pendingArchiveBan ? handleArchiveBan : handleArchiveAll}
+                  disabled={archiving}
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                >
+                  {archiving ? t.archiving : t.archiveConfirm}
                 </Button>
               </div>
             </CardContent>
