@@ -23,6 +23,7 @@ import {
   Check
 } from "lucide-react";
 import AuraMark from "./AuraMark";
+import { TeacherHeaderWidget, TeacherHeaderWidgetDrawer } from "./TeacherHeaderWidget";
 
 interface NavbarProps {
   // Pass your existing props here if needed
@@ -107,6 +108,9 @@ export const Header: React.FC<NavbarProps> = () => {
 
         {/* ACTION BADGES & USER CONTROLS (lg+) */}
         <div className="hidden lg:flex items-center gap-2 shrink-0">
+          {/* Teacher identity widget — collapsed pill, expands on hover */}
+          <TeacherHeaderWidget />
+
           {/* Summaries link - visible to all (hidden for restricted accounts) */}
           {!accountRestricted && (
             <Link to="/summaries" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-500/15 transition dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20">
@@ -229,6 +233,8 @@ export const Header: React.FC<NavbarProps> = () => {
       {/* MOBILE DRAWER */}
       {isMobileMenuOpen && (
         <div className="lg:hidden bg-background border-b border-border px-4 pt-2 pb-6 space-y-3">
+          {/* Teacher identity — always expanded row on touch devices */}
+          <TeacherHeaderWidgetDrawer onNavigate={() => setIsMobileMenuOpen(false)} />
           <div className="flex flex-col gap-2">
             <Link to="/" className={isActiveTab("/") ? "p-2.5 rounded-xl bg-muted font-bold text-foreground text-sm" : "p-2.5 rounded-xl font-bold text-muted-foreground hover:bg-muted text-sm"}>
               {t("nav.home")}
