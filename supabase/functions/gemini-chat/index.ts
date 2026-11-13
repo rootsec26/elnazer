@@ -19,24 +19,40 @@ const GENERAL_API_KEYS = [
 const PERSONAL_API_KEY = Deno.env.get('GEMINI_API_KEY')
 
 // Track exhausted keys in database
+// Quota exhaustion is temporary — only honor marks newer than 15 minutes,
+// and always fall back to the least-recently-exhausted key rather than fail.
+const EXHAUSTED_KEY_TTL_MS = 15 * 60 * 1000
+
+async function sha256Hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
+function isQuotaError(error: any): boolean {
+  const msg = String(error?.message || error || '')
+  return /429|quota|resource.?exhausted|rate.?limit/i.test(msg)
+}
+
 interface ExhaustedKey {
   api_key: string
   exhausted_at: string
   user_id?: string
 }
 
-async function getExhaustedKeys(userId?: string): Promise<string[]> {
+async function getExhaustedKeyRows(userId?: string): Promise<ExhaustedKey[]> {
+  const since = new Date(Date.now() - EXHAUSTED_KEY_TTL_MS).toISOString()
   const { data, error } = await supabase
     .from('exhausted_api_keys')
-    .select('api_key')
+    .select('api_key, exhausted_at')
     .eq(userId ? 'user_id' : 'user_id', userId || null)
+    .gte('exhausted_at', since)
 
   if (error) {
     console.error('Error fetching exhausted keys:', error)
     return []
   }
 
-  return data?.map(row => row.api_key) || []
+  return data || []
 }
 
 // Rate limiting function
@@ -84,7 +100,8 @@ async function markKeyAsExhausted(apiKey: string, userId?: string): Promise<void
   const { error } = await supabase
     .from('exhausted_api_keys')
     .insert({
-      api_key: apiKey,
+      // Store SHA-256 hash only — never the raw key
+      api_key: await sha256Hex(apiKey),
       user_id: userId,
       exhausted_at: new Date().toISOString()
     })
@@ -95,15 +112,19 @@ async function markKeyAsExhausted(apiKey: string, userId?: string): Promise<void
 }
 
 async function getAvailableGeneralKey(userId?: string): Promise<string | null> {
-  const exhaustedKeys = await getExhaustedKeys(userId)
+  const rows = await getExhaustedKeyRows(userId)
+  const exhaustedAt = new Map(rows.map(r => [r.api_key, r.exhausted_at]))
+  const keys = GENERAL_API_KEYS.filter(Boolean) as string[]
+  const hashed = await Promise.all(keys.map(async key => ({ key, hash: await sha256Hex(key) })))
 
-  for (const key of GENERAL_API_KEYS) {
-    if (key && !exhaustedKeys.includes(key)) {
-      return key
-    }
+  let pool = hashed.filter(h => !exhaustedAt.has(h.hash))
+  if (pool.length === 0 && hashed.length > 0) {
+    // Every key is inside the TTL window — use the oldest mark rather than fail
+    pool = [...hashed].sort((a, b) =>
+      String(exhaustedAt.get(a.hash) || '').localeCompare(String(exhaustedAt.get(b.hash) || ''))
+    )
   }
-
-  return null
+  return pool[0]?.key ?? null
 }
 
 async function callGeminiAPI(apiKey: string, prompt: string): Promise<string> {
@@ -159,8 +180,8 @@ ${context}
     } catch (error: any) {
       console.log('⏰ Personal API key exhausted, trying general keys...')
 
-      // Mark personal key as exhausted for this user
-      if (error.message?.includes('429') || error.message?.includes('quota')) {
+      // Mark personal key as exhausted for this user (quota errors only)
+      if (isQuotaError(error)) {
         await markKeyAsExhausted(PERSONAL_API_KEY, userId)
       }
 
@@ -187,8 +208,8 @@ ${relevantChunks.map(chunk => `[${chunk.timestamp || 'Unknown time'}] ${chunk.au
         } catch (generalError: any) {
           console.log('❌ General API key also failed')
 
-          // Mark general key as exhausted
-          if (generalError.message?.includes('429') || generalError.message?.includes('quota')) {
+          // Mark general key as exhausted (quota errors only)
+          if (isQuotaError(generalError)) {
             await markKeyAsExhausted(generalKey, userId)
           }
 
@@ -212,7 +233,9 @@ ${relevantChunks.map(chunk => `[${chunk.timestamp || 'Unknown time'}] ${chunk.au
               return `🤖 تم استخدام مفتاح API عام احتياطي (لأن الحد الشخصي انتهى)\n\n${response}`
             } catch (finalError: any) {
               console.log('🚫 All general API keys exhausted')
-              await markKeyAsExhausted(nextKey, userId)
+              if (isQuotaError(finalError)) {
+                await markKeyAsExhausted(nextKey, userId)
+              }
             }
           }
         }
@@ -246,7 +269,9 @@ ${context}
       return await callGeminiAPI(generalKey, prompt)
     } catch (error: any) {
       console.log('❌ General API key failed')
-      await markKeyAsExhausted(generalKey, userId)
+      if (isQuotaError(error)) {
+        await markKeyAsExhausted(generalKey, userId)
+      }
     }
   }
 

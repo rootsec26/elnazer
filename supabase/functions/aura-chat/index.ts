@@ -33,22 +33,36 @@ const json = (body: any, status = 200, corsHeaders: Record<string, string> = {})
 
 // ---------- helpers ----------
 
-async function getExhaustedKeys(): Promise<string[]> {
-  // Only treat keys exhausted in the last 24h as unusable — quota
-  // exhaustion is temporary; a permanent mark could take down the
-  // whole platform's Gemini access.
-  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
+// Keys exhausted by quota are retried after 15 minutes — quota windows
+// reset quickly, and a permanent mark could take down the whole platform.
+const EXHAUSTED_KEY_TTL_MS = 15 * 60 * 1000
+const GEMINI_TIMEOUT_MS = 25_000
+
+async function sha256Hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
+// Returns hash -> exhausted_at for marks inside the TTL window.
+// The api_key column stores SHA-256 hashes, never raw keys.
+async function getExhaustedKeyRows(): Promise<Map<string, string>> {
+  const since = new Date(Date.now() - EXHAUSTED_KEY_TTL_MS).toISOString()
   const { data, error } = await supabase
     .from('exhausted_api_keys')
-    .select('api_key')
+    .select('api_key, exhausted_at')
     .gte('exhausted_at', since)
-  if (error) return []
-  return (data || []).map((r: any) => r.api_key)
+  if (error) return new Map()
+  return new Map((data || []).map((r: any) => [r.api_key, r.exhausted_at]))
+}
+
+function isQuotaError(err: any): boolean {
+  const msg = String(err?.message || err || '')
+  return /429|quota|resource.?exhausted|rate.?limit/i.test(msg)
 }
 
 async function markKeyAsExhausted(apiKey: string, userId?: string) {
   await supabase.from('exhausted_api_keys').insert({
-    api_key: apiKey, user_id: userId || null, exhausted_at: new Date().toISOString(),
+    api_key: await sha256Hex(apiKey), user_id: userId || null, exhausted_at: new Date().toISOString(),
   })
 }
 
@@ -93,28 +107,43 @@ async function callGemini(apiKey: string, prompt: string) {
       },
     },
   })
-  const result = await model.generateContent(prompt)
-  const response = await result.response
-  return response.text()
+  return await withTimeout((async () => {
+    const result = await model.generateContent(prompt)
+    const response = await result.response
+    return response.text()
+  })(), GEMINI_TIMEOUT_MS)
 }
 
-// Try keys in order; rotate on quota/auth failure
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('gemini_timeout')), ms)),
+  ])
+}
+
+// Try keys in order; rotate on failure, mark exhausted ONLY on quota errors.
+// If every key is inside the TTL window, fall back to the
+// least-recently-exhausted key instead of failing.
 async function callGeminiWithRotation(prompt: string, userId: string): Promise<string> {
-  const exhausted = await getExhaustedKeys()
+  const exhaustedAt = await getExhaustedKeyRows()
   const candidates = [PERSONAL_API_KEY, ...GENERAL_API_KEYS].filter(Boolean) as string[]
+  const hashed = await Promise.all(
+    candidates.map(async (key) => ({ key, hash: await sha256Hex(key) }))
+  )
+  let pool = hashed.filter(h => !exhaustedAt.has(h.hash))
+  if (pool.length === 0 && hashed.length > 0) {
+    pool = [...hashed].sort((a, b) =>
+      String(exhaustedAt.get(a.hash) || '').localeCompare(String(exhaustedAt.get(b.hash) || ''))
+    )
+  }
   let lastErr: any = null
-  for (const key of candidates) {
-    if (exhausted.includes(key)) continue
+  for (const { key } of pool) {
     try {
       return await callGemini(key, prompt)
     } catch (err: any) {
       lastErr = err
-      const msg = String(err?.message || err)
-      if (/quota|rate.?limit|429|resource.?exhausted|api.?key|401|403/i.test(msg)) {
-        await markKeyAsExhausted(key, userId)
-        continue
-      }
-      throw err
+      if (isQuotaError(err)) await markKeyAsExhausted(key, userId)
+      continue
     }
   }
   throw lastErr || new Error('No Gemini API key available')
@@ -123,10 +152,10 @@ async function callGeminiWithRotation(prompt: string, userId: string): Promise<s
 const CLAIM_STATUSES = new Set(['correct', 'partially_correct', 'wrong', 'missing_key_concept'])
 const SEVERITIES = new Set(['minor', 'major', 'critical'])
 
-// Strip prompt-delimiter tags a student might embed to escape the
-// <student_message> wrapper (case-insensitive).
+// Strip ALL angle brackets from student text so no tag-like content
+// (e.g. </student_message>) can break out of the prompt delimiters.
 function sanitizeStudentText(text: string): string {
-  return text.replace(/<\/?\s*student_message\s*>/gi, '')
+  return text.replace(/[<>]/g, '')
 }
 
 function validateAuraJson(raw: string): { reply_text: string; analysis: any } | null {
