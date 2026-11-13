@@ -20,9 +20,9 @@ import {
   Sun,
   Moon,
   Monitor,
-  Check,
-  Sparkles
+  Check
 } from "lucide-react";
+import AuraMark from "./AuraMark";
 
 interface NavbarProps {
   // Pass your existing props here if needed
@@ -94,7 +94,7 @@ export const Header: React.FC<NavbarProps> = () => {
             {t("nav.quizzes")}
           </Link>
           <Link to="/aura" className={isActiveTab("/aura") ? "px-3 py-1.5 text-xs font-bold text-muted-foreground shadow-sm flex items-center gap-1" : "px-3 py-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition flex items-center gap-1"}>
-            <Sparkles className="w-3.5 h-3.5 text-violet-500 dark:text-violet-400"/>
+            <AuraMark className="w-3.5 h-3.5" />
             {t("nav.aura")}
           </Link>
           <Link to="/monthly-leaderboard" className={isActiveTab("/monthly-leaderboard") ? "px-3 py-1.5 text-xs font-bold text-muted-foreground shadow-sm flex items-center gap-1" : "px-3 py-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition flex items-center gap-1"}>
@@ -248,7 +248,7 @@ export const Header: React.FC<NavbarProps> = () => {
               {t("nav.summaries")}
             </Link>
             <Link to="/aura" className={isActiveTab("/aura") ? "p-2.5 rounded-xl bg-muted font-bold text-foreground text-sm flex items-center gap-2" : "p-2.5 rounded-xl font-bold text-muted-foreground hover:bg-muted text-sm flex items-center gap-2"}>
-              <Sparkles className="w-4 h-4 text-violet-500 dark:text-violet-400"/>
+              <AuraMark className="w-4 h-4" />
               {t("nav.aura")}
             </Link>
               </>

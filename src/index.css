@@ -1135,3 +1135,61 @@ select option:checked {
   box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 16px 40px -12px rgba(16, 24, 40, 0.12),
     0 48px 90px -30px rgba(16, 24, 40, 0.2);
 }
+
+/* ── AuraAI scoped theme (Aura page only — does not touch global tokens) ── */
+.aura-theme {
+  --aura-bg: #FAF9F5;
+  --aura-card: #FFFFFF;
+  --aura-card-border: #E8E4D8;
+  --aura-text: #3D3929;
+  --aura-muted: #6E6957;
+  --aura-accent: #C15F3C;
+  --aura-accent-strong: #A94E2F;
+  --aura-accent-soft: rgba(193, 95, 60, 0.10);
+  --aura-accent-line: rgba(193, 95, 60, 0.30);
+  --aura-ring: rgba(193, 95, 60, 0.35);
+  background-color: var(--aura-bg);
+  color: var(--aura-text);
+}
+.dark .aura-theme {
+  --aura-bg: #262624;
+  --aura-card: #30302E;
+  --aura-card-border: #45443F;
+  --aura-text: #ECE9E0;
+  --aura-muted: #B4AF9F;
+  --aura-accent: #E08A63;
+  --aura-accent-strong: #C9703F;
+  --aura-accent-soft: rgba(224, 138, 99, 0.14);
+  --aura-accent-line: rgba(224, 138, 99, 0.35);
+  --aura-ring: rgba(224, 138, 99, 0.4);
+}
+
+/* Serif for English headings inside the AuraAI theme only;
+   Arabic text falls back to the platform Arabic font automatically. */
+.aura-theme .aura-serif {
+  font-family: "Playfair Display", "Amiri", "Traditional Arabic", serif;
+}
+
+/* Calm "AuraAI is thinking" indicator — three soft pulsing dots */
+.aura-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.aura-typing-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--aura-accent);
+  opacity: 0.35;
+  animation: aura-dot-pulse 1.2s ease-in-out infinite;
+}
+.aura-typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+.aura-typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes aura-dot-pulse {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-typing-dots span { animation: none; opacity: 0.7; }
+}

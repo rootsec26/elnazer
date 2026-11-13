@@ -70,7 +70,7 @@ export function useAura() {
       if (error) throw error;
       setLessons((data || []) as AuraLesson[]);
     } catch (err: any) {
-      console.error('Aura: failed to load lessons', err);
+      console.error('AuraAI: failed to load lessons', err);
       toast.error(err?.message || 'Failed to load lessons');
     } finally {
       setLessonsLoading(false);
@@ -90,7 +90,7 @@ export function useAura() {
       if (error) throw error;
       setMessages((data || []) as AuraMessage[]);
     } catch (err: any) {
-      console.error('Aura: failed to load messages', err);
+      console.error('AuraAI: failed to load messages', err);
       toast.error(err?.message || 'Failed to load conversation');
     } finally {
       setLoadingHistory(false);
@@ -162,7 +162,7 @@ export function useAura() {
     } catch (err: any) {
       // Roll back optimistic bubble
       setMessages(prev => prev.filter(m => m.id !== optimistic.id));
-      const msg = err?.data?.error || err?.message || 'Aura is unavailable right now';
+      const msg = err?.data?.error || err?.message || 'AuraAI is unavailable right now';
       if (err?.status === 429) {
         toast.error(t('aura.rateLimited'));
       } else if (err?.status === 403) {

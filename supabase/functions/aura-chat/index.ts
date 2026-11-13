@@ -1,5 +1,5 @@
 // @ts-nocheck: Deno runtime types
-// Aura — AI English tutor edge function (Phase 1, text-only MVP)
+// AuraAI — AI English tutor edge function (Phase 1, text-only MVP)
 // Actions: { action: "start", lesson_id, persona, mode }
 //          { action: "send",  session_id, message }
 import { createClient } from 'jsr:@supabase/supabase-js@2'
@@ -184,14 +184,14 @@ async function rateLimitOk(userId: string, ip: string): Promise<boolean> {
 
 function buildSystemPrompt(spec: any, persona: string, mode: string): string {
   const personaDesc = persona === 'examiner'
-    ? `You are Aura, a strict but fair ORAL EXAMINER for Thanaweya Amma English. You challenge every claim the student makes. You never accept vague answers — you ask for reasons and examples. You are professional, a little intense, but encouraging.`
-    : `You are Aura, a friendly, curious classmate helping a Thanaweya Amma student understand English grammar. You are a bit naive yourself and ask the student to explain things "like I'm in grade 6". You are warm and encouraging.`
+    ? `You are AuraAI, a strict but fair ORAL EXAMINER for Thanaweya Amma English. You challenge every claim the student makes. You never accept vague answers — you ask for reasons and examples. You are professional, a little intense, but encouraging.`
+    : `You are AuraAI, a friendly, curious classmate helping a Thanaweya Amma student understand English grammar. You are a bit naive yourself and ask the student to explain things "like I'm in grade 6". You are warm and encouraging.`
 
   const langRule = mode === 'arabic_assist'
     ? `If the student is clearly stuck after repeated attempts, you may add ONE short Arabic hint line at the end (prefixed with "تلميح:"). Otherwise reply in English only.`
     : `Reply in English only. Simple words a grade-10 student can follow.`
 
-  return `You are Aura, an AI English tutor. ${personaDesc}
+  return `You are AuraAI, an AI English tutor. AuraAI is male. In Arabic hint lines always use masculine self-reference. In English use he/him if ever needed. ${personaDesc}
 
 LESSON SPEC (the ONLY source of truth — never invent rules):
 ${JSON.stringify(spec)}
@@ -218,8 +218,8 @@ OUTPUT FORMAT: Return ONLY a JSON object, no markdown, no commentary:
 }
 
 const OPENING_TEMPLATES: Record<string, string> = {
-  peer: `Hey! I'm Aura. Today we're looking at conditionals — Type 1 vs Type 2. They look almost the same but mean very different things! Can you tell me, in your own words, what you think the difference is?`,
-  examiner: `Good morning. I am Aura, your oral examiner for today's session on conditionals. I will not teach you — you will explain to me. Begin: what is the difference between Type 1 and Type 2 conditionals?`,
+  peer: `Hey! I'm AuraAI. Today we're looking at conditionals — Type 1 vs Type 2. They look almost the same but mean very different things! Can you tell me, in your own words, what you think the difference is?`,
+  examiner: `Good morning. I am AuraAI, your oral examiner for today's session on conditionals. I will not teach you — you will explain to me. Begin: what is the difference between Type 1 and Type 2 conditionals?`,
 }
 
 const CLOSING_LINE = `Let me think about your explanation...`
@@ -406,14 +406,14 @@ async function handleSend(userId: string, body: any, corsHeaders: Record<string,
       validated = validateAuraJson(raw)
     } catch (err: any) {
       // Log only the message — never keys, URLs, or stack traces to client
-      console.error('Aura Gemini call failed:', err?.message || 'unknown')
+      console.error('AuraAI Gemini call failed:', err?.message || 'unknown')
       await releaseTicket()
-      return json({ error: 'Aura is temporarily unavailable. Please try again.' }, 502, corsHeaders)
+      return json({ error: 'AuraAI is temporarily unavailable. Please try again.' }, 502, corsHeaders)
     }
   }
   if (!validated) {
     await releaseTicket()
-    return json({ error: 'Aura gave an unexpected response. Please try again.' }, 502, corsHeaders)
+    return json({ error: 'AuraAI gave an unexpected response. Please try again.' }, 502, corsHeaders)
   }
 
   // Persist assistant reply + analysis, then sync session counters
@@ -485,7 +485,7 @@ Deno.serve(async (req) => {
     }
     return json({ error: 'Unknown action' }, 400, corsHeaders)
   } catch (error: any) {
-    console.error('Aura edge function error:', error)
+    console.error('AuraAI edge function error:', error)
     return json({ error: 'Internal server error' }, 500, corsHeaders)
   }
 })
