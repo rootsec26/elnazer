@@ -785,7 +785,7 @@ export const translations: Record<Language, Translations> = {
     "footer.developedBy": "Developed By",
     "footer.developedByLabel": "Developed by",
     "footer.aiStudent": "AI Student",
-    "footer.copyright": "All Rights Reserved",
+    "footer.copyright": "All rights reserved",
     "footer.whatsappMsg": "Hello! I'm interested in learning more about your English courses and available programs. Can you please provide me with more details about the courses, schedules, and fees? Thank you!",
     // ── FeatureCards ──
     "features.videoTitle": "Video Lessons",
@@ -1375,7 +1375,7 @@ export const translations: Record<Language, Translations> = {
     "footer.developedBy": "تطوير",
     "footer.developedByLabel": "تطوير",
     "footer.aiStudent": "طالب AI",
-    "footer.copyright": "كل الحقوق محفوظة",
+    "footer.copyright": "جميع الحقوق محفوظة",
     "footer.whatsappMsg": "أهلاً! أنا مهتم أعرف أكتر عن كورسات الإنجليزي والبرامج المتاحة. ممكن تبعتولي تفاصيل عن الكورسات والمواعيد والرسوم؟ شكراً!",
     // ── FeatureCards ──
     "features.videoTitle": "دروس فيديو",
