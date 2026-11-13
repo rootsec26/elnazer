@@ -34,9 +34,14 @@ const json = (body: any, status = 200, corsHeaders: Record<string, string> = {})
 // ---------- helpers ----------
 
 async function getExhaustedKeys(): Promise<string[]> {
+  // Only treat keys exhausted in the last 24h as unusable — quota
+  // exhaustion is temporary; a permanent mark could take down the
+  // whole platform's Gemini access.
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
   const { data, error } = await supabase
     .from('exhausted_api_keys')
     .select('api_key')
+    .gte('exhausted_at', since)
   if (error) return []
   return (data || []).map((r: any) => r.api_key)
 }
@@ -117,6 +122,12 @@ async function callGeminiWithRotation(prompt: string, userId: string): Promise<s
 
 const CLAIM_STATUSES = new Set(['correct', 'partially_correct', 'wrong', 'missing_key_concept'])
 const SEVERITIES = new Set(['minor', 'major', 'critical'])
+
+// Strip prompt-delimiter tags a student might embed to escape the
+// <student_message> wrapper (case-insensitive).
+function sanitizeStudentText(text: string): string {
+  return text.replace(/<\/?\s*student_message\s*>/gi, '')
+}
 
 function validateAuraJson(raw: string): { reply_text: string; analysis: any } | null {
   let parsed: any
@@ -295,6 +306,10 @@ async function handleSend(userId: string, body: any, corsHeaders: Record<string,
   if (message.length > MAX_MESSAGE_CHARS) {
     return json({ error: `Message too long (max ${MAX_MESSAGE_CHARS} characters)` }, 400, corsHeaders)
   }
+  const cleanMessage = sanitizeStudentText(message.trim())
+  if (cleanMessage.length === 0) {
+    return json({ error: 'session_id and message are required' }, 400, corsHeaders)
+  }
 
   const { data: session, error: sessErr } = await supabase
     .from('aura_sessions')
@@ -308,32 +323,49 @@ async function handleSend(userId: string, body: any, corsHeaders: Record<string,
     return json({ error: 'Session is not active', status: session.status }, 409, corsHeaders)
   }
 
-  // Per-session turn cap
-  const { count: turnCount } = await supabase
+  // Rate limit (cheap pre-check; caps below are the hard enforcement)
+  const rlOk = await rateLimitOk(userId, clientIP)
+  if (!rlOk) return json({ error: 'Rate limit exceeded. Try again later.' }, 429, corsHeaders)
+
+  // ---- Turn ticket: insert the user message FIRST. The row itself is
+  // the atomic reservation — concurrent sends each get their own row,
+  // then the authoritative COUNT decides who stays. Losers delete
+  // their ticket, so a failed/over-cap turn consumes nothing.
+  const { data: userMsg, error: umErr } = await supabase
+    .from('aura_messages')
+    .insert({ session_id, user_id: userId, role: 'user', content: cleanMessage })
+    .select('id')
+    .single()
+  if (umErr || !userMsg) return json({ error: 'Could not save message' }, 500, corsHeaders)
+
+  const releaseTicket = async () => {
+    await supabase.from('aura_messages').delete().eq('id', userMsg.id)
+  }
+
+  // Per-session turn cap (authoritative count AFTER our insert)
+  const { count: sessionTurns } = await supabase
     .from('aura_messages')
     .select('id', { count: 'exact', head: true })
     .eq('session_id', session_id)
     .eq('role', 'user')
-  if ((turnCount || 0) >= MAX_STUDENT_TURNS) {
+  if ((sessionTurns || 0) > MAX_STUDENT_TURNS) {
+    await releaseTicket()
     return json({ error: 'Session turn limit reached' }, 429, corsHeaders)
   }
 
-  // Daily cap
+  // Daily cap (authoritative count AFTER our insert)
   const { count: dailyCount } = await supabase
     .from('aura_messages')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', userId)
     .eq('role', 'user')
     .gte('created_at', new Date(Date.now() - 24 * 3600 * 1000).toISOString())
-  if ((dailyCount || 0) >= DAILY_MESSAGE_CAP) {
+  if ((dailyCount || 0) > DAILY_MESSAGE_CAP) {
+    await releaseTicket()
     return json({ error: 'Daily message limit reached' }, 429, corsHeaders)
   }
 
-  // Rate limit
-  const rlOk = await rateLimitOk(userId, clientIP)
-  if (!rlOk) return json({ error: 'Rate limit exceeded. Try again later.' }, 429, corsHeaders)
-
-  // Load lesson spec + recent history
+  // Load lesson spec + recent history (includes our ticket — fine)
   const [{ data: spec }, { data: history }] = await Promise.all([
     supabase.from('aura_lesson_specs').select('*').eq('id', session.lesson_id).single(),
     supabase.from('aura_messages')
@@ -342,42 +374,53 @@ async function handleSend(userId: string, body: any, corsHeaders: Record<string,
       .order('created_at', { ascending: false })
       .limit(HISTORY_LIMIT),
   ])
-  if (!spec) return json({ error: 'Lesson spec missing' }, 500, corsHeaders)
+  if (!spec) {
+    await releaseTicket()
+    return json({ error: 'Lesson spec missing' }, 500, corsHeaders)
+  }
 
-  const convo = (history || []).reverse()
-    .map((m: any) => `${m.role === 'user' ? 'STUDENT' : 'AURA'}: ${m.role === 'user' ? `<student_message>${m.content}</student_message>` : m.content}`)
+  const historyRows = (history || []).slice().reverse()
+  // Our just-inserted ticket is the newest row — it is appended
+  // separately below, so drop it from the transcript to avoid a dup.
+  if (historyRows.length && historyRows[historyRows.length - 1].role === 'user') {
+    historyRows.pop()
+  }
+  const convo = historyRows
+    .map((m: any) => {
+      if (m.role === 'user') {
+        return `STUDENT: <student_message>${sanitizeStudentText(m.content)}</student_message>`
+      }
+      return `AURA: ${m.content}`
+    })
     .join('\n')
 
   const systemPrompt = buildSystemPrompt(spec, session.persona, session.mode)
-  const userPrompt = `${systemPrompt}\n\nCONVERSATION SO FAR:\n${convo}\n\nSTUDENT\'S NEW MESSAGE:\n<student_message>${message.trim()}</student_message>\n\nRespond with the JSON object only.`
+  const userPrompt = `${systemPrompt}\n\nCONVERSATION SO FAR:\n${convo}\n\nSTUDENT'S NEW MESSAGE:\n<student_message>${cleanMessage}</student_message>\n\nRespond with the JSON object only.`
 
-  // Gemini call with ONE retry on invalid JSON
+  // Gemini call with ONE retry on invalid JSON.
+  // On ANY failure the ticket is released → no round consumed.
   let validated: { reply_text: string; analysis: any } | null = null
-  let raw = ''
   for (let attempt = 0; attempt < 2 && !validated; attempt++) {
     try {
-      raw = await callGeminiWithRotation(userPrompt, userId)
+      const raw = await callGeminiWithRotation(userPrompt, userId)
       validated = validateAuraJson(raw)
     } catch (err: any) {
-      console.error('Gemini call failed:', err)
+      // Log only the message — never keys, URLs, or stack traces to client
+      console.error('Aura Gemini call failed:', err?.message || 'unknown')
+      await releaseTicket()
       return json({ error: 'Aura is temporarily unavailable. Please try again.' }, 502, corsHeaders)
     }
   }
   if (!validated) {
-    // Do NOT consume a round — nothing is saved
+    await releaseTicket()
     return json({ error: 'Aura gave an unexpected response. Please try again.' }, 502, corsHeaders)
   }
 
-  // Persist user message + assistant reply + analysis
-  const { data: userMsg, error: umErr } = await supabase
-    .from('aura_messages')
-    .insert({ session_id, user_id: userId, role: 'user', content: message.trim() })
-    .select('id')
-    .single()
-  if (umErr) return json({ error: 'Could not save message' }, 500, corsHeaders)
-
+  // Persist assistant reply + analysis, then sync session counters
+  // from the AUTHORITATIVE user-message count (no lost updates).
   let replyText = validated.reply_text
-  let newRound = session.round_count + 1
+  const turnsUsed = sessionTurns || 1
+  const newRound = turnsUsed
   let newStatus = session.status
 
   if ((newRound >= VERDICT_MIN_ROUNDS && validated.analysis.ready_for_verdict) || newRound >= MAX_STUDENT_TURNS) {
@@ -390,7 +433,10 @@ async function handleSend(userId: string, body: any, corsHeaders: Record<string,
     .insert({ session_id, user_id: userId, role: 'assistant', content: replyText })
     .select('id')
     .single()
-  if (amErr) return json({ error: 'Could not save reply' }, 500, corsHeaders)
+  if (amErr) {
+    await releaseTicket()
+    return json({ error: 'Could not save reply' }, 500, corsHeaders)
+  }
 
   await supabase.from('aura_turn_analysis').insert({
     session_id, message_id: asstMsg.id, analysis: validated.analysis,
