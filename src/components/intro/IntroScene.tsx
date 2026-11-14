@@ -94,7 +94,16 @@ export default function IntroScene({ particleCount, nameText, mobile, onReady }:
     let alive = true;
     (async () => {
       await ensureFontsReady();
-      const name = sampleTextToPoints(nameText, { font: fontName, worldWidth: 6.2, maxSamples: 14000 });
+      // Fit the brand name inside the camera frustum — on narrow/portrait
+      // screens a fixed 6.2 world width gets clipped to just a couple
+      // of letters, so scale it to the visible width at hold distance.
+      const aspect = typeof window !== 'undefined' && window.innerHeight > 0
+        ? window.innerWidth / window.innerHeight
+        : 1;
+      const halfW = Math.tan(THREE.MathUtils.degToRad(45 / 2)) * aspect;
+      const fitWidth = 2 * halfW * 6.6 * 0.85; // visible span at closest dolly (z≈6.6), 85% safe margin
+      const worldWidth = Math.min(6.2, Math.max(2.0, fitWidth));
+      const name = sampleTextToPoints(nameText, { font: fontName, worldWidth, maxSamples: 14000 });
       if (!alive) return;
       setNameSamples(name);
       onReady?.();
