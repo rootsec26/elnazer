@@ -1,8 +1,3 @@
-import {
-  isCaptchaCookieValid,
-  clearCaptchaCookieString,
-} from "../lib/captchaCookie";
-
 // POST /api/captcha/check
 // Body: { userId: string }
 // Header: Authorization: Bearer <supabase access_token>
@@ -12,6 +7,53 @@ import {
 // The cookie is ALWAYS cleared (single-use). When it is missing/invalid we
 // verify the caller's identity from the bearer token and best-effort delete
 // the just-created auth user so a captcha bypass cannot leave an account.
+// NOTE: self-contained on purpose — Vercel's Node runtime does not resolve
+// extensionless TS imports between api/ files (ERR_MODULE_NOT_FOUND).
+
+import { createHmac, timingSafeEqual } from "crypto";
+
+const COOKIE_NAME = "captcha_ok";
+
+function sign(value: string, secret: string): string {
+  return createHmac("sha256", secret).update(value).digest("hex");
+}
+
+function parseCookies(header: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!header) return out;
+  for (const part of header.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    const name = part.slice(0, idx).trim();
+    const value = part.slice(idx + 1).trim();
+    if (name) out[name] = decodeURIComponent(value);
+  }
+  return out;
+}
+
+function isCaptchaCookieValid(cookieHeader: string | undefined): boolean {
+  const secret = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secret) return false;
+  const raw = parseCookies(cookieHeader)[COOKIE_NAME];
+  if (!raw) return false;
+  const dot = raw.lastIndexOf(".");
+  if (dot === -1) return false;
+  const expStr = raw.slice(0, dot);
+  const sig = raw.slice(dot + 1);
+  const exp = Number(expStr);
+  if (!Number.isFinite(exp) || exp * 1000 < Date.now()) return false;
+
+  const expected = sign(expStr, secret);
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(sig, "utf8");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function clearCaptchaCookieString(): string {
+  const secure = process.env.VERCEL_ENV === "production" ? "; Secure" : "";
+  return `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
+}
+
 export default async function handler(req: any, res: any) {
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false });
