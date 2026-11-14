@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { useAuthUser } from './useAuthUser';
 
@@ -351,12 +352,19 @@ export function useNotifications() {
   const realtimeEnabledRef = useRef(false);
 
   useEffect(() => {
-    if (!authUser) return;
+    const userId = authUser?.id;
+    if (!userId) return;
 
-    const channelId = `notifications-${authUser.id}-${Date.now()}`;
+    let channel: RealtimeChannel | null = null;
     let pollingInterval: ReturnType<typeof setInterval> | null = null;
 
-    const channel = supabase
+    try {
+      // Unique name per effect run: supabase.channel() REUSES an existing
+      // channel with the same topic, and Date.now() can collide when StrictMode
+      // double-mounts or two hook instances mount in the same millisecond.
+      const channelId = `notifications-${userId}-${crypto.randomUUID()}`;
+
+      channel = supabase
       .channel(channelId)
       .on(
         'postgres_changes',
@@ -364,7 +372,7 @@ export function useNotifications() {
           event: 'INSERT',
           schema: 'public',
           table: 'notifications',
-          filter: `user_id=eq.${authUser.id}`
+          filter: `user_id=eq.${userId}`
         },
         (payload) => {
           const newNotification = payload.new as Notification;
@@ -382,7 +390,7 @@ export function useNotifications() {
           event: 'UPDATE',
           schema: 'public',
           table: 'notifications',
-          filter: `user_id=eq.${authUser.id}`
+          filter: `user_id=eq.${userId}`
         },
         (payload) => {
           const updated = payload.new as Notification;
@@ -400,7 +408,7 @@ export function useNotifications() {
           event: 'DELETE',
           schema: 'public',
           table: 'notifications',
-          filter: `user_id=eq.${authUser.id}`
+          filter: `user_id=eq.${userId}`
         },
         (payload) => {
           const deleted = payload.old as Notification;
@@ -422,14 +430,23 @@ export function useNotifications() {
           }, 30000);
         }
       });
+    } catch (error) {
+      // A realtime failure must never crash the UI — fall back to polling.
+      console.error('Failed to set up notifications realtime subscription:', error);
+      pollingInterval = setInterval(() => {
+        fetchNotificationsRef.current();
+      }, 30000);
+    }
 
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
       if (pollingInterval) {
         clearInterval(pollingInterval);
       }
     };
-  }, [authUser]);
+  }, [authUser?.id]);
 
   // Backward-compatible helpers — consumers call enableRealtime() in their own
   // useEffect.  The real work is done by the effect above so these are no-ops.

@@ -1,6 +1,6 @@
 import { ReactNode, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Header } from "./Header";
+import { AppSidebar } from "./sidebar/AppSidebar";
 import { Footer } from "./Footer";
 import { PWAInstallPrompt } from "./PWAInstallPrompt";
 import { NotificationPrompt } from "./NotificationManager";
@@ -38,9 +38,9 @@ export function Layout({ children }: LayoutProps) {
           <FloatingDecor mood={mood} particleSpeed={config.particleSpeed} />
         </>
       )}
-      <div className="relative z-10 flex flex-col min-h-screen">
+      <div className="relative z-10 flex flex-col min-h-screen md:pr-[76px]">
+        <AppSidebar />
         <GlobalAnnouncementBanner />
-        <Header />
         <main className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 flex-grow w-full pb-28">
           {/* Smooth page entrance on every route change */}
           <motion.div

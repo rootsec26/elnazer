@@ -214,8 +214,38 @@ export default function AuthCallbackPage() {
         return;
       }
 
-      // New user during SIGN-UP → create their profile record.
+      // New user during SIGN-UP → verify the captcha cookie BEFORE creating
+      // the profile. The cookie is HttpOnly, so the check happens server-side;
+      // on failure the endpoint also best-effort deletes the orphaned auth
+      // user, then we sign out and send them back to /signup.
       if (mode === "signup" && !exists) {
+        let captchaOk = false;
+        try {
+          const res = await fetch("/api/captcha/check", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({ userId: session.user.id }),
+          });
+          const data = await res.json().catch(() => ({}));
+          captchaOk = res.ok && data?.ok === true;
+        } catch {
+          captchaOk = false;
+        }
+
+        if (!captchaOk) {
+          try {
+            await supabase.auth.signOut();
+          } catch {
+            // Best-effort revoke
+          }
+          clearAuthMode();
+          window.location.replace("/signup?error=captcha");
+          return;
+        }
+
         try {
           await ensureGoogleProfile(session.user);
         } catch (err) {

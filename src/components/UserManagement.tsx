@@ -1,14 +1,17 @@
 import { useState, useEffect, useRef, Fragment } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useStudentDetailedAnalytics } from '../hooks/useStudentDetailedAnalytics';
 import {
   Search, Shield, User, UserCheck, GraduationCap, Crown,
   Loader2, ChevronDown, ChevronUp, CreditCard, Key, BookOpen,
-  BarChart3, Mail,
+  BarChart3, Mail, Link2,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { isDeveloperEmail } from "../constants/developer";
+import { useLanguage } from "../contexts/LanguageContext";
+import { ParentReportLinkDialog, type ParentReportLinkRow } from "./admin/ParentReportLinkDialog";
 
 interface UserData {
   user_id: string;
@@ -58,6 +61,7 @@ const availableRoles = [
 
 export function UserManagement() {
   const { user, session, loading: authLoading } = useAuth();
+  const { t } = useLanguage();
   const { fetchAllStudentsAggregateStats } = useStudentDetailedAnalytics();
   const [users, setUsers] = useState<UserData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,6 +75,66 @@ export function UserManagement() {
   const [totalCount, setTotalCount] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const itemsPerPage = 20;
+  // Parent report links (admin-only feature; students never see this)
+  const [reportLinks, setReportLinks] = useState<Record<string, ParentReportLinkRow[]>>({});
+  const [reportDialogUser, setReportDialogUser] = useState<UserData | null>(null);
+
+  const loadReportLinks = async (userIds: string[]) => {
+    if (userIds.length === 0) {
+      setReportLinks({});
+      return;
+    }
+    // Explicit safe columns only — token_hash is not granted to authenticated
+    const { data } = await supabase
+      .from('parent_report_links')
+      .select('id, student_id, label, created_at, expires_at, revoked_at, last_viewed_at, view_count')
+      .in('student_id', userIds);
+    const map: Record<string, ParentReportLinkRow[]> = {};
+    (data || []).forEach((r: any) => {
+      (map[r.student_id] ||= []).push(r as ParentReportLinkRow);
+    });
+    setReportLinks(map);
+  };
+
+  const refreshReportLinks = () => loadReportLinks(users.map(u => u.user_id));
+
+  const activeReportLinkFor = (userId: string): ParentReportLinkRow | null => {
+    const now = Date.now();
+    return (reportLinks[userId] || []).find(
+      r => !r.revoked_at && new Date(r.expires_at).getTime() > now
+    ) || null;
+  };
+
+  const reportLinkStatusFor = (userId: string): 'none' | 'active' | 'expired' | 'revoked' => {
+    const rows = reportLinks[userId] || [];
+    if (activeReportLinkFor(userId)) return 'active';
+    const latest = [...rows].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    )[0];
+    if (!latest) return 'none';
+    return latest.revoked_at ? 'revoked' : 'expired';
+  };
+
+  const reportStatusLabels: Record<'none' | 'active' | 'expired' | 'revoked', string> = {
+    none: t('parentReportAdmin.badgeNone'),
+    active: t('parentReportAdmin.badgeActive'),
+    expired: t('parentReportAdmin.badgeExpired'),
+    revoked: t('parentReportAdmin.badgeRevoked'),
+  };
+  const reportStatusLabel = (status: 'none' | 'active' | 'expired' | 'revoked') =>
+    reportStatusLabels[status];
+
+  const reportStatusTitle = (userId: string): string => {
+    const active = activeReportLinkFor(userId);
+    if (!active) return '';
+    const fmt = (d: string | null) =>
+      d ? new Date(d).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+    return [
+      `${t('parentReportAdmin.expiresOn')}: ${fmt(active.expires_at)}`,
+      `${t('parentReportAdmin.lastViewed')}: ${fmt(active.last_viewed_at)}`,
+      `${t('parentReportAdmin.views')}: ${active.view_count}`,
+    ].join('\n');
+  };
 
   const fetchUsers = async (signal?: AbortSignal) => {
     try {
@@ -122,6 +186,9 @@ export function UserManagement() {
       }
 
       const userIds = pageProfiles.map((p: any) => p.id);
+
+      // Parent report link statuses for this page of students (one query)
+      await loadReportLinks(userIds);
 
       // 1b. Fetch auth user data (roles, sign-in metadata via all_users_view)
       const { data: authUsersData, error: authUsersError } = await supabase
@@ -276,8 +343,12 @@ export function UserManagement() {
   useEffect(() => {
     if (authLoading || !session?.access_token) return;
 
-    const channel = supabase
-      .channel('user-management-profiles')
+    // Unique topic per mount: supabase.channel() reuses an existing channel
+    // with the same topic, which throws when .on() is called after subscribe().
+    let channel: RealtimeChannel | null = null;
+    try {
+      channel = supabase
+      .channel(`user-management-profiles-${crypto.randomUUID()}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'profiles' },
@@ -293,9 +364,14 @@ export function UserManagement() {
         }
       )
       .subscribe();
+    } catch (error) {
+      console.error('Failed to set up profiles realtime subscription:', error);
+    }
 
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
     };
   }, [session?.access_token, authLoading]);
 
@@ -560,6 +636,24 @@ export function UserManagement() {
                                 Protected - Main Super Admin
                               </div>
                             )}
+                            {userData.user_role === 'student' && (() => {
+                              const status = reportLinkStatusFor(userData.user_id);
+                              const badgeClass =
+                                status === 'active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                                status === 'expired' ? 'bg-slate-100 text-slate-600 border-slate-200' :
+                                status === 'revoked' ? 'bg-red-50 text-red-700 border-red-200' :
+                                'bg-gray-50 text-gray-500 border-gray-200';
+                              return (
+                                <button
+                                  onClick={(e) => { e.stopPropagation(); setReportDialogUser(userData); }}
+                                  title={reportStatusTitle(userData.user_id) || undefined}
+                                  className={`mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass} hover:opacity-80 transition-opacity`}
+                                >
+                                  <Link2 className="w-3 h-3" />
+                                  {reportStatusLabel(status)}
+                                </button>
+                              );
+                            })()}
                           </div>
                         </div>
                       </td>
@@ -610,6 +704,15 @@ export function UserManagement() {
                               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-700 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors disabled:opacity-60"
                             >
                               Make Student
+                            </button>
+                          )}
+                          {userData.user_role === 'student' && (
+                            <button
+                              onClick={() => setReportDialogUser(userData)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors"
+                            >
+                              <Link2 className="w-3.5 h-3.5" />
+                              {t('parentReportAdmin.manageBtn')}
                             </button>
                           )}
                         </div>
@@ -765,6 +868,18 @@ export function UserManagement() {
           </div>
         ))}
       </div>
+
+      {/* Parent report link dialog (admin-only screen; students never reach it) */}
+      {reportDialogUser && (
+        <ParentReportLinkDialog
+          open
+          onClose={() => setReportDialogUser(null)}
+          studentId={reportDialogUser.user_id}
+          studentDisplayName={displayName(reportDialogUser)}
+          activeLink={activeReportLinkFor(reportDialogUser.user_id)}
+          onChanged={refreshReportLinks}
+        />
+      )}
     </div>
   );
 }

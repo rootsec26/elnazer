@@ -157,3 +157,5 @@ temp.txt
 src/components/DevGodModeOverlay.tsx
 src/components/AntiCheatShield.tsx
 src/hooks/useSecurityAlerts.ts
+.vercel
+.env*

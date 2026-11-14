@@ -19,6 +19,7 @@ export const EXCLUDED_ROUTES = [
   "/auth/v1/callback",
   "/banned",
   "/teacher",
+  "/parent-report",
   "/no-internet",
   "/security-warning",
 ];

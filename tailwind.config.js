@@ -67,6 +67,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
+        cairo: ['Cairo', 'Inter', 'Segoe UI', 'Tahoma', 'sans-serif'],
       },
     },
   },

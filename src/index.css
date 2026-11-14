@@ -1213,3 +1213,18 @@ select option:checked {
   .aura-ring-fill, .aura-bar-fill { transition: none; }
   .aura-badge-pop { animation: none; }
 }
+
+/* Parent report print styles — force clean B&W output for "Save as PDF".
+   Overrides dark: utilities inside .parent-report-root only. */
+@media print {
+  .parent-report-root,
+  .parent-report-root * {
+    color: #111827 !important;
+    background-color: #ffffff !important;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+  }
+  .parent-report-root {
+    background: #ffffff !important;
+  }
+}

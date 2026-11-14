@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -250,9 +251,13 @@ export function useGamification() {
   // Subscribe to real-time updates with fallback to polling
   useEffect(() => {
     let pollingInterval: NodeJS.Timeout | null = null;
+    let leaderboardSubscription: RealtimeChannel | null = null;
 
-    const leaderboardSubscription = supabase
-      .channel('leaderboard_updates')
+    try {
+      // Unique topic per mount: supabase.channel() reuses an existing channel
+      // with the same topic, which throws when .on() is called after subscribe().
+      leaderboardSubscription = supabase
+      .channel(`leaderboard_updates_${crypto.randomUUID()}`)
       .on('postgres_changes', 
         { event: '*', schema: 'public', table: 'leaderboard_cache' },
         () => {
@@ -270,9 +275,14 @@ export function useGamification() {
           }, 30000);
         }
       });
+    } catch (error) {
+      console.error('Failed to set up leaderboard realtime subscription:', error);
+    }
 
     return () => {
-      leaderboardSubscription.unsubscribe();
+      if (leaderboardSubscription) {
+        supabase.removeChannel(leaderboardSubscription);
+      }
       if (pollingInterval) {
         clearInterval(pollingInterval);
       }

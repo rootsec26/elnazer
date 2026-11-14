@@ -78,6 +78,7 @@ const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const MistakeReviewHub = lazy(() => import("./components/MistakeReviewHub").then(m => ({ default: m.MistakeReviewHub })));
 const AuraPage = lazy(() => import("./pages/AuraPage"));
 const TeacherPage = lazy(() => import("./pages/TeacherPage"));
+const ParentReportPage = lazy(() => import("./pages/ParentReportPage"));
 const AuraHistoryPage = lazy(() => import("./pages/AuraHistoryPage").then(m => ({ default: m.AuraHistoryPage })));
 
 // Lazy load non-essential components (deferred to after main UI)
@@ -244,6 +245,25 @@ function AppContent() {
       }
     }
   }, [navigate]);
+
+  // Public parent report — standalone page, no Layout/sidebar/splash/guards.
+  // Rendered before route restoration, splash, and the protected tree so a
+  // parent with no account sees only the report.
+  if (location.pathname.startsWith("/parent-report/")) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          </div>
+        }
+      >
+        <ErrorBoundary>
+          <ParentReportPage />
+        </ErrorBoundary>
+      </Suspense>
+    );
+  }
 
   // ---- Synchronous route restoration (fires during render, BEFORE splash/default route) ----
   if (!hasRestoredRef.current) {

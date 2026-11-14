@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Bell, X, Check, Trash2, Settings, FileText, Newspaper, HelpCircle, Lock, Gift, BookOpen, AlertTriangle, Trophy, Clock, Sparkles, ExternalLink, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNotifications, Notification } from '../hooks/useNotificationsNew';
@@ -7,6 +8,8 @@ import { useLanguage } from '../contexts/LanguageContext';
 interface NotificationBellProps {
   onNavigate: (page: string, id?: string) => void;
   onOpenSettings?: () => void;
+  /** Sidebar mode: bare icon button + dropdown portaled to body, opening upward. */
+  sidebar?: boolean;
 }
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -31,9 +34,10 @@ const priorityColors: Record<string, { bg: string; text: string; border: string 
   low: { bg: 'bg-muted dark:bg-muted', text: 'text-muted-foreground dark:text-muted-foreground', border: 'border-border dark:border-border' }
 };
 
-export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBellProps) {
+export function NotificationBell({ onNavigate, onOpenSettings, sidebar = false }: NotificationBellProps) {
   const { language, t, dir } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState<{ bottom: number; right: number } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const { 
@@ -50,6 +54,18 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
   useEffect(() => {
     enableRealtime();
   }, [enableRealtime]);
+
+  // Close the portaled dropdown on scroll/resize so it never detaches from the bell
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = () => setIsOpen(false);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [isOpen]);
 
   // Close modal when clicking outside
   useEffect(() => {
@@ -112,10 +128,25 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
       {/* Bell Button */}
       <button
         ref={buttonRef}
-        onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2.5 rounded-xl bg-card border border-border hover:border-amber-400/60 hover:text-amber-600 dark:hover:text-amber-400 text-muted-foreground transition-all duration-300 group dark:hover:text-amber-400"
+        onClick={() => {
+          const next = !isOpen;
+          if (next && sidebar && buttonRef.current) {
+            const r = buttonRef.current.getBoundingClientRect();
+            setMenuPos({
+              bottom: window.innerHeight - r.top + 8,
+              right: window.innerWidth - r.left + 8,
+            });
+          }
+          setIsOpen(next);
+        }}
+        aria-label={language === "ar" ? "الإشعارات" : "Notifications"}
+        className={
+          sidebar
+            ? "relative flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-amber-100/70 hover:text-amber-700 dark:hover:bg-white/10 dark:hover:text-amber-300"
+            : "relative p-2.5 rounded-xl bg-card border border-border hover:border-amber-400/60 hover:text-amber-600 dark:hover:text-amber-400 text-muted-foreground transition-all duration-300 group dark:hover:text-amber-400"
+        }
       >
-        <Bell className="w-5 h-5 group-hover:text-amber-600 dark:group-hover:text-amber-400 dark:group-hover:text-amber-400 transition-colors" />
+        <Bell className={sidebar ? "w-5 h-5" : "w-5 h-5 group-hover:text-amber-600 dark:group-hover:text-amber-400 dark:group-hover:text-amber-400 transition-colors"} />
 
         {/* Unread Badge */}
         <AnimatePresence>
@@ -137,15 +168,22 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
         )}
       </button>
 
-      <AnimatePresence>
-        {isOpen && (
+      {(() => {
+        const presence = (
+          <AnimatePresence>
+            {isOpen && (
           <motion.div
             ref={containerRef}
             initial={{ opacity: 0, scale: 0.95, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="absolute left-1/2 top-full z-40 mt-3 w-[min(92vw,26rem)] -translate-x-1/2 rounded-2xl border border-amber-200/60 dark:border-amber-500/60 dark:border-amber-500/30 bg-card/95 dark:bg-popover/95 backdrop-blur-md shadow-xl dark:shadow-black/40 sm:start-auto sm:end-0 sm:translate-x-0"
+            className={
+              sidebar
+                ? "fixed z-[80] w-[min(90vw,26rem)] rounded-2xl border border-amber-200/60 dark:border-amber-500/30 bg-card/95 dark:bg-popover/95 backdrop-blur-md shadow-xl dark:shadow-black/40"
+                : "absolute left-1/2 top-full z-40 mt-3 w-[min(92vw,26rem)] -translate-x-1/2 rounded-2xl border border-amber-200/60 dark:border-amber-500/60 dark:border-amber-500/30 bg-card/95 dark:bg-popover/95 backdrop-blur-md shadow-xl dark:shadow-black/40 sm:start-auto sm:end-0 sm:translate-x-0"
+            }
+            style={sidebar && menuPos ? { bottom: menuPos.bottom, right: menuPos.right } : undefined}
           >
             <div className="max-h-[82vh] overflow-hidden rounded-2xl">
               <motion.div
@@ -302,8 +340,11 @@ export function NotificationBell({ onNavigate, onOpenSettings }: NotificationBel
               </motion.div>
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
+            )}
+          </AnimatePresence>
+        );
+        return sidebar ? createPortal(presence, document.body) : presence;
+      })()}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 // ============================================================
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
@@ -236,9 +237,13 @@ export function useTeacherStudents(
     if (!user?.id) return;
 
     let pollingInterval: NodeJS.Timeout | null = null;
+    let subscription: RealtimeChannel | null = null;
 
-    const subscription = supabase
-      .channel(`teacher_students_${user.id}`)
+    try {
+      // Unique topic per mount: supabase.channel() reuses an existing channel
+      // with the same topic, which throws when .on() is called after subscribe().
+      subscription = supabase
+      .channel(`teacher_students_${user.id}_${crypto.randomUUID()}`)
       .on('postgres_changes', 
         { 
           event: '*', 
@@ -262,9 +267,14 @@ export function useTeacherStudents(
           }, 30000);
         }
       });
+    } catch (error) {
+      console.error('Failed to set up teacher students realtime subscription:', error);
+    }
 
     return () => {
-      subscription.unsubscribe();
+      if (subscription) {
+        supabase.removeChannel(subscription);
+      }
       if (pollingInterval) {
         clearInterval(pollingInterval);
       }
@@ -374,9 +384,11 @@ export function useTeacherAlerts(filters?: AlertFilter) {
     if (!user?.id) return;
 
     let pollingInterval: NodeJS.Timeout | null = null;
+    let subscription: RealtimeChannel | null = null;
 
-    const subscription = supabase
-      .channel(`teacher_alerts_${user.id}`)
+    try {
+      subscription = supabase
+      .channel(`teacher_alerts_${user.id}_${crypto.randomUUID()}`)
       .on('postgres_changes', 
         { 
           event: 'INSERT', 
@@ -414,9 +426,14 @@ export function useTeacherAlerts(filters?: AlertFilter) {
           }, 30000);
         }
       });
+    } catch (error) {
+      console.error('Failed to set up teacher alerts realtime subscription:', error);
+    }
 
     return () => {
-      subscription.unsubscribe();
+      if (subscription) {
+        supabase.removeChannel(subscription);
+      }
       if (pollingInterval) {
         clearInterval(pollingInterval);
       }

@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 
 // Single source of truth for the Mr. Mido WhatsApp link — reused by the
@@ -11,11 +13,18 @@ const WhatsAppGlyph = () => (
   </svg>
 );
 
+const ColumnHeading = ({ children }: { children: ReactNode }) => (
+  <div className="mb-4">
+    <h3 className="text-sm font-bold tracking-wide text-amber-900 dark:text-amber-300">
+      {children}
+    </h3>
+    <span className="mt-2 block h-px w-8 bg-gradient-to-l from-amber-500 to-transparent dark:from-amber-400/70" aria-hidden="true" />
+  </div>
+);
+
 export function Footer() {
-  const { t, language } = useLanguage();
-  const message = encodeURIComponent(
-    t("footer.whatsappMsg") || "Hello! I'm interested in learning more about your English courses and available programs. Can you please provide me with more details about the courses, schedules, and fees? Thank you!"
-  );
+  const { t } = useLanguage();
+  const message = encodeURIComponent(t("footer.whatsappMsg"));
   const whatsappMido = `${WHATSAPP_MIDO_URL}?text=${message}`;
   const whatsappNada = `https://wa.me/201095071752?text=${message}`;
 
@@ -28,32 +37,43 @@ export function Footer() {
   ];
 
   return (
-    <footer id="footer" className="relative bg-[#FAF7F2] dark:bg-[#1a1512] border-t border-amber-300/50 dark:border-amber-500/20 py-10 px-6 md:px-12 text-slate-800 dark:text-foreground">
-      <div className="max-w-7xl mx-auto">
-        {/* 3 equal columns, top-aligned; single column + centered on mobile */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start text-center md:text-start">
+    <footer
+      id="footer"
+      className="relative bg-[#FAF7F2] dark:bg-[#1a1512] text-slate-800 dark:text-foreground pb-16 sm:pb-20"
+    >
+      {/* Thin amber gradient hairline at the top */}
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-400/70 to-transparent dark:via-amber-500/40" aria-hidden="true" />
+
+      <div className="max-w-6xl mx-auto px-6 md:px-10 py-12 md:py-16">
+        {/* 3 equal columns, top-aligned; single centered column on mobile */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12 items-start text-center md:text-start">
           {/* Column 1: Brand */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-center md:justify-start gap-2">
-              <span className="text-3xl" aria-hidden="true">📖</span>
-              <span className="text-2xl font-serif font-bold text-amber-800 dark:text-amber-300">{t("brandName")}</span>
+          <div className="space-y-4">
+            <div className="flex items-center justify-center md:justify-start gap-3">
+              <span className="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-500/15 flex items-center justify-center shadow-sm" aria-hidden="true">
+                <BookOpen className="w-5 h-5 text-amber-700 dark:text-amber-400" />
+              </span>
+              <span className="text-xl font-serif font-bold text-amber-900 dark:text-amber-300">{t("brandName")}</span>
             </div>
-            <p className="text-xs md:text-sm text-slate-600 dark:text-muted-foreground leading-relaxed max-w-xs mx-auto md:mx-0">
+            <p className="text-sm text-slate-600 dark:text-muted-foreground leading-relaxed max-w-xs mx-auto md:mx-0">
               {t("footer.brandDesc")}
             </p>
           </div>
 
           {/* Column 2: Quick Links */}
           <div>
-            <h3 className="text-base font-serif font-bold text-amber-800 dark:text-amber-300 mb-3">{t("footer.quickLinks")}</h3>
-            <ul className="space-y-2">
+            <ColumnHeading>{t("footer.quickLinks")}</ColumnHeading>
+            <ul className="space-y-2.5">
               {quickLinks.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="inline-flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-medium hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
+                    className="group inline-flex items-center justify-center md:justify-start gap-2 text-sm text-slate-600 dark:text-slate-300 font-medium transition-all duration-200 hover:text-amber-700 dark:hover:text-amber-400"
                   >
-                    <span className="text-amber-600 dark:text-amber-400" aria-hidden="true">●</span>
+                    <ChevronRight
+                      className="w-3.5 h-3.5 text-amber-500/70 rtl:rotate-180 transition-transform duration-200 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                     <span>{link.label}</span>
                   </Link>
                 </li>
@@ -63,38 +83,49 @@ export function Footer() {
 
           {/* Column 3: Support & Help */}
           <div>
-            <h3 className="text-base font-serif font-bold text-amber-800 dark:text-amber-300 mb-1">{t("footer.supportHeading")}</h3>
-            <p className="text-xs text-slate-600 dark:text-muted-foreground mb-4">{t("footer.supportDesc")}</p>
-            <div className="flex flex-col items-center md:items-start gap-2.5">
+            <ColumnHeading>{t("footer.supportHeading")}</ColumnHeading>
+            <p className="text-sm text-slate-600 dark:text-muted-foreground mb-5">{t("footer.supportDesc")}</p>
+            <div className="flex flex-col items-center md:items-start gap-3">
               <a
                 href={whatsappMido}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={language === "ar" ? "واتساب مستر ميدو" : "WhatsApp Mr. Mido"}
-                className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1da851] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-emerald-500/20 transition-all duration-200 hover:scale-105"
+                className="inline-flex items-center justify-center gap-2 w-full max-w-[240px] h-11 bg-[#25A85F] hover:bg-[#1f9254] text-white text-sm font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
                 <WhatsAppGlyph />
-                <span>{language === "ar" ? "واتساب مستر ميدو" : "WhatsApp Mr. Mido"}</span>
+                <span>{t("footer.whatsappMido")}</span>
               </a>
               <a
                 href={whatsappNada}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={language === "ar" ? "واتساب ميس ندى" : "WhatsApp Mrs. Nada"}
-                className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1da851] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-emerald-500/20 transition-all duration-200 hover:scale-105"
+                className="inline-flex items-center justify-center gap-2 w-full max-w-[240px] h-11 bg-[#25A85F] hover:bg-[#1f9254] text-white text-sm font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
                 <WhatsAppGlyph />
-                <span>{language === "ar" ? "واتساب ميس ندى" : "WhatsApp Mrs. Nada"}</span>
+                <span>{t("footer.whatsappNada")}</span>
               </a>
             </div>
           </div>
         </div>
 
-        {/* Bottom Copyright — single line */}
-        <div className="mt-8 border-t border-amber-300/40 dark:border-amber-500/30 pt-4 text-center">
-          <p className="text-xs text-slate-600 dark:text-muted-foreground font-medium">
-            © 2026 {t("brandName")} — {t("footer.copyright")}
-          </p>
+        {/* Bottom bar */}
+        <div className="mt-12 md:mt-14 border-t border-amber-300/40 dark:border-amber-500/25 pt-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-center sm:text-start">
+            <p className="text-sm text-slate-500 dark:text-muted-foreground font-medium order-1 sm:order-1">
+              © 2026 {t("brandName")} — {t("footer.copyright")}
+            </p>
+            <p className="text-sm text-slate-500 dark:text-muted-foreground order-2 sm:order-2">
+              تم تطوير المنصة بواسطة{" "}
+              <a
+                href="https://www.facebook.com/rootsec26/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-amber-800 dark:text-amber-400 no-underline transition-colors hover:text-amber-600 dark:hover:text-amber-300 hover:underline decoration-amber-500/60 underline-offset-4"
+              >
+                Ashraf Omar
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

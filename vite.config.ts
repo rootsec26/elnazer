@@ -106,6 +106,13 @@ export default defineConfig({
   server: {
     port: 3000,
     host: 'localhost',
+    proxy: {
+      // Local stand-in for Vercel serverless functions (see scripts/dev-api-server.mjs)
+      '/api': {
+        target: 'http://localhost:8787',
+        changeOrigin: true,
+      },
+    },
     hmr: {
       port: 3000,
       host: 'localhost'

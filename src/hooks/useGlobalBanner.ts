@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { GlobalBanner } from "../types/database";
 
@@ -77,10 +78,14 @@ export function useGlobalBanner() {
   // Realtime subscription — unique channel name prevents StrictMode double-mount conflicts
   useEffect(() => {
     mountedRef.current = true;
-    const channelId = `${CHANNEL_NAME}-${Date.now()}`;
+    // Unique name per effect run: supabase.channel() reuses an existing channel
+    // with the same topic, so Date.now() can collide on StrictMode double-mount.
+    const channelId = `${CHANNEL_NAME}-${crypto.randomUUID()}`;
+    let channel: RealtimeChannel | null = null;
     let pollingInterval: ReturnType<typeof setInterval> | null = null;
 
-    const channel = supabase
+    try {
+      channel = supabase
       .channel(channelId)
       .on(
         "postgres_changes",
@@ -103,10 +108,15 @@ export function useGlobalBanner() {
           }, 30000);
         }
       });
+    } catch (error) {
+      console.error("Failed to set up global banner realtime subscription:", error);
+    }
 
     return () => {
       mountedRef.current = false;
-      supabase.removeChannel(channel);
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
       if (pollingInterval) {
         clearInterval(pollingInterval);
       }

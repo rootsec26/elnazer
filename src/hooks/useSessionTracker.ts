@@ -34,6 +34,8 @@ export function useSessionTracker() {
 
   useEffect(() => {
     if (!import.meta.env.DEV) return;
+    // Never log parent-report URLs — they contain a secret share token.
+    if (location.pathname.startsWith("/parent-report")) return;
     const uid = user?.id;
     if (!uid) return;
     const path = location.pathname + location.search;

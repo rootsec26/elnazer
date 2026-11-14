@@ -50,7 +50,7 @@ export function TeacherHomeCard() {
   );
 }
 
-function TeacherProfileModal({
+export function TeacherProfileModal({
   name,
   photo,
   onClose,

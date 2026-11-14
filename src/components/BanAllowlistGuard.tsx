@@ -96,7 +96,13 @@ export function BanAllowlistGuard({ children }: { children: ReactNode }) {
   const banned = !!user && !isAdmin && isBanned;
 
   // Banned user on a non-allowed path -> /banned
-  if (banned && !BAN_ALLOWED_PATHS.has(location.pathname)) {
+  // /parent-report/* is exempt: it's a public read-only report link that
+  // must work even for a banned student's parent.
+  if (
+    banned &&
+    !BAN_ALLOWED_PATHS.has(location.pathname) &&
+    !location.pathname.startsWith("/parent-report/")
+  ) {
     return <Navigate to="/banned" replace />;
   }
 

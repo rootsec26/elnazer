@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import ReCAPTCHA from "react-google-recaptcha";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { ShieldAlert } from "lucide-react";
@@ -37,9 +38,28 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
   // Set by AuthCallbackPage when a Google sign-in attempt used an email that
   // has no account in the platform yet (blocked before entering).
   const notRegistered = searchParams.get("notRegistered") === "1";
+  const captchaFailed = searchParams.get("error") === "captcha";
+
+  const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY as
+    | string
+    | undefined;
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaVerified, setCaptchaVerified] = useState(false);
+  const [captchaLoading, setCaptchaLoading] = useState(false);
+  const captchaRef = useRef<ReCAPTCHA>(null);
+
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaVerified(false);
+    captchaRef.current?.reset();
+  };
 
   // Navigation after signup is handled by the auth state listener.
   const handleGoogleSignIn = async () => {
+    if (!captchaVerified) {
+      setError(t("auth.captchaRequired"));
+      return;
+    }
     try {
       setError("");
       setGoogleLoading(true);
@@ -49,6 +69,41 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
       setError(t("auth.googleError"));
     } finally {
       setGoogleLoading(false);
+    }
+  };
+
+  // Widget solved → ask our server to verify the token. The button stays
+  // disabled until the server confirms (signed HttpOnly cookie is set).
+  const handleCaptchaChange = async (token: string | null) => {
+    setCaptchaToken(token);
+    setCaptchaVerified(false);
+    if (!token) return;
+    try {
+      setCaptchaLoading(true);
+      const res = await fetch("/api/recaptcha/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const ok = res.ok && data?.ok === true;
+      setCaptchaVerified(ok);
+      if (!ok) {
+        // Tokens are single-use — always reset the widget after a failure so
+        // the user gets a fresh challenge instead of a stale green check.
+        resetCaptcha();
+        const reason = typeof data?.reason === "string" ? data.reason : "";
+        setError(
+          reason === "timeout-or-duplicate" || reason === "invalid-input-response"
+            ? t("auth.captchaExpired")
+            : t("auth.captchaError")
+        );
+      }
+    } catch {
+      resetCaptcha();
+      setError(t("auth.captchaError"));
+    } finally {
+      setCaptchaLoading(false);
     }
   };
 
@@ -83,17 +138,44 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
           </div>
         )}
 
+        {captchaFailed && (
+          <div className="mb-5 flex items-start gap-2 rounded-xl border border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10 p-3 text-sm font-medium text-red-700 dark:text-red-400">
+            <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
+            {t("auth.captchaError")}
+          </div>
+        )}
+
         {error && (
           <div className="mb-5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400 text-center whitespace-pre-line">
             {error}
           </div>
         )}
 
+        {/* reCAPTCHA v2 — must be solved before Google sign-up is allowed */}
+        {RECAPTCHA_SITE_KEY && (
+          <div className="mb-4 flex justify-center" dir="ltr">
+            <ReCAPTCHA
+              ref={captchaRef}
+              sitekey={RECAPTCHA_SITE_KEY}
+              onChange={handleCaptchaChange}
+              onExpired={() => {
+                resetCaptcha();
+                setError(t("auth.captchaExpired"));
+              }}
+            />
+          </div>
+        )}
+        {captchaLoading && (
+          <p className="mb-3 text-center text-xs text-muted-foreground">
+            {t("auth.connecting")}
+          </p>
+        )}
+
         {/* Google Sign-In */}
         <button
           type="button"
           onClick={handleGoogleSignIn}
-          disabled={googleLoading}
+          disabled={googleLoading || !captchaVerified}
           className="w-full py-4 px-6 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold rounded-2xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
         >
           {googleLoading ? (

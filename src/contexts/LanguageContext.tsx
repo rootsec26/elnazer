@@ -47,6 +47,9 @@ export type TranslationKey =
   | "auth.dontHaveAccount"
   | "auth.signUpLink"
   | "auth.notRegistered"
+  | "auth.captchaError"
+  | "auth.captchaRequired"
+  | "auth.captchaExpired"
   | "auth.alreadyRegistered"
   // ── Actions ──
   | "actions.qr"
@@ -562,7 +565,67 @@ export type TranslationKey =
   | "teacher.admin.maxSize"
   | "teacher.admin.invalidLink"
   | "teacher.admin.invalidPhoto"
-  | "teacher.admin.invalidYears";
+  | "teacher.admin.invalidYears"
+  // ── Parent Report (public share link) ──
+  | "parentReport.pageTitle"
+  | "parentReport.studentFallback"
+  | "parentReport.visitsTitle"
+  | "parentReport.vsPrevWeek"
+  | "parentReport.pagesViewed"
+  | "parentReport.chipNew"
+  | "parentReport.quizzesTitle"
+  | "parentReport.quizAttempts"
+  | "parentReport.quizAvgScore"
+  | "parentReport.completedTitle"
+  | "parentReport.itemsCompleted"
+  | "parentReport.videosTitle"
+  | "parentReport.videoViews"
+  | "parentReport.videosCompleted"
+  | "parentReport.auraTitle"
+  | "parentReport.auraSessions"
+  | "parentReport.level"
+  | "parentReport.points"
+  | "parentReport.streak"
+  | "parentReport.printBtn"
+  | "parentReport.invalidLink"
+  | "parentReport.connectionError"
+  | "parentReport.retry"
+  | "parentReport.emptyBody"
+  | "parentReport.footer"
+  | "parentReport.activeToday"
+  | "parentReport.activeYesterday"
+  | "parentReportAdmin.badgeNone"
+  | "parentReportAdmin.badgeActive"
+  | "parentReportAdmin.badgeExpired"
+  | "parentReportAdmin.badgeRevoked"
+  | "parentReportAdmin.expiresOn"
+  | "parentReportAdmin.lastViewed"
+  | "parentReportAdmin.views"
+  | "parentReportAdmin.manageBtn"
+  | "parentReportAdmin.dialogTitle"
+  | "parentReportAdmin.labelField"
+  | "parentReportAdmin.labelPlaceholder"
+  | "parentReportAdmin.labelHint"
+  | "parentReportAdmin.createBtn"
+  | "parentReportAdmin.createNewBtn"
+  | "parentReportAdmin.confirmForce"
+  | "parentReportAdmin.forceWarning"
+  | "parentReportAdmin.cancel"
+  | "parentReportAdmin.onceWarning"
+  | "parentReportAdmin.linkLabel"
+  | "parentReportAdmin.copy"
+  | "parentReportAdmin.copied"
+  | "parentReportAdmin.whatsappTitle"
+  | "parentReportAdmin.phoneLabel"
+  | "parentReportAdmin.phoneInvalid"
+  | "parentReportAdmin.sendWhatsApp"
+  | "parentReportAdmin.revoke"
+  | "parentReportAdmin.revokeConfirm"
+  | "parentReportAdmin.revokeFailed"
+  | "parentReportAdmin.revoked"
+  | "parentReportAdmin.errorGeneric"
+  | "parentReportAdmin.devUrlWarning"
+  | "parentReportAdmin.noUrlError";
 
 type Translations = Record<TranslationKey, string>;
 
@@ -601,6 +664,9 @@ export const translations: Record<Language, Translations> = {
     "auth.signUpLink": "Sign up",
     "auth.notRegistered": "Account not found. Please sign up first.",
     "auth.alreadyRegistered": "An account with this email already exists. Please sign in.",
+    "auth.captchaError": "Security check failed. Please solve the captcha and try again.",
+    "auth.captchaRequired": "Please complete the security check to continue.",
+    "auth.captchaExpired": "The check expired — please solve it again.",
     // ── Actions ──
     "actions.qr": "QR",
     "actions.scanQr": "Scan QR to open platform",
@@ -1111,8 +1177,8 @@ export const translations: Record<Language, Translations> = {
     "teacher.verifiedBadge": "Verified teacher",
     "teacher.followOn": "Follow on",
     "teacher.facebookAria": "Mr Mido on Facebook",
-    "teacher.officialAccount": "Official teacher account",
-    "teacher.openProfile": "Open teacher profile",
+    "teacher.officialAccount": "Mr Mido's official account",
+    "teacher.openProfile": "Open Mr Mido's page",
     "teacher.widgetAria": "Mr Mido, official teacher — activate for details",
     "teacher.pageTitle": "Teacher Profile",
     "teacher.metaDescription": "Official profile of Mr Mido — English lessons, courses, quizzes, summaries and more.",
@@ -1142,8 +1208,8 @@ export const translations: Record<Language, Translations> = {
     "teacher.admin.taglineAr": "Tagline (Arabic)",
     "teacher.admin.bioEn": "Bio (English)",
     "teacher.admin.bioAr": "Bio (Arabic)",
-    "teacher.admin.messageEn": "Word from teacher (English)",
-    "teacher.admin.messageAr": "Word from teacher (Arabic)",
+    "teacher.admin.messageEn": "Word from Mr Mido (English)",
+    "teacher.admin.messageAr": "Word from Mr Mido (Arabic)",
     "teacher.admin.photo": "Photo",
     "teacher.admin.uploadPhoto": "Upload photo",
     "teacher.admin.socialLinks": "Social links",
@@ -1151,13 +1217,73 @@ export const translations: Record<Language, Translations> = {
     "teacher.admin.showStats": "Show public stats on /teacher",
     "teacher.admin.save": "Save profile",
     "teacher.admin.preview": "Live preview",
-    "teacher.admin.saved": "Teacher profile saved",
+    "teacher.admin.saved": "Mr Mido's profile saved",
     "teacher.admin.uploaded": "Photo uploaded",
     "teacher.admin.imageOnly": "Please select an image file only.",
     "teacher.admin.maxSize": "Image must be under 2 MB.",
     "teacher.admin.invalidLink": "Invalid social link",
     "teacher.admin.invalidPhoto": "Invalid photo URL",
     "teacher.admin.invalidYears": "Experience must be a number between 0 and 80.",
+    // ── Parent Report (public share link) ──
+    "parentReport.pageTitle": "Student Progress Report",
+    "parentReport.studentFallback": "Student",
+    "parentReport.visitsTitle": "Platform visit days",
+    "parentReport.vsPrevWeek": "vs last week",
+    "parentReport.pagesViewed": "Pages viewed",
+    "parentReport.chipNew": "New",
+    "parentReport.quizzesTitle": "Quizzes",
+    "parentReport.quizAttempts": "Completed quizzes",
+    "parentReport.quizAvgScore": "Average score",
+    "parentReport.completedTitle": "Completed content",
+    "parentReport.itemsCompleted": "Items completed",
+    "parentReport.videosTitle": "Videos",
+    "parentReport.videoViews": "Videos watched",
+    "parentReport.videosCompleted": "Videos completed",
+    "parentReport.auraTitle": "AI Assistant",
+    "parentReport.auraSessions": "Sessions with AI assistant",
+    "parentReport.level": "Level",
+    "parentReport.points": "Points",
+    "parentReport.streak": "Day streak",
+    "parentReport.printBtn": "Save as PDF / Print",
+    "parentReport.invalidLink": "This link is invalid or has expired. Ask the student for a new link.",
+    "parentReport.connectionError": "Couldn't connect. Check your internet and try again.",
+    "parentReport.retry": "Try again",
+    "parentReport.emptyBody": "No activity recorded in this period yet. Once the student uses the platform, reports will appear here.",
+    "parentReport.footer": "Report generated by the Al-Nazir platform",
+    "parentReport.activeToday": "Last activity: today",
+    "parentReport.activeYesterday": "Last activity: yesterday",
+    "parentReportAdmin.badgeNone": "No link",
+    "parentReportAdmin.badgeActive": "Active",
+    "parentReportAdmin.badgeExpired": "Expired",
+    "parentReportAdmin.badgeRevoked": "Revoked",
+    "parentReportAdmin.expiresOn": "Expires",
+    "parentReportAdmin.lastViewed": "Last viewed",
+    "parentReportAdmin.views": "Views",
+    "parentReportAdmin.manageBtn": "Parent report",
+    "parentReportAdmin.dialogTitle": "Parent report link",
+    "parentReportAdmin.labelField": "Student first name (shown in the report)",
+    "parentReportAdmin.labelPlaceholder": "e.g. Ahmed",
+    "parentReportAdmin.labelHint": "Optional. The parent will see this name instead of the student's profile name.",
+    "parentReportAdmin.createBtn": "Create link",
+    "parentReportAdmin.createNewBtn": "Create new link (revokes current)",
+    "parentReportAdmin.confirmForce": "Create new link anyway",
+    "parentReportAdmin.forceWarning": "This student already has an active link. The link the parent currently has will stop working if you create a new one.",
+    "parentReportAdmin.cancel": "Cancel",
+    "parentReportAdmin.onceWarning": "The link is shown only once. If you close this window without copying it, you will need to create a new link.",
+    "parentReportAdmin.linkLabel": "Report link",
+    "parentReportAdmin.copy": "Copy",
+    "parentReportAdmin.copied": "Copied!",
+    "parentReportAdmin.whatsappTitle": "Send via WhatsApp",
+    "parentReportAdmin.phoneLabel": "Parent phone number (01xxxxxxxxx)",
+    "parentReportAdmin.phoneInvalid": "Enter a valid Egyptian mobile number (01xxxxxxxxx)",
+    "parentReportAdmin.sendWhatsApp": "Open WhatsApp",
+    "parentReportAdmin.revoke": "Revoke link",
+    "parentReportAdmin.revokeConfirm": "Revoke this link? The parent's report will stop working immediately.",
+    "parentReportAdmin.revokeFailed": "No active link was revoked.",
+    "parentReportAdmin.revoked": "Link revoked.",
+    "parentReportAdmin.errorGeneric": "Something went wrong. Please try again.",
+    "parentReportAdmin.devUrlWarning": "VITE_PUBLIC_SITE_URL is not set — using the local dev address. Parents cannot open localhost links; set it to your production domain.",
+    "parentReportAdmin.noUrlError": "Site URL is not configured (VITE_PUBLIC_SITE_URL). The link cannot be built.",
   },
   ar: {
     // ── Brand / Nav ──
@@ -1193,6 +1319,9 @@ export const translations: Record<Language, Translations> = {
     "auth.signUpLink": "إنشاء حساب",
     "auth.notRegistered": "الحساب ده مش موجود، اعمل حساب جديد الأول.",
     "auth.alreadyRegistered": "عندك حساب بالفعل على المنصة، سجّل دخولك.",
+    "auth.captchaError": "فشل التحقق الأمني. حلّ اختبار الأمان وحاول تاني.",
+    "auth.captchaRequired": "كمّل اختبار الأمان عشان تقدر تكمل.",
+    "auth.captchaExpired": "انتهت صلاحية الاختبار، حلّه تاني من فضلك.",
     // ── Actions ──
     "actions.qr": "QR",
     "actions.scanQr": "امسح الكود عشان تفتح المنصة",
@@ -1683,14 +1812,14 @@ export const translations: Record<Language, Translations> = {
     "aura.scoreOverTime": "الدرجة عبر الوقت",
     "aura.badgeStatus": "البادج",
     // ── Teacher public profile ("Mr Mido") ──
-    "teacher.verifiedBadge": "مدرس موثّق",
+    "teacher.verifiedBadge": "مستر موثّق",
     "teacher.followOn": "تابع على",
     "teacher.facebookAria": "Mr Mido على فيسبوك",
-    "teacher.officialAccount": "الحساب الرسمي للمدرس",
-    "teacher.openProfile": "افتح صفحة المدرس",
-    "teacher.widgetAria": "Mr Mido، المدرس الرسمي — اضغط للتفاصيل",
-    "teacher.pageTitle": "صفحة المدرس",
-    "teacher.metaDescription": "الملف الرسمي للمدرس Mr Mido — دروس وكورسات وكويزات وملخصات والمزيد.",
+    "teacher.officialAccount": "الحساب الرسمي للمستر",
+    "teacher.openProfile": "افتح صفحة المستر",
+    "teacher.widgetAria": "Mr Mido، المستر الرسمي — اضغط للتفاصيل",
+    "teacher.pageTitle": "صفحة المستر",
+    "teacher.metaDescription": "الملف الرسمي للمستر Mr Mido — دروس وكورسات وكويزات وملخصات والمزيد.",
     "teacher.statStudents": "طالب",
     "teacher.statVideos": "فيديو",
     "teacher.statCourses": "كورس",
@@ -1717,8 +1846,8 @@ export const translations: Record<Language, Translations> = {
     "teacher.admin.taglineAr": "الشعار (عربي)",
     "teacher.admin.bioEn": "النبذة (إنجليزي)",
     "teacher.admin.bioAr": "النبذة (عربي)",
-    "teacher.admin.messageEn": "كلمة المدرس (إنجليزي)",
-    "teacher.admin.messageAr": "كلمة المدرس (عربي)",
+    "teacher.admin.messageEn": "كلمة المستر (إنجليزي)",
+    "teacher.admin.messageAr": "كلمة المستر (عربي)",
     "teacher.admin.photo": "الصورة",
     "teacher.admin.uploadPhoto": "رفع صورة",
     "teacher.admin.socialLinks": "روابط التواصل",
@@ -1726,13 +1855,74 @@ export const translations: Record<Language, Translations> = {
     "teacher.admin.showStats": "عرض الإحصائيات العامة في /teacher",
     "teacher.admin.save": "حفظ الملف",
     "teacher.admin.preview": "معاينة مباشرة",
-    "teacher.admin.saved": "تم حفظ ملف المدرس",
+    "teacher.admin.saved": "تم حفظ ملف المستر",
     "teacher.admin.uploaded": "تم رفع الصورة",
     "teacher.admin.imageOnly": "من فضلك اختر ملف صورة فقط.",
     "teacher.admin.maxSize": "الصورة لازم تكون أقل من 2 ميجا.",
     "teacher.admin.invalidLink": "رابط تواصل غير صالح",
     "teacher.admin.invalidPhoto": "رابط صورة غير صالح",
     "teacher.admin.invalidYears": "الخبرة لازم تكون رقم بين 0 و 80.",
+    // ── Parent Report (public share link) ──
+    "parentReport.pageTitle": "تقرير تقدم الطالب",
+    "parentReport.studentFallback": "الطالب",
+    "parentReport.visitsTitle": "أيام دخول المنصة",
+    "parentReport.vsPrevWeek": "مقارنة بالأسبوع اللي فات",
+    "parentReport.pagesViewed": "صفحات تم تصفحها",
+    "parentReport.chipNew": "جديد",
+    "parentReport.quizzesTitle": "الاختبارات",
+    "parentReport.quizAttempts": "اختبارات مكتملة",
+    "parentReport.quizAvgScore": "متوسط الدرجة",
+    "parentReport.completedTitle": "محتوى مكتمل",
+    "parentReport.itemsCompleted": "عناصر مكتملة",
+    "parentReport.videosTitle": "الفيديوهات",
+    "parentReport.videoViews": "فيديوهات اتفرج عليها",
+    "parentReport.videosCompleted": "فيديوهات مكتملة",
+    "parentReport.auraTitle": "المساعد الذكي",
+    "parentReport.auraSessions": "جلسات مع المساعد الذكي",
+    "parentReport.level": "المستوى",
+    "parentReport.points": "النقاط",
+    "parentReport.streak": "أيام متتالية",
+    "parentReport.printBtn": "حفظ كـ PDF / طباعة",
+    "parentReport.invalidLink": "الرابط غير صالح أو منتهي، اطلب من الطالب رابط جديد",
+    "parentReport.connectionError": "تعذر الاتصال، تأكد من الإنترنت وحاول تاني",
+    "parentReport.retry": "حاول تاني",
+    "parentReport.emptyBody": "مفيش نشاط مسجّل في الفترة دي لسه، أول ما الطالب يستخدم المنصة هتظهر هنا التقارير",
+    "parentReport.footer": "تقرير تم إنشاؤه من منصة الناظر",
+    "parentReport.activeToday": "آخر نشاط: اليوم",
+    "parentReport.activeYesterday": "آخر نشاط: امبارح",
+    // ── Parent Report admin (link management) ──
+    "parentReportAdmin.badgeNone": "مفيش لينك",
+    "parentReportAdmin.badgeActive": "شغال",
+    "parentReportAdmin.badgeExpired": "منتهي",
+    "parentReportAdmin.badgeRevoked": "ملغي",
+    "parentReportAdmin.expiresOn": "بينتهي في",
+    "parentReportAdmin.lastViewed": "آخر مشاهدة",
+    "parentReportAdmin.views": "المشاهدات",
+    "parentReportAdmin.manageBtn": "تقرير ولي الأمر",
+    "parentReportAdmin.dialogTitle": "لينك تقرير ولي الأمر",
+    "parentReportAdmin.labelField": "اسم الطالب (هيظهر في التقرير)",
+    "parentReportAdmin.labelPlaceholder": "مثال: أحمد",
+    "parentReportAdmin.labelHint": "اختياري. ولي الأمر هيشوف الاسم ده بدل اسم الطالب في البروفايل.",
+    "parentReportAdmin.createBtn": "إنشاء اللينك",
+    "parentReportAdmin.createNewBtn": "إنشاء رابط جديد (يُبطل الرابط الحالي)",
+    "parentReportAdmin.confirmForce": "إنشاء لينك جديد برضه",
+    "parentReportAdmin.forceWarning": "الطالب عنده لينك شغال. اللينك اللي مع ولي الأمر دلوقتي هيبطل لو أنشأت لينك جديد.",
+    "parentReportAdmin.cancel": "إلغاء",
+    "parentReportAdmin.onceWarning": "الرابط بيظهر مرة واحدة بس. لو قفلت النافذة من غير ما تنسخه هتحتاج تنشئ رابط جديد.",
+    "parentReportAdmin.linkLabel": "رابط التقرير",
+    "parentReportAdmin.copy": "نسخ",
+    "parentReportAdmin.copied": "اتنسخ!",
+    "parentReportAdmin.whatsappTitle": "إرسال عبر واتساب",
+    "parentReportAdmin.phoneLabel": "رقم موبايل ولي الأمر (01xxxxxxxxx)",
+    "parentReportAdmin.phoneInvalid": "اكتب رقم موبايل مصري صحيح (01xxxxxxxxx)",
+    "parentReportAdmin.sendWhatsApp": "فتح واتساب",
+    "parentReportAdmin.revoke": "إلغاء اللينك",
+    "parentReportAdmin.revokeConfirm": "إلغاء اللينك ده؟ تقرير ولي الأمر هيبطل فورًا.",
+    "parentReportAdmin.revokeFailed": "مفيش لينك شغال اتلغى.",
+    "parentReportAdmin.revoked": "اللينك اتلغى.",
+    "parentReportAdmin.errorGeneric": "حصل خطأ. حاول تاني.",
+    "parentReportAdmin.devUrlWarning": "VITE_PUBLIC_SITE_URL مش متظبط — بنستخدم عنوان التطوير المحلي. أولياء الأمور مش هيقدروا يفتحوا لينكات localhost؛ حط دومين الإنتاج هنا.",
+    "parentReportAdmin.noUrlError": "رابط الموقع مش متظبط (VITE_PUBLIC_SITE_URL). مينفعش نبني اللينك.",
   },
 };
 
