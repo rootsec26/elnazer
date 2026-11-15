@@ -19,7 +19,7 @@ export function PwaInstallButton() {
 
   if (standalone) {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-center text-sm font-bold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+      <div className="rounded-2xl border border-blue-200 bg-blue-50 px-5 py-4 text-center text-sm font-bold text-[#1D4ED8] ring-1 ring-blue-100">
         أنت تستخدم المنصة كتطبيق الآن.
       </div>
     );
@@ -30,9 +30,11 @@ export function PwaInstallButton() {
       type="button"
       disabled={!canInstall}
       onClick={() => void promptPwaInstall()}
-      className="inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-[#306699] px-6 py-4 text-base font-black text-white shadow-lg shadow-blue-900/20 transition-all hover:bg-[#275a80] disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-6 py-4 text-base font-black text-white shadow-[0_12px_28px_rgba(37,99,235,0.45)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_38px_rgba(37,99,235,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
     >
-      {canInstall ? <Download className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />}
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-inner">
+        {canInstall ? <Download className="h-4 w-4 text-[#2563EB]" /> : <Smartphone className="h-4 w-4 text-[#2563EB]" />}
+      </span>
       {canInstall ? "ثبّت كـ PWA" : "تثبيت PWA غير متاح في هذا المتصفح"}
     </button>
   );

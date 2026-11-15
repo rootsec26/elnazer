@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { IntroText } from './IntroText';
+import { Logo } from '../Logo';
 import { TIMELINE, debugClock, easeIO } from './introTimeline';
 
 const IntroScene = lazy(() => import('./IntroScene'));
@@ -247,6 +248,13 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
             transition={{ duration: 0.7, ease: 'easeOut' }}
             className="h-16 w-16 rounded-full bg-[radial-gradient(circle,rgba(43,181,160,0.35),transparent_70%)] blur-md"
           />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }}
+          >
+            <Logo size={64} onDark alt={brandName} />
+          </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}

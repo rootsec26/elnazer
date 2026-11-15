@@ -119,7 +119,7 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
           body: language === "ar"
             ? `تم تحديث ملخص "${formData.title}"`
             : `Summary "${formData.title}" has been updated`,
-          icon: "/logo.png",
+          icon: "/icon-192x192.png",
           tag: "summary-updated",
         }
       );

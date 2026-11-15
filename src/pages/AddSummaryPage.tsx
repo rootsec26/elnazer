@@ -117,7 +117,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
           body: language === "ar"
             ? `تم إرسال ملخص "${formData.title}" وسيتم مراجعته قريباً`
             : `Summary "${formData.title}" submitted and will be reviewed soon`,
-          icon: "/logo.png",
+          icon: "/icon-192x192.png",
           tag: "summary-submitted",
         }
       );

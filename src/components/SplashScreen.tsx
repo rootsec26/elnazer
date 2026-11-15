@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
+import { Logo } from "./Logo";
 
 interface SplashScreenProps {
   onComplete: () => void;
@@ -38,6 +39,11 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
 
         {/* Card content */}
         <div className="relative z-10 flex flex-col items-center gap-8">
+
+          {/* Brand logo */}
+          <div className="animate-pulse">
+            <Logo size={72} alt="Al-Nazir" />
+          </div>
 
           {/* Header */}
           <div className="text-center">

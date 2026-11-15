@@ -4,6 +4,7 @@ import ReCAPTCHA from "react-google-recaptcha";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { ShieldAlert } from "lucide-react";
+import { Logo } from "../components/Logo";
 
 interface SignUpPageProps {
   onNavigate: (page: string) => void;
@@ -117,11 +118,8 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
       {/* Glass card */}
       <div className="bg-card/95 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-2xl rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300 hover:shadow-amber-500/10">
         {/* Logo badge */}
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/25">
-          <svg className="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-            <path d="M6 12v5c3 3 9 3 12 0v-5" />
-          </svg>
+        <div className="mx-auto w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-lg shadow-blue-500/10 flex items-center justify-center">
+          <Logo size={44} alt="Al-Nazir" />
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-foreground tracking-tight text-center mt-4">

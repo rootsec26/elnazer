@@ -123,11 +123,15 @@ export const Sidebar = React.memo(function Sidebar() {
           onClick={() => handleNavigate("home")}
           className="flex items-center gap-3 text-white hover:text-[#8B5CF6] transition-colors"
         >
-          <img
-            src="/alnazer_logo.png.jpeg"
-            alt="Al-Nazir"
-            className="w-12 h-12 object-contain"
-          />
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white p-1 shadow-md">
+            <img
+              src="/brand-logo.png"
+              alt="Al-Nazir"
+              width={40}
+              height={40}
+              className="w-10 h-10 object-contain"
+            />
+          </span>
           <div className="hidden lg:block">
             <h1 className="text-lg font-extrabold uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm font-sans">
               {t("brandName")}

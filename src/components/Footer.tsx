@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
+import { Logo } from "./Logo";
 
 // Single source of truth for the Mr. Mido WhatsApp link — reused by the
 // payment paywall support line so the number is never duplicated.
@@ -50,8 +51,8 @@ export function Footer() {
           {/* Column 1: Brand */}
           <div className="space-y-4">
             <div className="flex items-center justify-center md:justify-start gap-3">
-              <span className="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-500/15 flex items-center justify-center shadow-sm" aria-hidden="true">
-                <BookOpen className="w-5 h-5 text-amber-700 dark:text-amber-400" />
+              <span className="w-11 h-11 rounded-xl bg-white dark:bg-white shadow-sm flex items-center justify-center" aria-hidden="true">
+                <Logo size={34} alt={t("brandName")} />
               </span>
               <span className="text-xl font-serif font-bold text-amber-900 dark:text-amber-300">{t("brandName")}</span>
             </div>

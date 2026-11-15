@@ -106,8 +106,8 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
         language === "ar"
           ? "إشعار جديد من الناظر"
           : "New notification from Al-Nazir",
-      icon: "/logo.png",
-      badge: "/logo.png",
+      icon: "/icon-192x192.png",
+      badge: "/icon-192x192.png",
       tag: "alnazir-notification",
       requireInteraction: false,
       ...options,

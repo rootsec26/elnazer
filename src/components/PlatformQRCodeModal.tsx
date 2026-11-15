@@ -79,7 +79,7 @@ function PlatformQRCodeModal({ isOpen, onClose }: PlatformQRCodeModalProps) {
                   level="H"
                   marginSize={2}
                   imageSettings={{
-                    src: "/alnazer_logo.png.jpeg",
+                    src: "/brand-logo.png",
                     height: 30,
                     width: 30,
                     excavate: true,

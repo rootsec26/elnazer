@@ -1,12 +1,22 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import {
+  Users,
+  FileText,
+  ClipboardCheck,
+  GraduationCap,
+  ArrowLeft,
+} from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import {
   fadeUp,
   staggerContainer,
   springTransition,
 } from "../lib/animations";
+
+const NAVY = "#0B1F4B";
+const SUB_GRAY = "#6B7A99";
 
 export const FeatureCards = () => {
   const navigate = useNavigate();
@@ -17,44 +27,32 @@ export const FeatureCards = () => {
       id: "videos",
       title: t("features.videoTitle"),
       subtitle: t("features.videoSub"),
-      icon: "🎥",
-      iconBg: "bg-rose-50 dark:bg-rose-500/10 dark:bg-rose-500/10",
-      btnBg: "bg-[#FF4757]",
-      textColor: "text-[#FF4757] dark:text-rose-400",
-      glow: "group-hover:shadow-rose-200/60",
+      icon: Users,
+      iconBox: "bg-violet-100 text-violet-600",
       route: "/courses",
     },
     {
       id: "files",
       title: t("features.filesTitle"),
       subtitle: t("features.filesSub"),
-      icon: "📄",
-      iconBg: "bg-blue-50 dark:bg-blue-500/10 dark:bg-blue-500/10",
-      btnBg: "bg-[#1E66F5]",
-      textColor: "text-[#1E66F5] dark:text-blue-400",
-      glow: "group-hover:shadow-blue-200/60",
+      icon: FileText,
+      iconBox: "bg-blue-100 text-blue-600",
       route: "/subjects",
     },
     {
       id: "quizzes",
       title: t("features.quizzesTitle"),
       subtitle: t("features.quizzesSub"),
-      icon: "📋",
-      iconBg: "bg-emerald-50 dark:bg-emerald-500/10 dark:bg-emerald-500/10",
-      btnBg: "bg-[#00B894]",
-      textColor: "text-[#00B894] dark:text-emerald-400",
-      glow: "group-hover:shadow-emerald-200/60",
+      icon: ClipboardCheck,
+      iconBox: "bg-emerald-100 text-emerald-600",
       route: "/quizzes",
     },
     {
       id: "certificates",
       title: t("features.certsTitle"),
       subtitle: t("features.certsSub"),
-      icon: "🎓",
-      iconBg: "bg-purple-50 dark:bg-purple-500/10 dark:bg-purple-500/10",
-      btnBg: "bg-[#8E44AD]",
-      textColor: "text-[#8E44AD] dark:text-purple-300 dark:text-purple-400",
-      glow: "group-hover:shadow-purple-200/60",
+      icon: GraduationCap,
+      iconBox: "bg-purple-100 text-purple-500",
       route: "/profile",
     },
   ];
@@ -65,48 +63,43 @@ export const FeatureCards = () => {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-40px" }}
-      className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 max-w-7xl mx-auto my-4 sm:my-6 px-4"
+      className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8"
     >
       {cards.map((card) => (
         <motion.div
           key={card.id}
           variants={fadeUp}
-          whileHover={{ y: -8, transition: springTransition }}
-          whileTap={{ scale: 0.96 }}
+          whileHover={{ y: -6, transition: springTransition }}
+          whileTap={{ scale: 0.97 }}
           onClick={() => navigate(card.route)}
-          className={`bg-card rounded-2xl sm:rounded-[2rem] p-3.5 sm:p-6 border border-border shadow-sm hover:shadow-xl ${card.glow} transition-shadow duration-300 cursor-pointer flex flex-col justify-between h-36 sm:h-44 group relative overflow-hidden`}
+          className="group relative cursor-pointer flex items-center gap-3 sm:gap-4 h-[84px] sm:h-[92px] rounded-[22px] border border-slate-200/70 bg-white/70 backdrop-blur-md px-3.5 sm:px-5 shadow-[0_6px_20px_rgba(15,23,42,0.05)] hover:shadow-[0_16px_36px_rgba(37,99,235,0.14)] hover:border-blue-200/80 transition-all duration-300"
         >
-          {/* Shine sweep on hover */}
-          <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full dark:via-white/10" />
-
-          <div className="flex items-center justify-between relative">
-            <motion.div
-              whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }}
-              transition={{ duration: 0.45 }}
-              className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl ${card.iconBg} flex items-center justify-center text-lg sm:text-xl`}
-            >
-              {card.icon}
-            </motion.div>
-            <motion.button
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(card.route);
-              }}
-              whileHover={{ scale: 1.15, rotate: -45 }}
-              whileTap={{ scale: 0.9 }}
-              transition={springTransition}
-              className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full ${card.btnBg} text-white flex items-center justify-center text-xs sm:text-sm shadow-sm`}
-            >
-              →
-            </motion.button>
+          {/* Icon — rounded square on the inline-start (right in RTL) */}
+          <div
+            className={`shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-[14px] ${card.iconBox} flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-105`}
+          >
+            <card.icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
           </div>
-          <div className="relative">
-            <h3 className="text-sm sm:text-lg font-bold sm:font-extrabold text-foreground leading-tight group-hover:text-slate-800 dark:group-hover:text-foreground dark:group-hover:text-foreground">
+
+          {/* Title + subtitle */}
+          <div className="min-w-0 flex-1">
+            <h3
+              className="text-[13px] sm:text-[15px] font-extrabold leading-tight truncate"
+              style={{ color: NAVY }}
+            >
               {card.title}
             </h3>
-            <p className={`text-[10px] sm:text-xs font-bold ${card.textColor} mt-0.5 sm:mt-1`}>
+            <p
+              className="text-[10px] sm:text-[11px] font-semibold mt-0.5 truncate"
+              style={{ color: SUB_GRAY }}
+            >
               {card.subtitle}
             </p>
+          </div>
+
+          {/* Small gray arrow pill on the inline-end (left in RTL) */}
+          <div className="shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 group-hover:bg-blue-50 border border-slate-200/70 group-hover:border-blue-200 flex items-center justify-center transition-colors duration-300">
+            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 group-hover:text-blue-600 transition-colors duration-300" />
           </div>
         </motion.div>
       ))}

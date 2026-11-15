@@ -36,7 +36,9 @@ import { FeatureCards } from "../components/FeatureCards";
 import { SummaryWithRatings } from "../types/database";
 import { normalizeAcademicLevel } from "../constants/academic";
 import { ChooseLevelSection } from "../components/home/ChooseLevelSection";
+import { HeroBackdrop } from "../components/home/HeroBackdrop";
 import { TeacherHomeCard } from "../components/TeacherHomeCard";
+import { HomeAppDownloadBanner } from "../components/HomeAppDownloadBanner";
 import { useBanRestriction } from "../components/BanAllowlistGuard";
 
 interface HomePageProps {
@@ -332,11 +334,15 @@ function HomePage({ onNavigate }: HomePageProps) {
         {/* All interactive sections disabled for restricted accounts */}
         <div className={restrictedHome ? "space-y-8 pointer-events-none opacity-60 select-none" : "space-y-8"}>
 
-        {/* ── 3. TOP 4 QUICK FEATURE CARDS ── */}
-        <FeatureCards />
+        {/* ── APP DOWNLOAD BANNER ── */}
+        <HomeAppDownloadBanner />
 
-        {/* ── 4. "SECRET ROOM" HERO BANNER ── */}
-        <PremiumHero onNavigate={onNavigate} />
+        {/* ── 3+4. HERO: feature cards + banner on the new blue theme ── */}
+        <section className="relative overflow-hidden rounded-[32px] border border-blue-100/70 bg-gradient-to-b from-[#F5F8FF] to-white shadow-[0_20px_60px_rgba(37,99,235,0.08)]">
+          <HeroBackdrop />
+          <FeatureCards />
+          <PremiumHero onNavigate={onNavigate} />
+        </section>
 
         {/* ── 4b. Featured teacher card (Mr Mido) — opens identity modal ── */}
         <TeacherHomeCard />

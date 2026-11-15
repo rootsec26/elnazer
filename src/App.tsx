@@ -16,7 +16,7 @@ import { GlossaryProvider, useGlossaryContext } from "./contexts/GlossaryContext
 import { NotificationProvider } from "./components/NotificationManager";
 import { Layout } from "./components/Layout";
 import { OnboardingModal } from "./components/OnboardingModal";
-import { GlossarySidePanel, GlossaryTrigger } from "./components/GlossarySidePanel";
+import { GlossarySidePanel } from "./components/GlossarySidePanel";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AuthGuard, SuperAdminRoute } from "./components/AuthGuard";
 import { IntroSplash } from "./components/intro/IntroSplash";
@@ -665,11 +665,6 @@ function AppContent() {
 
       {/* Glossary Side Panel - Accessible from any page */}
       <GlossarySidePanel />
-      
-      {/* Floating Glossary Trigger Button */}
-      {user && !showSplash && !accountRestricted && (
-        <GlossaryTrigger />
-      )}
 
       {/* Security Notifications - Deferred: only load after main UI paints */}
       {deferredLoad && (

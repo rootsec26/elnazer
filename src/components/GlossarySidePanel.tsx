@@ -781,24 +781,4 @@ export const GlossarySidePanel: React.FC = () => {
   );
 };
 
-// Glossary Trigger Button Component
-export const GlossaryTrigger: React.FC<{
-  className?: string;
-}> = ({ className }) => {
-  const { toggleGlossary } = useGlossaryContext();
-
-  return (
-    <motion.button
-      onClick={toggleGlossary}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      aria-label="فتح القاموس والمصطلحات"
-      title="القاموس والمصطلحات"
-      className={`fixed right-4 bottom-24 z-30 md:right-24 p-4 rounded-full bg-gradient-to-br from-amber-500 to-yellow-600 text-black shadow-xl shadow-amber-500/30 hover:shadow-amber-500/50 transition-shadow ${className}`}
-    >
-      <BookOpen className="w-6 h-6" aria-hidden="true" />
-    </motion.button>
-  );
-};
-
 export default GlossarySidePanel;

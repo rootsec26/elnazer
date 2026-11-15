@@ -5,9 +5,12 @@ import { supabase } from '../lib/supabase';
 import { validateSecretRoomAccess } from '../lib/secretRoom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Lock, Unlock, Key, Eye, EyeOff, X
+  Lock, Unlock, Key, Eye, EyeOff, X,
+  Rocket, ShieldCheck, ArrowLeft,
 } from 'lucide-react';
 import { SecretRoom3DLock } from './ui/3d/SecretRoom3DLock';
+import { Logo } from './Logo';
+import { FloatingAppIcons } from './FloatingAppIcons';
 import {
   StudentRoomView,
   getGradeId,
@@ -26,7 +29,7 @@ interface PremiumHeroProps {
 }
 
 export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
-  const { language, t, dir } = useLanguage();
+  const { language } = useLanguage();
   const { user, adminRole, loading: authLoading } = useAuth();
 
   const academicLevel = user?.user_metadata?.academic_level;
@@ -220,6 +223,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
   // ── Brand-new premium vault banner ──
   const locked = !(isUnlocked || isAdmin);
+  const isAr = language === 'ar';
 
   return (
     <>
@@ -228,86 +232,223 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 0.7, ease: 'easeOut' }}
-        className="w-full max-w-7xl mx-auto my-8 px-4 flex flex-col lg:flex-row items-center justify-between gap-8"
+        className="relative w-full px-4 sm:px-6 lg:px-12 pt-2 pb-4"
       >
-        {/* LEFT: Branding header + Secret Room Gold Card (golden glassmorphism) */}
-        <div className="w-full lg:w-[42%] flex flex-col gap-4 flex-shrink-0">
-          {/* TOP BRANDING / SECTION HEADER ABOVE SECRET ROOM */}
-          <div className="w-full space-y-1 relative">
-            {/* Ambient background glow behind text */}
-            <div className="absolute -top-6 left-0 w-48 h-20 bg-amber-300/20 rounded-full blur-3xl pointer-events-none" />
-
+        {/* ══ HERO — two columns ══ */}
+        <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-6 items-center min-h-[460px] sm:min-h-[540px]">
+          {/* RIGHT COLUMN (content) — first in DOM = right side in RTL */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.15 }}
+            className="flex flex-col items-center lg:items-start text-center lg:text-right"
+          >
+            {/* Logo row: brand mark + divider + Al-Nazir */}
             <div className="flex items-center gap-3">
-              {/* English Main Title */}
-              <h1 className="text-4xl md:text-5xl font-black tracking-tight bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-700 bg-clip-text text-transparent drop-shadow-sm font-sans">
-                Al-Nazir
-              </h1>
-
-              {/* Elegant Arabic Tag Badge */}
-              <span className="text-xl md:text-2xl font-bold text-amber-900/60 dark:text-amber-300/60 dark:text-amber-200/60 font-serif border-r-2 border-amber-300/60 dark:border-amber-500/60 pr-3 mr-2">
-                الناظر
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-100 bg-white shadow-[0_8px_18px_rgba(37,99,235,0.15)]">
+                <Logo size={34} alt="Al-Nazir" />
               </span>
+              <span className="hidden sm:block h-9 w-px bg-gradient-to-b from-transparent via-blue-300 to-transparent" />
+              <div className="text-right">
+                <h1 className="text-3xl sm:text-4xl font-black tracking-tight" style={{ color: '#0B1F4B' }}>
+                  Al-Nazir
+                </h1>
+                <p className="text-xs sm:text-sm font-bold text-[#2563EB] -mt-0.5">
+                  {isAr ? 'منصة تعلم متميزة' : 'Premium Learning Platform'}
+                </p>
+              </div>
             </div>
 
-            <p className="text-xs font-semibold text-amber-900/60 dark:text-amber-300/60 dark:text-amber-200/60 tracking-wider uppercase">
-              {language === "ar" ? "منصة تعلم متميزة" : "Premium Learning Platform"}
-            </p>
-          </div>
+            {/* Big headline */}
+            <h2 className="mt-5 sm:mt-6 leading-[1.15]">
+              <span
+                className="block text-[2.1rem] sm:text-6xl lg:text-[3.4rem] font-black tracking-tight"
+                style={{ color: '#0B1F4B' }}
+              >
+                {isAr ? 'المنصة الشاملة' : 'The All-in-One'}
+              </span>
+              <span
+                className="block text-[2.1rem] sm:text-6xl lg:text-[3.4rem] font-black tracking-tight"
+                style={{ color: '#0B1F4B' }}
+              >
+                {isAr ? 'للتعليم' : 'Platform for'}{' '}
+                <span className="relative inline-block text-[#2563EB]">
+                  {isAr ? 'والإبداع' : 'Learning & Creativity'}
+                  <svg
+                    className="absolute -bottom-1.5 left-0 w-full text-[#2563EB]"
+                    viewBox="0 0 140 14"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    aria-hidden
+                  >
+                    <path
+                      d="M3 10 C 30 3, 70 2, 100 6 S 135 9, 137 6"
+                      stroke="currentColor"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      opacity="0.85"
+                    />
+                  </svg>
+                </span>
+              </span>
+            </h2>
 
+            {/* Sub copy with side lines */}
+            <div className="mt-5 sm:mt-6 flex flex-col items-center lg:items-start gap-1.5">
+              <p className="text-sm sm:text-base font-semibold" style={{ color: '#6B7A99' }}>
+                {isAr ? 'تعلم .. طور مهاراتك .. وحقق أهدافك' : 'Learn .. Develop your skills .. Achieve your goals'}
+              </p>
+              <div className="flex items-center gap-3" dir="ltr">
+                <span className="h-px w-10 sm:w-14 bg-gradient-to-r from-transparent to-blue-300" />
+                <span className="text-sm sm:text-base font-extrabold text-[#0B1F4B]">
+                  {isAr ? 'في مكان واحد' : 'in one place'}
+                </span>
+                <span className="h-px w-10 sm:w-14 bg-gradient-to-l from-transparent to-blue-300" />
+              </div>
+            </div>
+
+            {/* Pill action bar */}
+            <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-y-3 rounded-full border border-slate-200/70 bg-white/80 backdrop-blur-md px-3 sm:px-4 py-2.5 shadow-[0_14px_34px_rgba(15,23,42,0.10)]">
+              {/* Start now */}
+              <button
+                type="button"
+                onClick={() => _onNavigate?.('subjects')}
+                className="group/btn flex items-center gap-2.5 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-5 py-2.5 text-white shadow-[0_10px_24px_rgba(37,99,235,0.45)] transition-transform duration-300 hover:scale-[1.03] active:scale-95"
+              >
+                <span className="text-sm font-extrabold tracking-wide">
+                  {isAr ? 'ابدأ الآن' : 'Start Now'}
+                </span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-inner">
+                  <ArrowLeft className="h-4 w-4 text-[#2563EB] transition-transform duration-300 group-hover/btn:-translate-x-0.5" />
+                </span>
+              </button>
+
+              <span className="hidden sm:block h-9 w-px bg-slate-200 mx-1" />
+
+              {/* Feature 1 */}
+              <div className="flex items-center gap-2.5 px-2 sm:px-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+                  <Rocket className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                </span>
+                <span className="text-right leading-tight">
+                  <span className="block text-[13px] font-extrabold" style={{ color: '#0B1F4B' }}>
+                    {isAr ? 'بيئة تعليمية متطورة' : 'Advanced learning environment'}
+                  </span>
+                  <span className="block text-[11px] font-semibold" style={{ color: '#6B7A99' }}>
+                    {isAr ? 'سهلة الاستخدام' : 'Easy to use'}
+                  </span>
+                </span>
+              </div>
+
+              <span className="hidden sm:block h-9 w-px bg-slate-200 mx-1" />
+
+              {/* Feature 2 */}
+              <div className="flex items-center gap-2.5 px-2 sm:px-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+                  <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                </span>
+                <span className="text-right leading-tight">
+                  <span className="block text-[13px] font-extrabold" style={{ color: '#0B1F4B' }}>
+                    {isAr ? 'محتوى حصري' : 'Exclusive content'}
+                  </span>
+                  <span className="block text-[11px] font-semibold" style={{ color: '#6B7A99' }}>
+                    {isAr ? 'أحدث التقنيات' : 'Latest technologies'}
+                  </span>
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* LEFT COLUMN (image) — second in DOM = left side in RTL */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.3 }}
+            className="relative flex justify-center lg:justify-end items-end"
+          >
+            <div className="relative w-full max-w-md sm:max-w-lg lg:max-w-xl">
+              {/* Glowing ellipse platform under the laptop */}
+              <div className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 w-[86%]">
+                <div className="h-14 sm:h-16 rounded-[100%] bg-gradient-to-r from-blue-200/80 via-white to-blue-200/80 blur-[6px]" />
+                <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 h-10 sm:h-12 rounded-[100%] border border-blue-200/80 bg-white/40 blur-[2px]" />
+                <div className="absolute inset-x-10 top-1/2 -translate-y-1/2 h-6 sm:h-7 rounded-[100%] border border-blue-300/50 bg-blue-50/50" />
+              </div>
+
+              {/* Man + laptop image with floating 3D icons */}
+              <div className="relative">
+                <img
+                  src="/ChatGPT Image Aug 1, 2026, 10_07_44 PM.png"
+                  alt={isAr ? 'لابتوب مستر محمد عبد النبي' : 'Mr. Mohamed Abdelnaby Laptop Showcase'}
+                  className="relative w-full h-auto max-h-[380px] sm:max-h-[460px] lg:max-h-[500px] object-contain object-bottom mix-blend-multiply"
+                />
+                <FloatingAppIcons />
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Scroll cue */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1, duration: 0.8 }}
+          className="mt-4 sm:mt-6 flex items-center justify-center gap-4"
+        >
+          <span className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-blue-300" />
+          <span className="flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white/70 px-3 py-1.5 shadow-sm">
+            <motion.span
+              animate={{ y: [0, 4, 0], opacity: [0.9, 0.4, 0.9] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+              className="block h-4 w-2.5 rounded-full border-2 border-blue-500"
+            >
+              <motion.span
+                animate={{ y: [0, 6, 0], opacity: [1, 0, 1] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                className="mx-auto mt-0.5 block h-1 w-0.5 rounded-full bg-blue-500"
+              />
+            </motion.span>
+          </span>
+          <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-blue-300" />
+        </motion.div>
+
+        {/* ══ SECRET ROOM — separate section below the hero, same blue theme ══ */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+          className="mt-6 sm:mt-8 w-full max-w-4xl mx-auto"
+        >
           <div
             onClick={handleCardClick}
-            className="relative group rounded-3xl p-[2px] bg-gradient-to-r from-amber-300/80 via-yellow-200/60 to-amber-400/80 shadow-[0_10px_30px_rgba(251,191,36,0.18)] cursor-pointer"
+            className="group relative cursor-pointer rounded-[24px] border border-blue-100 bg-white/75 backdrop-blur-md p-4 sm:p-5 flex items-center gap-4 sm:gap-6 shadow-[0_10px_30px_rgba(37,99,235,0.10)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(37,99,235,0.18)] hover:border-blue-200"
           >
-          {/* INNER CARD WITH GLASSMORPHISM & LIGHT SHINE */}
-          <div className="w-full h-full bg-gradient-to-br from-amber-100/90 via-amber-50/80 to-yellow-100/90 dark:from-amber-950/50 dark:via-[#2b2013]/80 dark:to-amber-950/40 backdrop-blur-md rounded-[22px] p-6 md:p-8 flex items-center gap-5 relative overflow-hidden min-h-[230px] dark:border dark:border-amber-500/20">
-            {/* Background Decorative Gloss/Shine */}
-            <div className="absolute -top-12 -left-12 w-32 h-32 bg-card/40 dark:bg-white/10 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent opacity-60 pointer-events-none" />
-
-            {/* 1. Golden 3D Lock Visual */}
-            <div className="w-1/3 flex-shrink-0 flex justify-center items-center relative z-10">
-              <div className="relative h-24 w-24 sm:h-28 sm:w-28 drop-shadow-[0_8px_16px_rgba(180,83,9,0.25)] transition-transform duration-300 group-hover:scale-105">
+            {/* 3D lock visual */}
+            <div className="shrink-0 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100">
+              <div className="h-16 w-16 sm:h-20 sm:w-20 drop-shadow-[0_8px_16px_rgba(37,99,235,0.25)] transition-transform duration-300 group-hover:scale-105">
                 <SecretRoom3DLock isUnlocked={!locked} />
               </div>
             </div>
 
-            {/* 2. Text & Locked Badge */}
-            <div className="w-2/3 space-y-2.5 relative z-10">
-              <h2 className="text-2xl md:text-3xl font-black text-amber-950 dark:text-amber-300 dark:text-amber-100 tracking-tight leading-none">
-                {language === "ar" ? "الغرفة السرية" : "Secret Room"}
-              </h2>
-
-              <p className="text-xs font-medium text-amber-900/80 dark:text-amber-300/80 dark:text-amber-200/80 leading-relaxed">
-                {language === "ar" ? "محتوى حصري — أدخل رمز الدخول وكلمة المرور للدخول" : "Exclusive Content — Enter access code and password to enter"}
+            {/* Texts + badge */}
+            <div className="min-w-0 flex-1">
+              <h3 className="text-lg sm:text-2xl font-black tracking-tight" style={{ color: '#0B1F4B' }}>
+                {isAr ? 'الغرفة السرية' : 'Secret Room'}
+              </h3>
+              <p className="mt-1 text-[11px] sm:text-xs font-medium leading-relaxed" style={{ color: '#6B7A99' }}>
+                {isAr
+                  ? 'محتوى حصري — أدخل رمز الدخول وكلمة المرور للدخول'
+                  : 'Exclusive Content — Enter access code and password to enter'}
               </p>
-
-              {/* Golden Badge Button */}
-              <div className="pt-1">
-                <button
-                  type="button"
-                  className="bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-500 hover:to-amber-600 text-amber-950 dark:text-amber-300 font-extrabold px-4 py-2 rounded-xl text-xs shadow-md shadow-amber-500/20 border border-amber-300/80 dark:border-amber-500/80 flex items-center gap-1.5 transition-all active:scale-95"
-                >
-                  <Lock className="h-3.5 w-3.5" />
-                  <span className="tracking-wider uppercase text-[11px]">
-                    {language === "ar" ? (locked ? "مقفلة" : "مفتوحة") : (locked ? 'LOCKED' : 'UNLOCKED')}
-                  </span>
-                </button>
+              <div className="mt-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-4 py-1.5 text-[11px] font-extrabold tracking-wider text-white shadow-[0_6px_16px_rgba(37,99,235,0.35)]">
+                  <Lock className="h-3 w-3" />
+                  {isAr ? (locked ? 'مقفلة' : 'مفتوحة') : locked ? 'LOCKED' : 'UNLOCKED'}
+                </span>
               </div>
             </div>
-            </div>
           </div>
-        </div>
-
-        {/* RIGHT: Pure Image — light mode blends into the page, dark mode
-            gets a warm "photo print" mat so it doesn't turn into a dark ghost
-            (mix-blend-multiply fades it) or a white box (normal blend). */}
-        <div className="w-full lg:w-[55%] flex justify-center lg:justify-end items-center bg-transparent border-none p-0 shadow-none">
-          <img
-            src="/ChatGPT Image Aug 1, 2026, 10_07_44 PM.png"
-            alt={language === "ar" ? "لابتوب مستر محمد عبد النبي" : "Mr. Mohamed Abdelnaby Laptop Showcase"}
-            className="w-full max-w-2xl h-auto max-h-[280px] sm:max-h-[450px] object-contain mix-blend-multiply dark:mix-blend-normal dark:bg-[#f5efe4] dark:p-3 sm:dark:p-5 dark:rounded-[28px] dark:shadow-[0_20px_60px_rgba(0,0,0,0.5)] dark:ring-1 dark:ring-amber-500/20 bg-transparent border-none outline-none shadow-none"
-          />
-        </div>
+        </motion.div>
       </motion.div>
 
       {/* ── LOCK SCREEN MODAL ── */}

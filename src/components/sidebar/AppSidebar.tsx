@@ -23,6 +23,7 @@ import {
   Moon,
   Monitor,
   Check,
+  Download,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAuth } from "../../contexts/AuthContext";
@@ -42,6 +43,7 @@ import {
   sidebarLabelClass,
 } from "./SidebarItem";
 import { SidebarGroup } from "./SidebarGroup";
+import { Logo } from "../Logo";
 
 interface NavEntry {
   to?: string;
@@ -187,9 +189,9 @@ export function AppSidebar() {
           to="/"
           onClick={onClose}
           aria-label={t("brandName")}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:bg-amber-500/15"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:bg-white"
         >
-          <BookOpen className="h-5 w-5 text-amber-700 dark:text-amber-400" />
+          <Logo size={30} alt={t("brandName")} />
         </Link>
         <div
           className={`min-w-0 transition-opacity duration-200 ${
@@ -260,6 +262,16 @@ export function AppSidebar() {
           ariaLabel="QR Code"
         />
 
+        {/* App download */}
+        <SidebarItem
+          to="/download"
+          onClick={onClose}
+          icon={<Download className="h-5 w-5" />}
+          label={language === "ar" ? "تحميل التطبيق" : "Get the app"}
+          collapsed={collapsed}
+          active={isActive("/download")}
+        />
+
         {/* Theme switcher with upward popover */}
         <div className="relative">
           <SidebarItem
@@ -311,8 +323,8 @@ export function AppSidebar() {
       {/* ── Mobile top bar (< md) ── */}
       <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-amber-200/60 bg-[#FAF7F2]/95 px-4 backdrop-blur dark:border-amber-500/25 dark:bg-[#1a1512]/95 md:hidden">
         <Link to="/" className="flex items-center gap-2" aria-label={t("brandName")}>
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 shadow-sm dark:bg-amber-500/15">
-            <BookOpen className="h-5 w-5 text-amber-700 dark:text-amber-400" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-white">
+            <Logo size={28} alt={t("brandName")} />
           </span>
           <span className="text-base font-bold text-amber-900 dark:text-amber-200">{t("brandName")}</span>
         </Link>

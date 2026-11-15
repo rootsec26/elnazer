@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { ShieldAlert, BookOpen } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
+import { Logo } from "../components/Logo";
 
 interface LoginPageProps {
   onNavigate: (page: string) => void;
@@ -71,8 +72,8 @@ function LoginPage({ onNavigate }: LoginPageProps) {
       {/* Glass card */}
       <div className="bg-card/95 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-2xl rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300 hover:shadow-amber-500/10">
         {/* Logo badge */}
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/25">
-          <BookOpen className="w-8 h-8 text-white" />
+        <div className="mx-auto w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-lg shadow-blue-500/10 flex items-center justify-center">
+          <Logo size={44} alt="Al-Nazir" />
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-foreground tracking-tight text-center mt-4">
