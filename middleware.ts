@@ -5,6 +5,18 @@ export async function middleware(request: Request): Promise<Response | undefined
   const url = new URL(request.url);
   const pathname = url.pathname;
 
+  // Static PWA/TWA files must be served directly without auth or redirects.
+  if (
+    pathname.startsWith("/.well-known/") ||
+    pathname.startsWith("/downloads/") ||
+    pathname === "/offline" ||
+    pathname === "/offline.html" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/manifest.json"
+  ) {
+    return;
+  }
+
   // Parse cookies from request headers
   const cookieHeader = request.headers.get('cookie') || ''
   const cookies: Record<string, string> = {}

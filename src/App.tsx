@@ -46,6 +46,7 @@ const SignUpPage = lazy(() => import("./pages/SignUpPage"));
 const AuthCallbackPage = lazy(() => import("./pages/AuthCallbackPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const NoInternetPage = lazy(() => import("./pages/NoInternetPage"));
+const DownloadPage = lazy(() => import("./pages/DownloadPage"));
 const NewsPage = lazy(() => import("./pages/NewsPage"));
 const SubjectsPage = lazy(() => import("./pages/SubjectsPage"));
 const SubjectSummariesPage = lazy(() => import("./pages/SubjectSummariesPage"));
@@ -260,6 +261,23 @@ function AppContent() {
       >
         <ErrorBoundary>
           <ParentReportPage />
+        </ErrorBoundary>
+      </Suspense>
+    );
+  }
+
+  // Public Android download page — no splash/sidebar/auth gate.
+  if (location.pathname === "/download" || location.pathname.startsWith("/download/")) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#0B1F4B] flex items-center justify-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-400"></div>
+          </div>
+        }
+      >
+        <ErrorBoundary>
+          <DownloadPage />
         </ErrorBoundary>
       </Suspense>
     );

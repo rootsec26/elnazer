@@ -68,6 +68,7 @@ export const supabase: SupabaseClient = createBrowserClient(supabaseUrl, supabas
     maxAge: 60 * 60 * 24 * 365, // 1 year
     path: '/',
     sameSite: 'lax',
+    secure: window.location.protocol === 'https:',
   },
 });
 

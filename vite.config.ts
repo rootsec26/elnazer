@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import viteCompression from 'vite-plugin-compression';
+import { VitePWA } from 'vite-plugin-pwa';
 
 // Production-only plugin: strip data-testid and React debugging attributes from HTML
 function stripTestAttributes() {
@@ -30,6 +31,41 @@ export default defineConfig({
       ext: '.gz',
       threshold: 1024,
       deleteOriginFile: false,
+    }),
+    VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      outDir: 'dist',
+      registerType: 'autoUpdate',
+      injectRegister: 'script-defer',
+      manifest: false,
+      injectManifest: {
+        globPatterns: [
+          'index.html',
+          'offline.html',
+          'manifest.webmanifest',
+          'manifest.json',
+          'assets/**/*.{js,css,woff,woff2,ttf,otf}',
+          'icon-16x16.png',
+          'icon-32x32.png',
+          'icon-192x192.png',
+          'icon-512x512.png',
+          'icon-maskable-192x192.png',
+          'icon-maskable-512x512.png',
+          'apple-touch-icon.png',
+          'favicon.ico',
+          'brand-logo.png',
+          'logo.png',
+        ],
+        globIgnores: [
+          'downloads/**',
+          '.well-known/**',
+          '**/*.apk',
+          '**/*.{mp4,webm,mov,m4v,zip}',
+        ],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+      },
     })
   ],
   build: {

@@ -22,6 +22,8 @@ export const EXCLUDED_ROUTES = [
   "/parent-report",
   "/no-internet",
   "/security-warning",
+  "/download",
+  "/offline",
 ];
 
 export function isExcludedRoute(pathname: string): boolean {

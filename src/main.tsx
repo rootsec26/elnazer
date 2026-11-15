@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import "./lib/performance";
+import { initPwaInstallPrompt } from "./lib/pwaInstall";
 
 // Global error handlers to catch all errors
 window.addEventListener('error', (event) => {
@@ -17,8 +18,10 @@ window.addEventListener('unhandledrejection', (event) => {
   console.error('Unhandled promise rejection:', event.reason);
 });
 
-// Unregister any existing service workers to prevent stale cache issues
-if ("serviceWorker" in navigator) {
+// In development, unregister any stale service workers so HMR stays clean.
+// In production, vite-plugin-pwa injects the registerSW script and /sw.js is
+// generated from src/sw.ts during `vite build`.
+if (import.meta.env.DEV && "serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then((registrations) => {
     for (const registration of registrations) {
       registration.unregister();
@@ -28,6 +31,8 @@ if ("serviceWorker" in navigator) {
     }
   });
 }
+
+initPwaInstallPrompt();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

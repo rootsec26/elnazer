@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.elnazer.app",
+      "sha256_cert_fingerprints": [
+        "EA:21:1D:E2:57:B9:7B:C4:F1:74:0E:D3:AD:72:C1:C6:C0:F1:98:13:66:D4:37:49:EA:DD:00:67:42:1C:99:89"
+      ]
+    }
+  }
+]

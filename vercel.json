@@ -3,6 +3,10 @@
     "buildCommand": "pnpm run build",
     "rewrites": [
         {
+            "source": "/offline",
+            "destination": "/offline.html"
+        },
+        {
             "source": "/(.*)",
             "destination": "/index.html"
         }
@@ -54,6 +58,36 @@
                 {
                     "key": "Cache-Control",
                     "value": "no-cache, no-store, must-revalidate"
+                }
+            ]
+        },
+        {
+            "source": "/.well-known/assetlinks.json",
+            "headers": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                },
+                {
+                    "key": "Cache-Control",
+                    "value": "no-cache, must-revalidate"
+                }
+            ]
+        },
+        {
+            "source": "/downloads/(.*)",
+            "headers": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/vnd.android.package-archive"
+                },
+                {
+                    "key": "Content-Disposition",
+                    "value": "attachment; filename=\"al-nazir.apk\""
+                },
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=0, must-revalidate"
                 }
             ]
         },

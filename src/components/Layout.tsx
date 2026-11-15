@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { AppSidebar } from "./sidebar/AppSidebar";
 import { Footer } from "./Footer";
 import { PWAInstallPrompt } from "./PWAInstallPrompt";
+import { AndroidAppBanner } from "./AndroidAppBanner";
 import { NotificationPrompt } from "./NotificationManager";
 import { FloatingDecor } from "./FloatingDecor";
 import { GlobalAnnouncementBanner } from "./GlobalAnnouncementBanner";
@@ -52,6 +53,7 @@ export function Layout({ children }: LayoutProps) {
             {children}
           </motion.div>
         </main>
+        <AndroidAppBanner />
         <PWAInstallPrompt />
         <NotificationPrompt />
         {isHomePage && <Footer />}

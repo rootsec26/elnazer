@@ -1,0 +1,67 @@
+{
+  "name": "Al-Nazir | منصة الناظر",
+  "short_name": "الناظر",
+  "description": "منصة الناظر لتعلم اللغة الإنجليزية للمرحلة الثانوية",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#306699",
+  "background_color": "#FAF8F5",
+  "orientation": "portrait",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "الملخصات",
+      "short_name": "ملخصات",
+      "description": "عرض أحدث الملخصات",
+      "url": "/?tab=summaries",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "الأخبار",
+      "short_name": "أخبار",
+      "description": "عرض آخر الأخبار والتحديثات",
+      "url": "/?tab=news",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

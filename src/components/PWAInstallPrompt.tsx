@@ -1,77 +1,39 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
+import {
+  getDeferredInstallPrompt,
+  isStandaloneDisplay,
+  promptPwaInstall,
+  subscribePwaInstall,
+} from "../lib/pwaInstall";
 
-interface BeforeInstallPromptEvent extends Event {
-  readonly platforms: ReadonlyArray<string>;
-  readonly userChoice: Promise<{
-    outcome: "accepted" | "dismissed";
-    platform: string;
-  }>;
-  prompt(): Promise<void>;
-}
+const DISMISS_KEY = "pwa-install-dismissed";
 
 export function PWAInstallPrompt() {
-  const { language, t, dir } = useLanguage();
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
-  const [showPrompt, setShowPrompt] = useState(false);
+  const { language } = useLanguage();
+  const [canInstall, setCanInstall] = useState(false);
+  const [dismissed, setDismissed] = useState(
+    () => localStorage.getItem(DISMISS_KEY) === "true"
+  );
 
   useEffect(() => {
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setShowPrompt(true);
-    };
-
-    const handleAppInstalled = () => {
-      setDeferredPrompt(null);
-      setShowPrompt(false);
-    };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-    window.addEventListener("appinstalled", handleAppInstalled);
-
-    // Check if app is already installed
-    if (
-      "standalone" in window.navigator &&
-      (window.navigator as Navigator & { standalone?: boolean }).standalone ===
-        true
-    ) {
-      setShowPrompt(false);
-    }
-
-    return () => {
-      window.removeEventListener(
-        "beforeinstallprompt",
-        handleBeforeInstallPrompt
-      );
-      window.removeEventListener("appinstalled", handleAppInstalled);
-    };
+    const update = () => setCanInstall(!!getDeferredInstallPrompt());
+    update();
+    return subscribePwaInstall(update);
   }, []);
 
   const handleInstallClick = async () => {
-    if (!deferredPrompt) return;
-
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-
-    if (outcome === "accepted") {
-    } else {
-    }
-
-    setDeferredPrompt(null);
-    setShowPrompt(false);
+    await promptPwaInstall();
+    setCanInstall(!!getDeferredInstallPrompt());
   };
 
   const handleDismiss = () => {
-    setShowPrompt(false);
-    // Store dismissal in localStorage to not show again
-    localStorage.setItem("pwa-install-dismissed", "true");
+    setDismissed(true);
+    localStorage.setItem(DISMISS_KEY, "true");
   };
 
-  // Don't show if user already dismissed or if prompt not available
-  if (!showPrompt || localStorage.getItem("pwa-install-dismissed")) {
+  if (!canInstall || dismissed || isStandaloneDisplay()) {
     return null;
   }
 
@@ -97,6 +59,7 @@ export function PWAInstallPrompt() {
           <button
             onClick={handleDismiss}
             className="text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-muted-foreground dark:hover:text-gray-300 p-1"
+            aria-label={language === "ar" ? "إغلاق" : "Close"}
           >
             <X className="w-4 h-4" />
           </button>

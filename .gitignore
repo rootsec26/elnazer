@@ -159,3 +159,11 @@ src/components/AntiCheatShield.tsx
 src/hooks/useSecurityAlerts.ts
 .vercel
 .env*
+
+# Android signing material — never commit keystores or passwords
+*.keystore
+*.jks
+android.keystore
+alnazir.keystore
+*.apk.idsig
+*.ap_
