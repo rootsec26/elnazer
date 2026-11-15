@@ -32,7 +32,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
       }`}
     >
       {/* Animated Message Card */}
-      <div className="relative bg-card/90 dark:bg-card/90 backdrop-blur-md rounded-3xl p-12 border border-slate-100 dark:border-border dark:border-border shadow-2xl shadow-slate-200/60 dark:shadow-black/40 max-w-lg w-full mx-4 animate-fade-in">
+      <div className="relative bg-card/90 dark:bg-card/90 backdrop-blur-md rounded-3xl p-12 border border-slate-100 dark:border-border shadow-2xl shadow-slate-200/60 dark:shadow-black/40 max-w-lg w-full mx-4 animate-fade-in">
 
         {/* Glow effect behind card */}
         <div className="absolute -inset-1 bg-gradient-to-r from-blue-300/40 via-transparent to-amber-300/40 rounded-3xl blur-xl opacity-50 animate-pulse" />
@@ -87,7 +87,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
             <p className="text-xl sm:text-2xl font-black text-amber-500 dark:text-amber-400">
               مع ابن عبدالنبي
             </p>
-            <p className="text-lg sm:text-xl font-bold text-slate-700 dark:text-muted-foreground dark:text-slate-200 mt-1">
+            <p className="text-lg sm:text-xl font-bold text-slate-700 dark:text-slate-200 mt-1">
               ماتخافش من الأجنبي
             </p>
           </div>

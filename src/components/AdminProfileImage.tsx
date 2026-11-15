@@ -125,7 +125,7 @@ export function AdminProfileImage({
       {editable && !isUploading && (
         <button
           onClick={() => inputRef.current?.click()}
-          className="absolute -bottom-1 -right-1 w-6 h-6 bg-brand-gold rounded-full flex items-center justify-center border-2 border-[#0a0a0a] shadow-md z-10 hover:bg-brand-gold-bright transition-colors"
+          className="absolute -bottom-1 -right-1 w-6 h-6 bg-brand-gold rounded-full flex items-center justify-center border-2 border-[#0a0a0a] shadow-md dark:shadow-none z-10 hover:bg-brand-gold-bright transition-colors"
           title="Upload photo"
         >
           <Camera className="w-3 h-3 text-black" />

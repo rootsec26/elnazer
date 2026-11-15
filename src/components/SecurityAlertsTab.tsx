@@ -46,7 +46,7 @@ const ALERT_TYPES: AlertType[] = [
   { value: "all", label: "All Alerts", icon: <Shield className="w-4 h-4" />, color: "text-blue-400" },
   { value: "suspicious_login", label: "Suspicious Login", icon: <AlertTriangle className="w-4 h-4" />, color: "text-amber-400" },
   { value: "brute_force_attack", label: "Brute Force Attack", icon: <ShieldX className="w-4 h-4" />, color: "text-red-400" },
-  { value: "new_device_login", label: "New Device", icon: <Smartphone className="w-4 h-4" />, color: "text-purple-400" },
+  { value: "new_device_login", label: "New Device", icon: <Smartphone className="w-4 h-4" />, color: "text-blue-400" },
   { value: "unusual_location", label: "Unusual Location", icon: <MapPin className="w-4 h-4" />, color: "text-orange-400" },
 ];
 
@@ -164,14 +164,14 @@ export function SecurityAlertsTab() {
       title: "Suspicious Attempts",
       value: stats?.suspicious_logins || 0,
       icon: <AlertTriangle className="w-5 h-5" />,
-      color: "text-amber-600 bg-amber-50 border-amber-200",
+      color: "text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30",
       trend: undefined,
     },
     {
       title: "Brute Force Attacks",
       value: stats?.brute_force_attempts || 0,
       icon: <Lock className="w-5 h-5" />,
-      color: "text-purple-600 bg-purple-50 border-purple-200",
+      color: "text-blue-600 bg-blue-50 dark:bg-blue-500/10 border-blue-200 dark:border-blue-400/30",
       trend: undefined,
     },
   ];
@@ -230,7 +230,7 @@ export function SecurityAlertsTab() {
                   resolved: showResolved || undefined,
                 });
               }}
-              className="appearance-none border border-slate-200 bg-white text-slate-700 px-4 py-2 pr-10 rounded-lg text-sm hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400"
+              className="appearance-none border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 px-4 py-2 pr-10 rounded-lg text-sm hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400"
             >
               {ALERT_TYPES.map((type) => (
                 <option key={type.value} value={type.value}>
@@ -238,7 +238,7 @@ export function SecurityAlertsTab() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           {/* Severity Filter */}
@@ -253,7 +253,7 @@ export function SecurityAlertsTab() {
                   resolved: showResolved || undefined,
                 });
               }}
-              className="appearance-none border border-slate-200 bg-white text-slate-700 px-4 py-2 pr-10 rounded-lg text-sm hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400"
+              className="appearance-none border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 px-4 py-2 pr-10 rounded-lg text-sm hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400"
             >
               {SEVERITY_OPTIONS.map((sev) => (
                 <option key={sev.value} value={sev.value}>
@@ -261,7 +261,7 @@ export function SecurityAlertsTab() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           {/* Show Resolved Toggle */}
@@ -288,7 +288,7 @@ export function SecurityAlertsTab() {
         <div className="flex items-center gap-2">
           {/* Search */}
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute right-3 top-1/2 -translate-y-1/2" />
             <Input
               type="text"
               placeholder="Search alerts..."
@@ -315,13 +315,13 @@ export function SecurityAlertsTab() {
       <div className="space-y-3">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <RefreshCw className="w-8 h-8 text-purple-500 animate-spin" />
+            <RefreshCw className="w-8 h-8 text-blue-500 animate-spin" />
           </div>
         ) : filteredAlerts.length === 0 ? (
           <div className="text-center py-12">
             <ShieldCheck className="w-16 h-16 text-emerald-500 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-slate-800 mb-2">No Security Alerts Found</h3>
-            <p className="text-slate-500">The system is operating normally with no security threats detected</p>
+            <h3 className="text-xl font-semibold text-slate-800 dark:text-slate-100 mb-2">No Security Alerts Found</h3>
+            <p className="text-slate-500 dark:text-slate-400">The system is operating normally with no security threats detected</p>
           </div>
         ) : (
           <AnimatePresence mode="popLayout">
@@ -381,7 +381,7 @@ export function SecurityAlertsTab() {
                           {getSeverityBadge(alert.severity)}
                           <button
                             onClick={() => setExpandedAlert(expandedAlert === alert.id ? null : alert.id)}
-                            className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                            className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.07] text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 transition-colors"
                           >
                             {expandedAlert === alert.id ? (
                               <ChevronUp className="w-4 h-4" />
@@ -393,7 +393,7 @@ export function SecurityAlertsTab() {
                       </div>
 
                       {/* Meta info */}
-                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-400">
+                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-400 dark:text-slate-500">
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {new Date(alert.created_at).toLocaleString("en-US")}
@@ -423,7 +423,7 @@ export function SecurityAlertsTab() {
                               placeholder="Resolution notes..."
                               value={resolutionNotes}
                               onChange={(e) => setResolutionNotes(e.target.value)}
-                              className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 w-48"
+                              className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 w-48"
                             />
                             <button
                               onClick={() => handleResolve(alert.id)}
@@ -436,7 +436,7 @@ export function SecurityAlertsTab() {
                                 setResolvingAlert(null);
                                 setResolutionNotes("");
                               }}
-                              className="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors"
+                              className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.07] text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/[0.10] transition-colors"
                             >
                               <X className="w-4 h-4" />
                             </button>
@@ -466,13 +466,13 @@ export function SecurityAlertsTab() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
                             <h5 className="text-sm font-medium text-zinc-300 mb-2">Additional Details</h5>
-                            <pre className="text-xs text-slate-400 bg-slate-900/50 p-3 rounded-lg overflow-auto max-h-40">
+                            <pre className="text-xs text-slate-400 dark:text-slate-500 bg-slate-900/50 p-3 rounded-lg overflow-auto max-h-40">
                               {JSON.stringify(alert.details, null, 2)}
                             </pre>
                           </div>
                           <div>
                             <h5 className="text-sm font-medium text-zinc-300 mb-2">Device Information</h5>
-                            <pre className="text-xs text-slate-400 bg-slate-900/50 p-3 rounded-lg overflow-auto max-h-40">
+                            <pre className="text-xs text-slate-400 dark:text-slate-500 bg-slate-900/50 p-3 rounded-lg overflow-auto max-h-40">
                               {JSON.stringify(alert.device_info, null, 2)}
                             </pre>
                           </div>

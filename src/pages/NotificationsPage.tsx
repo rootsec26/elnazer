@@ -166,7 +166,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
         <div className="flex items-center gap-4">
           <button
             onClick={onBack}
-            className="p-2 rounded-xl bg-card border border-border text-slate-600 dark:text-muted-foreground hover:border-amber-300 dark:hover:border-amber-500/40 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-400 shadow-sm transition-colors"
+            className="p-2 rounded-xl bg-card border border-border text-slate-600 dark:text-muted-foreground hover:border-amber-300 dark:hover:border-amber-500/40 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-400 shadow-sm dark:shadow-none transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -195,7 +195,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
           )}
           <button
             onClick={() => setShowSettings(true)}
-            className="p-2 rounded-xl bg-card border border-border text-slate-600 dark:text-muted-foreground hover:border-amber-300 dark:hover:border-amber-500/40 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-400 shadow-sm transition-colors"
+            className="p-2 rounded-xl bg-card border border-border text-slate-600 dark:text-muted-foreground hover:border-amber-300 dark:hover:border-amber-500/40 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-400 shadow-sm dark:shadow-none transition-colors"
           >
             <Settings className="w-5 h-5" />
           </button>
@@ -241,12 +241,12 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
       {/* Notifications List */}
       <div className="space-y-3">
         {loading ? (
-          <div className="p-12 text-center bg-card/80 border border-amber-100/80 shadow-sm rounded-3xl">
+          <div className="p-12 text-center bg-card/80 border border-amber-100/80 shadow-sm dark:shadow-none rounded-3xl">
             <div className="w-12 h-12 border-2 border-amber-300 dark:border-amber-500/40 border-t-amber-500 rounded-full animate-spin mx-auto mb-4" />
             <p className="text-muted-foreground">{language === 'ar' ? 'بنحمّل الإشعارات...' : 'Loading notifications...'}</p>
           </div>
         ) : filteredNotifications.length === 0 ? (
-          <div className="p-12 text-center bg-card/80 border border-amber-100/80 shadow-sm rounded-3xl">
+          <div className="p-12 text-center bg-card/80 border border-amber-100/80 shadow-sm dark:shadow-none rounded-3xl">
             <div className="w-20 h-20 bg-amber-50 dark:bg-amber-500/10 border border-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <Bell className="w-10 h-10 text-amber-500 dark:text-amber-400" />
             </div>
@@ -374,7 +374,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-card border border-amber-200/60 dark:border-amber-500/60 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-hidden"
+              className="bg-card border border-amber-200/60 dark:border-amber-500/60 rounded-2xl shadow-2xl dark:shadow-none max-w-md w-full max-h-[90vh] overflow-hidden"
             >
               {/* Header */}
               <div className="flex items-center justify-between p-4 border-b border-amber-100">

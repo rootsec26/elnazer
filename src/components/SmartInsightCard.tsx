@@ -88,32 +88,32 @@ export function SmartInsightCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: 0.5 }}
-      className="w-full bg-gradient-to-r from-purple-50/70 via-indigo-50/40 to-slate-50 dark:from-purple-500/10 dark:via-indigo-500/10 dark:to-transparent border border-purple-100/80 rounded-3xl p-6 mb-8 relative overflow-hidden"
+      className="w-full bg-gradient-to-r from-blue-50/70 via-indigo-50/40 to-slate-50 dark:from-blue-500/10 dark:via-indigo-500/10 dark:to-transparent border border-blue-100/80 rounded-3xl p-6 mb-8 relative overflow-hidden"
     >
       <div className="flex flex-col md:flex-row md:items-center gap-6">
         <div className="flex-1 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-sm shadow-md shadow-purple-500/20">
+            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm shadow-md dark:shadow-none shadow-blue-500/20">
               🧠
             </div>
             <div>
               <h3 className="text-base font-extrabold text-[#1E1B4B] dark:text-slate-100">
                 Smart Insight
               </h3>
-              <p className="text-xs font-semibold text-purple-600/80 dark:text-purple-400/80">
+              <p className="text-xs font-semibold text-blue-600/80 dark:text-blue-400/80">
                 AI-powered learning assistant
               </p>
             </div>
           </div>
 
-          <div className="bg-card/90 border border-purple-100 p-4 rounded-2xl shadow-2xs">
+          <div className="bg-card/90 border border-blue-100 dark:border-blue-400/25 p-4 rounded-2xl shadow-2xs">
             {isThinking ? (
               <div className="flex items-center gap-3 py-3">
                 <div className="flex gap-1">
                   {[0, 1, 2].map((i) => (
                     <motion.div
                       key={i}
-                      className="w-2 h-2 rounded-full bg-purple-400"
+                      className="w-2 h-2 rounded-full bg-blue-400"
                       animate={{ opacity: [0.3, 1, 0.3] }}
                       transition={{
                         duration: 1,
@@ -139,7 +139,7 @@ export function SmartInsightCard({
                     {currentInsight.title}
                   </span>
                   {currentInsight.metric && (
-                    <span className="text-[10px] font-black text-purple-700 dark:text-purple-400 bg-purple-100/70 dark:bg-purple-500/70 border border-purple-200/80 dark:border-purple-500/80 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                    <span className="text-[10px] font-black text-blue-700 dark:text-blue-400 bg-blue-100/70 dark:bg-blue-500/70 border border-blue-200/80 dark:border-blue-500/80 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                       {currentInsight.metric}
                     </span>
                   )}
@@ -153,13 +153,13 @@ export function SmartInsightCard({
                     <span className="text-[11px] font-semibold text-muted-foreground">
                       Unit Progress
                     </span>
-                    <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">
+                    <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400">
                       {progress}%
                     </span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div
-                      className="bg-purple-600 h-full rounded-full transition-all duration-700 ease-out"
+                      className="bg-blue-600 h-full rounded-full transition-all duration-700 ease-out"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -173,7 +173,7 @@ export function SmartInsightCard({
           </div>
         </div>
 
-        <div className="hidden md:flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-purple-100/80 to-indigo-100/60 border border-purple-200/60 dark:border-purple-500/60 shadow-inner">
+        <div className="hidden md:flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-blue-100/80 to-indigo-100/60 border border-blue-200/60 dark:border-blue-500/60 shadow-inner">
           <span className="text-3xl">🧠</span>
         </div>
       </div>

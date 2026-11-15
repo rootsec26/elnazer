@@ -168,16 +168,16 @@ export function NotificationPrompt() {
 
   return (
     <div className="fixed bottom-20 left-3 right-3 sm:left-4 sm:right-4 z-40 md:left-auto md:right-24 md:w-96">
-      <div className="bg-blue-50 dark:bg-blue-500/10 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-500/30 dark:border-blue-800 rounded-lg shadow-lg p-3 sm:p-4">
+      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg shadow-lg dark:shadow-none p-3 sm:p-4">
         <div className="flex items-start space-x-3 rtl:space-x-reverse">
-          <div className="bg-blue-100 dark:bg-blue-500/15 dark:bg-blue-800 p-2 rounded-full">
-            <Bell className="w-5 h-5 text-blue-600 dark:text-blue-400 dark:text-blue-400" />
+          <div className="bg-blue-100 dark:bg-blue-800 p-2 rounded-full">
+            <Bell className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
           <div className="flex-1">
-            <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-300 dark:text-blue-100">
+            <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-100">
               {language === "ar" ? "تفعيل الإشعارات" : "Enable Notifications"}
             </h3>
-            <p className="text-xs text-blue-700 dark:text-blue-400 dark:text-blue-300 mt-1">
+            <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
               {language === "ar"
                 ? "احصل على تنبيه عند وجود ملخصات أو أخبار جديدة"
                 : "Get notified when there are new summaries or news"}
@@ -193,7 +193,7 @@ export function NotificationPrompt() {
           </button>
           <button
             onClick={handleDeny}
-            className="text-blue-600 dark:text-blue-400 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 dark:hover:text-blue-200 text-sm font-medium py-2 px-4"
+            className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 text-sm font-medium py-2 px-4"
           >
             {language === "ar" ? "بعدين" : "Later"}
           </button>
@@ -300,8 +300,8 @@ Or click the bell icon again to try again.`;
   };
 
   const getIconColor = () => {
-    if (permission === "granted") return "text-green-600 dark:text-green-400 dark:text-green-400";
-    if (permission === "denied") return "text-red-500 dark:text-red-400 dark:text-red-400";
+    if (permission === "granted") return "text-green-600 dark:text-green-400";
+    if (permission === "denied") return "text-red-500 dark:text-red-400";
     return "text-gray-400 dark:text-muted-foreground";
   };
 
@@ -378,10 +378,10 @@ export function NotificationSettings() {
 
   if (!isSupported) {
     return (
-      <div className="p-6 bg-amber-500/10 border border-amber-500/30 rounded-xl">
+      <div className="p-6 bg-blue-500/10 border border-blue-400/30 rounded-xl">
         <div className="flex items-center gap-3">
-          <BellOff className="w-6 h-6 text-amber-400 dark:text-amber-300" />
-          <p className="text-amber-400 dark:text-amber-300 font-medium">
+          <BellOff className="w-6 h-6 text-blue-500 dark:text-blue-300" />
+          <p className="text-blue-500 dark:text-blue-300 font-medium">
             {language === "ar"
               ? "متصفحك لا يدعم الإشعارات"
               : "Your browser does not support notifications"}
@@ -400,10 +400,10 @@ export function NotificationSettings() {
           ? 'احصل على تنبيه عند ضيف مواد دراسية جديدة'
           : 'Get notified when new study materials are added',
       icon: FileText,
-      bgColor: 'bg-blue-50/50 dark:bg-blue-500/50',
-      borderColor: 'border-blue-100/60',
+      bgColor: 'bg-blue-50/60 dark:bg-blue-500/10',
+      borderColor: 'border-blue-200/60 dark:border-blue-400/30',
       iconBg: 'bg-blue-100 dark:bg-blue-500/15',
-      iconColor: 'text-blue-600 dark:text-blue-400'
+      iconColor: 'text-blue-600 dark:text-blue-300'
     },
     {
       key: 'newNews' as const,
@@ -413,10 +413,10 @@ export function NotificationSettings() {
           ? 'إعلانات وتحديثات مهمة'
           : 'Important announcements and updates',
       icon: Newspaper,
-      bgColor: 'bg-amber-50/50 dark:bg-amber-500/50',
-      borderColor: 'border-amber-100/60',
-      iconBg: 'bg-amber-100 dark:bg-amber-500/15',
-      iconColor: 'text-amber-600 dark:text-amber-400'
+      bgColor: 'bg-blue-50/60 dark:bg-blue-500/10',
+      borderColor: 'border-blue-200/60 dark:border-blue-400/30',
+      iconBg: 'bg-blue-100 dark:bg-blue-500/15',
+      iconColor: 'text-blue-600 dark:text-blue-300'
     },
     {
       key: 'quizReminders' as const,
@@ -426,10 +426,10 @@ export function NotificationSettings() {
           ? 'تذكيرات بالاختبارات الجاية'
           : 'Reminders for upcoming quizzes and exams',
       icon: Clock,
-      bgColor: 'bg-purple-50/50 dark:bg-purple-500/50',
-      borderColor: 'border-purple-100/60',
-      iconBg: 'bg-purple-100 dark:bg-purple-500/15',
-      iconColor: 'text-purple-600 dark:text-purple-400'
+      bgColor: 'bg-blue-50/60 dark:bg-blue-500/10',
+      borderColor: 'border-blue-200/60 dark:border-blue-400/30',
+      iconBg: 'bg-blue-100 dark:bg-blue-500/15',
+      iconColor: 'text-blue-600 dark:text-blue-300'
     },
     {
       key: 'appeals' as const,
@@ -439,10 +439,10 @@ export function NotificationSettings() {
           ? 'تحديثات حول تذاكر الدعم والتظلّمات'
           : 'Updates on your support tickets and appeals',
       icon: MessageSquare,
-      bgColor: 'bg-emerald-50/50 dark:bg-emerald-500/50',
-      borderColor: 'border-emerald-100/60',
-      iconBg: 'bg-emerald-100 dark:bg-emerald-500/15',
-      iconColor: 'text-emerald-600 dark:text-emerald-400'
+      bgColor: 'bg-blue-50/60 dark:bg-blue-500/10',
+      borderColor: 'border-blue-200/60 dark:border-blue-400/30',
+      iconBg: 'bg-blue-100 dark:bg-blue-500/15',
+      iconColor: 'text-blue-600 dark:text-blue-300'
     },
     {
       key: 'securityAlerts' as const,
@@ -452,10 +452,10 @@ export function NotificationSettings() {
           ? 'إشعارات تسجيل الدخول وتحذيرات الأمان'
           : 'Login notifications and security warnings',
       icon: Shield,
-      bgColor: 'bg-rose-50/50 dark:bg-rose-500/50',
-      borderColor: 'border-rose-100/60',
-      iconBg: 'bg-rose-100 dark:bg-rose-500/15',
-      iconColor: 'text-rose-600 dark:text-rose-400'
+      bgColor: 'bg-blue-50/60 dark:bg-blue-500/10',
+      borderColor: 'border-blue-200/60 dark:border-blue-400/30',
+      iconBg: 'bg-blue-100 dark:bg-blue-500/15',
+      iconColor: 'text-blue-600 dark:text-blue-300'
     },
     {
       key: 'systemUpdates' as const,
@@ -465,19 +465,19 @@ export function NotificationSettings() {
           ? 'ميزات جديدة وتحسينات المنصة'
           : 'New features and platform improvements',
       icon: Zap,
-      bgColor: 'bg-slate-50 dark:bg-muted',
-      borderColor: 'border-border/60',
-      iconBg: 'bg-slate-200 dark:bg-white/10',
-      iconColor: 'text-slate-600 dark:text-muted-foreground'
+      bgColor: 'bg-blue-50/60 dark:bg-blue-500/10',
+      borderColor: 'border-blue-200/60 dark:border-blue-400/30',
+      iconBg: 'bg-blue-100 dark:bg-blue-500/15',
+      iconColor: 'text-blue-600 dark:text-blue-300'
     }
   ];
 
   return (
     <div className="space-y-6">
       {/* Master Toggle */}
-      <div className="flex items-center justify-between p-4 bg-emerald-50/60 dark:bg-emerald-500/60 border border-emerald-100 rounded-xl">
+      <div className="flex items-center justify-between p-4 bg-blue-50/60 dark:bg-blue-500/10 border border-blue-200/70 dark:border-blue-400/30 rounded-xl">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-lg ${permission === 'granted' ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-muted-foreground'} flex items-center justify-center transition-all`}>
+          <div className={`w-10 h-10 rounded-lg ${permission === 'granted' ? 'bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300' : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-muted-foreground'} flex items-center justify-center transition-all`}>
             {permission === 'granted' ? (
               <Bell className="w-5 h-5" />
             ) : (

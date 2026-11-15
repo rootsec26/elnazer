@@ -218,7 +218,7 @@ export default function InstructorDashboard() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center">
-              <Star className="h-8 w-8 text-purple-600" />
+              <Star className="h-8 w-8 text-blue-600" />
               <div className="mr-4">
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
                   Average Rating
@@ -301,7 +301,7 @@ export default function InstructorDashboard() {
           {stats.length === 0 && (
             <Card>
               <CardContent className="text-center py-8">
-                <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <BookOpen className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
                 <p className="text-gray-600 dark:text-gray-400">
                   You haven't created any courses yet
                 </p>

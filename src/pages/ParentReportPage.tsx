@@ -104,7 +104,7 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5 print:break-inside-avoid print:border-slate-300 print:bg-white print:shadow-none">
+    <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:shadow-none dark:border-white/10 dark:bg-white/5 print:break-inside-avoid print:border-slate-300 dark:print:border-white/15 print:bg-white dark:print:bg-[#0B1530] print:shadow-none">
       <div className="mb-4 flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
           {icon}
@@ -133,7 +133,7 @@ function StatRow({
       <span className="flex items-center gap-2">
         <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
           {value}
-          {suffix ? <span className="ms-1 text-xs font-medium text-slate-400">{suffix}</span> : null}
+          {suffix ? <span className="ms-1 text-xs font-medium text-slate-400 dark:text-slate-500">{suffix}</span> : null}
         </span>
         {chip}
       </span>
@@ -291,7 +291,7 @@ export default function ParentReportPage() {
     metric(m, "aura_sessions") + metric(m, "aura_sessions_prev") > 0;
 
   return (
-    <div className="parent-report-root min-h-screen bg-[#F8FAFC] dark:bg-[#0b1220] print:bg-white">
+    <div className="parent-report-root min-h-screen bg-[#F8FAFC] dark:bg-[#0b1220] print:bg-white dark:print:bg-[#0B1530]">
       <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 print:max-w-none print:px-0 print:py-0">
         {/* Header */}
         <header className="mb-6 flex items-center gap-4 print:mb-4">
@@ -299,11 +299,11 @@ export default function ParentReportPage() {
             <img
               src={student.avatar_url}
               alt=""
-              className="h-16 w-16 rounded-2xl object-cover shadow-sm print:h-12 print:w-12"
+              className="h-16 w-16 rounded-2xl object-cover shadow-sm dark:shadow-none print:h-12 print:w-12"
               referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm print:h-12 print:w-12">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm dark:shadow-none print:h-12 print:w-12">
               <User className="h-8 w-8" />
             </div>
           )}
@@ -318,7 +318,7 @@ export default function ParentReportPage() {
           </div>
           <button
             onClick={() => window.print()}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 print:hidden dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm dark:shadow-none transition hover:bg-slate-50 print:hidden dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
           >
             <Printer className="h-4 w-4" />
             {t("parentReport.printBtn")}
@@ -337,7 +337,7 @@ export default function ParentReportPage() {
         )}
 
         {state === "invalid" && (
-          <div className="rounded-2xl border border-slate-100 bg-white p-10 text-center shadow-sm dark:border-white/10 dark:bg-white/5">
+          <div className="rounded-2xl border border-slate-100 bg-white p-10 text-center shadow-sm dark:shadow-none dark:border-white/10 dark:bg-white/5">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-500 dark:bg-rose-500/10">
               <Link2Off className="h-7 w-7" />
             </div>
@@ -348,8 +348,8 @@ export default function ParentReportPage() {
         )}
 
         {state === "network_error" && (
-          <div className="rounded-2xl border border-slate-100 bg-white p-10 text-center shadow-sm dark:border-white/10 dark:bg-white/5">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-500 dark:bg-amber-500/10">
+          <div className="rounded-2xl border border-slate-100 bg-white p-10 text-center shadow-sm dark:shadow-none dark:border-white/10 dark:bg-white/5">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-500 dark:text-amber-300 dark:bg-amber-500/10">
               <WifiOff className="h-7 w-7" />
             </div>
             <p className="mb-5 text-base font-bold text-slate-800 dark:text-slate-100">
@@ -368,14 +368,14 @@ export default function ParentReportPage() {
         {state === "ready" && data && (
           <div className="space-y-4">
             {/* Headline: platform visit days */}
-            <section className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50 p-6 text-center shadow-sm dark:border-blue-500/20 dark:from-blue-500/10 dark:to-indigo-500/10 print:border-slate-300 print:from-white print:to-white print:shadow-none">
+            <section className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50 p-6 text-center shadow-sm dark:shadow-none dark:border-blue-500/20 dark:from-blue-500/10 dark:to-indigo-500/10 print:border-slate-300 dark:print:border-white/15 print:from-white dark:print:from-white/[0.05] print:to-white dark:print:to-white/[0.05] print:shadow-none">
               <p className="mb-1 flex items-center justify-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400">
                 <CalendarDays className="h-4 w-4" />
                 {t("parentReport.visitsTitle")}
               </p>
               <p className="text-5xl font-extrabold text-blue-700 dark:text-blue-400 print:text-4xl">
                 {metric(m, "active_days")}
-                <span className="text-2xl font-bold text-slate-400"> / 7</span>
+                <span className="text-2xl font-bold text-slate-400 dark:text-slate-500"> / 7</span>
               </p>
               <div className="mt-3 flex items-center justify-center gap-3">
                 <DeltaChip
@@ -395,7 +395,7 @@ export default function ParentReportPage() {
             </section>
 
             {!hasAnyWindowedData && (
-              <div className="rounded-2xl border border-slate-100 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-white/5">
+              <div className="rounded-2xl border border-slate-100 bg-white p-8 text-center shadow-sm dark:shadow-none dark:border-white/10 dark:bg-white/5">
                 <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
                   {t("parentReport.emptyBody")}
                 </p>
@@ -491,7 +491,7 @@ export default function ParentReportPage() {
             )}
 
             {/* Cumulative strip — always shown */}
-            <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5 print:break-inside-avoid print:border-slate-300 print:bg-white print:shadow-none">
+            <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:shadow-none dark:border-white/10 dark:bg-white/5 print:break-inside-avoid print:border-slate-300 dark:print:border-white/15 print:bg-white dark:print:bg-[#0B1530] print:shadow-none">
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div>
                   <GraduationCap className="mx-auto mb-1 h-5 w-5 text-indigo-500" />
@@ -501,7 +501,7 @@ export default function ParentReportPage() {
                   <p className="text-xs text-slate-500 dark:text-slate-400">{t("parentReport.level")}</p>
                 </div>
                 <div>
-                  <Award className="mx-auto mb-1 h-5 w-5 text-amber-500" />
+                  <Award className="mx-auto mb-1 h-5 w-5 text-amber-500 dark:text-amber-300" />
                   <p className="text-xl font-extrabold text-slate-800 dark:text-slate-100">
                     {student?.points ?? 0}
                   </p>
@@ -517,7 +517,7 @@ export default function ParentReportPage() {
               </div>
             </section>
 
-            <p className="pb-4 pt-2 text-center text-xs text-slate-400 dark:text-slate-500 print:text-slate-600">
+            <p className="pb-4 pt-2 text-center text-xs text-slate-400 dark:text-slate-500 print:text-slate-600 dark:print:text-slate-400">
               {t("parentReport.footer")}
             </p>
           </div>

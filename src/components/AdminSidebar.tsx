@@ -15,6 +15,7 @@ import {
   Crown,
   ShieldAlert,
   Lock,
+  CalendarClock,
   Menu,
   X,
   Unlock,
@@ -56,6 +57,7 @@ const menuItems: MenuItem[] = [
   { key: "students", label: "Students", icon: Users, roles: ["super_admin", "admin"], section: "users" },
   { key: "enrollments", label: "Payments", icon: CreditCard, roles: ["doctor", "super_admin", "admin"], section: "users" },
   { key: "payment_requests", label: "Payment Requests", icon: CreditCard, roles: ["doctor", "super_admin", "admin"], section: "users" },
+  { key: "bookings", label: "Booking Requests", icon: CalendarClock, roles: ["doctor", "super_admin", "admin"], section: "users" },
   { key: "appeals", label: "Appeals", icon: Flag, roles: [], section: "users" },
   { key: "student_bans", label: "Student Bans", icon: Ban, roles: ["super_admin"], section: "users" },
   { key: "inactive_backlog", label: "Inactive & Backlog Radar", icon: Clock, roles: ["super_admin"], section: "users" },
@@ -102,6 +104,7 @@ const arabicTabLabels: Record<string, string> = {
   students: "الطلاب",
   enrollments: "المدفوعات",
   payment_requests: "طلبات الدفع",
+  bookings: "طلبات الحجز",
   appeals: "الاستئنافات",
   student_bans: "حظر الطلاب",
   inactive_backlog: "رادار غير النشطين والتراكمات",
@@ -155,8 +158,8 @@ export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCours
       {visibleSections.map((section) => (
         <div key={section}>
           <div className="px-3 py-2 flex items-center gap-2">
-            <span className="text-amber-500 text-[6px]">{sectionIcons[section]}</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500">
+            <span className="text-blue-500 dark:text-blue-300 text-[6px]">{sectionIcons[section]}</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-500 dark:text-blue-300">
               {language === "ar" ? arabicSectionLabels[section] ?? sectionLabels[section] : sectionLabels[section]}
             </span>
           </div>
@@ -171,23 +174,23 @@ export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCours
                   onClick={() => handleTabClick(item.key)}
                   className={`group w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all duration-200 relative ${
                     isActive
-                      ? "border-s-4 border-amber-500 bg-amber-50/50 text-amber-700 font-semibold rounded-e-xl"
-                      : "text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-xl"
+                      ? "border-s-4 border-blue-500 bg-blue-50/60 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 font-semibold rounded-e-xl"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-xl"
                   }`}
                 >
                   {/* Icon container */}
                   <div
                     className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-200 ${
                       isActive
-                        ? "bg-amber-100"
-                        : "bg-transparent group-hover:bg-slate-100"
+                        ? "bg-blue-100 dark:bg-blue-500/20"
+                        : "bg-transparent group-hover:bg-slate-100 dark:group-hover:bg-white/[0.08]"
                     }`}
                   >
                     <Icon
                       className={`w-4 h-4 transition-all duration-200 ${
                         isActive
-                          ? "text-amber-600"
-                          : "text-slate-400 group-hover:text-slate-600"
+                          ? "text-blue-600 dark:text-blue-300"
+                          : "text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300"
                       }`}
                     />
                   </div>
@@ -199,7 +202,7 @@ export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCours
 
                   {/* Active arrow indicator */}
                   {isActive && (
-                    <ForwardIcon className="w-3.5 h-3.5 ms-auto text-amber-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                    <ForwardIcon className="w-3.5 h-3.5 ms-auto text-blue-400 dark:text-blue-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
                   )}
                 </button>
               );
@@ -214,7 +217,7 @@ export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCours
       {/* Mobile hamburger trigger */}
       <button
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed top-20 start-4 z-40 p-2.5 bg-white border border-slate-100 shadow-sm rounded-xl text-slate-500 hover:text-purple-600 hover:border-purple-200 transition-all duration-200"
+        className="lg:hidden fixed top-20 start-4 z-40 p-2.5 bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-xl text-slate-500 dark:text-slate-400 hover:text-blue-600 hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-200"
         aria-label={language === "ar" ? "فتح قائمة الإدارة الجانبية" : "Open admin sidebar"}
       >
         <Menu className="w-5 h-5" />
@@ -222,22 +225,22 @@ export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCours
 
       {/* Desktop sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 relative">
-        <div className="sticky top-20 bg-white border border-slate-100 shadow-sm rounded-2xl p-4 max-h-[calc(100vh-8rem)] overflow-y-auto">
+        <div className="sticky top-20 bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-2xl p-4 max-h-[calc(100vh-8rem)] overflow-y-auto">
           {/* Header with purple accent */}
           <div className="flex items-center gap-3 px-3 py-3 mb-1">
-            <div className="w-8 h-8 rounded-lg bg-purple-50 border border-purple-100 flex items-center justify-center">
-              <Layout className="w-4 h-4 text-purple-600" />
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-400/25 flex items-center justify-center">
+              <Layout className="w-4 h-4 text-blue-600" />
             </div>
             <div>
-              <div className="text-sm font-semibold text-slate-800">
+              <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 {language === "ar" ? "لوحة الإدارة" : "Admin Panel"}
               </div>
-              <div className="text-[10px] text-slate-400 tracking-wide">
+              <div className="text-[10px] text-slate-400 dark:text-slate-500 tracking-wide">
                 {language === "ar" ? "التنقل" : "Navigation"}
               </div>
             </div>
           </div>
-          <div className="h-px bg-gradient-to-r from-slate-100 via-slate-200 to-slate-100 mb-1" />
+          <div className="h-px bg-gradient-to-r from-slate-100 via-slate-200 to-slate-100 dark:from-white/10 dark:via-white/15 dark:to-white/10 mb-1" />
           {navContent}
         </div>
       </aside>
@@ -246,20 +249,20 @@ export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCours
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/30 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm dark:bg-black/60"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="fixed top-0 start-0 h-full w-72 bg-white border-e border-slate-100 shadow-2xl z-50 flex flex-col">
-            <div className="flex items-center justify-between p-4 border-b border-slate-100">
-              <span className="flex items-center gap-3 text-sm font-semibold text-slate-800">
-                <div className="w-7 h-7 rounded-lg bg-purple-50 border border-purple-100 flex items-center justify-center">
-                  <Layout className="w-3.5 h-3.5 text-purple-600" />
+          <aside className="fixed top-0 start-0 h-full w-72 bg-white dark:bg-[#0B1530] border-e border-slate-100 dark:border-white/10 shadow-2xl dark:shadow-none z-50 flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-white/10">
+              <span className="flex items-center gap-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-400/25 flex items-center justify-center">
+                  <Layout className="w-3.5 h-3.5 text-blue-600" />
                 </div>
                 {language === "ar" ? "لوحة الإدارة" : "Admin Panel"}
               </span>
               <button
                 onClick={() => setMobileOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-all duration-200"
+                className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.07] transition-all duration-200"
                 aria-label={language === "ar" ? "إغلاق الشريط الجانبي" : "Close sidebar"}
               >
                 <X className="w-5 h-5" />

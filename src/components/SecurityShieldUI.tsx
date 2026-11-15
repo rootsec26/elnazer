@@ -256,7 +256,7 @@ export function SecurityNotification({
           {autoDismiss && (
             <div className="absolute top-0 left-0 right-0 h-1 bg-black/20">
               <motion.div
-                className="h-full bg-white/50"
+                className="h-full bg-white/50 dark:bg-white/[0.06]"
                 initial={{ width: "100%" }}
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 0.05 }}
@@ -303,7 +303,7 @@ export function SecurityNotification({
               {onDismiss && (
                 <button
                   onClick={handleDismiss}
-                  className="flex-shrink-0 p-1.5 rounded-lg hover:bg-white/10 transition-colors text-white/50 hover:text-white"
+                  className="flex-shrink-0 p-1.5 rounded-lg hover:bg-white/10 dark:hover:bg-white/[0.06] transition-colors text-white/50 hover:text-white"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -540,7 +540,7 @@ export function DeviceSecurityCard({
               </span>
             </div>
 
-            <p className="text-xs text-slate-500 mt-2">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
               {language === "ar" ? "آخر نشاط:" : "Last active:"} {lastActive.toLocaleString(language === "ar" ? "ar-EG" : "en-US")}
             </p>
           </div>
@@ -606,7 +606,7 @@ export function SecurityActivityItem({
       case "logout":
         return {
           icon: <X className="w-4 h-4" />,
-          color: "bg-slate-500/20 text-slate-400 border-slate-500/30",
+          color: "bg-slate-500/20 text-slate-400 dark:text-slate-500 border-slate-500/30",
         };
       case "suspicious":
         return {
@@ -643,10 +643,10 @@ export function SecurityActivityItem({
         <div className="flex items-start justify-between">
           <div>
             <h4 className="font-medium text-white">{title}</h4>
-            <p className="text-sm text-slate-400 mt-1">{description}</p>
+            <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">{description}</p>
 
             {(location || device) && (
-              <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
+              <div className="flex items-center gap-3 mt-2 text-xs text-slate-500 dark:text-slate-400">
                 {location && (
                   <span className="flex items-center gap-1">
                     <MapPin className="w-3 h-3" />
@@ -663,7 +663,7 @@ export function SecurityActivityItem({
             )}
           </div>
 
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             {timestamp.toLocaleTimeString("ar-EG", {
               hour: "2-digit",
               minute: "2-digit",

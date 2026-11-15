@@ -185,7 +185,7 @@ export function HeroSection() {
             />
             
             {/* Tablet Frame - Portrait, Glassmorphism */}
-            <div className="relative w-[280px] sm:w-[320px] lg:w-[340px] aspect-[3/4] bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-3 shadow-2xl">
+            <div className="relative w-[280px] sm:w-[320px] lg:w-[340px] aspect-[3/4] bg-white/10 dark:bg-white/[0.06] backdrop-blur-md border border-white/20 rounded-3xl p-3 shadow-2xl dark:shadow-none">
               {/* Screen */}
               <div className="w-full h-full rounded-2xl overflow-hidden relative">
                 <img
@@ -195,13 +195,13 @@ export function HeroSection() {
                 />
                 
                 {/* mr.mido Badge - High Contrast */}
-                <div className="absolute top-4 left-4 bg-cyan-500 text-slate-900 dark:text-foreground px-3 py-1 text-xs rounded-full font-bold shadow-lg">
+                <div className="absolute top-4 left-4 bg-cyan-500 text-slate-900 dark:text-foreground px-3 py-1 text-xs rounded-full font-bold shadow-lg dark:shadow-none">
                   {language === "ar" ? "أ. ميدو" : "mr.mido"}
                 </div>
               </div>
               
               {/* Home Button */}
-              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-12 h-1 bg-white/20 rounded-full" />
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-12 h-1 bg-white/20 dark:bg-white/[0.06] rounded-full" />
             </div>
             
             {/* Speech Bubble - Glassmorphism */}
@@ -209,14 +209,14 @@ export function HeroSection() {
               initial={{ opacity: 0, scale: 0 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.5 }}
-              className="absolute -top-6 -right-6 bg-white/10 backdrop-blur-md rounded-2xl px-4 py-3 shadow-lg border border-white/20"
+              className="absolute -top-6 -right-6 bg-white/10 dark:bg-white/[0.06] backdrop-blur-md rounded-2xl px-4 py-3 shadow-lg dark:shadow-none border border-white/20"
             >
               <div className="flex items-center gap-1.5">
                 <div className="w-2.5 h-2.5 bg-cyan-400 rounded-full" />
                 <div className="w-2.5 h-2.5 bg-blue-400 rounded-full" />
                 <div className="w-2.5 h-2.5 bg-indigo-400 rounded-full" />
               </div>
-              <div className="absolute -bottom-2 left-6 w-4 h-4 bg-white/10 backdrop-blur-md transform rotate-45 border-r border-b border-white/20" />
+              <div className="absolute -bottom-2 left-6 w-4 h-4 bg-white/10 dark:bg-white/[0.06] backdrop-blur-md transform rotate-45 border-r border-b border-white/20" />
             </motion.div>
           </div>
         </motion.div>

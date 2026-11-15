@@ -180,7 +180,7 @@ export const StudentNotebook: React.FC = () => {
       className={`p-4 rounded-xl bg-gradient-to-br ${color} bg-opacity-10 border border-gray-800/50 backdrop-blur-sm`}
     >
       <div className="flex items-center gap-3">
-        <div className="p-2 rounded-lg bg-white/10">{icon}</div>
+        <div className="p-2 rounded-lg bg-white/10 dark:bg-white/[0.06]">{icon}</div>
         <div>
           <p className="text-2xl font-bold text-white">{value}</p>
           <p className="text-xs text-gray-400 dark:text-muted-foreground">{label}</p>
@@ -212,7 +212,7 @@ export const StudentNotebook: React.FC = () => {
                   scale: [1, 1.05, 1]
                 }}
                 transition={{ duration: 4, repeat: Infinity }}
-                className="p-4 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 shadow-xl shadow-amber-500/20"
+                className="p-4 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 shadow-xl dark:shadow-none shadow-amber-500/20"
               >
                 <BookOpen className="w-8 h-8 text-black" />
               </motion.div>

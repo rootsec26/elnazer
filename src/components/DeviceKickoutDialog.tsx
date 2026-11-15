@@ -14,7 +14,7 @@ export function DeviceKickoutDialog({ isOpen, message, onClose }: DeviceKickoutD
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[10000]">
-      <div className="max-w-md w-full bg-gradient-to-br from-amber-900 via-red-900 to-red-950 border border-red-500/30 rounded-2xl p-8 text-center shadow-2xl">
+      <div className="max-w-md w-full bg-gradient-to-br from-amber-900 via-red-900 to-red-950 border border-red-500/30 rounded-2xl p-8 text-center shadow-2xl dark:shadow-none">
         <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse">
           <Smartphone className="w-10 h-10 text-red-400 dark:text-red-300" />
         </div>

@@ -152,14 +152,14 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
   if (success) {
     return (
       <div className="max-w-2xl mx-auto">
-        <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm p-6 sm:p-8 text-center transition-colors">
-          <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-600 dark:text-green-400 dark:text-green-400 mx-auto mb-4" />
-          <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-foreground dark:text-white mb-2">
+        <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-none p-6 sm:p-8 text-center transition-colors">
+          <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-600 dark:text-green-400 mx-auto mb-4" />
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mb-2">
             {language === "ar"
               ? "تم تحديث الملخص بنجاح!"
               : "Summary updated successfully!"}
           </h2>
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-500">
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-500">
             {language === "ar"
               ? "جاري التحويل إلى صفحة الملخص..."
               : "Redirecting to summary page..."}
@@ -171,21 +171,21 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm p-4 sm:p-6 lg:p-8 transition-colors">
+      <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-none p-4 sm:p-6 lg:p-8 transition-colors">
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={() => onNavigate("summary", summaryId)}
-            className="p-2 hover:bg-gray-100 dark:hover:bg-muted dark:hover:bg-gray-700 rounded-full transition-colors"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors"
           >
-            <ArrowRight className="w-6 h-6 text-gray-600 dark:text-muted-foreground dark:text-gray-400" />
+            <ArrowRight className="w-6 h-6 text-gray-600 dark:text-gray-400" />
           </button>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-foreground dark:text-white">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">
             {language === "ar" ? "تعديل الملخص" : "Edit Summary"}
           </h1>
         </div>
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-500/10 dark:bg-red-900/30 border border-red-200 dark:border-red-500/30 dark:border-red-800 text-red-800 dark:text-red-300 dark:text-red-300 rounded-lg p-4 mb-6">
+          <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300 rounded-lg p-4 mb-6">
             {error}
           </div>
         )}
@@ -324,11 +324,11 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               {language === "ar" ? "تحديث ملف PDF (اختياري)" : "Update PDF file (Optional)"}
             </label>
             {currentPdfUrl && !pdfFile && (
-              <div className="mb-2 text-sm text-blue-600 dark:text-blue-400 dark:text-blue-400">
+              <div className="mb-2 text-sm text-blue-600 dark:text-blue-400">
                 {language === "ar"
                   ? "يوجد ملف PDF بالفعل. ارفع ملفاً جديداً لاستبداله."
                   : "A PDF file already exists. Upload a new file to replace it."}
@@ -354,23 +354,23 @@ function EditSummaryPage({ onNavigate }: EditSummaryPageProps) {
               accept=".pdf"
               className="w-full h-32"
             >
-              <div className="flex flex-col items-center justify-center w-full h-full border-2 border-gray-300 dark:border-white/15 dark:border-gray-600 border-dashed rounded-lg bg-gray-50 dark:bg-muted dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-muted dark:hover:bg-gray-600 transition-colors">
+              <div className="flex flex-col items-center justify-center w-full h-full border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                  <Upload className="w-8 h-8 text-gray-500 dark:text-muted-foreground dark:text-gray-400 mb-2" />
+                  <Upload className="w-8 h-8 text-gray-500 dark:text-gray-400 mb-2" />
                   {pdfFile ? (
-                    <p className="text-sm text-gray-700 dark:text-muted-foreground dark:text-gray-300">
+                    <p className="text-sm text-gray-700 dark:text-gray-300">
                       {pdfFile.name}
                     </p>
                   ) : (
                     <>
-                      <p className="mb-2 text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-400">
+                      <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
                         <span className="font-semibold">
                           {language === "ar"
                             ? "انقر أو اسحب لرفع ملف PDF جديد"
                             : "Click or drag to upload a new PDF file"}
                         </span>
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-muted-foreground dark:text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-gray-500">
                         {language === "ar" ? "PDF فقط (حتى 10 ميجابايت)" : "PDF only (up to 10MB)"}
                       </p>
                     </>

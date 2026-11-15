@@ -157,7 +157,7 @@ export function MistakeReviewHub() {
     <div className="bg-white dark:bg-card border border-slate-200/60 dark:border-border shadow-sm shadow-slate-100 dark:shadow-none rounded-2xl p-6">
       <div className="flex items-center gap-4 mb-6">
         <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center shrink-0">
-          <Brain className="w-6 h-6 text-amber-500" />
+          <Brain className="w-6 h-6 text-amber-500 dark:text-amber-300" />
         </div>
         <div className="min-w-0">
           <h2 className="text-xl font-bold text-slate-900 dark:text-foreground">
@@ -169,7 +169,7 @@ export function MistakeReviewHub() {
         </div>
         <button
           onClick={fetchMistakes}
-          className="ml-auto shrink-0 p-2.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+          className="ml-auto shrink-0 p-2.5 rounded-xl text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
           title={language === "ar" ? "تحديث" : "Refresh"}
         >
           <RefreshCw className="w-4 h-4" />

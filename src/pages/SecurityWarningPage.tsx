@@ -11,7 +11,7 @@ export default function SecurityWarningPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-900 via-red-800 to-orange-900 flex items-center justify-center p-4">
       <div className="max-w-md w-full">
-        <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-8 text-center">
+        <div className="bg-white/10 dark:bg-white/[0.06] backdrop-blur-md border border-white/20 rounded-2xl p-8 text-center">
           <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
             <Shield className="w-10 h-10 text-red-400 dark:text-red-300" />
           </div>

@@ -9,18 +9,18 @@ export function HeroBackdrop() {
       <motion.div
         animate={{ x: [0, 30, 0], y: [0, -20, 0], rotate: [0, 4, 0] }}
         transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-24 right-[8%] h-[420px] w-[560px] rounded-[100%] bg-gradient-to-br from-blue-200/50 via-sky-100/40 to-transparent blur-2xl"
+        className="absolute -top-24 right-[8%] h-[420px] w-[560px] rounded-[100%] bg-gradient-to-br from-blue-200/50 via-sky-100/40 to-transparent blur-2xl dark:from-blue-500/15 dark:via-sky-400/10 dark:to-transparent"
       />
       <motion.div
         animate={{ x: [0, -40, 0], y: [0, 30, 0], rotate: [0, -5, 0] }}
         transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        className="absolute -bottom-32 left-[4%] h-[460px] w-[620px] rounded-[100%] bg-gradient-to-tr from-indigo-200/40 via-blue-100/30 to-transparent blur-2xl"
+        className="absolute -bottom-32 left-[4%] h-[460px] w-[620px] rounded-[100%] bg-gradient-to-tr from-indigo-200/40 via-blue-100/30 to-transparent blur-2xl dark:from-indigo-500/15 dark:via-blue-400/10 dark:to-transparent"
       />
-      <div className="absolute top-[30%] left-[45%] h-[300px] w-[300px] rounded-full bg-white/60 blur-3xl" />
+      <div className="absolute top-[30%] left-[45%] h-[300px] w-[300px] rounded-full bg-white/60 blur-3xl dark:bg-blue-400/10" />
 
       {/* Curved swoosh strokes */}
       <svg
-        className="absolute top-[16%] left-[6%] h-[180px] w-[320px] text-blue-300/50"
+        className="absolute top-[16%] left-[6%] h-[180px] w-[320px] text-blue-300/50 dark:text-blue-400/25"
         viewBox="0 0 320 180"
         fill="none"
         aria-hidden
@@ -41,7 +41,7 @@ export function HeroBackdrop() {
         />
       </svg>
       <svg
-        className="absolute bottom-[12%] right-[5%] h-[160px] w-[300px] text-sky-300/40"
+        className="absolute bottom-[12%] right-[5%] h-[160px] w-[300px] text-sky-300/40 dark:text-sky-400/20"
         viewBox="0 0 300 160"
         fill="none"
         aria-hidden

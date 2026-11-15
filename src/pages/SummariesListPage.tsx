@@ -67,10 +67,10 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-foreground dark:text-white mb-4 tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">
           {t("summaries.title")}
         </h1>
-        <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-400 text-lg">
+        <p className="text-slate-600 dark:text-slate-400 text-lg">
           {t("summaries.subtitle")}
         </p>
       </div>
@@ -87,7 +87,7 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
                 placeholder={t("summaries.searchPlaceholder")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
               />
             </div>
           </div>
@@ -97,7 +97,7 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
             <select
               value={selectedLevel}
               onChange={(e) => setSelectedLevel(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 transition-colors"
+              className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors"
             >
               <option value="">
                   {t("summaries.allLevels")}
@@ -115,7 +115,7 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 transition-colors"
+              className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors"
             >
               <option value="">
                   {t("summaries.allSubjects")}
@@ -137,17 +137,17 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
               {t("summaries.activeFilters")}
             </span>
             {searchTerm && (
-              <span className="px-2 py-1 bg-blue-100 dark:bg-blue-500/15 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 dark:text-blue-300 rounded-full text-xs font-medium">
+              <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs font-medium">
                 {t("summaries.searchFilterLabel").replace("{n}", searchTerm)}
               </span>
             )}
             {selectedLevel && (
-              <span className="px-2 py-1 bg-green-100 dark:bg-green-500/15 dark:bg-green-900/30 text-green-700 dark:text-green-400 dark:text-green-300 rounded-full text-xs font-medium">
+              <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-xs font-medium">
                 {selectedLevel}
               </span>
             )}
             {selectedSubject && (
-              <span className="px-2 py-1 bg-purple-100 dark:bg-purple-500/15 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 dark:text-purple-300 rounded-full text-xs font-medium">
+              <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs font-medium">
                 {selectedSubject}
               </span>
             )}
@@ -157,7 +157,7 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
                 setSelectedLevel("");
                 setSelectedSubject("");
               }}
-              className="text-xs text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-400 dark:hover:text-red-400 font-medium ml-1"
+              className="text-xs text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-400 font-medium ml-1"
             >
               {t("summaries.clearAll")}
             </button>
@@ -187,8 +187,8 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
         </div>
       ) : approvedSummaries.length === 0 ? (
         <div className="modern-card p-12 text-center">
-          <BookOpen className="w-20 h-20 text-slate-200 dark:text-slate-200 dark:text-slate-800 mx-auto mb-6" />
-          <h2 className="text-xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-2">
+          <BookOpen className="w-20 h-20 text-slate-200 dark:text-slate-800 mx-auto mb-6" />
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
             {t("summaries.noSummaries")}
           </h2>
           <p className="text-muted-foreground dark:text-slate-400">
@@ -237,18 +237,18 @@ function SummaryListItem({
 
   return (
     <div
-      className="modern-card p-6 cursor-pointer group hover:border-brand-blue/50 hover:shadow-lg transition-all duration-300 flex flex-col"
+      className="modern-card p-6 cursor-pointer group hover:border-brand-blue/50 hover:shadow-lg dark:hover:shadow-none transition-all duration-300 flex flex-col"
       onClick={handleClick}
     >
       {/* Subject badge */}
       <div className="mb-3">
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-500/15 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 dark:border-blue-800">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
           {summary.subject}
         </span>
       </div>
 
       {/* Title */}
-      <h2 className="text-lg font-bold text-slate-900 dark:text-foreground dark:text-white group-hover:text-brand-blue transition-colors line-clamp-2 mb-3">
+      <h2 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-blue transition-colors line-clamp-2 mb-3">
         {summary.title}
       </h2>
 
@@ -267,8 +267,8 @@ function SummaryListItem({
       </div>
 
       {/* Content preview */}
-      <div className="pt-3 border-t border-slate-100 dark:border-border dark:border-slate-800">
-        <p className="text-sm text-slate-600 dark:text-muted-foreground dark:text-slate-400 line-clamp-2 leading-relaxed">
+      <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+        <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
           {summary.content}
         </p>
       </div>

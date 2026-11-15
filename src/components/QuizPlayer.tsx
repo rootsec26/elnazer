@@ -401,7 +401,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
   if (attemptBlocked) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-        <div className="bg-slate-900/95 border border-slate-700/60 rounded-2xl shadow-2xl backdrop-blur-md p-10 text-center max-w-lg w-full animate-in fade-in zoom-in duration-500">
+        <div className="bg-slate-900/95 border border-slate-700/60 rounded-2xl shadow-2xl dark:shadow-none backdrop-blur-md p-10 text-center max-w-lg w-full animate-in fade-in zoom-in duration-500">
           {/* Icon */}
           <div className="w-20 h-20 bg-amber-500/10 border border-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
             <svg className="w-10 h-10 text-amber-400 dark:text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -434,7 +434,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
           <div>
             <button
               onClick={onClose}
-              className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-semibold hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg shadow-indigo-600/25 active:scale-[0.98]"
+              className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-semibold hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg dark:shadow-none shadow-indigo-600/25 active:scale-[0.98]"
             >
               {language === "ar" ? "ارجع لـ الكورس" : "Go Back to Course"}
             </button>
@@ -492,7 +492,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
     if (!canShowResults) {
       return (
-        <div className="bg-slate-900/40 rounded-2xl p-8 text-center border border-slate-800/60 shadow-2xl animate-in fade-in zoom-in duration-500">
+        <div className="bg-slate-900/40 rounded-2xl p-8 text-center border border-slate-800/60 shadow-2xl dark:shadow-none animate-in fade-in zoom-in duration-500">
           <div className="w-24 h-24 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
             <Clock className="w-12 h-12 text-amber-400 dark:text-amber-300" />
           </div>
@@ -540,7 +540,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     const passed = percentage >= 70;
 
     return (
-      <div className="bg-slate-900/40 rounded-2xl p-8 text-center border border-slate-800/60 shadow-2xl animate-in fade-in zoom-in duration-500">
+      <div className="bg-slate-900/40 rounded-2xl p-8 text-center border border-slate-800/60 shadow-2xl dark:shadow-none animate-in fade-in zoom-in duration-500">
         {/* Hero Banner */}
         <div className="mb-8">
           <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold mb-6 ${
@@ -694,7 +694,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
               setIsSubmitting(false);
               finishingRef.current = false;
             }}
-            className="flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg active:scale-[0.98]"
+            className="flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg dark:shadow-none active:scale-[0.98]"
           >
             <RefreshCw className="w-5 h-5" />
             {language === "ar" ? "إعادة الاختبار" : "Retake Quiz"}
@@ -714,7 +714,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
   return (
     <div className="max-w-3xl mx-auto mt-12">
-      <div className="bg-slate-900/40 border border-slate-800/60 rounded-2xl shadow-2xl backdrop-blur-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="bg-slate-900/40 border border-slate-800/60 rounded-2xl shadow-2xl dark:shadow-none backdrop-blur-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
         {/* Sticky Glassmorphic Header */}
         <div className="sticky top-0 z-50 bg-slate-900/60 backdrop-blur-md border-b border-slate-800/80 px-6 py-4 flex items-center justify-between">
           <div className="flex-1 min-w-0">
@@ -744,7 +744,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
             <button
               onClick={() => finishQuiz()}
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-emerald-600 to-green-600 text-white hover:from-emerald-500 hover:to-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-emerald-600/20"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-emerald-600 to-green-600 text-white hover:from-emerald-500 hover:to-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg dark:shadow-none shadow-emerald-600/20"
             >
               {isSubmitting ? (
                 <>
@@ -868,7 +868,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
               <button
                 onClick={handleSubmitAnswer}
                 disabled={selectedOption === null}
-                className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg transform active:scale-[0.98]"
+                className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg dark:shadow-none transform active:scale-[0.98]"
               >
                 {language === "ar" ? "إرسال الإجابة" : "Submit Answer"}
               </button>
@@ -876,7 +876,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
               <button
                 onClick={handleNextQuestion}
                 disabled={isSubmitting}
-                className="flex items-center gap-3 px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg transform active:scale-[0.98]"
+                className="flex items-center gap-3 px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg dark:shadow-none transform active:scale-[0.98]"
               >
                 {isSubmitting ? (
                   <>

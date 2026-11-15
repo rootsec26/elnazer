@@ -27,8 +27,8 @@ export function Layout({ children }: LayoutProps) {
   const isHomePage = location.pathname === "/";
 
   const homeBackground = useMemo(() => {
-    if (isHomePage) return "bg-[#FAF8F5] dark:bg-background dark:bg-background";
-    return "bg-[#fffdf7] dark:bg-background dark:bg-background";
+    if (isHomePage) return "bg-[#FAF8F5] dark:bg-[#050B1A]";
+    return "bg-[#fffdf7] dark:bg-background";
   }, [isHomePage]);
 
   return (

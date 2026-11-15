@@ -74,7 +74,7 @@ function getInactivityLabel(lastSignIn: string | null): { days: number; label: s
 function getInactiveColor(days: number): string {
   if (days >= 60) return "bg-red-50 text-red-600 border-red-200";
   if (days >= 30) return "bg-orange-50 text-orange-600 border-orange-200";
-  if (days >= 14) return "bg-amber-50 text-amber-600 border-amber-200";
+  if (days >= 14) return "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-200 dark:border-amber-500/30";
   return "bg-yellow-50 text-yellow-600 border-yellow-200";
 }
 
@@ -345,8 +345,8 @@ export function InactiveBacklogRadar() {
         <div className="w-20 h-20 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center mb-6">
           <Ban className="w-10 h-10 text-red-400" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-800 mb-2">Access Denied</h2>
-        <p className="text-slate-500 max-w-md">Only Super Administrators can access the Inactive Students & Backlog Radar.</p>
+        <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-2">Access Denied</h2>
+        <p className="text-slate-500 dark:text-slate-400 max-w-md">Only Super Administrators can access the Inactive Students & Backlog Radar.</p>
       </div>
     );
   }
@@ -363,41 +363,41 @@ export function InactiveBacklogRadar() {
           <AlertTriangle className="w-6 h-6 text-red-500" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-800 tracking-tight">Inactive Students & Backlog Radar</h2>
-          <p className="text-sm text-slate-400">Students inactive for &gt;7 days — رادار الطلبة الغائبين والمراكمات</p>
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Inactive Students & Backlog Radar</h2>
+          <p className="text-sm text-slate-400 dark:text-slate-500">Students inactive for &gt;7 days — رادار الطلبة الغائبين والمراكمات</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-100 rounded-xl p-4">
-          <p className="text-xs text-slate-500 mb-1">Inactive Students</p>
+        <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-xl p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Inactive Students</p>
           <p className="text-2xl font-bold text-red-500">{stats.totalInactive}</p>
         </div>
-        <div className="bg-white border border-slate-100 rounded-xl p-4">
-          <p className="text-xs text-slate-500 mb-1">Unwatched Course Videos</p>
-          <p className="text-2xl font-bold text-amber-500">{stats.totalBacklogVideos}</p>
+        <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-xl p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Unwatched Course Videos</p>
+          <p className="text-2xl font-bold text-amber-500 dark:text-amber-300">{stats.totalBacklogVideos}</p>
         </div>
-        <div className="bg-white border border-slate-100 rounded-xl p-4">
-          <p className="text-xs text-slate-500 mb-1">Untouched Free Content</p>
-          <p className="text-2xl font-bold text-purple-500">{stats.totalBacklogFree}</p>
+        <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-xl p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Untouched Free Content</p>
+          <p className="text-2xl font-bold text-blue-500">{stats.totalBacklogFree}</p>
         </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name or email..."
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-700 placeholder:text-slate-400 bg-white hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition-colors"
+            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-colors"
           />
         </div>
         <select
           value={gradeFilter}
           onChange={(e) => setGradeFilter(e.target.value as GradeFilter)}
-          className="px-3 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-700 bg-white hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition-colors"
+          className="px-3 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-colors"
         >
           <option value="">All Grades</option>
           {ACADEMIC_LEVELS.map((level) => (
@@ -407,7 +407,7 @@ export function InactiveBacklogRadar() {
         <select
           value={sortKey}
           onChange={(e) => setSortKey(e.target.value as SortKey)}
-          className="px-3 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-700 bg-white hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition-colors"
+          className="px-3 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-colors"
         >
           <option value="inactivity">Most Inactive First</option>
           <option value="backlog">Highest Backlog First</option>
@@ -415,7 +415,7 @@ export function InactiveBacklogRadar() {
         <button
           onClick={() => { fetchStudents(); }}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-600 bg-white hover:bg-slate-50 transition-all disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-600 dark:text-slate-400 bg-white dark:bg-[#0B1530] hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-all disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -424,7 +424,7 @@ export function InactiveBacklogRadar() {
 
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-purple-200 border-t-purple-600" />
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-200 dark:border-blue-400/30 border-t-blue-600" />
         </div>
       ) : error ? (
         <div className="text-center py-12 text-red-500">
@@ -434,10 +434,10 @@ export function InactiveBacklogRadar() {
       ) : filteredStudents.length === 0 ? (
         <div className="text-center py-20">
           <Users className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-slate-600 mb-2">
+          <h3 className="text-lg font-semibold text-slate-600 dark:text-slate-400 mb-2">
             {searchQuery || gradeFilter ? "No students match your filters" : "All students are active!"}
           </h3>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-400 dark:text-slate-500">
             {searchQuery || gradeFilter ? "Try adjusting your search or filter criteria" : "Every student has logged in within the last 7 days."}
           </p>
         </div>
@@ -452,7 +452,7 @@ export function InactiveBacklogRadar() {
             return (
               <div
                 key={s.user_id}
-                className="bg-white border border-slate-100 rounded-xl overflow-hidden hover:border-slate-200 transition-all"
+                className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-xl overflow-hidden hover:border-slate-200 dark:hover:border-white/10 transition-all"
               >
                 <div
                   className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 cursor-pointer"
@@ -463,8 +463,8 @@ export function InactiveBacklogRadar() {
                       {name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-slate-800 font-semibold text-sm truncate">{name}</p>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-400">
+                      <p className="text-slate-800 dark:text-slate-100 font-semibold text-sm truncate">{name}</p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-400 dark:text-slate-500">
                         <span className="flex items-center gap-1"><Mail className="w-3 h-3" />{s.email || '—'}</span>
                         {s.phone && (
                           <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{s.phone}</span>
@@ -475,7 +475,7 @@ export function InactiveBacklogRadar() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     {s.academic_level && (
-                      <span className="flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-purple-600 bg-purple-50 border border-purple-200 rounded-full">
+                      <span className="flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-blue-600 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-400/30 rounded-full">
                         <GraduationCap className="w-3 h-3" />
                         {s.academic_level}
                       </span>
@@ -487,21 +487,21 @@ export function InactiveBacklogRadar() {
                     </span>
 
                     {backlog.totalUnwatched > 0 && (
-                      <span className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-amber-600 bg-amber-50 border border-amber-200 rounded-full">
+                      <span className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-full">
                         <Film className="w-3 h-3" />
                         {backlog.totalUnwatched} Muraakam
                       </span>
                     )}
 
                     {backlog.totalUntouchedFree > 0 && (
-                      <span className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-purple-600 bg-purple-50 border border-purple-200 rounded-full">
+                      <span className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-blue-600 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-400/30 rounded-full">
                         <BookOpen className="w-3 h-3" />
                         {backlog.totalUntouchedFree} Free
                       </span>
                     )}
                   </div>
 
-                  <button className="text-gray-500 hover:text-gold transition-colors shrink-0">
+                  <button className="text-gray-500 dark:text-gray-400 hover:text-gold transition-colors shrink-0">
                     {backlog.expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </button>
                 </div>
@@ -528,7 +528,7 @@ export function InactiveBacklogRadar() {
                                     <span className="text-sm text-gray-300 truncate">{cb.course_title}</span>
                                   </div>
                                   <div className="flex items-center gap-3 shrink-0">
-                                    <span className="text-xs text-gray-500">{cb.watched_videos}/{cb.total_videos} watched</span>
+                                    <span className="text-xs text-gray-500 dark:text-gray-400">{cb.watched_videos}/{cb.total_videos} watched</span>
                                     {cb.unwatched_videos > 0 && (
                                       <span className="text-xs font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full">
                                         {cb.unwatched_videos} unwatched
@@ -543,7 +543,7 @@ export function InactiveBacklogRadar() {
 
                         {backlog.freeBacklogs.filter((fb) => fb.untouched_items > 0).length > 0 && (
                           <div>
-                            <h4 className="text-xs font-semibold text-purple-400 mb-2 flex items-center gap-1.5">
+                            <h4 className="text-xs font-semibold text-blue-400 mb-2 flex items-center gap-1.5">
                               <BookOpen className="w-3.5 h-3.5" />
                               Free Units Backlog — المراكمات في المحتوى المجاني
                             </h4>
@@ -551,16 +551,16 @@ export function InactiveBacklogRadar() {
                               {backlog.freeBacklogs.filter((fb) => fb.untouched_items > 0).map((fb, i) => (
                                 <div key={i} className="flex items-center justify-between px-3 py-2 bg-white/[0.02] rounded-lg border border-white/[0.06]">
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <Layers className="w-3.5 h-3.5 text-purple-400/70 shrink-0" />
+                                    <Layers className="w-3.5 h-3.5 text-blue-400/70 shrink-0" />
                                     <span className="text-sm text-gray-300 truncate">{fb.unit_name}</span>
                                     {fb.secondary_level && (
-                                      <span className="text-[10px] text-gray-500">({fb.secondary_level})</span>
+                                      <span className="text-[10px] text-gray-500 dark:text-gray-400">({fb.secondary_level})</span>
                                     )}
                                   </div>
                                   <div className="flex items-center gap-3 shrink-0">
-                                    <span className="text-xs text-gray-500">{fb.completed_items}/{fb.total_items} done</span>
+                                    <span className="text-xs text-gray-500 dark:text-gray-400">{fb.completed_items}/{fb.total_items} done</span>
                                     {fb.untouched_items > 0 && (
-                                      <span className="text-xs font-medium text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full">
+                                      <span className="text-xs font-medium text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full">
                                         {fb.untouched_items} untouched
                                       </span>
                                     )}
@@ -574,7 +574,7 @@ export function InactiveBacklogRadar() {
                         {backlog.courseBacklogs.length === 0 && backlog.freeBacklogs.filter((fb) => fb.untouched_items > 0).length === 0 && (
                           <div className="text-center py-4">
                             <CheckCircle className="w-8 h-8 text-green-400/50 mx-auto mb-2" />
-                            <p className="text-sm text-gray-500">No backlog detected for this student.</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">No backlog detected for this student.</p>
                           </div>
                         )}
                       </>

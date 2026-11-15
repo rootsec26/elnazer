@@ -194,17 +194,17 @@ export function SummariesTab({
       {/* Header with title and clear button */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 flex items-center justify-center">
             <BookOpen className="w-5 h-5" />
           </div>
-          <h2 className="text-xl font-bold text-slate-800">
-            Summaries Management <span className="text-purple-600 font-semibold">({filteredSummaries.length} of {summaries.length})</span>
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
+            Summaries Management <span className="text-blue-600 font-semibold">({filteredSummaries.length} of {summaries.length})</span>
           </h2>
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 bg-purple-50 text-purple-600 border border-purple-200 hover:bg-purple-100 px-4 py-2 text-sm font-medium rounded-xl transition-colors"
+            className="flex items-center gap-2 bg-blue-50 dark:bg-blue-500/10 text-blue-600 border border-blue-200 dark:border-blue-400/30 hover:bg-blue-100 dark:hover:bg-blue-500/15 px-4 py-2 text-sm font-medium rounded-xl transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>{language === "ar" ? "إضافة ملخص جديد" : "Add New Summary"}</span>
@@ -220,18 +220,18 @@ export function SummariesTab({
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+      <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
         <div className="flex flex-col lg:flex-row gap-4">
           {/* Search */}
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search by title, content, subject, or contributor name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
               />
             </div>
           </div>
@@ -241,7 +241,7 @@ export function SummariesTab({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
             >
               <option value="all">All Statuses</option>
               <option value="pending">Pending Review</option>
@@ -255,7 +255,7 @@ export function SummariesTab({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
             >
               <option value="date">Sort by Date</option>
               <option value="title">Sort by Title</option>
@@ -266,7 +266,7 @@ export function SummariesTab({
           {/* Sort Order */}
           <button
             onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-            className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm border border-slate-200 text-slate-500 hover:text-purple-600 hover:border-purple-300 hover:bg-purple-50 transition-all duration-200"
+            className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-blue-600 hover:border-blue-300 dark:hover:border-blue-400/40 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-all duration-200"
           >
             {sortOrder === "asc" ? (
               <SortAsc className="w-4 h-4" />
@@ -280,11 +280,11 @@ export function SummariesTab({
       {/* Summaries List */}
       <div className="space-y-3">
         {currentSummaries.length === 0 ? (
-          <div className="bg-slate-50/40 border border-slate-100 rounded-2xl p-12 text-center">
-            <div className="bg-purple-50 text-purple-600 p-6 rounded-full inline-block mb-4 shadow-sm">
+          <div className="bg-slate-50/40 dark:bg-white/[0.04] border border-slate-100 dark:border-white/10 rounded-2xl p-12 text-center">
+            <div className="bg-blue-50 dark:bg-blue-500/10 text-blue-600 p-6 rounded-full inline-block mb-4 shadow-sm dark:shadow-none">
               <BookOpen className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-bold text-slate-800 mb-2">
+            <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">
               {summaries.length === 0
                 ? language === "ar"
                   ? "لا توجد ملخصات بعد"
@@ -293,7 +293,7 @@ export function SummariesTab({
                 ? "لا توجد نتائج"
                 : "No Results"}
             </h3>
-            <p className="text-sm text-slate-400 mb-4">
+            <p className="text-sm text-slate-400 dark:text-slate-500 mb-4">
               {summaries.length === 0
                 ? language === "ar"
                   ? "ابدأ بإضافة أول ملخص من هنا"
@@ -304,7 +304,7 @@ export function SummariesTab({
             </p>
             <button
               onClick={() => setShowAddModal(true)}
-              className="inline-flex items-center gap-2 bg-purple-600 text-white hover:bg-purple-700 px-5 py-2.5 text-sm font-medium rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 px-5 py-2.5 text-sm font-medium rounded-xl transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>{language === "ar" ? "إضافة ملخص جديد" : "Add New Summary"}</span>
@@ -318,36 +318,36 @@ export function SummariesTab({
             return (
             <div
               key={summary.id}
-              className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-purple-200 transition-all duration-200 group"
+              className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-200 group"
             >
               <div className="flex flex-col gap-2 md:flex-row md:justify-between items-start mb-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-base font-semibold text-slate-800">
+                    <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
                       Summary: {summary.title}
                     </h3>
                     {canEdit && onEditSummary && (
                       <button
                         onClick={() => onEditSummary(summary)}
-                        className="text-slate-400 hover:text-purple-600 p-1 rounded transition-colors"
+                        className="text-slate-400 dark:text-slate-500 hover:text-blue-600 p-1 rounded transition-colors"
                         title="Edit Summary"
                       >
                         <Edit size={14} />
                       </button>
                     )}
                   </div>
-                  <p className="text-slate-500 mb-3 text-sm leading-relaxed">
+                  <p className="text-slate-500 dark:text-slate-400 mb-3 text-sm leading-relaxed">
                     {summary.content.length > 200
                       ? `${summary.content.substring(0, 200)}...`
                       : summary.content}
                   </p>
-                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 text-xs text-slate-400">
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 text-xs text-slate-400 dark:text-slate-500">
                     <span>
                       By: {summary.contributor_name || "Unknown User"}
                     </span>
                     <span>Subject: {summary.subject}</span>
                     {summary.avg_rating > 0 && (
-                      <span className="flex items-center gap-1 text-amber-600">
+                      <span className="flex items-center gap-1 text-amber-600 dark:text-amber-300">
                         <Star className="w-3 h-3 fill-amber-400" />
                         {summary.avg_rating} ({summary.reviews_count})
                       </span>
@@ -387,7 +387,7 @@ export function SummariesTab({
 
               <div className="h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent my-2" />
 
-              <div className="flex items-center gap-4 text-xs text-gray-500">
+              <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
                 <span>
                   Submitted:{" "}
                   {formatDate(summary.created_at, language)}
@@ -424,7 +424,7 @@ export function SummariesTab({
         {totalPages > 1 && (
           <div className="glass-premium rounded-xl p-4 border-white/[0.06]">
             <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-400">
+              <div className="text-sm text-gray-400 dark:text-gray-500">
                 Showing {startIndex + 1}-
                 {Math.min(endIndex, filteredSummaries.length)} of{" "}
                 {filteredSummaries.length} summaries
@@ -435,7 +435,7 @@ export function SummariesTab({
                     setCurrentPage((prev) => Math.max(prev - 1, 1))
                   }
                   disabled={currentPage === 1}
-                  className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 hover:text-gold"
+                  className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 dark:text-gray-500 hover:text-gold"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -474,7 +474,7 @@ export function SummariesTab({
                     setCurrentPage((prev) => Math.min(prev + 1, totalPages))
                   }
                   disabled={currentPage === totalPages}
-                  className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 hover:text-gold"
+                  className="p-2 rounded-lg glass-premium border-white/[0.06] hover:border-gold/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-gray-400 dark:text-gray-500 hover:text-gold"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -622,7 +622,7 @@ export function SummariesTab({
                 <button
                   type="submit"
                   disabled={addLoading}
-                  className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
                   {addLoading ? (language === "ar" ? "جاري الإضافة..." : "Adding...") : (language === "ar" ? "إضافة الملخص" : "Add Summary")}
                 </button>

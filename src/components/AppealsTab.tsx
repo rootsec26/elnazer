@@ -139,7 +139,7 @@ export function AppealsTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <RefreshCw className="w-8 h-8 animate-spin text-purple-500" />
+        <RefreshCw className="w-8 h-8 animate-spin text-blue-500" />
       </div>
     );
   }
@@ -148,17 +148,17 @@ export function AppealsTab() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <Flag className="w-6 h-6 text-purple-500" />
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <Flag className="w-6 h-6 text-blue-500" />
             Appeals Management
           </h2>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
             Review and manage student ban appeals
           </p>
         </div>
         <button
           onClick={fetchAppeals}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 rounded-xl hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -166,21 +166,21 @@ export function AppealsTab() {
       </div>
 
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
         <input
           type="text"
           placeholder="Search by student name, email, or appeal reason..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-11 pr-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-700 placeholder:text-slate-400 bg-white hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition-all"
+          className="w-full pl-11 pr-4 py-3 border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-all"
         />
       </div>
 
       {filteredAppeals.length === 0 ? (
-        <div className="text-center py-16 border border-dashed border-slate-200 rounded-2xl">
+        <div className="text-center py-16 border border-dashed border-slate-200 dark:border-white/10 rounded-2xl">
           <Shield className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <p className="text-slate-500 font-medium text-lg">No Pending Appeals</p>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-slate-500 dark:text-slate-400 font-medium text-lg">No Pending Appeals</p>
+          <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
             {appeals.length === 0
               ? "No ban appeals have been submitted yet"
               : "No appeals match your search"}
@@ -193,29 +193,29 @@ export function AppealsTab() {
             return (
               <div
                 key={appeal.id}
-                className="rounded-2xl border border-slate-100 overflow-hidden bg-white"
+                className="rounded-2xl border border-slate-100 dark:border-white/10 overflow-hidden bg-white dark:bg-[#0B1530]"
               >
                 <div className="p-6">
                   <div className="flex flex-col lg:flex-row lg:items-start gap-6">
                     <div className="flex-1 space-y-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-purple-50 flex items-center justify-center shrink-0 border border-purple-100">
-                          <User className="w-6 h-6 text-purple-500" />
+                        <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-400/25">
+                          <User className="w-6 h-6 text-blue-500" />
                         </div>
                         <div>
-                          <h3 className="text-base font-bold text-slate-800">
+                          <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
                             {profile?.full_name || "Unknown Student"}
                           </h3>
                           <div className="flex flex-wrap gap-2 mt-1">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-white/[0.07] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">
                               <Mail className="w-3 h-3" />
                               {profile?.email || "No email"}
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-white/[0.07] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">
                               <Phone className="w-3 h-3" />
                               {profile?.phone || "N/A"}
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-white/[0.07] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">
                               <GraduationCap className="w-3 h-3" />
                               {profile?.academic_level || "N/A"}
                             </span>
@@ -223,12 +223,12 @@ export function AppealsTab() {
                         </div>
                       </div>
 
-                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
-                        <p className="text-xs text-slate-400 mb-1.5 font-medium uppercase tracking-wider">Appeal Reason</p>
-                        <p className="text-sm text-slate-600 leading-relaxed">{appeal.reason}</p>
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/10">
+                        <p className="text-xs text-slate-400 dark:text-slate-500 mb-1.5 font-medium uppercase tracking-wider">Appeal Reason</p>
+                        <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{appeal.reason}</p>
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs text-slate-400">
+                      <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
                         <Clock className="w-3.5 h-3.5" />
                         Submitted: {new Date(appeal.created_at).toLocaleDateString("en-US", {
                           year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"

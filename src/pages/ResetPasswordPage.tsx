@@ -108,15 +108,15 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
 
   return (
     <div className="max-w-md mx-auto">
-      <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm p-8">
+      <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-none p-8">
         <div className="text-center mb-8">
-          <div className="bg-blue-100 dark:bg-blue-500/15 dark:bg-blue-900/50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Lock className="w-8 h-8 text-blue-600 dark:text-blue-400 dark:text-blue-400" />
+          <div className="bg-blue-100 dark:bg-blue-900/50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Lock className="w-8 h-8 text-blue-600 dark:text-blue-400" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-foreground dark:text-white mb-2">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
             {language === "ar" ? "إعادة تعيين كلمة المرور" : "Reset Password"}
           </h1>
-          <p className="text-gray-600 dark:text-muted-foreground dark:text-gray-400">
+          <p className="text-gray-600 dark:text-gray-400">
             {language === "ar" ? "أدخل كلمة مرور جديدة" : "Enter a new password"}
           </p>
         </div>
@@ -138,7 +138,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
             <div>
               <label
                 htmlFor="new-password"
-                className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-gray-300 mb-2"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
                 {language === "ar" ? "كلمة المرور الجديدة" : "New Password"}
               </label>
@@ -151,14 +151,14 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
                   autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full pr-12 pl-4 py-3 border border-gray-300 dark:border-white/15 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-card dark:bg-gray-700 text-gray-900 dark:text-foreground dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                  className="w-full pr-12 pl-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-card dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                   placeholder="••••••••"
                   minLength={6}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3.5 text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-muted-foreground dark:hover:text-gray-300 transition-colors"
+                  className="absolute right-3 top-3.5 text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="w-5 h-5" />
@@ -172,7 +172,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
             <div>
               <label
                 htmlFor="confirm-new-password"
-                className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-gray-300 mb-2"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
                 {language === "ar" ? "تأكيد كلمة المرور" : "Confirm New Password"}
               </label>
@@ -185,14 +185,14 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pr-12 pl-4 py-3 border border-gray-300 dark:border-white/15 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-card dark:bg-gray-700 text-gray-900 dark:text-foreground dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                  className="w-full pr-12 pl-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-card dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                   placeholder="••••••••"
                   minLength={6}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-3.5 text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-muted-foreground dark:hover:text-gray-300 transition-colors"
+                  className="absolute right-3 top-3.5 text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="w-5 h-5" />
@@ -224,7 +224,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
         ) : (
           <div className="text-center py-8">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600 dark:text-muted-foreground dark:text-gray-400">
+            <p className="text-gray-600 dark:text-gray-400">
               {language === "ar" ? "بنتأكد من الرابط..." : "Verifying link..."}
             </p>
           </div>
@@ -233,7 +233,7 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
         <div className="mt-6 text-center">
           <button
             onClick={() => onNavigate("login")}
-            className="flex items-center gap-2 text-sm text-gray-600 dark:text-muted-foreground dark:text-gray-400 hover:text-gray-900 dark:hover:text-foreground dark:hover:text-white mx-auto transition-colors"
+            className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mx-auto transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{language === "ar" ? "ارجع لتسجيل الدخول" : "Back to Login"}</span>

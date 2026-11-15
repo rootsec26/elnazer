@@ -163,7 +163,7 @@ export default function UnitPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="w-full rounded-3xl bg-gradient-to-r from-[#0F0C20] via-[#1A1638] to-[#2D1B4E] text-white p-6 md:p-8 relative overflow-hidden shadow-lg mb-6 border border-purple-900/40"
+          className="w-full rounded-3xl bg-gradient-to-r from-[#0F0C20] via-[#1A1638] to-[#2D1B4E] text-white p-6 md:p-8 relative overflow-hidden shadow-lg dark:shadow-none mb-6 border border-blue-900/40"
         >
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500" />
           <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
@@ -199,9 +199,9 @@ export default function UnitPage() {
               </div>
               {/* Right Side - 3D Illustration Graphic Layout */}
               <div className="hidden md:flex relative items-center justify-center w-72 h-44 pr-4">
-                <div className="absolute w-48 h-48 bg-purple-500/30 rounded-full blur-3xl -z-0 pointer-events-none animate-pulse" />
-                <div className="absolute w-56 h-28 border border-purple-400/20 rounded-full rotate-[-12deg] pointer-events-none" />
-                <div className="absolute left-2 top-6 w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-500 p-0.5 shadow-lg shadow-purple-900/50 flex items-center justify-center text-white text-sm z-10 animate-bounce [animation-duration:3s]">
+                <div className="absolute w-48 h-48 bg-blue-500/30 rounded-full blur-3xl -z-0 pointer-events-none animate-pulse" />
+                <div className="absolute w-56 h-28 border border-blue-400/20 rounded-full rotate-[-12deg] pointer-events-none" />
+                <div className="absolute left-2 top-6 w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 p-0.5 shadow-lg dark:shadow-none shadow-blue-900/50 flex items-center justify-center text-white text-sm z-10 animate-bounce [animation-duration:3s]">
                   💬
                 </div>
                 <div className="relative z-10 flex flex-col items-center justify-center filter drop-shadow-[0_15px_25px_rgba(147,51,234,0.35)] hover:scale-105 transition-transform duration-300">
@@ -211,9 +211,9 @@ export default function UnitPage() {
                       🪶
                     </span>
                   </div>
-                  <div className="w-36 h-4 bg-gradient-to-r from-purple-500/0 via-purple-400/40 to-purple-500/0 rounded-full blur-sm mt-1" />
+                  <div className="w-36 h-4 bg-gradient-to-r from-blue-500/0 via-blue-400/40 to-blue-500/0 rounded-full blur-sm mt-1" />
                 </div>
-                <div className="absolute right-2 top-8 w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-500 to-cyan-400 p-0.5 shadow-lg shadow-cyan-900/50 flex items-center justify-center text-white text-sm z-10 animate-bounce [animation-duration:4s]">
+                <div className="absolute right-2 top-8 w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-500 to-cyan-400 p-0.5 shadow-lg dark:shadow-none shadow-cyan-900/50 flex items-center justify-center text-white text-sm z-10 animate-bounce [animation-duration:4s]">
                   🎯
                 </div>
               </div>
@@ -232,7 +232,7 @@ export default function UnitPage() {
         >
           <button
             onClick={() => setShowAddVideo(true)}
-            className="flex items-center gap-2 bg-purple-50 dark:bg-purple-500/10 hover:bg-purple-100 dark:hover:bg-purple-500/15 text-purple-700 dark:text-purple-400 font-bold text-xs px-5 py-2.5 rounded-2xl border border-purple-200/80 dark:border-purple-500/80 transition-all shadow-2xs cursor-pointer"
+            className="flex items-center gap-2 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 dark:hover:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-bold text-xs px-5 py-2.5 rounded-2xl border border-blue-200/80 dark:border-blue-500/80 transition-all shadow-2xs cursor-pointer"
           >
             <span className="text-sm">🎥</span> {language === "ar" ? "ضيف فيديو" : "Add Video"}
           </button>
@@ -274,7 +274,7 @@ export default function UnitPage() {
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
                   activeTab === tab.key
-                    ? "bg-purple-500/30 text-purple-200 dark:text-purple-300"
+                    ? "bg-blue-500/30 text-blue-200 dark:text-blue-300"
                     : "bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-muted-foreground"
                 }`}
               >
@@ -341,8 +341,8 @@ export default function UnitPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full w-full bg-slate-50/50 dark:bg-muted/50 border-2 border-dashed border-purple-200/80 dark:border-purple-500/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 dark:bg-purple-500/80 text-purple-600 dark:text-purple-400 flex items-center justify-center text-2xl shadow-inner">
+              <div className="col-span-full w-full bg-slate-50/50 dark:bg-muted/50 border-2 border-dashed border-blue-200/80 dark:border-blue-500/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-blue-100/80 dark:bg-blue-500/80 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl shadow-inner">
                   🎥
                 </div>
                 <h4 className="text-base font-extrabold text-[#1E1B4B] dark:text-slate-100">
@@ -383,7 +383,7 @@ export default function UnitPage() {
                   {/* Icon Container */}
                   <div className="h-56 w-full bg-gradient-to-br from-zinc-900 to-zinc-800 relative flex items-center justify-center">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.08)_0%,transparent_70%)]" />
-                    <div className="relative w-24 h-24 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-emerald-500/10">
+                    <div className="relative w-24 h-24 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg dark:shadow-none shadow-emerald-500/10">
                       <FileText className="w-12 h-12 text-emerald-400 dark:text-emerald-300" />
                     </div>
                   </div>
@@ -427,8 +427,8 @@ export default function UnitPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full w-full bg-slate-50/50 dark:bg-muted/50 border-2 border-dashed border-purple-200/80 dark:border-purple-500/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 dark:bg-purple-500/80 text-purple-600 dark:text-purple-400 flex items-center justify-center text-2xl shadow-inner">
+              <div className="col-span-full w-full bg-slate-50/50 dark:bg-muted/50 border-2 border-dashed border-blue-200/80 dark:border-blue-500/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-blue-100/80 dark:bg-blue-500/80 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl shadow-inner">
                   📄
                 </div>
                 <h4 className="text-base font-extrabold text-[#1E1B4B] dark:text-slate-100">
@@ -468,7 +468,7 @@ export default function UnitPage() {
                   >
                   {/* Icon Container */}
                   <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center">
-                    <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-amber-500/10">
+                    <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg dark:shadow-none shadow-amber-500/10">
                       <Award className="w-10 h-10 text-amber-400 dark:text-amber-300" />
                     </div>
                   </div>
@@ -497,7 +497,7 @@ export default function UnitPage() {
                             navigate(`/quiz-exam/${quizId}`);
                           }
                         }}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl font-semibold text-sm shadow-lg shadow-amber-500/10 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl font-semibold text-sm shadow-lg dark:shadow-none shadow-amber-500/10 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                       >
                         <Play className="w-4 h-4" />
                         {language === "ar" ? "ابدأ الاختبار" : "Start Quiz"}
@@ -514,8 +514,8 @@ export default function UnitPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full w-full bg-slate-50/50 dark:bg-muted/50 border-2 border-dashed border-purple-200/80 dark:border-purple-500/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-purple-100/80 dark:bg-purple-500/80 text-purple-600 dark:text-purple-400 flex items-center justify-center text-2xl shadow-inner">
+              <div className="col-span-full w-full bg-slate-50/50 dark:bg-muted/50 border-2 border-dashed border-blue-200/80 dark:border-blue-500/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-blue-100/80 dark:bg-blue-500/80 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl shadow-inner">
                   🏆
                 </div>
                 <h4 className="text-base font-extrabold text-[#1E1B4B] dark:text-slate-100">

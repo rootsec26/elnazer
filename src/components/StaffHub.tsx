@@ -27,7 +27,7 @@ interface StaffMember {
 }
 
 const roleBadgeStyle: Record<string, string> = {
-  super_admin: "bg-purple-500/20 text-purple-300 border-purple-500/40",
+  super_admin: "bg-blue-500/20 text-blue-300 border-blue-500/40",
   admin: "bg-blue-500/20 text-blue-300 border-blue-500/40",
   doctor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
   viewer: "bg-gray-500/20 text-gray-300 border-gray-500/40",
@@ -189,13 +189,13 @@ export function StaffHub() {
             <ShieldAlert className="w-6 h-6 text-gold" />
             Staff Infrastructure
           </h2>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
             Manage administrative personnel and access controls
           </p>
         </div>
         <button
           onClick={loadStaff}
-          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors"
+          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 dark:bg-white/[0.06] border border-white/10 rounded-lg hover:bg-white/10 dark:hover:bg-white/[0.06] transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -206,11 +206,11 @@ export function StaffHub() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="glass-premium rounded-xl p-5 border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-purple-500/10 border border-purple-500/20">
-              <Crown className="w-5 h-5 text-purple-400" />
+            <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20">
+              <Crown className="w-5 h-5 text-blue-400" />
             </div>
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+              <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 Total Super Admins
               </p>
               <p className="text-2xl font-bold text-white mt-0.5">
@@ -225,7 +225,7 @@ export function StaffHub() {
               <Shield className="w-5 h-5 text-blue-400" />
             </div>
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+              <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 Total Admins
               </p>
               <p className="text-2xl font-bold text-white mt-0.5">
@@ -238,13 +238,13 @@ export function StaffHub() {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400" />
         <input
           type="text"
           placeholder="Search by name or email..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-sm text-white placeholder-gray-500 focus:ring-2 focus:ring-gold/40 focus:border-transparent"
+          className="w-full pl-10 pr-4 py-2.5 bg-white/5 dark:bg-white/[0.06] border border-white/10 rounded-lg text-sm text-white placeholder-gray-500 focus:ring-2 focus:ring-gold/40 focus:border-transparent"
         />
       </div>
 
@@ -254,8 +254,8 @@ export function StaffHub() {
           <div className="animate-spin rounded-full h-10 w-10 border-2 border-gold/30 border-t-gold" />
         </div>
       ) : filteredStaff.length === 0 ? (
-        <div className="text-center py-16 text-gray-500">
-          <Users className="w-12 h-12 mx-auto mb-3 text-gray-600" />
+        <div className="text-center py-16 text-gray-500 dark:text-gray-400">
+          <Users className="w-12 h-12 mx-auto mb-3 text-gray-600 dark:text-gray-400" />
           <p className="text-lg font-medium">No staff found</p>
           <p className="text-sm mt-1">
             {searchTerm
@@ -268,21 +268,21 @@ export function StaffHub() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-white/[0.06] bg-white/[0.02]">
-                <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   Name &amp; Email
                 </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   Role
                 </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   <Calendar className="w-3 h-3 inline mr-1" />
                   Registered
                 </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   <Clock className="w-3 h-3 inline mr-1" />
                   Last Login
                 </th>
-                <th className="text-right px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <th className="text-right px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   Actions
                 </th>
               </tr>
@@ -298,14 +298,14 @@ export function StaffHub() {
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-xs font-medium text-gray-300">
+                        <div className="w-8 h-8 rounded-full bg-white/5 dark:bg-white/[0.06] border border-white/10 flex items-center justify-center text-xs font-medium text-gray-300">
                           {getDisplayName(member).charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">
                           <p className="font-medium text-white truncate">
                             {getDisplayName(member)}
                           </p>
-                          <p className="text-xs text-gray-500 truncate">
+                          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                             {member.email}
                           </p>
                         </div>
@@ -322,19 +322,19 @@ export function StaffHub() {
                             member.role.slice(1)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-400 whitespace-nowrap">
+                    <td className="px-4 py-3 text-gray-400 dark:text-gray-500 whitespace-nowrap">
                       {formatDate(member.admin_since)}
                     </td>
-                    <td className="px-4 py-3 text-gray-400 whitespace-nowrap">
+                    <td className="px-4 py-3 text-gray-400 dark:text-gray-500 whitespace-nowrap">
                       {formatDateTime(member.last_sign_in_at)}
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       {isDeveloperEmail(member.email) ? (
-                        <span className="text-xs text-purple-400 italic">
+                        <span className="text-xs text-blue-400 italic">
                           Protected
                         </span>
                       ) : member.role === "super_admin" && isSelf ? (
-                        <span className="text-xs text-gray-600 italic">
+                        <span className="text-xs text-gray-600 dark:text-gray-400 italic">
                           Current session
                         </span>
                       ) : (

@@ -26,9 +26,9 @@ export function AndroidAppBanner() {
 
   return (
     <div className="fixed left-3 right-3 top-20 z-40 sm:left-auto sm:right-24 sm:w-96 md:top-4">
-      <div className="rounded-2xl border border-blue-200 bg-[#0B1F4B]/95 p-4 text-white shadow-2xl backdrop-blur dark:border-blue-400/30">
+      <div className="rounded-2xl border border-blue-200 bg-[#0B1F4B]/95 p-4 text-white shadow-2xl dark:shadow-none backdrop-blur dark:border-blue-400/30">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 dark:bg-white/[0.06]">
             <Download className="h-5 w-5 text-amber-300" />
           </span>
           <div className="min-w-0 flex-1">
@@ -43,7 +43,7 @@ export function AndroidAppBanner() {
             <div className="mt-3 flex items-center gap-2">
               <Link
                 to="/download"
-                className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-[#0B1F4B] transition-colors hover:bg-amber-300"
+                className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-[#0B1F4B] dark:text-[#F1F5FF] transition-colors hover:bg-amber-300"
               >
                 {isAr ? "حمّل التطبيق" : "Download App"}
               </Link>
@@ -53,7 +53,7 @@ export function AndroidAppBanner() {
                   localStorage.setItem(DISMISS_KEY, "true");
                   setVisible(false);
                 }}
-                className="rounded-xl px-3 py-2 text-xs font-bold text-blue-100 transition-colors hover:bg-white/10"
+                className="rounded-xl px-3 py-2 text-xs font-bold text-blue-100 transition-colors hover:bg-white/10 dark:hover:bg-white/[0.06]"
                 aria-label={isAr ? "إغلاق" : "Close"}
               >
                 {isAr ? "لاحقاً" : "Later"}
@@ -66,7 +66,7 @@ export function AndroidAppBanner() {
               localStorage.setItem(DISMISS_KEY, "true");
               setVisible(false);
             }}
-            className="rounded-lg p-1 text-blue-100 transition-colors hover:bg-white/10"
+            className="rounded-lg p-1 text-blue-100 transition-colors hover:bg-white/10 dark:hover:bg-white/[0.06]"
             aria-label={isAr ? "إغلاق" : "Close"}
           >
             <X className="h-4 w-4" />

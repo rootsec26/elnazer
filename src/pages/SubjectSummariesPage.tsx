@@ -195,10 +195,10 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
     <div className="space-y-8">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-foreground dark:text-white mb-4 tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">
           {headerContent.title}
         </h1>
-        <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-400 text-lg">
+        <p className="text-slate-600 dark:text-slate-400 text-lg">
           {headerContent.description}
         </p>
       </div>
@@ -267,14 +267,14 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
               placeholder={language === "ar" ? "دوّر في الملخصات بالعنوان أو المحتوى أو اسم المساهم..." : "Search summaries by title, content, or contributor..."}
               value={summarySearchTerm}
               onChange={(e) => setSummarySearchTerm(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
+              className="w-full pl-12 pr-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
             />
           </div>
 
           {filteredSummaries.length === 0 ? (
             <div className="modern-card p-12 text-center">
-              <FileText className="w-20 h-20 text-slate-200 dark:text-slate-200 dark:text-slate-800 mx-auto mb-6" />
-              <h2 className="text-xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-2">
+              <FileText className="w-20 h-20 text-slate-200 dark:text-slate-800 mx-auto mb-6" />
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
                 {summarySearchTerm
                   ? language === "ar"
                     ? "مفيش ملخصات مطابقة"
@@ -312,7 +312,7 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
                     }}
                   >
                     <div className="flex justify-between items-start mb-4">
-                      <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-foreground dark:text-white group-hover:text-brand-blue transition-colors line-clamp-2 pr-2">
+                      <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-brand-blue transition-colors line-clamp-2 pr-2">
                         {summary.title}
                       </h2>
                       {canEdit && (
@@ -357,8 +357,8 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
                       )}
                     </div>
 
-                    <div className="pt-4 border-t border-slate-100 dark:border-border dark:border-slate-800">
-                      <p className="text-sm text-slate-600 dark:text-muted-foreground dark:text-slate-400 line-clamp-2 leading-relaxed">
+                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+                      <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                         {summary.content}
                       </p>
                     </div>
@@ -411,8 +411,8 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
           </div>
 
           <div className="modern-card p-12 text-center">
-            <Video className="w-20 h-20 text-slate-200 dark:text-slate-200 dark:text-slate-800 mx-auto mb-6" />
-            <h2 className="text-xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-2">
+            <Video className="w-20 h-20 text-slate-200 dark:text-slate-800 mx-auto mb-6" />
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
               {language === "ar" ? "مفيش فيديوهات بعد" : "No Videos Yet"}
             </h2>
             <p className="text-muted-foreground dark:text-slate-400">
@@ -428,8 +428,8 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
         <div className="space-y-4">
           {subjectFiles.length === 0 ? (
             <div className="modern-card p-12 text-center">
-              <FolderOpen className="w-20 h-20 text-slate-200 dark:text-slate-200 dark:text-slate-800 mx-auto mb-6" />
-              <h2 className="text-xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-2">
+              <FolderOpen className="w-20 h-20 text-slate-200 dark:text-slate-800 mx-auto mb-6" />
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
                 {language === "ar" ? "مفيش ملفات بعد" : "No Files Yet"}
               </h2>
               <p className="text-muted-foreground dark:text-slate-400">
@@ -445,10 +445,10 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
                       <FolderOpen className="w-6 h-6 text-brand-blue" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-bold text-slate-900 dark:text-foreground dark:text-white mb-1">
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
                         {file.title}
                       </h3>
-                      <p className="text-sm text-slate-600 dark:text-muted-foreground dark:text-slate-400 mb-4">
+                      <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
                         {file.description}
                       </p>
                       <button
@@ -477,12 +477,12 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
           {quizzesLoading ? (
             <div className="modern-card p-12 text-center">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-4 text-slate-600 dark:text-muted-foreground dark:text-slate-400">{language === "ar" ? "بنحمّل..." : "Loading..."}</p>
+              <p className="mt-4 text-slate-600 dark:text-slate-400">{language === "ar" ? "بنحمّل..." : "Loading..."}</p>
             </div>
           ) : subjectQuizzes.length === 0 ? (
             <div className="modern-card p-12 text-center">
-              <ClipboardList className="w-20 h-20 text-slate-200 dark:text-slate-200 dark:text-slate-800 mx-auto mb-6" />
-              <h2 className="text-xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-2">
+              <ClipboardList className="w-20 h-20 text-slate-200 dark:text-slate-800 mx-auto mb-6" />
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
                 {language === "ar" ? "مفيش اختبارات بعد" : "No Exams Yet"}
               </h2>
               <p className="text-muted-foreground dark:text-slate-400">
@@ -495,7 +495,7 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
                 <div key={quiz.id} className="modern-card p-6">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <h3 className="text-base font-bold text-slate-900 dark:text-foreground dark:text-white mb-1 line-clamp-2">
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1 line-clamp-2">
                         {quiz.title}
                       </h3>
                       <p className="text-xs text-slate-400 dark:text-muted-foreground">

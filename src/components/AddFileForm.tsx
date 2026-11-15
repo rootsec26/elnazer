@@ -66,11 +66,11 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
   };
 
   const inputClass =
-    "w-full bg-slate-50 dark:bg-muted border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 dark:text-foreground placeholder-slate-400 focus:bg-card focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+    "w-full bg-slate-50 dark:bg-muted border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 dark:text-foreground placeholder-slate-400 dark:placeholder-slate-500 focus:bg-card focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-      <div className="bg-card rounded-2xl border border-slate-100 dark:border-border shadow-2xl p-6 sm:p-8 max-w-2xl w-full text-slate-900 dark:text-foreground overflow-hidden">
+      <div className="bg-card rounded-2xl border border-slate-100 dark:border-border shadow-2xl dark:shadow-none p-6 sm:p-8 max-w-2xl w-full text-slate-900 dark:text-foreground overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-slate-900 dark:text-foreground flex items-center gap-2">
@@ -152,7 +152,7 @@ export default function AddFileForm({ unitId, courseId, onClose, onSuccess }: Ad
             <button
               type="submit"
               disabled={loading || !title.trim() || !fileUrl.trim()}
-              className="flex-1 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md dark:shadow-none transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? (
                 <>

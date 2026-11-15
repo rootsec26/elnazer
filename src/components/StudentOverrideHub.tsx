@@ -161,21 +161,21 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="p-2.5 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 border border-purple-500/20">
-          <Smartphone className="w-5 h-5 text-purple-400" />
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 border border-blue-500/20">
+          <Smartphone className="w-5 h-5 text-blue-400" />
         </div>
         <div>
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             Student Override Hub
           </h2>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-400 dark:text-gray-500">
             Override privileges for students — quiz resets, course access, device unlocks
           </p>
         </div>
       </div>
 
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400" />
         <input
           type="text"
           value={searchQuery}
@@ -197,10 +197,10 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
             <button
               key={s.user_id}
               onClick={() => { setSelectedStudent(s); setStudents([]); setSearchQuery(""); }}
-              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition-colors text-left border-b border-gray-800 last:border-0"
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 dark:hover:bg-white/[0.06] transition-colors text-left border-b border-gray-800 last:border-0"
             >
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500/30 to-blue-500/30 flex items-center justify-center border border-purple-500/30 shrink-0">
-                <span className="text-xs font-bold text-purple-300">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500/30 to-blue-500/30 flex items-center justify-center border border-blue-500/30 shrink-0">
+                <span className="text-xs font-bold text-blue-300">
                   {s.first_name.charAt(0)}{s.last_name.charAt(0)}
                 </span>
               </div>
@@ -208,7 +208,7 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
                 <div className="font-medium text-white text-sm truncate">
                   {s.first_name} {s.last_name}
                 </div>
-                <div className="text-xs text-gray-500 truncate">{s.email}</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400 truncate">{s.email}</div>
               </div>
               {s.academic_level && (
                 <span className="px-2 py-0.5 bg-blue-500/10 text-blue-300 rounded text-[10px] font-medium border border-blue-500/20 shrink-0">
@@ -222,11 +222,11 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
 
       {/* Selected student */}
       {selectedStudent && (
-        <div className="bg-[#111111] border border-purple-500/30 rounded-xl p-4">
+        <div className="bg-[#111111] border border-blue-500/30 rounded-xl p-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/30 to-blue-500/30 flex items-center justify-center border border-purple-500/30">
-                <span className="text-sm font-bold text-purple-300">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500/30 to-blue-500/30 flex items-center justify-center border border-blue-500/30">
+                <span className="text-sm font-bold text-blue-300">
                   {selectedStudent.first_name.charAt(0)}{selectedStudent.last_name.charAt(0)}
                 </span>
               </div>
@@ -234,12 +234,12 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
                 <div className="font-medium text-white">
                   {selectedStudent.first_name} {selectedStudent.last_name}
                 </div>
-                <div className="text-xs text-gray-500">{selectedStudent.email}</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{selectedStudent.email}</div>
               </div>
             </div>
             <button
               onClick={() => setSelectedStudent(null)}
-              className="p-1.5 text-gray-500 hover:text-red-400 transition-colors rounded-lg hover:bg-red-500/10"
+              className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-red-400 transition-colors rounded-lg hover:bg-red-500/10"
             >
               <X className="w-4 h-4" />
             </button>
@@ -262,12 +262,12 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
           )}
 
           {isDeveloperEmail(selectedStudent.email) ? (
-            <div className="flex flex-col items-center justify-center p-6 rounded-xl bg-[#0a0a0a] border border-purple-500/20 text-center">
-              <div className="p-3 rounded-full bg-purple-500/10 mb-3">
-                <Lock className="w-6 h-6 text-purple-400" />
+            <div className="flex flex-col items-center justify-center p-6 rounded-xl bg-[#0a0a0a] border border-blue-500/20 text-center">
+              <div className="p-3 rounded-full bg-blue-500/10 mb-3">
+                <Lock className="w-6 h-6 text-blue-400" />
               </div>
               <p className="text-sm font-medium text-white">Developer Account — Protected</p>
-              <p className="text-xs text-gray-500 mt-1">Override actions are disabled for the developer account.</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Override actions are disabled for the developer account.</p>
             </div>
           ) : (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -282,7 +282,7 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
               </div>
               <div className="text-center">
                 <div className="text-sm font-medium text-white">Reset Quiz Attempts</div>
-                <div className="text-[10px] text-gray-500 mt-0.5">Clears all quiz attempt records</div>
+                <div className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">Clears all quiz attempt records</div>
               </div>
               {processingAction === "quiz" && (
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-amber-500" />
@@ -300,7 +300,7 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
               </div>
               <div className="text-center">
                 <div className="text-sm font-medium text-white">Grant Course Access</div>
-                <div className="text-[10px] text-gray-500 mt-0.5">Enroll in all published courses</div>
+                <div className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">Enroll in all published courses</div>
               </div>
               {processingAction === "course" && (
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500" />
@@ -318,7 +318,7 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
               </div>
               <div className="text-center">
                 <div className="text-sm font-medium text-white">Clear Device Lock</div>
-                <div className="text-[10px] text-gray-500 mt-0.5">Remove device session restrictions</div>
+                <div className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">Remove device session restrictions</div>
               </div>
               {processingAction === "device" && (
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-500" />
@@ -331,9 +331,9 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
 
       {!selectedStudent && students.length === 0 && !loading && (
         <div className="text-center py-12">
-          <Smartphone className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">Search for a student to manage their privileges</p>
-          <p className="text-gray-600 text-xs mt-1">Type at least 2 characters to search</p>
+          <Smartphone className="w-12 h-12 text-gray-600 dark:text-gray-400 mx-auto mb-3" />
+          <p className="text-gray-500 dark:text-gray-400 text-sm">Search for a student to manage their privileges</p>
+          <p className="text-gray-600 dark:text-gray-400 text-xs mt-1">Type at least 2 characters to search</p>
         </div>
       )}
     </div>

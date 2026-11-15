@@ -109,7 +109,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-50">
-      <div className="bg-[#18181b] border border-neutral-800 rounded-2xl p-6 w-full max-w-md shadow-2xl shadow-black/50">
+      <div className="bg-[#18181b] border border-neutral-800 rounded-2xl p-6 w-full max-w-md shadow-2xl dark:shadow-none shadow-black/50">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">

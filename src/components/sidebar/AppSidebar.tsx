@@ -58,7 +58,7 @@ function TeacherRailItem({ collapsed, data, loading, onOpen }: { collapsed: bool
   const { t } = useLanguage();
 
   if (loading) {
-    return <div className="mx-1 my-1 h-12 animate-pulse rounded-xl bg-amber-100/70 dark:bg-amber-500/10" aria-hidden="true" />;
+    return <div className="mx-1 my-1 h-12 animate-pulse rounded-xl bg-blue-50/70 dark:bg-blue-500/10" aria-hidden="true" />;
   }
   if (!data) return null;
 
@@ -67,12 +67,12 @@ function TeacherRailItem({ collapsed, data, loading, onOpen }: { collapsed: bool
       type="button"
       onClick={onOpen}
       aria-label={t("teacher.widgetAria")}
-      className={`${SIDEBAR_ROW_CLASS} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60`}
+      className={`${SIDEBAR_ROW_CLASS} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50`}
     >
       <SidebarRowBackground collapsed={collapsed} />
       <span className="relative h-9 w-9 shrink-0">
         <TeacherAvatar photo={data.photo} name={data.name} />
-        <span className="absolute -bottom-1 -left-1 rounded-full ring-2 ring-[#FAF7F2] dark:ring-[#1a1512]">
+        <span className="absolute -bottom-1 -left-1 rounded-full ring-2 ring-[#FAF7F2] dark:ring-[#0B1530]">
           <VerifiedSeal className="h-4 w-4" />
         </span>
       </span>
@@ -189,7 +189,7 @@ export function AppSidebar() {
           to="/"
           onClick={onClose}
           aria-label={t("brandName")}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:bg-white"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:bg-white"
         >
           <Logo size={30} alt={t("brandName")} />
         </Link>
@@ -200,7 +200,7 @@ export function AppSidebar() {
               : "opacity-100"
           }`}
         >
-          <div className="truncate text-sm font-bold text-amber-900 dark:text-amber-200">{t("brandName")}</div>
+          <div className="truncate text-sm font-bold text-blue-900 dark:text-blue-200">{t("brandName")}</div>
           <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {t("brandTagline")}
           </div>
@@ -210,7 +210,7 @@ export function AppSidebar() {
             type="button"
             onClick={onClose}
             aria-label={t("aria.closeMenu")}
-            className="ms-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-amber-100 hover:text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-slate-400 dark:hover:bg-amber-500/10 dark:hover:text-amber-300"
+            className="ms-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:text-slate-400 dark:hover:bg-blue-500/10 dark:hover:text-blue-300"
           >
             <X className="h-4 w-4" />
           </button>
@@ -238,9 +238,9 @@ export function AppSidebar() {
       </nav>
 
       {/* Pinned bottom section */}
-      <div className="shrink-0 space-y-1 border-t border-amber-200/60 py-3 dark:border-amber-500/25">
+      <div className="shrink-0 space-y-1 border-t border-slate-200/70 py-3 dark:border-white/10">
         <TeacherRailItem collapsed={collapsed} data={teacher} loading={teacherLoading} onOpen={() => setTeacherOpen(true)} />
-        <div className="mx-3 my-1 h-px bg-amber-200/60 dark:bg-amber-500/20" aria-hidden="true" />
+        <div className="mx-3 my-1 h-px bg-slate-200/70 dark:bg-blue-500/20" aria-hidden="true" />
 
         {/* Notifications */}
         <div className={SIDEBAR_ROW_CLASS}>
@@ -285,7 +285,7 @@ export function AppSidebar() {
           {themeOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setThemeOpen(false)} aria-hidden="true" />
-              <div className="absolute bottom-full start-2 z-50 mb-2 w-44 rounded-xl border border-amber-200/70 bg-[#FFFDF8] p-1.5 shadow-xl dark:border-amber-500/25 dark:bg-[#241d16]">
+              <div className="absolute bottom-full start-2 z-50 mb-2 w-44 rounded-xl border border-slate-200/70 bg-[#FFFDF8] p-1.5 shadow-xl dark:border-white/10 dark:bg-[#0A1226]">
                 {themeOptions.map((opt) => (
                   <button
                     key={opt.value}
@@ -294,11 +294,11 @@ export function AppSidebar() {
                       setTheme(opt.value);
                       setThemeOpen(false);
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-amber-50 dark:text-slate-300 dark:hover:bg-amber-500/10"
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-blue-50/60 dark:text-slate-300 dark:hover:bg-blue-500/10"
                   >
-                    <opt.icon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    <opt.icon className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     <span className="flex-1 text-start">{opt.label}</span>
-                    {theme === opt.value && <Check className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
+                    {theme === opt.value && <Check className="h-4 w-4 text-blue-600 dark:text-blue-400" />}
                   </button>
                 ))}
               </div>
@@ -321,18 +321,18 @@ export function AppSidebar() {
   return (
     <>
       {/* ── Mobile top bar (< md) ── */}
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-amber-200/60 bg-[#FAF7F2]/95 px-4 backdrop-blur dark:border-amber-500/25 dark:bg-[#1a1512]/95 md:hidden">
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-slate-200/70 bg-[#F5F8FF]/95 px-4 backdrop-blur dark:border-white/10 dark:bg-[#0B1530]/95 md:hidden">
         <Link to="/" className="flex items-center gap-2" aria-label={t("brandName")}>
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-white">
             <Logo size={28} alt={t("brandName")} />
           </span>
-          <span className="text-base font-bold text-amber-900 dark:text-amber-200">{t("brandName")}</span>
+          <span className="text-base font-bold text-blue-900 dark:text-blue-200">{t("brandName")}</span>
         </Link>
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label={t("aria.navMenu")}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/70 text-slate-600 transition-colors hover:bg-amber-50 hover:text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:border-amber-500/25 dark:text-slate-300 dark:hover:bg-amber-500/10 dark:hover:text-amber-300"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/70 text-slate-600 transition-colors hover:bg-blue-50/60 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-blue-500/10 dark:hover:text-blue-300"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -347,7 +347,7 @@ export function AppSidebar() {
         {/* Animated panel background */}
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 right-0 w-[68px] border-l border-amber-200/70 bg-[#FAF7F2] shadow-[0_0_30px_rgba(120,72,10,0.10)] transition-[width] duration-200 ease-out group-hover/rail:w-[250px] group-focus-within/rail:w-[250px] motion-reduce:transition-none dark:border-amber-500/25 dark:bg-[#1a1512] dark:shadow-black/40"
+          className="absolute inset-y-0 right-0 w-[68px] border-l border-slate-200/70 bg-[#F5F8FF] shadow-[0_0_30px_rgba(37,99,235,0.08)] transition-[width] duration-200 ease-out group-hover/rail:w-[250px] group-focus-within/rail:w-[250px] motion-reduce:transition-none dark:border-white/10 dark:bg-[#0B1530] dark:shadow-black/40"
         />
         {/* Fixed-width content strip, clipped by the panel width */}
         <div className="absolute inset-y-0 right-0 flex w-[68px] flex-col overflow-hidden transition-[width] duration-200 ease-out group-hover/rail:w-[250px] group-focus-within/rail:w-[250px] motion-reduce:transition-none">
@@ -365,7 +365,7 @@ export function AppSidebar() {
         />
         <aside
           dir={dir}
-          className={`absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-amber-200/60 bg-[#FAF7F2] shadow-2xl transition-[right,visibility] duration-300 ease-out motion-reduce:transition-none dark:border-amber-500/25 dark:bg-[#1a1512] ${
+          className={`absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-slate-200/70 bg-[#F5F8FF] shadow-2xl transition-[right,visibility] duration-300 ease-out motion-reduce:transition-none dark:border-white/10 dark:bg-[#0B1530] ${
             mobileOpen ? "visible right-0" : "invisible -right-72"
           }`}
         >

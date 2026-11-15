@@ -616,7 +616,7 @@ export function SuperAdminControlPanel() {
           <Shield className="w-10 h-10 text-red-400" />
         </div>
         <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-        <p className="text-gray-400 max-w-md">
+        <p className="text-gray-400 dark:text-gray-500 max-w-md">
           This panel is restricted to Super Administrators only. Regular staff and admins cannot access these controls.
         </p>
       </div>
@@ -634,10 +634,10 @@ export function SuperAdminControlPanel() {
         </div>
         <div className="text-left">
           <h3 className="text-base font-semibold text-white group-hover:text-gold transition-colors">{title}</h3>
-          <p className="text-xs text-gray-500">{subtitle}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{subtitle}</p>
         </div>
       </div>
-      <div className="text-gray-500 group-hover:text-gold transition-colors">
+      <div className="text-gray-500 dark:text-gray-400 group-hover:text-gold transition-colors">
         {expandedSections[key] ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
       </div>
     </button>
@@ -652,7 +652,7 @@ export function SuperAdminControlPanel() {
         </div>
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">Super Admin Master Control Panel</h2>
-          <p className="text-sm text-gray-400">High-impact database utilities and granular student control</p>
+          <p className="text-sm text-gray-400 dark:text-gray-500">High-impact database utilities and granular student control</p>
         </div>
       </div>
 
@@ -669,14 +669,14 @@ export function SuperAdminControlPanel() {
           {/* Search */}
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                 placeholder="Search by name, email, or UUID..."
-                className="bg-white text-slate-900 placeholder:text-slate-400 border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pl-10 font-medium shadow-sm w-full text-sm"
+                className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pl-10 font-medium shadow-sm dark:shadow-none w-full text-sm"
               />
             </div>
             <button
@@ -706,11 +706,11 @@ export function SuperAdminControlPanel() {
                       {selectedStudent.full_name || "Unnamed Student"}
                     </h4>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-sm">
-                      <span className="flex items-center gap-1.5 text-gray-400">
+                      <span className="flex items-center gap-1.5 text-gray-400 dark:text-gray-500">
                         <Mail className="w-3.5 h-3.5" />
                         {selectedStudent.email || "No email"}
                       </span>
-                      <span className="flex items-center gap-1.5 text-gray-400">
+                      <span className="flex items-center gap-1.5 text-gray-400 dark:text-gray-500">
                         <Fingerprint className="w-3.5 h-3.5" />
                         <span className="font-mono text-xs">{selectedStudent.id}</span>
                       </span>
@@ -729,10 +729,10 @@ export function SuperAdminControlPanel() {
                 <h4 className="text-sm font-semibold text-gray-300 mb-2 flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-gold" />
                   Enrolled Courses
-                  {enrollLoading && <RefreshCw className="w-3 h-3 animate-spin text-gray-500" />}
+                  {enrollLoading && <RefreshCw className="w-3 h-3 animate-spin text-gray-500 dark:text-gray-400" />}
                 </h4>
                 {enrollments.length === 0 && !enrollLoading ? (
-                  <p className="text-sm text-gray-500 py-2">No active course enrollments found.</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 py-2">No active course enrollments found.</p>
                 ) : (
                   <div className="space-y-1.5 max-h-48 overflow-y-auto">
                     {enrollments.map((enr) => {
@@ -792,13 +792,13 @@ export function SuperAdminControlPanel() {
                   <Film className="w-4 h-4 text-gold" />
                   Video Activity Log
                   {showFreeContent ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                  {progressLoading && <RefreshCw className="w-3 h-3 animate-spin text-gray-500" />}
-                  <span className="text-xs text-gray-500 font-normal">({videoProgress.length} entries)</span>
+                  {progressLoading && <RefreshCw className="w-3 h-3 animate-spin text-gray-500 dark:text-gray-400" />}
+                  <span className="text-xs text-gray-500 dark:text-gray-400 font-normal">({videoProgress.length} entries)</span>
                 </button>
                 {showFreeContent && (
                   <>
                     {videoProgress.length === 0 && !progressLoading ? (
-                      <p className="text-sm text-gray-500 py-2">No video activity found for this student.</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400 py-2">No video activity found for this student.</p>
                     ) : (
                       <div className="space-y-1.5 max-h-60 overflow-y-auto">
                         {videoProgress.map((vp) => {
@@ -818,7 +818,7 @@ export function SuperAdminControlPanel() {
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0 flex-1">
-                                <Film className="w-3.5 h-3.5 text-gray-500 shrink-0" />
+                                <Film className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
                                 <span className="text-gray-300 truncate">{vp.title}</span>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   <div className="w-16 h-1.5 bg-white/[0.08] rounded-full overflow-hidden">
@@ -829,10 +829,10 @@ export function SuperAdminControlPanel() {
                                       style={{ width: `${Math.min(progressPct, 100)}%` }}
                                     />
                                   </div>
-                                  <span className="text-xs text-gray-500">{progressPct}%</span>
+                                  <span className="text-xs text-gray-500 dark:text-gray-400">{progressPct}%</span>
                                 </div>
                                 {vp.last_watched_at && (
-                                  <span className="text-[10px] text-gray-600 shrink-0">
+                                  <span className="text-[10px] text-gray-600 dark:text-gray-400 shrink-0">
                                     {new Date(vp.last_watched_at).toLocaleDateString()}
                                   </span>
                                 )}
@@ -875,12 +875,12 @@ export function SuperAdminControlPanel() {
       {expandedSections.grant && (
         <div className="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-4 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.4)] space-y-4">
           {!selectedStudent ? (
-            <p className="text-sm text-gray-500 text-center py-4">
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
               Search and select a student in the Student Inspector section first.
             </p>
           ) : (
             <>
-              <div className="flex items-center gap-3 text-sm text-gray-400 mb-2">
+              <div className="flex items-center gap-3 text-sm text-gray-400 dark:text-gray-500 mb-2">
                 <User className="w-4 h-4 text-gold" />
                 Granting/Revoking for: <span className="text-white font-medium">{selectedStudent.full_name || selectedStudent.email}</span>
               </div>
@@ -930,7 +930,7 @@ export function SuperAdminControlPanel() {
 
               {/* Quick enrollment status display */}
               {selectedCourseId && (
-                <div className="text-xs text-gray-500 px-1">
+                <div className="text-xs text-gray-500 dark:text-gray-400 px-1">
                   {enrollments.find((e) => e.course_id === selectedCourseId) ? (
                     <span className="text-yellow-400">
                       Student already has an enrollment record for this course.
@@ -958,7 +958,7 @@ export function SuperAdminControlPanel() {
       {expandedSections.devices && (
         <div className="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-4 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.4)] space-y-4">
           {!selectedStudent ? (
-            <p className="text-sm text-gray-500 text-center py-4">
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
               Search and select a student in the Student Inspector section first.
             </p>
           ) : (
@@ -969,9 +969,9 @@ export function SuperAdminControlPanel() {
                     <Monitor className="w-6 h-6 text-cyan-400" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">Active Device Sessions</p>
+                    <p className="text-sm text-gray-400 dark:text-gray-500">Active Device Sessions</p>
                     {sessionLoading ? (
-                      <RefreshCw className="w-4 h-4 animate-spin text-gray-500 mt-1" />
+                      <RefreshCw className="w-4 h-4 animate-spin text-gray-500 dark:text-gray-400 mt-1" />
                     ) : (
                       <p className="text-2xl font-bold text-white">
                         {sessionCount !== null ? sessionCount : "—"}
@@ -988,7 +988,7 @@ export function SuperAdminControlPanel() {
                   Flush Devices & Reset
                 </button>
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 This will terminate all active sessions for <strong className="text-gray-300">{selectedStudent.full_name || selectedStudent.email}</strong> and require them to log in again.
               </p>
             </>
@@ -1035,7 +1035,7 @@ export function SuperAdminControlPanel() {
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                           When enabled, non-admin users cannot access the platform.
                         </p>
                       </div>
@@ -1078,7 +1078,7 @@ export function SuperAdminControlPanel() {
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                           Temporarily restricts access to non-exam sections during live exam periods.
                         </p>
                       </div>
@@ -1121,7 +1121,7 @@ export function SuperAdminControlPanel() {
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                           When enabled, every PDF viewed in the app is dynamically watermarked with the student&apos;s identity.
                         </p>
                       </div>
@@ -1160,7 +1160,7 @@ export function SuperAdminControlPanel() {
             <h4 className="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-2">
               <Download className="w-4 h-4 text-gold" />
               Bulk Activation Code Generator
-              <span className="text-xs text-gray-600 font-normal">— أكواد التفعيل الجماعية</span>
+              <span className="text-xs text-gray-600 dark:text-gray-400 font-normal">— أكواد التفعيل الجماعية</span>
             </h4>
 
             <div className="flex flex-col sm:flex-row gap-3 mb-3">
@@ -1205,7 +1205,7 @@ export function SuperAdminControlPanel() {
             {generatedCodes.length > 0 && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-400">
+                  <span className="text-sm text-gray-400 dark:text-gray-500">
                     <span className="text-gold font-semibold">{generatedCodes.length}</span> codes generated
                   </span>
                   <button
@@ -1228,7 +1228,7 @@ export function SuperAdminControlPanel() {
                     ))}
                   </div>
                 </div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   Students can redeem codes on the course page or via the enrollment form.
                   Each code can be used once and grants instant active enrollment.
                 </p>
@@ -1244,7 +1244,7 @@ export function SuperAdminControlPanel() {
             <h4 className="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-2">
               <RefreshCw className="w-4 h-4 text-gold" />
               Automatic Academic Year Promotion
-              <span className="text-xs text-gray-600 font-normal">— الترقية السنوية الجماعية</span>
+              <span className="text-xs text-gray-600 dark:text-gray-400 font-normal">— الترقية السنوية الجماعية</span>
             </h4>
 
             <div className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 mb-3">
@@ -1252,10 +1252,10 @@ export function SuperAdminControlPanel() {
                 <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-semibold text-red-300">New Academic Year Batch Upgrade</p>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
                     This will permanently upgrade ALL students to the next academic level:
                   </p>
-                  <ul className="text-xs text-gray-500 mt-1 space-y-0.5 list-disc list-inside">
+                  <ul className="text-xs text-gray-500 dark:text-gray-400 mt-1 space-y-0.5 list-disc list-inside">
                     <li>1st Secondary → <span className="text-cyan-300">2nd Secondary</span></li>
                     <li>2nd Secondary → <span className="text-cyan-300">3rd Secondary</span></li>
                     <li>3rd Secondary → <span className="text-amber-300">Alumni / Graduated</span></li>

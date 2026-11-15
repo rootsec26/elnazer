@@ -68,7 +68,7 @@ const rarityConfig = {
   common: { label: 'Common', color: 'text-gray-400 dark:text-muted-foreground', bg: 'bg-gray-500/20' },
   uncommon: { label: 'Uncommon', color: 'text-green-400 dark:text-green-300', bg: 'bg-green-500/20' },
   rare: { label: 'Rare', color: 'text-blue-400 dark:text-blue-300', bg: 'bg-blue-500/20' },
-  epic: { label: 'Epic', color: 'text-purple-400 dark:text-purple-300', bg: 'bg-purple-500/20' },
+  epic: { label: 'Epic', color: 'text-blue-400 dark:text-blue-300', bg: 'bg-blue-500/20' },
   legendary: { label: 'Legendary', color: 'text-amber-400 dark:text-amber-300', bg: 'bg-amber-500/20' }
 };
 
@@ -352,11 +352,11 @@ export const DigitalBadges: React.FC<{
       {/* Stats Header */}
       {showTitle && (
         <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-purple-500/5" />
+          <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-blue-500/5" />
           <CardHeader className="relative z-10">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 shadow-lg shadow-amber-500/30">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 shadow-lg dark:shadow-none shadow-amber-500/30">
                   <Medal className="w-6 h-6 text-black" />
                 </div>
                 <div>

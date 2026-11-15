@@ -527,17 +527,17 @@ export function QuizzesTab({
     <div className="space-y-4">
       <div className="flex items-center justify-between pt-2">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 shadow-sm">
+          <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-400/25 flex items-center justify-center text-blue-600 shadow-sm dark:shadow-none">
             <BookOpen className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">
-            {language === "ar" ? "إدارة الاختبارات" : "Quiz Management"} <span className="text-purple-600 text-xl md:text-2xl font-bold ml-2">({filteredQuizzes.length} {language === "ar" ? "من" : "of"} {quizzes.length})</span>
+          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
+            {language === "ar" ? "إدارة الاختبارات" : "Quiz Management"} <span className="text-blue-600 text-xl md:text-2xl font-bold ml-2">({filteredQuizzes.length} {language === "ar" ? "من" : "of"} {quizzes.length})</span>
           </h2>
         </div>
         {(adminRole === "admin" || adminRole === "super_admin") && (
           <button
             onClick={() => setShowCreateQuiz(true)}
-            className="flex items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-purple-500/25 transition transform active:scale-95 text-base"
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg dark:shadow-none shadow-blue-500/25 transition transform active:scale-95 text-base"
           >
             <Plus className="w-5 h-5" />
             {language === "ar" ? "إنشاء اختبار جديد" : "Create New Quiz"}
@@ -546,24 +546,24 @@ export function QuizzesTab({
       </div>
 
       {quizzes.length === 0 ? (
-        <div className="bg-white border border-slate-100 rounded-3xl p-16 md:p-20 flex flex-col items-center justify-center text-center shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
-          <div className="w-32 h-32 rounded-full bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 mb-6 shadow-sm relative">
+        <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-3xl p-16 md:p-20 flex flex-col items-center justify-center text-center shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
+          <div className="w-32 h-32 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-400/25 flex items-center justify-center text-blue-600 mb-6 shadow-sm dark:shadow-none relative">
             <BookOpen className="w-14 h-14" />
-            <span className="absolute -top-2 -right-2 text-purple-400 text-lg">✨</span>
+            <span className="absolute -top-2 -right-2 text-blue-400 text-lg">✨</span>
           </div>
-          <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">{language === "ar" ? "لا توجد اختبارات بعد" : "No Quizzes Yet"}</h3>
-          <p className="text-sm md:text-base text-slate-400 max-w-md">
+          <h3 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-slate-100 mb-2">{language === "ar" ? "لا توجد اختبارات بعد" : "No Quizzes Yet"}</h3>
+          <p className="text-sm md:text-base text-slate-400 dark:text-slate-500 max-w-md">
             {language === "ar" ? "انقر فوق \"إنشاء اختبار جديد\" أعلاه لإضافة أول اختبار لك" : 'Click "Create New Quiz" above to add your first quiz'}
           </p>
         </div>
       ) : (
         <>
       {/* Search and Filters */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
+      <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500 w-4 h-4" />
               <input
                 type="text"
                 placeholder={language === "ar" ? "البحث بالعنوان أو الوصف..." : "Search by title or description..."}
@@ -573,7 +573,7 @@ export function QuizzesTab({
                   onSearch?.(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
               />
             </div>
           </div>
@@ -585,7 +585,7 @@ export function QuizzesTab({
                 onCourseFilter?.(e.target.value);
                 setCurrentPage(1);
               }}
-              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
             >
               <option value="">{language === "ar" ? "جميع الكورسات" : "All Courses"}</option>
               {courses.map((course) => (
@@ -599,7 +599,7 @@ export function QuizzesTab({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
             >
               <option value="date">{language === "ar" ? "الترتيب حسب التاريخ" : "Sort by Date"}</option>
               <option value="title">{language === "ar" ? "الترتيب حسب العنوان" : "Sort by Title"}</option>
@@ -607,7 +607,7 @@ export function QuizzesTab({
           </div>
           <button
             onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-            className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-slate-500 hover:text-purple-600 border border-slate-200 hover:border-purple-300 transition-all duration-300"
+            className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 border border-slate-200 dark:border-white/10 hover:border-blue-300 dark:hover:border-blue-400/40 transition-all duration-300"
           >
             {sortOrder === "asc" ? (
               <SortAsc className="w-4 h-4" />
@@ -621,12 +621,12 @@ export function QuizzesTab({
       {/* Quizzes List */}
       <div className="space-y-3">
         {          currentQuizzes.length === 0 ? (
-          <div className="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600">
+          <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-3xl p-12 text-center shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-400/25 flex items-center justify-center text-blue-600">
               <Eye className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900 mb-1">{language === "ar" ? "لا توجد نتائج" : "No Results"}</h3>
-            <p className="text-sm text-slate-400">{language === "ar" ? "لا توجد اختبارات تطابق معايير البحث المحددة" : "No quizzes match the selected search criteria"}</p>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">{language === "ar" ? "لا توجد نتائج" : "No Results"}</h3>
+            <p className="text-sm text-slate-400 dark:text-slate-500">{language === "ar" ? "لا توجد اختبارات تطابق معايير البحث المحددة" : "No quizzes match the selected search criteria"}</p>
           </div>
         ) : (
           currentQuizzes.map((quiz) => {
@@ -644,14 +644,14 @@ export function QuizzesTab({
             return (
               <div
                 key={quiz.id}
-                className="bg-white rounded-2xl p-5 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgba(124,58,237,0.08)] hover:border-purple-200 transition-all duration-300 group"
+                className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-[0_4px_25px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgba(124,58,237,0.08)] hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-300 group"
               >
                 <div className="flex flex-col gap-2 md:flex-row-reverse md:justify-between items-start mb-3">
                   {quiz.image_url && (
                     <img
                       src={quiz.image_url}
                       alt=""
-                      className="w-20 h-20 rounded-xl object-cover border border-slate-100 flex-shrink-0"
+                      className="w-20 h-20 rounded-xl object-cover border border-slate-100 dark:border-white/10 flex-shrink-0"
                       onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                       loading="lazy"
                     />
@@ -665,7 +665,7 @@ export function QuizzesTab({
                           ? "bg-red-500"
                           : "bg-amber-500"
                       }`} />
-                      <h3 className="text-base font-semibold text-slate-900">
+                      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                         {quiz.title}
                       </h3>
                     </div>
@@ -675,28 +675,28 @@ export function QuizzesTab({
                         try {
                           const parsed = JSON.parse(raw);
                           if (parsed && typeof parsed === 'object' && parsed.description) {
-                            return <p className="text-slate-500 mb-3 text-sm leading-relaxed">{parsed.description}</p>;
+                            return <p className="text-slate-500 dark:text-slate-400 mb-3 text-sm leading-relaxed">{parsed.description}</p>;
                           }
                           return null;
                         } catch (e) {
-                          return <p className="text-slate-500 mb-3 text-sm leading-relaxed">{raw}</p>;
+                          return <p className="text-slate-500 dark:text-slate-400 mb-3 text-sm leading-relaxed">{raw}</p>;
                         }
                       }
-                      return <p className="text-slate-500 mb-3 text-sm leading-relaxed">{raw}</p>;
+                      return <p className="text-slate-500 dark:text-slate-400 mb-3 text-sm leading-relaxed">{raw}</p>;
                     })()}
                     <div className="flex flex-wrap gap-2 text-xs">
                       {quiz.subject && (
-                        <span className="px-2.5 py-1 bg-purple-50 text-purple-600 rounded-full border border-purple-100">
+                        <span className="px-2.5 py-1 bg-blue-50 dark:bg-blue-500/10 text-blue-600 rounded-full border border-blue-100 dark:border-blue-400/25">
                           {quiz.subject}
                         </span>
                       )}
                       {quiz.department && (
-                        <span className="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-full border border-blue-100">
+                        <span className="px-2.5 py-1 bg-blue-50 dark:bg-blue-500/10 text-blue-600 rounded-full border border-blue-100 dark:border-blue-400/25">
                           {quiz.department}
                         </span>
                       )}
                       {(quiz as any).secondary_level && (
-                        <span className="px-2.5 py-1 bg-indigo-50 text-indigo-600 rounded-full border border-indigo-100">
+                        <span className="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 rounded-full border border-indigo-100 dark:border-indigo-400/25">
                           {(quiz as any).secondary_level}
                         </span>
                       )}
@@ -705,11 +705,11 @@ export function QuizzesTab({
                           {language === "ar" ? "الوحدة:" : "Unit:"} {(quiz as any).unit_name}
                         </span>
                       )}
-                      <span className="px-2.5 py-1 bg-slate-50 text-slate-500 rounded-full border border-slate-100">
+                      <span className="px-2.5 py-1 bg-slate-50 dark:bg-white/[0.04] text-slate-500 dark:text-slate-400 rounded-full border border-slate-100 dark:border-white/10">
                         {language === "ar" ? "المصدر:" : "Source:"} {quiz.source_type === 'manual' ? (language === "ar" ? 'يدوي' : 'Manual') : (language === "ar" ? 'ذكي (AI)' : 'AI Generated')}
                       </span>
                       {quiz.avg_rating > 0 && (
-                        <span className="flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-600 rounded-full border border-amber-100">
+                        <span className="flex items-center gap-1 px-2.5 py-1 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300 rounded-full border border-amber-100">
                           <Star className="w-3 h-3 fill-amber-400" />
                           {quiz.avg_rating} ({quiz.reviews_count})
                         </span>
@@ -729,7 +729,7 @@ export function QuizzesTab({
                           }
                           navigate(`/quiz-exam/${quiz.id}`);
                         }}
-                        className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/20 hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300"
+                        className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-md dark:shadow-none shadow-emerald-500/20 hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300"
                       >
                         <Play className="w-3.5 h-3.5" />
                         {language === "ar" ? "بدء الاختبار" : "Start Quiz"}
@@ -775,15 +775,15 @@ export function QuizzesTab({
                     )}
                     {/* Live Controls - Quick Status & Actions */}
                     {(isManualMode || isDelayedMode) && (
-                      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-100">
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/10">
                         <div className="flex items-center gap-2">
                           <div className={`w-2 h-2 rounded-full ${isReleased ? "bg-emerald-400" : "bg-amber-400 animate-pulse"}`} />
-                          <span className="text-xs font-medium text-slate-600">
+                          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                             {isReleased ? (language === "ar" ? "النتائج منشورة" : "Results Published") : isDelayedMode ? (language === "ar" ? "إصدار مجدول" : "Scheduled Release") : (language === "ar" ? "إصدار معلق" : "Pending Release")}
                           </span>
                         </div>
                         {isDelayedMode && !isReleased && settings?.results_visible_at && (
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500">
                             ({new Date(settings.results_visible_at).toLocaleDateString(language === "ar" ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })})
                           </span>
                         )}
@@ -791,7 +791,7 @@ export function QuizzesTab({
                     )}
                     <button
                       onClick={() => setActiveQuizIdForQuestions(quiz.id)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-100 transition-colors"
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-500/15 transition-colors"
                     >
                       <HelpCircle className="w-3.5 h-3.5" />
                       {language === "ar" ? "إدارة الأسئلة" : "Manage Questions"}
@@ -800,7 +800,7 @@ export function QuizzesTab({
                       onClick={() => editingControlsId === quiz.id ? setEditingControlsId(null) : startEditingControls(quiz)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors ${
                         editingControlsId === quiz.id
-                          ? "bg-purple-50 text-purple-600 border border-purple-200"
+                          ? "bg-blue-50 text-blue-600 border border-blue-200"
                           : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
                       }`}
                     >
@@ -822,58 +822,58 @@ export function QuizzesTab({
 
                 {/* Quiz Controls Panel */}
                 {editingControlsId === quiz.id && (
-                  <div className="mt-3 p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-4">
+                  <div className="mt-3 p-4 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-100 dark:border-white/10 space-y-4">
                     <div className="flex items-center gap-2 mb-3">
-                      <Settings className="w-4 h-4 text-purple-500" />
-                      <span className="text-sm font-semibold text-slate-900">{language === "ar" ? "إعدادات الاختبار" : "Quiz Controls"}</span>
+                      <Settings className="w-4 h-4 text-blue-500" />
+                      <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{language === "ar" ? "إعدادات الاختبار" : "Quiz Controls"}</span>
                     </div>
 
                     {/* Timer & Scheduling */}
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 mb-2">
                         <Timer className="w-3.5 h-3.5 text-blue-500" />
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{language === "ar" ? "المؤقت والجدولة" : "Timer & Scheduling"}</span>
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{language === "ar" ? "المؤقت والجدولة" : "Timer & Scheduling"}</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-xs font-medium text-slate-500 mb-1.5">{language === "ar" ? "المدة (بالثواني)" : "Duration (seconds)"}</label>
+                          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{language === "ar" ? "المدة (بالثواني)" : "Duration (seconds)"}</label>
                           <input
                             type="number"
                             min={0}
                             value={controlsDraft[quiz.id]?.duration_seconds ?? ""}
                             onChange={(e) => updateControlsDraft(quiz.id, "duration_seconds", e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
+                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                             placeholder={language === "ar" ? "مثال: 600 (10 دقائق)" : "e.g. 600 (10 min)"}
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-500 mb-1.5">{language === "ar" ? "تاريخ الانتهاء" : "Expiration Date"}</label>
+                          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{language === "ar" ? "تاريخ الانتهاء" : "Expiration Date"}</label>
                           <input
                             type="datetime-local"
                             lang="en"
                             value={controlsDraft[quiz.id]?.expires_at || ""}
                             onChange={(e) => updateControlsDraft(quiz.id, "expires_at", e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
+                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-500 mb-1.5">{language === "ar" ? "تاريخ الحذف التلقائي" : "Auto-Delete Date"}</label>
+                          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{language === "ar" ? "تاريخ الحذف التلقائي" : "Auto-Delete Date"}</label>
                           <input
                             type="datetime-local"
                             lang="en"
                             value={controlsDraft[quiz.id]?.delete_at || ""}
                             onChange={(e) => updateControlsDraft(quiz.id, "delete_at", e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
+                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                           />
                         </div>
                       </div>
                     </div>
 
                     {/* Anti-Cheat Restrictions */}
-                    <div className="space-y-2 pt-3 border-t border-slate-100">
+                    <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-white/10">
                       <div className="flex items-center gap-2 mb-2">
                         <CopyX className="w-3.5 h-3.5 text-red-500" />
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{language === "ar" ? "قواعد مكافحة الغش" : "Anti-Cheat Restrictions"}</span>
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{language === "ar" ? "قواعد مكافحة الغش" : "Anti-Cheat Restrictions"}</span>
                       </div>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -883,12 +883,12 @@ export function QuizzesTab({
                             ...prev,
                             [quiz.id]: { ...prev[quiz.id], anti_cheat_disable_copy: e.target.checked }
                           }))}
-                          className="w-3.5 h-3.5 rounded text-purple-600"
+                          className="w-3.5 h-3.5 rounded text-blue-600"
                         />
-                        <span className="text-xs text-slate-600">{language === "ar" ? "تعطيل النسخ واللصق" : "Disable copy-pasting text"}</span>
+                        <span className="text-xs text-slate-600 dark:text-slate-400">{language === "ar" ? "تعطيل النسخ واللصق" : "Disable copy-pasting text"}</span>
                       </label>
                       <div>
-                        <label className="block text-xs font-medium text-slate-500 mb-1 mt-2">
+                        <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 mt-2">
                           {language === "ar" ? "حد تبديل الانتباه (0 = غير محدود)" : "Tab Focus Switcher Limit (0 = unlimited)"}
                         </label>
                         <input
@@ -896,13 +896,13 @@ export function QuizzesTab({
                           min={0}
                           value={controlsDraft[quiz.id]?.anti_cheat_tab_switch_limit ?? ""}
                           onChange={(e) => updateControlsDraft(quiz.id, "anti_cheat_tab_switch_limit", e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
+                          className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                           placeholder={language === "ar" ? "مثال: 3 = إرسال تلقائي بعد 3 تبديلات" : "e.g. 3 = auto-submit after 3 switches"}
                         />
-                        <p className="text-[10px] text-slate-400 mt-1">{language === "ar" ? "عند تجاوز الحد، يتم إرسال الاختبار تلقائياً بالإجابات الحالية." : "When exceeded, quiz auto-submits with current answers."}</p>
+                        <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">{language === "ar" ? "عند تجاوز الحد، يتم إرسال الاختبار تلقائياً بالإجابات الحالية." : "When exceeded, quiz auto-submits with current answers."}</p>
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-slate-500 mb-1 mt-2">
+                        <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 mt-2">
                           {language === "ar" ? "الحد الأقصى للمحاولات (فارغ = غير محدود)" : "Max Allowed Attempts (empty = unlimited)"}
                         </label>
                         <input
@@ -910,18 +910,18 @@ export function QuizzesTab({
                           min={1}
                           value={controlsDraft[quiz.id]?.max_attempts ?? ""}
                           onChange={(e) => updateControlsDraft(quiz.id, "max_attempts", e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
+                          className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                           placeholder={language === "ar" ? "مثال: 3" : "e.g. 3"}
                         />
-                        <p className="text-[10px] text-slate-400 mt-1">{language === "ar" ? "اتركه فارغاً للمحاولات غير المحدودة." : "Leave empty for unlimited attempts."}</p>
+                        <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">{language === "ar" ? "اتركه فارغاً للمحاولات غير المحدودة." : "Leave empty for unlimited attempts."}</p>
                       </div>
                     </div>
 
                     {/* Question Shuffling */}
-                    <div className="space-y-2 pt-3 border-t border-slate-100">
+                    <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-white/10">
                       <div className="flex items-center gap-2 mb-2">
-                        <Shuffle className="w-3.5 h-3.5 text-purple-500" />
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{language === "ar" ? "خلط الأسئلة" : "Question Shuffling"}</span>
+                        <Shuffle className="w-3.5 h-3.5 text-blue-500" />
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{language === "ar" ? "خلط الأسئلة" : "Question Shuffling"}</span>
                       </div>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -931,25 +931,25 @@ export function QuizzesTab({
                             ...prev,
                             [quiz.id]: { ...prev[quiz.id], shuffle_questions: e.target.checked }
                           }))}
-                          className="w-3.5 h-3.5 rounded text-purple-600"
+                          className="w-3.5 h-3.5 rounded text-blue-600"
                         />
-                        <span className="text-xs text-slate-600">{language === "ar" ? "ترتيب عشوائي للأسئلة لكل طالب" : "Randomize question order per student"}</span>
+                        <span className="text-xs text-slate-600 dark:text-slate-400">{language === "ar" ? "ترتيب عشوائي للأسئلة لكل طالب" : "Randomize question order per student"}</span>
                       </label>
                     </div>
 
                     {/* Results Visibility */}
-                    <div className="space-y-2 pt-3 border-t border-slate-100">
+                    <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-white/10">
                       <div className="flex items-center gap-2 mb-2">
                         <Eye className="w-3.5 h-3.5 text-emerald-500" />
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{language === "ar" ? "قواعد المراجعة والإصدار" : "Review & Release Rules"}</span>
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{language === "ar" ? "قواعد المراجعة والإصدار" : "Review & Release Rules"}</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-xs font-medium text-slate-500 mb-1.5">{language === "ar" ? "إظهار النتائج" : "Results Visibility"}</label>
+                          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{language === "ar" ? "إظهار النتائج" : "Results Visibility"}</label>
                           <select
                             value={controlsDraft[quiz.id]?.results_visibility_mode || "immediate"}
                             onChange={(e) => updateControlsDraft(quiz.id, "results_visibility_mode", e.target.value)}
-                            className="appearance-none w-full px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
+                            className="appearance-none w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
                           >
                             <option value="immediate">{language === "ar" ? "إصدار فوري" : "Immediate Release"}</option>
                             <option value="delayed">{language === "ar" ? "إصدار مؤجل" : "Delayed Release"}</option>
@@ -960,7 +960,7 @@ export function QuizzesTab({
 
                       {controlsDraft[quiz.id]?.results_visibility_mode === "delayed" && (
                         <div className="mt-3">
-                          <label className="block text-xs font-medium text-slate-500 mb-1.5">
+                          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
                             {language === "ar" ? "تاريخ ووقت الإصدار" : "Release Date & Time"}
                           </label>
                           <div className="flex gap-2">
@@ -969,7 +969,7 @@ export function QuizzesTab({
                               lang="en"
                               value={controlsDraft[quiz.id]?.results_visible_at || ""}
                               onChange={(e) => updateControlsDraft(quiz.id, "results_visible_at", e.target.value)}
-                              className="flex-1 px-3 py-2 rounded-lg text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition"
+                              className="flex-1 px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                               placeholder={language === "ar" ? "متى يجب أن تكون النتائج متاحة؟" : "When should results be available?"}
                             />
                             <button
@@ -979,14 +979,14 @@ export function QuizzesTab({
                                 }
                               }}
                               disabled={!controlsDraft[quiz.id]?.results_visible_at}
-                              className="px-3 py-2 bg-purple-600 text-white rounded-lg text-xs font-medium hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               {language === "ar" ? "تحديث الوقت" : "Update Time"}
                             </button>
                           </div>
-                          <p className="text-[10px] text-slate-400 mt-1">{language === "ar" ? "يمكن للطلاب عرض النتائج بعد هذا التاريخ/الوقت. انقر على \"تحديث الوقت\" لحفظ التغييرات." : 'Students can view results after this date/time. Click "Update Time" to save changes.'}</p>
+                          <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">{language === "ar" ? "يمكن للطلاب عرض النتائج بعد هذا التاريخ/الوقت. انقر على \"تحديث الوقت\" لحفظ التغييرات." : 'Students can view results after this date/time. Click "Update Time" to save changes.'}</p>
                           {settings?.results_visible_at && (
-                            <p className="text-[10px] text-purple-500 mt-1">
+                            <p className="text-[10px] text-blue-500 mt-1">
                               {language === "ar" ? "الوقت المجدول الحالي:" : "Current scheduled time:"} {new Date(settings.results_visible_at).toLocaleDateString(language === "ar" ? "ar-EG" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                             </p>
                           )}
@@ -1002,9 +1002,9 @@ export function QuizzesTab({
                               ...prev,
                               [quiz.id]: { ...prev[quiz.id], show_score_only: e.target.checked }
                             }))}
-                            className="w-3.5 h-3.5 rounded text-purple-600"
+                            className="w-3.5 h-3.5 rounded text-blue-600"
                           />
-                          <span className="text-xs text-slate-600">{language === "ar" ? "عرض الدرجة فقط" : "Show Score Only"}</span>
+                          <span className="text-xs text-slate-600 dark:text-slate-400">{language === "ar" ? "عرض الدرجة فقط" : "Show Score Only"}</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
@@ -1014,9 +1014,9 @@ export function QuizzesTab({
                               ...prev,
                               [quiz.id]: { ...prev[quiz.id], show_full_answers: e.target.checked }
                             }))}
-                            className="w-3.5 h-3.5 rounded text-purple-600"
+                            className="w-3.5 h-3.5 rounded text-blue-600"
                           />
-                          <span className="text-xs text-slate-600">{language === "ar" ? "عرض الإجابات الكاملة والتفسيرات" : "Show Full Answers & Explanations"}</span>
+                          <span className="text-xs text-slate-600 dark:text-slate-400">{language === "ar" ? "عرض الإجابات الكاملة والتفسيرات" : "Show Full Answers & Explanations"}</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
@@ -1026,9 +1026,9 @@ export function QuizzesTab({
                               ...prev,
                               [quiz.id]: { ...prev[quiz.id], send_notification_on_release: e.target.checked }
                             }))}
-                            className="w-3.5 h-3.5 rounded text-purple-600"
+                            className="w-3.5 h-3.5 rounded text-blue-600"
                           />
-                          <span className="text-xs text-slate-600">{language === "ar" ? "إرسال إشعار عند الإصدار" : "Send Notification on Release"}</span>
+                          <span className="text-xs text-slate-600 dark:text-slate-400">{language === "ar" ? "إرسال إشعار عند الإصدار" : "Send Notification on Release"}</span>
                         </label>
                       </div>
                     </div>
@@ -1037,7 +1037,7 @@ export function QuizzesTab({
                       <button
                         onClick={() => handleSaveControls(quiz.id)}
                         disabled={savingControlsId === quiz.id}
-                        className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
                       >
                         {savingControlsId === quiz.id ? (
                           <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
@@ -1050,8 +1050,8 @@ export function QuizzesTab({
                   </div>
                 )}
 
-                <div className="my-2 border-t border-slate-100" />
-                <div className="flex items-center gap-4 text-xs text-slate-400">
+                <div className="my-2 border-t border-slate-100 dark:border-white/10" />
+                <div className="flex items-center gap-4 text-xs text-slate-400 dark:text-slate-500">
                   <span>
                     {language === "ar" ? "تاريخ الإنشاء:" : "Created:"}{" "}
                     {new Date(quiz.created_at).toLocaleDateString(language === "ar" ? "ar-EG" : "en-US")}
@@ -1086,9 +1086,9 @@ export function QuizzesTab({
 
         {/* Pagination */}
         {effectiveTotalPages > 1 && (
-          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
+          <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between">
-              <div className="text-sm text-slate-500">
+              <div className="text-sm text-slate-500 dark:text-slate-400">
                 {useServerPagination ? (
                   <>
                     {language === "ar"
@@ -1114,11 +1114,11 @@ export function QuizzesTab({
                     }
                   }}
                   disabled={effectiveCurrentPage === 1}
-                  className="p-2 rounded-lg border border-slate-200 bg-white hover:border-purple-300 hover:text-purple-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-slate-400"
+                  className="p-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-slate-400 dark:text-slate-500"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
-                <span className="text-sm text-slate-500 px-2">
+                <span className="text-sm text-slate-500 dark:text-slate-400 px-2">
                   {language === "ar" ? `صفحة ${effectiveCurrentPage} من ${effectiveTotalPages}` : `Page ${effectiveCurrentPage} of ${effectiveTotalPages}`}
                 </span>
                 <button
@@ -1131,7 +1131,7 @@ export function QuizzesTab({
                     }
                   }}
                   disabled={effectiveCurrentPage === effectiveTotalPages}
-                  className="p-2 rounded-lg border border-slate-200 bg-white hover:border-purple-300 hover:text-purple-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-slate-400"
+                  className="p-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-slate-400 dark:text-slate-500"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -1142,8 +1142,8 @@ export function QuizzesTab({
         {/* Loading indicator */}
         {isLoading && (
           <div className="flex items-center justify-center py-8">
-            <div className="w-6 h-6 border-2 border-purple-200 border-t-purple-600 rounded-full animate-spin" />
-            <span className="ml-3 text-sm text-slate-400">{language === "ar" ? "جاري تحميل الاختبارات..." : "Loading quizzes..."}</span>
+            <div className="w-6 h-6 border-2 border-blue-200 dark:border-blue-400/30 border-t-blue-600 rounded-full animate-spin" />
+            <span className="ml-3 text-sm text-slate-400 dark:text-slate-500">{language === "ar" ? "جاري تحميل الاختبارات..." : "Loading quizzes..."}</span>
           </div>
         )}
       </div>

@@ -153,7 +153,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-brand-blue/20 border-t-brand-blue rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-400 font-bold">
+          <p className="text-slate-600 dark:text-slate-400 font-bold">
             {language === "ar" ? "بنحمّل..." : "Loading..."}
           </p>
         </div>
@@ -164,14 +164,14 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
   if (error || !summary) {
     return (
       <div className="max-w-3xl mx-auto">
-        <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm p-8 text-center transition-colors">
-          <FileText className="w-16 h-16 text-gray-300 dark:text-slate-200 dark:text-gray-600 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-foreground dark:text-white mb-2">
+        <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-none p-8 text-center transition-colors">
+          <FileText className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
             {error}
           </h2>
           <button
             onClick={() => onNavigate("home")}
-            className="mt-4 text-blue-600 dark:text-blue-400 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-400 dark:hover:text-blue-300 font-medium"
+            className="mt-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
           >
             {language === "ar" ? "ارجع للرئيسية" : "Back to Home"}
           </button>
@@ -184,7 +184,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
     <div className="max-w-4xl mx-auto">
       <button
         onClick={() => onNavigate("home")}
-        className="flex items-center gap-2 text-gray-600 dark:text-muted-foreground dark:text-gray-400 hover:text-gray-900 dark:hover:text-foreground dark:hover:text-white mb-6 transition-colors"
+        className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6 transition-colors"
       >
         <ArrowLeft className="w-5 h-5" />
         <span>{language === "ar" ? "ارجع للقائمة" : "Back to List"}</span>
@@ -192,14 +192,14 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
 
       <div className="modern-card overflow-hidden">
         <div className="bg-gradient-to-br from-brand-navy to-brand-blue px-6 sm:px-10 py-10 text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 dark:bg-white/[0.06] rounded-full -mr-32 -mt-32 blur-3xl" />
           <div className="relative z-10">
             <h1 className="text-2xl sm:text-4xl font-extrabold mb-6 tracking-tight leading-tight">
               {summary.title}
             </h1>
 
             <div className="flex flex-wrap gap-3 text-sm font-semibold">
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10">
+              <div className="flex items-center gap-2 bg-white/10 dark:bg-white/[0.06] backdrop-blur-md px-4 py-2 rounded-xl border border-white/10">
                 {(() => {
                   const IconComponent =
                     SUBJECT_ICONS[summary.subject] || BookOpen;
@@ -208,7 +208,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
                 <span>{summary.subject}</span>
               </div>
 
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10">
+              <div className="flex items-center gap-2 bg-white/10 dark:bg-white/[0.06] backdrop-blur-md px-4 py-2 rounded-xl border border-white/10">
                 <Calendar className="w-4 h-4 text-brand-gold" />
                 <span>
                   {summary.year} - {summary.department}
@@ -216,7 +216,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
               </div>
 
               {summary.contributor_name && (
-                <div className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-5 py-3 rounded-xl border border-white/10">
+                <div className="flex items-center gap-2 bg-white/10 dark:bg-white/[0.06] backdrop-blur-md px-5 py-3 rounded-xl border border-white/10">
                   {summary.profiles?.avatar_url ? (
                     <img
                       src={summary.profiles.avatar_url}
@@ -237,11 +237,11 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
           {summary.pdf_url && (
             <div className="mb-10 p-6 bg-brand-blue/5 dark:bg-brand-blue/10 rounded-2xl border border-brand-blue/10 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-4">
-                <div className="bg-brand-blue p-3 rounded-2xl shadow-lg shadow-brand-blue/20">
+                <div className="bg-brand-blue p-3 rounded-2xl shadow-lg dark:shadow-none shadow-brand-blue/20">
                   <FileText className="w-6 h-6 text-white" />
                 </div>
                 <div className="text-center sm:text-right">
-                  <p className="font-bold text-slate-900 dark:text-foreground dark:text-white text-lg">
+                  <p className="font-bold text-slate-900 dark:text-white text-lg">
                     {language === "ar" ? "ملف PDF متاح" : "PDF Available"}
                   </p>
                   <p className="text-sm text-muted-foreground dark:text-slate-400">
@@ -260,7 +260,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
                     }
                     setPreviewPdfUrl(summary.pdf_url!);
                   }}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-700 shadow-lg shadow-emerald-600/25 transition-all duration-300"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-700 shadow-lg dark:shadow-none shadow-emerald-600/25 transition-all duration-300"
                 >
                   <Eye className="w-5 h-5" />
                   <span>{language === "ar" ? "معاينة" : "Preview"}</span>
@@ -275,7 +275,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
                       window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
                     }
                   }}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-blue text-white px-6 py-3 rounded-xl font-bold hover:bg-brand-blue/80 shadow-lg shadow-brand-blue/25 transition-all duration-300"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-blue text-white px-6 py-3 rounded-xl font-bold hover:bg-brand-blue/80 shadow-lg dark:shadow-none shadow-brand-blue/25 transition-all duration-300"
                 >
                   <Download className="w-5 h-5" />
                   <span>{language === "ar" ? "تحميل" : "Download"}</span>
@@ -285,13 +285,13 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
           )}
 
           {linkedQuiz && (
-            <div className="mb-10 p-6 bg-green-50 dark:bg-green-500/10 dark:bg-green-900/10 rounded-2xl border border-green-100 dark:border-green-900/20 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="mb-10 p-6 bg-green-50 dark:bg-green-900/10 rounded-2xl border border-green-100 dark:border-green-900/20 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-4">
-                <div className="bg-green-600 p-3 rounded-2xl shadow-lg shadow-green-600/20">
+                <div className="bg-green-600 p-3 rounded-2xl shadow-lg dark:shadow-none shadow-green-600/20">
                   <Play className="w-6 h-6 text-white" />
                 </div>
                 <div className="text-center sm:text-right">
-                  <p className="font-bold text-slate-900 dark:text-foreground dark:text-white text-lg">
+                  <p className="font-bold text-slate-900 dark:text-white text-lg">
                     {language === "ar" ? "اختبر معلوماتك" : "Test Your Knowledge"}
                   </p>
                   <p className="text-sm text-muted-foreground dark:text-slate-400">
@@ -307,7 +307,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
                   }
                   onNavigate("quiz-exam", linkedQuiz.id);
                 }}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 bg-green-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-green-700 shadow-lg shadow-green-600/25 transition-all duration-300"
+                className="w-full sm:w-auto flex items-center justify-center gap-2 bg-green-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-green-700 shadow-lg dark:shadow-none shadow-green-600/25 transition-all duration-300"
               >
                 <Play className="w-5 h-5" />
                 <span>{language === "ar" ? "ابدأ الاختبار" : "Start Quiz"}</span>
@@ -316,18 +316,18 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
           )}
 
           <div className="prose prose-lg dark:prose-invert max-w-none">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-6 flex items-center gap-3">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
               <span className="w-1.5 h-8 bg-brand-blue rounded-full" />
               {language === "ar" ? "محتوى الملخص" : "Summary Content"}
             </h2>
-            <div className="text-slate-700 dark:text-muted-foreground dark:text-slate-300 whitespace-pre-wrap leading-relaxed text-lg">
+            <div className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed text-lg">
               {cleanContent}
             </div>
 
             {/* Display attached images if available */}
             {summaryImages.length > 0 && (
               <div className="mt-12">
-                <h3 className="text-xl font-bold text-slate-900 dark:text-foreground dark:text-white mb-6 flex items-center gap-3">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
                   <span className="w-1.5 h-8 bg-brand-gold rounded-full" />
                   {language === "ar" ? "الصور المرفقة" : "Attached Images"}
                 </h3>
@@ -335,7 +335,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
                   {summaryImages.map((imageUrl, index) => (
                     <div
                       key={index}
-                      className="relative group overflow-hidden rounded-2xl shadow-md hover:shadow-xl transition-all duration-300"
+                      className="relative group overflow-hidden rounded-2xl shadow-md dark:shadow-none hover:shadow-xl dark:hover:shadow-none transition-all duration-300"
                     >
                       <img
                         src={imageUrl}
@@ -349,7 +349,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
                             e.stopPropagation();
                             openSecureLink(imageUrl);
                           }}
-                          className="bg-white/20 backdrop-blur-md text-white px-4 py-2 rounded-xl border border-white/20 text-sm font-bold hover:bg-white/30 transition-colors cursor-pointer"
+                          className="bg-white/20 dark:bg-white/[0.06] backdrop-blur-md text-white px-4 py-2 rounded-xl border border-white/20 text-sm font-bold hover:bg-white/30 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                         >
                           {language === "ar" ? "عرض الصورة" : "View Image"}
                         </button>
@@ -361,7 +361,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
             )}
           </div>
 
-          <div className="mt-12 pt-8 border-t border-slate-100 dark:border-border dark:border-slate-800">
+          <div className="mt-12 pt-8 border-t border-slate-100 dark:border-slate-800">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
               <p className="text-sm font-medium text-slate-400 dark:text-muted-foreground">
                 {language === "ar" ? "نُشر في " : "Published on "}

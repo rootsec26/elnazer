@@ -29,16 +29,16 @@ interface Course {
 }
 
 const GRADIENT_POOL = [
-  'from-purple-900 to-indigo-900',
-  'from-slate-900 to-purple-950',
+  'from-blue-900 to-indigo-900',
+  'from-slate-900 to-blue-950',
   'from-blue-950 to-slate-900',
   'from-indigo-900 to-blue-950',
-  'from-violet-900 to-purple-950',
+  'from-violet-900 to-blue-950',
 ];
 
 function SkeletonCard() {
   return (
-    <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden animate-pulse">
+    <div className="bg-card rounded-3xl border border-border shadow-sm dark:shadow-none overflow-hidden animate-pulse">
       <div className="h-44 bg-slate-200 dark:bg-white/10" />
       <div className="p-6 space-y-4">
         <div className="h-4 bg-slate-200 dark:bg-white/10 rounded-full w-1/3" />
@@ -61,21 +61,21 @@ function SkeletonCard() {
 function SkeletonPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
-      <div className="w-full rounded-3xl bg-gradient-to-r from-[#0d0722] via-[#150a35] to-[#200c4d] min-h-[260px] md:min-h-[300px] animate-pulse relative overflow-hidden border border-purple-900/20">
+      <div className="w-full rounded-3xl bg-gradient-to-r from-[#0d0722] via-[#150a35] to-[#200c4d] min-h-[260px] md:min-h-[300px] animate-pulse relative overflow-hidden border border-blue-900/20">
         <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-4 items-center p-6 md:p-10 relative z-10">
           <div className="md:col-span-7 lg:col-span-8 space-y-3.5">
-            <div className="h-5 bg-white/10 rounded-full w-48" />
-            <div className="h-8 bg-white/10 rounded-full w-80" />
-            <div className="h-3 bg-white/10 rounded-full w-64" />
+            <div className="h-5 bg-white/10 dark:bg-white/[0.06] rounded-full w-48" />
+            <div className="h-8 bg-white/10 dark:bg-white/[0.06] rounded-full w-80" />
+            <div className="h-3 bg-white/10 dark:bg-white/[0.06] rounded-full w-64" />
           </div>
           <div className="md:col-span-5 lg:col-span-4 flex justify-end">
-            <div className="w-full max-w-[280px] md:max-w-none h-[200px] md:h-[250px] rounded-2xl bg-white/5" />
+            <div className="w-full max-w-[280px] md:max-w-none h-[200px] md:h-[250px] rounded-2xl bg-white/5 dark:bg-white/[0.06]" />
           </div>
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm animate-pulse flex items-center justify-between">
+          <div key={i} className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm dark:shadow-none animate-pulse flex items-center justify-between">
             <div className="space-y-2">
               <div className="h-3 bg-slate-200 dark:bg-white/10 rounded-full w-28" />
               <div className="h-7 bg-slate-200 dark:bg-white/10 rounded-full w-32" />
@@ -226,7 +226,7 @@ export default function CoursesPage() {
       {/* Welcome Toast */}
       {welcomeToast && (
         <div className="fixed top-6 right-6 z-50 animate-in slide-in-from-top-4 fade-in duration-300">
-          <div className="bg-emerald-600 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
+          <div className="bg-emerald-600 text-white px-6 py-4 rounded-2xl shadow-2xl dark:shadow-none flex items-center gap-3 max-w-sm">
             <span className="text-2xl">✅</span>
             <div>
               <p className="font-bold text-sm">{t("courses.welcomeTitle")}</p>
@@ -247,7 +247,7 @@ export default function CoursesPage() {
         initial={{ opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full rounded-3xl bg-gradient-to-r from-[#0d0722] via-[#150a35] to-[#200c4d] overflow-hidden shadow-xl border border-purple-900/20 relative min-h-[260px] md:min-h-[300px] flex items-center"
+        className="w-full rounded-3xl bg-gradient-to-r from-[#0d0722] via-[#150a35] to-[#200c4d] overflow-hidden shadow-xl dark:shadow-none border border-blue-900/20 relative min-h-[260px] md:min-h-[300px] flex items-center"
       >
         <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-4 items-center p-6 md:p-10 relative z-10">
           {/* Left Column: Content */}
@@ -268,13 +268,13 @@ export default function CoursesPage() {
               className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-snug"
             >
               {t("courses.heading1")} <br className="hidden sm:block" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-pink-200 to-amber-200">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 dark:from-blue-500/15 via-pink-200 to-amber-200">
                 {t("courses.headingHighlight")} 🎓
               </span>
             </motion.h1>
             <motion.p
               variants={fadeUp}
-              className="text-purple-200/80 dark:text-purple-300/80 text-xs md:text-sm font-medium leading-relaxed max-w-xl"
+              className="text-blue-200/80 dark:text-blue-300/80 text-xs md:text-sm font-medium leading-relaxed max-w-xl"
             >
               {t("courses.desc")}
             </motion.p>
@@ -307,7 +307,7 @@ export default function CoursesPage() {
         </div>
 
         {/* Background Glow Accents */}
-        <div className="absolute -top-24 -left-24 w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 -left-24 w-72 h-72 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
       </motion.div>
 
@@ -322,7 +322,7 @@ export default function CoursesPage() {
         <motion.div
           variants={popIn}
           whileHover={{ y: -6 }}
-          className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between"
+          className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm dark:shadow-none flex items-center justify-between"
         >
           <div>
             <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">
@@ -332,7 +332,7 @@ export default function CoursesPage() {
               {publishedCount || courses.length} {t("courses.bundles")}
             </h3>
           </div>
-          <div className="w-12 h-12 bg-purple-50 dark:bg-purple-500/10 rounded-2xl flex items-center justify-center text-purple-600 dark:text-purple-400 font-bold text-xl">
+          <div className="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-xl">
             📚
           </div>
         </motion.div>
@@ -340,7 +340,7 @@ export default function CoursesPage() {
         <motion.div
           variants={popIn}
           whileHover={{ y: -6 }}
-          className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between"
+          className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm dark:shadow-none flex items-center justify-between"
         >
           <div>
             <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">
@@ -358,7 +358,7 @@ export default function CoursesPage() {
         <motion.div
           variants={popIn}
           whileHover={{ y: -6 }}
-          className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between"
+          className="bg-card p-6 rounded-3xl border border-slate-100 dark:border-border shadow-sm dark:shadow-none flex items-center justify-between"
         >
           <div>
             <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">
@@ -375,7 +375,7 @@ export default function CoursesPage() {
       </motion.div>
 
       {/* Search Bar */}
-      <div className="bg-card p-4 rounded-3xl border border-border/80 shadow-sm">
+      <div className="bg-card p-4 rounded-3xl border border-border/80 shadow-sm dark:shadow-none">
         <div className="relative flex-1">
           <svg
             className="w-5 h-5 text-slate-400 dark:text-muted-foreground absolute left-4 top-1/2 -translate-y-1/2"
@@ -395,14 +395,14 @@ export default function CoursesPage() {
             placeholder={t("courses.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-muted border border-border rounded-2xl text-sm text-slate-800 dark:text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-card transition-all"
+            className="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-muted border border-border rounded-2xl text-sm text-slate-800 dark:text-foreground placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-card transition-all"
           />
         </div>
       </div>
 
       {/* Course Grid */}
       {filteredCourses.length === 0 ? (
-        <div className="bg-card rounded-3xl p-12 text-center border border-border shadow-sm space-y-4">
+        <div className="bg-card rounded-3xl p-12 text-center border border-border shadow-sm dark:shadow-none space-y-4">
           <div className="w-16 h-16 bg-muted text-slate-400 dark:text-muted-foreground rounded-full flex items-center justify-center mx-auto text-3xl">
             🎓
           </div>
@@ -432,7 +432,7 @@ export default function CoursesPage() {
                 variants={fadeUp}
                 whileHover={{ y: -10, transition: { type: "spring", stiffness: 280, damping: 20 } }}
                 onClick={() => navigate(`/courses/${course.id}`)}
-                className="bg-card rounded-3xl border border-border shadow-sm hover:shadow-xl transition-shadow duration-300 overflow-hidden flex flex-col group cursor-pointer"
+                className="bg-card rounded-3xl border border-border shadow-sm dark:shadow-none hover:shadow-xl dark:hover:shadow-none transition-shadow duration-300 overflow-hidden flex flex-col group cursor-pointer"
               >
                 {course.course_image ? (
                   <div className="h-44 overflow-hidden">
@@ -447,7 +447,7 @@ export default function CoursesPage() {
                     className={`h-44 bg-gradient-to-br ${gradient} p-6 relative flex flex-col justify-between text-white`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="bg-white/20 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/20">
+                      <span className="bg-white/20 dark:bg-white/[0.06] backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/20">
                         {course.academic_level || t("courses.allLevels")}
                       </span>
                       <span
@@ -485,7 +485,7 @@ export default function CoursesPage() {
                           : `${course.price} EGP`}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-foreground line-clamp-2 leading-snug group-hover:text-purple-700 dark:group-hover:text-purple-400 transition-colors">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-foreground line-clamp-2 leading-snug group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
                       {course.title}
                     </h3>
                     <p className="text-xs text-muted-foreground mt-2 line-clamp-2 leading-relaxed">

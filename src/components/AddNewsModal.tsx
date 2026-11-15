@@ -108,7 +108,7 @@ export function AddNewsModal({
             </div>
             <button
               onClick={() => onSetShowAddNews(false)}
-              className="p-2 text-gray-500 dark:text-muted-foreground hover:text-gold rounded-lg hover:bg-white/5 transition-all duration-300"
+              className="p-2 text-gray-500 dark:text-muted-foreground hover:text-gold rounded-lg hover:bg-white/5 dark:hover:bg-white/[0.06] transition-all duration-300"
             >
               <X className="w-5 h-5" />
             </button>
@@ -359,7 +359,7 @@ export function AddNewsModal({
                       <button
                         type="button"
                         onClick={() => removeImage(index)}
-                        className="absolute -top-2 -right-2 bg-red-500/90 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                        className="absolute -top-2 -right-2 bg-red-500/90 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg dark:shadow-none"
                         title="Remove image"
                       >
                         <X className="w-3 h-3" />

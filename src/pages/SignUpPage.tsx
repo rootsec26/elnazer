@@ -116,9 +116,9 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
       <div className="pointer-events-none absolute top-1/3 right-1/4 w-72 h-72 bg-yellow-100/50 dark:bg-yellow-500/50 blur-3xl rounded-full hidden sm:block"></div>
 
       {/* Glass card */}
-      <div className="bg-card/95 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-2xl rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300 hover:shadow-amber-500/10">
+      <div className="bg-card/95 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-2xl dark:shadow-none rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300 hover:shadow-amber-500/10">
         {/* Logo badge */}
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-lg shadow-blue-500/10 flex items-center justify-center">
+        <div className="mx-auto w-16 h-16 rounded-2xl bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-none shadow-blue-500/10 flex items-center justify-center">
           <Logo size={44} alt="Al-Nazir" />
         </div>
 
@@ -174,7 +174,7 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={googleLoading || !captchaVerified}
-          className="w-full py-4 px-6 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold rounded-2xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+          className="w-full py-4 px-6 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold rounded-2xl shadow-lg dark:shadow-none shadow-amber-500/25 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
         >
           {googleLoading ? (
             <span className="flex items-center gap-2">

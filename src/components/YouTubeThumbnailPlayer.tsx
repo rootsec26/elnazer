@@ -74,7 +74,7 @@ export default function YouTubeThumbnailPlayer({
       />
       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300" />
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 group-hover:bg-white/30 shadow-lg shadow-black/20">
+        <div className="w-16 h-16 bg-white/20 dark:bg-white/[0.06] backdrop-blur-md rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 group-hover:bg-white/30 dark:group-hover:bg-white/[0.06] shadow-lg dark:shadow-none shadow-black/20">
           <Play className="w-8 h-8 text-white ml-0.5" />
         </div>
       </div>

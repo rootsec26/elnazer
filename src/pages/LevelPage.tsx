@@ -101,26 +101,26 @@ export default function LevelPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="relative w-full rounded-3xl bg-card border border-purple-100/80 p-8 md:p-10 shadow-xl shadow-purple-900/5 overflow-hidden mb-8"
+        className="relative w-full rounded-3xl bg-card border border-blue-100/80 p-8 md:p-10 shadow-xl dark:shadow-none shadow-blue-900/5 overflow-hidden mb-8"
       >
-        <div className="absolute -top-10 -right-10 w-80 h-80 bg-purple-200/40 dark:bg-purple-500/40 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-10 -right-10 w-80 h-80 bg-blue-200/40 dark:bg-blue-500/40 rounded-full blur-3xl pointer-events-none" />
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center relative z-10">
           <div className="md:col-span-8 space-y-4">
             <button
               onClick={() => navigate("/")}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-purple-700 dark:hover:text-purple-400 transition-colors bg-muted px-3.5 py-1.5 rounded-full"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-blue-700 dark:hover:text-blue-400 transition-colors bg-muted px-3.5 py-1.5 rounded-full"
             >
               ← {language === "ar" ? "ارجع للرئيسية" : "Back to Home"}
             </button>
 
             <div className="flex items-start gap-5 pt-2">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-b from-purple-50 to-purple-100 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center text-4xl shadow-inner shrink-0">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-b from-blue-50 dark:from-blue-500/10 to-blue-100 dark:to-blue-500/15 border border-blue-200/60 dark:border-blue-500/60 flex items-center justify-center text-4xl shadow-inner shrink-0">
                 🎓
               </div>
 
               <div className="space-y-1.5">
-                <span className="inline-block bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-400 text-[10px] font-extrabold uppercase px-3 py-0.5 rounded-full tracking-wider">
+                <span className="inline-block bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 text-[10px] font-extrabold uppercase px-3 py-0.5 rounded-full tracking-wider">
                   ✦ {currentLevelDisplayMeta.badge || currentLevelDisplayMeta.title}
                 </span>
                 <h1 className="text-3xl md:text-4xl font-extrabold text-[#1E1B4B] dark:text-slate-100 tracking-tight">
@@ -129,7 +129,7 @@ export default function LevelPage() {
                 <p className="text-xs text-slate-400 dark:text-muted-foreground font-semibold">
                   {currentLevelDisplayMeta.subtitle}
                 </p>
-                <div className="w-12 h-1 bg-gradient-to-r from-purple-500 to-amber-400 rounded-full my-2" />
+                <div className="w-12 h-1 bg-gradient-to-r from-blue-500 to-amber-400 rounded-full my-2" />
               </div>
             </div>
 
@@ -140,7 +140,7 @@ export default function LevelPage() {
 
           <div className="md:col-span-4 flex justify-center md:justify-end relative">
             <div className="relative w-52 h-52 flex items-center justify-center">
-              <div className="absolute inset-0 bg-purple-200/50 dark:bg-purple-500/50 rounded-full blur-2xl" />
+              <div className="absolute inset-0 bg-blue-200/50 dark:bg-blue-500/50 rounded-full blur-2xl" />
               <div className="relative z-10 text-center text-7xl drop-shadow-xl">
                 📖🪶
               </div>
@@ -157,7 +157,7 @@ export default function LevelPage() {
         className="flex items-center justify-between gap-4 mb-6 px-1"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center text-lg font-bold">
+          <div className="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-200/60 dark:border-blue-500/60 flex items-center justify-center text-lg font-bold">
             📖
           </div>
           <div>
@@ -169,7 +169,7 @@ export default function LevelPage() {
         {isAdmin && (
           <button
             onClick={() => setShowAddUnit(true)}
-            className="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold text-xs px-5 py-2.5 rounded-2xl shadow-md shadow-purple-500/20 transition-all"
+            className="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold text-xs px-5 py-2.5 rounded-2xl shadow-md dark:shadow-none shadow-blue-500/20 transition-all"
           >
             <span className="text-base leading-none">+</span> {language === "ar" ? "ضيف وحدة" : "Add Unit"}
           </button>
@@ -180,7 +180,7 @@ export default function LevelPage() {
       {loading ? (
         <div className="space-y-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-40 rounded-3xl bg-card border border-purple-100/80 animate-pulse" />
+            <div key={i} className="h-40 rounded-3xl bg-card border border-blue-100/80 animate-pulse" />
           ))}
         </div>
       ) : units?.filter((unit) => unit?.id).length > 0 ? (
@@ -212,9 +212,9 @@ export default function LevelPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="flex flex-col items-center justify-center py-20 rounded-3xl bg-card border border-purple-100/80 border-dashed"
+          className="flex flex-col items-center justify-center py-20 rounded-3xl bg-card border border-blue-100/80 border-dashed"
         >
-          <div className="w-20 h-20 rounded-2xl bg-purple-100 dark:bg-purple-500/15 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center mb-4">
+          <div className="w-20 h-20 rounded-2xl bg-blue-100 dark:bg-blue-500/15 border border-blue-200/60 dark:border-blue-500/60 flex items-center justify-center mb-4">
             <span className="text-3xl">📖</span>
           </div>
           <p className="text-[#1E1B4B] dark:text-slate-100 text-center mb-2 font-bold">{language === "ar" ? "مفيش وحدات متاحة بعد." : "No units available yet."}</p>
@@ -256,10 +256,10 @@ export default function LevelPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.3 }}
-        className="bg-card border border-purple-100/80 rounded-3xl p-8 shadow-lg shadow-purple-900/5"
+        className="bg-card border border-blue-100/80 rounded-3xl p-8 shadow-lg dark:shadow-none shadow-blue-900/5"
       >
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-500/15 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-500/15 border border-blue-200/60 dark:border-blue-500/60 flex items-center justify-center">
             <span className="text-sm">📢</span>
           </div>
           <div>

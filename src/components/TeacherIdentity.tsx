@@ -155,7 +155,7 @@ export function TeacherIdentityBar({
       <button
         type="button"
         onClick={() => onNavigate?.('teacher')}
-        className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-lg font-extrabold text-amber-950 dark:text-amber-200 hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition-colors"
+        className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-lg font-extrabold text-amber-950 dark:text-amber-200 hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:focus-visible:ring-amber-400/40 transition-colors"
       >
         <span dir="ltr">{name}</span>
         <VerifiedBadge />

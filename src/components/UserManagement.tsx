@@ -493,8 +493,8 @@ export function UserManagement() {
             <span className="text-emerald-400 font-medium">{users.filter(u => u.enrollments.length > 0).length} Paid</span>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-500/10 border border-gray-500/20">
-            <User className="w-4 h-4 text-gray-400" />
-            <span className="text-gray-400 font-medium">{users.filter(u => u.enrollments.length === 0).length} Regular</span>
+            <User className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+            <span className="text-gray-400 dark:text-gray-500 font-medium">{users.filter(u => u.enrollments.length === 0).length} Regular</span>
           </div>
           <div className="text-brand-gray">
             Total: <span className="text-brand-gold font-bold">{totalCount}</span>
@@ -522,7 +522,7 @@ export function UserManagement() {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+        <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-slate-500" />
         <input
           type="text"
           placeholder="Search by email or name..."
@@ -532,21 +532,21 @@ export function UserManagement() {
             setSearchTerm(e.target.value);
             setCurrentPage(1);
           }}
-          className="bg-white text-slate-900 placeholder:text-slate-400 border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 font-medium shadow-sm w-full"
+          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 font-medium shadow-sm dark:shadow-none w-full"
         />
       </div>
 
       {/* Users Table */}
-      <div className="w-full overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-sm">
+      <div className="w-full overflow-x-auto border border-slate-200 dark:border-white/10 rounded-xl bg-white dark:bg-[#0B1530] shadow-sm dark:shadow-none">
         {loading ? (
           <div className="p-12 text-center">
-            <Loader2 className="w-8 h-8 text-amber-500 animate-spin mx-auto mb-4" />
-            <p className="text-slate-500">Loading users...</p>
+            <Loader2 className="w-8 h-8 text-amber-500 dark:text-amber-300 animate-spin mx-auto mb-4" />
+            <p className="text-slate-500 dark:text-slate-400">Loading users...</p>
           </div>
         ) : users.length === 0 ? (
           <div className="p-12 text-center">
-            <User className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-            <p className="text-slate-500">No users found</p>
+            <User className="w-12 h-12 text-slate-400 dark:text-slate-500 mx-auto mb-4" />
+            <p className="text-slate-500 dark:text-slate-400">No users found</p>
           </div>
         ) : (
           <table className="w-full table-fixed border-collapse min-w-[960px]">
@@ -557,35 +557,35 @@ export function UserManagement() {
               <col className="w-[16%]" />
               <col className="w-[24%]" />
             </colgroup>
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-slate-50 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/10">
               <tr>
-                <th className="px-6 py-4 text-left text-slate-700 font-bold text-xs uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider">
                   <div className="flex items-center gap-1.5">
                     <GraduationCap className="w-3.5 h-3.5" />
                     Student
                   </div>
                 </th>
-                <th className="px-6 py-4 text-left text-slate-700 font-bold text-xs uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider">
                   <div className="flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5" />
                     Email
                   </div>
                 </th>
-                <th className="px-6 py-4 text-center text-slate-700 font-bold text-xs uppercase tracking-wider">
+                <th className="px-6 py-4 text-center text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider">
                   <div className="flex items-center justify-center gap-1.5">
                     <BarChart3 className="w-3.5 h-3.5" />
                     Quiz Avg / Stats
                   </div>
                 </th>
-                <th className="px-6 py-4 text-left text-slate-700 font-bold text-xs uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider">
                   Level
                 </th>
-                <th className="px-6 py-4 text-left text-slate-700 font-bold text-xs uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 bg-white">
+            <tbody className="divide-y divide-slate-200 bg-white dark:bg-[#0B1530]">
               {users.map((userData) => {
                 const isPaid = userData.enrollments.length > 0;
                 const isExpanded = expandedUser === userData.user_id;
@@ -594,7 +594,7 @@ export function UserManagement() {
                   <Fragment key={userData.user_id}>
                     <tr
                       className={`hover:bg-slate-50 transition-colors cursor-pointer ${
-                        userData.is_protected_super_admin ? 'bg-purple-50' : ''
+                        userData.is_protected_super_admin ? 'bg-blue-50' : ''
                       }`}
                       onClick={() => isPaid && toggleExpand(userData.user_id)}
                     >
@@ -609,7 +609,7 @@ export function UserManagement() {
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <span
-                                className="block font-semibold text-slate-900 text-sm truncate"
+                                className="block font-semibold text-slate-900 dark:text-slate-100 text-sm truncate"
                                 title={userData.full_name || undefined}
                               >
                                 {displayName(userData)}
@@ -620,7 +620,7 @@ export function UserManagement() {
                                     e.stopPropagation();
                                     toggleExpand(userData.user_id);
                                   }}
-                                  className="shrink-0 text-slate-500 hover:text-slate-800"
+                                  className="shrink-0 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100"
                                   title={isExpanded ? 'Collapse details' : 'View enrollments'}
                                 >
                                   {isExpanded ? (
@@ -632,7 +632,7 @@ export function UserManagement() {
                               )}
                             </div>
                             {userData.is_protected_super_admin && (
-                              <div className="text-xs text-purple-700 mt-0.5 font-medium">
+                              <div className="text-xs text-blue-700 mt-0.5 font-medium">
                                 Protected - Main Super Admin
                               </div>
                             )}
@@ -640,9 +640,9 @@ export function UserManagement() {
                               const status = reportLinkStatusFor(userData.user_id);
                               const badgeClass =
                                 status === 'active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                                status === 'expired' ? 'bg-slate-100 text-slate-600 border-slate-200' :
+                                status === 'expired' ? 'bg-slate-100 dark:bg-white/[0.07] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10' :
                                 status === 'revoked' ? 'bg-red-50 text-red-700 border-red-200' :
-                                'bg-gray-50 text-gray-500 border-gray-200';
+                                'bg-gray-50 dark:bg-white/[0.04] text-gray-500 dark:text-gray-400 border-gray-200 dark:border-white/10';
                               return (
                                 <button
                                   onClick={(e) => { e.stopPropagation(); setReportDialogUser(userData); }}
@@ -660,24 +660,24 @@ export function UserManagement() {
 
                       {/* EMAIL */}
                       <td className="px-6 py-4 overflow-hidden">
-                        <span className="block text-slate-700 font-mono text-sm truncate" title={userData.email}>
+                        <span className="block text-slate-700 dark:text-slate-200 font-mono text-sm truncate" title={userData.email}>
                           {userData.email}
                         </span>
                       </td>
 
                       {/* QUIZ AVG / STATS */}
                       <td className="px-6 py-4 text-center">
-                        <div className="text-slate-900 font-bold text-sm">
+                        <div className="text-slate-900 dark:text-slate-100 font-bold text-sm">
                           {userData.quiz_avg != null ? `${userData.quiz_avg}%` : '—'}
                         </div>
-                        <div className="text-xs text-slate-600">
+                        <div className="text-xs text-slate-600 dark:text-slate-400">
                           {userData.quizzes_taken} {userData.quizzes_taken === 1 ? 'quiz' : 'quizzes'}
                         </div>
                       </td>
 
                       {/* LEVEL */}
                       <td className="px-6 py-4 overflow-hidden">
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 border border-indigo-200 dark:border-indigo-400/30 whitespace-nowrap">
                           {userData.academic_level || 'Not Specified'}
                         </span>
                       </td>
@@ -689,7 +689,7 @@ export function UserManagement() {
                             value={userData.user_role}
                             disabled={updatingUser === userData.user_id || userData.is_protected_super_admin}
                             onChange={(e) => assignRole(userData.user_id, e.target.value)}
-                            className="bg-white text-slate-900 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-medium focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 disabled:opacity-60"
+                            className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 rounded-lg px-2 py-1.5 text-xs font-medium focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 disabled:opacity-60"
                           >
                             {availableRoles.map((role) => (
                               <option key={role.value} value={role.value}>
@@ -701,7 +701,7 @@ export function UserManagement() {
                             <button
                               onClick={() => removeRole(userData.user_id)}
                               disabled={updatingUser === userData.user_id || userData.is_protected_super_admin}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-700 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors disabled:opacity-60"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors disabled:opacity-60"
                             >
                               Make Student
                             </button>
@@ -709,7 +709,7 @@ export function UserManagement() {
                           {userData.user_role === 'student' && (
                             <button
                               onClick={() => setReportDialogUser(userData)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-500/15 transition-colors"
                             >
                               <Link2 className="w-3.5 h-3.5" />
                               {t('parentReportAdmin.manageBtn')}
@@ -743,13 +743,13 @@ export function UserManagement() {
                                       {userData.enrollments.map((enrollment) => (
                                         <div
                                           key={enrollment.enrollment_id}
-                                          className="flex items-center justify-between bg-white rounded-lg px-4 py-3 border border-emerald-100"
+                                          className="flex items-center justify-between bg-white dark:bg-[#0B1530] rounded-lg px-4 py-3 border border-emerald-100"
                                         >
                                           <div>
-                                            <div className="text-slate-900 font-medium text-sm">
+                                            <div className="text-slate-900 dark:text-slate-100 font-medium text-sm">
                                               {enrollment.course_title}
                                             </div>
-                                            <div className="text-xs text-slate-600 mt-0.5">
+                                            <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                                               Enrolled: {formatDate(enrollment.created_at)}
                                             </div>
                                           </div>
@@ -778,17 +778,17 @@ export function UserManagement() {
                                         {userData.accessCodes.map((codeInfo) => (
                                           <div
                                             key={codeInfo.code_id}
-                                            className="flex items-center justify-between bg-white rounded-lg px-4 py-3 border border-emerald-100"
+                                            className="flex items-center justify-between bg-white dark:bg-[#0B1530] rounded-lg px-4 py-3 border border-emerald-100"
                                           >
                                             <div>
-                                              <div className="text-slate-900 font-mono font-medium text-sm tracking-wider">
+                                              <div className="text-slate-900 dark:text-slate-100 font-mono font-medium text-sm tracking-wider">
                                                 {codeInfo.code}
                                               </div>
-                                              <div className="text-xs text-slate-600 mt-0.5">
+                                              <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                                                 Course: {codeInfo.course_title}
                                               </div>
                                             </div>
-                                            <div className="text-xs text-slate-600 text-left">
+                                            <div className="text-xs text-slate-600 dark:text-slate-400 text-left">
                                               {codeInfo.used_at ? (
                                                 <span>Redeemed: {formatDate(codeInfo.used_at)}</span>
                                               ) : (
@@ -799,7 +799,7 @@ export function UserManagement() {
                                         ))}
                                       </div>
                                     ) : (
-                                      <div className="text-sm text-slate-600 bg-white rounded-lg px-4 py-3 border border-slate-200">
+                                      <div className="text-sm text-slate-600 dark:text-slate-400 bg-white dark:bg-[#0B1530] rounded-lg px-4 py-3 border border-slate-200 dark:border-white/10">
                                         No redemption codes found
                                       </div>
                                     )}
@@ -857,7 +857,7 @@ export function UserManagement() {
           <span className="text-brand-gray">Paid Course User</span>
         </div>
         <div className="flex items-center gap-2">
-          <User className="w-4 h-4 text-gray-400" />
+          <User className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           <span className="text-brand-gray">Regular User</span>
         </div>
         <div className="w-px h-4 bg-gray-700" />

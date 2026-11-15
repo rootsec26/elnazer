@@ -101,7 +101,7 @@ const WeakPointCard: React.FC<WeakPointCardProps> = ({ weakPoint, onResolve, onR
                   {config.label}
                 </Badge>
                 {weakPoint.unit_reference && (
-                  <Badge className="bg-gray-800/50 text-gray-400 border-0 text-xs">
+                  <Badge className="bg-gray-800/50 text-gray-400 dark:text-gray-500 border-0 text-xs">
                     <BookOpen className="w-3 h-3 mr-1" />
                     {weakPoint.unit_reference}
                   </Badge>
@@ -149,7 +149,7 @@ const WeakPointCard: React.FC<WeakPointCardProps> = ({ weakPoint, onResolve, onR
         {/* Progress Bar */}
         <div className="mb-4">
           <div className="flex justify-between text-sm mb-1">
-            <span className="text-gray-400">Accuracy</span>
+            <span className="text-gray-400 dark:text-gray-500">Accuracy</span>
             <span className={config.textColor}>
               {weakPoint.correct_answers} / {weakPoint.total_attempts} correct
             </span>
@@ -184,7 +184,7 @@ const WeakPointCard: React.FC<WeakPointCardProps> = ({ weakPoint, onResolve, onR
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onReview(weakPoint)}
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-medium text-sm hover:shadow-lg hover:shadow-blue-500/30 transition-all"
+            className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-medium text-sm hover:shadow-lg dark:hover:shadow-none hover:shadow-blue-500/30 transition-all"
           >
             <PlayCircle className="w-4 h-4" />
             Review Now
@@ -194,7 +194,7 @@ const WeakPointCard: React.FC<WeakPointCardProps> = ({ weakPoint, onResolve, onR
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => onResolve(weakPoint.id)}
-            className="p-2.5 rounded-xl bg-gray-800/50 text-gray-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+            className="p-2.5 rounded-xl bg-gray-800/50 text-gray-400 dark:text-gray-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
             title="Mark as resolved"
           >
             <CheckCircle className="w-5 h-5" />
@@ -202,7 +202,7 @@ const WeakPointCard: React.FC<WeakPointCardProps> = ({ weakPoint, onResolve, onR
         </div>
 
         {/* Last attempted */}
-        <p className="text-xs text-gray-500 mt-3">
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
           Last attempted: {new Date(weakPoint.last_attempt_date).toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
@@ -229,8 +229,8 @@ const StatsOverview: React.FC<{
         className="p-4 rounded-xl bg-gradient-to-br from-gray-800/50 to-gray-900/50 border border-gray-700/50 backdrop-blur-sm"
       >
         <div className="flex items-center gap-2 mb-2">
-          <AlertTriangle className="w-5 h-5 text-gray-400" />
-          <span className="text-sm text-gray-400">Total Weak Points</span>
+          <AlertTriangle className="w-5 h-5 text-gray-400 dark:text-gray-500" />
+          <span className="text-sm text-gray-400 dark:text-gray-500">Total Weak Points</span>
         </div>
         <p className="text-2xl font-bold text-white">{totalWeakPoints}</p>
       </motion.div>
@@ -347,7 +347,7 @@ export const WeakPointsDashboard: React.FC = () => {
               <Award className="w-12 h-12 text-emerald-400" />
             </motion.div>
             <h2 className="text-2xl font-bold text-white mb-2">No Weak Points!</h2>
-            <p className="text-gray-400 max-w-md mx-auto">
+            <p className="text-gray-400 dark:text-gray-500 max-w-md mx-auto">
               Excellent work! You're performing well across all categories. Keep up the great work!
             </p>
             <Button
@@ -391,13 +391,13 @@ export const WeakPointsDashboard: React.FC = () => {
               <motion.div
                 animate={{ rotate: [0, 10, -10, 0] }}
                 transition={{ duration: 4, repeat: Infinity }}
-                className="p-4 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 shadow-xl shadow-red-500/20"
+                className="p-4 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 shadow-xl dark:shadow-none shadow-red-500/20"
               >
                 <BarChart3 className="w-8 h-8 text-white" />
               </motion.div>
               <div>
                 <h1 className="text-3xl font-bold text-white">Weak Points Analysis</h1>
-                <p className="text-gray-400 mt-1">
+                <p className="text-gray-400 dark:text-gray-500 mt-1">
                   Areas that need your attention to improve your performance
                 </p>
               </div>
@@ -406,7 +406,7 @@ export const WeakPointsDashboard: React.FC = () => {
             <Button
               onClick={() => navigate('/student-dashboard')}
               variant="outline"
-              className="border-gray-700 text-gray-400 hover:text-white"
+              className="border-gray-700 text-gray-400 dark:text-gray-500 hover:text-white"
             >
               <GraduationCap className="w-4 h-4 mr-2" />
               Back to Dashboard
@@ -424,7 +424,7 @@ export const WeakPointsDashboard: React.FC = () => {
 
         {/* Filter Bar */}
         <div className="flex flex-wrap items-center gap-2 mb-6">
-          <Filter className="w-4 h-4 text-gray-500 mr-2" />
+          <Filter className="w-4 h-4 text-gray-500 dark:text-gray-400 mr-2" />
           <button
             onClick={() => setFilterPriority(null)}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${

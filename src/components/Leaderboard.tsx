@@ -19,7 +19,7 @@ const RankBadge: React.FC<{ rank: number }> = ({ rank }) => {
         animate={{ scale: [1, 1.1, 1] }}
         transition={{ duration: 2, repeat: Infinity }}
       >
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-300 via-yellow-500 to-yellow-600 flex items-center justify-center shadow-lg shadow-yellow-500/50">
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-300 via-yellow-500 to-yellow-600 flex items-center justify-center shadow-lg dark:shadow-none shadow-yellow-500/50">
           <Crown className="w-5 h-5 text-black" />
         </div>
         <div className="absolute -inset-1 rounded-full bg-yellow-500/30 animate-ping" style={{ animationDuration: '2s' }} />
@@ -33,7 +33,7 @@ const RankBadge: React.FC<{ rank: number }> = ({ rank }) => {
         className="relative"
         whileHover={{ scale: 1.1 }}
       >
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-300 via-gray-400 to-gray-500 flex items-center justify-center shadow-lg shadow-gray-400/30">
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-300 via-gray-400 to-gray-500 flex items-center justify-center shadow-lg dark:shadow-none shadow-gray-400/30">
           <Medal className="w-5 h-5 text-gray-900 dark:text-foreground" />
         </div>
       </motion.div>
@@ -46,7 +46,7 @@ const RankBadge: React.FC<{ rank: number }> = ({ rank }) => {
         className="relative"
         whileHover={{ scale: 1.1 }}
       >
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-300 via-orange-400 to-orange-500 flex items-center justify-center shadow-lg shadow-orange-400/30">
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-300 via-orange-400 to-orange-500 flex items-center justify-center shadow-lg dark:shadow-none shadow-orange-400/30">
           <Medal className="w-5 h-5 text-orange-900 dark:text-orange-300" />
         </div>
       </motion.div>
@@ -80,7 +80,7 @@ const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
         transition={{ delay: 0.2 }}
       >
         <div className="relative mb-2">
-          <Avatar className="w-16 h-16 border-4 border-gray-400 dark:border-white/15 shadow-lg shadow-gray-400/20">
+          <Avatar className="w-16 h-16 border-4 border-gray-400 dark:border-white/15 shadow-lg dark:shadow-none shadow-gray-400/20">
             <AvatarImage src={second?.avatar_url} />
             <AvatarFallback className="bg-gradient-to-br from-gray-600 to-gray-700 text-white">
               {second?.display_name?.charAt(0) || '?'}
@@ -112,14 +112,14 @@ const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
           <div className="absolute -top-4 left-1/2 -translate-x-1/2">
             <Sparkles className="w-6 h-6 text-yellow-400 dark:text-yellow-300" />
           </div>
-          <Avatar className="w-20 h-20 border-4 border-yellow-400 shadow-xl shadow-yellow-500/40">
+          <Avatar className="w-20 h-20 border-4 border-yellow-400 shadow-xl dark:shadow-none shadow-yellow-500/40">
             <AvatarImage src={first?.avatar_url} />
             <AvatarFallback className="bg-gradient-to-br from-yellow-500 to-amber-600 text-black">
               {first?.display_name?.charAt(0) || '?'}
             </AvatarFallback>
           </Avatar>
           <motion.div 
-            className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-sm font-bold text-black shadow-lg"
+            className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-sm font-bold text-black shadow-lg dark:shadow-none"
             animate={{ rotate: [0, 360] }}
             transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
           >
@@ -142,7 +142,7 @@ const TopThreePodium: React.FC<{ entries: any[] }> = ({ entries }) => {
         transition={{ delay: 0.3 }}
       >
         <div className="relative mb-2">
-          <Avatar className="w-16 h-16 border-4 border-orange-400 shadow-lg shadow-orange-400/20">
+          <Avatar className="w-16 h-16 border-4 border-orange-400 shadow-lg dark:shadow-none shadow-orange-400/20">
             <AvatarImage src={third?.avatar_url} />
             <AvatarFallback className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
               {third?.display_name?.charAt(0) || '?'}
@@ -181,7 +181,7 @@ const LeaderboardRow: React.FC<{ entry: any; index: number; isCurrentUser?: bool
       
       <Avatar className="w-12 h-12 border-2 border-gray-700">
         <AvatarImage src={entry.avatar_url} />
-        <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+        <AvatarFallback className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
           {entry.display_name?.charAt(0) || '?'}
         </AvatarFallback>
       </Avatar>
@@ -242,7 +242,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ studentId, onClose }) 
           <div className="relative z-10">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 shadow-lg shadow-amber-500/30">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 shadow-lg dark:shadow-none shadow-amber-500/30">
                   <Trophy className="w-6 h-6 text-black" />
                 </div>
                 <div>

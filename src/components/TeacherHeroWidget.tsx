@@ -171,7 +171,7 @@ function TeacherAvatar({
           whileTap={{ scale: 0.9 }}
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="absolute -bottom-2 -right-2 w-7 h-7 rounded-full bg-brand-gold flex items-center justify-center shadow-lg shadow-brand-gold/40 z-10 border-2 border-[#0a0a0a] disabled:opacity-50"
+          className="absolute -bottom-2 -right-2 w-7 h-7 rounded-full bg-brand-gold flex items-center justify-center shadow-lg dark:shadow-none shadow-brand-gold/40 z-10 border-2 border-[#0a0a0a] disabled:opacity-50"
           title="Edit photo"
         >
           {uploading ? (
@@ -596,7 +596,7 @@ export function TeacherHeroWidget({ onNavigate }: TeacherHeroWidgetProps) {
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => onNavigate('subjects')}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-brand-gold text-black font-bold rounded-xl hover:bg-brand-gold-bright transition-colors shadow-lg shadow-brand-gold/25"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-brand-gold text-black font-bold rounded-xl hover:bg-brand-gold-bright transition-colors shadow-lg dark:shadow-none shadow-brand-gold/25"
             >
               Start Learning
               <motion.span

@@ -234,7 +234,7 @@ export function BannedPage() {
                 onChange={(e) => setAppealText(e.target.value)}
                 placeholder={ar ? 'اكتب التظلّم ووضّح ليه تحب ترجعلك حسابك...' : 'Write your appeal explaining why your account should be reinstated...'}
                 rows={4}
-                className="w-full px-4 py-3 rounded-xl bg-amber-50/60 dark:bg-amber-500/60 border border-amber-200 dark:border-amber-500/30 text-slate-800 dark:text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/60 focus:border-amber-400 text-sm resize-none transition-all"
+                className="w-full px-4 py-3 rounded-xl bg-amber-50/60 dark:bg-amber-500/60 border border-amber-200 dark:border-amber-500/30 text-slate-800 dark:text-foreground placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/60 focus:border-amber-400 text-sm resize-none transition-all"
               />
               <button
                 onClick={handleSubmitAppeal}

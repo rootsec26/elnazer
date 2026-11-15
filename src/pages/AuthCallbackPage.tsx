@@ -299,7 +299,7 @@ export default function AuthCallbackPage() {
       dir={dir}
       className="bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 dark:from-[#1d1815] dark:via-[#171310] dark:to-[#14100c] min-h-[calc(100vh-80px)] flex items-center justify-center p-4"
     >
-      <div className="bg-card/90 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-xl rounded-3xl p-8 max-w-sm w-full text-center flex flex-col items-center gap-4">
+      <div className="bg-card/90 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-xl dark:shadow-none rounded-3xl p-8 max-w-sm w-full text-center flex flex-col items-center gap-4">
         <div className="h-12 w-12 animate-spin rounded-full border-4 border-amber-500 border-t-transparent" />
         <p className="text-lg font-semibold text-amber-900 dark:text-amber-300">{status}</p>
         <p className="text-sm text-amber-700/70 dark:text-amber-400/70">

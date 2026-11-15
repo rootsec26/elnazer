@@ -220,7 +220,7 @@ const generateCodes = async () => {
       <div className="bg-[#111111] border border-gray-800 rounded-xl overflow-hidden">
         <button
           onClick={() => setShowAdvanced(!showAdvanced)}
-          className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors"
+          className="w-full flex items-center justify-between p-4 hover:bg-white/5 dark:hover:bg-white/[0.06] transition-colors"
         >
           <div className="flex items-center gap-2">
             <SettingsIcon className="w-5 h-5 text-brand-gray" />
@@ -233,55 +233,55 @@ const generateCodes = async () => {
           <div className="p-4 border-t border-amber-200/50 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "عنوان الغرفة" : "Room Title"}</label>
+                <label className="block text-sm text-amber-900 dark:text-amber-100 mb-2">{language === "ar" ? "عنوان الغرفة" : "Room Title"}</label>
                 <input
                   type="text"
                   value={roomTitle}
                   onChange={(e) => setRoomTitle(e.target.value)}
-                  className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "الحد الأقصى للاستخدامات" : "Max Uses"}</label>
+                <label className="block text-sm text-amber-900 dark:text-amber-100 mb-2">{language === "ar" ? "الحد الأقصى للاستخدامات" : "Max Uses"}</label>
                 <input
                   type="number"
                   value={maxUses}
                   onChange={(e) => setMaxUses(parseInt(e.target.value) || 1)}
                   min="1"
                   max="100"
-                  className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none"
                 />
               </div>
             </div>
             
             <div>
-              <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "وصف الغرفة" : "Room Description"}</label>
+              <label className="block text-sm text-amber-900 dark:text-amber-100 mb-2">{language === "ar" ? "وصف الغرفة" : "Room Description"}</label>
               <input
                 type="text"
                 value={roomDescription}
                 onChange={(e) => setRoomDescription(e.target.value)}
-                className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
+                className="w-full px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none"
               />
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "صلاحية الرمز (بالأيام)" : "Code Validity (Days)"}</label>
+                <label className="block text-sm text-amber-900 dark:text-amber-100 mb-2">{language === "ar" ? "صلاحية الرمز (بالأيام)" : "Code Validity (Days)"}</label>
                 <input
                   type="number"
                   value={expiryDays}
                   onChange={(e) => setExpiryDays(parseInt(e.target.value) || 0)}
                   min="0"
                   max="365"
-                  className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "النظام الدراسي" : "Educational System"}</label>
+                <label className="block text-sm text-amber-900 dark:text-amber-100 mb-2">{language === "ar" ? "النظام الدراسي" : "Educational System"}</label>
                 <select
                   value={selectedSystem}
                   onChange={(e) => setSelectedSystem(e.target.value as SystemId)}
-                  className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none"
                 >
                   {systemOptions.map((system) => (
                     <option key={system} value={system}>
@@ -301,11 +301,11 @@ const generateCodes = async () => {
             </div>
             
             <div>
-              <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "الصف الدراسي" : "Grade Level"}</label>
+              <label className="block text-sm text-amber-900 dark:text-amber-100 mb-2">{language === "ar" ? "الصف الدراسي" : "Grade Level"}</label>
               <select
                 value={selectedGrade}
                 onChange={(e) => setSelectedGrade(e.target.value as GradeId)}
-                className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
+                className="w-full px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none"
               >
                 {gradeOptions.map((grade) => (
                   <option key={grade} value={grade}>
@@ -324,12 +324,12 @@ const generateCodes = async () => {
             </div>
             
             <div>
-              <label className="block text-sm text-amber-900 mb-2">{language === "ar" ? "ملاحظات (اختياري)" : "Notes (Optional)"}</label>
+              <label className="block text-sm text-amber-900 dark:text-amber-100 mb-2">{language === "ar" ? "ملاحظات (اختياري)" : "Notes (Optional)"}</label>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
-                className="w-full px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none resize-none"
+                className="w-full px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none resize-none"
               />
             </div>
           </div>
@@ -370,8 +370,8 @@ const generateCodes = async () => {
           <span className="text-emerald-400">{withAccess} {language === "ar" ? "لديهم وصول" : "have access"}</span>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-gray-500/10 border border-gray-500/30 rounded-lg">
-          <Lock className="w-4 h-4 text-gray-400" />
-          <span className="text-gray-400">{withoutAccess} {language === "ar" ? "بدون وصول" : "without access"}</span>
+          <Lock className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+          <span className="text-gray-400 dark:text-gray-500">{withoutAccess} {language === "ar" ? "بدون وصول" : "without access"}</span>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-brand-gold/10 border border-brand-gold/30 rounded-lg">
           <Users className="w-4 h-4 text-brand-gold" />
@@ -432,7 +432,7 @@ const generateCodes = async () => {
       <button
         onClick={generateCodes}
         disabled={isGenerating || selectedStudents.length === 0}
-        className="w-full py-4 bg-brand-gold text-black font-bold rounded-xl hover:bg-brand-gold-bright transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-brand-gold/20"
+        className="w-full py-4 bg-brand-gold text-black font-bold rounded-xl hover:bg-brand-gold-bright transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg dark:shadow-none shadow-brand-gold/20"
       >
         {isGenerating ? (
           <span className="flex items-center justify-center gap-2">
@@ -463,7 +463,7 @@ const generateCodes = async () => {
               </div>
               <button
                 onClick={closeResults}
-                className="p-2 hover:bg-white/5 rounded-lg transition-colors"
+                className="p-2 hover:bg-white/5 dark:hover:bg-white/[0.06] rounded-lg transition-colors"
               >
                 <X className="w-5 h-5 text-brand-gray" />
               </button>
@@ -487,7 +487,7 @@ const generateCodes = async () => {
                       </code>
                       <button
                         onClick={() => copyToClipboard(gc.code)}
-                        className="p-2 hover:bg-white/5 rounded-lg transition-colors"
+                        className="p-2 hover:bg-white/5 dark:hover:bg-white/[0.06] rounded-lg transition-colors"
                         title={language === "ar" ? "نسخ الرمز" : "Copy code"}
                       >
                         <Copy className="w-4 h-4 text-brand-gray" />

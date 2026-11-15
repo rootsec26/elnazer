@@ -153,7 +153,7 @@ export function StudentRegistrationForm() {
   };
 
   return (
-    <div className="max-w-md mx-auto p-6 bg-card rounded-lg shadow-lg">
+    <div className="max-w-md mx-auto p-6 bg-card rounded-lg shadow-lg dark:shadow-none">
       <h2 className="text-2xl font-bold mb-6 text-center text-gray-800 dark:text-foreground">
         New Student Registration
       </h2>

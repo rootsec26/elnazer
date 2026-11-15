@@ -22,8 +22,8 @@ function getSystemTheme(): ResolvedTheme {
 function readStoredTheme(): ThemeChoice {
   try {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === 'dark' || stored === 'system') return stored;
-    return 'light';
+    if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
+    return 'dark';
   } catch {
     return 'light';
   }
@@ -41,7 +41,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.classList.toggle('dark', resolvedTheme === 'dark');
     root.style.colorScheme = resolvedTheme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', resolvedTheme === 'dark' ? '#171310' : '#FAF8F5');
+    if (meta) meta.setAttribute('content', resolvedTheme === 'dark' ? '#050B1A' : '#FAF8F5');
   }, [resolvedTheme]);
 
   // Follow OS changes while "system" is selected.

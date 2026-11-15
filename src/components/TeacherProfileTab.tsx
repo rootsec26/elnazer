@@ -119,10 +119,10 @@ export function TeacherProfileTab() {
   };
 
   if (loading) {
-    return <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-amber-500" /></div>;
+    return <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-amber-500 dark:text-amber-300" /></div>;
   }
 
-  const inputCls = 'w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-amber-500';
+  const inputCls = 'w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40';
   const labelCls = 'mb-1 block text-xs font-bold text-gray-600 dark:text-gray-300';
 
   return (

@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { SecretRoom3DLock } from './ui/3d/SecretRoom3DLock';
 import { Logo } from './Logo';
-import { FloatingAppIcons } from './FloatingAppIcons';
 import {
   StudentRoomView,
   getGradeId,
@@ -245,15 +244,15 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
           >
             {/* Logo row: brand mark + divider + Al-Nazir */}
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-100 bg-white shadow-[0_8px_18px_rgba(37,99,235,0.15)]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-100 dark:border-blue-400/25 bg-white dark:bg-[#0B1530] shadow-[0_8px_18px_rgba(37,99,235,0.15)]">
                 <Logo size={34} alt="Al-Nazir" />
               </span>
               <span className="hidden sm:block h-9 w-px bg-gradient-to-b from-transparent via-blue-300 to-transparent" />
               <div className="text-right">
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tight" style={{ color: '#0B1F4B' }}>
+                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0B1F4B] dark:text-[#F1F5FF]">
                   Al-Nazir
                 </h1>
-                <p className="text-xs sm:text-sm font-bold text-[#2563EB] -mt-0.5">
+                <p className="text-xs sm:text-sm font-bold text-[#2563EB] dark:text-[#60A5FA] -mt-0.5">
                   {isAr ? 'منصة تعلم متميزة' : 'Premium Learning Platform'}
                 </p>
               </div>
@@ -262,20 +261,18 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
             {/* Big headline */}
             <h2 className="mt-5 sm:mt-6 leading-[1.15]">
               <span
-                className="block text-[2.1rem] sm:text-6xl lg:text-[3.4rem] font-black tracking-tight"
-                style={{ color: '#0B1F4B' }}
+                className="block text-[2.1rem] sm:text-6xl lg:text-[3.4rem] font-black tracking-tight text-[#0B1F4B] dark:text-[#F1F5FF]"
               >
                 {isAr ? 'المنصة الشاملة' : 'The All-in-One'}
               </span>
               <span
-                className="block text-[2.1rem] sm:text-6xl lg:text-[3.4rem] font-black tracking-tight"
-                style={{ color: '#0B1F4B' }}
+                className="block text-[2.1rem] sm:text-6xl lg:text-[3.4rem] font-black tracking-tight text-[#0B1F4B] dark:text-[#F1F5FF]"
               >
                 {isAr ? 'للتعليم' : 'Platform for'}{' '}
-                <span className="relative inline-block text-[#2563EB]">
+                <span className="relative inline-block text-[#2563EB] dark:text-[#60A5FA]">
                   {isAr ? 'والإبداع' : 'Learning & Creativity'}
                   <svg
-                    className="absolute -bottom-1.5 left-0 w-full text-[#2563EB]"
+                    className="absolute -bottom-1.5 left-0 w-full text-[#2563EB] dark:text-[#60A5FA]"
                     viewBox="0 0 140 14"
                     fill="none"
                     preserveAspectRatio="none"
@@ -295,20 +292,20 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
             {/* Sub copy with side lines */}
             <div className="mt-5 sm:mt-6 flex flex-col items-center lg:items-start gap-1.5">
-              <p className="text-sm sm:text-base font-semibold" style={{ color: '#6B7A99' }}>
+              <p className="text-sm sm:text-base font-semibold text-[#6B7A99] dark:text-[#9AA8C7]">
                 {isAr ? 'تعلم .. طور مهاراتك .. وحقق أهدافك' : 'Learn .. Develop your skills .. Achieve your goals'}
               </p>
               <div className="flex items-center gap-3" dir="ltr">
-                <span className="h-px w-10 sm:w-14 bg-gradient-to-r from-transparent to-blue-300" />
-                <span className="text-sm sm:text-base font-extrabold text-[#0B1F4B]">
+                <span className="h-px w-10 sm:w-14 bg-gradient-to-r from-transparent to-blue-300 dark:to-blue-500/60" />
+                <span className="text-sm sm:text-base font-extrabold text-[#0B1F4B] dark:text-[#F1F5FF]">
                   {isAr ? 'في مكان واحد' : 'in one place'}
                 </span>
-                <span className="h-px w-10 sm:w-14 bg-gradient-to-l from-transparent to-blue-300" />
+                <span className="h-px w-10 sm:w-14 bg-gradient-to-l from-transparent to-blue-300 dark:to-blue-500/60" />
               </div>
             </div>
 
             {/* Pill action bar */}
-            <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-y-3 rounded-full border border-slate-200/70 bg-white/80 backdrop-blur-md px-3 sm:px-4 py-2.5 shadow-[0_14px_34px_rgba(15,23,42,0.10)]">
+            <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-y-3 rounded-full border border-slate-200/70 bg-white/80 backdrop-blur-md px-3 sm:px-4 py-2.5 shadow-[0_14px_34px_rgba(15,23,42,0.10)] dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[0_14px_34px_rgba(0,0,0,0.4)]">
               {/* Start now */}
               <button
                 type="button"
@@ -318,40 +315,40 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 <span className="text-sm font-extrabold tracking-wide">
                   {isAr ? 'ابدأ الآن' : 'Start Now'}
                 </span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-inner">
-                  <ArrowLeft className="h-4 w-4 text-[#2563EB] transition-transform duration-300 group-hover/btn:-translate-x-0.5" />
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-[#0B1530] shadow-inner">
+                  <ArrowLeft className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA] transition-transform duration-300 group-hover/btn:-translate-x-0.5" />
                 </span>
               </button>
 
-              <span className="hidden sm:block h-9 w-px bg-slate-200 mx-1" />
+              <span className="hidden sm:block h-9 w-px bg-slate-200 mx-1 dark:bg-white/10" />
 
               {/* Feature 1 */}
               <div className="flex items-center gap-2.5 px-2 sm:px-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-[#60A5FA]">
                   <Rocket className="h-[18px] w-[18px]" strokeWidth={2.2} />
                 </span>
                 <span className="text-right leading-tight">
-                  <span className="block text-[13px] font-extrabold" style={{ color: '#0B1F4B' }}>
+                  <span className="block text-[13px] font-extrabold text-[#0B1F4B] dark:text-[#F1F5FF]">
                     {isAr ? 'بيئة تعليمية متطورة' : 'Advanced learning environment'}
                   </span>
-                  <span className="block text-[11px] font-semibold" style={{ color: '#6B7A99' }}>
+                  <span className="block text-[11px] font-semibold text-[#6B7A99] dark:text-[#9AA8C7]">
                     {isAr ? 'سهلة الاستخدام' : 'Easy to use'}
                   </span>
                 </span>
               </div>
 
-              <span className="hidden sm:block h-9 w-px bg-slate-200 mx-1" />
+              <span className="hidden sm:block h-9 w-px bg-slate-200 mx-1 dark:bg-white/10" />
 
               {/* Feature 2 */}
               <div className="flex items-center gap-2.5 px-2 sm:px-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-[#60A5FA]">
                   <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={2.2} />
                 </span>
                 <span className="text-right leading-tight">
-                  <span className="block text-[13px] font-extrabold" style={{ color: '#0B1F4B' }}>
+                  <span className="block text-[13px] font-extrabold text-[#0B1F4B] dark:text-[#F1F5FF]">
                     {isAr ? 'محتوى حصري' : 'Exclusive content'}
                   </span>
-                  <span className="block text-[11px] font-semibold" style={{ color: '#6B7A99' }}>
+                  <span className="block text-[11px] font-semibold text-[#6B7A99] dark:text-[#9AA8C7]">
                     {isAr ? 'أحدث التقنيات' : 'Latest technologies'}
                   </span>
                 </span>
@@ -369,9 +366,9 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
             <div className="relative w-full max-w-md sm:max-w-lg lg:max-w-xl">
               {/* Glowing ellipse platform under the laptop */}
               <div className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 w-[86%]">
-                <div className="h-14 sm:h-16 rounded-[100%] bg-gradient-to-r from-blue-200/80 via-white to-blue-200/80 blur-[6px]" />
-                <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 h-10 sm:h-12 rounded-[100%] border border-blue-200/80 bg-white/40 blur-[2px]" />
-                <div className="absolute inset-x-10 top-1/2 -translate-y-1/2 h-6 sm:h-7 rounded-[100%] border border-blue-300/50 bg-blue-50/50" />
+                <div className="h-14 sm:h-16 rounded-[100%] bg-gradient-to-r from-blue-200/80 via-white to-blue-200/80 blur-[6px] dark:from-blue-500/25 dark:via-blue-400/10 dark:to-blue-500/25" />
+                <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 h-10 sm:h-12 rounded-[100%] border border-blue-200/80 bg-white/40 blur-[2px] dark:border-blue-400/25 dark:bg-blue-500/10" />
+                <div className="absolute inset-x-10 top-1/2 -translate-y-1/2 h-6 sm:h-7 rounded-[100%] border border-blue-300/50 bg-blue-50/50 dark:border-blue-400/20 dark:bg-blue-500/10" />
               </div>
 
               {/* Man + laptop image with floating 3D icons */}
@@ -379,9 +376,8 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 <img
                   src="/ChatGPT Image Aug 1, 2026, 10_07_44 PM.png"
                   alt={isAr ? 'لابتوب مستر محمد عبد النبي' : 'Mr. Mohamed Abdelnaby Laptop Showcase'}
-                  className="relative w-full h-auto max-h-[380px] sm:max-h-[460px] lg:max-h-[500px] object-contain object-bottom mix-blend-multiply"
+                  className="relative w-full h-auto max-h-[380px] sm:max-h-[460px] lg:max-h-[500px] object-contain object-bottom mix-blend-multiply dark:mix-blend-normal dark:brightness-90 dark:[mask-image:radial-gradient(ellipse_72%_88%_at_50%_58%,black_58%,transparent_100%)]"
                 />
-                <FloatingAppIcons />
               </div>
             </div>
           </motion.div>
@@ -394,21 +390,21 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
           transition={{ delay: 1, duration: 0.8 }}
           className="mt-4 sm:mt-6 flex items-center justify-center gap-4"
         >
-          <span className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-blue-300" />
-          <span className="flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white/70 px-3 py-1.5 shadow-sm">
+          <span className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-blue-300 dark:to-blue-500/60" />
+          <span className="flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white/70 px-3 py-1.5 shadow-sm dark:shadow-none dark:border-blue-400/25 dark:bg-white/[0.06]">
             <motion.span
               animate={{ y: [0, 4, 0], opacity: [0.9, 0.4, 0.9] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-              className="block h-4 w-2.5 rounded-full border-2 border-blue-500"
+              className="block h-4 w-2.5 rounded-full border-2 border-blue-500 dark:border-blue-400"
             >
               <motion.span
                 animate={{ y: [0, 6, 0], opacity: [1, 0, 1] }}
                 transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                className="mx-auto mt-0.5 block h-1 w-0.5 rounded-full bg-blue-500"
+                className="mx-auto mt-0.5 block h-1 w-0.5 rounded-full bg-blue-500 dark:bg-blue-400"
               />
             </motion.span>
           </span>
-          <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-blue-300" />
+          <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-blue-300 dark:to-blue-500/60" />
         </motion.div>
 
         {/* ══ SECRET ROOM — separate section below the hero, same blue theme ══ */}
@@ -421,10 +417,10 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         >
           <div
             onClick={handleCardClick}
-            className="group relative cursor-pointer rounded-[24px] border border-blue-100 bg-white/75 backdrop-blur-md p-4 sm:p-5 flex items-center gap-4 sm:gap-6 shadow-[0_10px_30px_rgba(37,99,235,0.10)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(37,99,235,0.18)] hover:border-blue-200"
+            className="group relative cursor-pointer rounded-[24px] border border-blue-100 bg-white/75 backdrop-blur-md p-4 sm:p-5 flex items-center gap-4 sm:gap-6 shadow-[0_10px_30px_rgba(37,99,235,0.10)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(37,99,235,0.18)] hover:border-blue-200 dark:border-white/10 dark:bg-white/[0.05] dark:hover:border-blue-400/40 dark:shadow-[0_10px_30px_rgba(0,0,0,0.35)] dark:hover:shadow-[0_18px_40px_rgba(37,99,235,0.2)]"
           >
             {/* 3D lock visual */}
-            <div className="shrink-0 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100">
+            <div className="shrink-0 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 dark:from-blue-500/15 dark:to-indigo-500/10 dark:border-blue-400/25">
               <div className="h-16 w-16 sm:h-20 sm:w-20 drop-shadow-[0_8px_16px_rgba(37,99,235,0.25)] transition-transform duration-300 group-hover:scale-105">
                 <SecretRoom3DLock isUnlocked={!locked} />
               </div>
@@ -432,10 +428,10 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
             {/* Texts + badge */}
             <div className="min-w-0 flex-1">
-              <h3 className="text-lg sm:text-2xl font-black tracking-tight" style={{ color: '#0B1F4B' }}>
+              <h3 className="text-lg sm:text-2xl font-black tracking-tight text-[#0B1F4B] dark:text-[#F1F5FF]">
                 {isAr ? 'الغرفة السرية' : 'Secret Room'}
               </h3>
-              <p className="mt-1 text-[11px] sm:text-xs font-medium leading-relaxed" style={{ color: '#6B7A99' }}>
+              <p className="mt-1 text-[11px] sm:text-xs font-medium leading-relaxed text-[#6B7A99] dark:text-[#9AA8C7]">
                 {isAr
                   ? 'محتوى حصري — أدخل رمز الدخول وكلمة المرور للدخول'
                   : 'Exclusive Content — Enter access code and password to enter'}
@@ -476,7 +472,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
               {/* Close */}
               <button
                 onClick={() => setShowLockScreen(false)}
-                className="absolute right-4 top-4 z-10 rounded-full border border-white/10 bg-white/5 p-1.5 text-amber-200/70 dark:text-amber-300/70 transition-colors hover:bg-white/10 hover:text-white"
+                className="absolute right-4 top-4 z-10 rounded-full border border-white/10 bg-white/5 dark:bg-white/[0.06] p-1.5 text-amber-200/70 dark:text-amber-300/70 transition-colors hover:bg-white/10 dark:hover:bg-white/[0.06] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -509,7 +505,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                           placeholder="SR-XX-XXXXXXXX"
                           value={accessCode}
                           onChange={e => { setAccessCode(e.target.value.toUpperCase()); setError(''); }}
-                          className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-4 font-mono text-sm text-amber-50 dark:text-amber-300 placeholder-amber-200/30 backdrop-blur-sm transition-colors focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
+                          className="w-full rounded-xl border border-white/10 bg-white/5 dark:bg-white/[0.06] py-3 pl-10 pr-4 font-mono text-sm text-amber-50 dark:text-amber-300 placeholder-amber-200/30 backdrop-blur-sm transition-colors focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
                           autoComplete="off" spellCheck={false}
                         />
                       </div>
@@ -526,7 +522,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                           placeholder={language === "ar" ? "أدخل كلمة المرور" : "Enter password"}
                           value={password}
                           onChange={e => { setPassword(e.target.value); setError(''); }}
-                          className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-10 text-sm text-amber-50 dark:text-amber-300 placeholder-amber-200/30 backdrop-blur-sm transition-colors focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
+                          className="w-full rounded-xl border border-white/10 bg-white/5 dark:bg-white/[0.06] py-3 pl-10 pr-10 text-sm text-amber-50 dark:text-amber-300 placeholder-amber-200/30 backdrop-blur-sm transition-colors focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
                         />
                         <button type="button" onClick={() => setShowPassword(v => !v)}
                           className="absolute right-3 top-1/2 -translate-y-1/2 text-amber-200/50 dark:text-amber-300/50 transition-colors hover:text-amber-100 dark:hover:text-amber-300">
@@ -573,7 +569,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                       <p className="text-sm text-red-400 dark:text-red-300">{language === "ar" ? "اختار سنتك الدراسية في إعدادات حسابك أولاً" : "Please select your academic year in your profile settings first"}</p>
                     </div>
                     <button onClick={() => setShowLockScreen(false)}
-                      className="w-full rounded-xl bg-white/10 py-3 text-white transition-colors hover:bg-white/15">
+                      className="w-full rounded-xl bg-white/10 dark:bg-white/[0.06] py-3 text-white transition-colors hover:bg-white/15 dark:hover:bg-white/[0.06]">
                       {language === "ar" ? "اقفل" : "Close"}
                     </button>
                   </div>

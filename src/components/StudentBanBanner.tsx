@@ -54,7 +54,7 @@ export const StudentBanBanner: React.FC<BanBannerProps> = ({
             <p className="mb-2">
               You logged out <strong>3 or more times in 24 hours</strong>, which triggered an automatic ban.
             </p>
-            <p className="text-sm text-red-600 dark:text-red-400 dark:text-red-400">
+            <p className="text-sm text-red-600 dark:text-red-400">
               This ban is automatic and cannot be appealed.
             </p>
           </>
@@ -65,7 +65,7 @@ export const StudentBanBanner: React.FC<BanBannerProps> = ({
             <p className="mb-2">
               You entered the wrong lecture code <strong>3 times</strong>. This is a <strong>PERMANENT BAN</strong>.
             </p>
-            <p className="text-sm text-red-600 dark:text-red-400 dark:text-red-400 font-semibold">
+            <p className="text-sm text-red-600 dark:text-red-400 font-semibold">
               Only the platform engineer can restore your access. Contact your admin to reach the engineer.
             </p>
           </>
@@ -76,7 +76,7 @@ export const StudentBanBanner: React.FC<BanBannerProps> = ({
             <p className="mb-2">
               You switched devices <strong>3 or more times</strong>, which triggered an automatic ban.
             </p>
-            <p className="text-sm text-red-600 dark:text-red-400 dark:text-red-400">
+            <p className="text-sm text-red-600 dark:text-red-400">
               This ban is automatic and will expire after the ban period.
             </p>
           </>
@@ -89,16 +89,16 @@ export const StudentBanBanner: React.FC<BanBannerProps> = ({
   const isPermanent = !banExpiresAt;
 
   return (
-    <div className="bg-red-50 dark:bg-red-500/10 dark:bg-red-900/20 border-2 border-red-500 rounded-xl p-6 mb-6">
+    <div className="bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-xl p-6 mb-6">
       <div className="flex items-start gap-4">
-        <div className="bg-red-100 dark:bg-red-500/15 dark:bg-red-900/40 p-3 rounded-full">
+        <div className="bg-red-100 dark:bg-red-900/40 p-3 rounded-full">
           {getBanIcon()}
         </div>
         <div className="flex-1">
-          <h2 className="text-xl font-bold text-red-900 dark:text-red-300 dark:text-red-200 mb-2">
+          <h2 className="text-xl font-bold text-red-900 dark:text-red-200 mb-2">
             {getBanTitle()}
           </h2>
-          <div className="text-red-800 dark:text-red-300 dark:text-red-300 mb-4">
+          <div className="text-red-800 dark:text-red-300 mb-4">
             {getBanDescription()}
           </div>
 
@@ -106,7 +106,7 @@ export const StudentBanBanner: React.FC<BanBannerProps> = ({
           <div className="bg-card dark:bg-gray-800 rounded-lg p-4 mb-4">
             <div className="flex items-center gap-2 mb-2">
               <Clock className="w-5 h-5 text-red-600 dark:text-red-400" />
-              <span className="font-semibold text-gray-900 dark:text-foreground dark:text-white">
+              <span className="font-semibold text-gray-900 dark:text-white">
                 Ban Status
               </span>
             </div>
@@ -114,19 +114,19 @@ export const StudentBanBanner: React.FC<BanBannerProps> = ({
             {isPermanent ? (
               <div className="flex items-center gap-2">
                 <Ban className="w-5 h-5 text-red-600 dark:text-red-400" />
-                <span className="text-red-700 dark:text-red-400 dark:text-red-300 font-bold">
+                <span className="text-red-700 dark:text-red-300 font-bold">
                   PERMANENT BAN
                 </span>
               </div>
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-700 dark:text-muted-foreground dark:text-gray-300">Days Remaining:</span>
+                  <span className="text-gray-700 dark:text-gray-300">Days Remaining:</span>
                   <span className="font-bold text-red-600 dark:text-red-400 text-xl">
                     {daysRemaining} days
                   </span>
                 </div>
-                <div className="text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-400">
+                <div className="text-sm text-gray-500 dark:text-gray-400">
                   Ban expires: {new Date(banExpiresAt!).toLocaleDateString('en-US', {
                     year: 'numeric',
                     month: 'long',
@@ -141,14 +141,14 @@ export const StudentBanBanner: React.FC<BanBannerProps> = ({
 
           {/* Admin Intervention Notice */}
           {requiresAdminIntervention && (
-            <div className="bg-orange-50 dark:bg-orange-500/10 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-500/30 dark:border-orange-800 rounded-lg p-4">
+            <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg p-4">
               <div className="flex items-start gap-2">
                 <AlertTriangle className="w-5 h-5 text-orange-600 dark:text-orange-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-orange-900 dark:text-orange-300 dark:text-orange-200 mb-1">
+                  <p className="font-semibold text-orange-900 dark:text-orange-200 mb-1">
                     Requires Engineer Intervention
                   </p>
-                  <p className="text-sm text-orange-800 dark:text-orange-300 dark:text-orange-300">
+                  <p className="text-sm text-orange-800 dark:text-orange-300">
                     This ban can ONLY be lifted by the platform engineer. Your admin must contact 
                     the engineer directly to request access restoration. This process may take several days.
                   </p>
@@ -158,7 +158,7 @@ export const StudentBanBanner: React.FC<BanBannerProps> = ({
           )}
 
           {/* Contact Info */}
-          <div className="mt-4 text-sm text-gray-600 dark:text-muted-foreground dark:text-gray-400">
+          <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
             <p className="font-medium">Ban Reason Logged:</p>
             <p className="italic">{banReason}</p>
           </div>

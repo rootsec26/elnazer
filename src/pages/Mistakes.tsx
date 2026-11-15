@@ -74,7 +74,7 @@ export default function Mistakes() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
       {/* Banner */}
-      <div className="bg-gradient-to-r from-purple-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-8 shadow-xl border border-purple-500/20">
+      <div className="bg-gradient-to-r from-blue-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-8 shadow-xl dark:shadow-none border border-blue-500/20">
         <div className="space-y-3 max-w-2xl">
           <span className="bg-amber-400/20 text-amber-300 dark:text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
             {language === "ar" ? "✦ ممارسة ومراجعة" : "✦ Practice & Review"}
@@ -91,7 +91,7 @@ export default function Mistakes() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-card p-5 rounded-2xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between">
+        <div className="bg-card p-5 rounded-2xl border border-slate-100 dark:border-border shadow-sm dark:shadow-none flex items-center justify-between">
           <div>
             <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">{language === "ar" ? "الأخطاء المعلقة" : "Pending Mistakes"}</p>
             <h3 className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1">{mistakes.length} {language === "ar" ? "سؤال" : "Questions"}</h3>
@@ -100,7 +100,7 @@ export default function Mistakes() {
         </div>
 
 
-        <div className="bg-card p-5 rounded-2xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between">
+        <div className="bg-card p-5 rounded-2xl border border-slate-100 dark:border-border shadow-sm dark:shadow-none flex items-center justify-between">
           <div>
             <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">{language === "ar" ? "العناصر المتقنة" : "Mastered Items"}</p>
             <h3 className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">14 {language === "ar" ? "تم إتقانها" : "Cleared"}</h3>
@@ -109,7 +109,7 @@ export default function Mistakes() {
         </div>
 
 
-        <div className="bg-card p-5 rounded-2xl border border-slate-100 dark:border-border shadow-sm flex items-center justify-between">
+        <div className="bg-card p-5 rounded-2xl border border-slate-100 dark:border-border shadow-sm dark:shadow-none flex items-center justify-between">
           <div>
             <p className="text-xs font-bold text-slate-400 dark:text-muted-foreground uppercase tracking-wider">{language === "ar" ? "نسبة الدقة" : "Accuracy Rate"}</p>
             <h3 className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1">84%</h3>
@@ -147,10 +147,10 @@ export default function Mistakes() {
           </div>
         ) : (
           filtered.map((item) => (
-            <div key={item.id} className="bg-card rounded-3xl p-6 border border-border shadow-sm space-y-4">
+            <div key={item.id} className="bg-card rounded-3xl p-6 border border-border shadow-sm dark:shadow-none space-y-4">
 
               <div className="flex items-center justify-between text-xs border-b border-slate-100 dark:border-border pb-3">
-                <span className="font-extrabold text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-500/10 px-3 py-1 rounded-full border border-purple-200 dark:border-purple-500/30">
+                <span className="font-extrabold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 px-3 py-1 rounded-full border border-blue-200 dark:border-blue-500/30">
                   {item.unit}
                 </span>
                 <span className="text-slate-400 dark:text-muted-foreground font-medium">{item.date}</span>

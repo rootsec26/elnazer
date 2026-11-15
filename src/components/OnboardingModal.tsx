@@ -182,19 +182,19 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.9, opacity: 0, y: 20 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          className="w-full max-w-lg overflow-hidden rounded-3xl bg-card shadow-2xl border border-border/60"
+          className="w-full max-w-lg overflow-hidden rounded-3xl bg-card shadow-2xl dark:shadow-none border border-border/60"
         >
           <div className="p-6 text-center border-b border-slate-100 dark:border-border bg-slate-50/50 dark:bg-muted/50">
             <motion.div
               animate={{ rotate: [0, -5, 5, 0] }}
               transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-              className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-purple-50 dark:bg-purple-500/10 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center"
+              className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200/60 dark:border-blue-500/60 flex items-center justify-center"
             >
               <span className="text-3xl">🎓</span>
             </motion.div>
             <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground mb-2">
               {language === "ar" ? "مرحباً بك في " : "Welcome to "}
-              <span className="font-extrabold tracking-tight bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">{language === "ar" ? "الناظر" : "Al-Nazir"}</span>!
+              <span className="font-extrabold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">{language === "ar" ? "الناظر" : "Al-Nazir"}</span>!
             </h2>
             <p className="text-slate-600 dark:text-muted-foreground text-sm leading-relaxed">
               {step === "system"
@@ -237,7 +237,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                           onClick={() => handleSystemSelect(system.id)}
                           className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 ${
                             isSelected
-                              ? "border-purple-600 bg-purple-50/80 dark:bg-purple-500/80 shadow-sm"
+                              ? "border-blue-600 bg-blue-50/80 dark:bg-blue-500/80 shadow-sm"
                               : "border-border/80 bg-slate-50/80 dark:bg-muted/80 hover:bg-muted/80 hover:border-slate-300 dark:hover:border-white/15"
                           }`}
                         >
@@ -250,7 +250,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                             </p>
                           </div>
                           <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                            isSelected ? "border-purple-600 bg-purple-600" : "border-slate-300 dark:border-white/15"
+                            isSelected ? "border-blue-600 bg-blue-600" : "border-slate-300 dark:border-white/15"
                           }`}>
                             {isSelected && <div className="w-2 h-2 rounded-full bg-card" />}
                           </div>
@@ -288,7 +288,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                           onClick={() => handleGradeSelect(grade.id)}
                           className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 ${
                             isSelected
-                              ? "border-purple-600 bg-purple-50/80 dark:bg-purple-500/80 shadow-sm"
+                              ? "border-blue-600 bg-blue-50/80 dark:bg-blue-500/80 shadow-sm"
                               : "border-border/80 bg-slate-50/80 dark:bg-muted/80 hover:bg-muted/80 hover:border-slate-300 dark:hover:border-white/15"
                           }`}
                         >
@@ -301,7 +301,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                             </p>
                           </div>
                           <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                            isSelected ? "border-purple-600 bg-purple-600" : "border-slate-300 dark:border-white/15"
+                            isSelected ? "border-blue-600 bg-blue-600" : "border-slate-300 dark:border-white/15"
                           }`}>
                             {isSelected && <div className="w-2 h-2 rounded-full bg-card" />}
                           </div>
@@ -316,7 +316,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                 type="submit"
                 disabled={loading || !selectedSystem || !selectedGrade}
                 whileTap={{ scale: 0.98 }}
-                className="mt-4 w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-lg shadow-purple-500/25"
+                className="mt-4 w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg dark:shadow-none shadow-blue-500/25"
               >
                 {loading ? (
                   <>

@@ -163,7 +163,7 @@ const CircularProgress: React.FC<CircularProgressProps> = ({
         </svg>
         {/* Center content with glass effect */}
         <div className="absolute inset-0 flex flex-col items-center justify-center z-20">
-          <div className="w-[calc(100%-28px)] h-[calc(100%-28px)] rounded-full bg-white/5 backdrop-blur-sm flex flex-col items-center justify-center border border-white/10">
+          <div className="w-[calc(100%-28px)] h-[calc(100%-28px)] rounded-full bg-white/5 dark:bg-white/[0.06] backdrop-blur-sm flex flex-col items-center justify-center border border-white/10">
             <motion.span 
               className="text-4xl font-bold text-white"
               initial={{ opacity: 0, y: 10 }}
@@ -210,14 +210,14 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ percentage, label, value, var
     gold: 'from-amber-500 to-yellow-400 shadow-amber-500/30',
     blue: 'from-blue-500 to-cyan-400 shadow-blue-500/30',
     emerald: 'from-emerald-500 to-green-400 shadow-emerald-500/30',
-    purple: 'from-purple-500 to-violet-400 shadow-purple-500/30'
+    purple: 'from-blue-500 to-violet-400 shadow-blue-500/30'
   };
 
   return (
     <div className="space-y-3">
       <div className="flex justify-between items-center">
         <span className="text-sm text-gray-300 dark:text-slate-200 font-medium">{label}</span>
-        <span className="text-sm font-bold text-white bg-white/10 px-2 py-0.5 rounded">{value}</span>
+        <span className="text-sm font-bold text-white bg-white/10 dark:bg-white/[0.06] px-2 py-0.5 rounded">{value}</span>
       </div>
       <div className="h-3 bg-gray-800/50 rounded-full overflow-hidden backdrop-blur-sm border border-white/5">
         <motion.div
@@ -247,7 +247,7 @@ const StatCard: React.FC<StatCardProps> = ({ icon, label, value, subvalue, color
     gold: "from-amber-500/20 via-yellow-600/10 to-amber-500/20 border-amber-500/30 shadow-amber-500/20",
     blue: "from-blue-500/20 via-cyan-600/10 to-blue-500/20 border-blue-500/30 shadow-blue-500/20",
     emerald: "from-emerald-500/20 via-green-600/10 to-emerald-500/20 border-emerald-500/30 shadow-emerald-500/20",
-    purple: "from-purple-500/20 via-violet-600/10 to-purple-500/20 border-purple-500/30 shadow-purple-500/20",
+    purple: "from-blue-500/20 via-violet-600/10 to-blue-500/20 border-blue-500/30 shadow-blue-500/20",
     rose: "from-rose-500/20 via-pink-600/10 to-rose-500/20 border-rose-500/30 shadow-rose-500/20"
   };
 
@@ -255,7 +255,7 @@ const StatCard: React.FC<StatCardProps> = ({ icon, label, value, subvalue, color
     gold: "text-amber-400 dark:text-amber-300 bg-amber-500/10",
     blue: "text-blue-400 dark:text-blue-300 bg-blue-500/10",
     emerald: "text-emerald-400 dark:text-emerald-300 bg-emerald-500/10",
-    purple: "text-purple-400 dark:text-purple-300 bg-purple-500/10",
+    purple: "text-blue-400 dark:text-blue-300 bg-blue-500/10",
     rose: "text-rose-400 dark:text-rose-300 bg-rose-500/10"
   };
 
@@ -288,7 +288,7 @@ const StatCard: React.FC<StatCardProps> = ({ icon, label, value, subvalue, color
               {icon}
             </motion.div>
             {trendIcons[trend] && (
-              <div className="flex items-center gap-1 bg-white/5 px-2 py-1 rounded-full">
+              <div className="flex items-center gap-1 bg-white/5 dark:bg-white/[0.06] px-2 py-1 rounded-full">
                 {trendIcons[trend]}
               </div>
             )}
@@ -366,10 +366,10 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
                 whileHover={{ scale: 1.1, rotate: 5 }}
                 transition={{ type: "spring", stiffness: 300 }}
               >
-                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-600 flex items-center justify-center shadow-xl shadow-amber-500/40">
+                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-600 flex items-center justify-center shadow-xl dark:shadow-none shadow-amber-500/40">
                   <Crown className="w-10 h-10 text-black" />
                 </div>
-                <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-black border-2 border-amber-400 flex items-center justify-center shadow-lg">
+                <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-black border-2 border-amber-400 flex items-center justify-center shadow-lg dark:shadow-none">
                   <span className="text-xs font-bold text-amber-400 dark:text-amber-300">{level}</span>
                 </div>
                 {/* Glow ring */}
@@ -403,7 +403,7 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
             </div>
             <div className="h-3 bg-gray-800/50 rounded-full overflow-hidden backdrop-blur-sm border border-white/5">
               <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 shadow-lg shadow-amber-500/30"
+                className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 shadow-lg dark:shadow-none shadow-amber-500/30"
                 initial={{ width: 0 }}
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 1.5, ease: "easeOut", delay: 0.5 }}
@@ -435,7 +435,7 @@ const AchievementBadge: React.FC<{ achievement: any; earned: boolean; index: num
       }`}
     >
       {earned && (
-        <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center shadow-lg">
+        <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center shadow-lg dark:shadow-none">
           <CheckCircle2 className="w-3 h-3 text-white" />
         </div>
       )}
@@ -525,7 +525,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-4 flex-1">
               <motion.div 
-                className="p-3 rounded-xl bg-white/10 backdrop-blur-sm"
+                className="p-3 rounded-xl bg-white/10 dark:bg-white/[0.06] backdrop-blur-sm"
                 animate={{ scale: [1, 1.1, 1] }}
                 transition={{ duration: 2, repeat: Infinity }}
               >
@@ -533,7 +533,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
               </motion.div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <Badge variant="outline" className="bg-white/10 text-xs border-white/20">
+                  <Badge variant="outline" className="bg-white/10 dark:bg-white/[0.06] text-xs border-white/20">
                     {typeIcons[currentAlert.type]}
                     <span className="ml-1">{typeLabels[currentAlert.type]}</span>
                   </Badge>
@@ -559,7 +559,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
               <Button
                 size="sm"
                 onClick={() => onAction(currentAlert)}
-                className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold hover:shadow-lg hover:shadow-amber-500/30 transition-all"
+                className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold hover:shadow-lg dark:hover:shadow-none hover:shadow-amber-500/30 transition-all"
               >
                 {currentAlert.type === 'lesson' ? (language === "ar" ? 'اتفرج دلوقتي' : 'Watch Now') : (language === "ar" ? 'ابدأ دلوقتي' : 'Start Now')}
                 <ChevronRight className="w-4 h-4 ml-1" />
@@ -568,7 +568,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
                 size="sm"
                 variant="ghost"
                 onClick={() => onDismiss(currentAlert.id)}
-                className="text-gray-400 dark:text-muted-foreground hover:text-white hover:bg-white/10"
+                className="text-gray-400 dark:text-muted-foreground hover:text-white hover:bg-white/10 dark:hover:bg-white/[0.06]"
               >
                 <X className="w-4 h-4" />
               </Button>
@@ -962,7 +962,7 @@ export default function StudentDashboard() {
               <Button
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold hover:shadow-lg hover:shadow-amber-500/30 transition-all"
+                className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold hover:shadow-lg dark:hover:shadow-none hover:shadow-amber-500/30 transition-all"
               >
                 <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
                 {language === "ar" ? "تحديث" : "Refresh"}
@@ -1309,7 +1309,7 @@ export default function StudentDashboard() {
                 <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl h-full">
                   <CardHeader>
                     <CardTitle className="text-white flex items-center gap-2">
-                      <Clock className="w-5 h-5 text-purple-400 dark:text-purple-300" />
+                      <Clock className="w-5 h-5 text-blue-400 dark:text-blue-300" />
                       {language === "ar" ? "توزيع المذاكرة" : "Study Distribution"}
                     </CardTitle>
                     <CardDescription className="text-gray-400 dark:text-muted-foreground">
@@ -1330,7 +1330,7 @@ export default function StudentDashboard() {
               transition={{ delay: 0.5 }}
             >
               <Card className="bg-gradient-to-r from-gray-900/80 via-gray-800/50 to-gray-900/80 border-gray-700/50 backdrop-blur-xl overflow-hidden relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-blue-500/5 to-purple-500/5 opacity-50" />
+                <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-blue-500/5 to-blue-500/5 opacity-50" />
                 <CardContent className="p-6 relative z-10">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
                     <motion.div 
@@ -1371,8 +1371,8 @@ export default function StudentDashboard() {
                       className="space-y-2"
                       whileHover={{ scale: 1.05 }}
                     >
-                      <div className="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto">
-                        <Sparkles className="w-6 h-6 text-purple-400 dark:text-purple-300" />
+                      <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto">
+                        <Sparkles className="w-6 h-6 text-blue-400 dark:text-blue-300" />
                       </div>
                       <p className="text-3xl font-bold text-white">{analytics?.points?.toLocaleString() || 0}</p>
                       <p className="text-sm text-gray-400 dark:text-muted-foreground">{language === "ar" ? "كل النقاط" : "Total Points"}</p>
@@ -1628,7 +1628,7 @@ export default function StudentDashboard() {
                   </button>
                   <button
                     onClick={() => setShowCertModal(false)}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-400 dark:text-muted-foreground bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-400 dark:text-muted-foreground bg-white/5 dark:bg-white/[0.06] border border-white/10 rounded-lg hover:bg-white/10 dark:hover:bg-white/[0.06] transition-colors"
                   >
                     {language === "ar" ? "إغلاق" : "Close"}
                   </button>

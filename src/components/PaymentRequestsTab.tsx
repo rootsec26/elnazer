@@ -149,10 +149,10 @@ export function PaymentRequestsTab() {
 
   const statusBadge = (status: RequestStatus) => {
     const map: Record<RequestStatus, { ar: string; en: string; cls: string }> = {
-      pending: { ar: "قيد المراجعة", en: "Pending", cls: "bg-amber-100 text-amber-800 border-amber-200" },
+      pending: { ar: "قيد المراجعة", en: "Pending", cls: "bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-500/30" },
       approved: { ar: "مقبول", en: "Approved", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" },
       rejected: { ar: "مرفوض", en: "Rejected", cls: "bg-red-100 text-red-800 border-red-200" },
-      cancelled: { ar: "ملغي", en: "Cancelled", cls: "bg-slate-100 text-slate-600 border-slate-200" },
+      cancelled: { ar: "ملغي", en: "Cancelled", cls: "bg-slate-100 dark:bg-white/[0.07] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10" },
     };
     const s = map[status];
     return <Badge className={`${s.cls} border`}>{ar ? s.ar : s.en}</Badge>;
@@ -202,8 +202,8 @@ export function PaymentRequestsTab() {
   if (loading) {
     return (
       <div className="py-12 text-center">
-        <Loader2 className="w-10 h-10 text-amber-500 animate-spin mx-auto mb-4" />
-        <p className="text-slate-500">{ar ? "جاري تحميل طلبات الدفع..." : "Loading payment requests..."}</p>
+        <Loader2 className="w-10 h-10 text-amber-500 dark:text-amber-300 animate-spin mx-auto mb-4" />
+        <p className="text-slate-500 dark:text-slate-400">{ar ? "جاري تحميل طلبات الدفع..." : "Loading payment requests..."}</p>
       </div>
     );
   }
@@ -212,14 +212,14 @@ export function PaymentRequestsTab() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center">
           <CreditCard className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-800 leading-tight">
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 leading-tight">
             {ar ? "طلبات الدفع" : "Payment Requests"}
           </h2>
-          <p className="text-sm text-slate-400 mt-0.5">
+          <p className="text-sm text-slate-400 dark:text-slate-500 mt-0.5">
             {ar ? "مراجعة إثباتات تحويل فودافون كاش وتفعيل الوصول للكورسات" : "Review Vodafone Cash transfer proofs and grant course access"}
           </p>
         </div>
@@ -228,13 +228,13 @@ export function PaymentRequestsTab() {
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
         <div className="relative w-full md:w-96">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 w-4 h-4" />
           <input
             type="text"
             placeholder={ar ? "بحث باسم الطالب أو البريد أو الكورس..." : "Search by student name, email, or course..."}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pr-10 pl-4 py-2 border border-slate-200 rounded-lg bg-white text-slate-700 placeholder:text-slate-400 hover:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-400 transition"
+            className="w-full pr-10 pl-4 py-2 border border-slate-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-400 transition"
           />
         </div>
         <div className="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
@@ -259,11 +259,11 @@ export function PaymentRequestsTab() {
 
       {/* Course filter */}
       <div className="flex items-center gap-3">
-        <span className="text-sm text-slate-500 font-medium">{ar ? "الكورس:" : "Course:"}</span>
+        <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">{ar ? "الكورس:" : "Course:"}</span>
         <select
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
-          className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-400 transition"
+          className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-400 transition"
         >
           <option value="">{ar ? "كل الكورسات" : "All courses"}</option>
           {courses.map((c) => (
@@ -278,7 +278,7 @@ export function PaymentRequestsTab() {
           <Card>
             <CardContent className="py-12 text-center">
               <CreditCard className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-              <p className="text-slate-500">
+              <p className="text-slate-500 dark:text-slate-400">
                 {ar ? "لا توجد طلبات مطابقة" : "No matching payment requests"}
               </p>
             </CardContent>
@@ -291,7 +291,7 @@ export function PaymentRequestsTab() {
                   {/* Thumbnail */}
                   <button
                     onClick={() => openReview(req)}
-                    className="shrink-0 w-20 h-20 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center hover:border-amber-400 transition-colors"
+                    className="shrink-0 w-20 h-20 rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.07] flex items-center justify-center hover:border-amber-400 transition-colors"
                   >
                     {req.signed_url ? (
                       <img src={req.signed_url} alt="Proof" className="w-full h-full object-cover" />
@@ -303,15 +303,15 @@ export function PaymentRequestsTab() {
                   <div className="flex-1 min-w-0 w-full">
                     <div className="flex justify-between items-start mb-2 gap-2">
                       <div className="min-w-0">
-                        <h3 className="text-lg font-bold text-slate-800 truncate">
+                        <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 truncate">
                           {req.student_name}
                         </h3>
-                        <p className="text-xs text-slate-500 truncate" dir="ltr">{req.student_email}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate" dir="ltr">{req.student_email}</p>
                       </div>
                       {statusBadge(req.status)}
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
-                      <span className="font-medium text-amber-700">{req.course_title}</span>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+                      <span className="font-medium text-amber-700 dark:text-amber-200">{req.course_title}</span>
                       <span>•</span>
                       <span>{req.amount} {ar ? "ج.م" : "EGP"}</span>
                       {req.sender_phone && (
@@ -342,27 +342,27 @@ export function PaymentRequestsTab() {
       {selected && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => { setSelected(null); setPendingAction(null); setNote(""); }}>
           <div
-            className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 max-h-[90vh] overflow-y-auto"
+            className="bg-white dark:bg-[#0B1530] rounded-2xl shadow-2xl dark:shadow-none max-w-2xl w-full border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6">
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-xl font-extrabold text-slate-900">
+                  <h3 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
                     {ar ? "مراجعة طلب الدفع" : "Review Payment Request"}
                   </h3>
-                  <p className="text-xs font-bold text-amber-600">{selected.course_title}</p>
+                  <p className="text-xs font-bold text-amber-600 dark:text-amber-300">{selected.course_title}</p>
                 </div>
                 <button
                   onClick={() => { setSelected(null); setPendingAction(null); setNote(""); }}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-all"
+                  className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.07] transition-all"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="h-px bg-slate-200 mb-4" />
+              <div className="h-px bg-slate-200 dark:bg-white/[0.10] mb-4" />
 
               {/* Proof image */}
               <div className="mb-4">
@@ -371,11 +371,11 @@ export function PaymentRequestsTab() {
                     <img
                       src={selected.signed_url}
                       alt="Payment proof"
-                      className="w-full max-h-96 object-contain rounded-xl border border-slate-200 bg-slate-50 cursor-zoom-in"
+                      className="w-full max-h-96 object-contain rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] cursor-zoom-in"
                     />
                   </a>
                 ) : (
-                  <div className="w-full h-48 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center text-slate-400 text-sm">
+                  <div className="w-full h-48 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] flex items-center justify-center text-slate-400 dark:text-slate-500 text-sm">
                     {ar ? "تعذر تحميل الصورة" : "Could not load image"}
                   </div>
                 )}
@@ -384,7 +384,7 @@ export function PaymentRequestsTab() {
                     href={selected.signed_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700 mt-2"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-300 hover:text-amber-700 dark:hover:text-amber-200 mt-2"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     {ar ? "فتح الصورة في تبويب جديد" : "Open image in new tab"}
@@ -394,35 +394,35 @@ export function PaymentRequestsTab() {
 
               {/* Details */}
               <div className="grid grid-cols-2 gap-3 mb-4 text-sm">
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 mb-1">{ar ? "الطالب" : "Student"}</p>
-                  <p className="font-bold text-slate-800">{selected.student_name}</p>
-                  <p className="text-xs text-slate-500" dir="ltr">{selected.student_email}</p>
+                <div className="bg-slate-50 dark:bg-white/[0.04] rounded-xl p-3">
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">{ar ? "الطالب" : "Student"}</p>
+                  <p className="font-bold text-slate-800 dark:text-slate-100">{selected.student_name}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400" dir="ltr">{selected.student_email}</p>
                 </div>
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 mb-1">{ar ? "المبلغ" : "Amount"}</p>
-                  <p className="font-bold text-slate-800">{selected.amount} {ar ? "ج.م" : "EGP"}</p>
+                <div className="bg-slate-50 dark:bg-white/[0.04] rounded-xl p-3">
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">{ar ? "المبلغ" : "Amount"}</p>
+                  <p className="font-bold text-slate-800 dark:text-slate-100">{selected.amount} {ar ? "ج.م" : "EGP"}</p>
                 </div>
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 mb-1">{ar ? "رقم المرسل" : "Sender phone"}</p>
-                  <p className="font-bold text-slate-800" dir="ltr">{selected.sender_phone || "—"}</p>
+                <div className="bg-slate-50 dark:bg-white/[0.04] rounded-xl p-3">
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">{ar ? "رقم المرسل" : "Sender phone"}</p>
+                  <p className="font-bold text-slate-800 dark:text-slate-100" dir="ltr">{selected.sender_phone || "—"}</p>
                 </div>
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 mb-1">{ar ? "تاريخ الطلب" : "Submitted"}</p>
-                  <p className="font-bold text-slate-800">
+                <div className="bg-slate-50 dark:bg-white/[0.04] rounded-xl p-3">
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">{ar ? "تاريخ الطلب" : "Submitted"}</p>
+                  <p className="font-bold text-slate-800 dark:text-slate-100">
                     {new Date(selected.created_at).toLocaleString(ar ? "ar-EG" : "en-US")}
                   </p>
                 </div>
                 {selected.notes && (
-                  <div className="col-span-2 bg-slate-50 rounded-xl p-3">
-                    <p className="text-xs text-slate-400 mb-1">{ar ? "ملاحظات الطالب" : "Student notes"}</p>
-                    <p className="text-sm text-slate-700">{selected.notes}</p>
+                  <div className="col-span-2 bg-slate-50 dark:bg-white/[0.04] rounded-xl p-3">
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">{ar ? "ملاحظات الطالب" : "Student notes"}</p>
+                    <p className="text-sm text-slate-700 dark:text-slate-200">{selected.notes}</p>
                   </div>
                 )}
                 {selected.admin_note && (
-                  <div className="col-span-2 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                    <p className="text-xs text-amber-600 mb-1">{ar ? "ملاحظة سابقة" : "Previous note"}</p>
-                    <p className="text-sm text-amber-800">{selected.admin_note}</p>
+                  <div className="col-span-2 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl p-3">
+                    <p className="text-xs text-amber-600 dark:text-amber-300 mb-1">{ar ? "ملاحظة سابقة" : "Previous note"}</p>
+                    <p className="text-sm text-amber-800 dark:text-amber-200">{selected.admin_note}</p>
                   </div>
                 )}
               </div>
@@ -465,7 +465,7 @@ export function PaymentRequestsTab() {
 
               {/* Note (required for reject, optional otherwise) */}
               <div className="mt-4">
-                <label className="block text-xs font-bold text-slate-600 mb-1.5">
+                <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">
                   {ar ? "ملاحظة / سبب الإجراء" : "Note / reason"}
                   {pendingAction === "rejected" && <span className="text-red-500"> *</span>}
                 </label>
@@ -475,7 +475,7 @@ export function PaymentRequestsTab() {
                   rows={2}
                   maxLength={1000}
                   placeholder={ar ? "اكتب سبب الرفض أو ملاحظة للطالب..." : "Write a rejection reason or note for the student..."}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition resize-none"
+                  className="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition resize-none"
                 />
               </div>
             </div>

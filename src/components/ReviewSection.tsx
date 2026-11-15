@@ -25,7 +25,7 @@ const StarRatingInput = ({ rating, setRating }: { rating: number; setRating: (r:
           />
         </button>
       ))}
-      <span className="mr-3 text-sm font-bold text-slate-600 dark:text-muted-foreground dark:text-slate-400">
+      <span className="mr-3 text-sm font-bold text-slate-600 dark:text-slate-400">
         {rating} out of 5
       </span>
     </div>
@@ -80,9 +80,9 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
   };
 
   return (
-    <div className="mt-12 pt-12 border-t border-slate-100 dark:border-border dark:border-slate-800">
+    <div className="mt-12 pt-12 border-t border-slate-100 dark:border-slate-800">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground dark:text-white flex items-center gap-3">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
           <MessageSquare className="w-6 h-6 text-brand-blue" />
           Reviews & Ratings ({reviews.length})
         </h2>
@@ -93,8 +93,8 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
         <div className="modern-card p-6 mb-10 bg-card/50 dark:bg-slate-900/50 backdrop-blur-sm border border-border dark:border-slate-800 rounded-3xl">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
             {/* Average Rating */}
-            <div className="text-center md:border-l border-slate-100 dark:border-border dark:border-slate-800">
-              <div className="text-5xl font-black text-slate-900 dark:text-foreground dark:text-white mb-2">
+            <div className="text-center md:border-l border-slate-100 dark:border-slate-800">
+              <div className="text-5xl font-black text-slate-900 dark:text-white mb-2">
                 {stats.average}
               </div>
               <div className="flex justify-center mb-2">
@@ -110,7 +110,7 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
               {stats.distribution.map((data) => (
                 <div key={data.rating} className="flex items-center gap-4">
                   <div className="flex items-center gap-1 w-12">
-                    <span className="text-sm font-bold text-slate-700 dark:text-muted-foreground dark:text-slate-300">{data.rating}</span>
+                    <span className="text-sm font-bold text-slate-700 dark:text-slate-300">{data.rating}</span>
                     <Star className="w-3 h-3 fill-slate-400 text-slate-400 dark:text-muted-foreground" />
                   </div>
                   <div className="flex-grow h-2.5 bg-muted dark:bg-slate-800 rounded-full overflow-hidden">
@@ -132,19 +132,19 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
       {/* Add Review Form */}
       {user ? (
         <form onSubmit={handleSubmit} className="mb-12 modern-card p-6 bg-brand-blue/5 dark:bg-brand-blue/10 border-brand-blue/10">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-foreground dark:text-white mb-4">Add Your Review</h3>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">Add Your Review</h3>
           <StarRatingInput rating={rating} setRating={setRating} />
           <div className="relative">
             <textarea
               value={newReview}
               onChange={(e) => setNewReview(e.target.value)}
               placeholder="Share your thoughts..."
-              className="w-full bg-card dark:bg-slate-900 border border-border dark:border-slate-800 rounded-2xl p-4 pr-12 focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all resize-none min-h-[120px] text-slate-900 dark:text-foreground dark:text-white"
+              className="w-full bg-card dark:bg-slate-900 border border-border dark:border-slate-800 rounded-2xl p-4 pr-12 focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all resize-none min-h-[120px] text-slate-900 dark:text-white"
             />
             <button
               type="submit"
               disabled={!newReview.trim() || submitting}
-              className="absolute bottom-4 left-4 bg-brand-blue text-white px-6 py-2 rounded-xl hover:bg-brand-sky disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-brand-blue/20 flex items-center gap-2 font-bold"
+              className="absolute bottom-4 left-4 bg-brand-blue text-white px-6 py-2 rounded-xl hover:bg-brand-sky disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg dark:shadow-none shadow-brand-blue/20 flex items-center gap-2 font-bold"
             >
               <span>Publish Review</span>
               <Send className="w-4 h-4" />
@@ -152,8 +152,8 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
           </div>
         </form>
       ) : (
-        <div className="bg-slate-50 dark:bg-muted dark:bg-slate-900/50 border border-dashed border-border dark:border-slate-800 rounded-2xl p-8 text-center mb-10">
-          <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-400 font-medium">
+        <div className="bg-slate-50 dark:bg-slate-900/50 border border-dashed border-border dark:border-slate-800 rounded-2xl p-8 text-center mb-10">
+          <p className="text-slate-600 dark:text-slate-400 font-medium">
             You must log in to add a review
           </p>
         </div>
@@ -169,14 +169,14 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
           reviews.map((review) => (
             <div
               key={review.id}
-              className="group flex gap-4 p-6 rounded-3xl bg-card dark:bg-slate-900/40 border border-slate-100 dark:border-border dark:border-slate-800/50 hover:border-brand-blue/30 transition-all hover:shadow-xl hover:shadow-brand-blue/5"
+              className="group flex gap-4 p-6 rounded-3xl bg-card dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/50 hover:border-brand-blue/30 transition-all hover:shadow-xl dark:hover:shadow-none hover:shadow-brand-blue/5"
             >
               <div className="flex-shrink-0">
                 {review.avatar_url ? (
                   <img
                     src={review.avatar_url}
                     alt={review.full_name || "User"}
-                    className="w-12 h-12 rounded-2xl object-cover border-2 border-white dark:border-slate-800 shadow-sm"
+                    className="w-12 h-12 rounded-2xl object-cover border-2 border-white dark:border-slate-800 shadow-sm dark:shadow-none"
                   />
                 ) : (
                   <div className="w-12 h-12 rounded-2xl bg-brand-blue/10 flex items-center justify-center">
@@ -187,7 +187,7 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
               <div className="flex-grow">
                 <div className="flex items-center justify-between mb-2">
                   <div>
-                    <h4 className="font-bold text-slate-900 dark:text-foreground dark:text-white text-base">
+                    <h4 className="font-bold text-slate-900 dark:text-white text-base">
                       {review.full_name || review.username || "User"}
                     </h4>
                     <div className="flex items-center gap-3 mt-1">
@@ -204,14 +204,14 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
                   {(isAdmin || (user && user.id === review.user_id)) && (
                     <button
                       onClick={() => review.id && handleDelete(review.id)}
-                      className="opacity-0 group-hover:opacity-100 p-2 text-slate-400 dark:text-muted-foreground hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 dark:hover:bg-red-900/20 rounded-xl transition-all"
+                      className="opacity-0 group-hover:opacity-100 p-2 text-slate-400 dark:text-muted-foreground hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
                       title="Delete review"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
                 </div>
-                <p className="text-slate-700 dark:text-muted-foreground dark:text-slate-300 text-sm leading-relaxed">
+                <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
                   {review.content}
                 </p>
               </div>
@@ -219,9 +219,9 @@ export function ReviewSection({ contentId, contentType = "summary" }: ReviewSect
           ))
         ) : (
           <div className="text-center py-16 modern-card border-dashed">
-            <MessageSquare className="w-16 h-16 text-slate-200 dark:text-slate-200 dark:text-slate-800 mx-auto mb-4" />
+            <MessageSquare className="w-16 h-16 text-slate-200 dark:text-slate-800 mx-auto mb-4" />
             <p className="text-muted-foreground dark:text-slate-400 font-bold text-lg">No reviews yet.</p>
-            <p className="text-slate-400 dark:text-muted-foreground dark:text-muted-foreground text-sm mt-1">Be the first to rate this content!</p>
+            <p className="text-slate-400 dark:text-muted-foreground text-sm mt-1">Be the first to rate this content!</p>
           </div>
         )}
       </div>

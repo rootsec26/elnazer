@@ -82,30 +82,30 @@ export function NewsTab({
       <div className="space-y-4">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 flex items-center justify-center">
               <Newspaper className="w-5 h-5" />
             </div>
-            <h2 className="text-xl font-bold text-slate-800">
+            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
               News & Announcements
             </h2>
           </div>
           <button
             onClick={() => onSetShowAddNews(true)}
-            className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-purple-100 transition-all"
+            className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-md dark:shadow-none shadow-blue-100 transition-all"
           >
             <Plus className="w-4 h-4" />
             Add News
           </button>
         </div>
 
-        <div className="bg-slate-50/40 border border-slate-100 rounded-2xl p-12 text-center">
-          <div className="bg-purple-50 text-purple-600 p-6 rounded-full inline-block mb-4 shadow-sm">
+        <div className="bg-slate-50/40 dark:bg-white/[0.04] border border-slate-100 dark:border-white/10 rounded-2xl p-12 text-center">
+          <div className="bg-blue-50 dark:bg-blue-500/10 text-blue-600 p-6 rounded-full inline-block mb-4 shadow-sm dark:shadow-none">
             <Newspaper className="w-8 h-8" />
           </div>
-          <h3 className="text-xl font-bold text-slate-800 mb-2">
+          <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">
             No News Yet
           </h3>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
             No news has been added yet
           </p>
         </div>
@@ -118,16 +118,16 @@ export function NewsTab({
       {/* Header */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 flex items-center justify-center">
             <Newspaper className="w-5 h-5" />
           </div>
-          <h2 className="text-xl font-bold text-slate-800">
-            News & Announcements <span className="text-purple-600 font-semibold">({filteredNews.length} of {news.length})</span>
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
+            News & Announcements <span className="text-blue-600 font-semibold">({filteredNews.length} of {news.length})</span>
           </h2>
         </div>
         <button
           onClick={() => onSetShowAddNews(true)}
-          className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-purple-100 transition-all"
+          className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-md dark:shadow-none shadow-blue-100 transition-all"
         >
           <Plus className="w-4 h-4" />
           Add News
@@ -135,18 +135,18 @@ export function NewsTab({
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+      <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
         <div className="flex flex-col sm:flex-row gap-4">
           {/* Search */}
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search by title, content, or type..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
               />
             </div>
           </div>
@@ -156,7 +156,7 @@ export function NewsTab({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-700 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
@@ -169,14 +169,14 @@ export function NewsTab({
       {/* News List */}
       <div className="space-y-3">
         {currentNews.length === 0 ? (
-          <div className="bg-slate-50/40 border border-slate-100 rounded-2xl p-12 text-center">
-            <div className="bg-purple-50 text-purple-600 p-6 rounded-full inline-block mb-4 shadow-sm">
+          <div className="bg-slate-50/40 dark:bg-white/[0.04] border border-slate-100 dark:border-white/10 rounded-2xl p-12 text-center">
+            <div className="bg-blue-50 dark:bg-blue-500/10 text-blue-600 p-6 rounded-full inline-block mb-4 shadow-sm dark:shadow-none">
               <Newspaper className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-bold text-slate-800 mb-2">
+            <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">
               No Results
             </h3>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-400 dark:text-slate-500">
               No news matches the selected search criteria
             </p>
           </div>
@@ -184,12 +184,12 @@ export function NewsTab({
           currentNews.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-purple-200 transition-all duration-200 group"
+              className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-200 group"
             >
               <div className="flex flex-col gap-2 md:flex-row md:justify-between items-start mb-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-base font-semibold text-slate-800">
+                    <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
                       {item.title}
                     </h3>
                     <span
@@ -203,12 +203,12 @@ export function NewsTab({
                       {item.is_active ? "Active" : "Inactive"}
                     </span>
                   </div>
-                  <p className="text-slate-500 mb-3 text-sm leading-relaxed">
+                  <p className="text-slate-500 dark:text-slate-400 mb-3 text-sm leading-relaxed">
                     {item.content.length > 200
                       ? `${item.content.substring(0, 200)}...`
                       : item.content}
                   </p>
-                  <div className="flex gap-2 text-xs text-slate-400">
+                  <div className="flex gap-2 text-xs text-slate-400 dark:text-slate-500">
                     <span>Type: {item.type}</span>
                   </div>
                 </div>
@@ -234,7 +234,7 @@ export function NewsTab({
                 </div>
               </div>
               <div className="h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent my-2" />
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-slate-400 dark:text-slate-500">
                 Published:{" "}
                 {item.created_at
                   ? formatDate(item.created_at, language)
@@ -246,9 +246,9 @@ export function NewsTab({
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="bg-white rounded-xl p-4 border border-slate-100 shadow-sm">
+          <div className="bg-white dark:bg-[#0B1530] rounded-xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
             <div className="flex items-center justify-between">
-              <div className="text-sm text-slate-500">
+              <div className="text-sm text-slate-500 dark:text-slate-400">
                 Showing {startIndex + 1}-{Math.min(endIndex, filteredNews.length)}{" "}
                 of {filteredNews.length} items
               </div>
@@ -258,7 +258,7 @@ export function NewsTab({
                     setCurrentPage((prev) => Math.max(prev - 1, 1))
                   }
                   disabled={currentPage === 1}
-                  className="p-2 rounded-lg border border-slate-200 hover:border-purple-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 text-slate-400 hover:text-purple-600 hover:bg-purple-50"
+                  className="p-2 rounded-lg border border-slate-200 dark:border-white/10 hover:border-blue-300 dark:hover:border-blue-400/40 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 text-slate-400 dark:text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -282,8 +282,8 @@ export function NewsTab({
                         onClick={() => setCurrentPage(pageNum)}
                         className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                           currentPage === pageNum
-                            ? "bg-purple-600 text-white border border-purple-600 shadow-sm"
-                            : "border border-slate-200 text-slate-500 hover:text-purple-600 hover:border-purple-300 hover:bg-purple-50"
+                            ? "bg-blue-600 text-white border border-blue-600 shadow-sm"
+                            : "border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50"
                         }`}
                       >
                         {pageNum}
@@ -297,7 +297,7 @@ export function NewsTab({
                     setCurrentPage((prev) => Math.min(prev + 1, totalPages))
                   }
                   disabled={currentPage === totalPages}
-                  className="p-2 rounded-lg border border-slate-200 hover:border-purple-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 text-slate-400 hover:text-purple-600 hover:bg-purple-50"
+                  className="p-2 rounded-lg border border-slate-200 dark:border-white/10 hover:border-blue-300 dark:hover:border-blue-400/40 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 text-slate-400 dark:text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>

@@ -351,7 +351,7 @@ export function CriticalUnbanPanel() {
   if (loadingStudents) {
     return (
       <div className="flex items-center justify-center py-24">
-        <RefreshCw className="w-8 h-8 animate-spin text-amber-500" />
+        <RefreshCw className="w-8 h-8 animate-spin text-amber-500 dark:text-amber-300" />
       </div>
     );
   }
@@ -362,16 +362,16 @@ export function CriticalUnbanPanel() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Shield className="w-6 h-6 text-amber-500" />
+            <Shield className="w-6 h-6 text-amber-500 dark:text-amber-300" />
             Student Audit & Access Management
           </h2>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
             Search student profiles, review performance, and manage account bans
           </p>
         </div>
         <button
           onClick={loadAllStudents}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 dark:bg-white/[0.06] border border-white/10 rounded-xl hover:bg-white/10 dark:hover:bg-white/[0.06] transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -382,7 +382,7 @@ export function CriticalUnbanPanel() {
       <div className="relative">
         <div className="flex gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400" />
             <input
               ref={searchInputRef}
               type="text"
@@ -396,12 +396,12 @@ export function CriticalUnbanPanel() {
                   setStats(null);
                 }
               }}
-              className="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/50 transition-all"
+              className="w-full pl-11 pr-4 py-3 bg-white/5 dark:bg-white/[0.06] border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/50 transition-all"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-white/10 dark:hover:bg-white/[0.06] text-gray-400 dark:text-gray-500 hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -448,7 +448,7 @@ export function CriticalUnbanPanel() {
                 <button
                   key={s.id}
                   onClick={() => loadStudentDetails(s)}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-white/5 transition-colors border-b border-white/5 last:border-b-0"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-white/5 dark:hover:bg-white/[0.06] transition-colors border-b border-white/5 last:border-b-0"
                 >
                   <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-amber-600/10 flex items-center justify-center shrink-0 border border-white/10">
                     {s.avatar_url ? (
@@ -467,8 +467,8 @@ export function CriticalUnbanPanel() {
                     <p className="text-sm font-medium text-white truncate">
                       {s.full_name}
                     </p>
-                    <p className="text-xs text-gray-400 truncate">{s.email}</p>
-                    <p className="text-[10px] text-gray-500 mt-0.5">
+                    <p className="text-xs text-gray-400 dark:text-gray-500 truncate">{s.email}</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
                       {getGradeLabel(s.academic_level)}
                     </p>
                   </div>
@@ -504,9 +504,9 @@ export function CriticalUnbanPanel() {
             background: "rgba(10, 13, 18, 0.97)",
             backdropFilter: "blur(24px)",
           }}>
-            <Search className="w-8 h-8 mx-auto text-gray-600 mb-2" />
-            <p className="text-sm text-gray-400">No students found</p>
-            <p className="text-xs text-gray-500 mt-1">Try a different search term</p>
+            <Search className="w-8 h-8 mx-auto text-gray-600 dark:text-gray-400 mb-2" />
+            <p className="text-sm text-gray-400 dark:text-gray-500">No students found</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Try a different search term</p>
           </div>
         )}
       </div>
@@ -518,15 +518,15 @@ export function CriticalUnbanPanel() {
             <h3 className="text-sm font-semibold text-gray-300 flex items-center gap-2">
               <Ban className="w-4 h-4 text-red-400" />
               Banned Accounts
-              <span className="text-xs text-gray-500">({bannedStudents.length})</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">({bannedStudents.length})</span>
             </h3>
           </div>
 
           {bannedStudents.length === 0 ? (
             <div className="text-center py-12 border border-dashed border-white/10 rounded-xl">
               <CheckCircle className="w-10 h-10 mx-auto mb-3 text-emerald-500" />
-              <p className="text-gray-400 font-medium">No banned accounts</p>
-              <p className="text-xs text-gray-500 mt-1">All accounts are currently active</p>
+              <p className="text-gray-400 dark:text-gray-500 font-medium">No banned accounts</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">All accounts are currently active</p>
             </div>
           ) : (
             <div className="grid gap-2">
@@ -545,9 +545,9 @@ export function CriticalUnbanPanel() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-white truncate">{s.full_name}</p>
-                    <p className="text-xs text-gray-400 truncate">{s.email}</p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500 truncate">{s.email}</p>
                   </div>
-                  <ChevronDown className="w-4 h-4 text-gray-500 shrink-0" />
+                  <ChevronDown className="w-4 h-4 text-gray-500 dark:text-gray-400 shrink-0" />
                 </button>
               ))}
             </div>
@@ -604,7 +604,7 @@ export function CriticalUnbanPanel() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="text-lg font-bold text-white">{selectedStudent.full_name}</h3>
-                  <p className="text-sm text-gray-400">{selectedStudent.email}</p>
+                  <p className="text-sm text-gray-400 dark:text-gray-500">{selectedStudent.email}</p>
                   <div className="flex flex-wrap gap-2 mt-2">
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
                       <GraduationCap className="w-3 h-3" />
@@ -633,7 +633,7 @@ export function CriticalUnbanPanel() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                  <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
+                  <div className="flex items-center gap-2 text-gray-400 dark:text-gray-500 text-xs mb-1">
                     <Phone className="w-3.5 h-3.5" />
                     Phone
                   </div>
@@ -642,7 +642,7 @@ export function CriticalUnbanPanel() {
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                  <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
+                  <div className="flex items-center gap-2 text-gray-400 dark:text-gray-500 text-xs mb-1">
                     <Fingerprint className="w-3.5 h-3.5" />
                     Account ID
                   </div>
@@ -651,7 +651,7 @@ export function CriticalUnbanPanel() {
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                  <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
+                  <div className="flex items-center gap-2 text-gray-400 dark:text-gray-500 text-xs mb-1">
                     <Calendar className="w-3.5 h-3.5" />
                     Registered
                   </div>
@@ -660,14 +660,14 @@ export function CriticalUnbanPanel() {
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                  <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
+                  <div className="flex items-center gap-2 text-gray-400 dark:text-gray-500 text-xs mb-1">
                     <Clock className="w-3.5 h-3.5" />
                     Last Login
                   </div>
                   <p className="text-sm text-white font-medium">
                     {formatDate(selectedStudent.last_sign_in_at)}
                   </p>
-                  <p className="text-[10px] text-gray-500 mt-0.5">
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
                     {getTimeAgo(selectedStudent.last_sign_in_at)}
                   </p>
                 </div>
@@ -685,24 +685,24 @@ export function CriticalUnbanPanel() {
             </h3>
             {loadingDetails ? (
               <div className="flex items-center justify-center py-8">
-                <RefreshCw className="w-6 h-6 animate-spin text-gray-500" />
+                <RefreshCw className="w-6 h-6 animate-spin text-gray-500 dark:text-gray-400" />
               </div>
             ) : (
               <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5 text-center">
                   <BookOpen className="w-5 h-5 text-blue-400 mx-auto mb-2" />
                   <p className="text-2xl font-bold text-white">{stats?.total_quizzes ?? "-"}</p>
-                  <p className="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">Quizzes Taken</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-wider">Quizzes Taken</p>
                 </div>
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5 text-center">
                   <BarChart3 className="w-5 h-5 text-emerald-400 mx-auto mb-2" />
                   <p className="text-2xl font-bold text-white">
                     {stats ? `${stats.avg_score}%` : "-"}
                   </p>
-                  <p className="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">Avg Score</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-wider">Avg Score</p>
                 </div>
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5 text-center">
-                  <Video className="w-5 h-5 text-purple-400 mx-auto mb-2" />
+                  <Video className="w-5 h-5 text-blue-400 mx-auto mb-2" />
                   <p className="text-2xl font-bold text-white">
                     {stats
                       ? stats.total_videos > 0
@@ -710,19 +710,19 @@ export function CriticalUnbanPanel() {
                         : "0%"
                       : "-"}
                   </p>
-                  <p className="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">Watch Rate</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-wider">Watch Rate</p>
                 </div>
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5 text-center">
                   <Trophy className="w-5 h-5 text-amber-400 mx-auto mb-2" />
                   <p className="text-2xl font-bold text-white">
                     {selectedStudent.points.toLocaleString()}
                   </p>
-                  <p className="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">Total XP</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-wider">Total XP</p>
                 </div>
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5 text-center">
                   <Flame className="w-5 h-5 text-orange-400 mx-auto mb-2" />
                   <p className="text-2xl font-bold text-white">{selectedStudent.streak_days}</p>
-                  <p className="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">Streak</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-wider">Streak</p>
                 </div>
               </div>
             )}
@@ -734,7 +734,7 @@ export function CriticalUnbanPanel() {
           }}>
             {loadingDetails ? (
               <div className="flex items-center justify-center py-8">
-                <RefreshCw className="w-6 h-6 animate-spin text-gray-500" />
+                <RefreshCw className="w-6 h-6 animate-spin text-gray-500 dark:text-gray-400" />
               </div>
             ) : activeBan ? (
               /* Banned State - Red Panel */
@@ -749,19 +749,19 @@ export function CriticalUnbanPanel() {
                 <div className="p-6 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                      <p className="text-xs text-gray-400 mb-1">Ban Type</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">Ban Type</p>
                       <p className="text-sm font-semibold text-white">
                         {getBanTypeLabel(activeBan.ban_type)}
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                      <p className="text-xs text-gray-400 mb-1">Banned At</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">Banned At</p>
                       <p className="text-sm font-semibold text-white">
                         {formatDate(activeBan.banned_at)}
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                      <p className="text-xs text-gray-400 mb-1">Expires</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">Expires</p>
                       <p className="text-sm font-semibold text-white">
                         {activeBan.ban_expires_at
                           ? formatDate(activeBan.ban_expires_at)
@@ -770,7 +770,7 @@ export function CriticalUnbanPanel() {
                     </div>
                   </div>
                   <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                    <p className="text-xs text-gray-400 mb-1">Ban Reason</p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">Ban Reason</p>
                     <p className="text-sm text-white">{activeBan.ban_reason}</p>
                   </div>
                   {isDeveloperSelected ? (
@@ -804,7 +804,7 @@ export function CriticalUnbanPanel() {
                 </div>
                 <div className="p-6">
                   <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 mb-4">
-                    <p className="text-sm text-gray-400">
+                    <p className="text-sm text-gray-400 dark:text-gray-500">
                       This account has no active bans. All platform features are accessible.
                     </p>
                   </div>
@@ -832,7 +832,7 @@ export function CriticalUnbanPanel() {
             {!loadingDetails && bans.filter((b) => !b.is_active).length > 0 && (
               <div className="border-t border-white/5 px-6 py-4">
                 <details className="group">
-                  <summary className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-gray-300 transition-colors">
+                  <summary className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-300 transition-colors">
                     <ChevronDown className="w-3.5 h-3.5 transition-transform group-open:rotate-180" />
                     Ban History ({bans.filter((b) => !b.is_active).length} past bans)
                   </summary>
@@ -840,12 +840,12 @@ export function CriticalUnbanPanel() {
                     {bans.filter((b) => !b.is_active).map((b) => (
                       <div key={b.id} className="flex items-center justify-between p-3 rounded-lg bg-white/[0.02] border border-white/5">
                         <div>
-                          <p className="text-xs text-gray-400">{getBanTypeLabel(b.ban_type)}</p>
-                          <p className="text-xs text-gray-500 mt-0.5">{b.ban_reason}</p>
+                          <p className="text-xs text-gray-400 dark:text-gray-500">{getBanTypeLabel(b.ban_type)}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{b.ban_reason}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs text-gray-400">{formatDate(b.banned_at)}</p>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-gray-500/20 text-gray-400 mt-1">
+                          <p className="text-xs text-gray-400 dark:text-gray-500">{formatDate(b.banned_at)}</p>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-gray-500/20 text-gray-400 dark:text-gray-500 mt-1">
                             <CheckCircle className="w-2.5 h-2.5" />
                             Lifted
                           </span>
@@ -863,9 +863,9 @@ export function CriticalUnbanPanel() {
       {/* Empty state when nothing is selected */}
       {!selectedStudent && !showBannedOnly && (
         <div className="text-center py-16 border border-dashed border-white/10 rounded-2xl">
-          <Search className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-          <p className="text-gray-400 font-medium text-lg">Search for a student</p>
-          <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">
+          <Search className="w-12 h-12 text-gray-600 dark:text-gray-400 mx-auto mb-4" />
+          <p className="text-gray-400 dark:text-gray-500 font-medium text-lg">Search for a student</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-md mx-auto">
             Type a name, email, or user ID above to search for a student profile,
             then view their audit details and manage access.
           </p>
@@ -892,7 +892,7 @@ export function CriticalUnbanPanel() {
       {showBanConfirm && (
         <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !actionLoading && setShowBanConfirm(false)} />
-          <div className="relative bg-[#0A0D12] rounded-2xl shadow-2xl border border-white/[0.06] w-full max-w-md overflow-hidden">
+          <div className="relative bg-[#0A0D12] rounded-2xl shadow-2xl dark:shadow-none border border-white/[0.06] w-full max-w-md overflow-hidden">
             <div className="px-6 py-4 border-b border-red-500/30 bg-red-500/10">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -901,15 +901,15 @@ export function CriticalUnbanPanel() {
                   </div>
                   <div>
                     <h3 className="font-bold text-white">Apply Emergency Ban</h3>
-                    <p className="text-sm text-gray-400">CRITICAL RISK ACTION</p>
+                    <p className="text-sm text-gray-400 dark:text-gray-500">CRITICAL RISK ACTION</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowBanConfirm(false)}
                   disabled={actionLoading}
-                  className="p-2 rounded-lg hover:bg-white/5 transition-colors"
+                  className="p-2 rounded-lg hover:bg-white/5 dark:hover:bg-white/[0.06] transition-colors"
                 >
-                  <X className="w-5 h-5 text-gray-500" />
+                  <X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                 </button>
               </div>
             </div>
@@ -925,7 +925,7 @@ export function CriticalUnbanPanel() {
               </div>
 
               <div className="p-3 bg-white/[0.03] rounded-lg border border-white/[0.06]">
-                <p className="text-sm text-gray-400">
+                <p className="text-sm text-gray-400 dark:text-gray-500">
                   Target:{" "}
                   <span className="font-medium text-white">{selectedStudent?.full_name}</span>
                 </p>
@@ -960,7 +960,7 @@ export function CriticalUnbanPanel() {
                 </label>
                 {!isPermanent && (
                   <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-gray-500" />
+                    <Clock className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                     <input
                       type="number"
                       value={banDuration}
@@ -971,7 +971,7 @@ export function CriticalUnbanPanel() {
                       disabled={actionLoading}
                       className="w-24 px-3 py-2 rounded-lg border border-white/[0.06] bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500/50 text-sm"
                     />
-                    <span className="text-sm text-gray-400">days</span>
+                    <span className="text-sm text-gray-400 dark:text-gray-500">days</span>
                   </div>
                 )}
               </div>

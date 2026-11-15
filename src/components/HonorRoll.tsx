@@ -491,7 +491,7 @@ export function HonorRoll() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
             <Trophy className="w-5 h-5" />
           </div>
           <div>
@@ -506,7 +506,7 @@ export function HonorRoll() {
       </div>
 
       {/* Controls */}
-      <div className="bg-card rounded-2xl p-5 border border-slate-100 dark:border-border shadow-sm">
+      <div className="bg-card rounded-2xl p-5 border border-slate-100 dark:border-border shadow-sm dark:shadow-none">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Quiz selector */}
           <div>
@@ -516,7 +516,7 @@ export function HonorRoll() {
             <select
               value={selectedQuizId}
               onChange={(e) => setSelectedQuizId(e.target.value)}
-              className="appearance-none w-full text-sm px-3 py-2.5 rounded-xl border border-border bg-card text-slate-700 dark:text-muted-foreground hover:border-purple-300 dark:hover:border-purple-500/40 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition cursor-pointer"
+              className="appearance-none w-full text-sm px-3 py-2.5 rounded-xl border border-border bg-card text-slate-700 dark:text-muted-foreground hover:border-blue-300 dark:hover:border-blue-500/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
             >
               <option value="">-- Select a Quiz --</option>
               {quizzes.map((q) => (
@@ -539,8 +539,8 @@ export function HonorRoll() {
                   onClick={() => setTopN(n)}
                   className={`flex-1 px-3 py-2.5 text-sm font-medium rounded-xl border transition-all ${
                     topN === n
-                      ? "bg-purple-600 text-white border-purple-600 shadow-sm"
-                      : "bg-card text-muted-foreground border-border hover:border-purple-300 dark:hover:border-purple-500/40 hover:text-purple-600 dark:hover:text-purple-400"
+                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                      : "bg-card text-muted-foreground border-border hover:border-blue-300 dark:hover:border-blue-500/40 hover:text-blue-600 dark:hover:text-blue-400"
                   }`}
                 >
                   {n}
@@ -571,7 +571,7 @@ export function HonorRoll() {
         </div>
       ) : loading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-2 border-purple-200 dark:border-purple-500/30 border-t-purple-600" />
+          <div className="animate-spin rounded-full h-12 w-12 border-2 border-blue-200 dark:border-blue-500/30 border-t-blue-600" />
         </div>
       ) : students.length === 0 ? (
         <div className="text-center py-20 text-slate-400 dark:text-muted-foreground">
@@ -584,10 +584,10 @@ export function HonorRoll() {
       ) : (
         <>
           {/* Leaderboard Banner Preview */}
-          <div className="bg-card rounded-2xl p-5 border border-slate-100 dark:border-border shadow-sm" ref={bannerRef}>
+          <div className="bg-card rounded-2xl p-5 border border-slate-100 dark:border-border shadow-sm dark:shadow-none" ref={bannerRef}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold text-slate-600 dark:text-muted-foreground flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-purple-500 dark:text-purple-400" />
+                <Trophy className="w-4 h-4 text-blue-500 dark:text-blue-400" />
                 Leaderboard Preview
               </h3>
               <div className="flex gap-2">
@@ -606,7 +606,7 @@ export function HonorRoll() {
                 <button
                   onClick={handleIssueCertificates}
                   disabled={issuing}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/30 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-500/15 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-500/15 disabled:opacity-50 transition-colors"
                 >
                   {issuing ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -649,7 +649,7 @@ export function HonorRoll() {
                         </td>
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center text-xs font-bold text-white">
+                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-xs font-bold text-white">
                               {(s.name?.[0] || s.email?.[0] || "?").toUpperCase()}
                             </div>
                             <div>
@@ -705,7 +705,7 @@ export function HonorRoll() {
                           ) : (
                             <button
                               onClick={() => handleViewCertificate(s)}
-                              className="inline-flex items-center gap-1 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-400 transition-colors"
+                              className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors"
                             >
                               <Award className="w-3.5 h-3.5" />
                               View
@@ -735,29 +735,29 @@ export function HonorRoll() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onClick={() => setShowCertModal(false)}>
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             {/* Certificate card */}
-            <div className="relative bg-card rounded-2xl border border-border shadow-xl p-1">
+            <div className="relative bg-card rounded-2xl border border-border shadow-xl dark:shadow-none p-1">
               <div className="bg-gradient-to-br from-slate-50 to-white dark:from-card dark:to-muted rounded-xl p-8 border border-slate-100 dark:border-border text-center">
                 {/* Decorative top */}
                 <div className="flex justify-center gap-2 mb-6">
                   {[...Array(5)].map((_, i) => (
-                    <div key={i} className="w-8 h-0.5 bg-purple-300 rounded-full" />
+                    <div key={i} className="w-8 h-0.5 bg-blue-300 rounded-full" />
                   ))}
                 </div>
 
                 {/* Icon */}
-                <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-purple-50 dark:bg-purple-500/10 border-2 border-purple-200 dark:border-purple-500/30 flex items-center justify-center">
-                  <Star className="w-10 h-10 text-purple-500 dark:text-purple-400" />
+                <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-blue-50 dark:bg-blue-500/10 border-2 border-blue-200 dark:border-blue-500/30 flex items-center justify-center">
+                  <Star className="w-10 h-10 text-blue-500 dark:text-blue-400" />
                 </div>
 
                 {/* Platform */}
-                <p className="text-sm text-purple-500 dark:text-purple-400 tracking-widest uppercase mb-2">Al-Nazir Platform</p>
+                <p className="text-sm text-blue-500 dark:text-blue-400 tracking-widest uppercase mb-2">Al-Nazir Platform</p>
 
                 {/* Title */}
                 <h3 className="text-2xl font-bold text-slate-800 dark:text-foreground mb-2">Certificate of Excellence</h3>
 
                 {/* Body */}
                 <p className="text-muted-foreground mb-1">This is proudly presented to</p>
-                <p className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-3">
+                <p className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-3">
                   {selectedStudent.name || selectedStudent.email?.split("@")[0] || "Student"}
                 </p>
 
@@ -785,7 +785,7 @@ export function HonorRoll() {
                 {/* Decorative bottom */}
                 <div className="flex justify-center gap-2 mt-6">
                   {[...Array(5)].map((_, i) => (
-                    <div key={i} className="w-8 h-0.5 bg-purple-300 rounded-full" />
+                    <div key={i} className="w-8 h-0.5 bg-blue-300 rounded-full" />
                   ))}
                 </div>
 
@@ -793,7 +793,7 @@ export function HonorRoll() {
                 <div className="flex justify-center gap-3 mt-6">
                   <button
                     onClick={handleDownloadCertificate}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 rounded-lg shadow-md shadow-purple-100 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 rounded-lg shadow-md dark:shadow-none shadow-blue-100 transition-colors"
                   >
                     <Download className="w-4 h-4" />
                     Download Certificate

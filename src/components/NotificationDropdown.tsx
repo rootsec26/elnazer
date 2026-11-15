@@ -92,7 +92,7 @@ export const NotificationDropdown = React.memo(function NotificationDropdown() {
       <button
         ref={buttonRef}
         onClick={toggleDropdown}
-        className="relative p-2 rounded-md hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+        className="relative p-2 rounded-md hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40 focus:ring-offset-2"
         title={language === "ar" ? "الإشعارات" : NOTIFICATION_ACCESSIBILITY.bellButton}
         aria-label={
           language === "ar"
@@ -165,7 +165,7 @@ export const NotificationDropdown = React.memo(function NotificationDropdown() {
                 <div className={NOTIFICATION_STYLES.footer}>
                   <button
                     onClick={() => setIsOpen(false)}
-                    className="w-full py-2 text-base font-medium text-muted-foreground hover:text-slate-700 dark:hover:text-muted-foreground bg-amber-50/50 dark:bg-amber-500/50 hover:bg-amber-100/60 dark:hover:bg-amber-500/60 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                    className="w-full py-2 text-base font-medium text-muted-foreground hover:text-slate-700 dark:hover:text-muted-foreground bg-amber-50/50 dark:bg-amber-500/50 hover:bg-amber-100/60 dark:hover:bg-amber-500/60 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40 focus:ring-offset-2"
                   >
                     {language === "ar" ? "اقفل" : "Close"}
                   </button>

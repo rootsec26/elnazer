@@ -92,7 +92,7 @@ export default function PdfPreviewModal({ isOpen, onClose, pdfUrl, title, studen
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="relative w-[95vw] h-[95vh] max-w-6xl bg-zinc-900 rounded-2xl border border-zinc-700 shadow-2xl flex flex-col overflow-hidden">
+      <div className="relative w-[95vw] h-[95vh] max-w-6xl bg-zinc-900 rounded-2xl border border-zinc-700 shadow-2xl dark:shadow-none flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-700 bg-zinc-800/50 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center shrink-0">

@@ -45,7 +45,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
   if (!user) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-muted flex items-center justify-center px-4">
-        <div className="text-center bg-card rounded-2xl border border-slate-100 dark:border-border shadow-sm p-8 max-w-sm w-full">
+        <div className="text-center bg-card rounded-2xl border border-slate-100 dark:border-border shadow-sm dark:shadow-none p-8 max-w-sm w-full">
           <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
             <User className="w-8 h-8 text-slate-400 dark:text-muted-foreground" />
           </div>
@@ -76,7 +76,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
   const getRoleBadge = () => {
     if (!isAdmin) return null;
     const badges = {
-      super_admin: { bg: "bg-purple-500", border: "border-purple-400", text: t("profile.superAdmin"), icon: Crown },
+      super_admin: { bg: "bg-blue-500", border: "border-blue-400", text: t("profile.superAdmin"), icon: Crown },
       doctor: { bg: "bg-brand-gold", border: "border-yellow-400", text: t("profile.doctorAdmin"), icon: Award },
       admin: { bg: "bg-brand-blue", border: "border-blue-400", text: t("profile.assistantAdmin"), icon: Star }
     };
@@ -84,7 +84,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
     const Icon = badge.icon;
     
     return (
-      <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-600 rounded-full">
+      <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-600 rounded-full">
         <Icon className="w-3.5 h-3.5 text-white" />
         <span className="text-white text-xs font-semibold tracking-wider">{badge.text}</span>
       </div>
@@ -95,7 +95,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 bg-slate-50 dark:bg-muted min-h-screen">
       {/* Page Title */}
       <div className="flex items-center gap-3 mb-2">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-200">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 flex items-center justify-center shadow-lg dark:shadow-none shadow-indigo-200">
           <User className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -105,19 +105,19 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
       </div>
 
       {/* Main Profile Card */}
-      <div className="relative rounded-2xl overflow-hidden bg-card border border-slate-100 dark:border-border shadow-sm">
+      <div className="relative rounded-2xl overflow-hidden bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none">
         {/* Background Effects */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-50/50 dark:bg-indigo-500/50 rounded-full -mr-48 -mt-48 blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-50/50 dark:bg-purple-500/50 rounded-full -ml-32 -mb-32 blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-50/50 dark:bg-blue-500/50 rounded-full -ml-32 -mb-32 blur-3xl" />
         
         <div className="relative z-10 p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
             {/* Profile Image */}
             <div className="relative">
-              <div className="absolute -inset-1 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-full blur opacity-20 animate-pulse" />
+              <div className="absolute -inset-1 bg-gradient-to-br from-indigo-500 to-blue-500 rounded-full blur opacity-20 animate-pulse" />
               <AdminProfileImage
                 size="2xl"
-                className="relative w-24 h-24 bg-gradient-to-tr from-indigo-500 to-purple-500 border-2 border-white shadow-md shadow-indigo-100"
+                className="relative w-24 h-24 bg-gradient-to-tr from-indigo-500 to-blue-500 border-2 border-white shadow-md dark:shadow-none shadow-indigo-100"
                 editable={false}
               />
             </div>
@@ -160,7 +160,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
       {/* Info Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Display Name Card */}
-        <div className="group p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm hover:shadow-md transition-all duration-300">
+        <div className="group p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none transition-all duration-300">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
@@ -211,7 +211,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
         </div>
 
         {/* Email Card */}
-        <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm hover:shadow-md transition-all duration-300">
+        <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none transition-all duration-300">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <Mail className="w-5 h-5" />
@@ -222,9 +222,9 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
         </div>
 
         {/* Registration Date Card */}
-        <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm hover:shadow-md transition-all duration-300">
+        <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none transition-all duration-300">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <Calendar className="w-5 h-5" />
             </div>
             <span className="text-xs font-semibold text-slate-400 dark:text-muted-foreground tracking-wider">{t("profile.memberSince")}</span>
@@ -241,7 +241,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
         </div>
 
         {/* Last Sign In Card */}
-        <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm hover:shadow-md transition-all duration-300">
+        <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none transition-all duration-300">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <Clock className="w-5 h-5" />
@@ -263,9 +263,9 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
       </div>
 
       {/* Notification Settings Card */}
-      <div className="rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm p-6 mb-6">
+      <div className="rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none p-6 mb-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400 flex items-center justify-center p-2.5">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-500 dark:text-blue-300 flex items-center justify-center p-2.5">
             <Bell className="w-5 h-5" />
           </div>
           <div>
@@ -282,7 +282,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
       <div className="flex flex-wrap gap-3">
         <button
           onClick={() => onNavigate("home")}
-          className="flex items-center gap-2 px-5 py-2.5 bg-amber-100/70 dark:bg-amber-500/70 hover:bg-amber-100 dark:hover:bg-amber-500/15 text-amber-800 dark:text-amber-300 font-semibold rounded-xl transition-all"
+          className="flex items-center gap-2 px-5 py-2.5 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 font-semibold rounded-xl transition-all"
         >
           <ArrowLeft className="w-4 h-4" />
           {t("profile.backToHome")}

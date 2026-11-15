@@ -156,7 +156,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
     welcome: 'from-blue-500/20 to-cyan-500/20 border-blue-500/30',
     reminder: 'from-amber-500/20 to-yellow-500/20 border-amber-500/30',
     achievement: 'from-emerald-500/20 to-green-500/20 border-emerald-500/30',
-    motivation: 'from-purple-500/20 to-violet-500/20 border-purple-500/30'
+    motivation: 'from-blue-500/20 to-violet-500/20 border-blue-500/30'
   };
 
   const typeIcons = {
@@ -201,7 +201,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
                 </div>
                 <button
                   onClick={handleClose}
-                  className="p-1 rounded-full hover:bg-white/10 transition-colors"
+                  className="p-1 rounded-full hover:bg-white/10 dark:hover:bg-white/[0.06] transition-colors"
                 >
                   <X className="w-5 h-5 text-gray-400 dark:text-muted-foreground" />
                 </button>
@@ -215,7 +215,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
                 <div className="mt-4">
                   <Button
                     onClick={currentMessage.action.onClick}
-                    className="w-full bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold hover:shadow-lg hover:shadow-amber-500/30 transition-all"
+                    className="w-full bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold hover:shadow-lg dark:hover:shadow-none hover:shadow-amber-500/30 transition-all"
                   >
                     {currentMessage.action.label}
                     <ChevronLeft className="w-4 h-4 mr-2" />

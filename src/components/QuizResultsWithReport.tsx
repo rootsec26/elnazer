@@ -130,11 +130,11 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
         <motion.p
           animate={{ opacity: [0.5, 1, 0.5] }}
           transition={{ duration: 2, repeat: Infinity }}
-          className="mt-6 text-lg text-gray-400 font-medium"
+          className="mt-6 text-lg text-gray-400 dark:text-gray-500 font-medium"
         >
           {language === "ar" ? "بن تحليل أدائك..." : "Analyzing your performance..."}
         </motion.p>
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
           {language === "ar" ? "بنولّد رؤى وتوصيات مفصلة" : "Generating detailed insights and recommendations"}
         </p>
       </div>
@@ -155,14 +155,14 @@ export const QuizResultsWithReport: React.FC<QuizResultsWithReportProps> = ({
         <h3 className="text-xl font-semibold text-white mb-2">
           {language === "ar" ? "مش قادر على إنشاء التقرير" : "Couldn't Generate Report"}
         </h3>
-        <p className="text-gray-400 text-center mb-6 max-w-md">
+        <p className="text-gray-400 dark:text-gray-500 text-center mb-6 max-w-md">
           {recordingError || error || (language === "ar" ? 'حصلت مشكلة أثناء تحليل نتائج اختبارك.' : 'An error occurred while analyzing your quiz results.')}
         </p>
         <div className="flex gap-3">
           <Button
             onClick={() => window.location.reload()}
             variant="outline"
-            className="border-gray-700 text-gray-400 hover:text-white"
+            className="border-gray-700 text-gray-400 dark:text-gray-500 hover:text-white"
           >
             {language === "ar" ? "جرّب تاني" : "Try Again"}
           </Button>

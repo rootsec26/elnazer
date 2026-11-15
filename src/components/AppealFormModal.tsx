@@ -117,34 +117,34 @@ export function AppealFormModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-card dark:bg-gray-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-card dark:bg-gray-800 rounded-xl shadow-xl dark:shadow-none max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-foreground dark:text-white flex items-center gap-2">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <Flag className="w-6 h-6 text-orange-500 dark:text-orange-400" />
               {t("appeal.title")}
             </h2>
             <button
               onClick={onClose}
-              className="text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-muted-foreground dark:hover:text-gray-200"
+              className="text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-gray-200"
             >
               <X className="w-6 h-6" />
             </button>
           </div>
 
-          <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-500/10 dark:bg-blue-900/20 rounded-lg">
-            <p className="text-sm text-blue-800 dark:text-blue-300 dark:text-blue-200">
+          <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+            <p className="text-sm text-blue-800 dark:text-blue-200">
               <strong>{t("appeal.contentLabel")}</strong> {contentTitle}
             </p>
-            <p className="text-xs text-blue-600 dark:text-blue-400 dark:text-blue-300 mt-1">
+            <p className="text-xs text-blue-600 dark:text-blue-300 mt-1">
               {t("appeal.contentTypeLabel")}{" "}
               {contentType === "summary" ? t("appeal.typeSummary") : t("appeal.typeNews")}
             </p>
           </div>
 
           {displayName && (
-            <div className="mb-4 p-4 bg-green-50 dark:bg-green-500/10 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-500/30 dark:border-green-800">
-              <p className="text-sm text-green-800 dark:text-green-300 dark:text-green-200">
+            <div className="mb-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+              <p className="text-sm text-green-800 dark:text-green-200">
                 <strong>{t("appeal.noteLabel")}</strong> {t("appeal.noteName")}{" "}
                 <strong>{displayName}</strong>
               </p>
@@ -202,15 +202,15 @@ export function AppealFormModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 bg-gray-300 dark:bg-white/15 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 text-gray-700 dark:text-muted-foreground dark:text-gray-300 rounded-lg font-medium transition-colors"
+                className="px-6 py-2 bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-300 rounded-lg font-medium transition-colors"
               >
                 {t("common.cancel")}
               </button>
             </div>
           </form>
 
-          <div className="mt-4 p-3 bg-yellow-50 dark:bg-yellow-500/10 dark:bg-yellow-900/20 rounded-lg">
-            <p className="text-xs text-yellow-800 dark:text-yellow-300 dark:text-yellow-200">
+          <div className="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+            <p className="text-xs text-yellow-800 dark:text-yellow-200">
               <strong>{t("appeal.noteLabel")}</strong> {t("appeal.footerNote")}
             </p>
           </div>

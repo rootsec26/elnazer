@@ -290,7 +290,7 @@ export default function CourseDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-muted dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
@@ -298,12 +298,12 @@ export default function CourseDetailPage() {
 
   if (!course) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-muted dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-foreground dark:text-white mb-2">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
             {language === "ar" ? "الكورس غير موجود" : "Course Not Found"}
           </h1>
-          <p className="text-gray-600 dark:text-muted-foreground dark:text-gray-400">
+          <p className="text-gray-600 dark:text-gray-400">
             {language === "ar" ? "الكورس المطلوب مش متاح أو تم إلغاؤه." : "The requested course is not available or has been cancelled."}
           </p>
         </div>
@@ -358,7 +358,7 @@ export default function CourseDetailPage() {
             </button>
 
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/30 flex items-center justify-center shadow-lg shadow-amber-500/10 shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/30 flex items-center justify-center shadow-lg dark:shadow-none shadow-amber-500/10 shrink-0">
                 <Layers className="w-7 h-7 text-amber-400 dark:text-amber-300" />
               </div>
               <div>
@@ -485,7 +485,7 @@ export default function CourseDetailPage() {
                   >
                   <div className="h-56 w-full bg-gradient-to-br from-zinc-900 to-zinc-800 relative flex items-center justify-center">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.08)_0%,transparent_70%)]" />
-                    <div className="relative w-24 h-24 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-emerald-500/10">
+                    <div className="relative w-24 h-24 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg dark:shadow-none shadow-emerald-500/10">
                       <FileText className="w-12 h-12 text-emerald-400 dark:text-emerald-300" />
                     </div>
                   </div>
@@ -562,7 +562,7 @@ export default function CourseDetailPage() {
                     className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] transition-all duration-300"
                   >
                   <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center">
-                    <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-amber-500/10">
+                    <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg dark:shadow-none shadow-amber-500/10">
                       <Award className="w-10 h-10 text-amber-400 dark:text-amber-300" />
                     </div>
                   </div>
@@ -586,7 +586,7 @@ export default function CourseDetailPage() {
                           e.stopPropagation();
                           navigate(`/quiz-exam/${q.id}`);
                         }}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl font-semibold text-sm shadow-lg shadow-amber-500/10 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl font-semibold text-sm shadow-lg dark:shadow-none shadow-amber-500/10 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                       >
                         <Play className="w-4 h-4" />
                         {language === "ar" ? "ابدأ الاختبار" : "Start Quiz"}

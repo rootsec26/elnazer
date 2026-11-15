@@ -25,7 +25,7 @@ const ROLE_CONFIG: Record<string, { label: string; icon: React.ReactNode; color:
   super_admin: {
     label: "Super Admin",
     icon: <Crown className="w-4 h-4" />,
-    color: "text-amber-600 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800",
+    color: "text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800",
     badge: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
   },
   admin: {
@@ -43,7 +43,7 @@ const ROLE_CONFIG: Record<string, { label: string; icon: React.ReactNode; color:
   viewer: {
     label: "Viewer",
     icon: <Eye className="w-4 h-4" />,
-    color: "text-gray-600 bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800",
+    color: "text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800",
     badge: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300",
   },
 };
@@ -144,7 +144,7 @@ export function SuperAdminPanel() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <Crown className="w-8 h-8 text-amber-600" />
+            <Crown className="w-8 h-8 text-amber-600 dark:text-amber-300" />
             Super Admin Panel
           </h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
@@ -221,7 +221,7 @@ export function SuperAdminPanel() {
       {/* Info Box */}
       <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-300 flex-shrink-0 mt-0.5" />
           <div className="text-sm text-amber-800 dark:text-amber-300">
             <p className="font-medium mb-2">Role Definitions:</p>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -265,7 +265,7 @@ export function SuperAdminPanel() {
       ) : (
         <>
       {/* Admins Table */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-none border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
@@ -301,7 +301,7 @@ export function SuperAdminPanel() {
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-blue-600 flex items-center justify-center text-white font-bold">
                           {admin.first_name?.charAt(0) ||
                             admin.email.charAt(0).toUpperCase()}
                         </div>
@@ -346,7 +346,7 @@ export function SuperAdminPanel() {
                           </button>
                           <button
                             onClick={() => setEditingAdmin(null)}
-                            className="text-gray-400 hover:text-gray-600"
+                            className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400"
                           >
                             <X className="w-4 h-4" />
                           </button>

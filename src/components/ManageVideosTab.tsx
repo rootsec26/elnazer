@@ -201,7 +201,7 @@ export function ManageVideosTab() {
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <ShieldAlert className="w-16 h-16 text-red-400 mb-4" />
         <h3 className="text-lg font-semibold text-gray-300 mb-2">Access Denied</h3>
-        <p className="text-sm text-gray-500">You need admin or super_admin role to manage videos.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">You need admin or super_admin role to manage videos.</p>
       </div>
     );
   }
@@ -215,7 +215,7 @@ export function ManageVideosTab() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-white">Manage Videos</h2>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
             {videos.length} video{videos.length !== 1 ? "s" : ""} (units + courses)
           </p>
         </div>
@@ -231,7 +231,7 @@ export function ManageVideosTab() {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400" />
           <input
             type="text"
             placeholder="Search videos by title..."
@@ -276,11 +276,11 @@ export function ManageVideosTab() {
         </div>
       ) : filteredVideos.length === 0 ? (
         <div className="text-center py-20">
-          <PlayCircle className="w-16 h-16 text-gray-700 mx-auto mb-4" />
+          <PlayCircle className="w-16 h-16 text-gray-700 dark:text-gray-200 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-gray-300 mb-2">
             {searchQuery ? "No videos match your search" : "No Videos Yet"}
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             {searchQuery ? "Try a different search term" : "Videos will appear here once uploaded"}
           </p>
         </div>
@@ -292,8 +292,8 @@ export function ManageVideosTab() {
               className="group bg-white/[0.03] border border-white/[0.06] rounded-xl overflow-hidden hover:border-white/[0.12] transition-all duration-300"
             >
               <div className="aspect-video bg-gradient-to-br from-gray-800/50 to-gray-900/50 relative flex items-center justify-center">
-                <PlayCircle className="w-12 h-12 text-gray-600 group-hover:text-gold/60 transition-colors" />
-                <span className="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-medium rounded bg-black/50 text-gray-400">
+                <PlayCircle className="w-12 h-12 text-gray-600 dark:text-gray-400 group-hover:text-gold/60 transition-colors" />
+                <span className="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-medium rounded bg-black/50 text-gray-400 dark:text-gray-500">
                   {video.source === "course" ? "Course" : "Unit"}
                 </span>
               </div>
@@ -302,8 +302,8 @@ export function ManageVideosTab() {
                 <h3 className="font-semibold text-white text-sm mb-1 line-clamp-2 group-hover:text-gold transition-colors">
                   {video.title}
                 </h3>
-                <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
-                  <span className="text-gray-600">
+                <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mb-4">
+                  <span className="text-gray-600 dark:text-gray-400">
                     {new Date(video.created_at).toLocaleDateString()}
                   </span>
                 </div>

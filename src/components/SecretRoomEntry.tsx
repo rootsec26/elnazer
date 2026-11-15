@@ -112,11 +112,11 @@ function GamificationHeader({
       <div className="relative z-10 flex flex-wrap items-center gap-4">
         {/* Points */}
         <div className="flex items-center gap-3 flex-1 min-w-[160px]">
-          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center shrink-0">
-            <Trophy className="w-6 h-6 text-purple-300 dark:text-purple-300" />
+          <div className="w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center shrink-0">
+            <Trophy className="w-6 h-6 text-blue-300 dark:text-blue-300" />
           </div>
           <div>
-            <p className="text-xs text-purple-400 dark:text-purple-300 font-mono uppercase tracking-wider">{language === "ar" ? "نقاط التحدي" : "Challenge Points"}</p>
+            <p className="text-xs text-blue-400 dark:text-blue-300 font-mono uppercase tracking-wider">{language === "ar" ? "نقاط التحدي" : "Challenge Points"}</p>
             <motion.p
               key={points}
               initial={{ scale: 1.2 }}
@@ -129,7 +129,7 @@ function GamificationHeader({
         </div>
 
         {/* Divider */}
-        <div className="hidden sm:block w-px h-10 bg-purple-500/20" />
+        <div className="hidden sm:block w-px h-10 bg-blue-500/20" />
 
         {/* Level & Progress */}
         <div className="flex-1 min-w-[160px]">
@@ -153,7 +153,7 @@ function GamificationHeader({
         </div>
 
         {/* Divider */}
-        <div className="hidden sm:block w-px h-10 bg-purple-500/20" />
+        <div className="hidden sm:block w-px h-10 bg-blue-500/20" />
 
         {/* Streak */}
         <div className="flex items-center gap-3">
@@ -288,7 +288,7 @@ function QuizCard({
         )}
       </div>
 
-      <p className="text-white text-sm leading-relaxed mb-5 p-3 rounded-lg bg-white/5 border border-white/10">
+      <p className="text-white text-sm leading-relaxed mb-5 p-3 rounded-lg bg-white/5 dark:bg-white/[0.06] border border-white/10">
         {question}
       </p>
 
@@ -333,7 +333,7 @@ function QuizCard({
               key={i}
               onClick={() => !submitted && !isCompleted && setSelectedOption(opt)}
               disabled={submitted || isCompleted}
-              className="p-3.5 rounded-xl text-left text-sm transition-all hover:bg-white/5 disabled:hover:bg-transparent flex items-start gap-2"
+              className="p-3.5 rounded-xl text-left text-sm transition-all hover:bg-white/5 dark:hover:bg-white/[0.06] disabled:hover:bg-transparent flex items-start gap-2"
               style={optStyle}
             >
               <span className="font-mono font-bold text-indigo-400 dark:text-indigo-300 shrink-0">{letter}.</span>
@@ -360,7 +360,7 @@ function QuizCard({
         {submitted && isCorrect === false && (
           <button
             onClick={handleRetry}
-            className="w-full py-2.5 rounded-lg text-sm font-semibold transition-all hover:bg-white/10 flex items-center justify-center gap-2 text-indigo-300 dark:text-indigo-300 border border-indigo-500/30 bg-indigo-500/5"
+            className="w-full py-2.5 rounded-lg text-sm font-semibold transition-all hover:bg-white/10 dark:hover:bg-white/[0.06] flex items-center justify-center gap-2 text-indigo-300 dark:text-indigo-300 border border-indigo-500/30 bg-indigo-500/5"
           >
             {language === "ar" ? "جرّب تاني" : "Try Again"}
           </button>
@@ -539,7 +539,7 @@ function TeacherAdminPanel({
   };
 
   return (
-    <div className="p-6 rounded-2xl bg-gray-950 border border-purple-500/20 mb-6 space-y-6">
+    <div className="p-6 rounded-2xl bg-gray-950 border border-blue-500/20 mb-6 space-y-6">
       <div className="flex items-center justify-between border-b border-gray-900 pb-4">
         <div>
           <h3 className="text-lg font-bold text-brand-gold flex items-center gap-2">
@@ -922,7 +922,7 @@ export function StudentRoomView({
             <>
               <button
                 onClick={() => setShowAdminPanel(!showAdminPanel)}
-                className="px-3.5 py-1.5 text-xs font-bold rounded-lg border transition-all bg-purple-500/10 border-purple-500/30 text-purple-300 dark:text-purple-300 hover:bg-purple-500/20"
+                className="px-3.5 py-1.5 text-xs font-bold rounded-lg border transition-all bg-blue-500/10 border-blue-500/30 text-blue-300 dark:text-blue-300 hover:bg-blue-500/20"
               >
                 {language === "ar" ? (showAdminPanel ? 'عرض غرفة الطالب' : 'إدارة المحتوى') : (showAdminPanel ? 'Show Student Room' : 'Manage Content')}
               </button>

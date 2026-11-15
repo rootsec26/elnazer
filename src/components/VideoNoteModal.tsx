@@ -61,7 +61,7 @@ const COLOR_OPTIONS = [
   { value: 'yellow', label: 'Yellow', class: 'bg-yellow-500', border: 'border-yellow-500', glow: 'shadow-yellow-500/50' },
   { value: 'orange', label: 'Orange', class: 'bg-orange-500', border: 'border-orange-500', glow: 'shadow-orange-500/50' },
   { value: 'red', label: 'Red', class: 'bg-red-500', border: 'border-red-500', glow: 'shadow-red-500/50' },
-  { value: 'purple', label: 'Purple', class: 'bg-purple-500', border: 'border-purple-500', glow: 'shadow-purple-500/50' },
+  { value: 'purple', label: 'Purple', class: 'bg-blue-500', border: 'border-blue-500', glow: 'shadow-blue-500/50' },
   { value: 'pink', label: 'Pink', class: 'bg-pink-500', border: 'border-pink-500', glow: 'shadow-pink-500/50' },
 ];
 
@@ -212,7 +212,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
           onKeyDown={handleKeyDown}
           className="relative w-full max-w-lg max-h-[90vh] overflow-hidden"
         >
-          <div className="relative bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 border border-gray-700/50 rounded-2xl shadow-2xl overflow-hidden">
+          <div className="relative bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 border border-gray-700/50 rounded-2xl shadow-2xl dark:shadow-none overflow-hidden">
             {/* Glassmorphism overlay */}
             <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 via-transparent to-blue-500/5 pointer-events-none" />
             
@@ -465,7 +465,7 @@ export const VideoNoteModal: React.FC<VideoNoteModalProps> = ({
                   <Button
                     onClick={handleSave}
                     disabled={!noteText.trim()}
-                    className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold px-6 hover:shadow-lg hover:shadow-amber-500/30 disabled:opacity-50"
+                    className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-semibold px-6 hover:shadow-lg dark:hover:shadow-none hover:shadow-amber-500/30 disabled:opacity-50"
                   >
                     <Save className="w-4 h-4 mr-2" />
                     {language === 'ar'

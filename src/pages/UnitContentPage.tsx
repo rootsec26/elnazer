@@ -782,7 +782,7 @@ export default function UnitContentPage() {
         {/* Guest empty-state: course-linked content is hidden until login */}
         {!user && summaries.length + videos.length + files.length + quizzes.length + announcements.length + vocabulary.length === 0 && (
           <div className="rounded-xl border border-border dark:border-slate-700 bg-card dark:bg-slate-800 p-8 text-center space-y-4">
-            <p className="text-slate-600 dark:text-muted-foreground dark:text-slate-300 font-medium">
+            <p className="text-slate-600 dark:text-slate-300 font-medium">
               {language === "ar" ? "سجّل دخولك عشان تشوف المحتوى" : "Log in to view the content"}
             </p>
             <button
@@ -796,7 +796,7 @@ export default function UnitContentPage() {
 
         {/* Content Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 h-auto bg-card dark:bg-gray-800 p-1 rounded-xl shadow-lg">
+          <TabsList className="grid w-full grid-cols-5 h-auto bg-card dark:bg-gray-800 p-1 rounded-xl shadow-lg dark:shadow-none">
             <TabsTrigger 
               value="files" 
               className="flex flex-col gap-2 py-4 px-2 rounded-lg transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-cyan-600 data-[state=active]:text-white"
@@ -823,7 +823,7 @@ export default function UnitContentPage() {
             
             <TabsTrigger 
               value="quizzes" 
-              className="flex flex-col gap-2 py-4 px-2 rounded-lg transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-purple-500 data-[state=active]:to-violet-600 data-[state=active]:text-white"
+              className="flex flex-col gap-2 py-4 px-2 rounded-lg transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-violet-600 data-[state=active]:text-white"
             >
               <HelpCircle className="h-5 w-5" />
               <span className="text-xs md:text-sm font-medium">{language === "ar" ? "الاختبارات" : "Quizzes"}</span>

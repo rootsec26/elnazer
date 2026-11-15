@@ -154,7 +154,7 @@ export default function TeacherPage() {
         <section className="aura-theme relative mx-auto w-full max-w-6xl px-6 pb-10 md:px-10">
           <Link
             to="/aura"
-            className="group flex items-center gap-4 rounded-3xl border border-[var(--aura-card-border)] bg-[var(--aura-card)] p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aura-ring)] sm:gap-5 sm:p-6"
+            className="group flex items-center gap-4 rounded-3xl border border-[var(--aura-card-border)] bg-[var(--aura-card)] p-5 shadow-sm dark:shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg dark:hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aura-ring)] sm:gap-5 sm:p-6"
           >
             <span
               role="img"
@@ -168,7 +168,7 @@ export default function TeacherPage() {
               <span className="mt-0.5 block text-sm text-[var(--aura-muted)]">{t('teacher.auraPromoDesc')}</span>
             </span>
             <span
-              className="hidden shrink-0 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-md transition-colors group-hover:opacity-90 sm:inline-flex"
+              className="hidden shrink-0 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-md dark:shadow-none transition-colors group-hover:opacity-90 sm:inline-flex"
               style={{ backgroundColor: 'var(--aura-accent-strong)' }}
             >
               {t('teacher.startNow')}

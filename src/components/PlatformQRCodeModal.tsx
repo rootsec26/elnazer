@@ -38,7 +38,7 @@ function PlatformQRCodeModal({ isOpen, onClose }: PlatformQRCodeModalProps) {
         >
           <motion.div
             onClick={(e) => e.stopPropagation()}
-            className="relative bg-card rounded-3xl border border-border shadow-2xl p-6 sm:p-8 max-w-md w-full overflow-hidden text-center"
+            className="relative bg-card rounded-3xl border border-border shadow-2xl dark:shadow-none p-6 sm:p-8 max-w-md w-full overflow-hidden text-center"
             initial={{ opacity: 0, scale: 0.9, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
@@ -52,14 +52,14 @@ function PlatformQRCodeModal({ isOpen, onClose }: PlatformQRCodeModalProps) {
               type="button"
               onClick={onClose}
               aria-label={language === "ar" ? "إغلاق نافذة رمز QR" : "Close QR popup"}
-              className="absolute top-4 right-4 p-2 text-slate-400 dark:text-muted-foreground hover:text-slate-600 dark:hover:text-muted-foreground dark:hover:text-foreground hover:bg-muted dark:hover:bg-muted rounded-full transition-all cursor-pointer z-10"
+              className="absolute top-4 right-4 p-2 text-slate-400 dark:text-muted-foreground hover:text-slate-600 dark:hover:text-foreground hover:bg-muted dark:hover:bg-muted rounded-full transition-all cursor-pointer z-10"
             >
               <X className="h-5 w-5" />
             </button>
 
             {/* Header */}
             <div className="relative">
-              <span className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-500/10 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 dark:text-amber-400 border border-amber-200/60 dark:border-amber-500/60 dark:border-amber-500/30 flex items-center justify-center mx-auto mb-3 shadow-sm">
+              <span className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-500/30 flex items-center justify-center mx-auto mb-3 shadow-sm dark:shadow-none">
                 <QrCode className="h-6 w-6" />
               </span>
               <h3 className="text-xl font-extrabold text-foreground tracking-tight">
@@ -72,7 +72,7 @@ function PlatformQRCodeModal({ isOpen, onClose }: PlatformQRCodeModalProps) {
 
             {/* QR Code Frame */}
             <div className="relative">
-              <div className="p-4 bg-slate-50 dark:bg-muted dark:bg-muted rounded-2xl border border-border/80 dark:border-border shadow-inner inline-block my-4">
+              <div className="p-4 bg-slate-50 dark:bg-muted rounded-2xl border border-border/80 dark:border-border shadow-inner inline-block my-4">
                 <QRCodeSVG
                   value={PLATFORM_URL}
                   size={196}
@@ -86,12 +86,12 @@ function PlatformQRCodeModal({ isOpen, onClose }: PlatformQRCodeModalProps) {
                   }}
                 />
               </div>
-              <div className="absolute -top-1 -right-1 w-5 h-5 rounded-lg border border-border dark:border-border bg-card dark:bg-card shadow-sm" />
+              <div className="absolute -top-1 -right-1 w-5 h-5 rounded-lg border border-border dark:border-border bg-card dark:bg-card shadow-sm dark:shadow-none" />
             </div>
 
             {/* Domain Pill */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-muted dark:bg-muted rounded-full text-xs font-mono font-medium text-slate-600 dark:text-muted-foreground dark:text-muted-foreground border border-border dark:border-border mb-2">
-              <Link2 className="h-3 w-3 text-slate-400 dark:text-muted-foreground dark:text-muted-foreground" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-muted dark:bg-muted rounded-full text-xs font-mono font-medium text-slate-600 dark:text-muted-foreground border border-border dark:border-border mb-2">
+              <Link2 className="h-3 w-3 text-slate-400 dark:text-muted-foreground" />
               {PLATFORM_URL.replace(/^https?:\/\//, "")}
             </div>
 
@@ -99,7 +99,7 @@ function PlatformQRCodeModal({ isOpen, onClose }: PlatformQRCodeModalProps) {
             <button
               type="button"
               onClick={handleCopy}
-              className="w-full bg-foreground hover:opacity-90 text-background font-bold text-sm py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+              className="w-full bg-foreground hover:opacity-90 text-background font-bold text-sm py-3 px-4 rounded-xl shadow-md dark:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
             >
               {copied ? (
                 <>

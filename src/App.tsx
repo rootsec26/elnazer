@@ -81,6 +81,8 @@ const AuraPage = lazy(() => import("./pages/AuraPage"));
 const TeacherPage = lazy(() => import("./pages/TeacherPage"));
 const ParentReportPage = lazy(() => import("./pages/ParentReportPage"));
 const AuraHistoryPage = lazy(() => import("./pages/AuraHistoryPage").then(m => ({ default: m.AuraHistoryPage })));
+const BookingPage = lazy(() => import("./pages/BookingPage"));
+const SubjectComingSoonPage = lazy(() => import("./pages/SubjectComingSoonPage"));
 
 // Lazy load non-essential components (deferred to after main UI)
 const SecurityNotifications = lazy(() => import("./components/SecurityNotifications"));
@@ -645,6 +647,9 @@ function AppContent() {
               }
             />
             <Route path="/teacher" element={<TeacherPage />} />
+            <Route path="/booking" element={<BookingPage />} />
+            <Route path="/biology" element={<SubjectComingSoonPage />} />
+            <Route path="/arabic" element={<SubjectComingSoonPage />} />
             <Route path="/banned" element={<BannedPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

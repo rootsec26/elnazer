@@ -31,11 +31,11 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
         initial={{ opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full bg-[#13102c] rounded-3xl p-6 md:p-10 mb-8 relative overflow-hidden shadow-xl border border-purple-900/30 grid grid-cols-1 md:grid-cols-2 md:items-center gap-6"
+        className="w-full bg-[#13102c] rounded-3xl p-6 md:p-10 mb-8 relative overflow-hidden shadow-xl dark:shadow-none border border-blue-900/30 grid grid-cols-1 md:grid-cols-2 md:items-center gap-6"
       >
         {/* Ambient animated glows inside the banner */}
         <motion.div
-          className="absolute -top-20 -left-20 w-72 h-72 bg-purple-600/25 rounded-full blur-3xl pointer-events-none"
+          className="absolute -top-20 -left-20 w-72 h-72 bg-blue-600/25 rounded-full blur-3xl pointer-events-none"
           animate={{ x: [0, 40, 0], y: [0, 25, 0], scale: [1, 1.15, 1] }}
           transition={floatLoop(9)}
         />
@@ -54,7 +54,7 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
         >
           <motion.span
             variants={fadeUp}
-            className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-purple-300 dark:text-purple-300 bg-purple-900/50 border border-purple-500/30 px-3 py-1 rounded-full uppercase tracking-wider"
+            className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-blue-300 dark:text-blue-300 bg-blue-900/50 border border-blue-500/30 px-3 py-1 rounded-full uppercase tracking-wider"
           >
             ✦ {language === "ar" ? "استكشف وتعلم" : "Explore & Learn"}
           </motion.span>
@@ -64,7 +64,7 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
             className="text-3xl md:text-4xl font-extrabold text-white tracking-tight"
           >
             {language === "ar" ? "المواد" : "English"}{" "}
-            <span className="text-purple-400 dark:text-purple-300">
+            <span className="text-blue-400 dark:text-blue-300">
               {language === "ar" ? "الإنجليزية" : "Subjects"}
             </span>
           </motion.h1>
@@ -84,7 +84,7 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 300, damping: 18 }}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs px-6 py-3 rounded-2xl shadow-lg shadow-purple-600/30 cursor-pointer"
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs px-6 py-3 rounded-2xl shadow-lg dark:shadow-none shadow-blue-600/30 cursor-pointer"
             >
               {language === "ar" ? "ابدأ التعلم" : "Start Learning"} →
             </motion.button>
@@ -119,7 +119,7 @@ function SubjectsPage({ onNavigate }: SubjectsPageProps) {
           </div>
 
           {/* Ambient Purple Glow Behind Masked Image (optional, for extra depth) */}
-          <div className="absolute right-10 top-1/2 -translate-y-1/2 w-56 h-56 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute right-10 top-1/2 -translate-y-1/2 w-56 h-56 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
         </motion.div>
       </motion.div>
 

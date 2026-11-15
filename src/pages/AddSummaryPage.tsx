@@ -153,19 +153,19 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
   if (success) {
     return (
       <div className="max-w-2xl mx-auto">
-        <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm p-6 sm:p-8 text-center transition-colors border border-gray-200 dark:border-border dark:border-gray-700">
-          <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-600 dark:text-green-400 dark:text-green-400 mx-auto mb-4" />
-          <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-foreground dark:text-white mb-2">
+        <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-none p-6 sm:p-8 text-center transition-colors border border-gray-200 dark:border-gray-700">
+          <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-600 dark:text-green-400 mx-auto mb-4" />
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mb-2">
             {language === "ar"
               ? "تم إرسال الملخص بنجاح!"
               : "Summary submitted successfully!"}
           </h2>
-          <p className="text-sm sm:text-base text-gray-600 dark:text-muted-foreground dark:text-gray-400 mb-4">
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4">
             {language === "ar"
               ? "سيتم مراجعة الملخص من قبل المشرفين ونشره قريباً"
               : "The summary will be reviewed by moderators and published soon"}
           </p>
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-500">
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-500">
             {language === "ar"
               ? "جاري التحويل إلى صفحة الملخصات..."
               : "Redirecting to summaries..."}
@@ -177,18 +177,18 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm p-4 sm:p-6 lg:p-8 transition-colors border border-gray-200 dark:border-border dark:border-gray-700">
-        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-foreground dark:text-white mb-2">
+      <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-none p-4 sm:p-6 lg:p-8 transition-colors border border-gray-200 dark:border-gray-700">
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-2">
           {language === "ar" ? "إضافة ملخص جديد" : "Add New Summary"}
         </h1>
-        <p className="text-sm sm:text-base text-gray-600 dark:text-muted-foreground dark:text-gray-400 mb-4 sm:mb-6">
+        <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4 sm:mb-6">
           {language === "ar"
             ? "شارك ملخصك مع زملائك الطلاب"
             : "Share your summary with fellow students"}
         </p>
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-500/10 dark:bg-red-900/30 border border-red-200 dark:border-red-500/30 dark:border-red-800 text-red-800 dark:text-red-300 dark:text-red-300 rounded-lg p-4 mb-6">
+          <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300 rounded-lg p-4 mb-6">
             {error}
           </div>
         )}
@@ -197,7 +197,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
           <div>
             <label
               htmlFor="summary-title"
-              className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-zinc-300 mb-2"
+              className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2"
             >
               {language === "ar" ? "عنوان الملخص " : "Summary Title "}
               <span className="text-red-500 dark:text-red-400">*</span>
@@ -212,7 +212,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
               onChange={(e) =>
                 setFormData({ ...formData, title: e.target.value })
               }
-              className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 text-base transition-colors"
+              className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 text-base transition-colors"
               placeholder={language === "ar" ? "مثال: ملخص الفصل الأول" : "Example: Chapter 1 Summary - Introduction to Programming"}
             />
           </div>
@@ -221,7 +221,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
             <div>
               <label
                 htmlFor="summary-system"
-                className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-zinc-300 mb-2"
+                className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2"
               >
                 {language === "ar" ? "النظام الدراسي " : "Academic System "}
                 <span className="text-red-500 dark:text-red-400">*</span>
@@ -235,7 +235,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 onChange={(e) =>
                   setFormData({ ...formData, system: e.target.value })
                 }
-                className="w-full px-4 py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 transition-colors"
+                className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors"
               >
                 {ACADEMIC_SYSTEMS.map((sys) => (
                   <option key={sys.id} value={sys.id}>
@@ -251,7 +251,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
             <div>
               <label
                 htmlFor="summary-department"
-                className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-zinc-300 mb-2"
+                className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2"
               >
                 {language === "ar" ? "القسم " : "Department "}
                 <span className="text-red-500 dark:text-red-400">*</span>
@@ -265,7 +265,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 onChange={(e) =>
                   setFormData({ ...formData, department: e.target.value })
                 }
-                className="w-full px-4 py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 transition-colors"
+                className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors"
               >
                 <option value="">
                   {language === "ar" ? "اختر القسم" : "Select Department"}
@@ -281,7 +281,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
             <div>
               <label
                 htmlFor="summary-year"
-                className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-zinc-300 mb-2"
+                className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2"
               >
                 {language === "ar" ? "المستوى الأكاديمي " : "Academic Level "}
                 <span className="text-red-500 dark:text-red-400">*</span>
@@ -295,7 +295,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 onChange={(e) =>
                   setFormData({ ...formData, year: e.target.value })
                 }
-                className="w-full px-4 py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 transition-colors"
+                className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors"
               >
                 <option value="">
                   {language === "ar" ? "اختر المستوى" : "Select Level"}
@@ -312,7 +312,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
           <div>
             <label
               htmlFor="summary-subject"
-              className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-zinc-300 mb-2"
+              className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2"
             >
               {language === "ar" ? "اسم المادة " : "Subject Name "}
               <span className="text-red-500 dark:text-red-400">*</span>
@@ -326,7 +326,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 onChange={(e) =>
                   setFormData({ ...formData, subject: e.target.value })
                 }
-                className="w-full px-4 py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 transition-colors"
+                className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors"
               >
                 <option value="">
                   {language === "ar"
@@ -344,7 +344,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
           <div>
             <label
               htmlFor="summary-content"
-              className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-zinc-300 mb-2"
+              className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2"
             >
               {language === "ar" ? "محتوى الملخص " : "Summary Content "}
               <span className="text-red-500 dark:text-red-400">*</span>
@@ -359,24 +359,24 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 setFormData({ ...formData, content: e.target.value })
               }
               rows={10}
-              className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 text-base transition-colors"
+              className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 text-base transition-colors"
               placeholder={language === "ar" ? "اكتب محتوى الملخص هنا..." : "Write summary content here..."}
             />
           </div>
 
           <div className="space-y-4">
-            <label className="block text-sm font-medium text-gray-700 dark:text-muted-foreground dark:text-zinc-300">
+            <label className="block text-sm font-medium text-gray-700 dark:text-zinc-300">
               {language === "ar" ? "المرفقات " : "Attachments "}
-              <span className="text-gray-400 dark:text-muted-foreground dark:text-zinc-500 font-normal">
+              <span className="text-gray-400 dark:text-zinc-500 font-normal">
                 {language === "ar" ? "(اختياري)" : "(Optional)"}
               </span>
             </label>
 
             {/* PDF / Document Link */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-muted-foreground dark:text-zinc-300 mb-1.5">
+              <label className="block text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">
                 {language === "ar" ? "رابط المستند / PDF" : "Document / PDF Link"}
-                <span className="text-gray-400 dark:text-muted-foreground dark:text-zinc-500 font-normal ml-1">
+                <span className="text-gray-400 dark:text-zinc-500 font-normal ml-1">
                   {language === "ar" ? "(مثال: Google Drive)" : "(e.g. Google Drive)"}
                 </span>
               </label>
@@ -385,9 +385,9 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 value={pdfUrl}
                 onChange={(e) => setPdfUrl(e.target.value)}
                 placeholder="https://drive.google.com/file/d/..."
-                className="w-full px-4 py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
+                className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
               />
-              <p className="text-xs text-gray-500 dark:text-muted-foreground dark:text-zinc-500 mt-1">
+              <p className="text-xs text-gray-500 dark:text-zinc-500 mt-1">
                 {language === "ar"
                   ? "تأكد من أن الرابط متاح للجميع"
                   : "Make sure the link is publicly accessible"}
@@ -396,9 +396,9 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
 
             {/* Image / Cover Link */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-muted-foreground dark:text-zinc-300 mb-1.5">
+              <label className="block text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">
                 {language === "ar" ? "رابط الصورة / الغلاف" : "Image / Cover Link"}
-                <span className="text-gray-400 dark:text-muted-foreground dark:text-zinc-500 font-normal ml-1">
+                <span className="text-gray-400 dark:text-zinc-500 font-normal ml-1">
                   {language === "ar" ? "(اختياري)" : "(Optional)"}
                 </span>
               </label>
@@ -407,9 +407,9 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://images.unsplash.com/..."
-                className="w-full px-4 py-3 border border-gray-300 dark:border-white/15 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-foreground dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
+                className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors"
               />
-              <p className="text-xs text-gray-500 dark:text-muted-foreground dark:text-zinc-500 mt-1">
+              <p className="text-xs text-gray-500 dark:text-zinc-500 mt-1">
                 {language === "ar"
                   ? "رابط مباشر لصورة (Imgur, Cloudinary, إلخ)"
                   : "Direct link to an image (Imgur, Cloudinary, etc.)"}
@@ -418,8 +418,8 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
           </div>
 
           {displayName && (
-            <div className="bg-blue-50 dark:bg-blue-500/10 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-500/30 dark:border-blue-800 rounded-lg p-4">
-              <p className="text-sm text-blue-800 dark:text-blue-300 dark:text-blue-300">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+              <p className="text-sm text-blue-800 dark:text-blue-300">
                 <strong>{language === "ar" ? "ملاحظة: " : "Note: "}</strong>
                 {language === "ar"
                   ? "سيتم نشر الملخص باسم: "

@@ -322,7 +322,7 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
   const renderForm = () => (
     <div className="space-y-5">
       {/* Price */}
-      <div className="bg-card rounded-2xl border border-amber-200/70 dark:border-amber-500/70 shadow-sm px-6 py-4 text-center">
+      <div className="bg-card rounded-2xl border border-amber-200/70 dark:border-amber-500/70 shadow-sm dark:shadow-none px-6 py-4 text-center">
         <p className="text-sm text-muted-foreground mb-1">{ar ? "سعر الكورس" : "Course Price"}</p>
         <p className="text-3xl font-extrabold text-amber-600 dark:text-amber-400">
           {price} <span className="text-base font-bold text-muted-foreground">{priceLabel}</span>
@@ -330,7 +330,7 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
       </div>
 
       {/* Instructions */}
-      <div className="bg-card rounded-2xl border border-border shadow-sm p-5">
+      <div className="bg-card rounded-2xl border border-border shadow-sm dark:shadow-none p-5">
         <h3 className="font-bold text-slate-800 dark:text-foreground mb-3 flex items-center gap-2">
           <Smartphone className="w-5 h-5 text-amber-500 dark:text-amber-400" />
           {ar ? "خطوات الدفع" : "Payment steps"}
@@ -365,7 +365,7 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
       </div>
 
       {/* Upload */}
-      <div className="bg-card rounded-2xl border border-border shadow-sm p-5 space-y-4">
+      <div className="bg-card rounded-2xl border border-border shadow-sm dark:shadow-none p-5 space-y-4">
         <div>
           <label className="block text-sm font-bold text-slate-700 dark:text-muted-foreground mb-2">
             {ar ? "صورة إيصال التحويل" : "Transfer receipt image"} <span className="text-red-500 dark:text-red-400">*</span>
@@ -394,7 +394,7 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
               <button
                 type="button"
                 onClick={() => { setFile(null); setPreviewUrl(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}
-                className="absolute top-2 end-2 p-1.5 bg-card/90 border border-border rounded-lg text-muted-foreground hover:text-red-500 dark:hover:text-red-400 shadow-sm"
+                className="absolute top-2 end-2 p-1.5 bg-card/90 border border-border rounded-lg text-muted-foreground hover:text-red-500 dark:hover:text-red-400 shadow-sm dark:shadow-none"
               >
                 <XCircle className="w-4 h-4" />
               </button>
@@ -436,7 +436,7 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
         type="button"
         onClick={handleSubmit}
         disabled={!user || !file || uploading || submitting}
-        className="w-full py-3.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg shadow-amber-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="w-full py-3.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg dark:shadow-none shadow-amber-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {uploading || submitting ? (
           <>
@@ -454,7 +454,7 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
   );
 
   return (
-    <div dir={dir as any} className="bg-card/90 backdrop-blur-md rounded-3xl border border-amber-200/70 dark:border-amber-500/70 shadow-xl shadow-amber-900/5 overflow-hidden">
+    <div dir={dir as any} className="bg-card/90 backdrop-blur-md rounded-3xl border border-amber-200/70 dark:border-amber-500/70 shadow-xl dark:shadow-none shadow-amber-900/5 overflow-hidden">
       <div className="p-6 sm:p-8">
         {/* Header */}
         <div className="text-center mb-6">

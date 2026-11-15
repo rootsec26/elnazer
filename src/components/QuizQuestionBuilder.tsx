@@ -193,29 +193,29 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
   const optionLabels = ["A", "B", "C", "D"];
 
   const inputClass =
-    "w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+    "w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#0B1530] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
   const selectClass =
-    "w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none cursor-pointer appearance-none";
+    "w-full bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white dark:focus:bg-[#0B1530] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none cursor-pointer appearance-none";
   const textareaClass =
-    "w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+    "w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-300 dark:border-white/15 rounded-xl p-4 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#0B1530] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-6 pb-6 overflow-y-auto bg-slate-900/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-3xl mx-4 bg-white rounded-2xl border border-slate-100 shadow-2xl shadow-black/20 overflow-hidden">
+      <div className="relative w-full max-w-3xl mx-4 bg-white dark:bg-[#0B1530] rounded-2xl border border-slate-100 dark:border-white/10 shadow-2xl dark:shadow-none shadow-black/20 overflow-hidden">
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-white dark:bg-[#0B1530] border-b border-slate-100 dark:border-white/10 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
-              <Award className="w-5 h-5 text-amber-500" />
+            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center">
+              <Award className="w-5 h-5 text-amber-500 dark:text-amber-300" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">{language === "ar" ? "إدارة الأسئلة" : "Manage Questions"}</h2>
-              <p className="text-xs text-slate-500 mt-0.5">{quizTitle}</p>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">{language === "ar" ? "إدارة الأسئلة" : "Manage Questions"}</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{quizTitle}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-all"
+            className="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-white/[0.07] border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.10] transition-all"
           >
             <X className="w-4 h-4" />
           </button>
@@ -234,13 +234,13 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
               <div className="w-6 h-6 border-2 border-amber-500/30 border-t-amber-500 rounded-full animate-spin" />
             </div>
           ) : questions.length === 0 && !showForm ? (
-            <div className="bg-slate-50 rounded-xl p-10 text-center border border-slate-100">
-              <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-white border border-slate-200 flex items-center justify-center">
-                <HelpCircle className="w-7 h-7 text-slate-400" />
+            <div className="bg-slate-50 dark:bg-white/[0.04] rounded-xl p-10 text-center border border-slate-100 dark:border-white/10">
+              <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 flex items-center justify-center">
+                <HelpCircle className="w-7 h-7 text-slate-400 dark:text-slate-500" />
               </div>
-              <h3 className="text-base font-semibold text-slate-900 mb-1">{language === "ar" ? "لا توجد أسئلة بعد" : "No Questions Yet"}</h3>
-              <p className="text-sm text-slate-500 mb-5">{language === "ar" ? "هذا الاختبار لا يحتوي على أسئلة. أضف واحداً أدناه." : "This quiz has no questions. Add one below."}</p>
-              <button onClick={handleAddNew} className="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer mx-auto">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">{language === "ar" ? "لا توجد أسئلة بعد" : "No Questions Yet"}</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">{language === "ar" ? "هذا الاختبار لا يحتوي على أسئلة. أضف واحداً أدناه." : "This quiz has no questions. Add one below."}</p>
+              <button onClick={handleAddNew} className="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md dark:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer mx-auto">
                 <Plus className="w-4 h-4" />
                 {language === "ar" ? "إضافة أول سؤال" : "Add First Question"}
               </button>
@@ -252,16 +252,16 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                 return (
                   <div
                     key={q.id}
-                    className="group bg-slate-50 rounded-xl p-4 border border-slate-100 hover:border-amber-200 transition-all duration-300"
+                    className="group bg-slate-50 dark:bg-white/[0.04] rounded-xl p-4 border border-slate-100 dark:border-white/10 hover:border-amber-200 dark:hover:border-amber-500/30 transition-all duration-300"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-amber-100 border border-amber-200 flex items-center justify-center text-xs font-bold text-amber-700 mt-0.5">
+                      <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center text-xs font-bold text-amber-700 dark:text-amber-200 mt-0.5">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-slate-900 leading-relaxed">
+                            <p className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
                               {q.question_text}
                             </p>
                             {(q as any).image_url && (
@@ -274,14 +274,14 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                           <div className="flex gap-1.5 flex-shrink-0">
                             <button
                               onClick={() => handleEdit(q)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-all"
+                              className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-all"
                               title={language === "ar" ? "تعديل" : "Edit"}
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleDelete(q.id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
+                              className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-red-500 hover:bg-red-50 transition-all"
                               title={language === "ar" ? "حذف" : "Delete"}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -308,7 +308,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                             </div>
                           ))}
                         </div>
-                        <div className="flex items-center gap-3 mt-2 text-[11px] text-slate-500">
+                        <div className="flex items-center gap-3 mt-2 text-[11px] text-slate-500 dark:text-slate-400">
                           {(q as any).points > 0 && (
                             <span className="flex items-center gap-1">
                               <Award className="w-3 h-3" />
@@ -334,7 +334,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
           {!showForm && questions.length > 0 && (
             <button
               onClick={handleAddNew}
-              className="w-full py-3 rounded-xl border-2 border-dashed border-slate-200 text-slate-500 hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50 transition-all text-sm font-semibold flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl border-2 border-dashed border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 hover:border-amber-300 dark:hover:border-amber-500/40 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-all text-sm font-semibold flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
               {language === "ar" ? "إضافة سؤال" : "Add Question"}
@@ -343,17 +343,17 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
 
           {/* Add / Edit Form */}
           {showForm && (
-            <div className="bg-slate-50 rounded-xl p-5 border border-slate-100 space-y-4">
+            <div className="bg-slate-50 dark:bg-white/[0.04] rounded-xl p-5 border border-slate-100 dark:border-white/10 space-y-4">
               <div className="flex items-center gap-2 mb-1">
-                <Sparkles className="w-4 h-4 text-amber-500" />
-                <span className="text-sm font-bold text-slate-900">
+                <Sparkles className="w-4 h-4 text-amber-500 dark:text-amber-300" />
+                <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   {editingId ? (language === "ar" ? "تعديل السؤال" : "Edit Question") : (language === "ar" ? "سؤال جديد" : "New Question")}
                 </span>
               </div>
 
               {/* Question Text */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "نص السؤال" : "Question Text"}</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-1.5">{language === "ar" ? "نص السؤال" : "Question Text"}</label>
                 <textarea
                   value={formData.question_text}
                   onChange={(e) => setFormData((p) => ({ ...p, question_text: e.target.value }))}
@@ -365,7 +365,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
 
               {/* Image URL */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
                   <Image className="w-3 h-3" />
                   {language === "ar" ? "رابط الصورة (اختياري)" : "Image URL (optional)"}
                 </label>
@@ -397,7 +397,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {optionLabels.map((label, idx) => (
                   <div key={label}>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-1.5">
                       {language === "ar" ? `الخيار ${label}` : `Option ${label}`}
                     </label>
                     <input
@@ -424,23 +424,23 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
               {/* Correct Answer & Points Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "الإجابة الصحيحة" : "Correct Answer"}</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-1.5">{language === "ar" ? "الإجابة الصحيحة" : "Correct Answer"}</label>
                   <div className="relative">
                     <select
                       value={formData.correct_option}
                       onChange={(e) => setFormData((p) => ({ ...p, correct_option: parseInt(e.target.value) }))}
                       className={selectClass}
                     >
-                      <option value={0} className="bg-white text-slate-900">A — {formData.option_a || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
-                      <option value={1} className="bg-white text-slate-900">B — {formData.option_b || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
-                      <option value={2} className="bg-white text-slate-900">C — {formData.option_c || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
-                      <option value={3} className="bg-white text-slate-900">D — {formData.option_d || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
+                      <option value={0} className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100">A — {formData.option_a || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
+                      <option value={1} className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100">B — {formData.option_b || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
+                      <option value={2} className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100">C — {formData.option_c || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
+                      <option value={3} className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100">D — {formData.option_d || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
                     <Award className="w-3 h-3" />
                     {language === "ar" ? "وزن الدرجة (نقاط)" : "Score Weight (points)"}
                   </label>
@@ -457,7 +457,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
 
               {/* Explanation */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{language === "ar" ? "التفسير (يظهر بعد مراجعة الاختبار)" : "Explanation (shown after quiz review)"}</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-1.5">{language === "ar" ? "التفسير (يظهر بعد مراجعة الاختبار)" : "Explanation (shown after quiz review)"}</label>
                 <textarea
                   value={formData.explanation}
                   onChange={(e) => setFormData((p) => ({ ...p, explanation: e.target.value }))}
@@ -471,14 +471,14 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
               <div className="flex justify-end gap-3 pt-1">
                 <button
                   onClick={handleCancelForm}
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer"
+                  className="bg-slate-100 dark:bg-white/[0.07] hover:bg-slate-200 dark:hover:bg-white/[0.10] text-slate-700 dark:text-slate-200 font-semibold text-sm px-5 py-3 rounded-xl transition-all cursor-pointer"
                 >
                   {language === "ar" ? "إلغاء" : "Cancel"}
                 </button>
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md dark:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {saving ? (
                     <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />

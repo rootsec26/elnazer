@@ -21,7 +21,7 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
   
   return (
     <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden relative group">
-      <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       
       <CardHeader className="relative z-10">
         <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
@@ -79,10 +79,10 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Crown className="w-4 h-4 text-purple-400 dark:text-purple-300" />
+              <Crown className="w-4 h-4 text-blue-400 dark:text-blue-300" />
               <span className="text-sm text-gray-300 dark:text-slate-200">{language === "ar" ? "الترتيب الكلي" : "All-Time Rank"}</span>
             </div>
-            <span className="text-xl font-bold text-purple-400 dark:text-purple-300">
+            <span className="text-xl font-bold text-blue-400 dark:text-blue-300">
               {studentRank?.all_time_rank ? `#${studentRank.all_time_rank}` : language === "ar" ? "غير مصنف" : 'Unranked'}
             </span>
           </div>
@@ -118,8 +118,8 @@ const StatsOverviewCard: React.FC<{
       label: language === "ar" ? 'أسطورية' : 'Legendary', 
       value: legendaryBadges, 
       icon: Crown,
-      color: 'text-purple-400 dark:text-purple-300',
-      bg: 'bg-purple-500/20'
+      color: 'text-blue-400 dark:text-blue-300',
+      bg: 'bg-blue-500/20'
     },
     { 
       label: language === "ar" ? 'شارات ملحمية' : 'Epic Badges', 
@@ -252,7 +252,7 @@ const GamificationHero: React.FC = () => {
           transition={{ duration: 4, repeat: Infinity }}
         />
         <motion.div 
-          className="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl"
+          className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl"
           animate={{ 
             scale: [1.2, 1, 1.2],
             opacity: [0.3, 0.5, 0.3]
@@ -313,7 +313,7 @@ const GamificationHero: React.FC = () => {
           transition={{ delay: 0.5 }}
         >
           <div className="relative">
-            <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center shadow-xl shadow-amber-500/30">
+            <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center shadow-xl dark:shadow-none shadow-amber-500/30">
               <Trophy className="w-12 h-12 text-black" />
             </div>
             <motion.div 
@@ -391,7 +391,7 @@ const Gamification: React.FC = () => {
       {/* Animated Background */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-500/5 rounded-full blur-[128px] animate-pulse" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/5 rounded-full blur-[128px] animate-pulse" style={{ animationDelay: '1s' }} />
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-[128px] animate-pulse" style={{ animationDelay: '1s' }} />
       </div>
 
       {/* Badge Notifications */}

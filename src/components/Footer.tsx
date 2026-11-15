@@ -16,10 +16,10 @@ const WhatsAppGlyph = () => (
 
 const ColumnHeading = ({ children }: { children: ReactNode }) => (
   <div className="mb-4">
-    <h3 className="text-sm font-bold tracking-wide text-amber-900 dark:text-amber-300">
+    <h3 className="text-sm font-bold tracking-wide text-blue-900 dark:text-blue-200">
       {children}
     </h3>
-    <span className="mt-2 block h-px w-8 bg-gradient-to-l from-amber-500 to-transparent dark:from-amber-400/70" aria-hidden="true" />
+    <span className="mt-2 block h-px w-8 bg-gradient-to-l from-blue-500 to-transparent dark:from-blue-400/70" aria-hidden="true" />
   </div>
 );
 
@@ -40,10 +40,10 @@ export function Footer() {
   return (
     <footer
       id="footer"
-      className="relative bg-[#FAF7F2] dark:bg-[#1a1512] text-slate-800 dark:text-foreground pb-16 sm:pb-20"
+      className="relative bg-[#FAF7F2] dark:bg-[#0B1530] text-slate-800 dark:text-foreground pb-16 sm:pb-20"
     >
       {/* Thin amber gradient hairline at the top */}
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-400/70 to-transparent dark:via-amber-500/40" aria-hidden="true" />
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-blue-400/70 to-transparent dark:via-blue-500/40" aria-hidden="true" />
 
       <div className="max-w-6xl mx-auto px-6 md:px-10 py-12 md:py-16">
         {/* 3 equal columns, top-aligned; single centered column on mobile */}
@@ -51,10 +51,10 @@ export function Footer() {
           {/* Column 1: Brand */}
           <div className="space-y-4">
             <div className="flex items-center justify-center md:justify-start gap-3">
-              <span className="w-11 h-11 rounded-xl bg-white dark:bg-white shadow-sm flex items-center justify-center" aria-hidden="true">
+              <span className="w-11 h-11 rounded-xl bg-white dark:bg-white shadow-sm dark:shadow-none flex items-center justify-center" aria-hidden="true">
                 <Logo size={34} alt={t("brandName")} />
               </span>
-              <span className="text-xl font-serif font-bold text-amber-900 dark:text-amber-300">{t("brandName")}</span>
+              <span className="text-xl font-serif font-bold text-blue-900 dark:text-blue-200">{t("brandName")}</span>
             </div>
             <p className="text-sm text-slate-600 dark:text-muted-foreground leading-relaxed max-w-xs mx-auto md:mx-0">
               {t("footer.brandDesc")}
@@ -69,10 +69,10 @@ export function Footer() {
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="group inline-flex items-center justify-center md:justify-start gap-2 text-sm text-slate-600 dark:text-slate-300 font-medium transition-all duration-200 hover:text-amber-700 dark:hover:text-amber-400"
+                    className="group inline-flex items-center justify-center md:justify-start gap-2 text-sm text-slate-600 dark:text-slate-300 font-medium transition-all duration-200 hover:text-blue-700 dark:hover:text-blue-300"
                   >
                     <ChevronRight
-                      className="w-3.5 h-3.5 text-amber-500/70 rtl:rotate-180 transition-transform duration-200 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
+                      className="w-3.5 h-3.5 text-blue-500/70 dark:text-blue-400/70 rtl:rotate-180 transition-transform duration-200 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
                     <span>{link.label}</span>
@@ -91,7 +91,7 @@ export function Footer() {
                 href={whatsappMido}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 w-full max-w-[240px] h-11 bg-[#25A85F] hover:bg-[#1f9254] text-white text-sm font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                className="inline-flex items-center justify-center gap-2 w-full max-w-[240px] h-11 bg-[#25A85F] hover:bg-[#1f9254] text-white text-sm font-bold rounded-xl shadow-md dark:shadow-none shadow-emerald-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg dark:hover:shadow-none"
               >
                 <WhatsAppGlyph />
                 <span>{t("footer.whatsappMido")}</span>
@@ -100,7 +100,7 @@ export function Footer() {
                 href={whatsappNada}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 w-full max-w-[240px] h-11 bg-[#25A85F] hover:bg-[#1f9254] text-white text-sm font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                className="inline-flex items-center justify-center gap-2 w-full max-w-[240px] h-11 bg-[#25A85F] hover:bg-[#1f9254] text-white text-sm font-bold rounded-xl shadow-md dark:shadow-none shadow-emerald-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg dark:hover:shadow-none"
               >
                 <WhatsAppGlyph />
                 <span>{t("footer.whatsappNada")}</span>
@@ -110,7 +110,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 md:mt-14 border-t border-amber-300/40 dark:border-amber-500/25 pt-6">
+        <div className="mt-12 md:mt-14 border-t border-blue-200/50 dark:border-white/10 pt-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-center sm:text-start">
             <p className="text-sm text-slate-500 dark:text-muted-foreground font-medium order-1 sm:order-1">
               © 2026 {t("brandName")} — {t("footer.copyright")}
@@ -121,7 +121,7 @@ export function Footer() {
                 href="https://www.facebook.com/rootsec26/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-amber-800 dark:text-amber-400 no-underline transition-colors hover:text-amber-600 dark:hover:text-amber-300 hover:underline decoration-amber-500/60 underline-offset-4"
+                className="font-semibold text-blue-800 dark:text-blue-300 no-underline transition-colors hover:text-blue-600 dark:hover:text-blue-200 hover:underline decoration-blue-500/60 underline-offset-4"
               >
                 Ashraf Omar
               </a>

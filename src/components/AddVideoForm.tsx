@@ -65,7 +65,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-50">
-      <div className="bg-[#18181b] border border-neutral-800 rounded-2xl p-6 w-full max-w-md shadow-2xl shadow-black/50">
+      <div className="bg-[#18181b] border border-neutral-800 rounded-2xl p-6 w-full max-w-md shadow-2xl dark:shadow-none shadow-black/50">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -94,7 +94,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40 focus:border-transparent transition-all"
             />
           </div>
 
@@ -105,7 +105,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
             <select
               value={systemId}
               onChange={(e) => setSystemId(e.target.value)}
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40 focus:border-transparent transition-all"
             >
               {ACADEMIC_SYSTEMS.map((sys) => (
                 <option key={sys.id} value={sys.id}>
@@ -128,7 +128,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               required
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40 focus:border-transparent transition-all"
             />
           </div>
 
@@ -141,7 +141,7 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
               placeholder="https://example.com/video-thumbnail.jpg"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40 focus:border-transparent transition-all"
             />
             <p className="text-[10px] text-neutral-400 dark:text-muted-foreground mt-1">Paste an external image link. Empty = no image.</p>
           </div>

@@ -32,7 +32,7 @@ export function Logo({
 
   const icon = onDark ? (
     <span
-      className="inline-flex items-center justify-center rounded-2xl bg-white shadow-md"
+      className="inline-flex items-center justify-center rounded-2xl bg-white dark:bg-[#0B1530] shadow-md dark:shadow-none"
       style={{ padding: Math.round(size * 0.12) }}
     >
       {mark}
@@ -49,7 +49,7 @@ export function Logo({
           <span className="text-base font-black tracking-tight text-[#0B1F4B] dark:text-white">
             Al-Nazir
           </span>
-          <span className="mt-1 text-[10px] font-bold text-[#2563EB]">
+          <span className="mt-1 text-[10px] font-bold text-[#2563EB] dark:text-[#60A5FA]">
             منصة تعلم متميزة
           </span>
         </span>

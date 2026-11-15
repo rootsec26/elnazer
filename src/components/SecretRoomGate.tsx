@@ -53,7 +53,7 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
   return (
     <>
       {isSuperAdmin ? (
-        <div className="flex flex-col items-center p-6 bg-white/10 backdrop-blur-lg rounded-lg shadow-lg">
+        <div className="flex flex-col items-center p-6 bg-white/10 dark:bg-white/[0.06] backdrop-blur-lg rounded-lg shadow-lg dark:shadow-none">
           <h2 className="text-2xl font-bold mb-4 text-white">{language === "ar" ? "وصول المدير" : "Admin Access"}</h2>
           <button
             onClick={onAccessGranted}
@@ -63,7 +63,7 @@ const SecretRoomGate: React.FC<Props> = ({ grade, onAccessGranted }) => {
           </button>
         </div>
       ) : (
-        <div className="flex flex-col items-center p-6 bg-white/10 backdrop-blur-lg rounded-lg shadow-lg">
+        <div className="flex flex-col items-center p-6 bg-white/10 dark:bg-white/[0.06] backdrop-blur-lg rounded-lg shadow-lg dark:shadow-none">
           <h2 className="text-2xl font-bold mb-4 text-white">{language === "ar" ? `الغرفة السرية - ${grade}` : `Secret Room - ${grade}`}</h2>
           <p className="text-brand-gray mb-4 text-sm text-center">{language === "ar" ? "اكتب رمز الدخول للوصول إلى الغرفة السرية." : "Please enter your access code to enter the secret room."}</p>
           <form onSubmit={handleSubmitCode} className="w-full max-w-sm">

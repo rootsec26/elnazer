@@ -53,6 +53,7 @@ const InactiveBacklogRadar = lazy(() => import("../components/InactiveBacklogRad
 const PaymentRequestsTab = lazy(() => import("../components/PaymentRequestsTab").then(m => ({ default: m.PaymentRequestsTab })));
 const AuraAdminTab = lazy(() => import("../components/AuraAdminTab").then(m => ({ default: m.AuraAdminTab })));
 const TeacherProfileTab = lazy(() => import("../components/TeacherProfileTab").then(m => ({ default: m.TeacherProfileTab })));
+const BookingsTab = lazy(() => import("../components/BookingsTab").then(m => ({ default: m.BookingsTab })));
 
 const TabFallback = () => (
   <div className="flex items-center justify-center py-12">
@@ -115,7 +116,7 @@ export function AdminDashboard() {
       "students", "appeals", "student_bans", "enrollments",
       "analytics", "page_management", "global_banner",
       "admin_management", "super_analytics", "security", "secret_room",
-      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog", "payment_requests", "teacher_profile"
+      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog", "payment_requests", "teacher_profile", "bookings"
     ];
     if (tabParam && validTabs.includes(tabParam)) {
       return tabParam;
@@ -137,7 +138,7 @@ export function AdminDashboard() {
     const courseParam = searchParams.get("course");
     const lectureIdParam = searchParams.get("lectureId");
     
-    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard", "global_banner", "notifications", "teacher_profile"].includes(tabParam)) {
+    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard", "global_banner", "notifications", "teacher_profile", "bookings"].includes(tabParam)) {
       // Route protection: prevent admins from accessing super_admin tabs via URL
       const restrictedTabs = ["critical_unban", "admin_management", "super_analytics", "super_control"];
       if (restrictedTabs.includes(tabParam) && adminRole !== "super_admin") {
@@ -244,7 +245,7 @@ export function AdminDashboard() {
             onEditCourse={handleEditCourse}
           />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "ليس لديك صلاحية لإدارة الكورسات" : "You don't have permission to manage courses"}
           </div>
         );
@@ -252,7 +253,7 @@ export function AdminDashboard() {
         return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedUnitsManagementTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "ليس لديك صلاحية لإدارة الوحدات" : "You don't have permission to manage units"}
           </div>
         );
@@ -267,7 +268,7 @@ export function AdminDashboard() {
             onSummaryAdded={summariesHook.fetchSummaries}
           />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "ليس لديك صلاحية لإدارة الملخصات" : "You don't have permission to manage summaries"}
           </div>
         );
@@ -280,7 +281,7 @@ export function AdminDashboard() {
             onDeleteNews={newsHook.deleteNews}
           />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "ليس لديك صلاحية لإدارة الأخبار" : "You don't have permission to manage news"}
           </div>
         );
@@ -288,7 +289,7 @@ export function AdminDashboard() {
         return (adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedAppealsTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمديرين فقط إدارة الاستئنافات" : "Only admins can manage appeals"}
           </div>
         );
@@ -307,7 +308,7 @@ export function AdminDashboard() {
             isLoading={quizzesHook.loading}
           />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "ليس لديك صلاحية لإدارة الاختبارات" : "You don't have permission to manage quizzes"}
           </div>
         );
@@ -315,7 +316,7 @@ export function AdminDashboard() {
         return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedEnrollmentsTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "ليس لديك صلاحية للوصول إلى التحقق من المدفوعات" : "You don't have permission to access payment verifications"}
           </div>
         );
@@ -323,8 +324,16 @@ export function AdminDashboard() {
         return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedPaymentRequestsTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "ليس لديك صلاحية للوصول إلى طلبات الدفع" : "You don't have permission to access payment requests"}
+          </div>
+        );
+      case "bookings":
+        return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
+          <BookingsTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+            {language === "ar" ? "ليس لديك صلاحية لعرض طلبات الحجز" : "You don't have permission to view booking requests"}
           </div>
         );
       case "analytics":
@@ -333,7 +342,7 @@ export function AdminDashboard() {
             onNavigate={(page) => navigate(page === "home" ? "/" : `/${page}`)}
           />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمعلمين ومديري النظام فقط الوصول إلى التحليلات" : "Only teachers and super admins can access analytics"}
           </div>
         );
@@ -341,7 +350,7 @@ export function AdminDashboard() {
         return (adminRole === "doctor" || adminRole === "super_admin") ? (
           <MemoizedAnalyticsHub />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمعلمين ومديري النظام فقط الوصول إلى التقرير التشخيصي" : "Only teachers and super admins can access the diagnostic report"}
           </div>
         );
@@ -349,7 +358,7 @@ export function AdminDashboard() {
         return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedPageManagementTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "ليس لديك صلاحية لإدارة إعدادات الصفحة" : "You don't have permission to manage page settings"}
           </div>
         );
@@ -357,7 +366,7 @@ export function AdminDashboard() {
         return adminRole === "super_admin" ? (
           <MemoizedSuperAdminPanel />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن لمدير النظام فقط إدارة المديرين الآخرين" : "Only super admins can manage other admins"}
           </div>
         );
@@ -365,7 +374,7 @@ export function AdminDashboard() {
         return adminRole === "super_admin" ? (
           <MemoizedSuperAdminAnalyticsTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن لمدير النظام فقط الوصول إلى التحليلات التفصيلية" : "Only super admins can access detailed analytics"}
           </div>
         );
@@ -373,7 +382,7 @@ export function AdminDashboard() {
         return adminRole === "super_admin" ? (
           <MemoizedSuperAdminControlPanel />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن لمدير النظام فقط الوصول إلى لوحة التحكم الرئيسية" : "Only super admins can access the master control panel"}
           </div>
         );
@@ -381,7 +390,7 @@ export function AdminDashboard() {
         return adminRole === "super_admin" ? (
           <MemoizedInactiveBacklogRadar />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن لمدير النظام فقط الوصول إلى رادار غير النشطين والمتأخرين" : "Only super admins can access the Inactive & Backlog Radar"}
           </div>
         );
@@ -389,7 +398,7 @@ export function AdminDashboard() {
         return (adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedStudentsManagementTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمديرين فقط إدارة الطلاب" : "Only admins can manage students"}
           </div>
         );
@@ -397,7 +406,7 @@ export function AdminDashboard() {
         return (adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedStudentBansTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمديرين فقط إدارة حظر الطلاب" : "Only admins can manage student bans"}
           </div>
         );
@@ -405,7 +414,7 @@ export function AdminDashboard() {
         return (adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedSecurityAlertsTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمديرين فقط الوصول إلى تنبيهات الأمان" : "Only admins can access security alerts"}
           </div>
         );
@@ -413,7 +422,7 @@ export function AdminDashboard() {
         return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedSecretRoomAdminPanel />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمعلمين والمديرين فقط إدارة أكواد الغرفة السرية" : "Only teachers and admins can manage secret room codes"}
           </div>
         );
@@ -421,7 +430,7 @@ export function AdminDashboard() {
         return adminRole === "super_admin" ? (
           <MemoizedCriticalUnbanPanel />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن لمدير النظام فقط تنفيذ عمليات إلغاء الحظر الحرجة" : "Only super admins can perform critical unbans"}
           </div>
         );
@@ -429,7 +438,7 @@ export function AdminDashboard() {
         return adminRole === "super_admin" ? (
           <MemoizedStaffHub />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن لمدير النظام فقط الوصول إلى إدارة الموظفين" : "Only super admins can access staff management"}
           </div>
         );
@@ -437,7 +446,7 @@ export function AdminDashboard() {
         return adminRole === "super_admin" ? (
           <MemoizedMonthlyLeaderboard />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن لمدير النظام فقط الوصول إلى لوحة الصدارة الشهرية" : "Only super admins can access the monthly leaderboard"}
           </div>
         );
@@ -445,7 +454,7 @@ export function AdminDashboard() {
         return (adminRole === "doctor" || adminRole === "super_admin") ? (
           <MemoizedHonorRoll />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمعلمين ومديري النظام فقط الوصول إلى مركز قائمة الشرف" : "Only teachers and super admins can access the Honor Roll Hub"}
           </div>
         );
@@ -453,7 +462,7 @@ export function AdminDashboard() {
         return adminRole === "super_admin" ? (
           <MemoizedManageVideosTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن لمدير النظام فقط إدارة جميع الفيديوهات" : "Only super admins can manage all videos"}
           </div>
         );
@@ -461,7 +470,7 @@ export function AdminDashboard() {
         return adminRole === "super_admin" ? (
           <MemoizedManageFilesTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن لمدير النظام فقط إدارة جميع الملفات" : "Only super admins can manage all files"}
           </div>
         );
@@ -469,7 +478,7 @@ export function AdminDashboard() {
         return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedAdminBannerTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمديرين فقط إدارة البانر العام" : "Only admins can manage the global banner"}
           </div>
         );
@@ -477,7 +486,7 @@ export function AdminDashboard() {
         return (adminRole === "super_admin" || adminRole === "admin") ? (
           <AuraAdminTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمديرين فقط إدارة AuraAI" : "Only admins can manage AuraAI"}
           </div>
         );
@@ -485,7 +494,7 @@ export function AdminDashboard() {
         return (adminRole === "super_admin" || adminRole === "admin") ? (
           <TeacherProfileTab />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمديرين فقط إدارة ملف المدرس" : "Only admins can manage the teacher profile"}
           </div>
         );
@@ -493,7 +502,7 @@ export function AdminDashboard() {
         return (adminRole === "super_admin" || adminRole === "admin") ? (
           <AdminNotifications />
         ) : (
-          <div className="p-8 text-center text-gray-500">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمديرين ومديري النظام فقط إرسال الإشعارات" : "Only admins and super admins can send notifications"}
           </div>
         );
@@ -519,43 +528,43 @@ export function AdminDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 dark:bg-white/[0.04] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
-            <div className="animate-spin rounded-full h-14 w-14 border-2 border-purple-200 border-t-purple-600" />
+            <div className="animate-spin rounded-full h-14 w-14 border-2 border-blue-200 dark:border-blue-400/30 border-t-blue-600" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-purple-600" />
+              <Sparkles className="w-5 h-5 text-blue-600" />
             </div>
           </div>
-          <div className="text-sm text-slate-500">{language === "ar" ? "جاري تحميل لوحة الإدارة..." : "Loading admin dashboard..."}</div>
+          <div className="text-sm text-slate-500 dark:text-slate-400">{language === "ar" ? "جاري تحميل لوحة الإدارة..." : "Loading admin dashboard..."}</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/80 text-slate-800 p-6" dir="ltr">
+    <div className="min-h-screen bg-slate-50/80 dark:bg-[#050B1A] text-slate-800 dark:text-slate-100 p-6" dir="ltr">
       {/* Premium Header */}
-      <div className="bg-white border border-slate-100 shadow-sm rounded-3xl p-6 md:p-8 mb-6">
+      <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-3xl p-6 md:p-8 mb-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 flex items-center justify-center">
               <Shield className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                 {language === "ar" ? "لوحة الإدارة" : "Admin Dashboard"}
               </h1>
-              <p className="text-sm text-slate-500 mt-0.5">
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                 {language === "ar" ? "إدارة ومراجعة المحتوى والأخبار والاختبارات" : "Manage and review content, news, and quizzes"}
               </p>
             </div>
           </div>
 
           {/* Filter Bar */}
-          <div className="flex flex-wrap gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <div className="flex items-center gap-2 text-sm font-medium text-slate-500 mr-2">
-              <Filter className="w-4 h-4 text-purple-500" />
+          <div className="flex flex-wrap gap-2 bg-slate-50 dark:bg-white/[0.04] p-3 rounded-xl border border-slate-100 dark:border-white/10">
+            <div className="flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 mr-2">
+              <Filter className="w-4 h-4 text-blue-500" />
               <span>{language === "ar" ? "تصفية:" : "Filter:"}</span>
             </div>
 
@@ -564,7 +573,7 @@ export function AdminDashboard() {
               onChange={(e) =>
                 setGlobalFilters((prev) => ({ ...prev, year: e.target.value }))
               }
-              className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
+              className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             >
               <option value="">{language === "ar" ? "جميع المستويات" : "All Levels"}</option>
               {ACADEMIC_LEVELS.map((level) => (
@@ -579,7 +588,7 @@ export function AdminDashboard() {
               onChange={(e) =>
                 setGlobalFilters((prev) => ({ ...prev, system: e.target.value }))
               }
-              className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
+              className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             >
               <option value="">{language === "ar" ? "جميع الأنظمة" : "All Systems"}</option>
               {ACADEMIC_SYSTEMS.map((sys) => (
@@ -600,7 +609,7 @@ export function AdminDashboard() {
                   department: e.target.value,
                 }))
               }
-              className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
+              className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             >
               <option value="">{language === "ar" ? "جميع الأقسام" : "All Departments"}</option>
               {DEPARTMENTS.map((dept) => (
@@ -618,7 +627,7 @@ export function AdminDashboard() {
                   subject: e.target.value,
                 }))
               }
-              className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2 rounded-xl hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
+              className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             >
               <option value="">{language === "ar" ? "جميع المواد" : "All Subjects"}</option>
               <option value="English">English</option>
@@ -632,7 +641,7 @@ export function AdminDashboard() {
                 onClick={() =>
                   setGlobalFilters({ subject: "", department: "", year: "", system: "" })
                 }
-                className="p-1.5 text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
+                className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
                 title={language === "ar" ? "مسح الفلاتر" : "Clear Filters"}
               >
                 <X className="w-4 h-4" />
@@ -653,11 +662,11 @@ export function AdminDashboard() {
           canAccessCourses={canAccessCourses}
         />
 
-        <div className="flex-1 min-w-0 bg-white border border-slate-100 shadow-sm rounded-3xl p-4 sm:p-6 transition-colors">
+        <div className="flex-1 min-w-0 bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-3xl p-4 sm:p-6 transition-colors">
           {/* Assistant Admin Mode badge */}
           {adminRole === "admin" && (
             <div className="mb-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-200 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-full">
                 <Shield className="w-3 h-3" />
                 {language === "ar" ? "وضع مساعد الإدارة — صلاحيات محدودة" : "Assistant Admin Mode — Limited Access"}
               </span>

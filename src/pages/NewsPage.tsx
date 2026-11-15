@@ -167,7 +167,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
   return (
     <div className="space-y-6">
       {/* News Hero Banner - Optimized Image Focus & Framing */}
-      <div className="w-full bg-[#F4F5F7] dark:bg-card rounded-3xl p-8 md:p-10 mb-10 relative overflow-hidden shadow-sm border border-slate-100 dark:border-border grid grid-cols-1 md:grid-cols-2 md:items-center gap-6">
+      <div className="w-full bg-[#F4F5F7] dark:bg-card rounded-3xl p-8 md:p-10 mb-10 relative overflow-hidden shadow-sm dark:shadow-none border border-slate-100 dark:border-border grid grid-cols-1 md:grid-cols-2 md:items-center gap-6">
 
         {/* Left Content Container */}
         <div className="max-w-xl z-20 space-y-3 order-1">
@@ -176,7 +176,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold text-[#0F172A] dark:text-foreground tracking-tight">
             {t("news.headingLead")}{" "}
-            <span className="text-purple-600 dark:text-purple-400">{t("news.headingAccent")}</span>{" "}
+            <span className="text-blue-600 dark:text-blue-400">{t("news.headingAccent")}</span>{" "}
             {t("news.headingTail")}
           </h1>
           <p className="text-base font-medium text-slate-600 dark:text-muted-foreground max-w-lg leading-relaxed">
@@ -223,7 +223,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
             placeholder={t("news.searchPlaceholder")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-50/80 dark:bg-muted/80 border border-border/80 rounded-2xl pl-11 pr-10 py-3 text-xs font-medium text-slate-700 dark:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:bg-card transition-all shadow-2xs"
+            className="w-full bg-slate-50/80 dark:bg-muted/80 border border-border/80 rounded-2xl pl-11 pr-10 py-3 text-xs font-medium text-slate-700 dark:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:bg-card transition-all shadow-2xs"
           />
           <button className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-muted-foreground hover:text-slate-600 dark:hover:text-muted-foreground">
             🎛️
@@ -240,7 +240,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
             </button>
             <button
               onClick={() => setSelectedCategory("announcement")}
-              className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "announcement" ? "bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-200/60 dark:border-purple-500/60" : "bg-slate-50 dark:bg-muted text-slate-600 dark:text-muted-foreground border-border/60 hover:bg-muted"}`}
+              className={`font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer border ${selectedCategory === "announcement" ? "bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200/60 dark:border-blue-500/60" : "bg-slate-50 dark:bg-muted text-slate-600 dark:text-muted-foreground border-border/60 hover:bg-muted"}`}
             >
               ⚠️ {t("news.filterImportant")}
             </button>
@@ -274,7 +274,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                 aria-label={t("news.gridView")}
                 className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "grid"
-                    ? "bg-card text-purple-700 dark:text-purple-400 shadow-2xs font-bold"
+                    ? "bg-card text-blue-700 dark:text-blue-400 shadow-2xs font-bold"
                     : "text-slate-400 dark:text-muted-foreground hover:text-slate-700 dark:hover:text-muted-foreground"
                 }`}
               >
@@ -285,7 +285,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                 aria-label={t("news.listView")}
                 className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "list"
-                    ? "bg-card text-purple-700 dark:text-purple-400 shadow-2xs font-bold"
+                    ? "bg-card text-blue-700 dark:text-blue-400 shadow-2xs font-bold"
                     : "text-slate-400 dark:text-muted-foreground hover:text-slate-700 dark:hover:text-muted-foreground"
                 }`}
               >
@@ -308,7 +308,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
       {/* Empty State */}
       {filteredNews.length === 0 ? (
         <div className="w-full bg-slate-50/40 dark:bg-muted/40 border border-border/60 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-4 shadow-2xs">
-          <div className="w-20 h-20 rounded-3xl bg-purple-100/60 dark:bg-purple-500/60 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center text-4xl shadow-inner mb-2">
+          <div className="w-20 h-20 rounded-3xl bg-blue-100/60 dark:bg-blue-500/60 border border-blue-200/60 dark:border-blue-500/60 flex items-center justify-center text-4xl shadow-inner mb-2">
             📰
           </div>
           <h3 className="text-lg font-extrabold text-[#1E1B4B] dark:text-slate-100">
@@ -320,7 +320,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
           {canAddNews && (
             <button
               onClick={() => setShowAddNews(true)}
-              className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs px-6 py-3 rounded-full shadow-md shadow-purple-500/20 transition-all cursor-pointer mt-2"
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs px-6 py-3 rounded-full shadow-md dark:shadow-none shadow-blue-500/20 transition-all cursor-pointer mt-2"
             >
               {t("news.addBtn")}
             </button>
@@ -333,7 +333,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
             return (
               <div
                 key={item.id}
-                className="bg-card border border-border/60 rounded-2xl p-6 group hover:border-purple-200/60 dark:hover:border-purple-500/60 hover:shadow-lg hover:shadow-purple-500/5 transition-all duration-300 flex flex-col"
+                className="bg-card border border-border/60 rounded-2xl p-6 group hover:border-blue-200/60 dark:hover:border-blue-500/60 hover:shadow-lg dark:hover:shadow-none hover:shadow-blue-500/5 transition-all duration-300 flex flex-col"
               >
                 {/* Category Badge */}
                 <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium mb-4 ${style.bg} ${style.text} ${style.border} border w-fit`}>
@@ -350,7 +350,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                   </span>
                 </div>
 
-                <h2 className="text-lg font-bold text-[#1E1B4B] dark:text-slate-100 mb-3 leading-snug group-hover:text-purple-700 dark:group-hover:text-purple-400 transition-colors">
+                <h2 className="text-lg font-bold text-[#1E1B4B] dark:text-slate-100 mb-3 leading-snug group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
                   {item.title}
                 </h2>
 
@@ -360,10 +360,10 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
 
                 {/* AI Summary */}
                 {item.summary && (
-                  <div className="bg-purple-50/60 dark:bg-purple-500/60 border border-purple-100/60 rounded-xl p-4 mb-4">
+                  <div className="bg-blue-50/60 dark:bg-blue-500/60 border border-blue-100/60 rounded-xl p-4 mb-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <Sparkles className="w-4 h-4 text-purple-500 dark:text-purple-400" />
-                      <span className="text-sm font-medium text-purple-700 dark:text-purple-400">
+                      <Sparkles className="w-4 h-4 text-blue-500 dark:text-blue-400" />
+                      <span className="text-sm font-medium text-blue-700 dark:text-blue-400">
                         {t("news.summary")}
                       </span>
                     </div>
@@ -384,7 +384,7 @@ function NewsPage({ onNavigate: _onNavigate }: NewsPageProps) {
                           contentTitle: item.title,
                         })
                       }
-                      className="flex items-center gap-1.5 text-slate-400 dark:text-muted-foreground hover:text-purple-600 dark:hover:text-purple-400 text-xs font-medium transition-colors"
+                      className="flex items-center gap-1.5 text-slate-400 dark:text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 text-xs font-medium transition-colors"
                     >
                       <Flag className="w-3.5 h-3.5" />
                       <span>{t("news.appeal")}</span>

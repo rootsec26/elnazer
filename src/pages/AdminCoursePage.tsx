@@ -182,7 +182,7 @@ export default function AdminCoursePage() {
             </button>
 
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/30 flex items-center justify-center shadow-lg shadow-amber-500/10 shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/30 flex items-center justify-center shadow-lg dark:shadow-none shadow-amber-500/10 shrink-0">
                 <Layers className="w-7 h-7 text-amber-400" />
               </div>
               <div>
@@ -206,21 +206,21 @@ export default function AdminCoursePage() {
         >
           <button
             onClick={() => setShowAddVideo(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-sky-500 text-white font-medium rounded-xl shadow-md shadow-blue-500/20 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/30 transition-all text-sm"
+            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-sky-500 text-white font-medium rounded-xl shadow-md dark:shadow-none shadow-blue-500/20 hover:scale-105 hover:shadow-lg dark:hover:shadow-none hover:shadow-blue-500/30 transition-all text-sm"
           >
             <Video className="w-4 h-4" />
             {language === "ar" ? "إضافة فيديو" : "Add Video"}
           </button>
           <button
             onClick={() => setShowAddFile(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-medium rounded-xl shadow-md shadow-emerald-500/20 hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/30 transition-all text-sm"
+            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-medium rounded-xl shadow-md dark:shadow-none shadow-emerald-500/20 hover:scale-105 hover:shadow-lg dark:hover:shadow-none hover:shadow-emerald-500/30 transition-all text-sm"
           >
             <FileText className="w-4 h-4" />
             {language === "ar" ? "إضافة ملف" : "Add File"}
           </button>
           <button
             onClick={() => setShowAddQuiz(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-500 text-white font-medium rounded-xl shadow-md shadow-amber-500/20 hover:scale-105 hover:shadow-lg hover:shadow-amber-500/30 transition-all text-sm"
+            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-500 text-white font-medium rounded-xl shadow-md dark:shadow-none shadow-amber-500/20 hover:scale-105 hover:shadow-lg dark:hover:shadow-none hover:shadow-amber-500/30 transition-all text-sm"
           >
             <Award className="w-4 h-4" />
             {language === "ar" ? "إضافة اختبار" : "Add Quiz"}
@@ -351,7 +351,7 @@ export default function AdminCoursePage() {
                   {/* Icon Container */}
                   <div className="h-56 w-full bg-gradient-to-br from-zinc-900 to-zinc-800 relative flex items-center justify-center">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.08)_0%,transparent_70%)]" />
-                    <div className="relative w-24 h-24 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-emerald-500/10">
+                    <div className="relative w-24 h-24 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg dark:shadow-none shadow-emerald-500/10">
                       <FileText className="w-12 h-12 text-emerald-400" />
                     </div>
                   </div>
@@ -428,7 +428,7 @@ export default function AdminCoursePage() {
                   >
                   {/* Icon Container */}
                   <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center">
-                    <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-amber-500/10">
+                    <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg dark:shadow-none shadow-amber-500/10">
                       <Award className="w-10 h-10 text-amber-400" />
                     </div>
                   </div>
@@ -453,7 +453,7 @@ export default function AdminCoursePage() {
                           e.stopPropagation();
                           navigate(`/quiz-exam/${q.id}`);
                         }}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl font-semibold text-sm shadow-lg shadow-amber-500/10 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl font-semibold text-sm shadow-lg dark:shadow-none shadow-amber-500/10 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                       >
                         <Play className="w-4 h-4" />
                         Start Quiz

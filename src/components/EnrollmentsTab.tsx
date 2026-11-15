@@ -207,8 +207,8 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
   if (loading) {
     return (
       <div className="py-12 text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
-        <p className="text-slate-500">Loading requests...</p>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+        <p className="text-slate-500 dark:text-slate-400">Loading requests...</p>
       </div>
     );
   }
@@ -217,13 +217,13 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
         <div className="relative w-full md:w-96">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 w-4 h-4" />
           <input
             type="text"
             placeholder="Search by student name or course..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pr-10 pl-4 py-2 border border-slate-200 rounded-lg bg-white text-slate-700 placeholder:text-slate-400 hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 transition"
+            className="w-full pr-10 pl-4 py-2 border border-slate-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
           />
         </div>
         <div className="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
@@ -248,7 +248,7 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
           <Card>
             <CardContent className="py-12 text-center">
               <Users className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-              <p className="text-slate-500">No matching enrollment requests</p>
+              <p className="text-slate-500 dark:text-slate-400">No matching enrollment requests</p>
             </CardContent>
           </Card>
         ) : (
@@ -259,14 +259,14 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
                   <div className="flex-1 min-w-0 w-full">
                     <div className="flex justify-between items-start mb-2">
                       <div>
-                        <h3 className="text-lg font-bold text-slate-800 truncate">
+                        <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 truncate">
                           {enrollment.student_name}
                         </h3>
                       </div>
                       {getStatusBadge(enrollment.status)}
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-slate-500">
-                      <span className="font-medium text-purple-600">
+                    <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                      <span className="font-medium text-blue-600">
                         {enrollment.course_title}
                       </span>
                       <span>•</span>
@@ -327,7 +327,7 @@ export function EnrollmentsTab({ instructorId }: EnrollmentsTabProps) {
             <img
               src={selectedImage}
               alt="Payment proof"
-              className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl"
+              className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl dark:shadow-none"
             />
             <button
               onClick={() => setSelectedImage(null)}

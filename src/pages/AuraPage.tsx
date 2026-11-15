@@ -457,7 +457,7 @@ export const AuraPage: React.FC = () => {
                 <div className="w-10 h-10 rounded-2xl bg-[var(--aura-card)] border border-[var(--aura-card-border)] flex items-center justify-center shrink-0">
                   <AuraMark className="w-5 h-5" />
                 </div>
-                <div className={`bg-[var(--aura-card)] border border-[var(--aura-card-border)] rounded-2xl rounded-tl-md rtl:rounded-tl-none rtl:rounded-tr-md px-4 py-3 shadow-sm flex items-center gap-2`}>
+                <div className={`bg-[var(--aura-card)] border border-[var(--aura-card-border)] rounded-2xl rounded-tl-md rtl:rounded-tl-none rtl:rounded-tr-md px-4 py-3 shadow-sm dark:shadow-none flex items-center gap-2`}>
                   <TypingDots />
                   <span className={`text-sm ${AURA_MUTED}`}>
                     {session?.status === 'active' ? t.thinking : t.verdictPending}

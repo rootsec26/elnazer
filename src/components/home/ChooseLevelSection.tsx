@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { useTheme } from "../../contexts/ThemeContext";
 import {
   ACADEMIC_SYSTEMS,
   buildRouteId,
@@ -137,59 +138,64 @@ const SYSTEM_COLORS: Record<
     buttonShadow: string;
     hoverShadow: string;
     cardBg: string;
+    accentDot: string;
   }
 > = {
   general: {
     gradient: "from-sky-400 to-blue-500",
-    glow: "bg-sky-400/40",
-    badgeBg: "bg-sky-50 dark:bg-sky-500/10 dark:bg-sky-500/10",
-    badgeText: "text-sky-700 dark:text-sky-400 dark:text-sky-300",
-    badgeBorder: "border-sky-200/80 dark:border-sky-500/80 dark:border-sky-500/30",
-    blobBg: "bg-gradient-to-br from-sky-100 via-blue-50 to-cyan-100 dark:from-sky-900/50 dark:via-blue-950/40 dark:to-card",
-    blobRing: "ring-sky-200/60 dark:ring-sky-500/30",
-    buttonBg: "bg-gradient-to-r from-blue-500 to-cyan-400",
-    buttonShadow: "shadow-blue-200 dark:shadow-blue-900/40",
-    hoverShadow: "hover:shadow-sky-500/25",
-    cardBg: "bg-gradient-to-b from-blue-50/60 to-white dark:from-blue-950/30 dark:to-card",
+    glow: "bg-sky-400/40 dark:bg-[rgba(106,168,255,0.10)]",
+    badgeBg: "bg-sky-50 dark:bg-[rgba(47,107,255,0.12)]",
+    badgeText: "text-sky-700 dark:text-[#8DB8FF]",
+    badgeBorder: "border-sky-200/80 dark:border-[rgba(106,168,255,0.25)]",
+    blobBg: "bg-gradient-to-br from-sky-100 via-blue-50 to-cyan-100 dark:from-[#12204A] dark:via-[#12204A] dark:to-[#12204A]",
+    blobRing: "ring-sky-200/60 dark:ring-white/[0.08]",
+    buttonBg: "bg-gradient-to-r from-blue-500 to-cyan-400 dark:from-[#2F6BFF] dark:to-[#1D4ED8]",
+    buttonShadow: "shadow-blue-200 dark:shadow-[0_8px_24px_rgba(47,107,255,0.25)]",
+    hoverShadow: "hover:shadow-sky-500/25 dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.4)]",
+    cardBg: "bg-gradient-to-b from-blue-50/60 to-white dark:from-[#0F1A38] dark:to-[#0F1A38]",
+    accentDot: "dark:bg-[#6AA8FF]",
   },
   azhari: {
     gradient: "from-emerald-400 to-green-500",
-    glow: "bg-emerald-400/40",
-    badgeBg: "bg-emerald-50 dark:bg-emerald-500/10 dark:bg-emerald-500/10",
-    badgeText: "text-emerald-700 dark:text-emerald-400 dark:text-emerald-300",
-    badgeBorder: "border-emerald-200/80 dark:border-emerald-500/80 dark:border-emerald-500/30",
-    blobBg: "bg-gradient-to-br from-emerald-100 via-green-50 to-teal-100 dark:from-emerald-900/50 dark:via-green-950/40 dark:to-card",
-    blobRing: "ring-emerald-200/60 dark:ring-emerald-500/30",
-    buttonBg: "bg-gradient-to-r from-emerald-500 to-teal-400",
-    buttonShadow: "shadow-emerald-200 dark:shadow-emerald-900/40",
-    hoverShadow: "hover:shadow-emerald-500/25",
-    cardBg: "bg-gradient-to-b from-emerald-50/60 to-white dark:from-emerald-950/30 dark:to-card",
+    glow: "bg-emerald-400/40 dark:bg-[rgba(79,176,138,0.10)]",
+    badgeBg: "bg-emerald-50 dark:bg-[rgba(47,107,255,0.12)]",
+    badgeText: "text-emerald-700 dark:text-[#8DB8FF]",
+    badgeBorder: "border-emerald-200/80 dark:border-[rgba(106,168,255,0.25)]",
+    blobBg: "bg-gradient-to-br from-emerald-100 via-green-50 to-teal-100 dark:from-[#12204A] dark:via-[#12204A] dark:to-[#12204A]",
+    blobRing: "ring-emerald-200/60 dark:ring-white/[0.08]",
+    buttonBg: "bg-gradient-to-r from-emerald-500 to-teal-400 dark:from-[#2F6BFF] dark:to-[#1D4ED8]",
+    buttonShadow: "shadow-emerald-200 dark:shadow-[0_8px_24px_rgba(47,107,255,0.25)]",
+    hoverShadow: "hover:shadow-emerald-500/25 dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.4)]",
+    cardBg: "bg-gradient-to-b from-emerald-50/60 to-white dark:from-[#0F1A38] dark:to-[#0F1A38]",
+    accentDot: "dark:bg-[#4FB08A]",
   },
   baccalaureate: {
     gradient: "from-amber-400 to-orange-500",
-    glow: "bg-amber-400/40",
-    badgeBg: "bg-amber-50 dark:bg-amber-500/10 dark:bg-amber-500/10",
-    badgeText: "text-amber-700 dark:text-amber-400 dark:text-amber-300",
-    badgeBorder: "border-amber-200/80 dark:border-amber-500/80 dark:border-amber-500/30",
-    blobBg: "bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100 dark:from-amber-900/50 dark:via-orange-950/40 dark:to-card",
-    blobRing: "ring-amber-200/60 dark:ring-amber-500/30",
-    buttonBg: "bg-gradient-to-r from-amber-500 to-orange-400",
-    buttonShadow: "shadow-amber-200 dark:shadow-amber-900/40",
-    hoverShadow: "hover:shadow-amber-500/25",
-    cardBg: "bg-gradient-to-b from-amber-50/60 to-white dark:from-amber-950/30 dark:to-card",
+    glow: "bg-amber-400/40 dark:bg-[rgba(217,162,95,0.10)]",
+    badgeBg: "bg-amber-50 dark:bg-[rgba(47,107,255,0.12)]",
+    badgeText: "text-amber-700 dark:text-[#8DB8FF]",
+    badgeBorder: "border-amber-200/80 dark:border-[rgba(106,168,255,0.25)]",
+    blobBg: "bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100 dark:from-[#12204A] dark:via-[#12204A] dark:to-[#12204A]",
+    blobRing: "ring-amber-200/60 dark:ring-white/[0.08]",
+    buttonBg: "bg-gradient-to-r from-amber-500 to-orange-400 dark:from-[#2F6BFF] dark:to-[#1D4ED8]",
+    buttonShadow: "shadow-amber-200 dark:shadow-[0_8px_24px_rgba(47,107,255,0.25)]",
+    hoverShadow: "hover:shadow-amber-500/25 dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.4)]",
+    cardBg: "bg-gradient-to-b from-amber-50/60 to-white dark:from-[#0F1A38] dark:to-[#0F1A38]",
+    accentDot: "dark:bg-[#D9A25F]",
   },
   preparatory: {
     gradient: "from-violet-400 to-purple-500",
-    glow: "bg-violet-400/40",
-    badgeBg: "bg-violet-50 dark:bg-violet-500/10 dark:bg-violet-500/10",
-    badgeText: "text-violet-700 dark:text-violet-400 dark:text-violet-300",
-    badgeBorder: "border-violet-200/80 dark:border-violet-500/80 dark:border-violet-500/30",
-    blobBg: "bg-gradient-to-br from-violet-100 via-purple-50 to-indigo-100 dark:from-violet-900/50 dark:via-purple-950/40 dark:to-card",
-    blobRing: "ring-violet-200/60 dark:ring-violet-500/30",
-    buttonBg: "bg-gradient-to-r from-purple-600 to-indigo-500",
-    buttonShadow: "shadow-purple-200 dark:shadow-purple-900/40",
-    hoverShadow: "hover:shadow-violet-500/25",
-    cardBg: "bg-gradient-to-b from-purple-50/60 to-white dark:from-violet-950/30 dark:to-card",
+    glow: "bg-violet-400/40 dark:bg-[rgba(139,143,217,0.10)]",
+    badgeBg: "bg-violet-50 dark:bg-[rgba(47,107,255,0.12)]",
+    badgeText: "text-violet-700 dark:text-[#8DB8FF]",
+    badgeBorder: "border-violet-200/80 dark:border-[rgba(106,168,255,0.25)]",
+    blobBg: "bg-gradient-to-br from-violet-100 via-purple-50 to-indigo-100 dark:from-[#12204A] dark:via-[#12204A] dark:to-[#12204A]",
+    blobRing: "ring-violet-200/60 dark:ring-white/[0.08]",
+    buttonBg: "bg-gradient-to-r from-purple-600 to-indigo-500 dark:from-[#2F6BFF] dark:to-[#1D4ED8]",
+    buttonShadow: "shadow-purple-200 dark:shadow-[0_8px_24px_rgba(47,107,255,0.25)]",
+    hoverShadow: "hover:shadow-violet-500/25 dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.4)]",
+    cardBg: "bg-gradient-to-b from-purple-50/60 to-white dark:from-[#0F1A38] dark:to-[#0F1A38]",
+    accentDot: "dark:bg-[#8B8FD9]",
   },
 };
 
@@ -236,6 +242,8 @@ const GRADE_ICONS: Record<string, React.ComponentType<{ className?: string }>> =
 
 export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionProps) => {
   const { language, t } = useLanguage();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   const [step, setStep] = useState<Step>("system");
   const [selectedSystem, setSelectedSystem] = useState<SystemId | null>(null);
 
@@ -262,7 +270,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
   return (
     <div className="relative pt-12 pb-6">
       <div className="pointer-events-none absolute inset-x-0 top-32 -z-10 flex justify-center">
-        <div className="h-72 w-full max-w-5xl rounded-full bg-gradient-to-r from-blue-200/50 via-emerald-100/60 to-amber-200/50 blur-3xl dark:from-blue-500/10 dark:via-emerald-500/10 dark:to-amber-500/10" />
+        <div className="h-72 w-full max-w-5xl rounded-full bg-gradient-to-r from-blue-200/50 via-emerald-100/60 to-amber-200/50 blur-3xl dark:from-blue-500/10 dark:via-blue-500/5 dark:to-blue-500/10" />
       </div>
 
       <div className="pointer-events-none absolute -left-8 top-20 -z-10 hidden lg:block">
@@ -321,10 +329,10 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
                   initial={{ opacity: 0, y: 28 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  whileHover={{ y: -10 }}
+                  whileHover={{ y: isDark ? -4 : -10 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => handleSystemClick(system.id)}
-                  className={`group relative cursor-pointer overflow-hidden rounded-[28px] border border-white/70 ${colors.cardBg} p-7 shadow-[inset_0_2px_8px_rgba(255,255,255,0.75),0_14px_34px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-300 hover:shadow-[inset_0_2px_8px_rgba(255,255,255,0.85),0_24px_56px_rgba(15,23,42,0.16)] dark:hover:shadow-[0_24px_56px_rgba(0,0,0,0.55)] sm:p-8 ${colors.hoverShadow}`}
+                  className={`group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[28px] border border-white/70 dark:rounded-[24px] dark:border-white/[0.08] dark:hover:border-[rgba(106,168,255,0.35)] ${colors.cardBg} p-7 shadow-[inset_0_2px_8px_rgba(255,255,255,0.75),0_14px_34px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-300 hover:shadow-[inset_0_2px_8px_rgba(255,255,255,0.85),0_24px_56px_rgba(15,23,42,0.16)] dark:hover:shadow-[0_24px_56px_rgba(0,0,0,0.55)] sm:p-8 ${colors.hoverShadow}`}
                 >
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/60 via-white/10 to-transparent dark:from-white/5 dark:via-white/[0.02]" />
                   <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-card/50 blur-2xl dark:bg-white/5" />
@@ -333,6 +341,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
 
                   <div className="relative z-10 flex justify-end">
                     <span className={`inline-flex items-center gap-1.5 rounded-full ${colors.badgeBg} ${colors.badgeText} border ${colors.badgeBorder} text-[11px] font-extrabold px-3 py-1`}>
+                      <span className={`hidden h-1.5 w-1.5 rounded-full ${colors.accentDot} md:inline-block`} />
                       <BadgeIcon />
                       {labels.badge}
                     </span>
@@ -350,7 +359,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
                         className={`absolute inset-3 rounded-full blur-2xl ${colors.glow}`}
                       />
                       <div className={`relative flex h-full w-full items-center justify-center rounded-full ${colors.blobBg} ring-4 ${colors.blobRing}`}>
-                        <div className="h-28 w-28">
+                        <div className="h-28 w-28 dark:saturate-[0.88]">
                           <Illustration />
                         </div>
                       </div>
@@ -364,11 +373,11 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
                     {labels.description}
                   </p>
 
-                  <div className="relative z-10 mt-7">
+                  <div className="relative z-10 mt-auto pt-7">
                     <div className={`flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:shadow-xl active:scale-[0.97] ${colors.buttonBg} ${colors.buttonShadow}`}>
                       <span>{t("home.accessMaterials")}</span>
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-card shadow-sm">
-                        <ArrowLeft className="h-4 w-4 text-slate-700 dark:text-muted-foreground" />
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-card shadow-sm dark:bg-white/[0.18] dark:shadow-none">
+                        <ArrowLeft className="h-4 w-4 text-slate-700 dark:text-white" />
                       </div>
                     </div>
                   </div>
@@ -413,7 +422,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
                     whileHover={{ y: -6 }}
                     whileTap={{ scale: 0.96 }}
                     onClick={() => handleGradeClick(gradeId as GradeId)}
-                    className={`group relative cursor-pointer overflow-hidden rounded-[20px] border border-white/70 ${colors.cardBg} p-6 shadow-[inset_0_2px_8px_rgba(255,255,255,0.75),0_14px_34px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-300 hover:shadow-[inset_0_2px_8px_rgba(255,255,255,0.85),0_24px_56px_rgba(15,23,42,0.16)] dark:hover:shadow-[0_24px_56px_rgba(0,0,0,0.55)]`}
+                    className={`group relative cursor-pointer overflow-hidden rounded-[20px] border border-white/70 dark:border-white/10 ${colors.cardBg} p-6 shadow-[inset_0_2px_8px_rgba(255,255,255,0.75),0_14px_34px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-300 hover:shadow-[inset_0_2px_8px_rgba(255,255,255,0.85),0_24px_56px_rgba(15,23,42,0.16)] dark:hover:shadow-[0_24px_56px_rgba(0,0,0,0.55)]`}
                   >
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/60 via-white/10 to-transparent dark:from-white/5 dark:via-white/[0.02]" />
                     <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-[900ms] ease-out bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12 dark:via-white/10" />
@@ -441,8 +450,8 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
                     <div className="relative z-10 mt-5">
                       <div className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:shadow-xl active:scale-[0.97] ${colors.buttonBg} ${colors.buttonShadow}`}>
                         <span>{t("home.accessMaterials")}</span>
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-card shadow-sm">
-                          <ArrowLeft className="h-4 w-4 text-slate-700 dark:text-muted-foreground" />
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-card shadow-sm dark:bg-white/[0.18] dark:shadow-none">
+                          <ArrowLeft className="h-4 w-4 text-slate-700 dark:text-white" />
                         </div>
                       </div>
                     </div>

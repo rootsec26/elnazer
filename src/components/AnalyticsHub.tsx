@@ -220,14 +220,14 @@ export function AnalyticsHub() {
             <BrainCircuit className="w-6 h-6 text-gold" />
             Diagnostic Report
           </h2>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
             Analysis, Weaknesses & Mastery — AI Weakness & Mastery Heatmap
           </p>
         </div>
         <button
           onClick={fetchData}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 dark:bg-white/[0.06] border border-white/10 rounded-lg hover:bg-white/10 dark:hover:bg-white/[0.06] disabled:opacity-50 transition-colors"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -236,7 +236,7 @@ export function AnalyticsHub() {
 
       {/* Year Filter */}
       <div className="flex items-center gap-3">
-        <GraduationCap className="w-5 h-5 text-gray-500" />
+        <GraduationCap className="w-5 h-5 text-gray-500 dark:text-gray-400" />
         <select
           value={selectedYear}
           onChange={(e) => setSelectedYear(e.target.value)}
@@ -257,12 +257,12 @@ export function AnalyticsHub() {
         </div>
       ) : categories.length === 0 ? (
         /* Empty state */
-        <div className="text-center py-20 text-gray-500">
-          <BarChart3 className="w-16 h-16 mx-auto mb-4 text-gray-600" />
-          <p className="text-lg font-medium text-gray-400">
+        <div className="text-center py-20 text-gray-500 dark:text-gray-400">
+          <BarChart3 className="w-16 h-16 mx-auto mb-4 text-gray-600 dark:text-gray-400" />
+          <p className="text-lg font-medium text-gray-400 dark:text-gray-500">
             Not enough exam data available to generate the report currently
           </p>
-          <p className="text-sm mt-2 text-gray-600">
+          <p className="text-sm mt-2 text-gray-600 dark:text-gray-400">
             {selectedYear !== "all"
               ? "Try selecting a different academic level or verify that quiz attempts exist"
               : "Make sure quiz attempts exist with categorizable data"}
@@ -279,7 +279,7 @@ export function AnalyticsHub() {
                   <AlertTriangle className="w-5 h-5 text-red-400" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     Critical Weakness
                   </p>
                   <p className="text-lg font-bold text-white mt-0.5">
@@ -296,7 +296,7 @@ export function AnalyticsHub() {
                   <CheckCircle className="w-5 h-5 text-emerald-400" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     Strongest Topic
                   </p>
                   <p className="text-lg font-bold text-white mt-0.5">
@@ -313,7 +313,7 @@ export function AnalyticsHub() {
                   <BookOpen className="w-5 h-5 text-blue-400" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     Total Submissions Audited
                   </p>
                   <p className="text-2xl font-bold text-white mt-0.5">
@@ -345,7 +345,7 @@ export function AnalyticsHub() {
                           {level.label}
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-gray-500 shrink-0">
+                      <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400 shrink-0">
                         <span>
                           {cat.correct}/{cat.total} correct
                         </span>
@@ -355,7 +355,7 @@ export function AnalyticsHub() {
                       </div>
                     </div>
                     {/* Progress bar */}
-                    <div className="relative h-3 bg-white/5 rounded-full overflow-hidden">
+                    <div className="relative h-3 bg-white/5 dark:bg-white/[0.06] rounded-full overflow-hidden">
                       <div
                         className={`absolute inset-y-0 left-0 rounded-full transition-all duration-700 ease-out ${level.bar}`}
                         style={{ width: `${cat.mastery}%` }}
@@ -372,25 +372,25 @@ export function AnalyticsHub() {
           {/* Summary Stats Footer */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
             <div className="glass-premium rounded-lg p-3 border-white/[0.06]">
-              <p className="text-xs text-gray-500">Total Questions</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Total Questions</p>
               <p className="text-lg font-bold text-white">
                 {categories.reduce((s, c) => s + c.total, 0).toLocaleString()}
               </p>
             </div>
             <div className="glass-premium rounded-lg p-3 border-white/[0.06]">
-              <p className="text-xs text-gray-500">Correct Answers</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Correct Answers</p>
               <p className="text-lg font-bold text-emerald-400">
                 {categories.reduce((s, c) => s + c.correct, 0).toLocaleString()}
               </p>
             </div>
             <div className="glass-premium rounded-lg p-3 border-white/[0.06]">
-              <p className="text-xs text-gray-500">Incorrect Answers</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Incorrect Answers</p>
               <p className="text-lg font-bold text-red-400">
                 {categories.reduce((s, c) => s + c.incorrect, 0).toLocaleString()}
               </p>
             </div>
             <div className="glass-premium rounded-lg p-3 border-white/[0.06]">
-              <p className="text-xs text-gray-500">Categories</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Categories</p>
               <p className="text-lg font-bold text-gold">{categories.length}</p>
             </div>
           </div>

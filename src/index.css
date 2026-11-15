@@ -16,20 +16,20 @@
 
 :root {
   color-scheme: light;
-  --background: 0 0% 100%;
+  --background: 220 20% 98%;
   --foreground: 222.2 84% 4.9%;
 
   --card: 0 0% 100%;
   --card-foreground: 222.2 84% 4.9%;
 
-  --primary: 38 92% 50%;
+  --primary: 221 83% 53%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 210 40% 96.1%;
+  --secondary: 214 32% 91%;
   --secondary-foreground: 222.2 47.4% 11.2%;
 
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
+  --muted: 214 32% 93%;
+  --muted-foreground: 215.4 16.3% 42%;
 
   --accent: 217 91% 60%;
   --accent-foreground: 222.2 47.4% 11.2%;
@@ -37,9 +37,9 @@
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 210 40% 98%;
 
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 38 92% 50%;
+  --border: 214 32% 89%;
+  --input: 214 32% 89%;
+  --ring: 221 83% 53%;
 
   --popover: 0 0% 100%;
   --popover-foreground: 222.2 84% 4.9%;
@@ -61,23 +61,23 @@
   --primary-gradient: linear-gradient(
     135deg,
     #FFFFFF 0%,
-    #F8F8F8 100%
+    #F8FAFF 100%
   );
   --secondary-gradient: linear-gradient(
     135deg,
-    #F8F8F8 0%,
-    #F0F0F0 100%
+    #F5F8FF 0%,
+    #EAF1FF 100%
   );
   --accent-gradient: linear-gradient(
     135deg,
-    #B4860A 0%,
-    #DAA520 50%,
-    #B4860A 100%
+    #2563EB 0%,
+    #60A5FA 50%,
+    #2563EB 100%
   );
   --luxury-glow: linear-gradient(
     135deg,
-    rgba(180, 134, 10, 0.3) 0%,
-    rgba(37, 99, 235, 0.3) 100%
+    rgba(37, 99, 235, 0.28) 0%,
+    rgba(96, 165, 250, 0.22) 100%
   );
   --blue-glow: linear-gradient(
     135deg,
@@ -86,51 +86,51 @@
   );
   --gold-glow: linear-gradient(
     135deg,
-    rgba(180, 134, 10, 0.4) 0%,
-    rgba(218, 165, 32, 0.2) 100%
+    rgba(37, 99, 235, 0.35) 0%,
+    rgba(96, 165, 250, 0.18) 100%
   );
   --success-gradient: linear-gradient(135deg, #065f46 0%, #10b981 100%);
 
   /* Light Mode Glassmorphism */
   --glass-bg: rgba(255, 255, 255, 0.9);
-  --glass-border: rgba(180, 134, 10, 0.3);
-  --glass-highlight: rgba(37, 99, 235, 0.05);
-  --card-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.15);
-  --luxury-shadow: 0 0 50px rgba(180, 134, 10, 0.2);
+  --glass-border: rgba(37, 99, 235, 0.22);
+  --glass-highlight: rgba(37, 99, 235, 0.06);
+  --card-shadow: 0 8px 32px -8px rgba(37, 99, 235, 0.12);
+  --luxury-shadow: 0 0 50px rgba(37, 99, 235, 0.18);
   --blue-shadow: 0 0 50px rgba(37, 99, 235, 0.2);
 }
 
 .dark {
-  /* Warm dark palette — brown/charcoal surfaces + amber accents.
+  /* Navy dark palette — homepage identity: deep blue surfaces + blue accents.
      HSL triplets feed the Tailwind CSS-var colors (bg-background,
      bg-card, text-foreground, border-border, ...). */
-  --background: 28 10% 8%;
-  --foreground: 40 25% 92%;
+  --background: 222 68% 6%;
+  --foreground: 222 71% 96%;
 
-  --card: 28 8% 12%;
-  --card-foreground: 40 25% 92%;
+  --card: 222 63% 12%;
+  --card-foreground: 222 71% 96%;
 
-  --primary: 38 92% 50%;
-  --primary-foreground: 28 10% 8%;
+  --primary: 221 83% 53%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 28 8% 16%;
-  --secondary-foreground: 40 25% 92%;
+  --secondary: 222 50% 16%;
+  --secondary-foreground: 222 60% 92%;
 
-  --muted: 28 7% 16%;
-  --muted-foreground: 35 12% 62%;
+  --muted: 222 45% 16%;
+  --muted-foreground: 220 27% 69%;
 
-  --accent: 36 60% 45%;
-  --accent-foreground: 40 25% 95%;
+  --accent: 217 91% 60%;
+  --accent-foreground: 222 60% 10%;
 
   --destructive: 0 72% 55%;
-  --destructive-foreground: 40 25% 95%;
+  --destructive-foreground: 0 0% 98%;
 
-  --border: 30 10% 22%;
-  --input: 30 10% 20%;
-  --ring: 38 92% 50%;
+  --border: 222 45% 20%;
+  --input: 222 45% 18%;
+  --ring: 217 91% 60%;
 
-  --popover: 28 8% 12%;
-  --popover-foreground: 40 25% 92%;
+  --popover: 222 63% 12%;
+  --popover-foreground: 222 71% 96%;
 
   /* Brand Colors - Dark Mode */
   --brand-black: 5, 5, 5;
@@ -143,27 +143,27 @@
   --brand-gold-bright: 251, 191, 36;
   --brand-gray: 156, 163, 175;
 
-  /* Dark Mode Gradients */
+  /* Dark Mode Gradients — navy homepage surfaces */
   --primary-gradient: linear-gradient(
     135deg,
-    #241d17 0%,
-    #171310 100%
+    #0B1530 0%,
+    #050B1A 100%
   );
   --secondary-gradient: linear-gradient(
     135deg,
-    #2b241e 0%,
-    #1d1815 100%
+    #0E1A38 0%,
+    #0A1428 100%
   );
   --accent-gradient: linear-gradient(
     135deg,
-    #F59E0B 0%,
-    #FBBF24 50%,
-    #F59E0B 100%
+    #2563EB 0%,
+    #60A5FA 50%,
+    #2563EB 100%
   );
   --luxury-glow: linear-gradient(
     135deg,
-    rgba(245, 158, 11, 0.4) 0%,
-    rgba(59, 130, 246, 0.4) 100%
+    rgba(37, 99, 235, 0.4) 0%,
+    rgba(96, 165, 250, 0.3) 100%
   );
   --blue-glow: linear-gradient(
     135deg,
@@ -172,17 +172,17 @@
   );
   --gold-glow: linear-gradient(
     135deg,
-    rgba(245, 158, 11, 0.5) 0%,
-    rgba(251, 191, 36, 0.3) 100%
+    rgba(37, 99, 235, 0.5) 0%,
+    rgba(96, 165, 250, 0.3) 100%
   );
   --success-gradient: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
 
-  /* Warm-tinted glassmorphism for dark surfaces */
-  --glass-bg: rgba(29, 24, 21, 0.9);
-  --glass-border: rgba(245, 158, 11, 0.18);
-  --glass-highlight: rgba(245, 158, 11, 0.08);
+  /* Navy-tinted glassmorphism for dark surfaces */
+  --glass-bg: rgba(13, 27, 61, 0.9);
+  --glass-border: rgba(96, 165, 250, 0.18);
+  --glass-highlight: rgba(96, 165, 250, 0.08);
   --card-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.6);
-  --luxury-shadow: 0 0 50px rgba(245, 158, 11, 0.22);
+  --luxury-shadow: 0 0 50px rgba(37, 99, 235, 0.22);
   --blue-shadow: 0 0 50px rgba(59, 130, 246, 0.2);
 
   color-scheme: dark;
@@ -1152,16 +1152,16 @@ select option:checked {
   color: var(--aura-text);
 }
 .dark .aura-theme {
-  --aura-bg: #262624;
-  --aura-card: #30302E;
-  --aura-card-border: #45443F;
-  --aura-text: #ECE9E0;
-  --aura-muted: #B4AF9F;
-  --aura-accent: #E08A63;
-  --aura-accent-strong: #C9703F;
-  --aura-accent-soft: rgba(224, 138, 99, 0.14);
-  --aura-accent-line: rgba(224, 138, 99, 0.35);
-  --aura-ring: rgba(224, 138, 99, 0.4);
+  --aura-bg: #050B1A;
+  --aura-card: #0B1530;
+  --aura-card-border: rgba(96, 165, 250, 0.18);
+  --aura-text: #F1F5FF;
+  --aura-muted: #9AA8C7;
+  --aura-accent: #60A5FA;
+  --aura-accent-strong: #3B82F6;
+  --aura-accent-soft: rgba(96, 165, 250, 0.14);
+  --aura-accent-line: rgba(96, 165, 250, 0.35);
+  --aura-ring: rgba(96, 165, 250, 0.4);
 }
 
 /* Serif for English headings inside the AuraAI theme only;

@@ -227,7 +227,7 @@ export function SuperAdminAnalyticsTab() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-zinc-100 flex items-center gap-2">
-            <BarChart3 className="w-6 h-6 text-purple-600" />
+            <BarChart3 className="w-6 h-6 text-blue-600" />
             Super Admin Analytics
           </h2>
           <p className="text-sm text-zinc-400 mt-1">
@@ -242,7 +242,7 @@ export function SuperAdminAnalyticsTab() {
           onClick={() => setActiveTab("overview")}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             activeTab === "overview"
-              ? "border-purple-500 text-purple-600"
+              ? "border-blue-500 text-blue-600"
               : "border-transparent text-zinc-400 hover:text-zinc-200"
           }`}
         >
@@ -253,7 +253,7 @@ export function SuperAdminAnalyticsTab() {
           onClick={() => setActiveTab("videos")}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             activeTab === "videos"
-              ? "border-purple-500 text-purple-600"
+              ? "border-blue-500 text-blue-600"
               : "border-transparent text-zinc-400 hover:text-zinc-200"
           }`}
         >
@@ -264,7 +264,7 @@ export function SuperAdminAnalyticsTab() {
           onClick={() => setActiveTab("quizzes")}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             activeTab === "quizzes"
-              ? "border-purple-500 text-purple-600"
+              ? "border-blue-500 text-blue-600"
               : "border-transparent text-zinc-400 hover:text-zinc-200"
           }`}
         >
@@ -321,7 +321,7 @@ export function SuperAdminAnalyticsTab() {
             <select
               value={selectedCourse}
               onChange={(e) => setSelectedCourse(e.target.value)}
-              className="bg-white text-slate-900 border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-lg px-4 py-2 font-medium shadow-sm"
+              className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-lg px-4 py-2 font-medium shadow-sm dark:shadow-none"
             >
               <option value="">Select a Course</option>
               {courses.map((course) => (
@@ -345,7 +345,7 @@ export function SuperAdminAnalyticsTab() {
 
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             </div>
           ) : selectedCourse && videoStats.length > 0 ? (
             <div className="overflow-x-auto">
@@ -395,7 +395,7 @@ export function SuperAdminAnalyticsTab() {
             <select
               value={selectedQuiz}
               onChange={(e) => setSelectedQuiz(e.target.value)}
-              className="bg-white text-slate-900 border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-lg px-4 py-2 font-medium shadow-sm"
+              className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-lg px-4 py-2 font-medium shadow-sm dark:shadow-none"
             >
               <option value="">Select a Quiz</option>
               {quizzes.map((quiz) => (
@@ -419,7 +419,7 @@ export function SuperAdminAnalyticsTab() {
 
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             </div>
           ) : selectedQuiz && quizResults.length > 0 ? (
             <div className="overflow-x-auto">

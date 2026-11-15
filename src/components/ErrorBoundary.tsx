@@ -63,29 +63,29 @@ class ErrorBoundary extends Component<Props, State> {
 
       // Default error UI
       return (
-        <div className="min-h-screen bg-gray-50 dark:bg-muted dark:bg-gray-900 flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-card dark:bg-gray-800 rounded-2xl shadow-xl p-8 text-center">
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-card dark:bg-gray-800 rounded-2xl shadow-xl dark:shadow-none p-8 text-center">
             {/* Error Icon */}
-            <div className="mx-auto w-16 h-16 bg-red-100 dark:bg-red-500/15 dark:bg-red-900/30 rounded-full flex items-center justify-center mb-6">
-              <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400 dark:text-red-400" />
+            <div className="mx-auto w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mb-6">
+              <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
             </div>
 
             {/* Error Message */}
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-foreground dark:text-white mb-2">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
               Oops! Something went wrong
             </h1>
-            <p className="text-gray-600 dark:text-muted-foreground dark:text-gray-400 mb-6">
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
               We apologize for this error. Please try again or return to the home page.
             </p>
 
             {/* Error Details - Always show to help debugging */}
             {this.state.error && (
-              <div className="mb-6 p-4 bg-gray-100 dark:bg-muted dark:bg-gray-700 rounded-lg text-left overflow-auto max-h-40">
-                <p className="text-sm font-mono text-red-600 dark:text-red-400 dark:text-red-400 break-all">
+              <div className="mb-6 p-4 bg-gray-100 dark:bg-gray-700 rounded-lg text-left overflow-auto max-h-40">
+                <p className="text-sm font-mono text-red-600 dark:text-red-400 break-all">
                   {this.state.error.toString()}
                 </p>
                 {this.state.errorInfo && (
-                  <pre className="text-xs text-gray-500 dark:text-muted-foreground dark:text-gray-400 mt-2 whitespace-pre-wrap">
+                  <pre className="text-xs text-gray-500 dark:text-gray-400 mt-2 whitespace-pre-wrap">
                     {this.state.errorInfo.componentStack}
                   </pre>
                 )}
@@ -103,7 +103,7 @@ class ErrorBoundary extends Component<Props, State> {
               </button>
               <button
                 onClick={this.handleGoHome}
-                className="flex items-center justify-center gap-2 px-6 py-3 bg-gray-200 dark:bg-white/10 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-white/15 dark:hover:bg-gray-600 text-gray-900 dark:text-foreground dark:text-white rounded-lg font-medium transition-colors"
+                className="flex items-center justify-center gap-2 px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg font-medium transition-colors"
               >
                 <Home className="w-4 h-4" />
                 Home Page
@@ -113,7 +113,7 @@ class ErrorBoundary extends Component<Props, State> {
             {/* Reload Option */}
             <button
               onClick={this.handleReload}
-              className="mt-4 text-sm text-gray-500 dark:text-muted-foreground dark:text-gray-400 hover:text-gray-700 dark:hover:text-muted-foreground dark:hover:text-gray-300 underline"
+              className="mt-4 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 underline"
             >
               Or reload the page
             </button>

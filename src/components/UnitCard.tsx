@@ -77,19 +77,19 @@ export const UnitCard: React.FC<UnitCardProps> = ({ unit, index = 0, levelId }) 
   return (
     <div
       onClick={handleCardClick}
-      className="w-full rounded-3xl bg-card border border-purple-100/80 shadow-sm hover:shadow-xl hover:border-purple-200 dark:hover:border-purple-500/30 transition-all duration-300 overflow-hidden mb-6 cursor-pointer group"
+      className="w-full rounded-3xl bg-card border border-blue-100/80 shadow-sm dark:shadow-none hover:shadow-xl dark:hover:shadow-none hover:border-blue-200 dark:hover:border-blue-500/30 transition-all duration-300 overflow-hidden mb-6 cursor-pointer group"
     >
       <div className="p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
-        <div className="w-24 h-24 rounded-full bg-gradient-to-b from-purple-100/60 to-indigo-100/40 border border-purple-200/60 dark:border-purple-500/60 flex items-center justify-center shrink-0 shadow-inner relative group-hover:scale-105 transition-transform duration-300">
-          <div className="absolute inset-0 bg-purple-300/30 rounded-full blur-md" />
+        <div className="w-24 h-24 rounded-full bg-gradient-to-b from-blue-100/60 to-indigo-100/40 border border-blue-200/60 dark:border-blue-500/60 flex items-center justify-center shrink-0 shadow-inner relative group-hover:scale-105 transition-transform duration-300">
+          <div className="absolute inset-0 bg-blue-300/30 rounded-full blur-md" />
           <span className="text-3xl relative z-10">📖</span>
         </div>
 
         <div className="flex-1 space-y-1.5 text-center md:text-left">
-          <span className="text-[10px] font-black text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-500/10 border border-purple-200/60 dark:border-purple-500/60 px-3 py-0.5 rounded-full tracking-wider uppercase">
+          <span className="text-[10px] font-black text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border border-blue-200/60 dark:border-blue-500/60 px-3 py-0.5 rounded-full tracking-wider uppercase">
             ✦ {language === "ar" ? "الوحدة" : "UNIT"} {unitNumber}
           </span>
-          <h3 className="text-2xl font-extrabold text-[#1E1B4B] dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+          <h3 className="text-2xl font-extrabold text-[#1E1B4B] dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
             {title}
           </h3>
           <p className="text-xs text-muted-foreground font-medium leading-relaxed max-w-md">
@@ -99,11 +99,11 @@ export const UnitCard: React.FC<UnitCardProps> = ({ unit, index = 0, levelId }) 
 
         <div className="flex items-center gap-4 shrink-0">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground bg-muted px-3.5 py-1 rounded-full">
-            <span className="w-2 h-2 rounded-full bg-purple-500" /> {status}
+            <span className="w-2 h-2 rounded-full bg-blue-500" /> {status}
           </span>
           <button
             onClick={handleNavigate}
-            className="w-10 h-10 rounded-2xl bg-slate-50 dark:bg-muted border border-border/80 text-slate-600 dark:text-muted-foreground hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-500/10 flex items-center justify-center transition-all group-hover:translate-x-1"
+            className="w-10 h-10 rounded-2xl bg-slate-50 dark:bg-muted border border-border/80 text-slate-600 dark:text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 flex items-center justify-center transition-all group-hover:translate-x-1"
           >
             ➔
           </button>
@@ -112,7 +112,7 @@ export const UnitCard: React.FC<UnitCardProps> = ({ unit, index = 0, levelId }) 
 
       <div className="grid grid-cols-2 md:grid-cols-4 border-t border-slate-100 dark:border-border bg-slate-50/40 dark:bg-muted/40 divide-x divide-slate-100 dark:divide-border py-3 px-6 text-center">
         <div className="flex items-center justify-center gap-2 py-1">
-          <div className="w-7 h-7 rounded-full bg-purple-100 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xs">▶</div>
+          <div className="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs">▶</div>
           <span className="text-xs font-bold text-[#1E1B4B] dark:text-slate-100">{videosCount}</span>
           <span className="text-[11px] text-slate-400 dark:text-muted-foreground font-medium">{language === "ar" ? "فيديوهات" : "Videos"}</span>
         </div>

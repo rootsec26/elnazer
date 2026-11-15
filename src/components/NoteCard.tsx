@@ -51,10 +51,10 @@ const COLOR_STYLES: Record<string, { bg: string; border: string; glow: string; b
     badge: 'bg-red-500/20 text-red-400 dark:text-red-300 border-red-500/30'
   },
   purple: {
-    bg: 'from-purple-500/10 to-purple-600/5',
-    border: 'border-purple-500/20',
-    glow: 'group-hover:shadow-purple-500/20',
-    badge: 'bg-purple-500/20 text-purple-400 dark:text-purple-300 border-purple-500/30'
+    bg: 'from-blue-500/10 to-blue-600/5',
+    border: 'border-blue-500/20',
+    glow: 'group-hover:shadow-blue-500/20',
+    badge: 'bg-blue-500/20 text-blue-400 dark:text-blue-300 border-blue-500/30'
   },
   pink: {
     bg: 'from-pink-500/10 to-pink-600/5',

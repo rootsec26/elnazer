@@ -268,7 +268,7 @@ function QuizPlayPage() {
   if (!quizId) {
     return (
       <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
-        <div className="bg-slate-900/60 backdrop-blur-md p-8 rounded-2xl border border-slate-800/80 shadow-xl text-center max-w-md w-full">
+        <div className="bg-slate-900/60 backdrop-blur-md p-8 rounded-2xl border border-slate-800/80 shadow-xl dark:shadow-none text-center max-w-md w-full">
           <div className="w-16 h-16 bg-rose-500/10 text-rose-400 dark:text-rose-300 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-2xl font-bold">!</span>
           </div>
@@ -298,7 +298,7 @@ function QuizPlayPage() {
   if (blockReason) {
     return (
       <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
-        <div className="bg-slate-900/40 backdrop-blur-md rounded-2xl p-10 text-center border border-slate-800/60 shadow-2xl max-w-lg w-full">
+        <div className="bg-slate-900/40 backdrop-blur-md rounded-2xl p-10 text-center border border-slate-800/60 shadow-2xl dark:shadow-none max-w-lg w-full">
           <div className="w-20 h-20 bg-rose-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
             <AlertTriangle className="w-10 h-10 text-rose-400 dark:text-rose-300" />
           </div>
@@ -373,7 +373,7 @@ function QuizPlayPage() {
           </div>
 
           {/* Max Attempts Setting */}
-          <div className="mt-6 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-6 shadow-lg">
+          <div className="mt-6 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-6 shadow-lg dark:shadow-none">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-indigo-500/10 rounded-lg">
                 <svg className="h-5 w-5 text-indigo-400 dark:text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -403,7 +403,7 @@ function QuizPlayPage() {
               <button
                 onClick={handleSaveMaxAttempts}
                 disabled={savingMaxAttempts}
-                className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-600/25 flex items-center gap-2 flex-shrink-0"
+                className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg dark:shadow-none shadow-indigo-600/25 flex items-center gap-2 flex-shrink-0"
               >
                 {savingMaxAttempts ? (
                   <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
@@ -419,7 +419,7 @@ function QuizPlayPage() {
 
           <div className="grid gap-8 lg:grid-cols-2 mt-8">
             {/* Add Question Form */}
-            <div className="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-6 shadow-lg">
+            <div className="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-6 shadow-lg dark:shadow-none">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-2 bg-indigo-500/10 rounded-lg">
                   <Plus className="h-5 w-5 text-indigo-400 dark:text-indigo-300" />
@@ -515,7 +515,7 @@ function QuizPlayPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-semibold hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-semibold hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg dark:shadow-none shadow-indigo-600/25 flex items-center justify-center gap-2"
                 >
                   {saving ? (
                     <>
@@ -533,7 +533,7 @@ function QuizPlayPage() {
             </div>
 
             {/* Questions List */}
-            <div className="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-6 shadow-lg">
+            <div className="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-6 shadow-lg dark:shadow-none">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-indigo-500/10 rounded-lg">
@@ -547,7 +547,7 @@ function QuizPlayPage() {
                 {questionsAdded >= totalSteps && (
                   <button
                     onClick={handleFinishBuilding}
-                    className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-500 transition-all shadow-lg shadow-emerald-600/25 flex items-center gap-2 text-sm"
+                    className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-500 transition-all shadow-lg dark:shadow-none shadow-emerald-600/25 flex items-center gap-2 text-sm"
                   >
                     <Check className="h-4 w-4" />
                     {language === "ar" ? "إنهاء" : "Finish"}
@@ -627,7 +627,7 @@ function QuizPlayPage() {
                 <div className="mt-6 pt-4 border-t border-slate-800">
                   <button
                     onClick={handleFinishBuilding}
-                    className="w-full py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl font-bold hover:from-emerald-500 hover:to-green-500 transition-all shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl font-bold hover:from-emerald-500 hover:to-green-500 transition-all shadow-lg dark:shadow-none shadow-emerald-600/25 flex items-center justify-center gap-2"
                   >
                     <Check className="h-5 w-5" />
                     {language === "ar" ? "إنهاء البناء — التحويل إلى عرض الطالب" : "Finish Building — Switch to Student View"}

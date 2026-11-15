@@ -111,10 +111,10 @@ export function SecretRoomAdminPanel() {
   }
 
   return (
-    <div className="bg-white border border-amber-100/60 shadow-sm rounded-lg p-6 mb-6">
+    <div className="bg-white dark:bg-[#0B1530] border border-amber-100/60 shadow-sm dark:shadow-none rounded-lg p-6 mb-6">
       <div className="flex items-center gap-3 mb-4">
-        <Shield className="text-amber-500 w-6 h-6" />
-        <h3 className="text-xl font-bold text-amber-900">{language === "ar" ? "إدارة الغرفة السرية" : "Secret Room Management"}</h3>
+        <Shield className="text-amber-500 dark:text-amber-300 w-6 h-6" />
+        <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100">{language === "ar" ? "إدارة الغرفة السرية" : "Secret Room Management"}</h3>
       </div>
 
       {/* System + Grade Selector */}
@@ -124,7 +124,7 @@ export function SecretRoomAdminPanel() {
           <select
             value={selectedSystem}
             onChange={(e) => setSelectedSystem(e.target.value as SystemId)}
-            className="w-full px-4 py-2 border border-amber-200 rounded-lg focus:ring-2 focus:ring-amber-300 focus:outline-none bg-white text-amber-900 dark:text-gray-800"
+            className="w-full px-4 py-2 border border-amber-200 dark:border-amber-500/30 rounded-lg focus:ring-2 focus:ring-amber-300 focus:outline-none bg-white dark:bg-[#0B1530] text-amber-900 dark:text-gray-800"
           >
             {ACADEMIC_SYSTEMS.map((system) => (
               <option key={system.id} value={system.id}>
@@ -140,7 +140,7 @@ export function SecretRoomAdminPanel() {
               </option>
             ))}
           </select>
-          <label className="absolute left-2 top-1/2 -translate-y-1/2 text-amber-500 text-xs">
+          <label className="absolute left-2 top-1/2 -translate-y-1/2 text-amber-500 dark:text-amber-300 text-xs">
             {language === "ar" ? "النظام" : "System"}
           </label>
         </div>
@@ -150,7 +150,7 @@ export function SecretRoomAdminPanel() {
           <select
             value={selectedGrade}
             onChange={(e) => setSelectedGrade(e.target.value as GradeId)}
-            className="w-full px-4 py-2 border border-amber-200 rounded-lg focus:ring-2 focus:ring-amber-300 focus:outline-none bg-white text-amber-900 dark:text-gray-800"
+            className="w-full px-4 py-2 border border-amber-200 dark:border-amber-500/30 rounded-lg focus:ring-2 focus:ring-amber-300 focus:outline-none bg-white dark:bg-[#0B1530] text-amber-900 dark:text-gray-800"
           >
             {gradeOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -158,7 +158,7 @@ export function SecretRoomAdminPanel() {
               </option>
             ))}
           </select>
-          <label className="absolute left-2 top-1/2 -translate-y-1/2 text-amber-500 text-xs">
+          <label className="absolute left-2 top-1/2 -translate-y-1/2 text-amber-500 dark:text-amber-300 text-xs">
             {language === "ar" ? "الصف" : "Grade"}
           </label>
         </div>
@@ -177,8 +177,8 @@ export function SecretRoomAdminPanel() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
 
         {/* Password Setter */}
-        <div className="bg-white border border-amber-100/60 rounded-lg p-5 shadow-sm">
-          <h4 className="text-amber-900 font-semibold flex items-center gap-2 mb-4">
+        <div className="bg-white dark:bg-[#0B1530] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none">
+          <h4 className="text-amber-900 dark:text-amber-100 font-semibold flex items-center gap-2 mb-4">
             <Key className="w-4 h-4 text-amber-400" />
             {language === "ar" ? "تعيين كلمة مرور الوصول" : "Set Access Password"}
           </h4>
@@ -188,7 +188,7 @@ export function SecretRoomAdminPanel() {
               placeholder={language === "ar" ? "كلمة مرور جديدة" : "New password"}
               value={password}
               onChange={e => setPassword(e.target.value)}
-              className="flex-1 px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
+              className="flex-1 px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none"
             />
             <button
               onClick={handleUpdatePassword}
@@ -201,8 +201,8 @@ export function SecretRoomAdminPanel() {
         </div>
 
         {/* Code Generator */}
-        <div className="bg-white border border-amber-100/60 rounded-lg p-5 shadow-sm">
-          <h4 className="text-amber-900 font-semibold flex items-center gap-2 mb-4">
+        <div className="bg-white dark:bg-[#0B1530] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none">
+          <h4 className="text-amber-900 dark:text-amber-100 font-semibold flex items-center gap-2 mb-4">
             <Plus className="w-4 h-4 text-amber-400" />
             {language === "ar" ? "إنشاء رموز وصول ديناميكية" : "Generate Dynamic Access Codes"}
           </h4>
@@ -213,7 +213,7 @@ export function SecretRoomAdminPanel() {
               max="100"
               value={codesCount}
               onChange={e => setCodesCount(parseInt(e.target.value) || 1)}
-              className="w-24 px-3 py-2 bg-gray-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-300 focus:outline-none"
+              className="w-24 px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none"
             />
             <button
               onClick={handleGenerateCodes}
@@ -228,15 +228,15 @@ export function SecretRoomAdminPanel() {
 
       {/* Codes Log Table */}
       <div className="grid col-start-1 col-end-2">
-        <h4 className="text-amber-900 font-semibold mb-4 border-b border-amber-200/50 pb-2">{language === "ar" ? "سجل الرموز - " : "Codes Log - "}{currentGradeLabels.title}</h4>
+        <h4 className="text-amber-900 dark:text-amber-100 font-semibold mb-4 border-b border-amber-200/50 pb-2">{language === "ar" ? "سجل الرموز - " : "Codes Log - "}{currentGradeLabels.title}</h4>
         
         {loading && codes.length === 0 ? (
-          <p className="text-amber-500 text-center py-4">{language === "ar" ? "جارٍ التحميل..." : "Loading..."}</p>
+          <p className="text-amber-500 dark:text-amber-300 text-center py-4">{language === "ar" ? "جارٍ التحميل..." : "Loading..."}</p>
         ) : codes.length === 0 ? (
-          <p className="text-amber-500 text-center py-4 rounded-lg border border-amber-200/50">{language === "ar" ? "لا توجد رموز مولدة لهذه السنة الدراسية" : "No codes generated for this academic year"}</p>
+          <p className="text-amber-500 dark:text-amber-300 text-center py-4 rounded-lg border border-amber-200/50">{language === "ar" ? "لا توجد رموز مولدة لهذه السنة الدراسية" : "No codes generated for this academic year"}</p>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-amber-200/60">
-            <table className="w-full text-left text-amber-900">
+            <table className="w-full text-left text-amber-900 dark:text-amber-100">
               <thead className="border-b border-amber-200/50">
                 <tr>
                   <th className="p-3 font-medium text-left">{language === "ar" ? "الرمز" : "Code"}</th>
@@ -247,28 +247,28 @@ export function SecretRoomAdminPanel() {
                   <th className="p-3 font-medium text-center">{language === "ar" ? "إجراءات" : "Actions"}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-amber-200/50 bg-white">
+              <tbody className="divide-y divide-amber-200/50 bg-white dark:bg-[#0B1530]">
                 {codes.map(code => {
                   const student = code.used_by_student_id ? studentNames.get(code.used_by_student_id) : null;
                   const studentLabel = student?.display_name || student?.email || code.used_by_student_id || '-';
                   return (
-                    <tr key={code.id} className="hover:bg-amber-50 transition-colors">
-                      <td className="p-3 text-amber-800 font-mono">{code.code}</td>
+                    <tr key={code.id} className="hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-colors">
+                      <td className="p-3 text-amber-800 dark:text-amber-200 font-mono">{code.code}</td>
                       <td className="p-3">
                         {code.is_used ? (
-                          <span className="px-2 py-1 bg-amber-100 text-amber-800 rounded text-xs">{language === "ar" ? "مستخدم" : "Used"}</span>
+                          <span className="px-2 py-1 bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 rounded text-xs">{language === "ar" ? "مستخدم" : "Used"}</span>
                         ) : (
                           <span className="px-2 py-1 bg-emerald-100 text-emerald-800 rounded text-xs">{language === "ar" ? "نشط" : "Active"}</span>
                         )}
                       </td>
-                      <td className="p-3 text-amber-600 text-xs max-w-[150px] truncate" title={studentLabel}>
+                      <td className="p-3 text-amber-600 dark:text-amber-300 text-xs max-w-[150px] truncate" title={studentLabel}>
                         {studentLabel}
                       </td>
-                      <td className="p-3 text-amber-500">
+                      <td className="p-3 text-amber-500 dark:text-amber-300">
                         {code.used_at ? new Date(code.used_at).toLocaleString() : '-'}
                       </td>
                       <td className="p-3 text-center">
-                        <button onClick={() => copyToClipboard(code.code)} className="text-amber-400 hover:text-amber-600 transition">
+                        <button onClick={() => copyToClipboard(code.code)} className="text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition">
                           <Copy className="w-4 h-4 mx-auto" />
                         </button>
                       </td>

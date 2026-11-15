@@ -9,7 +9,7 @@ export const DevRoleToggle = () => {
   const colorMap = {
     real: "bg-slate-700 text-slate-300 border-slate-500",
     admin: "bg-violet-600 text-white border-violet-400",
-    student: "bg-amber-500 text-slate-900 border-amber-300",
+    student: "bg-amber-500 text-slate-900 dark:text-slate-100 border-amber-300 dark:border-amber-500/40",
   };
   const labelMap = {
     real: `🏛️ Real (${isAdmin ? "Admin" : "Student"})`,
@@ -19,7 +19,7 @@ export const DevRoleToggle = () => {
 
   return (
     <div className="fixed bottom-6 right-6 z-[99998] flex flex-col items-end gap-2">
-      <div className="bg-slate-900/90 backdrop-blur border border-slate-700 rounded-xl px-3 py-1.5 text-[10px] text-slate-400 font-mono shadow-lg">
+      <div className="bg-slate-900/90 backdrop-blur border border-slate-700 rounded-xl px-3 py-1.5 text-[10px] text-slate-400 dark:text-slate-500 font-mono shadow-lg dark:shadow-none">
         DEV ROLE TOGGLE
       </div>
       <button

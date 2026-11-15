@@ -443,9 +443,9 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
     return (
       <div className="flex items-center justify-center py-12 gap-3">
         <div className="relative">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-purple-200 border-t-purple-600" />
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-200 dark:border-blue-400/30 border-t-blue-600" />
         </div>
-        <span className="text-sm text-slate-500">Loading courses...</span>
+        <span className="text-sm text-slate-500 dark:text-slate-400">Loading courses...</span>
       </div>
     );
   }
@@ -464,12 +464,12 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
       <div className="space-y-6">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 flex items-center justify-center">
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-800 leading-tight">Courses</h2>
-              <p className="text-sm text-slate-400 mt-0.5">Manage your courses and generate access codes</p>
+              <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 leading-tight">Courses</h2>
+              <p className="text-sm text-slate-400 dark:text-slate-500 mt-0.5">Manage your courses and generate access codes</p>
             </div>
           </div>
           <div className="flex gap-2 items-center">
@@ -477,14 +477,14 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
               <>
                 <button
                   onClick={() => navigate('/admin/add-lesson')}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                   Add Lesson
                 </button>
                 <button
                   onClick={onCreateCourse}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-700 transition-all shadow-md shadow-purple-100"
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 text-white hover:from-indigo-600 hover:to-blue-700 transition-all shadow-md dark:shadow-none shadow-blue-100"
                 >
                   <Plus className="w-4 h-4" />
                   New Course
@@ -495,12 +495,12 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
         </div>
 
         {courses.length === 0 ? (
-          <div className="text-center py-16 bg-slate-50/40 border border-slate-100 rounded-2xl">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center">
-              <GraduationCap className="w-8 h-8 text-purple-400" />
+          <div className="text-center py-16 bg-slate-50/40 dark:bg-white/[0.04] border border-slate-100 dark:border-white/10 rounded-2xl">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-400/25 flex items-center justify-center">
+              <GraduationCap className="w-8 h-8 text-blue-400" />
             </div>
-            <h3 className="text-xl font-semibold text-slate-700 mb-2">No Courses Yet</h3>
-            <p className="text-slate-400 mb-6">Create your first course to get started</p>
+            <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-200 mb-2">No Courses Yet</h3>
+            <p className="text-slate-400 dark:text-slate-500 mb-6">Create your first course to get started</p>
             {canManageCourses && (
               <Button onClick={onCreateCourse} className="text-base px-6 py-3">
                 <Plus className="w-5 h-5 mr-2" />
@@ -536,7 +536,7 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-sm text-gray-400">
+                    <div className="flex items-center justify-between text-sm text-gray-400 dark:text-gray-500">
                       <span>By: {course.instructor_name}</span>
                       <span className="flex items-center gap-1">
                         <Users className="w-3.5 h-3.5" />
@@ -588,39 +588,39 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
       {/* ========== BATCH GENERATION MODAL ========== */}
       {showGenerateModal && generateCourse && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200">
+          <div className="bg-white dark:bg-[#0B1530] rounded-2xl shadow-2xl dark:shadow-none max-w-lg w-full border border-slate-200 dark:border-white/10">
             <div className="p-6">
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-sm">
+                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-sm dark:shadow-none">
                     <Key className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-extrabold text-slate-900">Generate Access Codes</h3>
-                    <p className="text-xs font-bold text-amber-600">{generateCourse.title}</p>
+                    <h3 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">Generate Access Codes</h3>
+                    <p className="text-xs font-bold text-amber-600 dark:text-amber-300">{generateCourse.title}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowGenerateModal(false)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-all duration-200"
+                  className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.07] transition-all duration-200"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="h-px bg-slate-200 mb-4" />
+              <div className="h-px bg-slate-200 dark:bg-white/[0.10] mb-4" />
 
               {generatedCodes.length === 0 ? (
                 /* Generation Form */
                 <div className="space-y-4">
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-slate-600 dark:text-slate-400">
                     Generate batch access codes for this course. Each code can be redeemed once by a student.
                   </p>
 
                   {/* Quantity */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Number of Codes</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-2">Number of Codes</label>
                     <div className="flex items-center gap-3">
                       {[5, 10, 25, 50].map((qty) => (
                         <button
@@ -645,22 +645,22 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                         const v = parseInt(e.target.value);
                         if (v >= 1 && v <= 500) setGenerateQuantity(v);
                       }}
-                      className="w-full mt-2 p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 text-sm text-center font-mono placeholder-slate-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all"
+                      className="w-full mt-2 p-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-300 dark:border-white/15 rounded-lg text-slate-900 dark:text-slate-100 text-sm text-center font-mono placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40 focus:border-amber-500 outline-none transition-all"
                     />
                   </div>
 
                   {/* Expiration Date */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-2">
                       <Calendar className="w-4 h-4 inline mr-1.5" />
-                      Expiration Date <span className="text-slate-400 font-normal normal-case">(optional)</span>
+                      Expiration Date <span className="text-slate-400 dark:text-slate-500 font-normal normal-case">(optional)</span>
                     </label>
                     <input
                       type="date"
                       value={generateExpiry}
                       onChange={(e) => setGenerateExpiry(e.target.value)}
                       min={new Date().toISOString().split("T")[0]}
-                      className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 text-sm placeholder-slate-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all"
+                      className="w-full p-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-300 dark:border-white/15 rounded-lg text-slate-900 dark:text-slate-100 text-sm placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40 focus:border-amber-500 outline-none transition-all"
                     />
                   </div>
 
@@ -668,7 +668,7 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                   <button
                     onClick={handleGenerateCodes}
                     disabled={generating || generateQuantity < 1}
-                    className="w-full py-3 rounded-2xl text-sm font-black flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-md transition-all duration-200 disabled:opacity-50"
+                    className="w-full py-3 rounded-2xl text-sm font-black flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-md dark:shadow-none transition-all duration-200 disabled:opacity-50"
                   >
                     {generating ? (
                       <>
@@ -694,14 +694,14 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                     <div className="flex gap-2 mb-3">
                       <button
                         onClick={copyAllCodes}
-                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-all shadow-sm"
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-all shadow-sm dark:shadow-none"
                       >
                         {copyAllCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         {copyAllCopied ? "Copied!" : "Copy All"}
                       </button>
                       <button
                         onClick={exportCodesCSV}
-                        className="flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-lg bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition-all"
+                        className="flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-lg bg-slate-100 dark:bg-white/[0.07] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/[0.10] transition-all"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Export CSV
@@ -713,9 +713,9 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                       {generatedCodes.map((c, i) => (
                         <div
                           key={c.id}
-                          className="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-3 py-2"
+                          className="flex items-center justify-between bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 rounded-lg px-3 py-2"
                         >
-                          <code className="text-sm font-mono font-bold text-slate-900 tracking-wider">{c.code}</code>
+                          <code className="text-sm font-mono font-bold text-slate-900 dark:text-slate-100 tracking-wider">{c.code}</code>
                           <button
                             onClick={() => copyCode(c.code, i)}
                             className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
@@ -731,13 +731,13 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                   <div className="flex gap-2">
                     <button
                       onClick={() => { setGeneratedCodes([]); setCopiedIndex(null); setCopyAllCopied(false); }}
-                      className="flex-1 py-2.5 rounded-lg text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm transition-all"
+                      className="flex-1 py-2.5 rounded-lg text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm dark:shadow-none transition-all"
                     >
                       Generate More
                     </button>
                     <button
                       onClick={() => setShowGenerateModal(false)}
-                      className="flex-1 py-2.5 rounded-lg text-sm font-bold bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition-all"
+                      className="flex-1 py-2.5 rounded-lg text-sm font-bold bg-slate-100 dark:bg-white/[0.07] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/[0.10] transition-all"
                     >
                       Done
                     </button>
@@ -752,34 +752,34 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
       {/* ========== CODES MANAGEMENT MODAL ========== */}
       {showManageModal && manageCourse && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full border border-slate-200 max-h-[85vh] flex flex-col">
+          <div className="bg-white dark:bg-[#0B1530] rounded-2xl shadow-2xl dark:shadow-none max-w-3xl w-full border border-slate-200 dark:border-white/10 max-h-[85vh] flex flex-col">
             <div className="p-6 pb-0">
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center shadow-sm">
+                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center shadow-sm dark:shadow-none">
                     <Hash className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-extrabold text-slate-900">Access Codes</h3>
-                    <p className="text-xs font-bold text-amber-600">{manageCourse.title}</p>
+                    <h3 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">Access Codes</h3>
+                    <p className="text-xs font-bold text-amber-600 dark:text-amber-300">{manageCourse.title}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowManageModal(false)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-all duration-200"
+                  className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.07] transition-all duration-200"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="h-px bg-slate-200 mb-4" />
+              <div className="h-px bg-slate-200 dark:bg-white/[0.10] mb-4" />
 
               {/* Stats */}
               <div className="flex gap-3 mb-4">
-                <div className="flex-1 bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
-                  <p className="text-2xl font-extrabold text-slate-900">{accessCodes.length}</p>
-                  <p className="text-xs font-medium text-slate-500">Total Codes</p>
+                <div className="flex-1 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 rounded-xl p-3 text-center">
+                  <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">{accessCodes.length}</p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Codes</p>
                 </div>
                 <div className="flex-1 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
                   <p className="text-2xl font-extrabold text-emerald-700">{availableCount}</p>
@@ -794,19 +794,19 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
               {/* Search + Export */}
               <div className="flex gap-2 mb-4">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
                   <input
                     type="text"
                     value={codesSearch}
                     onChange={(e) => setCodesSearch(e.target.value)}
                     placeholder="Search by code, email, or name..."
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 text-sm placeholder-slate-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all"
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-300 dark:border-white/15 rounded-lg text-slate-900 dark:text-slate-100 text-sm placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40 focus:border-amber-500 outline-none transition-all"
                   />
                 </div>
                 <button
                   onClick={exportManageCSV}
                   disabled={filteredCodes.length === 0}
-                  className="flex items-center gap-2 px-3 py-2 text-xs font-bold rounded-lg bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition-all disabled:opacity-40"
+                  className="flex items-center gap-2 px-3 py-2 text-xs font-bold rounded-lg bg-slate-100 dark:bg-white/[0.07] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/[0.10] transition-all disabled:opacity-40"
                 >
                   <Download className="w-3.5 h-3.5" />
                   CSV
@@ -818,20 +818,20 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
             <div className="flex-1 overflow-y-auto px-6 pb-6 scrollbar-thin">
               {loadingCodes ? (
                 <div className="flex items-center justify-center py-12 gap-3">
-                  <div className="animate-spin rounded-full h-6 w-6 border-2 border-amber-300 border-t-amber-600" />
-                  <span className="text-sm text-slate-500">Loading codes...</span>
+                  <div className="animate-spin rounded-full h-6 w-6 border-2 border-amber-300 dark:border-amber-500/40 border-t-amber-600" />
+                  <span className="text-sm text-slate-500 dark:text-slate-400">Loading codes...</span>
                 </div>
               ) : filteredCodes.length === 0 ? (
                 <div className="text-center py-12">
                   <Hash className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-                  <p className="text-slate-500 text-sm">
+                  <p className="text-slate-500 dark:text-slate-400 text-sm">
                     {accessCodes.length === 0 ? "No access codes generated yet." : "No codes match your search."}
                   </p>
                 </div>
               ) : (
                 <div className="space-y-2">
                   {/* Table Header */}
-                  <div className="grid grid-cols-12 gap-2 px-3 py-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <div className="grid grid-cols-12 gap-2 px-3 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                     <div className="col-span-2">Code</div>
                     <div className="col-span-1">Status</div>
                     <div className="col-span-2">Redeemed By</div>
@@ -844,11 +844,11 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                   {filteredCodes.map((codeRecord, i) => (
                     <div
                       key={codeRecord.id}
-                      className="grid grid-cols-12 gap-2 items-center px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 hover:border-slate-300 transition-all"
+                      className="grid grid-cols-12 gap-2 items-center px-3 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/15 transition-all"
                     >
                       {/* Code */}
                       <div className="col-span-2">
-                        <code className="text-xs font-mono font-bold text-slate-900 tracking-wider">
+                        <code className="text-xs font-mono font-bold text-slate-900 dark:text-slate-100 tracking-wider">
                           {codeRecord.code}
                         </code>
                       </div>
@@ -872,22 +872,22 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                       <div className="col-span-2">
                         {codeRecord.is_used ? (
                           <div>
-                            <p className="text-xs text-slate-900 font-bold truncate">
+                            <p className="text-xs text-slate-900 dark:text-slate-100 font-bold truncate">
                               {codeRecord.redeemer_name || "Unknown"}
                             </p>
-                            <p className="text-[10px] text-slate-500 truncate">
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                               {codeRecord.used_by_email || "—"}
                             </p>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400">—</span>
+                          <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
                         )}
                       </div>
 
                       {/* Redeemed At */}
                       <div className="col-span-2">
                         {codeRecord.used_at ? (
-                          <span className="text-xs text-slate-600">
+                          <span className="text-xs text-slate-600 dark:text-slate-400">
                             {new Date(codeRecord.used_at).toLocaleDateString("en-US", {
                               month: "short",
                               day: "numeric",
@@ -901,7 +901,7 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                             })}
                           </span>
                         ) : (
-                          <span className="text-xs text-slate-400">—</span>
+                          <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
                         )}
                       </div>
 
@@ -909,15 +909,15 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                       <div className="col-span-2">
                         {codeRecord.created_by_name || codeRecord.created_by_email ? (
                           <div>
-                            <p className="text-xs text-slate-900 font-bold truncate">
+                            <p className="text-xs text-slate-900 dark:text-slate-100 font-bold truncate">
                               {codeRecord.created_by_name || "Admin"}
                             </p>
-                            <p className="text-[10px] text-slate-500 truncate">
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                               {codeRecord.created_by_email || "—"}
                             </p>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400">—</span>
+                          <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
                         )}
                       </div>
 
@@ -925,7 +925,7 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                       <div className="col-span-1 flex justify-end">
                         <button
                           onClick={() => copyManageCode(codeRecord.code, i)}
-                          className="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-all"
+                          className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 rounded-lg transition-all"
                           title="Copy code"
                         >
                           {copiedIndex === i ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}

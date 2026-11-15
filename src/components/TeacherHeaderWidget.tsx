@@ -96,7 +96,7 @@ export function TeacherIdentityCard({ data }: { data: TeacherHeaderData }) {
     <>
       <Link
         to="/teacher"
-        className="flex items-center gap-2 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        className="flex items-center gap-2 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:focus-visible:ring-amber-400/40"
       >
         <TeacherAvatar photo={data.photo} name={data.name} size="lg" />
         <span className="min-w-0">
@@ -179,12 +179,12 @@ export function TeacherHeaderWidget() {
       <div
         role="group"
         aria-label={t('teacher.widgetAria')}
-        className="flex items-center gap-1.5 rounded-full border border-border bg-card/80 backdrop-blur px-1.5 py-1 shadow-sm"
+        className="flex items-center gap-1.5 rounded-full border border-border bg-card/80 backdrop-blur px-1.5 py-1 shadow-sm dark:shadow-none"
       >
         <Link
           to="/teacher"
           aria-label={t('teacher.openProfile')}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:focus-visible:ring-amber-400/40"
         >
           <TeacherAvatar photo={data.photo} name={data.name} />
         </Link>
@@ -232,7 +232,7 @@ export function TeacherHeaderWidgetDrawer({ onNavigate }: { onNavigate?: () => v
 
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
-      <Link to="/teacher" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+      <Link to="/teacher" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:focus-visible:ring-amber-400/40">
         <TeacherAvatar photo={data.photo} name={data.name} size="lg" />
         <span className="min-w-0">
           <span className="flex items-center gap-1.5">

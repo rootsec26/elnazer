@@ -20,7 +20,7 @@
       (function () {
         try {
           var stored = localStorage.getItem("platform_theme");
-          var choice = stored === "dark" || stored === "system" ? stored : "light";
+          var choice = stored === "light" || stored === "dark" || stored === "system" ? stored : "dark";
           var isDark =
             choice === "dark" ||
             (choice === "system" &&
@@ -29,7 +29,7 @@
             document.documentElement.classList.add("dark");
           }
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", isDark ? "#171310" : "#FAF8F5");
+          if (meta) meta.setAttribute("content", isDark ? "#050B1A" : "#FAF8F5");
         } catch (e) {
           /* localStorage unavailable — keep light default */
         }
