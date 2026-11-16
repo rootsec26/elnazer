@@ -71,19 +71,7 @@ DROP TRIGGER IF EXISTS trg_protect_profile_privileged ON public.profiles$mig$;
   EXECUTE $mig$CREATE TRIGGER trg_protect_profile_privileged
     BEFORE INSERT OR UPDATE ON public.profiles
     FOR EACH ROW EXECUTE FUNCTION public.protect_profile_privileged_columns()$mig$;
-  EXECUTE $mig$-- =====================================================================
--- Manual verification:
---   -- student UPDATE profiles SET points=9999 WHERE id=auth.uid() → ERROR
---   -- student UPDATE profiles SET display_name='X' → OK
---   -- gamification RPC awarding points → OK (runs as postgres)
--- =====================================================================
-
--- =====================================================================
--- ROLLBACK
--- =====================================================================
--- Restore previous version of protect_profile_privileged_columns()
--- (only role + is_banned frozen) from the earlier migration that
--- created it; trigger name may differ — check pg_trigger.$mig$;
+  
 
   -- ===== probes =====
   BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
