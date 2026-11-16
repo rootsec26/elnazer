@@ -167,3 +167,17 @@ android.keystore
 alnazir.keystore
 *.apk.idsig
 *.ap_
+
+# Agent/tooling artifacts (local only, not for the repo)
+.opencode/
+.planning/
+_cleanup_quarantine/
+
+# Stray local artifacts
+nul
+temp.json
+arena.txt
+type.txt
+typechk.txt
+tsc_*.txt
+src_backup*
