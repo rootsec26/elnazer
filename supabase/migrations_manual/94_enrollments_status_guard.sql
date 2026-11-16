@@ -1,51 +1,62 @@
 -- =====================================================================
 -- Migration 94: Enrollments status guard (BEFORE INSERT OR UPDATE trigger)
 --
--- Problem: INSERT/UPDATE RLS policies only check `auth.uid() = student_id`
--- with NO restriction on `status`. A student could POST directly to
+-- Problem: INSERT RLS policies only check `auth.uid() = student_id` with
+-- NO restriction on `status`. A student could POST directly to
 -- /rest/v1/enrollments with status='active' and get paid content for free.
+-- (UPDATE is already admin/instructor-only via RLS, but we guard it too.)
 --
 -- Why a trigger instead of RESTRICTIVE policies:
---   * Policies cannot compare OLD vs NEW on UPDATE, so "status must not
---     change" is impossible to express in WITH CHECK alone.
---   * A trigger sees both rows and can enforce immutability precisely.
+--   * WITH CHECK cannot compare OLD vs NEW on UPDATE, so "status must not
+--     change" is inexpressible in a policy.
+--   * The trigger sees both rows and enforces immutability precisely.
 --
--- Who is "privileged" (bypasses the guard):
---   * Database roles that own/run SECURITY DEFINER functions
---     (current_user = postgres / service_role / supabase_admin) — this
---     covers redeem_course_access_code, review_payment_request,
---     admin_enroll_student, admin_unenroll_student (all owned by postgres).
---   * Admins via JWT: public.is_admin(auth.uid()) — covers the admin
---     dashboard's direct status updates (EnrollmentsTab.tsx).
---   * The course instructor (courses.instructor_id = auth.uid()) — matches
---     the existing RLS UPDATE policy for instructors.
+-- SECURITY INVOKER (not DEFINER) — deliberate:
+--   current_user inside the trigger reflects the *effective* role:
+--     - direct client call        -> 'authenticated' / 'anon'  => guarded
+--     - service_role key call     -> 'service_role'           => bypass
+--     - SECURITY DEFINER RPC run  -> function OWNER ('postgres') => bypass
+--   A SECURITY DEFINER trigger would make current_user ALWAYS 'postgres'
+--   and silently disable the guard for everyone — that was the bug in the
+--   first draft of this migration.
 --
--- Everyone else (students / anon):
---   * INSERT: status must be 'pending' (the column default anyway).
---   * UPDATE: status, student_id and course_id must be unchanged.
+-- Verified bypass paths (all SECURITY DEFINER owned by postgres, so
+-- current_user = 'postgres' inside the trigger):
+--   redeem_course_access_code, review_payment_request,
+--   admin_enroll_student, admin_unenroll_student.
+--
+-- Admin via JWT: public.is_admin(auth.uid()) — same check the existing
+-- RLS policies use (is_admin is itself SECURITY DEFINER, so it reads
+-- admins regardless of RLS).
+--
+-- Columns: id, student_id, course_id, status, payment_screenshot_url,
+-- created_at, updated_at. For non-privileged UPDATE we freeze
+-- status / student_id / course_id / payment_screenshot_url.
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION public.enrollments_guard()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path = pg_catalog, public
 AS $$
 BEGIN
-    -- 1. Privileged DB contexts: SECURITY DEFINER functions execute with
-    --    current_user = function owner (postgres), and service_role keys
-    --    bypass RLS legitimately.
+    -- 1. Privileged DB contexts:
+    --    current_user is the effective role. SECURITY DEFINER functions
+    --    (owner postgres) and the service_role key land here.
     IF current_user IN ('postgres', 'service_role', 'supabase_admin', 'supabase_auth_admin') THEN
         RETURN NEW;
     END IF;
 
-    -- 2. Admins (JWT) — full control, same as existing admin RLS policies.
-    IF public.is_admin(auth.uid()) THEN
+    -- 2. Admins (JWT) — same as existing admin RLS policies.
+    IF auth.uid() IS NOT NULL AND public.is_admin(auth.uid()) THEN
         RETURN NEW;
     END IF;
 
-    -- 3. Course instructor — may update their own course's enrollments.
+    -- 3. Course instructor — may update their own course's enrollments
+    --    (mirrors the existing UPDATE RLS policy).
     IF TG_OP = 'UPDATE'
+       AND auth.uid() IS NOT NULL
        AND EXISTS (
            SELECT 1 FROM public.courses c
            WHERE c.id = OLD.course_id
@@ -57,7 +68,7 @@ BEGIN
     -- 4. Everyone else (students, anon):
     IF TG_OP = 'INSERT' THEN
         -- Only 'pending' rows may be created directly. Anything else
-        -- ('active', 'approved', etc.) must go through an RPC/admin path.
+        -- ('active', 'approved', ...) must go through an RPC/admin path.
         IF COALESCE(NEW.status, 'pending') <> 'pending' THEN
             RAISE EXCEPTION 'enrollments: direct insert with status % is not allowed', NEW.status
                 USING ERRCODE = '42501';
@@ -71,14 +82,12 @@ BEGIN
     END IF;
 
     IF TG_OP = 'UPDATE' THEN
-        -- Status and ownership columns are immutable for non-privileged roles.
-        IF NEW.status IS DISTINCT FROM OLD.status THEN
-            RAISE EXCEPTION 'enrollments: status changes require admin or an approved flow'
-                USING ERRCODE = '42501';
-        END IF;
-        IF NEW.student_id IS DISTINCT FROM OLD.student_id
-           OR NEW.course_id IS DISTINCT FROM OLD.course_id THEN
-            RAISE EXCEPTION 'enrollments: student_id/course_id are immutable'
+        -- Freeze status + ownership + payment proof for non-privileged roles.
+        IF NEW.status IS DISTINCT FROM OLD.status
+           OR NEW.student_id IS DISTINCT FROM OLD.student_id
+           OR NEW.course_id IS DISTINCT FROM OLD.course_id
+           OR NEW.payment_screenshot_url IS DISTINCT FROM OLD.payment_screenshot_url THEN
+            RAISE EXCEPTION 'enrollments: status/student/course/payment fields require admin or an approved flow'
                 USING ERRCODE = '42501';
         END IF;
         RETURN NEW;
@@ -107,7 +116,8 @@ CREATE TRIGGER enrollments_guard_trg
 --    INSERT INTO public.enrollments (student_id, course_id, status)
 --    VALUES ('<student-uuid>', '<course-uuid>', 'pending');
 --
--- 3) Student tries pending -> active (should FAIL):
+-- 3) Student tries pending -> active (should FAIL — also blocked by RLS
+--    since no student UPDATE policy exists; trigger is defence in depth):
 --    UPDATE public.enrollments SET status='active'
 --    WHERE student_id='<student-uuid>' AND course_id='<course-uuid>';
 --
@@ -117,6 +127,7 @@ CREATE TRIGGER enrollments_guard_trg
 --
 -- 5) RPC path still works (run as the student JWT):
 --    SELECT public.redeem_course_access_code('<valid-code>', '<course-uuid>');
+--    -- internally runs as postgres -> trigger bypass -> 'active' insert OK
 -- =====================================================================
 
 -- =====================================================================
