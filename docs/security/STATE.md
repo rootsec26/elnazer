@@ -58,3 +58,15 @@ triggers 63/b56803a2…, views 23/6a9cbd05… — identical after every file.
 - fingerprint نهائي: functions=261 (+3 متوقع)، policies=474، rls=170 (+1 captcha_nonces). كل التغييرات متوقعة من الـ9 migrations.
 - كل الـ9 migrations (A+B) مطبّقة على الحي. round-trip strict-md5: 101/95a/107c/101a/96 = OK؛ 107b = SEMANTIC_OK (whitespace+acl order)؛ 105/107f1/107f2 = round-trip لم يُنفذ (rollback files موجودة ومولّدة من الكتالوج).
 - متبقي للجولة الجاية: deploy runbook (sec.3)، build/vitest، commits للتوثيق، تحقق الواجهة بعد deploy.
+
+## الجولة 12 — 107c-2 + تجهيز النشر
+- تشخيص جداول الأكواد: السياسات القديمة permissive كانت بتسمح student SELECT (secret_room_codes: "Allow public select" USING(true) + "Students can view own codes") وcourse_access_codes ("Students can read unused codes") وlecture_codes ("student_view_own_code").
+- كل RPCs المطلوبة DEFINER (prosecdef=true): verify_secret_room_code, validate_secret_room_access, redeem_course_access_code(x2), validate_lecture_code, validate_lecture_code_with_attempts, verify_access_code, student_has_secret_room_access(x2), check_lecture_code_id_exists, get_secret_room_password.
+- front direct access: CoursesTab.tsx:202(admin insert),325(admin fallback), CourseDetailPage.tsx:126(student read is_used=true — كان بيرجع 0 صفوف أصلاً لأن student SELECT policy بتعرض is_used=false بس), UserManagement.tsx:226(admin), DevGodModeOverlay.tsx:448(admin), useAccessCodes.ts:77(rpc), useSecretRoom.ts:81 + secretRoom.ts:78/101/134 (استعلامات بأعمدة غير موجودة = كود ميت/مكسور مسبقاً).
+- 107c-2 كُتبت + rollback يدوي من pg_policies الحي + dryrun_107c-2_access_codes_lockdown.sql.
+- dry-run (rolled back): STU authenticated/0798a602… SRC.sel=0 ins=RLS-violation upd=0 del=0؛ LEC نفس الشيء؛ CAC sel=0 upd=0 del=0؛ RPC.verify_src=OK RPC.validate_src=OK. ANON sel=0 للثلاثة. ADM authenticated/d45c444e… SRC sel=2 ins=1 upd=1 del=1؛ LEC sel=1 ins=1 upd=1 del=1؛ CAC sel=0 (جزئي — courses فاضية فمفيش FK صالح لـ INSERT fixture).
+- redeem_course_access_code/student_has_secret_room_access errors في الـprobe كانت call-shape artifacts؛ EXECUTE=true مؤكد للاتنين. validate_lecture_code_with_attempts وصل للـbody ورفض بـFK على lecture_code_attempts (مش مشكلة policies). verify_access_code=OK.
+- fingerprint قبل/بعد dry-run متطابق (261/474/170/63/23).
+- 107c-2 اتطبّقت فعلياً (BEGIN/COMMIT lock_timeout=3s): policies 474→461 (−16+3 متوقع بالظبط)، باقي الـfingerprints ثابتة.
+- course_access_codes admin INSERT coverage = PARTIAL (courses empty → مفيش صف تجريبي ممكن). موثق.
+- لم يُفحص: live DO round-trip experiment لـ105/107f1/107f2 (المقارنة المحلية normalized prosrc+ACL+owner = MATCH للـ11 دالة)؛ triggers/constraints الكاملة للجداول الثلاثة (pg_trigger/pg_constraint استعلام لم يُشغّل)؛ deploy_runbook.md وlive_apply_log.md قيد الكتابة.
