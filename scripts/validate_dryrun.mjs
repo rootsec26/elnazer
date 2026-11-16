@@ -11,8 +11,13 @@ const BANNED = [
   [/\bsavepoint\b/i, 'SAVEPOINT'], [/\bbegin\s*;/i, 'BEGIN;'],
   [/concurrently/i, 'CONCURRENTLY'], [/alter\s+system/i, 'ALTER SYSTEM'],
   [/dblink|http_|pg_net|net\.http/i, 'network fn'],
-  [/auth\.users\s+(insert|update|delete)|delete\s+from\s+auth\.users/i, 'auth.users write'],
+  [/\b(insert\s+into|update|delete\s+from|truncate)\s+auth\.users\b|auth\.users\s+(insert|update|delete)/i, 'auth.users write'],
 ];
+// Files allowed to contain auth.users writes INSIDE the DO probe block
+// (rolled back by the final exception). Documented per user approval.
+const AUTH_USERS_WRITE_ALLOWED = new Set([
+  'dryrun_101a_content_write_lockdown.sql', // forged-metadata probe (sec.2 requirement)
+]);
 let allOk = true;
 for (const f of files) {
   const src = readFileSync(join(dir, f), 'utf8');
@@ -27,7 +32,9 @@ for (const f of files) {
   const raiseIdx = code.search(/RAISE\s+EXCEPTION\s+'DRY_RUN_ROLLBACK%'/);
   const endIdx = code.lastIndexOf('END $dryrun$');
   if (raiseIdx === -1 || endIdx === -1 || raiseIdx > endIdx) issues.push('RAISE not before final END');
-  for (const [re, label] of BANNED) if (re.test(code)) issues.push('banned: ' + label);
+  for (const [re, label] of BANNED) {
+    if (re.test(code) && !(label === 'auth.users write' && AUTH_USERS_WRITE_ALLOWED.has(f))) issues.push('banned: ' + label);
+  }
   // SET LOCAL ROLE must be followed by RESET ROLE before next DDL-ish stmt
   const roleSets = [...code.matchAll(/SET\s+LOCAL\s+ROLE/gi)];
   const resets = [...code.matchAll(/RESET\s+ROLE/gi)];

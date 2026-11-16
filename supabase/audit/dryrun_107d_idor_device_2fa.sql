@@ -262,26 +262,7 @@ END $$$mig$;
 --   ALTER FUNCTION public.<name>__internal(<args>) RENAME TO <name>;
 -- and re-GRANT EXECUTE to anon/authenticated as before.$mig$;
 
-  -- ===== probes =====
-  BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
-  BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
-  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
+  -- ===== privilege assertions (all __internal overloads) =====
   BEGIN IF has_function_privilege('anon','public.check_session_valid__internal(uuid, text)','EXECUTE')=false AND has_function_privilege('authenticated','public.check_session_valid__internal(uuid, text)','EXECUTE')=false AND has_function_privilege('public','public.check_session_valid__internal(uuid, text)','EXECUTE')=false THEN v_report:=v_report||'PRIV check_session_valid__internal PASS
 '; ELSE v_report:=v_report||'PRIV check_session_valid__internal FAIL
 '; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV check_session_valid__internal -> '||SQLERRM||E'
@@ -338,5 +319,18 @@ END $$$mig$;
 '; ELSE v_report:=v_report||'PRIV verify_5digit_code__internal FAIL
 '; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV verify_5digit_code__internal -> '||SQLERRM||E'
 '; END;
+  -- ===== role-aware probes =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('IDENTITY student cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN PERFORM public.check_session_valid('6393511e-d8ac-482d-b2aa-377da1f85852','probe-session'); v_report:=v_report||'D1 own check_session_valid no-forbidden PASS'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'D1 own -> '||SQLERRM||E'\n'; END;
+  BEGIN PERFORM public.check_session_valid('d45c444e-b60a-498e-a4c0-f35c270a1773','probe-session'); v_report:=v_report||'D2 other check_session_valid NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'D2 other denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN PERFORM public.logout_device('d45c444e-b60a-498e-a4c0-f35c270a1773','probe-session'); v_report:=v_report||'D3 other logout_device NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'D3 other denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN PERFORM public.enable_2fa('d45c444e-b60a-498e-a4c0-f35c270a1773'); v_report:=v_report||'D4 other enable_2fa NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'D4 other denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN PERFORM public.track_logout_and_check_ban('d45c444e-b60a-498e-a4c0-f35c270a1773','127.0.0.1','fp'); v_report:=v_report||'D5 other track_logout NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'D5 other denied PASS ('||SQLERRM||')'||E'\n'; END;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','d45c444e-b60a-498e-a4c0-f35c270a1773','role','authenticated')::text, true);
+  v_report := v_report || format('IDENTITY admin cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN PERFORM public.check_session_valid('6393511e-d8ac-482d-b2aa-377da1f85852','probe-session'); v_report:=v_report||'D6 admin check_session_valid-other PASS'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'D6 admin -> '||SQLERRM||E'\n'; END;
+  EXECUTE 'RESET ROLE';
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;

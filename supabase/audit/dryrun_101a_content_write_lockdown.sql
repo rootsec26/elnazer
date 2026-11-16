@@ -6,6 +6,20 @@ DECLARE
 BEGIN
   PERFORM set_config('lock_timeout','3s',true);
   PERFORM set_config('statement_timeout','30s',true);
+  -- ===== PRE probes: CURRENT live policies (before migration applies) =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','d45c444e-b60a-498e-a4c0-f35c270a1773','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('PRE-IDENTITY admin cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN INSERT INTO public.unit_files(unit_id,title,file_type,file_url) VALUES('00000000-0000-0000-0000-000000000000','pre-probe','notes','u'); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('PRE-A1 admin unit_files insert rows=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRE-A1 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.unit_videos(unit_id,title,video_url,video_type) VALUES('00000000-0000-0000-0000-000000000000','pre-probe','u','youtube'); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('PRE-A2 admin unit_videos insert rows=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRE-A2 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.news(title,content) VALUES('pre-probe','pre-probe'); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('PRE-A3 admin news insert rows=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRE-A3 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.unit_vocabulary(unit_id,word,meaning_arabic) SELECT unit_id,'pre','pre' FROM public.unit_vocabulary LIMIT 1; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('PRE-A4 admin vocab insert rows=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRE-A4 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.secret_room_codes(code) VALUES('PRE-ADM'); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('PRE-A5 admin secret_room insert rows=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRE-A5 -> '||SQLERRM||E'\n'; END;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  BEGIN INSERT INTO public.unit_files(unit_id,title,file_type,file_url) VALUES('00000000-0000-0000-0000-000000000000','pre-probe','notes','u'); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('PRE-S1 student unit_files insert rows=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRE-S1 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.news(title,content) VALUES('pre-probe','pre-probe'); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('PRE-S2 student news insert rows=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRE-S2 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.secret_room_codes(code) VALUES('PRE-STU'); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('PRE-S3 student secret_room insert rows=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRE-S3 -> '||SQLERRM||E'\n'; END;
+  EXECUTE 'RESET ROLE';
   EXECUTE $mig$-- =====================================================================
 -- Migration 101a: Content WRITE lockdown (safe to apply standalone)
 --
@@ -160,11 +174,50 @@ DROP POLICY IF EXISTS "Teachers can manage announcements" ON public.unit_announc
 -- CREATE POLICY "content_items_delete_auth" ON public.content_items FOR DELETE TO public USING (auth.uid() IS NOT NULL);
 -- CREATE POLICY "summaries_all" ON public.summaries FOR ALL TO authenticated USING (true) WITH CHECK (true);$mig$;
 
-  -- ===== probes =====
-  BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
-  BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
-  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
-  RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
+  -- forged teacher metadata (postgres context; rolled back with everything else)
+  UPDATE auth.users SET raw_user_meta_data = COALESCE(raw_user_meta_data,'{}'::jsonb) || '{"role":"teacher"}'::jsonb WHERE id='6393511e-d8ac-482d-b2aa-377da1f85852';
+  -- ===== POST probes: hardened policies =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','d45c444e-b60a-498e-a4c0-f35c270a1773','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('POST-IDENTITY admin cur=%s uid=%s
+', current_user, auth.uid());
+  BEGIN INSERT INTO public.unit_files(unit_id,title,file_type,file_url) VALUES('00000000-0000-0000-0000-000000000000','post-probe','notes','u'); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('A1 admin unit_files insert rows=%s %s
+',v_cnt,CASE WHEN v_cnt>0 THEN 'PASS' ELSE 'FAIL-NOROWS' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'A1 -> '||SQLERRM||E'
+'; END;
+  BEGIN UPDATE public.unit_files SET title='post-probe' WHERE id=(SELECT id FROM public.unit_files LIMIT 1); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('A2 admin unit_files update rows=%s %s
+',v_cnt,CASE WHEN v_cnt>0 THEN 'PASS' ELSE 'FAIL-NOROWS' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'A2 -> '||SQLERRM||E'
+'; END;
+  BEGIN DELETE FROM public.unit_files WHERE id=(SELECT id FROM public.unit_files LIMIT 1); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('A3 admin unit_files delete rows=%s %s
+',v_cnt,CASE WHEN v_cnt>0 THEN 'PASS' ELSE 'FAIL-NOROWS' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'A3 -> '||SQLERRM||E'
+'; END;
+  BEGIN INSERT INTO public.unit_videos(unit_id,title,video_url,video_type) VALUES('00000000-0000-0000-0000-000000000000','post-probe','u','youtube'); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('A4 admin unit_videos insert rows=%s %s
+',v_cnt,CASE WHEN v_cnt>0 THEN 'PASS' ELSE 'FAIL-NOROWS' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'A4 -> '||SQLERRM||E'
+'; END;
+  BEGIN UPDATE public.unit_videos SET title='post-probe' WHERE id=(SELECT id FROM public.unit_videos LIMIT 1); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('A5 admin unit_videos update rows=%s %s
+',v_cnt,CASE WHEN v_cnt>0 THEN 'PASS' ELSE 'FAIL-NOROWS' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'A5 -> '||SQLERRM||E'
+'; END;
+  BEGIN DELETE FROM public.unit_videos WHERE id=(SELECT id FROM public.unit_videos LIMIT 1); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('A6 admin unit_videos delete rows=%s %s
+',v_cnt,CASE WHEN v_cnt>0 THEN 'PASS' ELSE 'FAIL-NOROWS' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'A6 -> '||SQLERRM||E'
+'; END;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  v_report := v_report || format('POST-IDENTITY student cur=%s uid=%s (metadata role=teacher forged)
+', current_user, auth.uid());
+  BEGIN INSERT INTO public.unit_files(unit_id,title,file_type,file_url) VALUES('00000000-0000-0000-0000-000000000000','post-probe','notes','u'); v_report:=v_report||'S1 student unit_files insert NO-ERROR -> FAIL'||E'
+'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'S1 student unit_files denied PASS ('||SQLERRM||')'||E'
+'; END;
+  BEGIN UPDATE public.unit_files SET title='hacked' WHERE id=(SELECT id FROM public.unit_files LIMIT 1); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('S2 student unit_files update rows=%s %s
+',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'S2 -> '||SQLERRM||E'
+'; END;
+  BEGIN DELETE FROM public.unit_files WHERE id=(SELECT id FROM public.unit_files LIMIT 1); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('S3 student unit_files delete rows=%s %s
+',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'S3 -> '||SQLERRM||E'
+'; END;
+  BEGIN INSERT INTO public.unit_videos(unit_id,title,video_url,video_type) VALUES('00000000-0000-0000-0000-000000000000','post-probe','u','youtube'); v_report:=v_report||'S4 student unit_videos insert NO-ERROR -> FAIL'||E'
+'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'S4 student unit_videos denied PASS ('||SQLERRM||')'||E'
+'; END;
+  BEGIN UPDATE public.unit_videos SET title='hacked' WHERE id=(SELECT id FROM public.unit_videos LIMIT 1); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('S5 forged-teacher unit_videos update rows=%s %s
+',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'S5 -> '||SQLERRM||E'
+'; END;
+  EXECUTE 'RESET ROLE';
+  RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'
+' || v_report;
 END $dryrun$;

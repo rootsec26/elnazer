@@ -251,12 +251,19 @@ $function$$mig$;
 -- validate_lecture_code_with_attempts from pg_get_functiondef backup /
 -- earlier migrations; re-GRANT EXECUTE to anon if it was granted before.$mig$;
 
-  -- ===== probes =====
-  BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
-  BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
-  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  -- ===== role-aware probes =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('IDENTITY student cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN SELECT count(*) INTO v_cnt FROM public.student_bans WHERE student_id='d45c444e-b60a-498e-a4c0-f35c270a1773'; v_report:=v_report||format('L0 victim bans before=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'L0 -> '||SQLERRM||E'\n'; END;
+  BEGIN PERFORM * FROM public.validate_lecture_code('00000000-0000-0000-0000-000000000001','d45c444e-b60a-498e-a4c0-f35c270a1773','WRONG-CODE'); v_report:=v_report||'L1 student call victim-id NO-ERROR -> check bans next'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'L1 -> '||SQLERRM||E'\n'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM public.student_bans WHERE student_id='d45c444e-b60a-498e-a4c0-f35c270a1773'; v_report:=v_report||format('L2 victim bans after=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS (no IDOR ban)' ELSE 'FAIL-VIDOR' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'L2 -> '||SQLERRM||E'\n'; END;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','d45c444e-b60a-498e-a4c0-f35c270a1773','role','anon')::text, true);
+  EXECUTE 'SET LOCAL ROLE anon';
+  v_report := v_report || format('IDENTITY anon cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN PERFORM * FROM public.validate_lecture_code('00000000-0000-0000-0000-000000000001','6393511e-d8ac-482d-b2aa-377da1f85852','X'); v_report:=v_report||'L3 anon call -> unexpected success FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'L3 anon -> '||SQLERRM||E'\n'; END;
+  EXECUTE 'RESET ROLE';
+  PERFORM set_config('request.jwt.claims', '', true);
   BEGIN IF (has_function_privilege('anon','public.validate_lecture_code(uuid, uuid, text, text, text)','EXECUTE'))=false AND (has_function_privilege('authenticated','public.validate_lecture_code(uuid, uuid, text, text, text)','EXECUTE'))=true THEN v_report:=v_report||'PRIV public.validate_lecture_code PASS
 '; ELSE v_report:=v_report||'PRIV public.validate_lecture_code FAIL
 '; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV public.validate_lecture_code -> '||SQLERRM||E'

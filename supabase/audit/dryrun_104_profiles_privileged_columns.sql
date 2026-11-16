@@ -73,11 +73,24 @@ DROP TRIGGER IF EXISTS trg_protect_profile_privileged ON public.profiles$mig$;
     FOR EACH ROW EXECUTE FUNCTION public.protect_profile_privileged_columns()$mig$;
   
 
-  -- ===== probes =====
-  BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
-  BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
-  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  -- ===== role-aware probes =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('IDENTITY student cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN UPDATE public.profiles SET full_name='Probe Name', avatar_url='https://example.invalid/a.png' WHERE id=auth.uid(); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 student own full_name/avatar rows=%s %s\n',v_cnt,CASE WHEN v_cnt>0 THEN 'PASS' ELSE 'FAIL-NOROWS' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
+  BEGIN UPDATE public.profiles SET level=99 WHERE id=auth.uid(); v_report:=v_report||'P2 student level NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 level denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN UPDATE public.profiles SET device_count=9, streak_days=9, certificates='[]'::jsonb WHERE id=auth.uid(); v_report:=v_report||'P3 student device/streak/certs NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN UPDATE public.profiles SET role='admin' WHERE id=auth.uid(); v_report:=v_report||'P4 student role NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 role denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN UPDATE public.profiles SET points=999999 WHERE id=auth.uid(); v_report:=v_report||'P5 student points NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 points denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN UPDATE public.profiles SET is_banned=false WHERE id=auth.uid(); v_report:=v_report||'P6 student is_banned NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P6 is_banned denied PASS ('||SQLERRM||')'||E'\n'; END;
+  -- privileged writer path: DEFINER RPCs run as owner (postgres); simulate with RESET ROLE + admin claims
+  EXECUTE 'RESET ROLE';
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','d45c444e-b60a-498e-a4c0-f35c270a1773','role','authenticated')::text, true);
+  BEGIN UPDATE public.profiles SET role='admin', is_banned=false, points=123 WHERE id='6393511e-d8ac-482d-b2aa-377da1f85852'; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P7 server-path admin update rows=%s %s\n',v_cnt,CASE WHEN v_cnt>0 THEN 'PASS' ELSE 'FAIL-NOROWS' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P7 -> '||SQLERRM||E'\n'; END;
+  -- real DEFINER path as the student: track_device_and_check_switch must keep working
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  BEGIN SELECT count(*) INTO v_cnt FROM public.track_device_and_check_switch('6393511e-d8ac-482d-b2aa-377da1f85852','probe-fp','127.0.0.1'); v_report:=v_report||format('P8 track_device self rows=%s (guard passed if no forbidden)\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P8 track_device -> '||SQLERRM||E'\n'; END;
+  EXECUTE 'RESET ROLE';
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;

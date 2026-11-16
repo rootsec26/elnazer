@@ -147,19 +147,7 @@ END $$$mig$;
 -- For each function: DROP wrapper, ALTER ...__internal RENAME back,
 -- re-GRANT EXECUTE.$mig$;
 
-  -- ===== probes =====
-  BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
-  BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
-  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
-'; END;
+  -- ===== privilege assertions (all __internal overloads) =====
   BEGIN IF has_function_privilege('anon','public.add_video_note__internal(uuid, uuid, text, uuid, text, uuid, text, integer, text, text, text)','EXECUTE')=false AND has_function_privilege('authenticated','public.add_video_note__internal(uuid, uuid, text, uuid, text, uuid, text, integer, text, text, text)','EXECUTE')=false AND has_function_privilege('public','public.add_video_note__internal(uuid, uuid, text, uuid, text, uuid, text, integer, text, text, text)','EXECUTE')=false THEN v_report:=v_report||'PRIV add_video_note__internal PASS
 '; ELSE v_report:=v_report||'PRIV add_video_note__internal FAIL
 '; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV add_video_note__internal -> '||SQLERRM||E'
@@ -188,5 +176,17 @@ END $$$mig$;
 '; ELSE v_report:=v_report||'PRIV update_lecture_progress__internal FAIL
 '; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV update_lecture_progress__internal -> '||SQLERRM||E'
 '; END;
+  -- ===== role-aware probes =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('IDENTITY student cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN PERFORM public.toggle_note_pin('00000000-0000-0000-0000-000000000000','6393511e-d8ac-482d-b2aa-377da1f85852'); v_report:=v_report||'E1 own toggle_note_pin no-forbidden PASS'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'E1 own -> '||SQLERRM||E'\n'; END;
+  BEGIN PERFORM public.toggle_note_pin('00000000-0000-0000-0000-000000000000','d45c444e-b60a-498e-a4c0-f35c270a1773'); v_report:=v_report||'E2 other toggle_note_pin NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'E2 other denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN PERFORM public.record_glossary_search('d45c444e-b60a-498e-a4c0-f35c270a1773','00000000-0000-0000-0000-000000000000'); v_report:=v_report||'E3 other record_glossary NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'E3 other denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN PERFORM public.save_quiz_progress('00000000-0000-0000-0000-000000000000','d45c444e-b60a-498e-a4c0-f35c270a1773','{}'::jsonb,0,'{}'::integer[]); v_report:=v_report||'E4 other save_quiz_progress NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'E4 other denied PASS ('||SQLERRM||')'||E'\n'; END;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','d45c444e-b60a-498e-a4c0-f35c270a1773','role','authenticated')::text, true);
+  v_report := v_report || format('IDENTITY admin cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN PERFORM public.toggle_note_pin('00000000-0000-0000-0000-000000000000','6393511e-d8ac-482d-b2aa-377da1f85852'); v_report:=v_report||'E5 admin toggle_note_pin-other no-forbidden PASS'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'E5 admin -> '||SQLERRM||E'\n'; END;
+  EXECUTE 'RESET ROLE';
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;

@@ -287,5 +287,22 @@ $function$$mig$;
   BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='notify_all_active_students'; v_report:=v_report||format('OVL notify_all_active_students n=%s
 ',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL notify_all_active_students -> '||SQLERRM||E'
 '; END;
+  -- ===== role-aware probes =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('IDENTITY student cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN PERFORM public.create_notification('6393511e-d8ac-482d-b2aa-377da1f85852','probe','msg','custom'); v_report:=v_report||'N1 student self-notify PASS'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'N1 self-notify -> '||SQLERRM||E'\n'; END;
+  BEGIN PERFORM public.create_notification('d45c444e-b60a-498e-a4c0-f35c270a1773','probe','msg','custom'); v_report:=v_report||'N2 student notify-other NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'N2 notify-other denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN PERFORM public.send_bulk_notification(ARRAY['d45c444e-b60a-498e-a4c0-f35c270a1773']::uuid[],'t','m','custom'); v_report:=v_report||'N3 student bulk NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'N3 bulk denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN PERFORM public.notify_all_active_students('t','m','custom'); v_report:=v_report||'N4 student notify-all NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'N4 notify-all denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN PERFORM public.unban_student('d45c444e-b60a-498e-a4c0-f35c270a1773'); v_report:=v_report||'N5 student unban NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'N5 unban denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN PERFORM public.ban_student_for_sharing('d45c444e-b60a-498e-a4c0-f35c270a1773','00000000-0000-0000-0000-000000000000','X','6393511e-d8ac-482d-b2aa-377da1f85852'); v_report:=v_report||'N6 student ban-for-sharing NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'N6 ban-for-sharing denied PASS ('||SQLERRM||')'||E'\n'; END;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','d45c444e-b60a-498e-a4c0-f35c270a1773','role','authenticated')::text, true);
+  v_report := v_report || format('IDENTITY admin cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN PERFORM public.create_notification('6393511e-d8ac-482d-b2aa-377da1f85852','probe','msg','custom'); v_report:=v_report||'N7 admin notify-student PASS'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'N7 -> '||SQLERRM||E'\n'; END;
+  BEGIN PERFORM public.send_bulk_notification(ARRAY['6393511e-d8ac-482d-b2aa-377da1f85852']::uuid[],'t','m','custom'); v_report:=v_report||'N8 admin bulk PASS'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'N8 -> '||SQLERRM||E'\n'; END;
+  BEGIN PERFORM public.notify_all_active_students('t','m','custom'); v_report:=v_report||'N9 admin notify-all PASS'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'N9 -> '||SQLERRM||E'\n'; END;
+  BEGIN PERFORM public.unban_student('6393511e-d8ac-482d-b2aa-377da1f85852'); v_report:=v_report||'N10 admin unban PASS'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'N10 -> '||SQLERRM||E'\n'; END;
+  EXECUTE 'RESET ROLE';
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;

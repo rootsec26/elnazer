@@ -180,5 +180,17 @@ ALTER VIEW public.quizzes_with_ratings SET (security_invoker = true)$mig$;
   BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='check_user_access'; v_report:=v_report||format('OVL check_user_access n=%s
 ',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL check_user_access -> '||SQLERRM||E'
 '; END;
+  -- ===== role-aware probes =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('IDENTITY student cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN v_report:=v_report||(SELECT CASE WHEN (public.get_user_initial_data('6393511e-d8ac-482d-b2aa-377da1f85852'::uuid)->'profile'->>'id')='6393511e-d8ac-482d-b2aa-377da1f85852' THEN 'M1 get_user_initial_data self PASS'||E'\n' ELSE 'M1 self -> FAIL'||E'\n' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'M1 -> '||SQLERRM||E'\n'; END;
+  BEGIN v_report:=v_report||(SELECT CASE WHEN (public.get_user_initial_data('d45c444e-b60a-498e-a4c0-f35c270a1773'::uuid)->'profile'->>'id') IS NULL THEN 'M2 get_user_initial_data other NULL PASS'||E'\n' ELSE 'M2 other -> FAIL (data leaked)'||E'\n' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'M2 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.notifications(user_id,user_email,title,message) VALUES('d45c444e-b60a-498e-a4c0-f35c270a1773','','probe','probe'); v_report:=v_report||'M3 student notify-other NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'M3 notify-other denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN INSERT INTO public.notifications(user_id,user_email,title,message,type) VALUES('6393511e-d8ac-482d-b2aa-377da1f85852','','probe','probe','custom'); GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('M4 student self-notify rows=%s %s\n',v_cnt,CASE WHEN v_cnt>0 THEN 'PASS' ELSE 'FAIL-NOROWS' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'M4 -> '||SQLERRM||E'\n'; END;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','d45c444e-b60a-498e-a4c0-f35c270a1773','role','authenticated')::text, true);
+  v_report := v_report || format('IDENTITY admin cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN v_report:=v_report||(SELECT CASE WHEN (public.get_user_initial_data('6393511e-d8ac-482d-b2aa-377da1f85852'::uuid)->'profile'->>'id') IS NOT NULL THEN 'M5 admin get_user_initial_data other PASS'||E'\n' ELSE 'M5 -> FAIL'||E'\n' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'M5 -> '||SQLERRM||E'\n'; END;
+  EXECUTE 'RESET ROLE';
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;

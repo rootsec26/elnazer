@@ -66,11 +66,15 @@ $$$mig$;
 -- endpoint performs (RLS is bypassed for this role).
 GRANT SELECT, INSERT, DELETE ON public.captcha_nonces TO service_role$mig$;
 
-  -- ===== probes =====
-  BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
-  BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
-  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  -- ===== role-aware probes =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('IDENTITY student cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN PERFORM public.consume_captcha_nonce('probe-nonce',300); v_report:=v_report||'A1 consume_nonce authenticated NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'A1 consume_nonce denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN INSERT INTO public.captcha_nonces(nonce,expires_at) VALUES('probe',now()+interval '1 hour'); v_report:=v_report||'A2 insert nonce NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'A2 insert nonce denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM public.captcha_nonces; v_report:=v_report||format('A3 select nonce n=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS (RLS hides rows)' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'A3 select nonce denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN IF has_function_privilege('anon','public.consume_captcha_nonce(text,integer)','EXECUTE')=false AND has_function_privilege('authenticated','public.consume_captcha_nonce(text,integer)','EXECUTE')=false AND has_function_privilege('service_role','public.consume_captcha_nonce(text,integer)','EXECUTE')=true THEN v_report:=v_report||'PRIV consume_captcha_nonce PASS'||E'\n'; ELSE v_report:=v_report||'PRIV consume_captcha_nonce FAIL'||E'\n'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV consume -> '||SQLERRM||E'\n'; END;
+  BEGIN IF (SELECT relrowsecurity FROM pg_class WHERE oid='public.captcha_nonces'::regclass)=true AND has_table_privilege('service_role','public.captcha_nonces','SELECT')=true THEN v_report:=v_report||'PRIV captcha_nonces RLS+service_role PASS'||E'\n'; ELSE v_report:=v_report||'PRIV captcha_nonces table FAIL'||E'\n'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV table -> '||SQLERRM||E'\n'; END;
+  EXECUTE 'RESET ROLE';
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;

@@ -277,6 +277,22 @@ $function$$mig$;
   BEGIN UPDATE public.student_bans SET is_active=false WHERE id='00000000-0000-0000-0000-000000000000'; v_report:=v_report||'P1 ban-update NO-ERROR
 '; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'
 '; END;
+  -- ===== role-aware probes =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('IDENTITY student cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN SELECT count(*) INTO v_cnt FROM public.admin_lift_ban('00000000-0000-0000-0000-000000000000'::uuid,'6393511e-d8ac-482d-b2aa-377da1f85852'::uuid,false) WHERE success=false; v_report:=v_report||format('F1 student admin_lift_ban blocked rows=%s %s\n',v_cnt,CASE WHEN v_cnt=1 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'F1 -> '||SQLERRM||E'\n'; END;
+  BEGIN v_report:=v_report||(SELECT CASE WHEN (public.auto_grade_quiz_attempt('00000000-0000-0000-0000-000000000000'::uuid)->>'error')='forbidden' THEN 'F2 student auto_grade forbidden PASS'||E'\n' ELSE 'F2 auto_grade NOT-forbidden -> FAIL'||E'\n' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'F2 -> '||SQLERRM||E'\n'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM public.check_and_award_badges('d45c444e-b60a-498e-a4c0-f35c270a1773'::uuid); v_report:=v_report||format('F3 student badges-for-other rows=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'F3 -> '||SQLERRM||E'\n'; END;
+  BEGIN v_report:=v_report||(SELECT CASE WHEN (public.confirm_admin_action('6393511e-d8ac-482d-b2aa-377da1f85852'::uuid,'000000','probe','probe')->>'reason')='forbidden' THEN 'F4 student confirm_admin_action forbidden PASS'||E'\n' ELSE 'F4 NOT-forbidden -> FAIL'||E'\n' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'F4 -> '||SQLERRM||E'\n'; END;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','d45c444e-b60a-498e-a4c0-f35c270a1773','role','authenticated')::text, true);
+  v_report := v_report || format('IDENTITY admin cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN SELECT count(*) INTO v_cnt FROM public.admin_lift_ban('00000000-0000-0000-0000-000000000000'::uuid,'d45c444e-b60a-498e-a4c0-f35c270a1773'::uuid,false) WHERE message='Ban not found'; v_report:=v_report||format('F5 admin admin_lift_ban guard-passed rows=%s %s\n',v_cnt,CASE WHEN v_cnt=1 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'F5 -> '||SQLERRM||E'\n'; END;
+  BEGIN v_report:=v_report||(SELECT CASE WHEN (public.auto_grade_quiz_attempt('00000000-0000-0000-0000-000000000000'::uuid)->>'error') IS NULL THEN 'F6 admin auto_grade guard-passed PASS'||E'\n' ELSE 'F6 -> FAIL'||E'\n' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||CASE WHEN SQLERRM LIKE '%forbidden%' THEN 'F6 admin auto_grade -> FAIL ('||SQLERRM||')'||E'\n' ELSE 'F6 admin auto_grade guard-passed (body err: '||SQLERRM||') PASS'||E'\n' END; END;
+  BEGIN IF has_function_privilege('anon','public.confirm_admin_action(uuid, text, text, text, uuid)','EXECUTE')=false AND has_function_privilege('authenticated','public.confirm_admin_action(uuid, text, text, text, uuid)','EXECUTE')=true THEN v_report:=v_report||'PRIV confirm_admin_action PASS'||E'\n'; ELSE v_report:=v_report||'PRIV confirm_admin_action FAIL'||E'\n'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV confirm_admin_action -> '||SQLERRM||E'\n'; END;
+  BEGIN IF has_function_privilege('anon','public.check_and_award_badges(uuid)','EXECUTE')=false AND has_function_privilege('authenticated','public.check_and_award_badges(uuid)','EXECUTE')=true THEN v_report:=v_report||'PRIV check_and_award_badges PASS'||E'\n'; ELSE v_report:=v_report||'PRIV check_and_award_badges FAIL'||E'\n'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV check_and_award_badges -> '||SQLERRM||E'\n'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('admin_lift_ban','confirm_admin_action','auto_grade_quiz_attempt','check_and_award_badges'); v_report:=v_report||format('OVL batch1 n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL -> '||SQLERRM||E'\n'; END;
+  EXECUTE 'RESET ROLE';
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'
 ' || v_report;
 END $dryrun$;

@@ -71,9 +71,16 @@ REVOKE EXECUTE ON FUNCTION public.analyze_login_attempt(uuid, text, inet, text, 
 '; ELSE v_report:=v_report||'PRIV analyze_login_attempt FAIL
 '; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV ala -> '||SQLERRM||E'
 '; END;
-  BEGIN SELECT public.get_security_alerts(1,0,NULL,NULL,NULL); v_report:=v_report||'CALL get_security_alerts NO-ERROR
-'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'CALL gsa -> '||SQLERRM||E'
-'; END;
+  -- ===== role-aware probes =====
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','6393511e-d8ac-482d-b2aa-377da1f85852','role','authenticated')::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_report := v_report || format('IDENTITY student cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN SELECT count(*) INTO v_cnt FROM public.get_security_alerts(5,0,NULL,NULL,NULL); v_report:=v_report||'G1 student get_security_alerts NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'G1 student alerts denied PASS ('||SQLERRM||')'||E'\n'; END;
+  BEGIN PERFORM public.analyze_login_attempt('6393511e-d8ac-482d-b2aa-377da1f85852'::uuid,'x@x.invalid','127.0.0.1'::inet,'fp','{}'::jsonb,'ua'); v_report:=v_report||'G2 student analyze_login_attempt NO-ERROR -> FAIL'||E'\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'G2 analyze denied PASS ('||SQLERRM||')'||E'\n'; END;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub','d45c444e-b60a-498e-a4c0-f35c270a1773','role','authenticated')::text, true);
+  v_report := v_report || format('IDENTITY admin cur=%s uid=%s\n', current_user, auth.uid());
+  BEGIN SELECT count(*) INTO v_cnt FROM public.get_security_alerts(5,0,NULL,NULL,NULL); v_report:=v_report||format('G3 admin get_security_alerts rows=%s %s\n',v_cnt,CASE WHEN v_cnt>=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'G3 admin alerts -> '||SQLERRM||E'\n'; END;
+  EXECUTE 'RESET ROLE';
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'
 ' || v_report;
 END $dryrun$;
