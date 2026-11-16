@@ -47,7 +47,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
 
           {/* Header */}
           <div className="text-center">
-            <h1 className="text-3xl sm:text-4xl font-sans font-extrabold tracking-tight bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm">
               {language === "ar"
                 ? "مرحباً بك في منصة الناظر - مستر ميدو"
                 : "Welcome to Al-Nazir Platform - mr.mido"}

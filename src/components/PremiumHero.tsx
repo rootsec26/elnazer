@@ -274,7 +274,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 <span className="relative inline-block text-[#2563EB] dark:text-[#60A5FA]">
                   {isAr ? 'والإبداع' : 'Learning & Creativity'}
                   <svg
-                    className="absolute -bottom-1.5 left-0 w-full text-[#2563EB] dark:text-[#60A5FA]"
+                    className="absolute -bottom-2.5 left-0 w-full text-[#2563EB] dark:text-[#60A5FA]"
                     viewBox="0 0 140 14"
                     fill="none"
                     preserveAspectRatio="none"

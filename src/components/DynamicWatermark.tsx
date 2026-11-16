@@ -210,8 +210,8 @@ export function DynamicWatermark({
                   style={{
                     color: "rgba(255, 255, 255, 0.4)",
                     textShadow: "2px 2px 4px rgba(0, 0, 0, 0.3)",
-                    fontFamily: "system-ui, -apple-system, sans-serif",
-                    letterSpacing: "1px",
+                    fontFamily: "var(--font-body)",
+                    letterSpacing: "0",
                   }}
                 >
                   {watermarkText}

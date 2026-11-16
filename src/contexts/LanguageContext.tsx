@@ -135,6 +135,7 @@ export type TranslationKey =
   | "home.gradePrep2"
   | "home.gradePrep3"
   | "home.yourLevelBadge"
+  | "home.levelImageSoon"
   // ── NewsPage ──
   | "news.badge"
   | "news.heading1"
@@ -861,6 +862,7 @@ export const translations: Record<Language, Translations> = {
     "home.gradePrep2": "2nd Preparatory",
     "home.gradePrep3": "3rd Preparatory",
     "home.yourLevelBadge": "Your Level",
+    "home.levelImageSoon": "Image coming soon",
     // ── NewsPage ──
     "news.badge": "STAY UPDATED",
     "news.heading1": "News &",
@@ -1626,6 +1628,7 @@ export const translations: Record<Language, Translations> = {
     "home.gradePrep2": "ثانية إعدادي",
     "home.gradePrep3": "ثالثة إعدادي",
     "home.yourLevelBadge": "مستواك",
+    "home.levelImageSoon": "صورة قريبًا",
     // ── NewsPage ──
     "news.badge": "خلّيك على اطلاع",
     "news.heading1": "أخبار و",

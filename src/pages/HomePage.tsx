@@ -380,7 +380,7 @@ function HomePage({ onNavigate }: HomePageProps) {
                 <span className="text-4xl lg:text-5xl font-black text-foreground block">
                   {t("home.aboutHeading1")}
                 </span>
-                <span className="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm font-sans text-5xl lg:text-6xl font-extrabold tracking-tight block my-1">
+                <span className="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm text-5xl lg:text-6xl font-extrabold tracking-tight block my-1">
                   {t("home.aboutHeading2")}
                 </span>
                 <span className="text-4xl lg:text-5xl font-black text-foreground block">
@@ -580,14 +580,13 @@ function HomePage({ onNavigate }: HomePageProps) {
             className="flex items-center justify-between px-1"
           >
             <div className="flex items-center gap-3">
-              <span className="h-8 w-1.5 rounded-full bg-gradient-to-b from-blue-500 to-blue-400 shadow-sm dark:shadow-none shadow-blue-500/30" />
               <h2 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl md:text-[26px]">
                 {t("home.featuredMaterials")}
               </h2>
             </div>
             <button
               onClick={() => onNavigate("subjects")}
-              className="group inline-flex items-center gap-2 text-sm font-bold text-blue-600 transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+              className="group inline-flex items-center gap-2 self-center text-sm font-bold text-blue-600 transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
             >
               {t("home.viewAll")}
               <span className="flex h-6 w-6 items-center justify-center rounded-full border border-blue-100 bg-blue-50 transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:group-hover:bg-blue-500/20">
