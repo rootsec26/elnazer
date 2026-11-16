@@ -5,10 +5,10 @@
 -- they have no owner column. This adds instructor access via the unit
 -- owner chain WITHOUT subqueries inside policies (recursion-safe):
 --
---   is_unit_instructor(unit_id): units.user_id = auth.uid()  (verified
---   column) — the unit creator manages its content. Courses-level
---   instructor_id is NULL for all rows today (instructors_check.sql),
---   so unit ownership is the operative teacher relationship.
+--   is_unit_instructor(unit_id): units.uuid_id = auth.uid()'s unit —
+--   VERIFIED: units.id is INTEGER while unit_*.unit_id is UUID, so the
+--   join key is units.uuid_id (the uuid column), NOT units.id.
+--   units.user_id is the creator/owner column (verified exists).
 --
 -- Policies added alongside the existing admin-only ones (OR logic).
 -- Teachers still CANNOT write other teachers' units.
@@ -23,7 +23,7 @@ SET search_path = pg_catalog, public
 AS $$
     SELECT EXISTS (
         SELECT 1 FROM public.units u
-        WHERE u.id = p_unit_id
+        WHERE u.uuid_id = p_unit_id
           AND u.user_id = auth.uid()
     );
 $$;
