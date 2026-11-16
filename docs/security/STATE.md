@@ -89,3 +89,10 @@ triggers 63/b56803a2…, views 23/6a9cbd05… — identical after every file.
 - curl على elnazer.vercel.app (لسه النسخة القديمة 3f2d555 على الأغلب): / =200، /subjects=200، /api/signup=500، /api/captcha/check=403، /api/recaptcha/verify=400 — لازم إعادة الفحص بعد ما الـdeploy الجديد يبقى Ready.
 - edge functions: محتاج `supabase login` + `supabase functions deploy evaluate-quiz-answers cloudinary-webhook` — لم أنشرها (مفيش auth).
 - متبقي كله: migrations القسم 4 (95b ← 105b ← 107a ← 107d ← 107e ← 104 ← 94 ← 102 ← 103 بالترتيب، dryrun_95b لازم يتكتب)، B2 (106a + PR2 واجهة + 106b)، BACKLOG.md، checklist اليدوية، vercel/Supabase logs بعد النشر.
+
+## استكمال ما بعد الدمج (نفس الجولة)
+- Edge Functions اتنشرت: evaluate-quiz-answers + cloudinary-webhook على caueqeklbawrpfahhypr — invoke بدون auth = 401 (مش 500) ✅
+- 105b مطبّق: REVOKE TRUNCATE/REFERENCES/TRIGGER من anon+authenticated على كل جداول public — verify=0 privileges متبقية ✅
+- 104 مطبّق: protect_profile_privileged_columns extended (points/level/streak/device_count/active_device_id/certificates متجمدة) + trigger. dryrun: student self full_name/avatar=1 PASS، level/device/role/points/is_banned=denied (permission denied — grant-level)، admin path=1 PASS. ملاحظة: trigger قديم trg_protect_profile_privileged_columns لسه موجود بينادي نفس الدالة الجديدة (redundant، harmless — يحتاج cleanup لاحقاً).
+- 95b متأجلة عمداً: محتاجة الـfrontend الجديد (get_public_student_count) يبقى live على Vercel — الـdeploy كان pending.
+- متبقي: 95b (بعد تأكيد deploy)، 107a, 107d, 107e, 94, 102, 103, B2/106a+106b، vercel+supabase logs، fingerprint نهائي.
