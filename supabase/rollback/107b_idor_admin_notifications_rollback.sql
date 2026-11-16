@@ -1,10 +1,7 @@
--- ROLLBACK for 107b_idor_admin_notifications — GENERATED from _db_snapshot (live SELECT dump).
--- VERIFY against live before running: defs/policies may have drifted since snapshot.
--- Run inside a transaction; review output. Generated: 2026-11-16T05:34:10.992Z
-
+-- ROLLBACK for 107b_idor_admin_notifications — regenerated 2026-11-16 from live catalog (defs: _db_snapshot/function_defs_raw.txt; policies/proacl: live SELECT).
+-- Run inside a transaction.
 
 -- restore unban_student
-unban_student|p_student_id uuid
 CREATE OR REPLACE FUNCTION public.unban_student(p_student_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -37,11 +34,10 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.unban_student TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.unban_student(uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.unban_student(uuid) TO PUBLIC, anon, authenticated, service_role;
 
 -- restore ban_student_for_sharing
-ban_student_for_sharing|p_student_id uuid, p_lecture_id uuid, p_attempted_code text, p_victim_student_id uuid, p_ip_address text, p_device_fingerprint text
 CREATE OR REPLACE FUNCTION public.ban_student_for_sharing(p_student_id uuid, p_lecture_id uuid, p_attempted_code text, p_victim_student_id uuid, p_ip_address text DEFAULT NULL::text, p_device_fingerprint text DEFAULT NULL::text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -84,11 +80,10 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.ban_student_for_sharing TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text) TO PUBLIC, anon, authenticated, service_role;
 
 -- restore create_notification
-create_notification|p_user_id uuid, p_title text, p_message text, p_type text, p_priority text, p_action_url text, p_action_type text, p_related_content_type text, p_related_content_id text, p_related_content_title text, p_sender_id uuid, p_sender_name text, p_icon_type text, p_image_url text
 CREATE OR REPLACE FUNCTION public.create_notification(p_user_id uuid, p_title text, p_message text, p_type text, p_priority text DEFAULT 'normal'::text, p_action_url text DEFAULT NULL::text, p_action_type text DEFAULT 'navigate'::text, p_related_content_type text DEFAULT NULL::text, p_related_content_id text DEFAULT NULL::text, p_related_content_title text DEFAULT NULL::text, p_sender_id uuid DEFAULT NULL::uuid, p_sender_name text DEFAULT NULL::text, p_icon_type text DEFAULT 'default'::text, p_image_url text DEFAULT NULL::text)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -146,11 +141,10 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.create_notification TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text) TO PUBLIC, anon, authenticated, service_role;
 
 -- restore send_bulk_notification
-send_bulk_notification|p_user_ids uuid[], p_title text, p_message text, p_type text, p_priority text, p_action_url text, p_sender_id uuid, p_sender_name text, p_related_content_title text
 CREATE OR REPLACE FUNCTION public.send_bulk_notification(p_user_ids uuid[], p_title text, p_message text, p_type text, p_priority text DEFAULT 'normal'::text, p_action_url text DEFAULT NULL::text, p_sender_id uuid DEFAULT NULL::uuid, p_sender_name text DEFAULT NULL::text, p_related_content_title text DEFAULT NULL::text)
  RETURNS integer
  LANGUAGE plpgsql
@@ -187,11 +181,10 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.send_bulk_notification TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text) TO PUBLIC, anon, authenticated, service_role;
 
 -- restore notify_all_active_students
-notify_all_active_students|p_title text, p_message text, p_type text, p_priority text, p_action_url text, p_sender_id uuid, p_sender_name text, p_related_content_title text
 CREATE OR REPLACE FUNCTION public.notify_all_active_students(p_title text, p_message text, p_type text, p_priority text DEFAULT 'normal'::text, p_action_url text DEFAULT NULL::text, p_sender_id uuid DEFAULT NULL::uuid, p_sender_name text DEFAULT NULL::text, p_related_content_title text DEFAULT NULL::text)
  RETURNS integer
  LANGUAGE plpgsql
@@ -228,7 +221,7 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.notify_all_active_students TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.notify_all_active_students(text, text, text, text, text, uuid, text, text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.notify_all_active_students(text, text, text, text, text, uuid, text, text) TO PUBLIC, anon, authenticated, service_role;
 
 -- ROLLBACK END

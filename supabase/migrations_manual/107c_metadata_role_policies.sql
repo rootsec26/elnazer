@@ -14,8 +14,12 @@
 -- admin panels keep working (is_admin reads admins table).
 -- =====================================================================
 
--- secret_room_codes: admin manage via admins table only
+-- secret_room_codes: admin manage via admins table only.
+-- ALSO drop "Allow all actions for admins" — despite the name it is
+-- FOR ALL ... USING(true) WITH CHECK(true): every authenticated user
+-- gets full write access (verified live in dry-run: student INSERT ok).
 DROP POLICY IF EXISTS "Admins can manage secret room codes" ON public.secret_room_codes;
+DROP POLICY IF EXISTS "Allow all actions for admins" ON public.secret_room_codes;
 DROP POLICY IF EXISTS "secret_room_codes_admin_manage" ON public.secret_room_codes;
 CREATE POLICY "secret_room_codes_admin_manage" ON public.secret_room_codes
     FOR ALL TO authenticated

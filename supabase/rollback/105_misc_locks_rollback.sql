@@ -1,10 +1,7 @@
--- ROLLBACK for 105_misc_locks — GENERATED from _db_snapshot (live SELECT dump).
--- VERIFY against live before running: defs/policies may have drifted since snapshot.
--- Run inside a transaction; review output. Generated: 2026-11-16T05:34:10.994Z
-
+-- ROLLBACK for 105_misc_locks — regenerated 2026-11-16 from live catalog (defs: _db_snapshot/function_defs_raw.txt; policies/proacl: live SELECT).
+-- Run inside a transaction.
 
 -- restore get_user_initial_data
-get_user_initial_data|p_user_id uuid
 CREATE OR REPLACE FUNCTION public.get_user_initial_data(p_user_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -78,11 +75,10 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.get_user_initial_data TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.get_user_initial_data(uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_user_initial_data(uuid) TO PUBLIC, anon, authenticated, service_role;
 
 -- restore check_user_access
-check_user_access|user_id_param uuid, unit_id_param uuid
 CREATE OR REPLACE FUNCTION public.check_user_access(user_id_param uuid, unit_id_param uuid)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -108,8 +104,14 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.check_user_access TO anon, authenticated, service_role;
--- view quizzes_with_ratings: reloptions restore TODO (check pg_class.reloptions)
+REVOKE ALL ON FUNCTION public.check_user_access(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.check_user_access(uuid, uuid) TO PUBLIC, anon, authenticated, service_role;
+
+DROP POLICY IF EXISTS "notifications_insert_self_or_admin" ON public.notifications;
+CREATE POLICY "System can insert notifications" ON public.notifications
+    FOR INSERT
+    TO authenticated
+    WITH CHECK (true);
+ALTER VIEW public.quizzes_with_ratings RESET (security_invoker);
 
 -- ROLLBACK END

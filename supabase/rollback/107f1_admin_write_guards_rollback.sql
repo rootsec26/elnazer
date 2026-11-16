@@ -1,10 +1,7 @@
--- ROLLBACK for 107f1_admin_write_guards — GENERATED from _db_snapshot (live SELECT dump).
--- VERIFY against live before running: defs/policies may have drifted since snapshot.
--- Run inside a transaction; review output. Generated: 2026-11-16T05:34:10.993Z
-
+-- ROLLBACK for 107f1_admin_write_guards — regenerated 2026-11-16 from live catalog (defs: _db_snapshot/function_defs_raw.txt; policies/proacl: live SELECT).
+-- Run inside a transaction.
 
 -- restore admin_lift_ban
-admin_lift_ban|p_ban_id uuid, p_admin_id uuid, p_is_engineer boolean
 CREATE OR REPLACE FUNCTION public.admin_lift_ban(p_ban_id uuid, p_admin_id uuid, p_is_engineer boolean DEFAULT false)
  RETURNS TABLE(success boolean, message text)
  LANGUAGE plpgsql
@@ -37,11 +34,10 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.admin_lift_ban TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_lift_ban(uuid, uuid, boolean) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.admin_lift_ban(uuid, uuid, boolean) TO PUBLIC, anon, authenticated, service_role;
 
 -- restore confirm_admin_action
-confirm_admin_action|p_admin_id uuid, p_totp_code text, p_action_type text, p_target_type text, p_target_id uuid
 CREATE OR REPLACE FUNCTION public.confirm_admin_action(p_admin_id uuid, p_totp_code text, p_action_type text, p_target_type text DEFAULT NULL::text, p_target_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -86,11 +82,10 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.confirm_admin_action TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.confirm_admin_action(uuid, text, text, text, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.confirm_admin_action(uuid, text, text, text, uuid) TO PUBLIC, anon, authenticated, service_role;
 
 -- restore auto_grade_quiz_attempt
-auto_grade_quiz_attempt|attempt_id_param uuid
 CREATE OR REPLACE FUNCTION public.auto_grade_quiz_attempt(attempt_id_param uuid)
  RETURNS json
  LANGUAGE plpgsql
@@ -144,11 +139,10 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.auto_grade_quiz_attempt TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.auto_grade_quiz_attempt(uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.auto_grade_quiz_attempt(uuid) TO PUBLIC, anon, authenticated, service_role;
 
 -- restore check_and_award_badges
-check_and_award_badges|p_student_id uuid
 CREATE OR REPLACE FUNCTION public.check_and_award_badges(p_student_id uuid)
  RETURNS TABLE(badge_id uuid, badge_name text, is_new boolean)
  LANGUAGE plpgsql
@@ -235,7 +229,7 @@ $function$
 
 ---FN---
 
--- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
-GRANT EXECUTE ON FUNCTION public.check_and_award_badges TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.check_and_award_badges(uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.check_and_award_badges(uuid) TO PUBLIC, anon, authenticated, service_role;
 
 -- ROLLBACK END
