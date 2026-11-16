@@ -153,5 +153,40 @@ END $$$mig$;
   BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
   BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
   BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+  BEGIN IF has_function_privilege('anon','public.add_video_note__internal(uuid, uuid, text, uuid, text, uuid, text, integer, text, text, text)','EXECUTE')=false AND has_function_privilege('authenticated','public.add_video_note__internal(uuid, uuid, text, uuid, text, uuid, text, integer, text, text, text)','EXECUTE')=false AND has_function_privilege('public','public.add_video_note__internal(uuid, uuid, text, uuid, text, uuid, text, integer, text, text, text)','EXECUTE')=false THEN v_report:=v_report||'PRIV add_video_note__internal PASS
+'; ELSE v_report:=v_report||'PRIV add_video_note__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV add_video_note__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.record_glossary_search__internal(uuid, uuid)','EXECUTE')=false AND has_function_privilege('authenticated','public.record_glossary_search__internal(uuid, uuid)','EXECUTE')=false AND has_function_privilege('public','public.record_glossary_search__internal(uuid, uuid)','EXECUTE')=false THEN v_report:=v_report||'PRIV record_glossary_search__internal PASS
+'; ELSE v_report:=v_report||'PRIV record_glossary_search__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV record_glossary_search__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.save_quiz_progress__internal(uuid, uuid, jsonb, integer, integer[])','EXECUTE')=false AND has_function_privilege('authenticated','public.save_quiz_progress__internal(uuid, uuid, jsonb, integer, integer[])','EXECUTE')=false AND has_function_privilege('public','public.save_quiz_progress__internal(uuid, uuid, jsonb, integer, integer[])','EXECUTE')=false THEN v_report:=v_report||'PRIV save_quiz_progress__internal PASS
+'; ELSE v_report:=v_report||'PRIV save_quiz_progress__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV save_quiz_progress__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.toggle_note_important__internal(uuid, uuid)','EXECUTE')=false AND has_function_privilege('authenticated','public.toggle_note_important__internal(uuid, uuid)','EXECUTE')=false AND has_function_privilege('public','public.toggle_note_important__internal(uuid, uuid)','EXECUTE')=false THEN v_report:=v_report||'PRIV toggle_note_important__internal PASS
+'; ELSE v_report:=v_report||'PRIV toggle_note_important__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV toggle_note_important__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.toggle_note_pin__internal(uuid, uuid)','EXECUTE')=false AND has_function_privilege('authenticated','public.toggle_note_pin__internal(uuid, uuid)','EXECUTE')=false AND has_function_privilege('public','public.toggle_note_pin__internal(uuid, uuid)','EXECUTE')=false THEN v_report:=v_report||'PRIV toggle_note_pin__internal PASS
+'; ELSE v_report:=v_report||'PRIV toggle_note_pin__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV toggle_note_pin__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.update_content_progress__internal(uuid, text, uuid, uuid, numeric, numeric)','EXECUTE')=false AND has_function_privilege('authenticated','public.update_content_progress__internal(uuid, text, uuid, uuid, numeric, numeric)','EXECUTE')=false AND has_function_privilege('public','public.update_content_progress__internal(uuid, text, uuid, uuid, numeric, numeric)','EXECUTE')=false THEN v_report:=v_report||'PRIV update_content_progress__internal PASS
+'; ELSE v_report:=v_report||'PRIV update_content_progress__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV update_content_progress__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.update_lecture_progress__internal(uuid, uuid, uuid, text, integer, integer, integer)','EXECUTE')=false AND has_function_privilege('authenticated','public.update_lecture_progress__internal(uuid, uuid, uuid, text, integer, integer, integer)','EXECUTE')=false AND has_function_privilege('public','public.update_lecture_progress__internal(uuid, uuid, uuid, text, integer, integer, integer)','EXECUTE')=false THEN v_report:=v_report||'PRIV update_lecture_progress__internal PASS
+'; ELSE v_report:=v_report||'PRIV update_lecture_progress__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV update_lecture_progress__internal -> '||SQLERRM||E'
+'; END;
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;
