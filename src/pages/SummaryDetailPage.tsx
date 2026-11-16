@@ -29,7 +29,7 @@ interface SummaryDetailPageProps {
 
 interface ExtendedSummary extends Summary {
   profiles: {
-    full_name: string | null;
+    display_name: string | null;
     avatar_url: string | null;
     username: string | null;
   } | null;
@@ -91,8 +91,8 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
       if (summaryData.user_id) {
         try {
           const { data: pData } = await supabase
-            .from("profiles")
-            .select("full_name, avatar_url, username")
+            .from("public_profiles_safe")
+            .select("display_name, avatar_url, username")
             .eq("id", summaryData.user_id)
             .maybeSingle();
           profileData = pData;

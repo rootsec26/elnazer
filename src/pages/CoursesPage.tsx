@@ -153,12 +153,12 @@ export default function CoursesPage() {
           }
         }
 
-        const { count: studentCount } = await supabase
-          .from('profiles')
-          .select('id', { count: 'exact', head: true });
+        const { data: studentCount } = await supabase.rpc(
+          'get_public_student_count'
+        );
 
         if (!cancelled) {
-          setTotalStudents(studentCount || 0);
+          setTotalStudents(Number(studentCount) || 0);
 
           const formatted: Course[] = (coursesData || []).map(
             (c: Record<string, unknown>) => {

@@ -92,11 +92,10 @@ export default function AuthCallbackPage() {
         .map((row: any) => row.user_id as string | undefined)
         .filter((id): id is string => !!id);
       if (authUserIds.length === 0) return false;
-      const { data: profileRows, error: profileError } = await supabase
-        .from("profiles")
-        .select("id")
-        .in("id", authUserIds)
-        .limit(1);
+      const { data: profileRows, error: profileError } = await supabase.rpc(
+        "profile_ids_exist",
+        { p_ids: authUserIds }
+      );
       if (profileError) throw profileError;
       return !!profileRows?.length;
     };

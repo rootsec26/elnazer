@@ -256,8 +256,8 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
     const senderMap = new Map<string, any>();
     if (senderIds.length > 0) {
       const { data: profiles, error: profilesError } = await supabase
-        .from('profiles')
-        .select("id, email, full_name, avatar_url")
+        .from('public_profiles_safe')
+        .select("id, display_name, username, avatar_url")
         .in('id', senderIds);
       if (!profilesError && profiles) {
         profiles.forEach((p: any) => senderMap.set(p.id, p));
@@ -301,8 +301,8 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
     const userMap = new Map<string, any>();
     if (userIds.length > 0) {
       const { data: profiles, error: profilesError } = await supabase
-        .from('profiles')
-        .select("id, email, full_name, avatar_url")
+        .from('public_profiles_safe')
+        .select("id, display_name, username, avatar_url")
         .in('id', userIds);
       if (!profilesError && profiles) {
         profiles.forEach((p: any) => userMap.set(p.id, p));
@@ -508,14 +508,12 @@ const participantInserts = [...validParticipants, currentUser.id].map(userId => 
     const currentUser = await getCurrentUser();
     if (!currentUser) throw new Error('User not authenticated');
 
-    let query = supabase.from('profiles').select('id, username, email');
+    let query = supabase.from('public_profiles_safe').select('id, username, display_name');
 
     switch (searchType) {
       case "email":
-        query = query.ilike('email', `%${searchTerm}%`);
-        break;
       case "username":
-        query = query.ilike('username', `%${searchTerm}%`);
+        query = query.or(`username.ilike.%${searchTerm}%,display_name.ilike.%${searchTerm}%`);
         break;
       case "id":
         query = query.eq('id', searchTerm);
@@ -650,8 +648,8 @@ export const realtimeHelpers = {
             let sender: any = null;
             if (message.sender_id) {
               const { data: profile } = await supabase
-                .from('profiles')
-                .select("id, email, full_name, avatar_url")
+                .from('public_profiles_safe')
+                .select("id, display_name, username, avatar_url")
                 .eq('id', message.sender_id)
                 .single();
               sender = profile || null;
