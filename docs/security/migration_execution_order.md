@@ -135,3 +135,13 @@ New facts (live, SELECT-only):
 - Live content: 0 courses/units/quizzes/enrollments; 27 unit_files (9 units × notes/homework/worksheet).
 - IDOR inventory: docs/security/idor_inventory.csv — 221 SECURITY DEFINER fns; ~69 write-fns without identity check still open (107f+ batches).
 - Dry-run format: all dryrun_*.sql are single DO blocks (EXECUTE per statement, RAISE EXCEPTION rollback). Run dryrun_000_canary.sql FIRST and compare schema_fingerprint before/after.
+
+## Round-8 update
+
+Order: `101 (+deploy api/) → 101a + 107c → 107b → 104 → 105 → 107a → 107d → 107e → 107f* → 106a → 95a → 105b-1 → 94 → 102 → 103 last`.
+- `101b` ملغي (content is intentionally readable by any authenticated user — see unit_files SELECT policies `USING: true`).
+- `101a-2` مؤجل (units table empty; unit_files are orphans — see report).
+- Deploy branch to Vercel **Preview** (env vars → staging project only) before merging to main.
+- `api/captcha/check.ts` on the LIVE deployment still deletes Google accounts when the captcha cookie expires — merging this branch stops that (check.ts no longer deletes users; returns captcha_required).
+- 107f-1: admin_lift_ban / confirm_admin_action / auto_grade_quiz_attempt / check_and_award_badges guards.
+- Canary verified: dryrun DO-block rollback confirmed on live (fingerprints identical, 0 leftover objects).
