@@ -25,9 +25,14 @@ ALTER TABLE public.captcha_nonces ENABLE ROW LEVEL SECURITY;
 -- No policies: deny-all for anon/authenticated. service_role bypasses RLS.
 
 -- Atomic consume: returns true exactly once per nonce.
--- Housekeeping: expired rows purged lazily ~1% of calls (same pattern
--- as migration 92).
-CREATE OR REPLACE FUNCTION public.consume_captcha_nonce(p_nonce TEXT)
+-- p_max_age_seconds enforces per-flow TTL server-side:
+--   signup = 300s (5 min), OAuth callback = 1200s (20 min).
+-- The shared cookie/nonce expiry is 20 min; the consumer decides how
+-- fresh the nonce must be. Housekeeping: expired rows purged lazily.
+CREATE OR REPLACE FUNCTION public.consume_captcha_nonce(
+    p_nonce TEXT,
+    p_max_age_seconds INTEGER DEFAULT 600
+)
 RETURNS BOOLEAN
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -42,14 +47,15 @@ BEGIN
 
     DELETE FROM public.captcha_nonces
     WHERE nonce = p_nonce
-      AND expires_at > now();
+      AND expires_at > now()
+      AND created_at > now() - make_interval(secs => GREATEST(p_max_age_seconds, 0));
     GET DIAGNOSTICS v_deleted = ROW_COUNT;
     RETURN v_deleted > 0;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.consume_captcha_nonce(TEXT) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.consume_captcha_nonce(TEXT) TO service_role;
+REVOKE ALL ON FUNCTION public.consume_captcha_nonce(TEXT, INTEGER) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.consume_captcha_nonce(TEXT, INTEGER) TO service_role;
 
 -- service_role needs table privileges for the REST insert the Vercel
 -- endpoint performs (RLS is bypassed for this role).
@@ -58,5 +64,5 @@ GRANT SELECT, INSERT, DELETE ON public.captcha_nonces TO service_role;
 -- =====================================================================
 -- ROLLBACK
 -- =====================================================================
--- DROP FUNCTION IF EXISTS public.consume_captcha_nonce(TEXT);
+-- DROP FUNCTION IF EXISTS public.consume_captcha_nonce(TEXT, INTEGER);
 -- DROP TABLE IF EXISTS public.captcha_nonces;

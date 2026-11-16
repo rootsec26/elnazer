@@ -99,7 +99,8 @@ async function consumeNonce(nonce: string): Promise<boolean> {
         Authorization: `Bearer ${serviceKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ p_nonce: nonce }),
+      // signup flow: nonce must be ≤ 5 minutes old
+      body: JSON.stringify({ p_nonce: nonce, p_max_age_seconds: 300 }),
       signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return false;

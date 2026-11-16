@@ -9,8 +9,11 @@ import { createHmac, randomUUID } from "crypto";
 const VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
 const VERIFY_TIMEOUT_MS = 5000;
 const COOKIE_NAME = "captcha_ok";
-const COOKIE_TTL_SECONDS = 10 * 60; // 10 minutes
-const NONCE_TTL_SECONDS = 10 * 60;
+// Shared issuance TTL = 20 minutes (covers the slowest legit flow:
+// Google OAuth). The EFFECTIVE per-flow TTL is enforced server-side by
+// consume_captcha_nonce(p_max_age_seconds): signup=300s, oauth=1200s.
+const COOKIE_TTL_SECONDS = 20 * 60;
+const NONCE_TTL_SECONDS = 20 * 60;
 const ALLOWED_HOSTNAMES = new Set([
   "elnazer.vercel.app",
   "localhost",
