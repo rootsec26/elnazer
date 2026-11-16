@@ -2,6 +2,8 @@
 // Rate Limiting (in-memory for Vercel serverless)
 // 5 attempts per minute per IP, 30-minute blacklist
 // ============================================
+import { createHmac, timingSafeEqual } from "crypto";
+
 const rateLimitStore = new Map<string, { count: number; resetAt: number; blockedUntil?: number }>();
 
 function checkSignupRateLimit(ip: string): { allowed: boolean; retryAfter?: number } {
@@ -39,6 +41,52 @@ function checkSignupRateLimit(ip: string): { allowed: boolean; retryAfter?: numb
   }
 
   return { allowed: true };
+}
+
+// ============================================
+// reCAPTCHA gate: the signup form solves reCAPTCHA v2 → /api/recaptcha/verify
+// verifies it with Google and sets a signed HttpOnly `captcha_ok` cookie.
+// Here we only validate that cookie (single-use, cleared on success).
+// Self-contained on purpose: Vercel's Node runtime does not resolve
+// extensionless TS imports between api/ files.
+// FAIL-CLOSED: if RECAPTCHA_SECRET_KEY is missing we reject — a missing
+// secret must never silently disable bot protection.
+// ============================================
+const CAPTCHA_COOKIE = "captcha_ok";
+
+function parseCookies(header: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!header) return out;
+  for (const part of header.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    const name = part.slice(0, idx).trim();
+    const value = part.slice(idx + 1).trim();
+    if (name) out[name] = decodeURIComponent(value);
+  }
+  return out;
+}
+
+function isCaptchaCookieValid(cookieHeader: string | undefined): boolean {
+  const secret = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secret) return false;
+  const raw = parseCookies(cookieHeader)[CAPTCHA_COOKIE];
+  if (!raw) return false;
+  const dot = raw.lastIndexOf(".");
+  if (dot === -1) return false;
+  const expStr = raw.slice(0, dot);
+  const sig = raw.slice(dot + 1);
+  const exp = Number(expStr);
+  if (!Number.isFinite(exp) || exp * 1000 < Date.now()) return false;
+  const expected = createHmac("sha256", secret).update(expStr).digest("hex");
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(sig, "utf8");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function clearCaptchaCookieString(): string {
+  const secure = process.env.VERCEL_ENV === "production" ? "; Secure" : "";
+  return `${CAPTCHA_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
 }
 
 // ============================================
@@ -116,6 +164,21 @@ export default async function handler(req: any, res: any) {
     });
   }
 
+  // reCAPTCHA gate (after rate limits, before any account creation).
+  if (!process.env.RECAPTCHA_SECRET_KEY) {
+    console.error("[signup] RECAPTCHA_SECRET_KEY is not configured — refusing signup");
+    return res.status(500).json({
+      error: "Registration is temporarily unavailable. Please try again later.",
+    });
+  }
+  const captchaOk = isCaptchaCookieValid(req.headers?.cookie as string | undefined);
+  if (!captchaOk) {
+    console.warn(`[CAPTCHA] Signup rejected — missing/invalid captcha_ok cookie (IP: ${clientIp})`);
+    return res.status(403).json({
+      error: "Please complete the security check before registering.",
+    });
+  }
+
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -177,6 +240,8 @@ export default async function handler(req: any, res: any) {
       return res.status(response.status).json({ error: 'Registration failed. Please try again.' });
     }
 
+    // Single-use: burn the captcha cookie so it cannot be replayed.
+    res.setHeader("Set-Cookie", clearCaptchaCookieString());
     return res.status(200).json({ user: data });
   } catch (err: any) {
     console.error('Signup error:', err);
