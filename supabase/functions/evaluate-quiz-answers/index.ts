@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? Deno.env.get('VITE_SUPABASE_URL');
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('VITE_SUPABASE_SERVICE_KEY');
+const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 
 if (!supabaseUrl || !supabaseServiceKey) {
   console.error('Missing env vars:', { supabaseUrl: !!supabaseUrl, supabaseServiceKey: !!supabaseServiceKey });
@@ -233,10 +233,13 @@ Deno.serve(async (req) => {
 
     const score = evaluatedAnswers.filter(a => a.is_correct).length;
 
-    console.log(`[GRADING] quiz=${quizId} user=${userId} score=${score}/${normalizedQuestions.length}`);
-    evaluatedAnswers.forEach((a: any, i: number) => {
-      console.log(`[GRADING] Q${i + 1}: ${a._debug}`);
-    });
+    // Log counts only — never log correct answers or per-question details
+    // (edge logs are readable by anyone with project log access).
+    console.log(`[GRADING] quiz=${quizId} user=${userId.slice(0, 8)} score=${score}/${normalizedQuestions.length}`);
+
+    // Strip debug info BEFORE persisting — _debug embeds the correct answer
+    // and quiz_attempts rows are readable by the student via RLS.
+    const cleanAnswers = evaluatedAnswers.map(({ _debug, ...rest }: any) => rest);
 
     const { data: attempt, error: attemptError } = await supabase
       .from('quiz_attempts')
@@ -245,7 +248,7 @@ Deno.serve(async (req) => {
         user_id: userId,
         score: score,
         total_questions: normalizedQuestions.length,
-        answers: evaluatedAnswers,
+        answers: cleanAnswers,
         started_at: startedAt || null,
         finished_at: new Date().toISOString(),
         time_taken_seconds: typeof timeTakenSeconds === 'number' ? timeTakenSeconds : null,
@@ -279,9 +282,6 @@ Deno.serve(async (req) => {
         });
       }
     }
-
-    // Strip debug info from response
-    const cleanAnswers = evaluatedAnswers.map(({ _debug, ...rest }: any) => rest);
 
     return new Response(
       JSON.stringify({

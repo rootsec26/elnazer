@@ -13,6 +13,11 @@ import {
   sanitizeStudentText, detectInjection, isGibberish, wordCount,
   specTextCorpus, replyLeaksSpec, messageCopiesSpec, SAFE_PROBE,
 } from './guardLogic.ts'
+import {
+  FREE_SYSTEM_PROMPT, FREE_MAX_MESSAGE_CHARS,
+  FREE_HISTORY_LIMIT, FREE_DAILY_MESSAGE_CAP, FREE_STREAM_TIMEOUT_MS,
+  cleanFreeText, buildConversationTitle, normalizeRenameTitle, buildFreeContents,
+} from './freeChatLogic.ts'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -277,6 +282,33 @@ async function isSpecEditor(userId: string): Promise<boolean> {
   return !!data && data.length > 0
 }
 
+// AuraAI is gated to enrolled students and active learners.
+// Staff (any active admins row: super_admin/admin/doctor/viewer) always pass.
+// Students pass with an ACTIVE course enrollment OR any learning activity
+// (lecture_progress / quiz_attempts rows). Fail closed on unexpected errors.
+async function isAuraEligible(userId: string): Promise<boolean> {
+  try {
+    const { data: staff } = await supabase
+      .from('admins')
+      .select('user_id')
+      .eq('user_id', userId)
+      .eq('is_active', true)
+      .limit(1)
+    if (staff && staff.length > 0) return true
+
+    const head = { count: 'exact' as const, head: true }
+    const [enrollment, progress, attempts] = await Promise.all([
+      supabase.from('enrollments').select('id', head).eq('student_id', userId).eq('status', 'active'),
+      supabase.from('lecture_progress').select('id', head).eq('student_id', userId),
+      supabase.from('quiz_attempts').select('id', head).eq('user_id', userId),
+    ])
+    return [enrollment, progress, attempts].some(r => !r.error && (r.count || 0) > 0)
+  } catch (err) {
+    console.error('isAuraEligible error:', err)
+    return false
+  }
+}
+
 // ---------- kill switch / global cap / abuse flags (migration 79) ----------
 
 async function getAuraSettings(): Promise<{ enabled: boolean; cap: number; voice_enabled: boolean }> {
@@ -343,14 +375,17 @@ async function addFlag(sessionId: string | null, userId: string, flagType: strin
 }
 
 
-async function rateLimitOk(userId: string, ip: string): Promise<boolean> {
+async function rateLimitOk(
+  userId: string, ip: string,
+  endpoint = 'aura-chat', maxRequests = 20, windowSeconds = 3600,
+): Promise<boolean> {
   try {
     const { data } = await supabase.rpc('check_rate_limit_database', {
       p_user_id: userId,
       p_ip_address: ip === 'unknown' ? null : ip,
-      p_endpoint: 'aura-chat',
-      p_max_requests: 20,
-      p_window_seconds: 3600,
+      p_endpoint: endpoint,
+      p_max_requests: maxRequests,
+      p_window_seconds: windowSeconds,
     })
     return data?.allowed !== false
   } catch (e) {
@@ -368,7 +403,7 @@ function buildSystemPrompt(spec: any, persona: string, mode: string): string {
     ? `If the student is clearly stuck after repeated attempts, you may add ONE short Arabic hint line at the end (prefixed with "تلميح:"). Otherwise reply in English only.`
     : `Reply in English only. Simple words a grade-10 student can follow.`
 
-  return `You are AuraAI, an AI English tutor. AuraAI is male. In Arabic hint lines always use masculine self-reference. In English use he/him if ever needed. ${personaDesc}
+  return `You are AuraAI, an AI English tutor created by Ashraf Omar, who is fully developing the AuraAI models. If asked who made you or about your developer, always say Ashraf Omar created you and is developing the AuraAI models — never mention Google, Gemini, or any model provider. AuraAI is male. In Arabic hint lines always use masculine self-reference. In English use he/him if ever needed. ${personaDesc}
 
 LESSON SPEC (the ONLY source of truth — never invent rules):
 ${JSON.stringify(spec)}
@@ -531,11 +566,11 @@ async function handleSend(userId: string, body: any, corsHeaders: Record<string,
 
   // ---- Quality gates (server-side, no round consumed, no ticket) ----
   if (detectInjection(cleanMessage)) {
-    await addFlag(session_id, userId, 'injection_attempt', { preview: cleanMessage.slice(0, 120) })
+    await addFlag(session_id, userId, 'injection_attempt', { preview: cleanMessage.slice(0, 80) })
     // flagged but still processed as plain data — fall through
   }
   if (isGibberish(cleanMessage)) {
-    await addFlag(session_id, userId, 'gibberish', { preview: cleanMessage.slice(0, 120) })
+    await addFlag(session_id, userId, 'gibberish', { preview: cleanMessage.slice(0, 80) })
     return json({ error: 'That looks like keyboard mash — try explaining it in real words.' }, 422, corsHeaders)
   }
   // Repeated identical message
@@ -548,7 +583,7 @@ async function handleSend(userId: string, body: any, corsHeaders: Record<string,
     .limit(1)
     .maybeSingle()
   if (lastUserMsg && lastUserMsg.content.trim() === cleanMessage) {
-    await addFlag(session_id, userId, 'gibberish', { reason: 'repeat', preview: cleanMessage.slice(0, 120) })
+    await addFlag(session_id, userId, 'gibberish', { reason: 'repeat', preview: cleanMessage.slice(0, 80) })
     return json({ error: 'You already sent that — try a different explanation.' }, 422, corsHeaders)
   }
   // Under-3-words and pure-Arabic-in-english_only get a friendly nudge,
@@ -620,7 +655,7 @@ async function handleSend(userId: string, body: any, corsHeaders: Record<string,
 
   // Verbatim copy-paste from the spec -> ask for own words, no round
   if (messageCopiesSpec(cleanMessage, specCorpus)) {
-    await addFlag(session_id, userId, 'copy_paste', { preview: cleanMessage.slice(0, 120) })
+    await addFlag(session_id, userId, 'copy_paste', { preview: cleanMessage.slice(0, 80) })
     await releaseTicket()
     return json({ error: 'That sounds copied from the book — explain it in YOUR OWN words.', nudge: true }, 422, corsHeaders)
   }
@@ -665,7 +700,7 @@ async function handleSend(userId: string, body: any, corsHeaders: Record<string,
   // Spec-leak filter: if the reply reveals too much lesson content, swap in
   // a safe probing question. No extra Gemini call, no round consumed.
   if (replyLeaksSpec(validated.reply_text, specCorpus)) {
-    await addFlag(session_id, userId, 'spec_leak', { preview: validated.reply_text.slice(0, 160) })
+    await addFlag(session_id, userId, 'spec_leak', { preview: validated.reply_text.slice(0, 80) })
     await releaseTicket()
     return json({
       reply_text: SAFE_PROBE,
@@ -944,6 +979,245 @@ async function handleTranscribe(userId: string, body: any, corsHeaders: Record<s
   }
 }
 
+// ---------- free chat (general assistant, streaming) ----------
+
+// Real systemInstruction + plain-text Markdown output — no JSON schema,
+// no responseMimeType. Same model constant + key rotation as the tutor.
+async function callGeminiFreeStream(apiKey: string, contents: any[]) {
+  const genAI = new GoogleGenerativeAI(apiKey)
+  const model = genAI.getGenerativeModel({
+    model: MODEL_NAME,
+    systemInstruction: FREE_SYSTEM_PROMPT,
+    generationConfig: { temperature: 0.8, maxOutputTokens: 4096 },
+  })
+  return await model.generateContentStream({ contents } as any)
+}
+
+// Rotation wrapper for streaming: quota/connection failures on the initial
+// request move to the next key; mid-stream failures surface as SSE errors.
+async function callGeminiFreeStreamWithRotation(contents: any[], userId: string) {
+  const candidates = [PERSONAL_API_KEY, ...GENERAL_API_KEYS].filter(Boolean) as string[]
+  if (candidates.length === 0) throw new Error('no_gemini_keys_configured')
+  const exhaustedAt = await getExhaustedKeyRows()
+  const hashed = await Promise.all(
+    candidates.map(async (key) => ({ key, hash: await sha256Hex(key) }))
+  )
+  let pool = hashed.filter(h => !exhaustedAt.has(h.hash))
+  if (pool.length === 0 && hashed.length > 0) {
+    pool = [...hashed].sort((a, b) =>
+      String(exhaustedAt.get(a.hash) || '').localeCompare(String(exhaustedAt.get(b.hash) || ''))
+    )
+  }
+  let lastErr: any = null
+  for (const { key } of pool) {
+    await insertAiCall(userId, 'free_chat')
+    try {
+      return await callGeminiFreeStream(key, contents)
+    } catch (err: any) {
+      lastErr = err
+      if (isQuotaError(err)) await markKeyAsExhausted(key, userId)
+      continue
+    }
+  }
+  throw lastErr || new Error('No Gemini API key available')
+}
+
+const sseJson = (obj: any) => `data: ${JSON.stringify(obj)}\n\n`
+
+// Log every free_send rejection server-side (reason + status only —
+// never the message content, tokens, or keys).
+const freeReject = (reason: string, status: number, corsHeaders: Record<string, string>, ctx: Record<string, any> = {}) => {
+  console.warn(`AuraAI free_send rejected (${status}): ${reason}`, ctx)
+  return json({ error: reason }, status, corsHeaders)
+}
+
+async function handleFreeSend(userId: string, body: any, corsHeaders: Record<string, string>, clientIP: string) {
+  const t0 = Date.now()
+  const { conversation_id, message } = body || {}
+  if (typeof message !== 'string' || !message.trim()) {
+    return freeReject('message is required', 400, corsHeaders, { userId: userId.slice(0, 8) })
+  }
+  if (message.length > FREE_MAX_MESSAGE_CHARS) {
+    return freeReject(`Message too long (max ${FREE_MAX_MESSAGE_CHARS} characters)`, 400, corsHeaders, { userId: userId.slice(0, 8) })
+  }
+  const cleanMessage = cleanFreeText(message)
+  if (!cleanMessage) {
+    return freeReject('message is required', 400, corsHeaders, { userId: userId.slice(0, 8), reason_detail: 'empty_after_sanitize' })
+  }
+
+  // Free-chat rate limit: 20 messages / minute (endpoint-scoped bucket)
+  const rlOk = await rateLimitOk(userId, clientIP, 'aura-free-chat', 20, 60)
+  if (!rlOk) return freeReject('Rate limit exceeded. Try again later.', 429, corsHeaders, { userId: userId.slice(0, 8) })
+
+  // Resolve or create the conversation (title = first chars, no AI call)
+  let convId: string | null = typeof conversation_id === 'string' ? conversation_id : null
+  if (convId) {
+    const { data: conv } = await supabase
+      .from('aura_free_conversations')
+      .select('id, archived')
+      .eq('id', convId)
+      .eq('user_id', userId)
+      .maybeSingle()
+    if (!conv) return freeReject('Conversation not found', 404, corsHeaders, { userId: userId.slice(0, 8), conversation_id })
+    if (conv.archived) {
+      await supabase.from('aura_free_conversations')
+        .update({ archived: false, updated_at: new Date().toISOString() })
+        .eq('id', convId)
+    }
+  } else {
+    const { data: conv, error: convErr } = await supabase
+      .from('aura_free_conversations')
+      .insert({ user_id: userId, title: buildConversationTitle(cleanMessage) })
+      .select('id')
+      .single()
+    if (convErr || !conv) return freeReject('Could not create conversation', 500, corsHeaders, { userId: userId.slice(0, 8), db_error: convErr?.message })
+    convId = conv.id
+  }
+
+  // Daily cap + history load in parallel — both only need convId/userId.
+  // History is loaded BEFORE inserting the current turn (avoids self-dup).
+  const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
+  const [dailyRes, histRes] = await Promise.all([
+    supabase.from('aura_free_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('role', 'user')
+      .gte('created_at', dayAgo),
+    supabase.from('aura_free_messages')
+      .select('role, content')
+      .eq('conversation_id', convId)
+      .order('created_at', { ascending: false })
+      .limit(FREE_HISTORY_LIMIT),
+  ])
+  if ((dailyRes.count || 0) >= FREE_DAILY_MESSAGE_CAP) {
+    return freeReject('Daily message limit reached', 429, corsHeaders, { userId: userId.slice(0, 8) })
+  }
+  const historyRows = (histRes.data || []).slice().reverse()
+
+  // Persist the user message first — it is the durable record even if the
+  // stream dies before the assistant reply arrives.
+  const { data: userMsg, error: umErr } = await supabase
+    .from('aura_free_messages')
+    .insert({ conversation_id: convId, user_id: userId, role: 'user', content: cleanMessage })
+    .select('id')
+    .single()
+  if (umErr || !userMsg) return freeReject('Could not save message', 500, corsHeaders, { userId: userId.slice(0, 8), db_error: umErr?.message })
+
+  // Injection patterns are flagged for admin review but still processed —
+  // free chat has no answer key or privileged instructions to protect.
+  if (detectInjection(cleanMessage)) {
+    await addFlag(null, userId, 'injection_attempt', { mode: 'free', preview: cleanMessage.slice(0, 80) })
+  }
+
+  const contents = buildFreeContents(historyRows, cleanMessage)
+  const encoder = new TextEncoder()
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      const enqueue = (obj: any) => {
+        try { controller.enqueue(encoder.encode(sseJson(obj))) } catch { /* closed */ }
+      }
+      const saveAssistant = async (content: string) => {
+        if (!content.trim()) return null
+        const { data } = await supabase
+          .from('aura_free_messages')
+          .insert({ conversation_id: convId, user_id: userId, role: 'assistant', content })
+          .select('id')
+          .single()
+        await supabase.from('aura_free_conversations')
+          .update({ updated_at: new Date().toISOString() })
+          .eq('id', convId)
+        return data?.id || null
+      }
+
+      enqueue({ type: 'meta', conversation_id: convId })
+
+      // Keep-alive ping so proxies don't kill an idle stream
+      const ping = setInterval(() => {
+        try { controller.enqueue(encoder.encode(': ping\n\n')) } catch { /* closed */ }
+      }, 15000)
+
+      let full = ''
+      let firstDeltaMs: number | null = null
+      const streamStart = Date.now()
+      try {
+        const result = await callGeminiFreeStreamWithRotation(contents, userId)
+        const deadline = Date.now() + FREE_STREAM_TIMEOUT_MS
+        for await (const chunk of result.stream) {
+          const text = chunk.text()
+          if (text) {
+            if (firstDeltaMs === null) firstDeltaMs = Date.now() - streamStart
+            full += text
+            enqueue({ type: 'delta', text })
+          }
+          if (Date.now() > deadline) {
+            enqueue({ type: 'error', code: 'timeout' })
+            break
+          }
+        }
+        const messageId = await saveAssistant(full)
+        enqueue({ type: 'done', message_id: messageId })
+        console.log(`AuraAI free_send timing: pre_stream=${Date.now() - t0}ms ttft=${firstDeltaMs ?? -1}ms total=${Date.now() - t0}ms chars=${full.length}`)
+      } catch (err: any) {
+        console.error('AuraAI free chat stream failed:', err?.message || 'unknown')
+        // Persist whatever partial reply arrived before the failure
+        const messageId = await saveAssistant(full)
+        enqueue({ type: 'error', code: 'upstream', message_id: messageId })
+        console.log(`AuraAI free_send timing (error): pre_stream=${Date.now() - t0}ms ttft=${firstDeltaMs ?? -1}ms chars=${full.length}`)
+      } finally {
+        clearInterval(ping)
+        try { controller.close() } catch { /* already closed */ }
+      }
+    },
+  })
+
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      ...corsHeaders,
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'X-Accel-Buffering': 'no',
+    },
+  })
+}
+
+async function handleFreeRename(userId: string, body: any, corsHeaders: Record<string, string>) {
+  const { conversation_id, title } = body || {}
+  const cleanTitle = normalizeRenameTitle(title)
+  if (typeof conversation_id !== 'string' || !conversation_id || !cleanTitle) {
+    return json({ error: 'conversation_id and title are required' }, 400, corsHeaders)
+  }
+  const { data: conv } = await supabase
+    .from('aura_free_conversations')
+    .select('id')
+    .eq('id', conversation_id)
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (!conv) return json({ error: 'Conversation not found' }, 404, corsHeaders)
+  await supabase.from('aura_free_conversations')
+    .update({ title: cleanTitle, updated_at: new Date().toISOString() })
+    .eq('id', conversation_id)
+  return json({ ok: true }, 200, corsHeaders)
+}
+
+async function handleFreeDelete(userId: string, body: any, corsHeaders: Record<string, string>) {
+  const { conversation_id } = body || {}
+  if (typeof conversation_id !== 'string' || !conversation_id) {
+    return json({ error: 'conversation_id is required' }, 400, corsHeaders)
+  }
+  const { data: conv } = await supabase
+    .from('aura_free_conversations')
+    .select('id')
+    .eq('id', conversation_id)
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (!conv) return json({ error: 'Conversation not found' }, 404, corsHeaders)
+  // messages cascade via FK ON DELETE CASCADE
+  await supabase.from('aura_free_conversations').delete().eq('id', conversation_id)
+  return json({ ok: true }, 200, corsHeaders)
+}
+
 // ---------- server ----------
 
 Deno.serve(async (req) => {
@@ -961,27 +1235,45 @@ Deno.serve(async (req) => {
     const { user, error: authErr } = await verifyUser(req)
     if (!user) return json({ error: authErr || 'Unauthorized' }, 401, corsHeaders)
 
-    if (await isBanned(user.id)) {
+    // Independent gates run concurrently — each is a DB round-trip and
+    // sequential awaits added ~1s before the first SSE byte.
+    const bodyPeek = await req.clone().json().catch(() => null)
+    const [banned, settings, paused, eligible] = await Promise.all([
+      isBanned(user.id),
+      getAuraSettings(),
+      isPaused(user.id),
+      isAuraEligible(user.id),
+    ])
+
+    if (banned) {
       return json({ error: 'Account restricted' }, 403, corsHeaders)
     }
 
     // Kill switch + auto-pause + global cost cap (checked once per request)
-    const settings = await getAuraSettings()
     if (!settings.enabled) {
       return json({ error: 'AuraAI is temporarily unavailable. Please try again later.' }, 503, corsHeaders)
     }
-    if (await isPaused(user.id)) {
+    if (paused) {
       return json({ error: 'AuraAI access is temporarily paused. Please contact support.' }, 403, corsHeaders)
     }
     if (await globalCapReached(settings.cap)) {
       return json({ error: 'AuraAI is very busy right now. Please try again later.' }, 429, corsHeaders)
     }
 
+    // Enrollment/engagement gate — applies to every action (start/send/verdict/transcribe)
+    if (!eligible) {
+      console.warn('AuraAI request rejected: not eligible', { userId: user.id.slice(0, 8), action: bodyPeek?.action || null })
+      return json({ error: 'AuraAI is available for enrolled students and active learners.', code: 'aura_not_eligible' }, 403, corsHeaders)
+    }
+
     const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       req.headers.get('x-real-ip') || 'unknown'
 
     const body = await req.json().catch(() => null)
-    if (!body?.action) return json({ error: 'Missing action' }, 400, corsHeaders)
+    if (!body?.action) {
+      console.warn('AuraAI request rejected: missing action', { userId: user.id.slice(0, 8) })
+      return json({ error: 'Missing action' }, 400, corsHeaders)
+    }
 
     if (body.action === 'start') {
       return await handleStart(user.id, body, corsHeaders)
@@ -995,6 +1287,16 @@ Deno.serve(async (req) => {
     if (body.action === 'transcribe') {
       return await handleTranscribe(user.id, body, corsHeaders, settings)
     }
+    if (body.action === 'free_send') {
+      return await handleFreeSend(user.id, body, corsHeaders, clientIP)
+    }
+    if (body.action === 'free_rename') {
+      return await handleFreeRename(user.id, body, corsHeaders)
+    }
+    if (body.action === 'free_delete') {
+      return await handleFreeDelete(user.id, body, corsHeaders)
+    }
+    console.warn('AuraAI request rejected: unknown action', { userId: user.id.slice(0, 8), action: body.action })
     return json({ error: 'Unknown action' }, 400, corsHeaders)
   } catch (error: any) {
     console.error('AuraAI edge function error:', error)

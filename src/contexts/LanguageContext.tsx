@@ -475,6 +475,116 @@ export type TranslationKey =
   | "aura.resumed"
   | "aura.restricted"
   | "aura.rateLimited"
+  | "aura.notEligible"
+  | "aura.lockedTitle"
+  | "aura.lockedDesc"
+  | "aura.lockedCta"
+  | "aura.modeTutor"
+  | "aura.modeTutorDesc"
+  | "aura.modeChat"
+  | "aura.modeChatDesc"
+  | "aura.free.pickSubtitle"
+  | "aura.free.chatsTitle"
+  | "aura.free.newChat"
+  | "aura.free.chatsEmpty"
+  | "aura.free.emptyTitle"
+  | "aura.free.emptySubtitle"
+  | "aura.free.sug1"
+  | "aura.free.sug2"
+  | "aura.free.sug3"
+  | "aura.free.sug4"
+  | "aura.free.subtitle"
+  | "aura.free.generating"
+  | "aura.free.placeholder"
+  | "aura.free.send"
+  | "aura.free.stop"
+  | "aura.free.regenerate"
+  | "aura.free.copy"
+  | "aura.free.copied"
+  | "aura.free.rename"
+  | "aura.free.delete"
+  | "aura.free.confirmDelete"
+  | "aura.free.cancel"
+  | "aura.free.retry"
+  | "aura.free.errRateLimit"
+  | "aura.free.errDaily"
+  | "aura.free.errPaused"
+  | "aura.free.errDisabled"
+  | "aura.free.errRestricted"
+  | "aura.free.errOffline"
+  | "aura.free.errTimeout"
+  | "aura.free.errUpstream"
+  | "aura.free.errGeneric"
+  | "admin.s360.title"
+  | "admin.s360.loading"
+  | "admin.s360.retry"
+  | "admin.s360.exportCsv"
+  | "admin.s360.banned"
+  | "admin.s360.ban"
+  | "admin.s360.liftBan"
+  | "admin.s360.banTitle"
+  | "admin.s360.banReason"
+  | "admin.s360.banReasonRequired"
+  | "admin.s360.permanent"
+  | "admin.s360.confirmBan"
+  | "admin.s360.cancel"
+  | "admin.s360.confirmYes"
+  | "admin.s360.pickCourse"
+  | "admin.s360.enroll"
+  | "admin.s360.unenroll"
+  | "admin.s360.enrollOk"
+  | "admin.s360.unenrollOk"
+  | "admin.s360.banOk"
+  | "admin.s360.liftOk"
+  | "admin.s360.actionFailed"
+  | "admin.s360.reviewTitle"
+  | "admin.s360.attempt"
+  | "admin.s360.notePlaceholder"
+  | "admin.s360.addNote"
+  | "admin.s360.emptyNotes"
+  | "admin.s360.emptyCourses"
+  | "admin.s360.emptyProgress"
+  | "admin.s360.emptyQuizzes"
+  | "admin.s360.emptyActivity"
+  | "admin.s360.enrolledAt"
+  | "admin.s360.itemsDone"
+  | "admin.s360.noUnit"
+  | "admin.s360.profileInfo"
+  | "admin.s360.name"
+  | "admin.s360.email"
+  | "admin.s360.phone"
+  | "admin.s360.parentPhone"
+  | "admin.s360.level"
+  | "admin.s360.registered"
+  | "admin.s360.lastLogin"
+  | "admin.s360.emailConfirmed"
+  | "admin.s360.statCourses"
+  | "admin.s360.statTotal"
+  | "admin.s360.statLectures"
+  | "admin.s360.statInProgress"
+  | "admin.s360.statWatch"
+  | "admin.s360.statQuizzes"
+  | "admin.s360.statFiles"
+  | "admin.s360.statLastActivity"
+  | "admin.s360.quizAvg"
+  | "admin.s360.quizBest"
+  | "admin.s360.quizWorst"
+  | "admin.s360.auraSessions"
+  | "admin.s360.auraCompleted"
+  | "admin.s360.auraVerdicts"
+  | "admin.s360.auraBadges"
+  | "admin.s360.auraFreeChats"
+  | "admin.s360.auraFreeMsgs"
+  | "admin.s360.auraFlags"
+  | "admin.s360.auraPrivacy"
+  | "admin.s360.reviewFlags"
+  | "admin.s360.tab.overview"
+  | "admin.s360.tab.courses"
+  | "admin.s360.tab.progress"
+  | "admin.s360.tab.quizzes"
+  | "admin.s360.tab.aura"
+  | "admin.s360.tab.activity"
+  | "admin.s360.tab.notes"
   | "aura.getResult"
   | "aura.gettingResult"
   | "aura.resultTitle"
@@ -1133,6 +1243,116 @@ export const translations: Record<Language, Translations> = {
     "aura.resumed": "Resumed your previous session",
     "aura.restricted": "Your account is restricted",
     "aura.rateLimited": "Rate limit reached. Try again later.",
+    "aura.notEligible": "AuraAI is available for enrolled students and active learners.",
+    "aura.lockedTitle": "AuraAI is for enrolled students",
+    "aura.lockedDesc": "Subscribe to a course or start learning on the platform to unlock AuraAI — your AI English tutor.",
+    "aura.lockedCta": "Browse courses",
+    "aura.modeTutor": "English Tutor",
+    "aura.modeTutorDesc": "Learn through Socratic conversation — explain, get quizzed, earn a score and badges.",
+    "aura.modeChat": "Free chat with AuraAI",
+    "aura.modeChatDesc": "Ask anything in Arabic or English and get a direct answer.",
+    "aura.free.pickSubtitle": "Choose how you want to learn with AuraAI today",
+    "aura.free.chatsTitle": "Chats",
+    "aura.free.newChat": "New chat",
+    "aura.free.chatsEmpty": "No conversations yet",
+    "aura.free.emptyTitle": "Hi! Ask me anything",
+    "aura.free.emptySubtitle": "Your smart assistant — Arabic & English, direct answers.",
+    "aura.free.sug1": "Explain the Present Perfect simply",
+    "aura.free.sug2": "Correct this sentence for me",
+    "aura.free.sug3": "Translate this paragraph for me",
+    "aura.free.sug4": "Give me an English study plan",
+    "aura.free.subtitle": "Ask anything — Arabic or English",
+    "aura.free.generating": "AuraAI is typing…",
+    "aura.free.placeholder": "Type your message…",
+    "aura.free.send": "Send",
+    "aura.free.stop": "Stop generating",
+    "aura.free.regenerate": "Regenerate",
+    "aura.free.copy": "Copy",
+    "aura.free.copied": "Copied",
+    "aura.free.rename": "Rename",
+    "aura.free.delete": "Delete",
+    "aura.free.confirmDelete": "Delete this chat?",
+    "aura.free.cancel": "Cancel",
+    "aura.free.retry": "Retry",
+    "aura.free.errRateLimit": "You're sending too fast — wait a moment and try again.",
+    "aura.free.errDaily": "Daily limit reached (100 messages). Come back tomorrow!",
+    "aura.free.errPaused": "Your AuraAI access is temporarily paused. Please contact support.",
+    "aura.free.errDisabled": "AuraAI is unavailable right now. Please try again later.",
+    "aura.free.errRestricted": "AuraAI is available for enrolled students and active learners.",
+    "aura.free.errOffline": "No internet connection — check your network and try again.",
+    "aura.free.errTimeout": "The reply took too long — please try again.",
+    "aura.free.errUpstream": "Something went wrong with the reply — please try again.",
+    "aura.free.errGeneric": "Something went wrong. Please try again.",
+    "admin.s360.title": "Student 360",
+    "admin.s360.loading": "Loading student file…",
+    "admin.s360.retry": "Retry",
+    "admin.s360.exportCsv": "Export CSV",
+    "admin.s360.banned": "Banned",
+    "admin.s360.ban": "Ban student",
+    "admin.s360.liftBan": "Lift ban",
+    "admin.s360.banTitle": "Ban this student",
+    "admin.s360.banReason": "Reason…",
+    "admin.s360.banReasonRequired": "Please enter a ban reason",
+    "admin.s360.permanent": "Permanent",
+    "admin.s360.confirmBan": "Confirm ban",
+    "admin.s360.cancel": "Cancel",
+    "admin.s360.confirmYes": "Confirm",
+    "admin.s360.pickCourse": "Enroll in course…",
+    "admin.s360.enroll": "Enroll",
+    "admin.s360.unenroll": "Unenroll",
+    "admin.s360.enrollOk": "Student enrolled",
+    "admin.s360.unenrollOk": "Enrollment ended",
+    "admin.s360.banOk": "Student banned",
+    "admin.s360.liftOk": "Ban lifted",
+    "admin.s360.actionFailed": "Action failed",
+    "admin.s360.reviewTitle": "Attempt review",
+    "admin.s360.attempt": "Attempt",
+    "admin.s360.notePlaceholder": "Add a private admin note…",
+    "admin.s360.addNote": "Add",
+    "admin.s360.emptyNotes": "No notes yet",
+    "admin.s360.emptyCourses": "No course enrollments",
+    "admin.s360.emptyProgress": "No content progress yet",
+    "admin.s360.emptyQuizzes": "No quiz attempts yet",
+    "admin.s360.emptyActivity": "No activity recorded",
+    "admin.s360.enrolledAt": "Enrolled",
+    "admin.s360.itemsDone": "items done",
+    "admin.s360.noUnit": "General",
+    "admin.s360.profileInfo": "Profile info",
+    "admin.s360.name": "Name",
+    "admin.s360.email": "Email",
+    "admin.s360.phone": "Phone",
+    "admin.s360.parentPhone": "Parent phone",
+    "admin.s360.level": "Level",
+    "admin.s360.registered": "Registered",
+    "admin.s360.lastLogin": "Last login",
+    "admin.s360.emailConfirmed": "Email confirmed",
+    "admin.s360.statCourses": "Active courses",
+    "admin.s360.statTotal": "total",
+    "admin.s360.statLectures": "Lectures done",
+    "admin.s360.statInProgress": "in progress",
+    "admin.s360.statWatch": "Watch time",
+    "admin.s360.statQuizzes": "Quizzes",
+    "admin.s360.statFiles": "Files opened",
+    "admin.s360.statLastActivity": "Last activity",
+    "admin.s360.quizAvg": "Average",
+    "admin.s360.quizBest": "Best",
+    "admin.s360.quizWorst": "Worst",
+    "admin.s360.auraSessions": "Tutor sessions",
+    "admin.s360.auraCompleted": "completed",
+    "admin.s360.auraVerdicts": "Verdicts",
+    "admin.s360.auraBadges": "badges",
+    "admin.s360.auraFreeChats": "Free chats",
+    "admin.s360.auraFreeMsgs": "messages",
+    "admin.s360.auraFlags": "Flags",
+    "admin.s360.auraPrivacy": "Counts only — chat message text is never shown to admins.",
+    "admin.s360.reviewFlags": "Review flags & pauses in security tabs",
+    "admin.s360.tab.overview": "Overview",
+    "admin.s360.tab.courses": "Courses",
+    "admin.s360.tab.progress": "Progress",
+    "admin.s360.tab.quizzes": "Quizzes",
+    "admin.s360.tab.aura": "AuraAI",
+    "admin.s360.tab.activity": "Activity",
+    "admin.s360.tab.notes": "Notes",
     "aura.getResult": "Get my result",
     "aura.gettingResult": "AuraAI is grading your explanation...",
     "aura.resultTitle": "Your result",
@@ -1771,6 +1991,116 @@ export const translations: Record<Language, Translations> = {
     "aura.resumed": "كمّلت جلستك السابقة",
     "aura.restricted": "حسابك مقيّد",
     "aura.rateLimited": "وصلت للحد المسموح، جرّب بعد شوية",
+    "aura.notEligible": "AuraAI متاح للمشتركين في كورسات واللي بيتعلموا على المنصة.",
+    "aura.lockedTitle": "AuraAI للطلاب المشتركين",
+    "aura.lockedDesc": "اشترك في كورس أو ابدأ تتعلم على المنصة عشان تفتح AuraAI — مدرّس الإنجليزي الذكي بتاعك.",
+    "aura.lockedCta": "تصفح الكورسات",
+    "aura.modeTutor": "مدرّس الإنجليزي",
+    "aura.modeTutorDesc": "اتعلم بالأسلوب الحواري — اشرح، اتحاسب، وخد نتيجة وميداليات.",
+    "aura.modeChat": "شات حر مع AuraAI",
+    "aura.modeChatDesc": "اسأل أي سؤال بالعربي أو الإنجليزي واحصل على إجابة مباشرة.",
+    "aura.free.pickSubtitle": "اختار إزاي عايز تتعلم مع AuraAI النهارده",
+    "aura.free.chatsTitle": "المحادثات",
+    "aura.free.newChat": "محادثة جديدة",
+    "aura.free.chatsEmpty": "لسه مفيش محادثات",
+    "aura.free.emptyTitle": "أهلاً! اسألني أي حاجة",
+    "aura.free.emptySubtitle": "مساعدك الذكي — عربي وإنجليزي، بإجابات مباشرة.",
+    "aura.free.sug1": "اشرحلي الـ Present Perfect ببساطة",
+    "aura.free.sug2": "صحّحلي الجملة دي",
+    "aura.free.sug3": "ترجملي الفقرة دي",
+    "aura.free.sug4": "اديني خطة مذاكرة للإنجليزي",
+    "aura.free.subtitle": "اسأل أي حاجة — عربي أو إنجليزي",
+    "aura.free.generating": "AuraAI بيكتب…",
+    "aura.free.placeholder": "اكتب رسالتك…",
+    "aura.free.send": "إرسال",
+    "aura.free.stop": "إيقاف التوليد",
+    "aura.free.regenerate": "إعادة التوليد",
+    "aura.free.copy": "نسخ",
+    "aura.free.copied": "اتنسخ",
+    "aura.free.rename": "إعادة تسمية",
+    "aura.free.delete": "حذف",
+    "aura.free.confirmDelete": "متأكد إنك عايز تمسح المحادثة دي؟",
+    "aura.free.cancel": "إلغاء",
+    "aura.free.retry": "إعادة المحاولة",
+    "aura.free.errRateLimit": "بتبعت بسرعة كبيرة — استنى شوية وحاول تاني.",
+    "aura.free.errDaily": "وصلت للحد اليومي (١٠٠ رسالة). بكرة على خير!",
+    "aura.free.errPaused": "حسابك متوقف مؤقتاً عن AuraAI. كلم الدعم.",
+    "aura.free.errDisabled": "AuraAI مش متاح دلوقتي. حاول بعد شوية.",
+    "aura.free.errRestricted": "AuraAI متاح للمشتركين في كورسات واللي بيتعلموا على المنصة.",
+    "aura.free.errOffline": "مفيش نت — اتأكد من الاتصال وحاول تاني.",
+    "aura.free.errTimeout": "الرد أخد وقت طويل — حاول تاني.",
+    "aura.free.errUpstream": "حصلت مشكلة في الرد — حاول تاني.",
+    "aura.free.errGeneric": "حصلت مشكلة. حاول تاني.",
+    "admin.s360.title": "ملف الطالب 360",
+    "admin.s360.loading": "بيحمّل ملف الطالب…",
+    "admin.s360.retry": "إعادة المحاولة",
+    "admin.s360.exportCsv": "تصدير CSV",
+    "admin.s360.banned": "محظور",
+    "admin.s360.ban": "حظر الطالب",
+    "admin.s360.liftBan": "فك الحظر",
+    "admin.s360.banTitle": "حظر الطالب ده",
+    "admin.s360.banReason": "السبب…",
+    "admin.s360.banReasonRequired": "اكتب سبب الحظر",
+    "admin.s360.permanent": "دائم",
+    "admin.s360.confirmBan": "تأكيد الحظر",
+    "admin.s360.cancel": "إلغاء",
+    "admin.s360.confirmYes": "تأكيد",
+    "admin.s360.pickCourse": "اشترك في كورس…",
+    "admin.s360.enroll": "اشتراك",
+    "admin.s360.unenroll": "إلغاء الاشتراك",
+    "admin.s360.enrollOk": "تم اشتراك الطالب",
+    "admin.s360.unenrollOk": "تم إنهاء الاشتراك",
+    "admin.s360.banOk": "تم حظر الطالب",
+    "admin.s360.liftOk": "تم فك الحظر",
+    "admin.s360.actionFailed": "الإجراء فشل",
+    "admin.s360.reviewTitle": "مراجعة المحاولة",
+    "admin.s360.attempt": "محاولة",
+    "admin.s360.notePlaceholder": "اكتب ملاحظة خاصة…",
+    "admin.s360.addNote": "إضافة",
+    "admin.s360.emptyNotes": "مفيش ملاحظات",
+    "admin.s360.emptyCourses": "مفيش اشتراكات",
+    "admin.s360.emptyProgress": "مفيش تقدم مسجل",
+    "admin.s360.emptyQuizzes": "مفيش محاولات كويز",
+    "admin.s360.emptyActivity": "مفيش نشاط مسجل",
+    "admin.s360.enrolledAt": "اشتراك",
+    "admin.s360.itemsDone": "عنصر مكتمل",
+    "admin.s360.noUnit": "عام",
+    "admin.s360.profileInfo": "بيانات الملف",
+    "admin.s360.name": "الاسم",
+    "admin.s360.email": "الإيميل",
+    "admin.s360.phone": "تليفون الطالب",
+    "admin.s360.parentPhone": "تليفون ولي الأمر",
+    "admin.s360.level": "المرحلة",
+    "admin.s360.registered": "تاريخ التسجيل",
+    "admin.s360.lastLogin": "آخر دخول",
+    "admin.s360.emailConfirmed": "الإيميل مؤكد",
+    "admin.s360.statCourses": "كورسات نشطة",
+    "admin.s360.statTotal": "الإجمالي",
+    "admin.s360.statLectures": "محاضرات مكتملة",
+    "admin.s360.statInProgress": "قيد المشاهدة",
+    "admin.s360.statWatch": "وقت المشاهدة",
+    "admin.s360.statQuizzes": "كويزات",
+    "admin.s360.statFiles": "ملفات مفتوحة",
+    "admin.s360.statLastActivity": "آخر نشاط",
+    "admin.s360.quizAvg": "المتوسط",
+    "admin.s360.quizBest": "الأعلى",
+    "admin.s360.quizWorst": "الأدنى",
+    "admin.s360.auraSessions": "جلسات المدرّس",
+    "admin.s360.auraCompleted": "مكتملة",
+    "admin.s360.auraVerdicts": "نتائج",
+    "admin.s360.auraBadges": "ميداليات",
+    "admin.s360.auraFreeChats": "محادثات حرة",
+    "admin.s360.auraFreeMsgs": "رسالة",
+    "admin.s360.auraFlags": "علامات",
+    "admin.s360.auraPrivacy": "أرقام فقط — نص المحادثات مش بيظهر للأدمن أبداً.",
+    "admin.s360.reviewFlags": "راجع العلامات والإيقافات من تابات الأمان",
+    "admin.s360.tab.overview": "نظرة عامة",
+    "admin.s360.tab.courses": "الكورسات",
+    "admin.s360.tab.progress": "التقدم",
+    "admin.s360.tab.quizzes": "الكويزات",
+    "admin.s360.tab.aura": "AuraAI",
+    "admin.s360.tab.activity": "النشاط",
+    "admin.s360.tab.notes": "ملاحظات",
     "aura.getResult": "جيب نتيجتي",
     "aura.gettingResult": "AuraAI بيصحّح شرحك...",
     "aura.resultTitle": "نتيجتك",

@@ -1,18 +1,20 @@
 import { useState, useEffect, useCallback, useMemo, memo } from "react";
 import {
   Users, Mail, GraduationCap, Search, RefreshCw,
-  User, Shield, Lock, ChevronUp,
+  User, Shield, Lock, ChevronUp, ChevronDown, ChevronLeft, ChevronRight,
   BrainCircuit, Play, FileText, BarChart3, Trophy,
   X, CheckCircle2, AlertCircle, Clock, BookOpen,
   Film, Download, TrendingUp, Activity,
-  Sparkles, ChevronDown, Smartphone,
+  Sparkles, Smartphone, UserRoundSearch, Loader2,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useStudentDetailedAnalytics } from "../hooks/useStudentDetailedAnalytics";
-import { VirtualList } from "./VirtualList";
+import { useStudent360, type StudentSearchRow } from "../hooks/useStudent360";
+import { StudentProfileDrawer } from "./admin/students/StudentProfileDrawer";
 import { StudentOverrideHub } from "./StudentOverrideHub";
 import { isDeveloperEmail, DEVELOPER_EMAIL } from "../constants/developer";
+import toast from "react-hot-toast";
 import type {
   StudentDetailedAnalytics,
   StudentAggregateStats,
@@ -342,133 +344,105 @@ const ExpandedAnalyticsPanel = memo(function ExpandedAnalyticsPanel({
   );
 });
 
-const ROW_HEIGHT = 57;
-const COL_TEMPLATE_SUPER = "200px minmax(160px,1fr) 90px 90px 90px 110px 130px";
-const COL_TEMPLATE_REGULAR = "200px 90px 90px 90px 110px 130px";
+const SortableTh = ({ label, k, sortKey, sortDir, onSort, center }: {
+  label: string; k: "registered_at" | "name" | "email" | "last_sign_in" | "avg_score" | "quizzes" | "courses";
+  sortKey: string; sortDir: "asc" | "desc"; onSort: (k: any) => void; center?: boolean;
+}) => (
+  <th className={`px-4 py-3 ${center ? "text-center" : "text-left"}`}>
+    <button
+      onClick={() => onSort(k)}
+      className={`inline-flex items-center gap-1 uppercase tracking-wider hover:text-amber-600 dark:hover:text-amber-400 ${center ? "justify-center" : ""}`}
+    >
+      {label}
+      {sortKey === k && (sortDir === "asc" ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />)}
+    </button>
+  </th>
+);
 
-function getColTemplate(isSuper: boolean) {
-  return isSuper ? COL_TEMPLATE_SUPER : COL_TEMPLATE_REGULAR;
-}
-
-const StudentRow = memo(function StudentRow({
-  profile,
-  stats,
-  isSuperAdmin,
-  isAdmin,
-  totalCounts,
-  expandedStudentId,
-  handleAnalyze,
-  handleOverride,
+const S360Row = memo(function S360Row({
+  row, isSuperAdmin, isAdmin, expandedStudentId, handleAnalyze, handleOverride, onOpen360, profiles,
 }: {
-  profile: StudentProfile;
-  stats?: StudentAggregateStats;
+  row: StudentSearchRow;
   isSuperAdmin: boolean;
   isAdmin: boolean;
-  totalCounts: { totalQuizzes: number; totalVideos: number; totalFiles: number };
   expandedStudentId: string | null;
   handleAnalyze: (id: string) => void;
-  handleOverride?: (profile: StudentProfile) => void;
+  handleOverride: (profile: StudentProfile) => void;
+  onOpen360: (userId: string) => void;
+  profiles: StudentProfile[];
 }) {
+  const name = `${row.first_name} ${row.last_name}`.trim() || row.email || "Unnamed";
+  const status = row.is_banned ? "banned" : row.active_enrollments > 0 ? "active" : row.expired_enrollments > 0 ? "expired" : "inactive";
+  const statusCls = status === "banned" ? "bg-red-500/15 text-red-400 border-red-500/30"
+    : status === "active" ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+    : status === "expired" ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+    : "bg-slate-500/15 text-slate-400 border-slate-500/30";
+  const profile = profiles.find(p => p.user_id === row.user_id);
+  const watchHrs = (row.watch_seconds / 3600).toFixed(1);
   return (
-    <div
-      className="grid items-center px-4 border-b border-white/[0.04] hover:bg-white/[0.02] transition-colors"
-      style={{ gridTemplateColumns: getColTemplate(isSuperAdmin), height: ROW_HEIGHT }}
-    >
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="bg-gradient-to-tr from-amber-500 to-orange-500 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center shrink-0">
-          <span className="text-sm">
-            {(profile.first_name?.[0] || profile.last_name?.[0] || '?').toUpperCase()}
-          </span>
-        </div>
-        <div className="min-w-0">
-          <div className="font-bold text-slate-900 dark:text-slate-100 text-base truncate">
-            {profile.first_name && profile.last_name
-              ? `${profile.first_name} ${profile.last_name}`
-              : profile.first_name || profile.last_name || "N/A"}
+    <tr className="border-b border-white/[0.04] hover:bg-white/[0.02] transition-colors">
+      <td className="px-4 py-3">
+        <button onClick={() => onOpen360(row.user_id)} className="flex items-center gap-3 text-left">
+          <div className="bg-gradient-to-tr from-amber-500 to-orange-500 text-white font-bold rounded-full w-9 h-9 flex items-center justify-center shrink-0 text-sm">
+            {(row.first_name?.[0] || row.last_name?.[0] || "?").toUpperCase()}
           </div>
-          {!isSuperAdmin && <div className="text-[10px] text-gray-500 dark:text-gray-400">Student</div>}
-        </div>
-      </div>
-
+          <div className="min-w-0">
+            <div className="font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[180px]">{name}</div>
+            <div className="text-[10px] text-slate-400 dark:text-slate-500">{row.academic_level || "—"}</div>
+          </div>
+        </button>
+      </td>
       {isSuperAdmin && (
-        <div className="min-w-0">
-          <a href={`mailto:${profile.email}`} className="text-slate-600 dark:text-slate-400 font-mono text-sm hover:text-amber-600 dark:hover:text-amber-300 hover:underline truncate block">
-            {profile.email}
-          </a>
-        </div>
+        <td className="px-4 py-3">
+          <span className="font-mono text-xs text-slate-500 dark:text-slate-400 truncate max-w-[200px] block">{row.email || "—"}</span>
+        </td>
       )}
-
-      <div className="flex flex-col items-center gap-1">
-        <ProgressRing percentage={stats?.average_quiz_score || 0} size={32} strokeWidth={2.5} />
-        <span className="text-[10px] text-gray-500 dark:text-gray-400">{stats?.total_quizzes_taken || 0} quizzes</span>
-      </div>
-
-      <div className="flex flex-col items-center gap-1">
-        <ProgressRing
-          percentage={totalCounts.totalVideos > 0 ? ((stats?.total_videos_watched || 0) / totalCounts.totalVideos) * 100 : 0}
-          size={32} strokeWidth={2.5} color="#3B82F6"
-        />
-        <span className="text-[10px] text-gray-500 dark:text-gray-400">{stats?.total_videos_watched || 0} / {totalCounts.totalVideos}</span>
-      </div>
-
-      <div className="flex flex-col items-center gap-1">
-        <ProgressRing
-          percentage={totalCounts.totalFiles > 0 ? ((stats?.total_files_opened || 0) / totalCounts.totalFiles) * 100 : 0}
-          size={32} strokeWidth={2.5} color="#10B981"
-        />
-        <span className="text-[10px] text-gray-500 dark:text-gray-400">{stats?.total_files_opened || 0} / {totalCounts.totalFiles}</span>
-      </div>
-
-      <div>
-        {(() => {
-          const displayLevel = isDeveloperEmail(profile.email) ? 'Developer' : (profile.academic_level || null);
-          return displayLevel ? (
-            <span className={`inline-flex items-center px-3 py-1 rounded-full font-semibold text-xs border ${
-              isDeveloperEmail(profile.email)
-                ? 'bg-blue-50 text-blue-700 border-blue-100'
-                : 'bg-indigo-50 text-indigo-700 border-indigo-100'
-            }`}>
-              {displayLevel}
-            </span>
-          ) : (
-            <span className="text-[10px] text-gray-500 dark:text-gray-400 italic">Not set</span>
-          );
-        })()}
-      </div>
-
-      <div className="flex justify-center gap-1.5">
-        {isSuperAdmin ? (
+      <td className="px-4 py-3 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">{row.enrollments_count}</td>
+      <td className="px-4 py-3 text-center">
+        <span className={`text-xs font-bold ${row.avg_quiz_score > 0 ? "text-amber-500" : "text-slate-400"}`}>
+          {row.quizzes_taken > 0 ? `${Math.round(row.avg_quiz_score)}%` : "—"}
+        </span>
+      </td>
+      <td className="px-4 py-3 text-center text-xs text-slate-600 dark:text-slate-300">{row.quizzes_taken}</td>
+      <td className="px-4 py-3 text-center text-xs text-slate-600 dark:text-slate-300">{parseFloat(watchHrs) > 0 ? `${watchHrs}h` : "—"}</td>
+      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{row.registered_at ? new Date(row.registered_at).toLocaleDateString() : "—"}</td>
+      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{row.last_sign_in_at ? new Date(row.last_sign_in_at).toLocaleDateString() : "—"}</td>
+      <td className="px-4 py-3 text-center">
+        <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${statusCls}`}>{status}</span>
+      </td>
+      <td className="px-4 py-3">
+        <div className="flex items-center justify-center gap-1.5">
           <button
-            onClick={() => handleAnalyze(profile.user_id)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 ${
-              expandedStudentId === profile.user_id
-                ? 'bg-gold/20 text-gold border border-gold/30 shadow-[0_0_12px_rgba(226,183,85,0.08)]'
-                : 'bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-gold/10 hover:text-gold hover:border-gold/30'
-            }`}
-            title="Full student analysis"
+            onClick={() => onOpen360(row.user_id)}
+            className="rounded-lg bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-500 transition hover:bg-amber-500/25"
+            title="Open Student 360"
           >
-            {expandedStudentId === profile.user_id ? (
-              <><ChevronUp className="w-3.5 h-3.5" /> Close</>
-            ) : (
-              <><BarChart3 className="w-3.5 h-3.5" /> Full Analysis</>
-            )}
+            360
           </button>
-        ) : null}
-        {isAdmin && handleOverride && !isDeveloperEmail(profile.email) && (
-          <button
-            onClick={() => handleOverride(profile)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 bg-white/[0.03] text-gray-400 dark:text-gray-500 border border-white/[0.06] hover:bg-blue-500/10 hover:text-blue-400 hover:border-blue-500/30"
-            title="Student override options"
-          >
-            <Smartphone className="w-3.5 h-3.5" />
-            Override
-          </button>
-        )}
-        {!isSuperAdmin && !isAdmin && (
-          <span className="text-[10px] text-gray-600 dark:text-gray-400 italic">No actions</span>
-        )}
-      </div>
-    </div>
+          {isSuperAdmin && (
+            <button
+              onClick={() => handleAnalyze(row.user_id)}
+              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                expandedStudentId === row.user_id
+                  ? "bg-gold/20 text-gold"
+                  : "bg-white/[0.04] text-slate-400 hover:text-amber-500"
+              }`}
+            >
+              Analysis
+            </button>
+          )}
+          {isAdmin && profile && !isDeveloperEmail(profile.email) && (
+            <button
+              onClick={() => handleOverride(profile)}
+              className="rounded-lg bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-slate-400 transition hover:text-blue-400"
+              title="Student override options"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </td>
+    </tr>
   );
 });
 
@@ -500,6 +474,116 @@ export function StudentsManagementTab() {
     avgVideoWatchRate: 0,
     avgFileOpenRate: 0,
   });
+
+  // ---- Student 360: server-side list (RPC admin_student_search) ----
+  const { searchStudents } = useStudent360();
+  const [s360Rows, setS360Rows] = useState<StudentSearchRow[]>([]);
+  const [s360Total, setS360Total] = useState(0);
+  const [s360Page, setS360Page] = useState(1);
+  const [s360Loading, setS360Loading] = useState(true);
+  const [s360Error, setS360Error] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"" | "active" | "expired" | "banned" | "inactive">("");
+  const [inactiveDays, setInactiveDays] = useState<number | null>(null);
+  const [courseFilter, setCourseFilter] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [sortKey, setSortKey] = useState<"registered_at" | "name" | "email" | "last_sign_in" | "avg_score" | "quizzes" | "courses">("registered_at");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [drawerStudentId, setDrawerStudentId] = useState<string | null>(null);
+  const [courseOptions, setCourseOptions] = useState<{ id: string; title: string }[]>([]);
+  const PAGE_SIZE = 25;
+
+  // Debounce the search box before hitting the RPC
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchTerm), 400);
+    return () => clearTimeout(t);
+  }, [searchTerm]);
+
+  // Reset to page 1 whenever filters/sort/search change
+  useEffect(() => { setS360Page(1); }, [debouncedSearch, statusFilter, inactiveDays, courseFilter, filterLevel, sortKey, sortDir]);
+
+  const loadS360Page = useCallback(async () => {
+    setS360Loading(true);
+    setS360Error("");
+    try {
+      const res = await searchStudents({
+        search: isSuperAdmin ? debouncedSearch : "",
+        courseId: courseFilter || null,
+        status: statusFilter,
+        level: filterLevel || "",
+        inactiveDays,
+        sort: sortKey,
+        dir: sortDir,
+        page: s360Page,
+        pageSize: PAGE_SIZE,
+      });
+      setS360Rows(res.rows || []);
+      setS360Total(res.total || 0);
+    } catch (e: any) {
+      setS360Error(e?.message || "Failed to load students");
+    } finally {
+      setS360Loading(false);
+    }
+  }, [searchStudents, debouncedSearch, isSuperAdmin, courseFilter, statusFilter, filterLevel, inactiveDays, sortKey, sortDir, s360Page]);
+
+  useEffect(() => { loadS360Page(); }, [loadS360Page]);
+
+  // Course options for the filter dropdown (once)
+  useEffect(() => {
+    supabase.from("courses").select("id, title").order("title").limit(500)
+      .then(({ data }) => setCourseOptions((data || []) as { id: string; title: string }[]));
+  }, []);
+
+  const s360TotalPages = Math.max(1, Math.ceil(s360Total / PAGE_SIZE));
+
+  const handleSort = (key: typeof sortKey) => {
+    if (sortKey === key) setSortDir(d => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(key); setSortDir("desc"); }
+  };
+
+  const exportS360Csv = async () => {
+    try {
+      const all: StudentSearchRow[] = [];
+      let page = 1;
+      // cap at 40 pages (1000 students) to stay reasonable
+      while (page <= 40) {
+        const res = await searchStudents({
+          search: isSuperAdmin ? debouncedSearch : "",
+          courseId: courseFilter || null,
+          status: statusFilter,
+          level: filterLevel || "",
+          inactiveDays,
+          sort: sortKey,
+          dir: sortDir,
+          page,
+          pageSize: 200,
+        });
+        const rows = res.rows || [];
+        all.push(...rows);
+        if (rows.length < 200 || all.length >= (res.total || 0)) break;
+        page++;
+      }
+      const header = ["name", "first_name", "last_name", "email", "phone", "level", "registered_at", "last_sign_in_at", "last_activity_at", "enrollments", "active_enrollments", "expired_enrollments", "quizzes_taken", "avg_quiz_score", "videos_completed", "watch_hours", "status"];
+      const csv = [header.join(",")].concat(all.map(r => [
+        `"${`${r.first_name} ${r.last_name}`.trim().replace(/"/g, '""')}"`,
+        r.first_name, r.last_name, r.email, r.phone, r.academic_level,
+        r.registered_at, r.last_sign_in_at || "", r.last_activity_at || "",
+        r.enrollments_count, r.active_enrollments, r.expired_enrollments,
+        r.quizzes_taken, r.avg_quiz_score, r.videos_completed,
+        (r.watch_seconds / 3600).toFixed(2),
+        r.is_banned ? "banned" : r.active_enrollments > 0 ? "active" : r.expired_enrollments > 0 ? "expired" : "inactive",
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))).join("\n");
+      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `students-360-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`Exported ${all.length} students`);
+    } catch (e: any) {
+      toast.error(e?.message || "Export failed");
+    }
+  };
 
   const fetchStudents = useCallback(async () => {
     setLoading(true);
@@ -617,18 +701,6 @@ export function StudentsManagementTab() {
     setExpandedAnalytics(data);
     setAnalyticsLoading(false);
   }, [expandedStudentId, fetchDetailedAnalytics]);
-
-  const filteredStudents = useMemo(() => students.filter(({ profile }) => {
-    const fullName = `${profile.first_name || ""} ${profile.last_name || ""}`.toLowerCase();
-    const matchesSearch = isSuperAdmin
-      ? fullName.includes(searchTerm.toLowerCase()) ||
-        profile.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        profile.student_phone?.includes(searchTerm) ||
-        profile.parent_phone?.includes(searchTerm)
-      : fullName.includes(searchTerm.toLowerCase());
-    const matchesLevel = !filterLevel || profile.academic_level === filterLevel;
-    return matchesSearch && matchesLevel;
-  }), [students, searchTerm, filterLevel, isSuperAdmin]);
 
   const academicLevels = useMemo(
     () => [...new Set(students.map(s => s.profile.academic_level).filter(Boolean))] as string[],
@@ -757,124 +829,145 @@ export function StudentsManagementTab() {
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      {/* Filters — server-side via admin_student_search RPC */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap">
+        <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder={isSuperAdmin ? "Search by name, email, or phone..." : "Search by student name only..."}
+            placeholder={isSuperAdmin ? "Search name, email, or phone..." : "Search by student name..."}
             className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pl-10 font-medium shadow-sm dark:shadow-none w-full text-sm"
           />
         </div>
         <select
           value={filterLevel}
           onChange={(e) => setFilterLevel(e.target.value)}
-          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 font-medium shadow-sm dark:shadow-none text-sm"
+          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
         >
           <option value="">All Levels</option>
           {academicLevels.map((level) => (
-            <option key={level} value={level}>
-              {level}
-            </option>
+            <option key={level} value={level}>{level}</option>
           ))}
         </select>
+        <select
+          value={courseFilter}
+          onChange={(e) => setCourseFilter(e.target.value)}
+          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
+        >
+          <option value="">All Courses</option>
+          {courseOptions.map((c) => (
+            <option key={c.id} value={c.id}>{c.title}</option>
+          ))}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
+        >
+          <option value="">All Statuses</option>
+          <option value="active">Active enrollment</option>
+          <option value="expired">Expired only</option>
+          <option value="banned">Banned</option>
+          <option value="inactive">Inactive 30d+</option>
+        </select>
+        <select
+          value={inactiveDays ?? ""}
+          onChange={(e) => setInactiveDays(e.target.value ? parseInt(e.target.value, 10) : null)}
+          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
+        >
+          <option value="">Any last login</option>
+          <option value="7">No login 7d+</option>
+          <option value="14">No login 14d+</option>
+          <option value="30">No login 30d+</option>
+          <option value="60">No login 60d+</option>
+        </select>
+        <button
+          onClick={exportS360Csv}
+          className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:border-amber-400 hover:text-amber-600 dark:border-white/10 dark:bg-[#0B1530] dark:text-slate-300"
+          title="Export filtered list as CSV"
+        >
+          <Download className="w-4 h-4" /> CSV
+        </button>
       </div>
 
       {/* Results count */}
-      {searchTerm || filterLevel ? (
-        <div className="text-xs text-slate-400 dark:text-slate-500">
-          Showing {filteredStudents.length} of {students.length} students
-        </div>
-      ) : null}
+      <div className="text-xs text-slate-400 dark:text-slate-500">
+        {s360Loading ? "Loading…" : `${s360Total} students · page ${s360Page} of ${s360TotalPages}`}
+      </div>
 
-      {/* Premium Data Table — Virtualized */}
+      {/* Student 360 table — server-paginated */}
       <div className="overflow-hidden rounded-xl border border-slate-100 dark:border-white/10">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm luxury-table">
+          <table className="w-full min-w-[900px] text-sm">
             <thead>
-              <tr className="bg-gradient-to-r from-blue-50/50 via-white dark:via-white/[0.05] to-transparent border-b border-slate-100 dark:border-white/10"
-                style={{ gridTemplateColumns: getColTemplate(isSuperAdmin), display: 'grid' }}>
-                <th className="px-4 py-3.5 text-left font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">
-                  <div className="flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5" />
-                    Student
-                  </div>
-                </th>
-                {isSuperAdmin && (
-                  <th className="px-4 py-3.5 text-left font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">
-                    <div className="flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5" />
-                      Email
-                    </div>
-                  </th>
-                )}
-                <th className="px-4 py-3.5 text-center font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">
-                  <div className="flex items-center justify-center gap-1.5">
-                    <BrainCircuit className="w-3.5 h-3.5" />
-                    Quiz Avg
-                  </div>
-                </th>
-                <th className="px-4 py-3.5 text-center font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">
-                  <div className="flex items-center justify-center gap-1.5">
-                    <Play className="w-3.5 h-3.5" />
-                    Videos
-                  </div>
-                </th>
-                <th className="px-4 py-3.5 text-center font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">
-                  <div className="flex items-center justify-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5" />
-                    Files
-                  </div>
-                </th>
-                <th className="px-4 py-3.5 text-left font-semibold text-gray-300 text-xs uppercase tracking-wider">
-                  <div className="flex items-center gap-1.5">
-                    <GraduationCap className="w-3.5 h-3.5" />
-                    Level
-                  </div>
-                </th>
-                <th className="px-4 py-3.5 text-center font-semibold text-gray-300 text-xs uppercase tracking-wider">
-                  <div className="flex items-center justify-center gap-1.5">
-                    <Activity className="w-3.5 h-3.5" />
-                    Actions
-                  </div>
-                </th>
+              <tr className="border-b border-slate-100 bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+                <SortableTh label="Student" k="name" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                {isSuperAdmin && <th className="px-4 py-3">Email</th>}
+                <SortableTh label="Courses" k="courses" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} center />
+                <SortableTh label="Quiz Avg" k="avg_score" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} center />
+                <SortableTh label="Quizzes" k="quizzes" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} center />
+                <th className="px-4 py-3 text-center">Watch</th>
+                <SortableTh label="Registered" k="registered_at" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                <SortableTh label="Last Login" k="last_sign_in" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                <th className="px-4 py-3 text-center">Status</th>
+                <th className="px-4 py-3 text-center">Actions</th>
               </tr>
             </thead>
-          </table>
-
-          {filteredStudents.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-12">
-              <Search className="w-6 h-6 text-gray-600 dark:text-gray-400" />
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                {students.length === 0
-                  ? "No students found. Students will appear here after they register with complete profiles."
-                  : "No students match your search criteria."}
-              </p>
-            </div>
-          ) : (
-            <VirtualList
-              items={filteredStudents}
-              itemHeight={ROW_HEIGHT}
-              containerHeight={500}
-              keyExtractor={(item: StudentRowData) => item.profile.user_id}
-              renderItem={({ profile, stats }: StudentRowData) => (
-                <StudentRow
-                  profile={profile}
-                  stats={stats}
+            <tbody>
+              {s360Loading ? (
+                <tr><td colSpan={10} className="px-4 py-14 text-center">
+                  <Loader2 className="mx-auto h-6 w-6 animate-spin text-amber-500" />
+                </td></tr>
+              ) : s360Error ? (
+                <tr><td colSpan={10} className="px-4 py-14 text-center text-sm text-red-500">
+                  {s360Error} <button onClick={loadS360Page} className="ml-2 font-bold text-amber-600">Retry</button>
+                </td></tr>
+              ) : s360Rows.length === 0 ? (
+                <tr><td colSpan={10} className="px-4 py-14 text-center">
+                  <Search className="mx-auto mb-2 h-6 w-6 text-slate-300" />
+                  <p className="text-sm text-slate-400">No students match the current filters.</p>
+                </td></tr>
+              ) : s360Rows.map(r => (
+                <S360Row
+                  key={r.user_id}
+                  row={r}
                   isSuperAdmin={isSuperAdmin}
                   isAdmin={isAdmin}
-                  totalCounts={totalCounts}
                   expandedStudentId={expandedStudentId}
                   handleAnalyze={handleAnalyze}
                   handleOverride={handleOverride}
+                  onOpen360={setDrawerStudentId}
+                  profiles={students.map(s => s.profile)}
                 />
-              )}
-            />
-          )}
+              ))}
+            </tbody>
+          </table>
         </div>
+
+        {/* Pagination */}
+        {s360TotalPages > 1 && (
+          <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 dark:border-white/10">
+            <button
+              onClick={() => setS360Page(p => Math.max(1, p - 1))}
+              disabled={s360Page <= 1 || s360Loading}
+              className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 disabled:opacity-40 dark:border-white/10 dark:text-slate-300"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" /> Prev
+            </button>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {s360Page} / {s360TotalPages}
+            </span>
+            <button
+              onClick={() => setS360Page(p => Math.min(s360TotalPages, p + 1))}
+              disabled={s360Page >= s360TotalPages || s360Loading}
+              className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 disabled:opacity-40 dark:border-white/10 dark:text-slate-300"
+            >
+              Next <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Expanded Analytics Panel - Super Admin Only */}
@@ -886,6 +979,15 @@ export function StudentsManagementTab() {
             onClose={handleCloseAnalytics}
           />
         </div>
+      )}
+
+      {/* Student 360 Profile Drawer */}
+      {drawerStudentId && (
+        <StudentProfileDrawer
+          studentId={drawerStudentId}
+          onClose={() => setDrawerStudentId(null)}
+          onChanged={loadS360Page}
+        />
       )}
 
       {/* Student Override Hub Modal */}

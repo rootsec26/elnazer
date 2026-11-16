@@ -76,9 +76,52 @@ async function invokeAura(body: Record<string, any>): Promise<any> {
   return data;
 }
 
+// AuraAI is gated: staff always pass; students need an active course
+// enrollment OR any learning activity (lecture progress / quiz attempts).
+// The edge function enforces the same rule server-side — this is UX only.
+export function useAuraEligibility() {
+  const { user, isAdmin, isAdminLoading, adminRole } = useAuth();
+  const [eligible, setEligible] = useState(false);
+  const [eligibilityLoading, setEligibilityLoading] = useState(true);
+
+  useEffect(() => {
+    if (isAdminLoading) return;
+    const staff = isAdmin || !!adminRole;
+    if (!user) {
+      setEligible(false);
+      setEligibilityLoading(false);
+      return;
+    }
+    if (staff) {
+      setEligible(true);
+      setEligibilityLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setEligibilityLoading(true);
+    (async () => {
+      const head = { count: 'exact' as const, head: true };
+      const [enrollment, progress, attempts] = await Promise.allSettled([
+        supabase.from('enrollments').select('id', head).eq('student_id', user.id).eq('status', 'active'),
+        supabase.from('lecture_progress').select('id', head).eq('student_id', user.id),
+        supabase.from('quiz_attempts').select('id', head).eq('user_id', user.id),
+      ]);
+      if (cancelled) return;
+      const has = (r: PromiseSettledResult<any>) =>
+        r.status === 'fulfilled' && !r.value.error && (r.value.count || 0) > 0;
+      setEligible(has(enrollment) || has(progress) || has(attempts));
+      setEligibilityLoading(false);
+    })();
+    return () => { cancelled = true; };
+  }, [user, isAdmin, isAdminLoading, adminRole]);
+
+  return { eligible, eligibilityLoading };
+}
+
 export function useAura() {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { eligible, eligibilityLoading } = useAuraEligibility();
   const [lessons, setLessons] = useState<AuraLesson[]>([]);
   const [lessonsLoading, setLessonsLoading] = useState(true);
   const [session, setSession] = useState<AuraSession | null>(null);
@@ -148,7 +191,7 @@ export function useAura() {
     } catch (err: any) {
       const msg = err?.data?.error || err?.message || 'Failed to start session';
       if (err?.status === 403) {
-        toast.error(t('aura.restricted'));
+        toast.error(err?.data?.code === 'aura_not_eligible' ? t('aura.notEligible') : t('aura.restricted'));
       } else if (err?.status === 429) {
         toast.error(t('aura.rateLimited'));
       } else {
@@ -191,7 +234,7 @@ export function useAura() {
       if (err?.status === 429) {
         toast.error(t('aura.rateLimited'));
       } else if (err?.status === 403) {
-        toast.error(t('aura.restricted'));
+        toast.error(err?.data?.code === 'aura_not_eligible' ? t('aura.notEligible') : t('aura.restricted'));
       } else if (err?.status === 409) {
         toast.error(msg);
         if (session) {
@@ -249,6 +292,8 @@ export function useAura() {
 
   return {
     user,
+    eligible,
+    eligibilityLoading,
     lessons,
     lessonsLoading,
     session,

@@ -51,6 +51,22 @@ serve(async (req) => {
       throw new Error('User not authenticated')
     }
 
+    // Per-user daily cap via DB-backed limiter (the in-memory IP limiter
+    // above resets on every cold start and is not user-scoped).
+    const { data: rl } = await supabaseClient.rpc('check_rate_limit_database', {
+      p_user_id: user.id,
+      p_ip_address: null,
+      p_endpoint: 'summarize-chat',
+      p_max_requests: 10,
+      p_window_seconds: 86400,
+    })
+    if (rl && rl.allowed === false) {
+      return new Response(
+        JSON.stringify({ error: 'Rate limit exceeded', success: false }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 429 }
+      )
+    }
+
     const { chatId } = await req.json()
 
     if (!chatId) {
@@ -100,20 +116,25 @@ serve(async (req) => {
     // Reverse messages to chronological order
     const chronologicalMessages = messages.reverse()
 
-    // Initialize Gemini AI
+    // Initialize Gemini AI — gemini-pro is retired; use the current flash model
     const genAI = new GoogleGenerativeAI(Deno.env.get('GEMINI_API_KEY') ?? '')
-    const model = genAI.getGenerativeModel({ model: 'gemini-pro' })
+    const model = genAI.getGenerativeModel({
+      model: 'gemini-2.5-flash',
+      generationConfig: { maxOutputTokens: 2048 },
+    })
 
-    // Prepare conversation text for AI analysis
+    // Cap the transcript size — 50 unbounded messages could be a huge prompt
+    const MAX_CONVERSATION_CHARS = 30000
     const conversationText = chronologicalMessages
       .map(msg => {
+        // Prefer display name; never send the user's email to the AI provider
         const senderName = msg.sender?.raw_user_meta_data?.display_name ||
           msg.sender?.raw_user_meta_data?.name ||
-          msg.sender?.email?.split('@')[0] ||
           'مستخدم'
-        return `${senderName}: ${msg.content}`
+        return `${senderName}: ${String(msg.content || '').slice(0, 1000)}`
       })
       .join('\n')
+      .slice(0, MAX_CONVERSATION_CHARS)
 
     // AI Prompt for summarization and important message detection
     const prompt = `

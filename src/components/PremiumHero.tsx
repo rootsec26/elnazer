@@ -371,12 +371,28 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 <div className="absolute inset-x-10 top-1/2 -translate-y-1/2 h-6 sm:h-7 rounded-[100%] border border-blue-300/50 bg-blue-50/50 dark:border-blue-400/20 dark:bg-blue-500/10" />
               </div>
 
-              {/* Man + laptop image with floating 3D icons */}
+              {/* Theme glow behind the master — sits under the image, never over text */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[95%] aspect-square rounded-full opacity-60 dark:opacity-70 blur-3xl bg-[radial-gradient(circle,rgba(59,130,246,0.35)_0%,rgba(99,102,241,0.22)_40%,rgba(139,92,246,0.10)_65%,transparent_75%)]"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute left-1/2 top-[52%] -translate-x-1/2 w-[70%] aspect-[2/1] rounded-[100%] opacity-50 dark:opacity-60 blur-2xl bg-[radial-gradient(ellipse,rgba(37,99,235,0.28)_0%,rgba(37,99,235,0.10)_55%,transparent_75%)]"
+              />
+
+              {/* Soft shadow under the laptop, tinted with the theme glow color */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute bottom-[4%] left-1/2 -translate-x-1/2 w-[62%] h-[7%] rounded-[100%] blur-xl bg-[radial-gradient(ellipse,rgba(30,64,175,0.35)_0%,transparent_70%)] dark:bg-[radial-gradient(ellipse,rgba(59,130,246,0.30)_0%,transparent_70%)]"
+              />
+
+              {/* Man + laptop image with floating 3D icons (transparent PNG) */}
               <div className="relative">
                 <img
-                  src="/ChatGPT Image Aug 1, 2026, 10_07_44 PM.png"
+                  src="/images/hero-mr-mido-transparent.png"
                   alt={isAr ? 'لابتوب مستر محمد عبد النبي' : 'Mr. Mohamed Abdelnaby Laptop Showcase'}
-                  className="relative w-full h-auto max-h-[380px] sm:max-h-[460px] lg:max-h-[500px] object-contain object-bottom mix-blend-multiply dark:mix-blend-normal dark:brightness-90 dark:[mask-image:radial-gradient(ellipse_72%_88%_at_50%_58%,black_58%,transparent_100%)]"
+                  className="relative w-full h-auto max-h-[380px] sm:max-h-[460px] lg:max-h-[500px] object-contain object-bottom brightness-[1.02] contrast-[1.03] saturate-[1.06] drop-shadow-[0_18px_35px_rgba(15,23,42,0.18)] dark:brightness-90 dark:contrast-[1.05] dark:saturate-[1.05] dark:drop-shadow-[0_18px_40px_rgba(37,99,235,0.25)] [mask-image:radial-gradient(ellipse_78%_92%_at_50%_55%,black_62%,transparent_98%)]"
                 />
               </div>
             </div>

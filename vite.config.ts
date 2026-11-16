@@ -117,7 +117,9 @@ export default defineConfig({
       'react-router-dom',
       '@supabase/supabase-js',
       'katex',
-      'lucide-react'
+      'lucide-react',
+      'react-markdown',
+      'remark-gfm'
     ]
   },
   resolve: {

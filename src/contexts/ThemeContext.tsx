@@ -15,7 +15,7 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 function getSystemTheme(): ResolvedTheme {
-  if (typeof window === 'undefined' || !window.matchMedia) return 'light';
+  if (typeof window === 'undefined' || !window.matchMedia) return 'dark';
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
@@ -25,7 +25,7 @@ function readStoredTheme(): ThemeChoice {
     if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
     return 'dark';
   } catch {
-    return 'light';
+    return 'dark';
   }
 }
 

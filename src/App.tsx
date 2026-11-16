@@ -78,6 +78,8 @@ const WeakPointsDashboard = lazy(() => import("./components/WeakPointsDashboard"
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const MistakeReviewHub = lazy(() => import("./components/MistakeReviewHub").then(m => ({ default: m.MistakeReviewHub })));
 const AuraPage = lazy(() => import("./pages/AuraPage"));
+const AuraTutorMode = lazy(() => import("./components/aura/AuraTutorMode"));
+const AuraFreeChat = lazy(() => import("./components/aura/AuraFreeChat"));
 const TeacherPage = lazy(() => import("./pages/TeacherPage"));
 const ParentReportPage = lazy(() => import("./pages/ParentReportPage"));
 const AuraHistoryPage = lazy(() => import("./pages/AuraHistoryPage").then(m => ({ default: m.AuraHistoryPage })));
@@ -635,6 +637,30 @@ function AppContent() {
               element={
                 <ProtectedRoute>
                   <AuraPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/aura/tutor"
+              element={
+                <ProtectedRoute>
+                  <AuraTutorMode />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/aura/chat"
+              element={
+                <ProtectedRoute>
+                  <AuraFreeChat />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/aura/chat/:conversationId"
+              element={
+                <ProtectedRoute>
+                  <AuraFreeChat />
                 </ProtectedRoute>
               }
             />

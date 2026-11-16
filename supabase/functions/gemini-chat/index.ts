@@ -58,28 +58,28 @@ async function getExhaustedKeyRows(userId?: string): Promise<ExhaustedKey[]> {
   return data || []
 }
 
-// Rate limiting function
-async function checkRateLimit(identifier: string, maxRequests: number = 5, windowMinutes: number = 1): Promise<boolean> {
+// Rate limiting — DB-backed, keyed by user id. Fails CLOSED: this
+// endpoint spends real API quota, so an unavailable limiter must not
+// become an unlimited spend path.
+async function checkRateLimit(userId: string, maxRequests: number, windowSeconds: number): Promise<boolean> {
   try {
-    const { data, error } = await supabase
-      .rpc('check_rate_limit', {
-        p_identifier: identifier,
-        p_endpoint: 'gemini-chat',
-        p_max_requests: maxRequests,
-        p_window_minutes: windowMinutes
-      })
+    const { data, error } = await supabase.rpc('check_rate_limit_database', {
+      p_user_id: userId,
+      p_ip_address: null,
+      p_endpoint: 'gemini-chat',
+      p_max_requests: maxRequests,
+      p_window_seconds: windowSeconds,
+    })
 
     if (error) {
       console.error('Rate limit check error:', error)
-      // Allow request on error to avoid blocking legitimate users
-      return true
+      return false
     }
 
-    return data as boolean
+    return data?.allowed !== false
   } catch (error) {
     console.error('Rate limit function error:', error)
-    // Allow request on error
-    return true
+    return false
   }
 }
 
@@ -130,6 +130,15 @@ async function getAvailableGeneralKey(userId?: string): Promise<string | null> {
   return pool[0]?.key ?? null
 }
 
+const GEMINI_TIMEOUT_MS = 25_000
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('gemini_timeout')), ms)),
+  ])
+}
+
 async function callGeminiAPI(apiKey: string, prompt: string): Promise<string> {
   const genAI = new GoogleGenerativeAI(apiKey)
   const model = genAI.getGenerativeModel({
@@ -145,7 +154,7 @@ async function callGeminiAPI(apiKey: string, prompt: string): Promise<string> {
     },
   })
 
-  const result = await model.generateContent(prompt)
+  const result = await withTimeout(model.generateContent(prompt), GEMINI_TIMEOUT_MS)
   const response = await result.response
   return response.text()
 }
@@ -306,82 +315,84 @@ Deno.serve(async (req) => {
       })
     }
 
-    // Rate Limiting Protection
+    // Authentication is REQUIRED — the caller's identity comes from the
+    // verified JWT only. userId/courseId in the body are ignored for
+    // authorization (they may still be used for display purposes).
     const authHeader = req.headers.get('Authorization')
-    const clientIP = req.headers.get('x-forwarded-for') ||
-      req.headers.get('x-real-ip') ||
-      'unknown-ip'
-
-    let identifier: string
-    let maxRequests: number
-    let isAdmin = false
-
-    // Extract user ID from JWT token if authenticated
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      try {
-        const token = authHeader.substring(7)
-        const { data: { user }, error } = await supabase.auth.getUser(token)
-
-        if (!error && user) {
-          identifier = user.id
-          isAdmin = await isUserAdmin(user.id)
-          maxRequests = isAdmin ? 20 : 5 // Admins: 20 req/min, Users: 5 req/min
-        } else {
-          // Invalid token, treat as guest
-          identifier = `guest_${clientIP}`
-          maxRequests = 2 // Guest: 2 req/24h
-        }
-      } catch (error) {
-        console.error('Token verification error:', error)
-        identifier = `guest_${clientIP}`
-        maxRequests = 2 // Guest: 2 req/24h
-      }
-    } else {
-      // IMPORTANT:
-      // This endpoint currently uses temporary personal API keys
-      // Limited unauthenticated access is allowed for students to try the feature
-      // Future plan: users will provide their own API keys
-      identifier = `guest_${clientIP}`
-      maxRequests = 2 // Guest: 2 requests per 24 hours (see windowMinutes below)
+    if (!authHeader?.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ error: 'Missing authorization' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
+    const { data: { user }, error: authError } = await supabase.auth.getUser(authHeader.substring(7))
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: 'Invalid token' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
     }
 
-    // Check rate limit
-    // Guests: 2 requests per 24 hours (1440 minutes)
-    // Authenticated users: 5-20 requests per 6 hours (360 minutes)
-    const isGuest = identifier.startsWith('guest_')
-    const windowMinutes = isGuest ? 1440 : 360 // 24 hours for guests, 6 hours for users
-    const rateLimitAllowed = await checkRateLimit(identifier, maxRequests, windowMinutes)
+    const isAdmin = await isUserAdmin(user.id)
+    // Admins: 20 req/6h, Users: 5 req/6h (21600 seconds)
+    const rateLimitAllowed = await checkRateLimit(user.id, isAdmin ? 20 : 5, 21600)
     if (!rateLimitAllowed) {
-      const retryAfterSeconds = isGuest ? 86400 : 21600 // 24 hours for guests, 6 hours for users
-      const message = isGuest
-        ? 'لقد استخدمت رسالتين تجريبيتين اليوم. سجّل دخولك لمتابعة استخدام المساعد الذكي.'
-        : `لقد تجاوزت الحد المسموح. الحد: ${maxRequests} طلبات كل 6 ساعات.`
       return new Response(JSON.stringify({
         error: 'Rate limit exceeded',
-        message,
-        retryAfter: retryAfterSeconds,
-        requiresAuth: isGuest
+        message: `لقد تجاوزت الحد المسموح. الحد: ${isAdmin ? 20 : 5} طلبات كل 6 ساعات.`,
+        retryAfter: 21600,
       }), {
         status: 429,
         headers: {
           ...corsHeaders,
           'Content-Type': 'application/json',
-          'Retry-After': retryAfterSeconds.toString()
+          'Retry-After': '21600'
         }
       })
     }
 
-    const { query, relevantChunks, userId, courseId } = await req.json()
+    const body = await req.json().catch(() => null)
+    const { query, relevantChunks, courseId } = body || {}
+    const userId = user.id // authoritative — never trust body.userId
 
-    if (!query || !relevantChunks) {
-      return new Response(JSON.stringify({ error: 'Missing required fields: query and relevantChunks' }), {
+    // Input size caps — the prompt is built from these, so unbounded
+    // client input means unbounded token spend.
+    const MAX_QUERY_CHARS = 2000
+    const MAX_CHUNKS = 50
+    const MAX_CHUNK_CHARS = 2000
+    const MAX_TOTAL_CHUNK_CHARS = 30000
+    if (typeof query !== 'string' || !query.trim() || query.length > MAX_QUERY_CHARS) {
+      return new Response(JSON.stringify({ error: `query is required (max ${MAX_QUERY_CHARS} chars)` }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
+    if (!Array.isArray(relevantChunks) || relevantChunks.length === 0 || relevantChunks.length > MAX_CHUNKS) {
+      return new Response(JSON.stringify({ error: `relevantChunks must be a non-empty array (max ${MAX_CHUNKS})` }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
+    let totalChunkChars = 0
+    const safeChunks = relevantChunks.map((c: any) => {
+      const content = typeof c?.content === 'string' ? c.content.slice(0, MAX_CHUNK_CHARS) : ''
+      totalChunkChars += content.length
+      return {
+        timestamp: typeof c?.timestamp === 'string' ? c.timestamp.slice(0, 100) : undefined,
+        author: typeof c?.author === 'string' ? c.author.slice(0, 100) : undefined,
+        content,
+      }
+    }).filter((c: any) => c.content.length > 0)
+    if (safeChunks.length === 0 || totalChunkChars > MAX_TOTAL_CHUNK_CHARS) {
+      return new Response(JSON.stringify({ error: `relevantChunks too large (max ~${MAX_TOTAL_CHUNK_CHARS} chars total)` }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       })
     }
 
-    // Check course enrollment if courseId is provided
-    if (courseId && userId) {
+    // Check course enrollment if courseId is provided — against the
+    // AUTHENTICATED user, never a client-supplied id.
+    if (courseId) {
       try {
         const { data: enrollment, error: enrollmentError } = await supabase
           .from('enrollments')
@@ -421,7 +432,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const response = await generateAIResponse(query, relevantChunks, userId)
+    const response = await generateAIResponse(query, safeChunks, userId)
 
     // Content Security Policy for API responses (not directly applicable but good practice)
     const cspHeader = [

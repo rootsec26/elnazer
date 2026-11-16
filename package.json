@@ -10,6 +10,7 @@
   "scripts": {
     "d": "vite",
     "dev": "vite",
+    "dev:api": "node scripts/dev-api-server.mjs",
     "build": "vite build",
     "vercel-build": "vite build",
     "lint": "eslint .",
@@ -39,8 +40,10 @@
     "react-dom": "^18.3.1",
     "react-google-recaptcha": "^3.1.0",
     "react-hot-toast": "^2.6.0",
+    "react-markdown": "^9.1.0",
     "react-router-dom": "^6.28.0",
     "recharts": "^3.8.1",
+    "remark-gfm": "^4.0.1",
     "three": "^0.185.1",
     "uuid": "^13.0.0"
   },
