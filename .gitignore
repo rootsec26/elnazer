@@ -181,3 +181,4 @@ type.txt
 typechk.txt
 tsc_*.txt
 src_backup*
+_db_snapshot/
