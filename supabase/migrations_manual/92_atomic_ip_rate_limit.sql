@@ -48,6 +48,12 @@ BEGIN
     DO UPDATE SET hits = api_rate_limit_counters.hits + 1
     RETURNING hits INTO v_hits;
 
+    -- Housekeeping: ~1% of calls purge counter rows older than 1 day.
+    IF random() < 0.01 THEN
+        DELETE FROM public.api_rate_limit_counters
+        WHERE window_start < now() - interval '1 day';
+    END IF;
+
     IF v_hits > p_max THEN
         RETURN jsonb_build_object(
             'allowed', false,
@@ -66,6 +72,6 @@ $$;
 REVOKE ALL ON FUNCTION public.check_ip_rate_limit(TEXT, INTEGER, INTEGER) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.check_ip_rate_limit(TEXT, INTEGER, INTEGER) TO service_role;
 
--- Optional housekeeping (run via pg_cron or manually):
+-- Manual cleanup if the probabilistic purge is not enough:
 -- DELETE FROM public.api_rate_limit_counters
 -- WHERE window_start < now() - interval '1 day';
