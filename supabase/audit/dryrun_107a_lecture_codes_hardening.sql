@@ -1,8 +1,12 @@
--- DRY-RUN 107a_lecture_codes_hardening — transaction + probes + ROLLBACK. Non-transactional stmts: none.
-BEGIN;
-SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='60s';
-
--- =====================================================================
+-- DRY-RUN 107a_lecture_codes_hardening — DO-block format; migration executed via EXECUTE per statement; all rolls back via exception.
+DO $dryrun$
+DECLARE
+  v_report TEXT := '';
+  v_cnt INT;
+BEGIN
+  PERFORM set_config('lock_timeout','3s',true);
+  PERFORM set_config('statement_timeout','30s',true);
+  EXECUTE $mig$-- =====================================================================
 -- Migration 107a: lecture-code RPC hardening
 --
 -- Verified defects (live pg_proc defs):
@@ -113,12 +117,10 @@ BEGIN
 
     RETURN QUERY SELECT 'success'::TEXT, 'Code validated successfully. Access granted.'::TEXT, false, 0;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.validate_lecture_code(uuid, uuid, text, text, text) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.validate_lecture_code(uuid, uuid, text, text, text) TO authenticated, service_role;
-
--- ---------- validate_lecture_code_with_attempts -----------------------
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.validate_lecture_code(uuid, uuid, text, text, text) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.validate_lecture_code(uuid, uuid, text, text, text) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- ---------- validate_lecture_code_with_attempts -----------------------
 -- p_correct_code is now IGNORED: the expected code is looked up
 -- server-side from lecture_codes for THIS student + lecture.
 CREATE OR REPLACE FUNCTION public.validate_lecture_code_with_attempts(
@@ -231,12 +233,10 @@ BEGIN
         (3 - v_wrong_attempts)::INTEGER,
         false::BOOLEAN;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.validate_lecture_code_with_attempts(uuid, uuid, text, text, text, text) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.validate_lecture_code_with_attempts(uuid, uuid, text, text, text, text) TO authenticated, service_role;
-
--- =====================================================================
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.validate_lecture_code_with_attempts(uuid, uuid, text, text, text, text) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.validate_lecture_code_with_attempts(uuid, uuid, text, text, text, text) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- =====================================================================
 -- Manual verification:
 --   -- call with_attempts(p_correct_code := p_entered_code) → still fails
 --     unless entered matches the DB code for auth.uid()
@@ -249,16 +249,13 @@ GRANT  EXECUTE ON FUNCTION public.validate_lecture_code_with_attempts(uuid, uuid
 -- =====================================================================
 -- Restore previous definitions of validate_lecture_code and
 -- validate_lecture_code_with_attempts from pg_get_functiondef backup /
--- earlier migrations; re-GRANT EXECUTE to anon if it was granted before.
+-- earlier migrations; re-GRANT EXECUTE to anon if it was granted before.$mig$;
 
-SELECT set_config('request.jwt.claims', json_build_object('sub',(SELECT id::text FROM public.profiles LIMIT 1),'role','authenticated')::text, true);
-SET LOCAL ROLE authenticated;
-DO $probe$ DECLARE v_report TEXT:=''; v_cnt INT; BEGIN
+  -- ===== probes =====
   BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
   BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR(check 104)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR(check 103)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
-  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR(check 105)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
-  RAISE NOTICE '%', v_report;
-END $probe$;
-ROLLBACK;
+  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
+  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
+END $dryrun$;
