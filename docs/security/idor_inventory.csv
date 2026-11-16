@@ -1,0 +1,222 @@
+function_signature,rw,auth_check,anon_exec,auth_exec,user_metadata
+"accept_admin_invitation(p_token text, p_user_id uuid)",W,-,True,True,-
+"add_admin_by_super_admin(p_email text, p_role text)",W,CHK,True,True,-
+"add_video_note(p_student_id uuid, p_video_id uuid, p_video_title text, p_course_id uuid, p_course_name text, p_chapter_id uuid, p_chapter_name text, p_timestamp_seconds integer, p_note_text text, p_note_title text, p_color_tag text)",W,-,True,True,-
+"admin_append_profile_certificate(p_student_id uuid, p_quiz_id uuid, p_quiz_title text, p_rank integer, p_score numeric, p_issued_at timestamp with time zone)",W,CHK,True,True,-
+admin_archive_all_lifted_bans(),W,CHK,False,True,-
+admin_archive_student_bans(p_ban_ids uuid[]),W,CHK,False,True,-
+"admin_ban_student(p_student_id uuid, p_reason text, p_ban_type text, p_duration_days integer)",W,CHK,True,True,-
+"admin_enroll_student(p_student_id uuid, p_course_id uuid)",W,CHK,False,True,-
+"admin_lift_ban(p_ban_id uuid, p_admin_id uuid, p_is_engineer boolean)",W,-,True,True,-
+"admin_publish_secret_room_quiz(p_grade text, p_question text, p_options jsonb, p_correct_answer text, p_points integer, p_title text)",W,CHK,True,True,-
+admin_quiz_attempt_review(p_attempt_id uuid),R,CHK,False,True,-
+admin_student_overview(p_student_id uuid),R,CHK,False,True,META
+admin_student_progress(p_student_id uuid),R,CHK,False,True,-
+"admin_student_search(p_search text, p_course_id uuid, p_status text, p_level text, p_inactive_days integer, p_sort text, p_dir text, p_page integer, p_page_size integer)",W,CHK,False,True,META
+admin_unban_student(p_student_id uuid),W,CHK,True,True,-
+"admin_unenroll_student(p_student_id uuid, p_course_id uuid)",W,CHK,False,True,-
+"analyze_login_attempt(p_user_id uuid, p_email text, p_ip_address inet, p_device_fingerprint text, p_device_info jsonb, p_user_agent text)",W,-,True,True,-
+"assign_user_role(p_user_id uuid, p_role text)",W,CHK,True,True,META
+audit_sensitive_access(),W,CHK,True,True,-
+aura_admin_analytics(),R,-,False,True,-
+aura_admin_get_lesson(p_lesson_id uuid),R,-,False,True,-
+aura_admin_get_settings(),R,-,False,True,-
+aura_admin_is_editor(),R,CHK,False,True,-
+aura_admin_lift_pause(p_user_id uuid),W,-,False,True,-
+"aura_admin_list_flags(p_type text, p_limit integer)",R,-,False,True,-
+aura_admin_list_lessons(),R,-,False,True,-
+aura_admin_list_pauses(),R,-,False,True,-
+aura_admin_list_sessions(p_limit integer),R,-,False,True,-
+aura_admin_review_flag(p_flag_id uuid),W,CHK,False,True,-
+"aura_admin_set_lesson_approved(p_lesson_id uuid, p_approved boolean, p_teacher_reviewed boolean)",W,CHK,False,True,-
+"aura_admin_set_settings(p_enabled boolean, p_global_daily_ai_calls_cap integer, p_voice_enabled boolean)",W,CHK,False,True,-
+aura_admin_usage(),R,-,False,True,-
+"aura_finalize_verdict(p_session_id uuid, p_user_id uuid, p_scores jsonb, p_overall numeric, p_badge_awarded boolean, p_feedback jsonb, p_unresolved_critical jsonb)",W,-,False,False,-
+aura_list_lessons(),R,CHK,False,True,-
+"authenticate_user(email text, password text)",R,-,False,False,-
+auto_grade_quiz_attempt(attempt_id_param uuid),W,-,True,True,-
+"ban_student(target_user uuid, ban_reason text, duration_days integer, is_permanent boolean)",W,CHK,True,True,-
+"ban_student_for_sharing(p_student_id uuid, p_lecture_id uuid, p_attempted_code text, p_victim_student_id uuid, p_ip_address text, p_device_fingerprint text)",W,-,True,True,-
+batch_academic_year_promotion(),W,CHK,True,True,-
+"batch_generate_course_access_codes(p_course_id uuid, p_count integer)",W,CHK,True,True,-
+"calculate_risk_score(p_grade_trend numeric, p_days_inactive integer, p_incomplete_rate numeric, p_quiz_failure_rate numeric)",R,-,True,True,-
+"can_manage_table(user_uuid uuid, table_name text)",R,CHK,True,True,-
+check_admin_session_timeout(p_session_token text),W,-,False,False,-
+check_and_award_badges(p_student_id uuid),W,-,True,True,-
+"check_api_rate_limit(p_identifier text, p_endpoint text, p_max_attempts integer, p_window_seconds integer, p_block_minutes integer)",W,-,True,True,-
+"check_api_rate_limit(client_ip text, endpoint text)",W,-,True,True,-
+"check_content_access(p_user_id uuid, p_content_type text, p_content_id uuid, p_course_id uuid)",R,-,True,True,-
+check_guardian_number_exists(p_guardian_number text),R,-,True,True,-
+check_is_admin(),R,CHK,True,True,-
+"check_lecture_access(p_lecture_id uuid, p_student_id uuid)",R,-,True,True,-
+check_lecture_code_id_exists(p_lecture_code_id text),R,-,True,True,-
+"check_rate_limit_database(p_user_id uuid, p_ip_address inet, p_endpoint text, p_max_requests integer, p_window_seconds integer)",W,-,True,True,-
+"check_session_valid(p_user_id uuid, p_session_id text)",R,CHK,True,True,-
+check_student_ban_status(p_student_id uuid),W,-,True,True,-
+check_student_number_exists(p_student_number text),R,-,True,True,-
+"check_user_access(user_id_param uuid, unit_id_param uuid)",R,-,True,True,META
+check_user_permission(required_feature text),R,CHK,True,True,-
+cleanup_expired_admin_sessions(),W,-,False,False,-
+cleanup_old_alerts(p_days_to_keep integer),W,-,True,True,-
+cleanup_old_notifications(p_days integer),W,-,True,True,-
+cleanup_old_rate_limits(),W,-,True,True,-
+clear_student_device_lock(p_student_id uuid),W,CHK,True,True,-
+"confirm_admin_action(p_admin_id uuid, p_totp_code text, p_action_type text, p_target_type text, p_target_id uuid)",W,-,True,True,-
+"create_admin_invitation(p_email text, p_role text, p_custom_permissions jsonb, p_notes text, p_invited_by uuid)",W,CHK,True,True,-
+"create_admin_session(p_admin_id uuid, p_session_token text, p_ip_address inet, p_user_agent text, p_timeout_minutes integer)",W,-,False,False,-
+"create_grade_drop_alert(p_student_id uuid, p_teacher_id uuid, p_quiz_id uuid)",W,-,True,True,META
+"create_guardian_if_not_exists(p_guardian_number text, p_full_name text)",W,-,True,True,-
+"create_inactivity_alert(p_student_id uuid, p_teacher_id uuid, p_days_threshold integer)",W,-,True,True,META
+"create_notification(p_user_id uuid, p_title text, p_message text, p_type text, p_priority text, p_action_url text, p_action_type text, p_related_content_type text, p_related_content_id text, p_related_content_title text, p_sender_id uuid, p_sender_name text, p_icon_type text, p_image_url text)",W,-,True,True,-
+"create_parent_report_link(p_student_id uuid, p_label text, p_ttl_days integer, p_force boolean)",W,CHK,False,True,-
+"create_risk_alert(p_student_id uuid, p_teacher_id uuid, p_previous_risk_level text)",W,-,True,True,META
+"create_student_profile(p_user_id uuid, p_student_number text, p_guardian_number text, p_first_name text, p_last_name text, p_academic_level text, p_department text)",W,-,True,True,-
+"create_teacher_alert(p_teacher_id uuid, p_student_id uuid, p_type text, p_message text, p_severity text, p_suggested_action text, p_metadata jsonb)",W,-,True,True,-
+"decrypt_sensitive_data(p_ciphertext text, p_key text)",R,-,False,True,-
+delete_secret_room_code(p_code_id uuid),W,CHK,True,True,-
+"detect_grade_anomaly(p_student_id uuid, p_lookback_count integer)",R,-,True,True,-
+disable_2fa(p_user_id uuid),W,-,True,True,-
+enable_2fa(p_user_id uuid),W,-,True,True,-
+"encrypt_sensitive_data(p_plaintext text, p_key text)",R,-,True,True,-
+end_watermark_session(p_session_id uuid),W,-,True,True,-
+"enforce_critical_action_security(p_user_id uuid, p_action text, p_fingerprint_hash text, p_totp_code text)",R,-,True,True,-
+"enforce_single_device_login(p_user_id uuid, p_session_id text, p_device_fingerprint text, p_device_info jsonb)",W,CHK,True,True,-
+find_glossary_terms_in_content(content_text text),R,-,True,True,-
+flush_student_sessions(p_student_id uuid),W,CHK,False,True,-
+"generate_access_codes_batch(p_content_type text, p_content_id text, p_course_id text, p_unit_id text, p_student_emails text[], p_max_uses integer, p_expiry_days integer, p_notes text)",W,CHK,True,True,META
+generate_admin_totp_secret(p_admin_id uuid),W,-,True,True,-
+generate_course_access_code(p_course_id uuid),W,CHK,True,True,-
+"generate_course_access_codes_batch(p_course_id uuid, p_quantity integer, p_expires_at timestamp with time zone)",W,CHK,True,True,-
+"generate_lecture_codes(p_lecture_id uuid, p_created_by uuid)",W,-,True,True,-
+"generate_lecture_codes_by_custom_id(p_lecture_code_id text, p_created_by uuid)",W,-,True,True,-
+generate_new_2fa_code(p_user_id uuid),W,-,True,True,-
+"generate_quiz_signature(p_quiz_id uuid, p_session_id text, p_timestamp bigint)",R,-,True,True,-
+"generate_secret_room_codes_batch(p_student_emails text[], p_max_uses integer, p_expiry_days integer, p_room_title text, p_room_description text, p_notes text)",W,CHK,True,True,META
+generate_unique_code(),R,-,True,True,-
+get_admin_analytics_summary(),R,-,False,True,-
+get_admin_role(user_uuid uuid),R,-,True,True,-
+get_admin_students_directory(),R,CHK,True,True,META
+get_admin_user_ids(),R,-,False,True,-
+get_all_banned_students(),R,-,False,True,-
+get_all_courses_progress(),R,-,False,True,-
+get_all_students_for_selection(),R,-,False,True,-
+get_banned_users_list(),R,-,False,True,-
+get_course_access_codes(p_course_id uuid),R,CHK,True,True,-
+get_course_video_stats(p_course_id uuid),R,-,True,True,-
+get_daily_user_activity(p_date date),R,-,False,True,-
+"get_decrypted_note(p_note_id uuid, p_admin_id uuid)",R,-,False,True,-
+get_financial_dashboard_stats(),R,-,False,True,-
+get_glossary_term_with_examples(term_id uuid),W,-,True,True,-
+get_lecture_codes_admin(p_lecture_id uuid),R,-,True,True,-
+get_lecture_codes_by_custom_id(p_lecture_code_id text),R,-,True,True,-
+get_monthly_leaderboard(p_academic_stage text),R,-,True,True,-
+"get_notes_at_timestamp(p_video_id uuid, p_timestamp integer, p_window_seconds integer)",R,-,True,True,-
+get_parent_report(p_token text),W,-,True,True,-
+get_platform_analytics(),R,-,False,True,-
+get_platform_summary(),R,-,False,True,-
+get_quiz_detailed_results(p_quiz_id uuid),R,-,False,True,-
+"get_recent_admin_actions(p_admin_id uuid, p_limit integer)",R,-,False,True,-
+"get_recent_audit_entries(p_table_name text, p_limit integer)",R,-,False,True,-
+"get_record_audit_log(p_table_name text, p_record_id uuid, p_limit integer)",R,-,False,True,-
+get_risk_level(p_score integer),R,-,True,True,-
+get_secret_room_password(),R,-,True,True,-
+"get_security_alerts(p_limit integer, p_offset integer, p_severity text, p_resolved boolean, p_alert_type text)",R,-,True,True,META
+get_security_stats(p_days integer),R,-,True,True,-
+get_shard_for_email(user_email text),R,-,True,True,-
+"get_student_course_remaining(p_student_id uuid, p_course_id uuid)",R,-,True,True,-
+"get_student_glossary_history(p_student_id uuid, favorites_only boolean, max_results integer)",R,-,True,True,-
+get_student_note_stats(p_student_id uuid),R,-,True,True,-
+"get_student_notes(p_student_id uuid, p_course_id uuid, p_chapter_id uuid, p_limit integer)",R,-,True,True,-
+get_student_rank_info(p_student_id uuid),R,-,True,True,-
+get_student_session_count(p_student_id uuid),R,CHK,True,True,-
+get_student_violations_summary(p_student_id uuid),R,-,True,True,-
+get_system_setting(p_key text),R,-,True,True,-
+"get_target_audit_trail(p_target_type text, p_target_id uuid, p_limit integer)",R,-,True,True,-
+get_teacher_stats(),R,-,True,True,-
+get_unread_notification_count(p_user_id uuid),R,CHK,True,True,-
+get_user_initial_data(p_user_id uuid),R,-,True,True,META
+get_video_engagement_report(p_session_id text),R,-,True,True,-
+get_videos_with_lecture_codes(),R,-,True,True,-
+get_violation_statistics(),R,-,True,True,-
+grant_student_course_access(p_student_id uuid),W,CHK,True,True,-
+handle_new_quiz(),W,-,True,True,-
+handle_new_quiz_settings(),W,-,True,True,-
+handle_new_student_analytics(),W,-,True,True,-
+handle_new_user(),W,-,True,True,META
+handle_user_registration(),W,-,True,True,META
+"has_admin_permission(user_uuid uuid, permission text)",R,CHK,True,True,-
+has_course_access(p_course_id uuid),R,CHK,True,True,-
+invalidate_admin_session(p_session_token text),W,-,False,False,-
+"is_2fa_verification_needed(p_user_id uuid, p_device_fingerprint text)",R,-,True,True,-
+is_admin(user_uuid uuid),R,-,True,True,-
+is_ai_user_banned(p_user_id uuid),R,-,True,True,-
+is_student_banned(p_student_id uuid),R,-,True,True,-
+is_super_admin(user_uuid uuid),R,-,True,True,-
+is_user_banned(uid uuid),R,-,True,True,-
+lift_ban(ban_id uuid),W,CHK,True,True,-
+"log_admin_action(p_admin_id uuid, p_admin_email text, p_action_type text, p_action_description text, p_target_type text, p_target_id uuid, p_target_identifier text, p_previous_state jsonb, p_new_state jsonb, p_changes_summary text, p_ip_address inet, p_user_agent text, p_session_id text, p_confirmation_text text)",W,-,True,True,-
+"log_super_admin_action(p_action text, p_entity_type text, p_entity_id uuid, p_old_data jsonb, p_new_data jsonb)",W,CHK,True,True,-
+"logout_device(p_user_id uuid, p_session_id text)",W,-,True,True,-
+mark_all_notifications_read(),W,CHK,True,True,-
+mark_notification_read(p_notification_id uuid),W,CHK,True,True,-
+"notify_all_active_students(p_title text, p_message text, p_type text, p_priority text, p_action_url text, p_sender_id uuid, p_sender_name text, p_related_content_title text)",W,-,True,True,-
+payment_requests_set_defaults(),R,-,True,True,-
+process_all_student_alerts(p_teacher_id uuid),R,-,True,True,-
+"professional_signin(email text, password text, ip_address text)",W,-,True,True,-
+protect_profile_privileged_columns(),W,CHK,True,True,-
+purge_old_audit_logs(p_retention_days integer),W,-,True,True,-
+"record_glossary_search(p_student_id uuid, p_term_id uuid)",W,-,True,True,-
+"record_login_attempt(p_user_id uuid, p_email text, p_ip_address inet, p_device_fingerprint text, p_device_info jsonb, p_user_agent text, p_attempt_type text, p_failure_reason text)",W,-,True,True,-
+"record_watermark_session(p_user_id uuid, p_video_id text, p_course_id text, p_watermark_text text, p_watermark_config jsonb, p_ip_address inet, p_device_fingerprint text)",W,-,True,True,META
+"redeem_course_access_code(p_code text, p_course_id uuid)",W,CHK,True,True,-
+"redeem_course_access_code(p_code text, p_course_id uuid, p_device_id text, p_email text)",W,CHK,True,True,-
+"regenerate_codes_on_content_change(p_content_type text, p_old_content_id text, p_new_content_id text)",W,-,True,True,-
+"register_device_fingerprint(p_user_id uuid, p_fingerprint_hash text, p_device_info jsonb, p_ip_address inet)",W,-,True,True,-
+remove_admin_by_super_admin(p_user_id uuid),W,CHK,True,True,-
+remove_user_role(p_user_id uuid),W,CHK,True,True,META
+"request_admin_action_verification(p_admin_id uuid, p_action_type text, p_target_type text, p_target_id uuid)",W,-,True,True,-
+reset_student_quiz_attempts(p_student_id uuid),W,CHK,True,True,-
+"resolve_security_alert(p_alert_id uuid, p_resolution_notes text)",W,CHK,True,True,-
+"review_payment_request(p_request_id uuid, p_new_status text, p_note text)",W,CHK,True,True,-
+"revoke_device_trust(p_user_id uuid, p_fingerprint_id uuid)",W,-,True,True,-
+revoke_parent_report_link(p_link_id uuid),W,CHK,False,True,-
+sanitize_input(p_input text),R,-,True,True,-
+"save_quiz_progress(p_quiz_id uuid, p_user_id uuid, p_answers jsonb, p_current_question integer, p_marked_questions integer[])",W,-,True,True,-
+"search_glossary_terms(search_query text, category_filter text, difficulty_filter text, max_results integer)",R,-,True,True,-
+search_users_by_email(p_search_query text),R,CHK,True,True,META
+"search_video_notes(p_student_id uuid, p_search_query text, p_limit integer)",R,-,True,True,-
+send_alert_webhook(),R,-,True,True,-
+"send_bulk_notification(p_user_ids uuid[], p_title text, p_message text, p_type text, p_priority text, p_action_url text, p_sender_id uuid, p_sender_name text, p_related_content_title text)",W,-,True,True,-
+set_secret_room_password(p_password text),W,-,True,True,-
+"store_encrypted_note(p_target_type text, p_target_id uuid, p_admin_id uuid, p_note text)",W,-,True,True,-
+student_has_secret_room_access(p_user_email text),R,CHK,True,True,-
+student_has_secret_room_access(),R,CHK,True,True,-
+"submit_quiz_attempt(p_quiz_id uuid, p_answers jsonb, p_started_at timestamp with time zone, p_finished_at timestamp with time zone, p_time_taken_seconds integer, p_cheat_violations integer)",W,CHK,True,True,-
+"submit_secret_room_quiz(p_content_id uuid, p_selected_option text)",W,CHK,True,True,-
+sync_profile_ban_status(),W,-,True,True,-
+"toggle_note_important(p_note_id uuid, p_student_id uuid)",W,-,True,True,-
+"toggle_note_pin(p_note_id uuid, p_student_id uuid)",W,-,True,True,-
+"track_device_and_check_switch(p_student_id uuid, p_device_fingerprint text, p_ip_address text)",W,-,True,True,-
+"track_logout_and_check_ban(p_student_id uuid, p_ip_address text, p_device_fingerprint text)",W,-,True,True,-
+"trust_device(p_user_id uuid, p_fingerprint_id uuid)",W,-,True,True,-
+unban_student(p_student_id uuid),W,-,True,True,-
+"update_admin_session_activity(p_session_token text, p_timeout_minutes integer)",W,-,False,False,-
+"update_content_progress(p_user_id uuid, p_content_type text, p_content_id uuid, p_course_id uuid, p_completion_percentage numeric, p_quiz_score numeric)",W,-,True,True,-
+update_leaderboard_cache(),W,-,True,True,-
+"update_lecture_progress(p_student_id uuid, p_course_id uuid, p_content_id uuid, p_content_type text, p_progress_percentage integer, p_watched_seconds integer, p_total_duration integer)",W,-,True,True,-
+update_platform_stats(),W,CHK,True,True,-
+"update_student_analytics(p_student_id uuid, p_teacher_id uuid)",W,-,True,True,-
+"update_teacher_profile(p_display_name text, p_tagline_ar text, p_tagline_en text, p_bio_ar text, p_bio_en text, p_photo_url text, p_experience_years integer, p_message_ar text, p_message_en text, p_social_links jsonb, p_show_stats boolean)",W,CHK,False,True,-
+"upsert_system_setting(p_key text, p_value jsonb, p_label text, p_description text)",W,CHK,True,True,-
+"validate_lecture_code(p_lecture_id uuid, p_student_id uuid, p_code text, p_ip_address text, p_device_fingerprint text)",W,-,True,True,-
+"validate_lecture_code_with_attempts(p_student_id uuid, p_lecture_id uuid, p_entered_code text, p_correct_code text, p_ip_address text, p_device_fingerprint text)",W,-,True,True,-
+"validate_secret_room_access(p_academic_year text, p_access_code text, p_password text)",W,CHK,True,True,-
+"verify_5digit_code(p_user_id uuid, p_code text, p_device_fingerprint text)",W,-,True,True,-
+"verify_access_code(p_code text, p_content_type text, p_content_id text, p_user_email text)",W,CHK,True,True,-
+"verify_critical_action_confirmation(p_action_type text, p_confirmation_text text)",R,-,True,True,-
+"verify_device_fingerprint(p_user_id uuid, p_fingerprint_hash text)",W,-,True,True,-
+verify_password_and_enable_2fa(p_password text),W,CHK,True,True,-
+"verify_quiz_signature(p_quiz_id uuid, p_session_id text, p_timestamp bigint, p_signature text, p_max_age_seconds integer)",R,-,True,True,-
+"verify_reauth_required(p_user_id uuid, p_action text)",R,-,True,True,-
+"verify_secret_room_code(p_code text, p_user_email text)",W,CHK,True,True,-
+"verify_totp_code(p_admin_id uuid, p_code text)",W,-,True,True,-
