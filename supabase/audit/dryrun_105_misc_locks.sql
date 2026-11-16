@@ -166,5 +166,19 @@ ALTER VIEW public.quizzes_with_ratings SET (security_invoker = true)$mig$;
   BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
   BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
   BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  BEGIN IF (has_function_privilege('anon','public.get_user_initial_data(uuid)','EXECUTE'))=false AND (has_function_privilege('authenticated','public.get_user_initial_data(uuid)','EXECUTE'))=true THEN v_report:=v_report||'PRIV public.get_user_initial_data PASS
+'; ELSE v_report:=v_report||'PRIV public.get_user_initial_data FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV public.get_user_initial_data -> '||SQLERRM||E'
+'; END;
+  BEGIN IF (has_function_privilege('anon','public.check_user_access(uuid, uuid)','EXECUTE'))=false AND (has_function_privilege('authenticated','public.check_user_access(uuid, uuid)','EXECUTE'))=true THEN v_report:=v_report||'PRIV public.check_user_access PASS
+'; ELSE v_report:=v_report||'PRIV public.check_user_access FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV public.check_user_access -> '||SQLERRM||E'
+'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='get_user_initial_data'; v_report:=v_report||format('OVL get_user_initial_data n=%s
+',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL get_user_initial_data -> '||SQLERRM||E'
+'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='check_user_access'; v_report:=v_report||format('OVL check_user_access n=%s
+',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL check_user_access -> '||SQLERRM||E'
+'; END;
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;
