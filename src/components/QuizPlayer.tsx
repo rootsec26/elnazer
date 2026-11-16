@@ -290,8 +290,10 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     }
     if (Object.keys(correctMap).length > 0) setCorrectAnswers(correctMap);
 
-    // 2) Fallback path: grade locally and persist directly into quiz_attempts,
-    //    so a temporary RPC outage never blocks completion.
+    // 2) Fallback path: the RPC failed, so persist via the
+    //    evaluate-quiz-answers Edge Function (service_role grading).
+    //    Direct quiz_attempts writes are no longer allowed to carry
+    //    client-computed scores (DB trigger enforces this).
     if (!saved && user) {
       try {
         const graded = answersPayload.map((a) => {
@@ -302,21 +304,21 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
         finalScore = graded.filter((a) => a.is_correct).length;
         finalResults = graded;
 
-        const { error: insertError } = await supabase
-          .from("quiz_attempts")
-          .insert({
-            quiz_id: quizId,
-            user_id: user.id,
-            score: finalScore,
-            total_questions: questions.length,
-            answers: answersPayload,
-            started_at: startTime ? new Date(startTime).toISOString() : null,
-            finished_at: new Date().toISOString(),
-            time_taken_seconds: takenSeconds,
-          });
-        if (insertError) throw insertError;
-        saved = true;
-        console.log("[QuizPlayer] Submission persisted via direct insert fallback");
+        const { data: fnData, error: fnError } = await supabase.functions.invoke(
+          "evaluate-quiz-answers",
+          {
+            body: {
+              quizId,
+              userId: user.id,
+              answers: answersPayload,
+              startedAt: startTime ? new Date(startTime).toISOString() : null,
+              timeTakenSeconds: takenSeconds,
+            },
+          }
+        );
+        if (fnError) throw fnError;
+        if (fnData?.attempt_id) saved = true;
+        console.log("[QuizPlayer] Submission persisted via evaluate-quiz-answers fallback");
       } catch (err) {
         console.error("[QuizPlayer] Fallback submission also failed — attempt not saved:", err);
         toast.error(language === "ar" ? "معرفناش نحفظ محاولتك. تأكد من اتصالك والمحاولة تاني." : "We couldn't save your attempt. Please check your connection and try again.");

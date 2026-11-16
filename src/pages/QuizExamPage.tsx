@@ -424,32 +424,26 @@ function QuizExamContent() {
         finalScore = graded.filter((a) => a.is_correct).length;
         detailed = buildDetailed(graded);
 
-        // Persist into the in-progress attempt if there is one, otherwise insert.
-        const updatePayload = {
-          score: finalScore,
-          total_questions: questions.length,
-          answers: answersArray,
-          finished_at: new Date(endTime).toISOString(),
-          time_taken_seconds: takenSeconds,
-        };
-        let persistError: any = null;
-        if (attemptId) {
-          const { error: upErr } = await supabase
-            .from("quiz_attempts")
-            .update(updatePayload)
-            .eq("id", attemptId);
-          persistError = upErr;
+        // The RPC failed, so persist via the evaluate-quiz-answers Edge
+        // Function (service_role grading). Direct quiz_attempts writes
+        // can no longer carry client-computed scores (DB trigger).
+        const { data: fnData, error: fnError } = await supabase.functions.invoke(
+          "evaluate-quiz-answers",
+          {
+            body: {
+              quizId,
+              userId: user.id,
+              answers: answersArray,
+              startedAt: new Date(startTime).toISOString(),
+              timeTakenSeconds: takenSeconds,
+            },
+          }
+        );
+        if (fnError) throw fnError;
+        if (fnData?.attempt_id) {
+          saved = true;
+          setAttemptId(fnData.attempt_id);
         }
-        if (!attemptId || persistError) {
-          const { data: inserted, error: insErr } = await supabase
-            .from("quiz_attempts")
-            .insert({ ...updatePayload, quiz_id: quizId, user_id: user.id })
-            .select("id")
-            .single();
-          persistError = persistError || insErr;
-          if (inserted?.id) setAttemptId(inserted.id);
-        }
-        if (!persistError) saved = true;
       } catch (fallbackErr) {
         console.error("[QuizExam] Fallback grading/persist also failed:", fallbackErr);
       }

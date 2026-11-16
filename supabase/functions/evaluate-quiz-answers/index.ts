@@ -134,10 +134,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Fetch quiz basic info
+    // Fetch quiz basic info (include access-control columns)
     const { data: quiz, error: quizError } = await supabase
       .from('quizzes')
-      .select('id, title, results_visibility_mode')
+      .select('id, title, results_visibility_mode, is_published, status, course_id, max_attempts, attempts_allowed')
       .eq('id', quizId)
       .single();
 
@@ -150,6 +150,90 @@ Deno.serve(async (req) => {
         }
       );
     }
+
+    // Only published/active quizzes can be submitted to.
+    const published = quiz.is_published === true || quiz.status === 'published' || quiz.status === 'active';
+    if (!published) {
+      return new Response(
+        JSON.stringify({ error: 'Quiz is not available' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // KNOWN GAP: quizzes may link via unit_id (level-scoped units, no
+    // course_id) — those skip the course-access check below because the
+    // platform has no unit-level enrollment model yet. Documented for
+    // follow-up; course-bound quizzes are enforced.
+    // If the quiz belongs to a course, the student must have access.
+    if (quiz.course_id) {
+      // has_course_access() resolves auth.uid() from the JWT — under the
+      // service_role client that is NULL, so evaluate access directly for
+      // the verified user (enrollment / admin / instructor / free course).
+      const { data: accessRow } = await supabase
+        .from('enrollments')
+        .select('id')
+        .eq('student_id', user.id)
+        .eq('course_id', quiz.course_id)
+        .eq('status', 'active')
+        .limit(1)
+        .maybeSingle();
+      const { data: isAdminRow } = await supabase
+        .from('admins')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle();
+      // courses columns (verified): instructor_id, price, is_published —
+      // there is NO is_free/status column.
+      const { data: courseRow } = await supabase
+        .from('courses')
+        .select('instructor_id, price, is_published')
+        .eq('id', quiz.course_id)
+        .maybeSingle();
+      const allowed =
+        !!accessRow || !!isAdminRow ||
+        (courseRow && (courseRow.instructor_id === user.id ||
+          (courseRow.is_published === true && (courseRow.price === 0 || courseRow.price == null))));
+      if (!allowed) {
+        return new Response(
+          JSON.stringify({ error: 'You do not have access to this quiz' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    // Attempt limit (max_attempts / attempts_allowed, 0/NULL = unlimited).
+    const maxAttempts = quiz.max_attempts ?? quiz.attempts_allowed ?? null;
+    if (maxAttempts && maxAttempts > 0) {
+      const { count } = await supabase
+        .from('quiz_attempts')
+        .select('id', { count: 'exact', head: true })
+        .eq('quiz_id', quizId)
+        .eq('user_id', user.id);
+      if ((count ?? 0) >= maxAttempts) {
+        return new Response(
+          JSON.stringify({ error: 'Maximum attempts reached' }),
+          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    // Server-side timing: reuse an open attempt's started_at if present;
+    // never trust client-supplied startedAt/timeTakenSeconds for grading
+    // decisions (kept only as informational fields).
+    const { data: openAttempt } = await supabase
+      .from('quiz_attempts')
+      .select('id, started_at')
+      .eq('quiz_id', quizId)
+      .eq('user_id', user.id)
+      .is('finished_at', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const serverStartedAt = openAttempt?.started_at ?? null;
+    const serverTimeTaken = serverStartedAt
+      ? Math.max(0, Math.floor((Date.now() - new Date(serverStartedAt).getTime()) / 1000))
+      : null;
 
     // Fetch display settings from quiz_display_settings (bypassing bugged quizzes cache)
     const { data: displaySettings } = await supabase
@@ -249,9 +333,10 @@ Deno.serve(async (req) => {
         score: score,
         total_questions: normalizedQuestions.length,
         answers: cleanAnswers,
-        started_at: startedAt || null,
+        started_at: serverStartedAt || startedAt || null,
         finished_at: new Date().toISOString(),
-        time_taken_seconds: typeof timeTakenSeconds === 'number' ? timeTakenSeconds : null,
+        // Server-derived duration only — client timeTakenSeconds is not trusted.
+        time_taken_seconds: serverTimeTaken,
       })
       .select()
       .single();

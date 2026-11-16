@@ -1,0 +1,40 @@
+-- DRY-RUN 95a_profiles_public_count_rpc — DO-block format; migration executed via EXECUTE per statement; all rolls back via exception.
+DO $dryrun$
+DECLARE
+  v_report TEXT := '';
+  v_cnt INT;
+BEGIN
+  PERFORM set_config('lock_timeout','3s',true);
+  PERFORM set_config('statement_timeout','30s',true);
+  EXECUTE $mig$-- =====================================================================
+-- Migration 95a: get_public_student_count() — anon-safe counter RPC
+--
+-- SAFE TO APPLY BEFORE the frontend deploy: it only ADDS a function.
+-- The homepage still uses the old profiles count query until the new
+-- frontend is live; nothing breaks either way.
+--
+-- Purpose: after 95b closes anonymous SELECT on profiles, the homepage
+-- stats counter (src/pages/HomePage.tsx) needs a narrow RPC that returns
+-- a single number — no row data.
+-- =====================================================================
+
+CREATE OR REPLACE FUNCTION public.get_public_student_count()
+RETURNS BIGINT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+    SELECT COUNT(*)::BIGINT FROM public.profiles;
+$$$mig$;
+  EXECUTE $mig$REVOKE ALL ON FUNCTION public.get_public_student_count() FROM PUBLIC$mig$;
+  EXECUTE $mig$GRANT EXECUTE ON FUNCTION public.get_public_student_count() TO anon, authenticated$mig$;
+
+  -- ===== probes =====
+  BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
+  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
+  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
+END $dryrun$;
