@@ -112,7 +112,8 @@ function HomePage({ onNavigate }: HomePageProps) {
     const fetchStats = async () => {
       try {
         const promises: any[] = [
-          supabase.from("profiles").select("id", { count: "exact", head: true }),
+          // profiles is no longer publicly readable — use the narrow RPC.
+          supabase.rpc("get_public_student_count"),
           supabase.from("summaries").select("id", { count: "exact", head: true }),
           supabase.from("quizzes").select("id", { count: "exact", head: true }),
         ];
@@ -125,7 +126,7 @@ function HomePage({ onNavigate }: HomePageProps) {
           await Promise.all(promises);
         if (cancelled) return;
 
-        const students = Math.max(0, (studentsRes.count ?? 0) - 1);
+        const students = Math.max(0, (studentsRes.data ?? 0) - 1);
         const videos = videosRes?.count ?? 0;
         const materials = summariesRes.count ?? 0;
         const quizzes = quizzesRes.count ?? 0;
