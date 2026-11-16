@@ -65,3 +65,40 @@
     → أي authenticated يدرج إشعارات لأي user_id (spam/phishing).
   - `course_access_codes`: "Students can read unused codes" SELECT
     is_used=false → أي طالب يقرأ كل الأكواد غير المستخدمة.
+
+---
+
+# الجولة 3 — الترتيب الجديد (101 → 106b)
+
+## مجموعة "أقفال سريعة" — آمنة تتنفذ أولاً (بدون نشر واجهة)
+
+| الترتيب | الملف | الوصف | اعتماديات | آمن في الازدحام |
+|---------|-------|-------|-----------|------------------|
+| 1 | `101_captcha_nonce` | جدول nonce + RPC استهلاك ذرية | مطلوب قبل نشر api/signup الجديد | ✅ إضافة فقط |
+| 2 | `101a_content_write_lockdown` | قفل كتابة المحتوى + is_course_instructor | — | ✅ آمن (يمنع كتابات غير مصرّحة فقط) |
+| 3 | `102_access_codes_lockdown` | إخفاء الأكواد + rate limit + verify_access_code | 101 (check_rate_limit موجود من 92) | ✅ آمن |
+| 4 | `103_quiz_attempts_grade_guard` | trigger حماية الدرجات | submit_quiz_attempt يعمل (owner postgres) | ✅ آمن |
+| 5 | `104_profiles_privileged_columns` | توسيع أعمدة الحماية | يعتمد على trigger الموجود — يحل محله | ✅ آمن |
+| 6 | `105_misc_locks` | IDOR + notifications + view security_invoker | 106a ليس مطلوباً | ✅ آمن |
+| 7 | `105b_revoke_dangerous_privileges` | REVOKE TRUNCATE/REFERENCES/TRIGGER | — | ✅ آمن |
+| 8 | `student_bans` (القسم 103 القديم — لم يُكتب كملف مستقل؛ تغطية داخل 103/105) | — | — | — |
+
+## مجموعة محتاجة نشر واجهة قبلها
+
+| الملف | الوصف | خطوة النشر المطلوبة |
+|-------|-------|---------------------|
+| `95b_profiles_anon_lockdown` | قفل anon SELECT | HomePage يستخدم get_public_student_count (منشور في الجولة 2) |
+| `101b_content_read_lockdown` | قفل قراءة المحتوى + outline RPC | نشر الواجهة المحدّثة التي تستخدم `get_course_content_outline` في صفحات المعاينة — **مطلوب قبل التطبيق** وإلا صفحات الكورس غير المشترك ستظهر فارغة |
+| `106b_profiles_select_restrict` | تقييد SELECT على profiles | نشر الواجهة التي تقرأ الطلاب الآخرين عبر `public_profiles_safe`/`get_my_profile` — **مطلوب قبل التطبيق** وإلا القوائم/الصدارة ستتعطل |
+
+## مجموعة محتاجة مراجعة dry-run
+
+| الملف | الوصف |
+|-------|-------|
+| `97_security_definer_search_path` | ينتظر مراجعة مخرجات `97a_search_path_dry_run.sql` |
+
+## ملاحظات تنفيذ
+
+- `101` يجب أن يُطبق **قبل** نشر `api/signup.ts` الجديد (يحتاج `consume_captcha_nonce`). النشر بدون الـ migration = كل signup يرفض (fail-closed). الترتيب الآمن: طبّق 101 → انشر Vercel.
+- `102` يحذف سياسة "Students can redeem unused codes" — التأكد أن الواجهة تستدعي `redeem_course_access_code` RPC فقط (مؤكد: CourseDetailPage.tsx:126 يقرأ الكود للمسارات القديمة لكن redemption عبر RPC).
+- `106a` آمن للتطبيق في أي وقت (إضافات فقط) — يمكن تطبيقه مبكراً.

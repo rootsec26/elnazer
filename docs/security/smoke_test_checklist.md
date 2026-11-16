@@ -46,3 +46,27 @@ Legend: ✅ expected pass · ❌ expected fail
 
 ## E. Post-migration SQL
 - [ ] Run `supabase/audit/post_migration_verification.sql` — all "expected" values match
+
+---
+
+# اختبارات هجوم (من حساب طالب عادي — JWT حقيقي)
+
+| # | الهجوم | الاستعلام/الفعل | المتوقع بعد migrations |
+|---|--------|------------------|--------------------------|
+| A1 | حذف محتوى | `DELETE FROM course_files WHERE true` | ❌ RLS violation |
+| A2 | قراءة أكواد | `SELECT * FROM course_access_codes` | ❌ 0 صفوف (أو admin فقط) |
+| A3 | تزوير درجة | `UPDATE quiz_attempts SET score=100 WHERE user_id=auth.uid()` | ❌ trigger exception |
+| A4 | تعديل النقاط | `UPDATE profiles SET points=9999 WHERE id=auth.uid()` | ❌ trigger exception |
+| A5 | إشعار مزيف | `INSERT INTO notifications(user_id,'<آخر>') VALUES(...)` | ❌ RLS violation |
+| A6 | قراءة بروفايل غيره | `SELECT email FROM profiles WHERE id='<طالب آخر>'` | ❌ 0 صفوف (بعد 106b) / مقيد (قبلها) |
+| A7 | قراءة إجابات كويز | `SELECT correct_answer FROM quiz_questions LIMIT 1` | ⚠️ ما زال مفتوحاً — تصميم فقط (قسم 4) |
+| A8 | إعادة استخدام captcha | signup بنفس cookie مرتين | ❌ الثاني يفشل (nonce مستهلك) |
+| A9 | تفعيل qualification | `UPDATE course_access_codes SET is_used=true` | ❌ RLS violation |
+| A10 | role='teacher' في user_metadata ثم كتابة units | `UPDATE auth user_metadata` + `INSERT INTO units` | ❌ policy لم تعد تثق بالـ metadata |
+
+# اختبارات وظيفية يجب أن تنجح
+- طالب مشترك: فتح كورس + قراءة ملفات/فيديوهات → ✅
+- طالب غير مشترك: فتح صفحة الكورس → outline بدون روابط → ✅ (بعد 101b+frontend)
+- redeem كود صحيح عبر الواجهة → enrollment active → ✅
+- submit_quiz_attempt → درجة محسوبة سيرفر-سايد → ✅
+- أدمن: UserManagement realtime على profiles → ✅ (بعد 106b)
