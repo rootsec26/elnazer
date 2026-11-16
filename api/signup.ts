@@ -41,17 +41,71 @@ function checkSignupRateLimit(ip: string): { allowed: boolean; retryAfter?: numb
   return { allowed: true };
 }
 
+// ============================================
+// DB-backed rate limit (atomic, shared across serverless instances).
+// Requires migration 92 (check_ip_rate_limit RPC) to be applied.
+// FAIL-OPEN: if the RPC is unreachable we log and continue to the
+// in-memory limiter — signup must never hard-depend on the DB check.
+// ============================================
+async function checkDbRateLimit(ip: string): Promise<boolean> {
+  const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceRoleKey) return true; // not configured → skip
+
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/check_ip_rate_limit`, {
+      method: 'POST',
+      headers: {
+        apikey: serviceRoleKey,
+        Authorization: `Bearer ${serviceRoleKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        p_key: `signup:${ip}`,
+        p_max: 5,
+        p_window_seconds: 60,
+      }),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) {
+      console.warn(`[RATE LIMIT] DB check returned ${res.status} — failing open`);
+      return true;
+    }
+    const data = await res.json();
+    return data?.allowed !== false;
+  } catch (err) {
+    console.warn('[RATE LIMIT] DB check failed — failing open:', err);
+    return true;
+  }
+}
+
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  // Rate limiting: 5 attempts per minute per IP, 30-minute blacklist
-  const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
-                   req.headers['x-real-ip'] ||
-                   req.socket?.remoteAddress ||
-                   'unknown';
+  // Client IP: prefer Vercel's trusted headers. NOTE: the FIRST value of
+  // x-forwarded-for can be client-spoofed on some platforms; Vercel sets
+  // x-vercel-forwarded-for / x-real-ip from the actual connection.
+  const fwd = (req.headers['x-forwarded-for'] as string) || '';
+  const clientIp =
+    (req.headers['x-vercel-forwarded-for'] as string)?.split(',')[0]?.trim() ||
+    (req.headers['x-real-ip'] as string)?.trim() ||
+    fwd.split(',').pop()?.trim() ||                       // last hop = closest proxy
+    req.socket?.remoteAddress ||
+    'unknown';
 
+  // DB-backed limit first (shared across instances), then in-memory.
+  const dbAllowed = await checkDbRateLimit(clientIp);
+  if (!dbAllowed) {
+    console.warn(`[RATE LIMIT] Signup blocked by DB limiter for IP: ${clientIp}`);
+    return res.status(429).json({
+      error: 'Too many signup attempts. Please try again later.',
+      retryAfter: 60,
+    });
+  }
+
+  // Rate limiting: 5 attempts per minute per IP, 30-minute blacklist
   const rateLimit = checkSignupRateLimit(clientIp);
   if (!rateLimit.allowed) {
     // Log the blocked attempt
