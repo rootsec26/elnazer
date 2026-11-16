@@ -96,3 +96,6 @@ triggers 63/b56803a2…, views 23/6a9cbd05… — identical after every file.
 - 104 مطبّق: protect_profile_privileged_columns extended (points/level/streak/device_count/active_device_id/certificates متجمدة) + trigger. dryrun: student self full_name/avatar=1 PASS، level/device/role/points/is_banned=denied (permission denied — grant-level)، admin path=1 PASS. ملاحظة: trigger قديم trg_protect_profile_privileged_columns لسه موجود بينادي نفس الدالة الجديدة (redundant، harmless — يحتاج cleanup لاحقاً).
 - 95b متأجلة عمداً: محتاجة الـfrontend الجديد (get_public_student_count) يبقى live على Vercel — الـdeploy كان pending.
 - متبقي: 95b (بعد تأكيد deploy)، 107a, 107d, 107e, 94, 102, 103, B2/106a+106b، vercel+supabase logs، fingerprint نهائي.
+- fix: teacher_profile.photo_url كان '/news.png' (صورة 2MB مش صورته) → '/mido.jpeg' (54KB) — الأفاتار في الـsidebar كان بيظهر fallback حرف M. متحقق 200 على production.
+- متبقي migrations: 95b (بعد Vercel deploy Ready)، 107a, 107d, 107e, 94, 102, 103 — dryrun files موجودة لكل منها ما عدا 95b.
+- B2: 106a + PR2 واجهة + 106b. vercel+supabase logs بعد deploy. fingerprint نهائي.
