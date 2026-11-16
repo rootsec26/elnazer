@@ -1,8 +1,12 @@
--- DRY-RUN 107b_idor_admin_notifications — transaction + probes + ROLLBACK. Non-transactional stmts: none.
-BEGIN;
-SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='60s';
-
--- =====================================================================
+-- DRY-RUN 107b_idor_admin_notifications — DO-block format; migration executed via EXECUTE per statement; all rolls back via exception.
+DO $dryrun$
+DECLARE
+  v_report TEXT := '';
+  v_cnt INT;
+BEGIN
+  PERFORM set_config('lock_timeout','3s',true);
+  PERFORM set_config('statement_timeout','30s',true);
+  EXECUTE $mig$-- =====================================================================
 -- Migration 107b: admin/notification function IDOR lockdown
 --
 -- Verified live defs — NONE of these checked the caller:
@@ -49,12 +53,10 @@ BEGIN
 
     RETURN jsonb_build_object('success', true, 'message', 'Student unbanned successfully');
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.unban_student(uuid) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.unban_student(uuid) TO authenticated, service_role;
-
--- ---------- ban_student_for_sharing: self only (internal callers pass
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.unban_student(uuid) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.unban_student(uuid) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- ---------- ban_student_for_sharing: self only (internal callers pass
 -- auth.uid()-derived id; direct abuse = banning a victim) -------------
 CREATE OR REPLACE FUNCTION public.ban_student_for_sharing(
     p_student_id uuid, p_lecture_id uuid, p_attempted_code text,
@@ -101,12 +103,10 @@ BEGIN
 
     RETURN true;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text) TO authenticated, service_role;
-
--- ---------- create_notification: self or admin -----------------------
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- ---------- create_notification: self or admin -----------------------
 CREATE OR REPLACE FUNCTION public.create_notification(
     p_user_id uuid, p_title text, p_message text, p_type text,
     p_priority text DEFAULT 'normal', p_action_url text DEFAULT NULL,
@@ -149,12 +149,10 @@ BEGIN
 
     RETURN v_notification_id;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text) TO authenticated, service_role;
-
--- ---------- send_bulk_notification: admin only -----------------------
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- ---------- send_bulk_notification: admin only -----------------------
 CREATE OR REPLACE FUNCTION public.send_bulk_notification(
     p_user_ids uuid[], p_title text, p_message text, p_type text,
     p_priority text DEFAULT 'normal', p_action_url text DEFAULT NULL,
@@ -192,12 +190,10 @@ BEGIN
 
     RETURN v_count;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text) TO authenticated, service_role;
-
--- ---------- notify_all_active_students: admin only -------------------
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- ---------- notify_all_active_students: admin only -------------------
 CREATE OR REPLACE FUNCTION public.notify_all_active_students(
     p_title text, p_message text, p_type text,
     p_priority text DEFAULT 'normal', p_action_url text DEFAULT NULL,
@@ -231,12 +227,10 @@ BEGIN
     GET DIAGNOSTICS v_count = ROW_COUNT;
     RETURN v_count;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.notify_all_active_students(text, text, text, text, text, uuid, text, text) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.notify_all_active_students(text, text, text, text, text, uuid, text, text) TO authenticated, service_role;
-
--- =====================================================================
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.notify_all_active_students(text, text, text, text, text, uuid, text, text) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.notify_all_active_students(text, text, text, text, text, uuid, text, text) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- =====================================================================
 -- Manual verification:
 --   -- student calls unban_student(victim) → 42501 forbidden
 --   -- student calls create_notification(other_id,...) → forbidden
@@ -250,16 +244,13 @@ GRANT  EXECUTE ON FUNCTION public.notify_all_active_students(text, text, text, t
 -- =====================================================================
 -- Restore previous definitions of the five functions (defs captured in
 -- supabase/audit/ function dumps / this session's pg_get_functiondef
--- output); re-GRANT EXECUTE to anon/PUBLIC if previously granted.
+-- output); re-GRANT EXECUTE to anon/PUBLIC if previously granted.$mig$;
 
-SELECT set_config('request.jwt.claims', json_build_object('sub',(SELECT id::text FROM public.profiles LIMIT 1),'role','authenticated')::text, true);
-SET LOCAL ROLE authenticated;
-DO $probe$ DECLARE v_report TEXT:=''; v_cnt INT; BEGIN
+  -- ===== probes =====
   BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
   BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR(check 104)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR(check 103)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
-  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR(check 105)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
-  RAISE NOTICE '%', v_report;
-END $probe$;
-ROLLBACK;
+  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
+  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
+END $dryrun$;
