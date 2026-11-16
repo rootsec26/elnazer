@@ -126,12 +126,22 @@ function HomePage({ onNavigate }: HomePageProps) {
           await Promise.all(promises);
         if (cancelled) return;
 
-        const students = Math.max(0, (studentsRes.data ?? 0) - 1);
+        // If the counter RPC is unavailable (e.g. migration 95a not yet
+        // applied), keep the previous value instead of showing a wrong 0.
+        const studentsCount = studentsRes.error
+          ? null
+          : Math.max(0, (studentsRes.data ?? 0) - 1);
         const videos = videosRes?.count ?? 0;
         const materials = summariesRes.count ?? 0;
         const quizzes = quizzesRes.count ?? 0;
 
-        setLiveStats({ students, videos, materials, quizzes, loading: false });
+        setLiveStats((prev) => ({
+          students: studentsCount ?? prev.students,
+          videos,
+          materials,
+          quizzes,
+          loading: false,
+        }));
       } catch (err) {
         console.error("Failed to fetch platform stats:", err);
         if (!cancelled) setLiveStats((prev) => ({ ...prev, loading: false }));
