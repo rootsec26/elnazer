@@ -28,6 +28,13 @@ CREATE POLICY "profiles_select_restricted" ON public.profiles
 -- this is defensive).
 DROP POLICY IF EXISTS "profiles_select_anon_public" ON public.profiles;
 
+-- 95b intended anon to have zero profiles access, but SELECT was still
+-- granted via PUBLIC (=r in relacl). Revoke it so the grant matches the
+-- intent — authenticated keeps its own explicit grant, service_role and
+-- postgres are unaffected. RLS already returned 0 rows for anon; this
+-- makes it a hard permission-denied instead.
+REVOKE SELECT ON public.profiles FROM PUBLIC;
+
 -- =====================================================================
 -- Manual verification:
 --   -- student SELECT * FROM profiles → only own row

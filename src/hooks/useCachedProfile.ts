@@ -33,8 +33,8 @@ export function useCachedProfile() {
     // Fetch from database
     try {
       const { data, error } = await supabase
-        .from('profiles')
-        .select('id, display_name, avatar_url, email')
+        .from('public_profiles_safe')
+        .select('id, display_name, avatar_url, username')
         .eq('id', userId)
         .maybeSingle();
 
@@ -46,7 +46,7 @@ export function useCachedProfile() {
         id: data.id,
         display_name: data.display_name,
         avatar_url: data.avatar_url,
-        email: data.email,
+        email: null,
       };
 
       // Cache the result
@@ -78,8 +78,8 @@ export function useCachedProfile() {
     if (uncachedIds.length > 0) {
       try {
         const { data, error } = await supabase
-          .from('profiles')
-          .select('id, display_name, avatar_url, email')
+          .from('public_profiles_safe')
+          .select('id, display_name, avatar_url, username')
           .in('id', uncachedIds);
 
         if (!error && data) {
@@ -88,7 +88,7 @@ export function useCachedProfile() {
               id: profile.id,
               display_name: profile.display_name,
               avatar_url: profile.avatar_url,
-              email: profile.email,
+              email: null,
             };
             result.set(profile.id, profileData);
             // Cache each profile
