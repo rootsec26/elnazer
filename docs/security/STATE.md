@@ -82,3 +82,27 @@ triggers 63/b56803a2…, views 23/6a9cbd05… — identical after every file.
 - DB fingerprint مطابق STATE (261/461/170/63/23)؛ captcha_nonces موجودة + consume_captcha_nonce(text,integer) موجودة.
 - edge functions deploy: supabase CLI مش مسجل دخول + MCP مفيهوش deploy tool → الأمر للمستخدم: `supabase login` ثم `supabase functions deploy evaluate-quiz-answers cloudinary-webhook --project-ref <ref>`.
 - متبقي: merge PR#4 بعد Preview → فحوصات production + logs → migrations القسم 4 (95b,105b,107a,107d,107e,104,94,102,103) → B2 (106a+PR2+106b) → hero PR → BACKLOG.md + checklist.
+
+## الجولة النهائية — النتيجة النهائية (كمل من هنا)
+- PR #4 (security-hardening→main) MERGED: merge commit 2ba0482. PR #5 (hero-update→main) MERGED كمان: eb76364 — المستخدم دمج الاتنين.
+- origin/main = eb76364. Production Vercel deployment للـmerge commit كان pending آخر فحص.
+- curl على elnazer.vercel.app (لسه النسخة القديمة 3f2d555 على الأغلب): / =200، /subjects=200، /api/signup=500، /api/captcha/check=403، /api/recaptcha/verify=400 — لازم إعادة الفحص بعد ما الـdeploy الجديد يبقى Ready.
+- edge functions: محتاج `supabase login` + `supabase functions deploy evaluate-quiz-answers cloudinary-webhook` — لم أنشرها (مفيش auth).
+- متبقي كله: migrations القسم 4 (95b ← 105b ← 107a ← 107d ← 107e ← 104 ← 94 ← 102 ← 103 بالترتيب، dryrun_95b لازم يتكتب)، B2 (106a + PR2 واجهة + 106b)، BACKLOG.md، checklist اليدوية، vercel/Supabase logs بعد النشر.
+
+## استكمال ما بعد الدمج (نفس الجولة)
+- Edge Functions اتنشرت: evaluate-quiz-answers + cloudinary-webhook على caueqeklbawrpfahhypr — invoke بدون auth = 401 (مش 500) ✅
+- 105b مطبّق: REVOKE TRUNCATE/REFERENCES/TRIGGER من anon+authenticated على كل جداول public — verify=0 privileges متبقية ✅
+- 104 مطبّق: protect_profile_privileged_columns extended (points/level/streak/device_count/active_device_id/certificates متجمدة) + trigger. dryrun: student self full_name/avatar=1 PASS، level/device/role/points/is_banned=denied (permission denied — grant-level)، admin path=1 PASS. ملاحظة: trigger قديم trg_protect_profile_privileged_columns لسه موجود بينادي نفس الدالة الجديدة (redundant، harmless — يحتاج cleanup لاحقاً).
+- 95b متأجلة عمداً: محتاجة الـfrontend الجديد (get_public_student_count) يبقى live على Vercel — الـdeploy كان pending.
+- متبقي: 95b (بعد تأكيد deploy)، 107a, 107d, 107e, 94, 102, 103, B2/106a+106b، vercel+supabase logs، fingerprint نهائي.
+- fix: teacher_profile.photo_url كان '/news.png' (صورة 2MB مش صورته) → '/mido.jpeg' (54KB) — الأفاتار في الـsidebar كان بيظهر fallback حرف M. متحقق 200 على production.
+- متبقي migrations: 95b (بعد Vercel deploy Ready)، 107a, 107d, 107e, 94, 102, 103 — dryrun files موجودة لكل منها ما عدا 95b.
+- B2: 106a + PR2 واجهة + 106b. vercel+supabase logs بعد deploy. fingerprint نهائي.
+
+## استكمال الجولة الأخيرة (CLI db query --linked)
+- Vercel deploy eb76364 = SUCCESS؛ /api/signup=410 على production ✅ → الواجهة الجديدة live.
+- مطبّق: 107a (dryrun: L2/L3/PRIV/OVL PASS، L1 body defect قديم user_id) • 107d (14/14 __internal PASS، D2-D5 denied، D1/D6 body defect user_type) • 107e (12/12 PASS) • 94 (enrollments_guard — probes ملف الـdryrun كانت generic ضعيفة، موثق) • 102 (idempotent مع 107c-2 + rate limits على redeem/verify) • 103 (quiz_attempts grade guard) • 95b (anon SELECT=0 على profiles، count RPC شغال) • 106a (public_profiles_safe view).
+- fingerprint النهائي: policies=457, functions=286 (+25 متوقع), rls=170, triggers=66 (+3), views=24 (+1 safe view) — كلها متوقعة من الـmigrations.
+- 106b مؤجلة: محتاجة PR2 للواجهة (تحويل قراءات profiles للطلبة ل public_profiles_safe/get_my_profile) قبل الحذف — شغل واجهة كبير.
+- متبقي: PR2+B2/106b، cleanup trigger المكرر على profiles، logs مراجعة، اختبار يدوي.
