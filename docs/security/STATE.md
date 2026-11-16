@@ -1,0 +1,43 @@
+# Security Hardening — State (round 10, COMPLETE)
+
+Branch: security-hardening. No user data in this file.
+
+## Executed dry-runs — ALL 12 DONE, every fingerprint before/after MATCHED baseline
+Baseline: functions 258/a63d6eb7…, policies 471/821f67fd…, rls 169/01e557e9…,
+triggers 63/b56803a2…, views 23/6a9cbd05… — identical after every file.
+
+| File | Result |
+|---|---|
+| dryrun_101 | PASS — consume/insert/select denied for student; privs OK |
+| dryrun_107b | PASS — N1–N10 all expected outcomes |
+| dryrun_107f1 | PASS — student guards denied; admin guard pass; auto_grade body hits missing `quiz_answers` (pre-existing schema defect, guard OK) |
+| dryrun_107f2 | PASS — G1/G2 denied, G3 admin OK |
+| dryrun_105 | PASS — M1–M5 (self OK, other NULL, notify-other denied, self-notify OK, admin OK) |
+| dryrun_101a | PASS — PRE: admin unit_files/videos/vocab blocked by auth.users policy bug; admin news+secret_room OK; student secret_room INSERT SUCCEEDED (live bug). POST: admin CRUD all PASS, student+forged-teacher denied |
+| dryrun_96 | PASS — student admins n=0, admin n=4 |
+| dryrun_107a | PASS w/ note — L2 no victim ban, L3 anon denied, PRIV/OVL OK; L1 runtime `column "user_id" does not exist` inside body (pre-existing defect) |
+| dryrun_107d | PASS — 14/14 __internal PRIV PASS; D2–D5 forbidden; D1/D6 `column "user_type" does not exist` inside check_session_valid__internal body (pre-existing defect) |
+| dryrun_107e | PASS — 7/7 __internal PRIV; E1 own OK; E2–E4 forbidden; E5 admin OK |
+| dryrun_104 | PASS — P1 own name/avatar OK; P2–P6 denied (grant-level "permission denied for table profiles"); P7 admin-context OK; P8 `switch_count ambiguous` inside track_device body (pre-existing defect) |
+| dryrun_107c | PASS after 1 fix — added DROP "Allow all actions for admins" (USING(true) catch-all let students write secret_room_codes). Retry: S1–S4 denied, A1–A4 admin OK |
+
+## Key live findings (SELECT-verified)
+- `secret_room_codes."Allow all actions for admins"` = FOR ALL USING(true) — any student could insert codes TODAY. Fixed in 107c dry-run (not applied).
+- Policies still reading auth.users/raw_user_meta_data (6): news_delete_admin_and_super_only, secret_room_codes "Admins can manage…", unit_announcements/files/videos/vocabulary "Teachers can manage…". All covered by 101a/107c except news delete auth.users policy — covered by 107c.
+- Old metadata policies on unit_* break even admins ("permission denied for table users") — admin uploads currently BROKEN; 101a fixes.
+- news has duplicate/overlapping policies incl. profiles.role-based ones and `admins.id` (vs user_id) — noted, not fully cleaned.
+- auth.identities: 52 google / 0 email. admins: 4 super_admin rows; user_roles: 2 super_admin. admins without google: 0.
+- record_login_attempt: only caller is `useLoginRecorder` (useSecurityAlerts.ts:404-432) which has ZERO callers in src/, api/, supabase/functions → safe to restrict to service_role in a future 107f batch.
+- profiles privileges (prior SELECT): authenticated UPDATE only on academic_level, academic_system, avatar_url, display_name, full_name, id; no UPDATE on level/streak_days/device_count/points/role/is_banned/certificates/email/phone.
+
+## Pre-existing body defects found (NOT caused by migrations; rolled back each time)
+- auto_grade_quiz_attempt → missing relation `quiz_answers`
+- check_session_valid__internal → missing column `user_type`
+- track_device_and_check_switch → ambiguous `switch_count`
+- validate_lecture_code path → `column "user_id" does not exist` (L1)
+
+## Pending / not examined
+- Rollback round-trip md5 per migration (sec.6) — NOT executed; global fingerprint matched after every dry-run instead.
+- ACL "approximations" in supabase/rollback/*.sql not replaced with proacl/relacl state.
+- Remaining class-A functions + A1–A4 classification — paused per user.
+- news duplicate policies cleanup — documented only.
