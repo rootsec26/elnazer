@@ -102,3 +102,25 @@
 - `101` يجب أن يُطبق **قبل** نشر `api/signup.ts` الجديد (يحتاج `consume_captcha_nonce`). النشر بدون الـ migration = كل signup يرفض (fail-closed). الترتيب الآمن: طبّق 101 → انشر Vercel.
 - `102` يحذف سياسة "Students can redeem unused codes" — التأكد أن الواجهة تستدعي `redeem_course_access_code` RPC فقط (مؤكد: CourseDetailPage.tsx:126 يقرأ الكود للمسارات القديمة لكن redemption عبر RPC).
 - `106a` آمن للتطبيق في أي وقت (إضافات فقط) — يمكن تطبيقه مبكراً.
+
+---
+
+# الجولة 5 — إضافات
+
+| الملف | النوع | الاعتماديات | آمن بالازدحام |
+|-------|-------|-------------|----------------|
+| `101` (محدّثة) | consume_captcha_nonce +p_max_age_seconds | قبل نشر api/ | ✅ |
+| api captcha/signup/verify | deploy | بعد 101 | — |
+| `evaluate-quiz-answers` edge | deploy | مستقل | ✅ |
+| `101a2` | instructor unit writes | بعد 101a | ✅ |
+| `107a` lecture codes | أقفال | — | ✅ |
+| `107b` admin/notifications IDOR | أقفال | — | ✅ |
+| `107c` metadata policies | أقفال | — | ✅ |
+| `107d` device/2FA IDOR | أقفال | — | ✅ (rename+wrapper) |
+| `107e` progress/notes IDOR | أقفال | — | ✅ |
+| `105b-1` revoke فقط | أقفال | — | ✅ |
+| `105b-2` default ACL | مؤجل | قرار | — |
+
+**معلق**: IDOR read-only getters (get_student_notes وغيرها) + بقية
+الـ ~60 دالة → دفعات 107f+ لاحقة. B2 frontend + 101b frontend → جولة
+مخصصة. cheat_violations lowering gap → موثق في attack_tests H17.
