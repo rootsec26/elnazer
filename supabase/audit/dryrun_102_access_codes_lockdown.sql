@@ -1,8 +1,12 @@
--- DRY-RUN 102_access_codes_lockdown — transaction + probes + ROLLBACK. Non-transactional stmts: none.
-BEGIN;
-SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='60s';
-
--- =====================================================================
+-- DRY-RUN 102_access_codes_lockdown — DO-block format; migration executed via EXECUTE per statement; all rolls back via exception.
+DO $dryrun$
+DECLARE
+  v_report TEXT := '';
+  v_cnt INT;
+BEGIN
+  PERFORM set_config('lock_timeout','3s',true);
+  PERFORM set_config('statement_timeout','30s',true);
+  EXECUTE $mig$-- =====================================================================
 -- Migration 102: Access-code tables lockdown + rate limits + email fix
 --
 -- Problems found (pg_policies, live catalog):
@@ -36,13 +40,12 @@ SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='60s';
 -- =====================================================================
 
 -- ---------- 1. Policy lockdowns ----------
-DROP POLICY IF EXISTS "Students can read unused codes"   ON public.course_access_codes;
-DROP POLICY IF EXISTS "Students can redeem unused codes" ON public.course_access_codes;
-DROP POLICY IF EXISTS "student_view_own_code"            ON public.lecture_codes;
-DROP POLICY IF EXISTS "Allow all actions for admins"     ON public.secret_room_codes;
-DROP POLICY IF EXISTS "Allow public select for secret codes" ON public.secret_room_codes;
-
--- ---------- 2. redeem_course_access_code: +rate limit, keep signature --
+DROP POLICY IF EXISTS "Students can read unused codes"   ON public.course_access_codes$mig$;
+  EXECUTE $mig$DROP POLICY IF EXISTS "Students can redeem unused codes" ON public.course_access_codes$mig$;
+  EXECUTE $mig$DROP POLICY IF EXISTS "student_view_own_code"            ON public.lecture_codes$mig$;
+  EXECUTE $mig$DROP POLICY IF EXISTS "Allow all actions for admins"     ON public.secret_room_codes$mig$;
+  EXECUTE $mig$DROP POLICY IF EXISTS "Allow public select for secret codes" ON public.secret_room_codes$mig$;
+  EXECUTE $mig$-- ---------- 2. redeem_course_access_code: +rate limit, keep signature --
 CREATE OR REPLACE FUNCTION public.redeem_course_access_code(p_code text, p_course_id uuid)
 RETURNS json
 LANGUAGE plpgsql
@@ -105,12 +108,10 @@ BEGIN
 
     RETURN json_build_object('success', true, 'message', 'Enrollment successful!');
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.redeem_course_access_code(text, uuid) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.redeem_course_access_code(text, uuid) TO authenticated, service_role;
-
--- ---------- 3. verify_access_code: auth-only identity + rate limit -----
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.redeem_course_access_code(text, uuid) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.redeem_course_access_code(text, uuid) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- ---------- 3. verify_access_code: auth-only identity + rate limit -----
 CREATE OR REPLACE FUNCTION public.verify_access_code(
     p_code         TEXT,
     p_content_type TEXT,
@@ -223,12 +224,10 @@ BEGIN
         v_code_record.max_uses - v_code_record.current_uses - 1,
         v_code_record.id, v_code_record.student_name;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.verify_access_code(text, text, text, text) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.verify_access_code(text, text, text, text) TO authenticated, service_role;
-
--- =====================================================================
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.verify_access_code(text, text, text, text) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.verify_access_code(text, text, text, text) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- =====================================================================
 -- Manual verification:
 --   -- as student: SELECT * FROM course_access_codes → only admin sees rows
 --   -- redeem via RPC with wrong code ×11 → rate-limit message
@@ -250,16 +249,13 @@ GRANT  EXECUTE ON FUNCTION public.verify_access_code(text, text, text, text) TO 
 -- CREATE POLICY "Allow public select for secret codes" ON public.secret_room_codes
 --   FOR SELECT TO authenticated USING (true);
 -- (redeem_course_access_code / verify_access_code: restore previous
---  definitions from migrations history / pg_get_functiondef backup.)
+--  definitions from migrations history / pg_get_functiondef backup.)$mig$;
 
-SELECT set_config('request.jwt.claims', json_build_object('sub',(SELECT id::text FROM public.profiles LIMIT 1),'role','authenticated')::text, true);
-SET LOCAL ROLE authenticated;
-DO $probe$ DECLARE v_report TEXT:=''; v_cnt INT; BEGIN
+  -- ===== probes =====
   BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
   BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR(check 104)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR(check 103)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
-  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR(check 105)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
-  RAISE NOTICE '%', v_report;
-END $probe$;
-ROLLBACK;
+  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
+  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
+END $dryrun$;
