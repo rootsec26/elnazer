@@ -252,5 +252,40 @@ $function$$mig$;
   BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
   BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
   BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  BEGIN IF (has_function_privilege('anon','public.unban_student(uuid)','EXECUTE'))=false AND (has_function_privilege('authenticated','public.unban_student(uuid)','EXECUTE'))=true THEN v_report:=v_report||'PRIV public.unban_student PASS
+'; ELSE v_report:=v_report||'PRIV public.unban_student FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV public.unban_student -> '||SQLERRM||E'
+'; END;
+  BEGIN IF (has_function_privilege('anon','public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text)','EXECUTE'))=false AND (has_function_privilege('authenticated','public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text)','EXECUTE'))=true THEN v_report:=v_report||'PRIV public.ban_student_for_sharing PASS
+'; ELSE v_report:=v_report||'PRIV public.ban_student_for_sharing FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV public.ban_student_for_sharing -> '||SQLERRM||E'
+'; END;
+  BEGIN IF (has_function_privilege('anon','public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text)','EXECUTE'))=false AND (has_function_privilege('authenticated','public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text)','EXECUTE'))=true THEN v_report:=v_report||'PRIV public.create_notification PASS
+'; ELSE v_report:=v_report||'PRIV public.create_notification FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV public.create_notification -> '||SQLERRM||E'
+'; END;
+  BEGIN IF (has_function_privilege('anon','public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text)','EXECUTE'))=false AND (has_function_privilege('authenticated','public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text)','EXECUTE'))=true THEN v_report:=v_report||'PRIV public.send_bulk_notification PASS
+'; ELSE v_report:=v_report||'PRIV public.send_bulk_notification FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV public.send_bulk_notification -> '||SQLERRM||E'
+'; END;
+  BEGIN IF (has_function_privilege('anon','public.notify_all_active_students(text, text, text, text, text, uuid, text, text)','EXECUTE'))=false AND (has_function_privilege('authenticated','public.notify_all_active_students(text, text, text, text, text, uuid, text, text)','EXECUTE'))=true THEN v_report:=v_report||'PRIV public.notify_all_active_students PASS
+'; ELSE v_report:=v_report||'PRIV public.notify_all_active_students FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV public.notify_all_active_students -> '||SQLERRM||E'
+'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='unban_student'; v_report:=v_report||format('OVL unban_student n=%s
+',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL unban_student -> '||SQLERRM||E'
+'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='ban_student_for_sharing'; v_report:=v_report||format('OVL ban_student_for_sharing n=%s
+',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL ban_student_for_sharing -> '||SQLERRM||E'
+'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='create_notification'; v_report:=v_report||format('OVL create_notification n=%s
+',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL create_notification -> '||SQLERRM||E'
+'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='send_bulk_notification'; v_report:=v_report||format('OVL send_bulk_notification n=%s
+',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL send_bulk_notification -> '||SQLERRM||E'
+'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='notify_all_active_students'; v_report:=v_report||format('OVL notify_all_active_students n=%s
+',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL notify_all_active_students -> '||SQLERRM||E'
+'; END;
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;
