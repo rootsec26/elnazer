@@ -3,10 +3,11 @@ import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { supabase } from '../lib/supabase';
 import { validateSecretRoomAccess } from '../lib/secretRoom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Lock, Unlock, Key, Eye, EyeOff, X,
   Rocket, ShieldCheck, ArrowLeft,
+  Award, FileText, CaseSensitive, Play, Headphones,
 } from 'lucide-react';
 import { SecretRoom3DLock } from './ui/3d/SecretRoom3DLock';
 import { Logo } from './Logo';
@@ -30,6 +31,7 @@ interface PremiumHeroProps {
 export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
   const { language } = useLanguage();
   const { user, adminRole, loading: authLoading } = useAuth();
+  const reduceMotion = useReducedMotion();
 
   const academicLevel = user?.user_metadata?.academic_level;
   const gradeId = getGradeId(academicLevel);
@@ -361,17 +363,18 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: 'easeOut', delay: 0.3 }}
-            className="relative flex justify-center lg:justify-end items-end"
+            className="relative flex justify-center lg:justify-end items-end order-first lg:order-none"
           >
             <div className="relative w-full max-w-md sm:max-w-lg lg:max-w-xl">
-              {/* Glowing ellipse platform under the laptop */}
-              <div className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 w-[86%]">
-                <div className="h-14 sm:h-16 rounded-[100%] bg-gradient-to-r from-blue-200/80 via-white to-blue-200/80 blur-[6px] dark:from-blue-500/25 dark:via-blue-400/10 dark:to-blue-500/25" />
-                <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 h-10 sm:h-12 rounded-[100%] border border-blue-200/80 bg-white/40 blur-[2px] dark:border-blue-400/25 dark:bg-blue-500/10" />
-                <div className="absolute inset-x-10 top-1/2 -translate-y-1/2 h-6 sm:h-7 rounded-[100%] border border-blue-300/50 bg-blue-50/50 dark:border-blue-400/20 dark:bg-blue-500/10" />
+              {/* Soft ground shadow under the framed portrait */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 w-[68%]"
+              >
+                <div className="h-12 sm:h-14 rounded-[100%] bg-[radial-gradient(ellipse,rgba(30,64,175,0.32)_0%,transparent_70%)] blur-xl dark:bg-[radial-gradient(ellipse,rgba(59,130,246,0.30)_0%,transparent_70%)]" />
               </div>
 
-              {/* Theme glow behind the master — sits under the image, never over text */}
+              {/* Theme glow behind the portrait — sits under the frame, never over text */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[95%] aspect-square rounded-full opacity-60 dark:opacity-70 blur-3xl bg-[radial-gradient(circle,rgba(59,130,246,0.35)_0%,rgba(99,102,241,0.22)_40%,rgba(139,92,246,0.10)_65%,transparent_75%)]"
@@ -381,19 +384,69 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 className="pointer-events-none absolute left-1/2 top-[52%] -translate-x-1/2 w-[70%] aspect-[2/1] rounded-[100%] opacity-50 dark:opacity-60 blur-2xl bg-[radial-gradient(ellipse,rgba(37,99,235,0.28)_0%,rgba(37,99,235,0.10)_55%,transparent_75%)]"
               />
 
-              {/* Soft shadow under the laptop, tinted with the theme glow color */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute bottom-[4%] left-1/2 -translate-x-1/2 w-[62%] h-[7%] rounded-[100%] blur-xl bg-[radial-gradient(ellipse,rgba(30,64,175,0.35)_0%,transparent_70%)] dark:bg-[radial-gradient(ellipse,rgba(59,130,246,0.30)_0%,transparent_70%)]"
-              />
+              {/* Framed teacher portrait with floating chips */}
+              <div className="relative mx-auto w-[86%] sm:w-[80%] max-w-[430px]">
+                {/* Gradient frame */}
+                <div className="rounded-[2rem] bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-500 p-[3px] shadow-[0_24px_60px_rgba(37,99,235,0.30)] ring-1 ring-blue-300/50 dark:ring-blue-400/25 dark:shadow-[0_24px_60px_rgba(37,99,235,0.22)]">
+                  <div className="relative overflow-hidden rounded-[calc(2rem-3px)] bg-[#0B1530]">
+                    <img
+                      src="/images/hero-teacher.webp"
+                      alt={isAr ? 'صورة المدرس في منصة الناظر للتعليم' : 'Teacher portrait on Al-Nazir learning platform'}
+                      width={1120}
+                      height={1140}
+                      loading="eager"
+                      decoding="async"
+                      className="block aspect-square w-full object-cover object-[50%_38%]"
+                    />
+                    {/* Inner vignette softens the photo edges so it blends into the card */}
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_115%_115%_at_50%_42%,transparent_58%,rgba(2,6,23,0.38)_100%)]"
+                    />
+                  </div>
+                </div>
 
-              {/* Man + laptop image with floating 3D icons (transparent PNG) */}
-              <div className="relative">
-                <img
-                  src="/images/hero-mr-mido-transparent.png"
-                  alt={isAr ? 'لابتوب مستر محمد عبد النبي' : 'Mr. Mohamed Abdelnaby Laptop Showcase'}
-                  className="relative w-full h-auto max-h-[380px] sm:max-h-[460px] lg:max-h-[500px] object-contain object-bottom brightness-[1.02] contrast-[1.03] saturate-[1.06] drop-shadow-[0_18px_35px_rgba(15,23,42,0.18)] dark:brightness-90 dark:contrast-[1.05] dark:saturate-[1.05] dark:drop-shadow-[0_18px_40px_rgba(37,99,235,0.25)] [mask-image:radial-gradient(ellipse_78%_92%_at_50%_55%,black_62%,transparent_98%)]"
-                />
+                {/* Floating chips — balanced around the frame, kept off the face */}
+                <motion.div
+                  animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
+                  transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+                  className="absolute -top-3.5 left-4 sm:left-7 flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+                >
+                  <Award className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                  A+
+                </motion.div>
+                <motion.div
+                  animate={reduceMotion ? undefined : { y: [0, 6, 0] }}
+                  transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+                  className="absolute top-[14%] -right-2 sm:-right-4 flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+                >
+                  <FileText className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
+                  PDF
+                </motion.div>
+                <motion.div
+                  animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
+                  transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
+                  className="absolute top-[48%] -left-2 sm:-left-4 flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+                >
+                  <CaseSensitive className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+                  ABC
+                </motion.div>
+                <motion.div
+                  animate={reduceMotion ? undefined : { y: [0, 6, 0] }}
+                  transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+                  className="absolute bottom-[34%] -right-2 sm:-right-4 flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+                >
+                  <Play className="h-3.5 w-3.5 fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" aria-hidden="true" />
+                  {isAr ? 'فيديو' : 'Video'}
+                </motion.div>
+                <motion.div
+                  animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
+                  transition={{ duration: 3.9, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
+                  className="absolute -bottom-3.5 right-6 sm:right-10 flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+                >
+                  <Headphones className="h-3.5 w-3.5 text-violet-500" aria-hidden="true" />
+                  {isAr ? 'صوت' : 'Audio'}
+                </motion.div>
               </div>
             </div>
           </motion.div>
