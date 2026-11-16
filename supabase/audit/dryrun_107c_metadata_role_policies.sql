@@ -43,18 +43,7 @@ DROP POLICY IF EXISTS "Teachers can manage vocabulary" ON public.unit_vocabulary
     FOR ALL TO authenticated
     USING (public.is_admin(auth.uid()))
     WITH CHECK (public.is_admin(auth.uid()))$mig$;
-  EXECUTE $mig$-- =====================================================================
--- Manual verification:
---   -- set user_metadata.role='admin' via auth.updateUser → still cannot
---   --   manage secret_room_codes / delete news / write unit_vocabulary
---   -- real admin → everything works
--- =====================================================================
-
--- =====================================================================
--- ROLLBACK
--- =====================================================================
--- Recreate the three original policies with their previous
--- raw_user_meta_data expressions (see pg_policies dump / earlier audit).$mig$;
+  
 
   -- ===== probes =====
   BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
