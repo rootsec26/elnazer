@@ -268,5 +268,75 @@ END $$$mig$;
   BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
   BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
   BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+'; END;
+  BEGIN IF has_function_privilege('anon','public.check_session_valid__internal(uuid, text)','EXECUTE')=false AND has_function_privilege('authenticated','public.check_session_valid__internal(uuid, text)','EXECUTE')=false AND has_function_privilege('public','public.check_session_valid__internal(uuid, text)','EXECUTE')=false THEN v_report:=v_report||'PRIV check_session_valid__internal PASS
+'; ELSE v_report:=v_report||'PRIV check_session_valid__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV check_session_valid__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.disable_2fa__internal(uuid)','EXECUTE')=false AND has_function_privilege('authenticated','public.disable_2fa__internal(uuid)','EXECUTE')=false AND has_function_privilege('public','public.disable_2fa__internal(uuid)','EXECUTE')=false THEN v_report:=v_report||'PRIV disable_2fa__internal PASS
+'; ELSE v_report:=v_report||'PRIV disable_2fa__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV disable_2fa__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.enable_2fa__internal(uuid)','EXECUTE')=false AND has_function_privilege('authenticated','public.enable_2fa__internal(uuid)','EXECUTE')=false AND has_function_privilege('public','public.enable_2fa__internal(uuid)','EXECUTE')=false THEN v_report:=v_report||'PRIV enable_2fa__internal PASS
+'; ELSE v_report:=v_report||'PRIV enable_2fa__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV enable_2fa__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.enforce_critical_action_security__internal(uuid, text, text, text)','EXECUTE')=false AND has_function_privilege('authenticated','public.enforce_critical_action_security__internal(uuid, text, text, text)','EXECUTE')=false AND has_function_privilege('public','public.enforce_critical_action_security__internal(uuid, text, text, text)','EXECUTE')=false THEN v_report:=v_report||'PRIV enforce_critical_action_security__internal PASS
+'; ELSE v_report:=v_report||'PRIV enforce_critical_action_security__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV enforce_critical_action_security__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.enforce_single_device_login__internal(uuid, text, text, jsonb)','EXECUTE')=false AND has_function_privilege('authenticated','public.enforce_single_device_login__internal(uuid, text, text, jsonb)','EXECUTE')=false AND has_function_privilege('public','public.enforce_single_device_login__internal(uuid, text, text, jsonb)','EXECUTE')=false THEN v_report:=v_report||'PRIV enforce_single_device_login__internal PASS
+'; ELSE v_report:=v_report||'PRIV enforce_single_device_login__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV enforce_single_device_login__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.generate_new_2fa_code__internal(uuid)','EXECUTE')=false AND has_function_privilege('authenticated','public.generate_new_2fa_code__internal(uuid)','EXECUTE')=false AND has_function_privilege('public','public.generate_new_2fa_code__internal(uuid)','EXECUTE')=false THEN v_report:=v_report||'PRIV generate_new_2fa_code__internal PASS
+'; ELSE v_report:=v_report||'PRIV generate_new_2fa_code__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV generate_new_2fa_code__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.is_2fa_verification_needed__internal(uuid, text)','EXECUTE')=false AND has_function_privilege('authenticated','public.is_2fa_verification_needed__internal(uuid, text)','EXECUTE')=false AND has_function_privilege('public','public.is_2fa_verification_needed__internal(uuid, text)','EXECUTE')=false THEN v_report:=v_report||'PRIV is_2fa_verification_needed__internal PASS
+'; ELSE v_report:=v_report||'PRIV is_2fa_verification_needed__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV is_2fa_verification_needed__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.logout_device__internal(uuid, text)','EXECUTE')=false AND has_function_privilege('authenticated','public.logout_device__internal(uuid, text)','EXECUTE')=false AND has_function_privilege('public','public.logout_device__internal(uuid, text)','EXECUTE')=false THEN v_report:=v_report||'PRIV logout_device__internal PASS
+'; ELSE v_report:=v_report||'PRIV logout_device__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV logout_device__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.register_device_fingerprint__internal(uuid, text, jsonb, inet)','EXECUTE')=false AND has_function_privilege('authenticated','public.register_device_fingerprint__internal(uuid, text, jsonb, inet)','EXECUTE')=false AND has_function_privilege('public','public.register_device_fingerprint__internal(uuid, text, jsonb, inet)','EXECUTE')=false THEN v_report:=v_report||'PRIV register_device_fingerprint__internal PASS
+'; ELSE v_report:=v_report||'PRIV register_device_fingerprint__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV register_device_fingerprint__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.revoke_device_trust__internal(uuid, uuid)','EXECUTE')=false AND has_function_privilege('authenticated','public.revoke_device_trust__internal(uuid, uuid)','EXECUTE')=false AND has_function_privilege('public','public.revoke_device_trust__internal(uuid, uuid)','EXECUTE')=false THEN v_report:=v_report||'PRIV revoke_device_trust__internal PASS
+'; ELSE v_report:=v_report||'PRIV revoke_device_trust__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV revoke_device_trust__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.track_device_and_check_switch__internal(uuid, text, text)','EXECUTE')=false AND has_function_privilege('authenticated','public.track_device_and_check_switch__internal(uuid, text, text)','EXECUTE')=false AND has_function_privilege('public','public.track_device_and_check_switch__internal(uuid, text, text)','EXECUTE')=false THEN v_report:=v_report||'PRIV track_device_and_check_switch__internal PASS
+'; ELSE v_report:=v_report||'PRIV track_device_and_check_switch__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV track_device_and_check_switch__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.track_logout_and_check_ban__internal(uuid, text, text)','EXECUTE')=false AND has_function_privilege('authenticated','public.track_logout_and_check_ban__internal(uuid, text, text)','EXECUTE')=false AND has_function_privilege('public','public.track_logout_and_check_ban__internal(uuid, text, text)','EXECUTE')=false THEN v_report:=v_report||'PRIV track_logout_and_check_ban__internal PASS
+'; ELSE v_report:=v_report||'PRIV track_logout_and_check_ban__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV track_logout_and_check_ban__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.trust_device__internal(uuid, uuid)','EXECUTE')=false AND has_function_privilege('authenticated','public.trust_device__internal(uuid, uuid)','EXECUTE')=false AND has_function_privilege('public','public.trust_device__internal(uuid, uuid)','EXECUTE')=false THEN v_report:=v_report||'PRIV trust_device__internal PASS
+'; ELSE v_report:=v_report||'PRIV trust_device__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV trust_device__internal -> '||SQLERRM||E'
+'; END;
+  BEGIN IF has_function_privilege('anon','public.verify_5digit_code__internal(uuid, text, text)','EXECUTE')=false AND has_function_privilege('authenticated','public.verify_5digit_code__internal(uuid, text, text)','EXECUTE')=false AND has_function_privilege('public','public.verify_5digit_code__internal(uuid, text, text)','EXECUTE')=false THEN v_report:=v_report||'PRIV verify_5digit_code__internal PASS
+'; ELSE v_report:=v_report||'PRIV verify_5digit_code__internal FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV verify_5digit_code__internal -> '||SQLERRM||E'
+'; END;
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;
