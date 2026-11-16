@@ -124,3 +124,14 @@
 **معلق**: IDOR read-only getters (get_student_notes وغيرها) + بقية
 الـ ~60 دالة → دفعات 107f+ لاحقة. B2 frontend + 101b frontend → جولة
 مخصصة. cheat_violations lowering gap → موثق في attack_tests H17.
+
+## Round-7 update (2025-… snapshot verified)
+
+Priority order confirmed: `101 → deploy api+frontend → 101a → 104 → 107b → 105 → 107a → 107c → 107d → 107e → 107f+ → 106a → 95a → 105b-1 → 94 → 102 → 103 last`.
+Deferred pending Section-2 decision: `101a-2` (units.uuid_id join fixed), `101b`, `106b`, `95b`.
+
+New facts (live, SELECT-only):
+- `units.id` INTEGER vs `unit_*.unit_id` UUID → join key is `units.uuid_id`.
+- Live content: 0 courses/units/quizzes/enrollments; 27 unit_files (9 units × notes/homework/worksheet).
+- IDOR inventory: docs/security/idor_inventory.csv — 221 SECURITY DEFINER fns; ~69 write-fns without identity check still open (107f+ batches).
+- Dry-run format: all dryrun_*.sql are single DO blocks (EXECUTE per statement, RAISE EXCEPTION rollback). Run dryrun_000_canary.sql FIRST and compare schema_fingerprint before/after.
