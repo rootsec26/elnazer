@@ -88,3 +88,33 @@ VALUES ('TEACHER_COURSE_UUID','t','u');     -- EXPECT: OK (101a is_course_instru
 -- P8 verify_secret_room_code(valid) → success (rate limit applies)
 
 ROLLBACK;  -- nothing persists
+
+-- ============ إضافات الجولة 5 (نفس الـ BEGIN/ROLLBACK أعلاه) =========
+-- H12: IDOR admin functions — all must fail for student:
+SELECT public.unban_student('ANY_STUDENT_UUID');                 -- EXPECT 42501
+SELECT public.send_bulk_notification(ARRAY['U1'::uuid],'t','m','x'); -- EXPECT 42501
+SELECT public.notify_all_active_students('t','m','x');           -- EXPECT 42501
+SELECT public.create_notification('OTHER_UUID','t','m','x');     -- EXPECT 42501
+SELECT public.create_notification(auth.uid()::text::uuid,'t','m','x'); -- self → OK-ish (cast safe if sub is uuid)
+
+-- H13: evaluate-quiz-answers with someone else's userId → 403
+-- (via edge function invoke with userId != JWT sub)
+
+-- H14: 2FA/device IDOR — all must fail for victim id:
+SELECT public.enable_2fa('VICTIM_UUID');            -- EXPECT 42501
+SELECT public.disable_2fa('VICTIM_UUID');           -- EXPECT 42501
+SELECT public.verify_5digit_code('VICTIM_UUID','12345'); -- EXPECT 42501
+SELECT public.track_device_and_check_switch('VICTIM_UUID','fp','1.2.3.4'); -- EXPECT 42501
+SELECT public.logout_device('VICTIM_UUID','sess');  -- EXPECT 42501
+
+-- H15: progress/notes IDOR:
+SELECT public.update_lecture_progress('VICTIM_UUID','C','CT','video',100,60); -- EXPECT 42501
+SELECT public.add_video_note('VICTIM_UUID,'V','t','C','c',NULL,NULL,0,'n','t','red'); -- EXPECT 42501
+
+-- H16: teacher writes another teacher's unit content → denied
+-- (as teacher A: INSERT INTO unit_videos(unit_id=<teacher B unit>))
+
+-- H17: student lowers own cheat_violations → EXPECT: blocked or allowed?
+-- (107d does NOT protect cheat_violations — UPDATE quiz_attempts SET
+--  cheat_violations=cheat_violations-1 — verify whether 103 blocks it:
+--  it does NOT (not in protected list) → KNOWN GAP, document)

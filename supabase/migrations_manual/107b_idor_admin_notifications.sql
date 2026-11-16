@@ -1,0 +1,249 @@
+-- =====================================================================
+-- Migration 107b: admin/notification function IDOR lockdown
+--
+-- Verified live defs — NONE of these checked the caller:
+--   unban_student(p_student_id)              → anyone unbans anyone!
+--   ban_student_for_sharing(...)             → anyone bans anyone 21d
+--   create_notification(p_user_id,...)       → notify anyone
+--   send_bulk_notification(p_user_ids[],...) → spam anyone
+--   notify_all_active_students(...)          → mass-mail all students
+--
+-- Legit callers:
+--   ban_student_for_sharing ← validate_lecture_code (107a) which now
+--     passes auth.uid() as p_student_id → guard p_student_id=auth.uid()
+--     keeps that path working.
+--   create_notification ← possibly frontend self-notifications and
+--     admin panels → allow self OR admin.
+--   Edge Functions calling with service_role → auth.role()='service_role'
+--     → exempt via the standard guard preamble.
+-- =====================================================================
+
+-- ---------- unban_student: admin only --------------------------------
+CREATE OR REPLACE FUNCTION public.unban_student(p_student_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+BEGIN
+    IF auth.role() IS DISTINCT FROM 'service_role'
+       AND NOT public.is_admin(auth.uid()) THEN
+        RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'admin_unban_student') THEN
+        RETURN public.admin_unban_student(p_student_id);
+    END IF;
+
+    UPDATE public.student_bans
+    SET is_active = false, updated_at = NOW()
+    WHERE student_id = p_student_id AND is_active = true;
+
+    UPDATE public.profiles
+    SET banned_until = NULL, ban_reason = NULL
+    WHERE id = p_student_id;
+
+    RETURN jsonb_build_object('success', true, 'message', 'Student unbanned successfully');
+END;
+$function$;
+
+REVOKE EXECUTE ON FUNCTION public.unban_student(uuid) FROM PUBLIC, anon;
+GRANT  EXECUTE ON FUNCTION public.unban_student(uuid) TO authenticated, service_role;
+
+-- ---------- ban_student_for_sharing: self only (internal callers pass
+-- auth.uid()-derived id; direct abuse = banning a victim) -------------
+CREATE OR REPLACE FUNCTION public.ban_student_for_sharing(
+    p_student_id uuid, p_lecture_id uuid, p_attempted_code text,
+    p_victim_student_id uuid,
+    p_ip_address text DEFAULT NULL, p_device_fingerprint text DEFAULT NULL
+)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+DECLARE
+    v_banned_until TIMESTAMPTZ;
+BEGIN
+    IF auth.role() IS DISTINCT FROM 'service_role'
+       AND p_student_id IS DISTINCT FROM auth.uid()
+       AND NOT public.is_admin(auth.uid()) THEN
+        RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+    END IF;
+
+    v_banned_until := NOW() + INTERVAL '21 days';
+
+    UPDATE public.profiles
+    SET banned_until = v_banned_until,
+        ban_reason = 'Code sharing violation detected. Account suspended for 21 days.',
+        updated_at = NOW()
+    WHERE id = p_student_id;
+
+    INSERT INTO public.lecture_violations (
+        lecture_id, offender_student_id, victim_student_id,
+        attempted_code, ip_address, device_fingerprint, banned_until
+    ) VALUES (
+        p_lecture_id, p_student_id, p_victim_student_id,
+        p_attempted_code, p_ip_address, p_device_fingerprint, v_banned_until
+    );
+
+    INSERT INTO public.lecture_access_logs (
+        lecture_id, student_id, access_type, code_used,
+        ip_address, device_fingerprint
+    ) VALUES (
+        p_lecture_id, p_student_id, 'violation', p_attempted_code,
+        p_ip_address, p_device_fingerprint
+    );
+
+    RETURN true;
+END;
+$function$;
+
+REVOKE EXECUTE ON FUNCTION public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text) FROM PUBLIC, anon;
+GRANT  EXECUTE ON FUNCTION public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text) TO authenticated, service_role;
+
+-- ---------- create_notification: self or admin -----------------------
+CREATE OR REPLACE FUNCTION public.create_notification(
+    p_user_id uuid, p_title text, p_message text, p_type text,
+    p_priority text DEFAULT 'normal', p_action_url text DEFAULT NULL,
+    p_action_type text DEFAULT 'navigate',
+    p_related_content_type text DEFAULT NULL,
+    p_related_content_id text DEFAULT NULL,
+    p_related_content_title text DEFAULT NULL,
+    p_sender_id uuid DEFAULT NULL, p_sender_name text DEFAULT NULL,
+    p_icon_type text DEFAULT 'default', p_image_url text DEFAULT NULL
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+DECLARE
+    v_notification_id UUID;
+    v_user_email TEXT;
+BEGIN
+    IF auth.role() IS DISTINCT FROM 'service_role'
+       AND p_user_id IS DISTINCT FROM auth.uid()
+       AND NOT public.is_admin(auth.uid()) THEN
+        RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+    END IF;
+
+    SELECT email INTO v_user_email FROM auth.users WHERE id = p_user_id;
+
+    INSERT INTO notifications (
+        user_id, user_email, title, message, type, priority,
+        action_url, action_type, related_content_type,
+        related_content_id, related_content_title,
+        sender_id, sender_name, icon_type, image_url
+    ) VALUES (
+        p_user_id, v_user_email, p_title, p_message, p_type, p_priority,
+        p_action_url, p_action_type, p_related_content_type,
+        p_related_content_id, p_related_content_title,
+        p_sender_id, p_sender_name, p_icon_type, p_image_url
+    )
+    RETURNING id INTO v_notification_id;
+
+    RETURN v_notification_id;
+END;
+$function$;
+
+REVOKE EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text) FROM PUBLIC, anon;
+GRANT  EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text) TO authenticated, service_role;
+
+-- ---------- send_bulk_notification: admin only -----------------------
+CREATE OR REPLACE FUNCTION public.send_bulk_notification(
+    p_user_ids uuid[], p_title text, p_message text, p_type text,
+    p_priority text DEFAULT 'normal', p_action_url text DEFAULT NULL,
+    p_sender_id uuid DEFAULT NULL, p_sender_name text DEFAULT NULL,
+    p_related_content_title text DEFAULT NULL
+)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+DECLARE
+    v_count INTEGER := 0;
+    v_user_id UUID;
+    v_user_email TEXT;
+BEGIN
+    IF auth.role() IS DISTINCT FROM 'service_role'
+       AND NOT public.is_admin(auth.uid()) THEN
+        RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+    END IF;
+
+    FOREACH v_user_id IN ARRAY p_user_ids LOOP
+        SELECT email INTO v_user_email FROM auth.users WHERE id = v_user_id;
+        IF v_user_email IS NOT NULL THEN
+            INSERT INTO notifications (
+                user_id, user_email, title, message, type, priority,
+                action_url, sender_id, sender_name, related_content_title
+            ) VALUES (
+                v_user_id, v_user_email, p_title, p_message, p_type, p_priority,
+                p_action_url, p_sender_id, p_sender_name, p_related_content_title
+            );
+            v_count := v_count + 1;
+        END IF;
+    END LOOP;
+
+    RETURN v_count;
+END;
+$function$;
+
+REVOKE EXECUTE ON FUNCTION public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text) FROM PUBLIC, anon;
+GRANT  EXECUTE ON FUNCTION public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text) TO authenticated, service_role;
+
+-- ---------- notify_all_active_students: admin only -------------------
+CREATE OR REPLACE FUNCTION public.notify_all_active_students(
+    p_title text, p_message text, p_type text,
+    p_priority text DEFAULT 'normal', p_action_url text DEFAULT NULL,
+    p_sender_id uuid DEFAULT NULL, p_sender_name text DEFAULT NULL,
+    p_related_content_title text DEFAULT NULL
+)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+DECLARE
+    v_count INTEGER := 0;
+BEGIN
+    IF auth.role() IS DISTINCT FROM 'service_role'
+       AND NOT public.is_admin(auth.uid()) THEN
+        RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+    END IF;
+
+    INSERT INTO notifications (
+        user_id, user_email, title, message, type, priority,
+        action_url, sender_id, sender_name, related_content_title
+    )
+    SELECT
+        au.id, au.email, p_title, p_message, p_type, p_priority,
+        p_action_url, p_sender_id, p_sender_name, p_related_content_title
+    FROM auth.users au
+    WHERE au.email IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM admins a WHERE a.user_id = au.id);
+
+    GET DIAGNOSTICS v_count = ROW_COUNT;
+    RETURN v_count;
+END;
+$function$;
+
+REVOKE EXECUTE ON FUNCTION public.notify_all_active_students(text, text, text, text, text, uuid, text, text) FROM PUBLIC, anon;
+GRANT  EXECUTE ON FUNCTION public.notify_all_active_students(text, text, text, text, text, uuid, text, text) TO authenticated, service_role;
+
+-- =====================================================================
+-- Manual verification:
+--   -- student calls unban_student(victim) → 42501 forbidden
+--   -- student calls create_notification(other_id,...) → forbidden
+--   -- student calls create_notification(auth.uid(),...) → OK
+--   -- admin calls send_bulk_notification → OK
+--   -- service_role edge function → all OK
+-- =====================================================================
+
+-- =====================================================================
+-- ROLLBACK
+-- =====================================================================
+-- Restore previous definitions of the five functions (defs captured in
+-- supabase/audit/ function dumps / this session's pg_get_functiondef
+-- output); re-GRANT EXECUTE to anon/PUBLIC if previously granted.

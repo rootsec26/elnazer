@@ -57,3 +57,36 @@ supabase db push --include-all   # أو نفّذ الملف يدوي في SQL Ed
 ## 6) لو نجح → نفس الملفات على الإنتاج بنفس الترتيب
 
 خطة التراجع لكل ملف موجودة في آخر كل migration (قسم ROLLBACK).
+
+---
+
+# تحديث: النسخ بدون Docker (pg_dump مباشر)
+
+Docker غير موجود — استخدم `pg_dump` من جهازك:
+
+```powershell
+# 1) ثبّت أدوات PostgreSQL على Windows:
+#    winget install PostgreSQL.PostgreSQL   (أو postgres binaries فقط)
+
+# 2) خُد connection string من Dashboard → Project Settings → Database
+#    ( dạng postgresql://postgres.<ref>:<pass>@aws-0-<region>.pooler.supabase.com:6543/postgres )
+
+# 3) انسخ الـ schema فقط (بدون بيانات طلاب):
+pg_dump "<PROD_CONNECTION_STRING>" --schema=public --schema-only --no-owner --no-privileges -f prod_schema.sql
+
+# 4) على staging: نفّذ الملف في SQL Editor (أو psql -f)
+psql "<STAGING_CONNECTION_STRING>" -f prod_schema.sql
+```
+
+> `--no-privileges` يشيل الـ GRANTs — بعد النسخ راجع إن anon/authenticated
+> لسه عندهم SELECT/INSERT/UPDATE/DELETE على الجداول (RLS هو الحماية الحقيقية).
+> بيانات طلاب حقيقية **ماتتنسخش** — اعمل seed بسيط (4 مستخدمين تجريبيين).
+
+# مقارنة الحي ↔ staging قبل الاختبار
+شغّل `supabase/audit/schema_fingerprint.sql` على المشروعين — لازم الـ
+fingerprints متطابقة (policies/functions/triggers/views/rls_tables).
+
+# قاعدة الـ MCP refs
+قبل أي كتابة على MCP staging: اطبع `SELECT current_setting('request.jwt.claims')`
+ومقارنة project ref — **ارفض الكتابة لو الـ ref بتاع الحي**. ابعتلي الـ refs
+وقتها وأنا هلتزم بيها.

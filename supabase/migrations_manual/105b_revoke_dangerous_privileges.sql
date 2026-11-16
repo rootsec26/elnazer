@@ -1,15 +1,13 @@
 -- =====================================================================
--- Migration 105b: Revoke non-DML privileges from anon/authenticated
+-- Migration 105b-1: Revoke non-DML privileges from anon/authenticated
+-- (split from 105b; the ALTER DEFAULT PRIVILEGES part is deferred to
+-- 105b-2 — see docs/security/migration_execution_order.md)
 --
 -- information_schema.table_privileges showed anon and authenticated
--- hold TRUNCATE / REFERENCES / TRIGGER on 1-2 public tables (default
--- privileges grant arwdDxtm). RLS does NOT cover TRUNCATE/REFERENCES/
--- TRIGGER — TRUNCATE bypasses RLS entirely on Postgres < 17 semantics
--- and is catastrophic; REFERENCES allows FK creation abuse.
---
--- This revokes ONLY TRUNCATE, REFERENCES, TRIGGER on every table in
--- public. SELECT/INSERT/UPDATE/DELETE grants are untouched (RLS
--- governs them).
+-- hold TRUNCATE / REFERENCES / TRIGGER on 1-2 public tables.
+-- RLS does NOT cover these — TRUNCATE bypasses RLS entirely.
+-- This revokes ONLY TRUNCATE, REFERENCES, TRIGGER on every BASE TABLE
+-- in public. SELECT/INSERT/UPDATE/DELETE grants are untouched.
 -- =====================================================================
 
 DO $$
@@ -29,11 +27,14 @@ BEGIN
     END LOOP;
 END $$;
 
--- Default privileges: stop future tables auto-granting Dxt to API roles.
--- (Supabase default ACLs live under supabase_admin/postgres — altering
--- them affects only NEW objects; existing grants unchanged.)
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-    REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLES FROM anon, authenticated;
+-- =====================================================================
+-- NOTE for future migrations: after this, NEW tables get default ACLs
+-- granting arwdDxtm to anon/authenticated/service_role (pg_default_acl).
+-- Any NEW table created later MUST get explicit
+--   GRANT SELECT,INSERT,UPDATE,DELETE ON <t> TO authenticated, service_role;
+-- as needed — and should also run the same TRUNCATE/REFERENCES/TRIGGER
+-- revoke. Deferred default-ACL fix: migration 105b-2 (not yet written).
+-- =====================================================================
 
 -- =====================================================================
 -- Manual verification:
@@ -55,5 +56,3 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 --     EXECUTE format('GRANT TRUNCATE, REFERENCES, TRIGGER ON public.%I TO anon, authenticated', r.table_name);
 --   END LOOP;
 -- END $$;
--- ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
---   GRANT TRUNCATE, REFERENCES, TRIGGER ON TABLES TO anon, authenticated;
