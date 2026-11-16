@@ -32,7 +32,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.unban_student(uuid) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.unban_student(uuid) TO PUBLIC, anon, authenticated, service_role;
@@ -78,7 +77,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.ban_student_for_sharing(uuid, uuid, text, uuid, text, text) TO PUBLIC, anon, authenticated, service_role;
@@ -139,7 +137,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text, text, text, text, text, text, text, uuid, text, text, text) TO PUBLIC, anon, authenticated, service_role;
@@ -179,7 +176,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.send_bulk_notification(uuid[], text, text, text, text, text, uuid, text, text) TO PUBLIC, anon, authenticated, service_role;
@@ -219,7 +215,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.notify_all_active_students(text, text, text, text, text, uuid, text, text) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.notify_all_active_students(text, text, text, text, text, uuid, text, text) TO PUBLIC, anon, authenticated, service_role;

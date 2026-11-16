@@ -93,7 +93,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 -- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
 GRANT EXECUTE ON FUNCTION public.validate_lecture_code TO anon, authenticated, service_role;
@@ -189,7 +188,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 -- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
 GRANT EXECUTE ON FUNCTION public.validate_lecture_code_with_attempts TO anon, authenticated, service_role;

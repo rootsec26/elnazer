@@ -73,7 +73,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.get_user_initial_data(uuid) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_user_initial_data(uuid) TO PUBLIC, anon, authenticated, service_role;
@@ -102,7 +101,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.check_user_access(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.check_user_access(uuid, uuid) TO PUBLIC, anon, authenticated, service_role;

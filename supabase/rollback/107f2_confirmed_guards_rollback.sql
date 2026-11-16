@@ -42,7 +42,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.get_security_alerts(integer, integer, text, boolean, text) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_security_alerts(integer, integer, text, boolean, text) TO PUBLIC, anon, authenticated, service_role;
@@ -212,7 +211,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.analyze_login_attempt(uuid, text, inet, text, jsonb, text) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.analyze_login_attempt(uuid, text, inet, text, jsonb, text) TO PUBLIC, anon, authenticated, service_role;

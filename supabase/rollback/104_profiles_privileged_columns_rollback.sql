@@ -54,7 +54,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 -- ACL restore (approximation — original had PUBLIC+authenticated EXECUTE):
 GRANT EXECUTE ON FUNCTION public.protect_profile_privileged_columns TO anon, authenticated, service_role;

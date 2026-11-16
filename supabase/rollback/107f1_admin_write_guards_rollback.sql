@@ -32,7 +32,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.admin_lift_ban(uuid, uuid, boolean) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.admin_lift_ban(uuid, uuid, boolean) TO PUBLIC, anon, authenticated, service_role;
@@ -80,7 +79,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.confirm_admin_action(uuid, text, text, text, uuid) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.confirm_admin_action(uuid, text, text, text, uuid) TO PUBLIC, anon, authenticated, service_role;
@@ -137,7 +135,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.auto_grade_quiz_attempt(uuid) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.auto_grade_quiz_attempt(uuid) TO PUBLIC, anon, authenticated, service_role;
@@ -227,7 +224,6 @@ BEGIN
 END;
 $function$
 
----FN---
 
 REVOKE ALL ON FUNCTION public.check_and_award_badges(uuid) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.check_and_award_badges(uuid) TO PUBLIC, anon, authenticated, service_role;

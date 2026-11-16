@@ -41,3 +41,14 @@ triggers 63/b56803a2…, views 23/6a9cbd05… — identical after every file.
 - ACL "approximations" in supabase/rollback/*.sql not replaced with proacl/relacl state.
 - Remaining class-A functions + A1–A4 classification — paused per user.
 - news duplicate policies cleanup — documented only.
+
+## الجولة 11 — التنفيذ الفعلي (قيد التنفيذ)
+- Phase A مطبّق: 101 (captcha_nonces + consume_captcha_nonce، anon/auth EXECUTE=false، service_role=true) و95a (get_public_student_count ترجع 52 لـ anon+authenticated). round-trip OK للاتنين.
+- 107c مطبّق: policies على secret_room_codes/news/unit_vocabulary بقت is_admin()-based. round-trip OK (md5 f6cb05… متطابق).
+- ملاحظة 107c smoke: is_admin(d45c…)=true، لكن admin INSERT على secret_room_codes اترفض RLS — السبب غالباً أعمدة تانية/سياسة تانية؛ لم يُحسم. student SELECT على secret_room_codes/lecture_codes/course_access_codes لسه OK (0-1 صف) — موثق، لم يُصلح.
+- متبقي Phase B: 101a ← 96 ← 107b ← 105 ← 107f1 ← 107f2.
+- 101a مطبّق: is_course_instructor + policies على 8 جداول محتوى. smoke: admin I/U/D rows=1 على unit_files+unit_videos، student I مرفوض وU/D rows=0، student SELECT unit_files=28 (القراءة سليمة).
+- 96 مطبّق: admins_select_self_or_admin. smoke: student=0 rows، admin=4.
+- 107b مطبّق: 5 دوال (unban/ban/create_notification/send_bulk/notify_all) فيها is_admin/self guards. smoke: student self-notif OK، other/unban/bulk DENIED(forbidden)، admin bulk=OK(1)، admin other=OK.
+- ملاحظة round-trip: strict md5 بيفشل على دوال 107b بسبب (1) whitespace اتشال من snapshot prosrc (23 حرف) (2) ترتيب aclitem في proacl.union — متحقق إن prosrc المتطبيع (strip \s) متطابق 0af202… = SEMANTIC_OK. ملفات rollback سليمة وظيفياً.
+- متبقي: 105 ← 107f1 ← 107f2. ثم fingerprint نهائي + commit + تقرير.
