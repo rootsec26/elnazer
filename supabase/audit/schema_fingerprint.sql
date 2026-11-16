@@ -10,7 +10,7 @@ SELECT 'policies' AS kind, count(*) AS n,
 FROM pg_policies WHERE schemaname='public'
 UNION ALL
 SELECT 'functions', count(*),
-       md5(string_agg(proname||'|'||pg_get_function_identity_arguments(oid), E'\n' ORDER BY proname))
+       md5(string_agg(proname||'|'||pg_get_function_identity_arguments(p.oid), E'\n' ORDER BY proname))
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public'
 UNION ALL
 SELECT 'triggers', count(*),
