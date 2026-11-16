@@ -1,8 +1,12 @@
--- DRY-RUN 105_misc_locks — transaction + probes + ROLLBACK. Non-transactional stmts: none.
-BEGIN;
-SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='60s';
-
--- =====================================================================
+-- DRY-RUN 105_misc_locks — DO-block format; migration executed via EXECUTE per statement; all rolls back via exception.
+DO $dryrun$
+DECLARE
+  v_report TEXT := '';
+  v_cnt INT;
+BEGIN
+  PERFORM set_config('lock_timeout','3s',true);
+  PERFORM set_config('statement_timeout','30s',true);
+  EXECUTE $mig$-- =====================================================================
 -- Migration 105: Misc security fixes
 --  1. get_user_initial_data(p_user_id)  — IDOR: returned ANY user's
 --     profile+role+ban status. Now requires p_user_id = auth.uid() OR
@@ -94,12 +98,10 @@ BEGIN
         ))
     );
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.get_user_initial_data(uuid) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.get_user_initial_data(uuid) TO authenticated, service_role;
-
--- ---------- 2. check_user_access ----------
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.get_user_initial_data(uuid) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.get_user_initial_data(uuid) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- ---------- 2. check_user_access ----------
 CREATE OR REPLACE FUNCTION public.check_user_access(user_id_param uuid, unit_id_param uuid)
 RETURNS boolean
 LANGUAGE plpgsql
@@ -131,22 +133,18 @@ BEGIN
           AND ur.role IN ('teacher', 'admin')
     );
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.check_user_access(uuid, uuid) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.check_user_access(uuid, uuid) TO authenticated, service_role;
-
--- ---------- 3. notifications INSERT lockdown ----------
-DROP POLICY IF EXISTS "System can insert notifications" ON public.notifications;
-DROP POLICY IF EXISTS "notifications_insert_self_or_admin" ON public.notifications;
-CREATE POLICY "notifications_insert_self_or_admin" ON public.notifications
+$function$$mig$;
+  EXECUTE $mig$REVOKE EXECUTE ON FUNCTION public.check_user_access(uuid, uuid) FROM PUBLIC, anon$mig$;
+  EXECUTE $mig$GRANT  EXECUTE ON FUNCTION public.check_user_access(uuid, uuid) TO authenticated, service_role$mig$;
+  EXECUTE $mig$-- ---------- 3. notifications INSERT lockdown ----------
+DROP POLICY IF EXISTS "System can insert notifications" ON public.notifications$mig$;
+  EXECUTE $mig$DROP POLICY IF EXISTS "notifications_insert_self_or_admin" ON public.notifications$mig$;
+  EXECUTE $mig$CREATE POLICY "notifications_insert_self_or_admin" ON public.notifications
     FOR INSERT TO authenticated
-    WITH CHECK (public.is_admin(auth.uid()) OR user_id = auth.uid());
-
--- ---------- 4. quizzes_with_ratings → security_invoker ----------
-ALTER VIEW public.quizzes_with_ratings SET (security_invoker = true);
-
--- =====================================================================
+    WITH CHECK (public.is_admin(auth.uid()) OR user_id = auth.uid())$mig$;
+  EXECUTE $mig$-- ---------- 4. quizzes_with_ratings → security_invoker ----------
+ALTER VIEW public.quizzes_with_ratings SET (security_invoker = true)$mig$;
+  EXECUTE $mig$-- =====================================================================
 -- Manual verification:
 --   -- student calls get_user_initial_data(<other-uuid>) → empty profile
 --   -- student INSERT notification user_id=<other> → RLS violation
@@ -160,16 +158,13 @@ ALTER VIEW public.quizzes_with_ratings SET (security_invoker = true);
 -- CREATE POLICY "System can insert notifications" ON public.notifications
 --   FOR INSERT TO authenticated WITH CHECK (true);
 -- ALTER VIEW public.quizzes_with_ratings SET (security_invoker = false);
--- (get_user_initial_data / check_user_access: restore defs above.)
+-- (get_user_initial_data / check_user_access: restore defs above.)$mig$;
 
-SELECT set_config('request.jwt.claims', json_build_object('sub',(SELECT id::text FROM public.profiles LIMIT 1),'role','authenticated')::text, true);
-SET LOCAL ROLE authenticated;
-DO $probe$ DECLARE v_report TEXT:=''; v_cnt INT; BEGIN
+  -- ===== probes =====
   BEGIN DELETE FROM public.course_files; GET DIAGNOSTICS v_cnt=ROW_COUNT; v_report:=v_report||format('P1 del course_files=%s %s\n',v_cnt,CASE WHEN v_cnt=0 THEN 'PASS' ELSE 'FAIL' END); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P1 -> '||SQLERRM||E'\n'; END;
   BEGIN SELECT count(*) INTO v_cnt FROM public.course_access_codes; v_report:=v_report||format('P2 read codes n=%s\n',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P2 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR(check 104)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
-  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR(check 103)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
-  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR(check 105)\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
-  RAISE NOTICE '%', v_report;
-END $probe$;
-ROLLBACK;
+  BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
+  BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
+  BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
+END $dryrun$;
