@@ -1,24 +1,33 @@
 -- =====================================================================
--- Migration 103: quiz_attempts grade-field protection
+-- Migration 103: quiz_attempts grade-field protection (v2 — fixed)
 --
--- Problem: student INSERT/UPDATE policies on quiz_attempts let a
--- student write score/percentage/etc. directly, bypassing
--- submit_quiz_attempt (owner postgres → recomputes server-side) and
--- evaluate-quiz-answers edge function.
+-- v1 referenced columns that don't exist (points_earned, completed,
+-- passed) which would have made the trigger fail on EVERY write, and
+-- used COALESCE() which let a client-supplied score survive INSERT.
+-- v2 uses the REAL column list (verified via information_schema):
+--   id, quiz_id, user_id, score, total_marks, percentage, time_taken,
+--   status, started_at, completed_at, answers, total_questions,
+--   time_taken_seconds, correct_answers, wrong_answers,
+--   percentage_score, finished_at, cheat_violations
 --
--- Approach (same pattern as migration 94): SECURITY INVOKER trigger —
--- current_user stays the real caller, so trusted paths
--- (postgres/service_role/supabase_admin, SECURITY DEFINER RPCs owned by
--- postgres, and admins) are exempt; direct student writes are not.
+-- Frontend reality (verified):
+--   - QuizExamPage.tsx:236 INSERTs the attempt row at quiz start
+--     (score:0, cheat_violations:0) — allowed.
+--   - QuizExamPage.tsx:287 UPDATEs cheat_violations on tab-blur —
+--     MUST stay allowed (anti-cheat), so it is NOT protected.
+--   - QuizExamPage.tsx:393 / QuizPlayer.tsx:256 submit via
+--     submit_quiz_attempt RPC (SECURITY DEFINER, owner postgres) —
+--     privileged path, bypasses trigger.
+--   - evaluate-quiz-answers edge fn uses SERVICE_ROLE_KEY
+--     (index.ts:5,12) — privileged, bypasses trigger.
+--   - Client-graded fallbacks (QuizExamPage ~428, QuizPlayer ~305)
+--     wrote score directly — frontend fixed separately to stop doing
+--     that; the trigger is the safety net regardless.
 --
--- INSERT: sensitive columns are forced to safe defaults (0/NULL/false)
---   so the frontend's "start attempt" insert (src/lib/quiz.ts:89)
---   keeps working while forged grades are impossible.
--- UPDATE: any change to sensitive columns by a student is rejected.
---
--- quiz_attempt_details has no direct-write policies of its own beyond
--- the ones verified; student_quiz_history / quiz_performance_history
--- have NO policies (deny-all) — nothing to change there.
+-- INSERT (non-privileged): grade fields forced to safe defaults.
+-- UPDATE (non-privileged): changes to grade/completion fields rejected.
+-- Allowed for students: answers, cheat_violations, started_at,
+-- quiz_id/user_id identity (RLS already scopes to own rows).
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION public.protect_quiz_attempt_grade_fields()
@@ -30,46 +39,39 @@ AS $$
 DECLARE
     v_privileged BOOLEAN := current_user IN ('postgres', 'service_role', 'supabase_admin')
                          OR public.is_admin(auth.uid());
-    -- grade/control columns students must never set directly
-    v_cols CONSTANT TEXT[] := ARRAY[
-        'score', 'total_marks', 'percentage', 'percentage_score',
-        'correct_answers', 'wrong_answers', 'points_earned',
-        'time_taken_seconds', 'finished_at', 'completed',
-        'passed', 'cheat_violations'
-    ];
 BEGIN
     IF v_privileged THEN
-        RETURN NEW;  -- trusted paths unaffected
+        RETURN NEW;  -- trusted paths: submit_quiz_attempt (postgres),
+                     -- evaluate-quiz-answers (service_role), admins
     END IF;
 
     IF TG_OP = 'INSERT' THEN
         -- Force grade fields to safe defaults regardless of payload
-        NEW.score              := COALESCE(NEW.score, 0);
-        NEW.percentage         := COALESCE(NEW.percentage, 0);
-        NEW.percentage_score   := COALESCE(NEW.percentage_score, 0);
-        NEW.correct_answers    := COALESCE(NEW.correct_answers, 0);
-        NEW.wrong_answers      := COALESCE(NEW.wrong_answers, 0);
-        NEW.points_earned      := COALESCE(NEW.points_earned, 0);
-        NEW.time_taken_seconds := COALESCE(NEW.time_taken_seconds, 0);
-        NEW.completed          := COALESCE(NEW.completed, false);
-        NEW.passed             := COALESCE(NEW.passed, false);
-        NEW.cheat_violations   := COALESCE(NEW.cheat_violations, '[]'::jsonb);
+        NEW.score              := 0;
+        NEW.total_marks        := NULL;
+        NEW.percentage         := 0;
+        NEW.percentage_score   := 0;
+        NEW.correct_answers    := 0;
+        NEW.wrong_answers      := 0;
+        NEW.time_taken         := NULL;
+        NEW.time_taken_seconds := 0;
+        NEW.status             := COALESCE(NEW.status, 'in_progress');
+        NEW.completed_at       := NULL;
         NEW.finished_at        := NULL;
         RETURN NEW;
     END IF;
 
-    -- UPDATE: block changes to grade fields (identity columns allowed)
+    -- UPDATE: block changes to grade/completion fields
     IF NEW.score              IS DISTINCT FROM OLD.score
     OR NEW.total_marks        IS DISTINCT FROM OLD.total_marks
     OR NEW.percentage         IS DISTINCT FROM OLD.percentage
     OR NEW.percentage_score   IS DISTINCT FROM OLD.percentage_score
     OR NEW.correct_answers    IS DISTINCT FROM OLD.correct_answers
     OR NEW.wrong_answers      IS DISTINCT FROM OLD.wrong_answers
-    OR NEW.points_earned      IS DISTINCT FROM OLD.points_earned
+    OR NEW.time_taken         IS DISTINCT FROM OLD.time_taken
     OR NEW.time_taken_seconds IS DISTINCT FROM OLD.time_taken_seconds
-    OR NEW.completed          IS DISTINCT FROM OLD.completed
-    OR NEW.passed             IS DISTINCT FROM OLD.passed
-    OR NEW.cheat_violations   IS DISTINCT FROM OLD.cheat_violations
+    OR NEW.status             IS DISTINCT FROM OLD.status
+    OR NEW.completed_at       IS DISTINCT FROM OLD.completed_at
     OR NEW.finished_at        IS DISTINCT FROM OLD.finished_at THEN
         RAISE EXCEPTION 'Quiz grades can only be set by the server (submit_quiz_attempt)';
     END IF;
@@ -84,9 +86,11 @@ CREATE TRIGGER trg_protect_quiz_attempt_grades
 
 -- =====================================================================
 -- Manual verification:
---   -- as student: INSERT INTO quiz_attempts(...,score=100) → row saved
---   --   with score=0 (forced); UPDATE quiz_attempts SET score=100 → ERROR
---   -- submit_quiz_attempt(...) as student → succeeds (owner postgres)
+--   -- student INSERT (...,score=100) → saved with score=0
+--   -- student UPDATE ... SET score=100 → EXCEPTION
+--   -- student UPDATE ... SET cheat_violations=3 → OK (anti-cheat)
+--   -- submit_quiz_attempt RPC → OK (runs as postgres owner)
+--   -- evaluate-quiz-answers (service_role) → OK
 -- =====================================================================
 
 -- =====================================================================
