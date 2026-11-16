@@ -67,21 +67,46 @@ function parseCookies(header: string | undefined): Record<string, string> {
   return out;
 }
 
-function isCaptchaCookieValid(cookieHeader: string | undefined): boolean {
+// Cookie format: "<exp>.<nonce>.<hmac(exp.nonce)>" — see
+// api/recaptcha/verify.ts. The nonce is consumed atomically via
+// consume_captcha_nonce() so the cookie is single-use.
+function parseCaptchaCookie(cookieHeader: string | undefined): { exp: number; nonce: string; sig: string } | null {
   const secret = process.env.RECAPTCHA_SECRET_KEY;
-  if (!secret) return false;
+  if (!secret) return null;
   const raw = parseCookies(cookieHeader)[CAPTCHA_COOKIE];
-  if (!raw) return false;
-  const dot = raw.lastIndexOf(".");
-  if (dot === -1) return false;
-  const expStr = raw.slice(0, dot);
-  const sig = raw.slice(dot + 1);
+  if (!raw) return null;
+  const parts = raw.split(".");
+  if (parts.length !== 3) return null;
+  const [expStr, nonce, sig] = parts;
   const exp = Number(expStr);
-  if (!Number.isFinite(exp) || exp * 1000 < Date.now()) return false;
-  const expected = createHmac("sha256", secret).update(expStr).digest("hex");
+  if (!Number.isFinite(exp) || exp * 1000 < Date.now() || !nonce) return null;
+  const expected = createHmac("sha256", secret).update(`${expStr}.${nonce}`).digest("hex");
   const a = Buffer.from(expected, "utf8");
   const b = Buffer.from(sig, "utf8");
-  return a.length === b.length && timingSafeEqual(a, b);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return { exp, nonce, sig };
+}
+
+async function consumeNonce(nonce: string): Promise<boolean> {
+  const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceKey) return false;
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_captcha_nonce`, {
+      method: "POST",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ p_nonce: nonce }),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return false;
+    return (await res.json()) === true;
+  } catch {
+    return false;
+  }
 }
 
 function clearCaptchaCookieString(): string {
@@ -171,8 +196,8 @@ export default async function handler(req: any, res: any) {
       error: "Registration is temporarily unavailable. Please try again later.",
     });
   }
-  const captchaOk = isCaptchaCookieValid(req.headers?.cookie as string | undefined);
-  if (!captchaOk) {
+  const captcha = parseCaptchaCookie(req.headers?.cookie as string | undefined);
+  if (!captcha) {
     console.warn(`[CAPTCHA] Signup rejected — missing/invalid captcha_ok cookie (IP: ${clientIp})`);
     return res.status(403).json({
       error: "Please complete the security check before registering.",
@@ -217,6 +242,17 @@ export default async function handler(req: any, res: any) {
     const nameRegex = /^[a-zA-Z\u0600-\u06FF\s\-']+$/;
     if (!nameRegex.test(safeFullName) || safeFullName.length < 2) {
       return res.status(400).json({ error: 'Full name must contain only letters, spaces, or hyphens (min 2 characters)' });
+    }
+
+    // Burn the captcha nonce now — validation passed, account creation is
+    // about to be attempted. Consumed on success AND on createUser failure
+    // (per spec: not burned on ordinary validation errors above).
+    const consumed = await consumeNonce(captcha.nonce);
+    if (!consumed) {
+      console.warn(`[CAPTCHA] Signup rejected — nonce replay/expired (IP: ${clientIp})`);
+      return res.status(403).json({
+        error: "Security check expired. Please solve it again.",
+      });
     }
 
     const response = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {

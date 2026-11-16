@@ -4,12 +4,13 @@
 // NOTE: self-contained on purpose — Vercel's Node runtime does not resolve
 // extensionless TS imports between api/ files (ERR_MODULE_NOT_FOUND).
 
-import { createHmac } from "crypto";
+import { createHmac, randomUUID } from "crypto";
 
 const VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
 const VERIFY_TIMEOUT_MS = 5000;
 const COOKIE_NAME = "captcha_ok";
 const COOKIE_TTL_SECONDS = 10 * 60; // 10 minutes
+const NONCE_TTL_SECONDS = 10 * 60;
 const ALLOWED_HOSTNAMES = new Set([
   "elnazer.vercel.app",
   "localhost",
@@ -20,8 +21,36 @@ function sign(value: string, secret: string): string {
   return createHmac("sha256", secret).update(value).digest("hex");
 }
 
-function buildCaptchaCookieValue(exp: number, secret: string): string {
-  return `${exp}.${sign(String(exp), secret)}`;
+// Cookie format: "<exp>.<nonce>.<hmac(exp.nonce)>" — the nonce is stored
+// server-side (captcha_nonces) and consumed atomically on first use, so
+// the cookie is single-use even though it is stateless-looking.
+function buildCaptchaCookieValue(exp: number, nonce: string, secret: string): string {
+  return `${exp}.${nonce}.${sign(`${exp}.${nonce}`, secret)}`;
+}
+
+async function storeNonce(nonce: string, expiresAt: Date): Promise<boolean> {
+  const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceKey) {
+    console.error("[recaptcha] missing VITE_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY for nonce store");
+    return false;
+  }
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/captcha_nonces`, {
+      method: "POST",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({ nonce, expires_at: expiresAt.toISOString() }),
+      signal: AbortSignal.timeout(4000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 function captchaCookieString(value: string, maxAgeSeconds: number): string {
@@ -107,7 +136,14 @@ export default async function handler(req: any, res: any) {
   }
 
   const exp = Math.floor(Date.now() / 1000) + COOKIE_TTL_SECONDS;
-  const value = buildCaptchaCookieValue(exp, secret);
+  const nonce = randomUUID();
+  const nonceStored = await storeNonce(nonce, new Date(Date.now() + NONCE_TTL_SECONDS * 1000));
+  if (!nonceStored) {
+    // Fail closed: without the nonce the cookie could never be consumed.
+    console.error("[recaptcha] failed to store nonce — refusing to issue cookie");
+    return res.status(500).json({ ok: false });
+  }
+  const value = buildCaptchaCookieValue(exp, nonce, secret);
 
   res.setHeader("Set-Cookie", captchaCookieString(value, COOKIE_TTL_SECONDS));
   return res.status(200).json({ ok: true });

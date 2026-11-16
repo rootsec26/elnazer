@@ -18,6 +18,48 @@ function sign(value: string, secret: string): string {
   return createHmac("sha256", secret).update(value).digest("hex");
 }
 
+// Cookie format: "<exp>.<nonce>.<hmac(exp.nonce)>" — see
+// api/recaptcha/verify.ts. The nonce is consumed atomically so the
+// cookie is single-use.
+function parseCaptchaCookie(cookieHeader: string | undefined): { exp: number; nonce: string } | null {
+  const secret = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secret) return null;
+  const raw = parseCookies(cookieHeader)[COOKIE_NAME];
+  if (!raw) return null;
+  const parts = raw.split(".");
+  if (parts.length !== 3) return null;
+  const [expStr, nonce, sig] = parts;
+  const exp = Number(expStr);
+  if (!Number.isFinite(exp) || exp * 1000 < Date.now() || !nonce) return null;
+  const expected = sign(`${expStr}.${nonce}`, secret);
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(sig, "utf8");
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return { exp, nonce };
+}
+
+async function consumeNonce(nonce: string): Promise<boolean> {
+  const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceKey) return false;
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_captcha_nonce`, {
+      method: "POST",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ p_nonce: nonce }),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return false;
+    return (await res.json()) === true;
+  } catch {
+    return false;
+  }
+}
+
 function parseCookies(header: string | undefined): Record<string, string> {
   const out: Record<string, string> = {};
   if (!header) return out;
@@ -31,22 +73,10 @@ function parseCookies(header: string | undefined): Record<string, string> {
   return out;
 }
 
-function isCaptchaCookieValid(cookieHeader: string | undefined): boolean {
-  const secret = process.env.RECAPTCHA_SECRET_KEY;
-  if (!secret) return false;
-  const raw = parseCookies(cookieHeader)[COOKIE_NAME];
-  if (!raw) return false;
-  const dot = raw.lastIndexOf(".");
-  if (dot === -1) return false;
-  const expStr = raw.slice(0, dot);
-  const sig = raw.slice(dot + 1);
-  const exp = Number(expStr);
-  if (!Number.isFinite(exp) || exp * 1000 < Date.now()) return false;
-
-  const expected = sign(expStr, secret);
-  const a = Buffer.from(expected, "utf8");
-  const b = Buffer.from(sig, "utf8");
-  return a.length === b.length && timingSafeEqual(a, b);
+async function isCaptchaCookieValidAndConsumed(cookieHeader: string | undefined): Promise<boolean> {
+  const captcha = parseCaptchaCookie(cookieHeader);
+  if (!captcha) return false;
+  return consumeNonce(captcha.nonce);
 }
 
 function clearCaptchaCookieString(): string {
@@ -63,7 +93,7 @@ export default async function handler(req: any, res: any) {
   res.setHeader("Set-Cookie", clearCaptchaCookieString());
 
   const cookieHeader = req.headers?.cookie as string | undefined;
-  if (isCaptchaCookieValid(cookieHeader)) {
+  if (await isCaptchaCookieValidAndConsumed(cookieHeader)) {
     return res.status(200).json({ ok: true });
   }
 
