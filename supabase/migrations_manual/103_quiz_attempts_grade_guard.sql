@@ -51,6 +51,9 @@ BEGIN
         NEW.status             := COALESCE(NEW.status, 'in_progress');
         NEW.completed_at       := NULL;
         NEW.finished_at        := NULL;
+        -- v4: server-owned start time; client-supplied value ignored.
+        -- QuizExamPage.tsx still sends started_at — safely ignored.
+        NEW.started_at         := now();
         RETURN NEW;
     END IF;
 
