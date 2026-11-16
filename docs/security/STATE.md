@@ -70,3 +70,15 @@ triggers 63/b56803a2…, views 23/6a9cbd05… — identical after every file.
 - 107c-2 اتطبّقت فعلياً (BEGIN/COMMIT lock_timeout=3s): policies 474→461 (−16+3 متوقع بالظبط)، باقي الـfingerprints ثابتة.
 - course_access_codes admin INSERT coverage = PARTIAL (courses empty → مفيش صف تجريبي ممكن). موثق.
 - لم يُفحص: live DO round-trip experiment لـ105/107f1/107f2 (المقارنة المحلية normalized prosrc+ACL+owner = MATCH للـ11 دالة)؛ triggers/constraints الكاملة للجداول الثلاثة (pg_trigger/pg_constraint استعلام لم يُشغّل)؛ deploy_runbook.md وlive_apply_log.md قيد الكتابة.
+
+## الجولة النهائية — رفع ونشر (قيد التنفيذ — كمل من هنا)
+- hero-update branch: PremiumHero.tsx +صورتين اتكومّتوا لوحدهم (9356dae) — مش في PR الأمان. لسه مش مرفوع على origin.
+- security-hardening: push تم (109+ commits)، PR #4 مفتوح على main. Vercel Preview كان pending آخر فحص.
+- api/signup.ts → 410 Gone (commit منفصل) — Email signup معطّل، Google فقط. grep: مفيش UI بينادي signUp() (AuthContext.tsx:731 معرّفة بس مش مستخدمة؛ SignUpPage = Google).
+- pnpm install --frozen-lockfile ✅ (بعد retry — أول محاولة EPERM على esbuild.exe المقفول) + pnpm build ✅ + vitest 83/83 ✅.
+- api/: 6 ملفات .ts (≤12 ✅)، كل الـimports داخل api/ أو node:/crm — مفيش استيراد خارج الفولدر.
+- secrets scan على diff: نظيف (matches كلها نصوص docs/env placeholders). ملاحظة: _cleanup_quarantine/* متتبعة من جولات سابقة (quarantine مقصود — ملفات سورس مش secrets). _db_snapshot مش tracked ✅.
+- env vars: api/ على main والـbranch بيقروا نفس الأسماء (RECAPTCHA_SECRET_KEY, SUPABASE_SERVICE_ROLE_KEY, VERCEL_ENV, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY) — مفيش جديد.
+- DB fingerprint مطابق STATE (261/461/170/63/23)؛ captcha_nonces موجودة + consume_captcha_nonce(text,integer) موجودة.
+- edge functions deploy: supabase CLI مش مسجل دخول + MCP مفيهوش deploy tool → الأمر للمستخدم: `supabase login` ثم `supabase functions deploy evaluate-quiz-answers cloudinary-webhook --project-ref <ref>`.
+- متبقي: merge PR#4 بعد Preview → فحوصات production + logs → migrations القسم 4 (95b,105b,107a,107d,107e,104,94,102,103) → B2 (106a+PR2+106b) → hero PR → BACKLOG.md + checklist.
