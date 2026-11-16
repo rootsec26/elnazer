@@ -154,6 +154,12 @@ async function checkDbRateLimit(ip: string): Promise<boolean> {
 }
 
 export default async function handler(req: any, res: any) {
+  // Email/password signup is disabled — registration is Google-only.
+  // No UI path calls this endpoint anymore.
+  return res.status(410).json({
+    error: 'Email signup is disabled. Please sign up with Google.',
+  });
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
