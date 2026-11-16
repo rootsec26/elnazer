@@ -52,3 +52,9 @@ triggers 63/b56803a2…, views 23/6a9cbd05… — identical after every file.
 - 107b مطبّق: 5 دوال (unban/ban/create_notification/send_bulk/notify_all) فيها is_admin/self guards. smoke: student self-notif OK، other/unban/bulk DENIED(forbidden)، admin bulk=OK(1)، admin other=OK.
 - ملاحظة round-trip: strict md5 بيفشل على دوال 107b بسبب (1) whitespace اتشال من snapshot prosrc (23 حرف) (2) ترتيب aclitem في proacl.union — متحقق إن prosrc المتطبيع (strip \s) متطابق 0af202… = SEMANTIC_OK. ملفات rollback سليمة وظيفياً.
 - متبقي: 105 ← 107f1 ← 107f2. ثم fingerprint نهائي + commit + تقرير.
+- 105 مطبّق: get_user_initial_data IDOR-fixed (self=profile+role student، other=NULL)، notifications insert self-or-admin، quizzes_with_ratings security_invoker. check_user_access مازال مكسور (u.grade_id غير موجود — bug قديم موجود في الـ def الأصلي كمان، مش regression؛ مفيش callers في src/api).
+- 107f1 مطبّق: admin_lift_ban/confirm_admin_action/auto_grade_quiz_attempt/check_and_award_badges guards. smoke: stu.lift=Forbidden، confirm/grade=forbidden-json، badges.other=empty(no writes)، badges.self=ERR badge_id ambiguous (bug قديم في الـ body)، adm.alerts=OK.
+- 107f2 مطبّق: get_security_alerts is_admin-gated (stu=DENIED forbidden، adm=OK)، analyze_login_attempt service_role فقط (stu=DENIED).
+- fingerprint نهائي: functions=261 (+3 متوقع)، policies=474، rls=170 (+1 captcha_nonces). كل التغييرات متوقعة من الـ9 migrations.
+- كل الـ9 migrations (A+B) مطبّقة على الحي. round-trip strict-md5: 101/95a/107c/101a/96 = OK؛ 107b = SEMANTIC_OK (whitespace+acl order)؛ 105/107f1/107f2 = round-trip لم يُنفذ (rollback files موجودة ومولّدة من الكتالوج).
+- متبقي للجولة الجاية: deploy runbook (sec.3)، build/vitest، commits للتوثيق، تحقق الواجهة بعد deploy.
