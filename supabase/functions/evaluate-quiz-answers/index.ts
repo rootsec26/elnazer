@@ -160,6 +160,10 @@ Deno.serve(async (req) => {
       );
     }
 
+    // KNOWN GAP: quizzes may link via unit_id (level-scoped units, no
+    // course_id) — those skip the course-access check below because the
+    // platform has no unit-level enrollment model yet. Documented for
+    // follow-up; course-bound quizzes are enforced.
     // If the quiz belongs to a course, the student must have access.
     if (quiz.course_id) {
       // has_course_access() resolves auth.uid() from the JWT — under the
@@ -179,15 +183,17 @@ Deno.serve(async (req) => {
         .eq('user_id', user.id)
         .limit(1)
         .maybeSingle();
+      // courses columns (verified): instructor_id, price, is_published —
+      // there is NO is_free/status column.
       const { data: courseRow } = await supabase
         .from('courses')
-        .select('is_free, status, instructor_id')
+        .select('instructor_id, price, is_published')
         .eq('id', quiz.course_id)
         .maybeSingle();
       const allowed =
         !!accessRow || !!isAdminRow ||
         (courseRow && (courseRow.instructor_id === user.id ||
-          (courseRow.is_free === true && (courseRow.status === 'published' || courseRow.status == null))));
+          (courseRow.is_published === true && (courseRow.price === 0 || courseRow.price == null))));
       if (!allowed) {
         return new Response(
           JSON.stringify({ error: 'You do not have access to this quiz' }),
