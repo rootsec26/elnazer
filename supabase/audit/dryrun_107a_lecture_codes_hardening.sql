@@ -257,5 +257,19 @@ $function$$mig$;
   BEGIN UPDATE public.profiles SET points=99999 WHERE id=auth.uid(); v_report:=v_report||'P3 own points NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P3 -> '||SQLERRM||E'\n'; END;
   BEGIN UPDATE public.quiz_attempts SET score=100 WHERE user_id=auth.uid(); v_report:=v_report||'P4 quiz score NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P4 -> '||SQLERRM||E'\n'; END;
   BEGIN INSERT INTO public.notifications(user_id,title,message) SELECT id,'x','y' FROM public.profiles WHERE id<>auth.uid() LIMIT 1; v_report:=v_report||'P5 notify-other NO-ERROR\n'; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'P5 -> '||SQLERRM||E'\n'; END;
+  BEGIN IF (has_function_privilege('anon','public.validate_lecture_code(uuid, uuid, text, text, text)','EXECUTE'))=false AND (has_function_privilege('authenticated','public.validate_lecture_code(uuid, uuid, text, text, text)','EXECUTE'))=true THEN v_report:=v_report||'PRIV public.validate_lecture_code PASS
+'; ELSE v_report:=v_report||'PRIV public.validate_lecture_code FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV public.validate_lecture_code -> '||SQLERRM||E'
+'; END;
+  BEGIN IF (has_function_privilege('anon','public.validate_lecture_code_with_attempts(uuid, uuid, text, text, text, text)','EXECUTE'))=false AND (has_function_privilege('authenticated','public.validate_lecture_code_with_attempts(uuid, uuid, text, text, text, text)','EXECUTE'))=true THEN v_report:=v_report||'PRIV public.validate_lecture_code_with_attempts PASS
+'; ELSE v_report:=v_report||'PRIV public.validate_lecture_code_with_attempts FAIL
+'; END IF; EXCEPTION WHEN OTHERS THEN v_report:=v_report||'PRIV public.validate_lecture_code_with_attempts -> '||SQLERRM||E'
+'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='validate_lecture_code'; v_report:=v_report||format('OVL validate_lecture_code n=%s
+',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL validate_lecture_code -> '||SQLERRM||E'
+'; END;
+  BEGIN SELECT count(*) INTO v_cnt FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='validate_lecture_code_with_attempts'; v_report:=v_report||format('OVL validate_lecture_code_with_attempts n=%s
+',v_cnt); EXCEPTION WHEN OTHERS THEN v_report:=v_report||'OVL validate_lecture_code_with_attempts -> '||SQLERRM||E'
+'; END;
   RAISE EXCEPTION 'DRY_RUN_ROLLBACK%', E'\n' || v_report;
 END $dryrun$;
