@@ -2,6 +2,23 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts'
 
+// Timing-safe string comparison (avoids leaking key length via early exit).
+function timingSafeEqual(a: string | null, b: string | null): boolean {
+  if (!a || !b) return false
+  const enc = new TextEncoder()
+  const ba = enc.encode(a)
+  const bb = enc.encode(b)
+  if (ba.length !== bb.length) {
+    // Still do a dummy compare to keep timing roughly uniform.
+    let diff = 0
+    for (let i = 0; i < ba.length; i++) diff |= ba[i] ^ bb[i % bb.length]
+    return false
+  }
+  let diff = 0
+  for (let i = 0; i < ba.length; i++) diff |= ba[i] ^ bb[i]
+  return diff === 0
+}
+
 serve(async (req) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
@@ -24,7 +41,7 @@ serve(async (req) => {
     const webhookKey = req.headers.get('x-api-key')
     const expectedKey = Deno.env.get('CLOUDINARY_WEBHOOK_KEY')
 
-    if (webhookKey !== expectedKey) {
+    if (!timingSafeEqual(webhookKey, expectedKey)) {
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
