@@ -82,3 +82,10 @@ triggers 63/b56803a2…, views 23/6a9cbd05… — identical after every file.
 - DB fingerprint مطابق STATE (261/461/170/63/23)؛ captcha_nonces موجودة + consume_captcha_nonce(text,integer) موجودة.
 - edge functions deploy: supabase CLI مش مسجل دخول + MCP مفيهوش deploy tool → الأمر للمستخدم: `supabase login` ثم `supabase functions deploy evaluate-quiz-answers cloudinary-webhook --project-ref <ref>`.
 - متبقي: merge PR#4 بعد Preview → فحوصات production + logs → migrations القسم 4 (95b,105b,107a,107d,107e,104,94,102,103) → B2 (106a+PR2+106b) → hero PR → BACKLOG.md + checklist.
+
+## الجولة النهائية — النتيجة النهائية (كمل من هنا)
+- PR #4 (security-hardening→main) MERGED: merge commit 2ba0482. PR #5 (hero-update→main) MERGED كمان: eb76364 — المستخدم دمج الاتنين.
+- origin/main = eb76364. Production Vercel deployment للـmerge commit كان pending آخر فحص.
+- curl على elnazer.vercel.app (لسه النسخة القديمة 3f2d555 على الأغلب): / =200، /subjects=200، /api/signup=500، /api/captcha/check=403، /api/recaptcha/verify=400 — لازم إعادة الفحص بعد ما الـdeploy الجديد يبقى Ready.
+- edge functions: محتاج `supabase login` + `supabase functions deploy evaluate-quiz-answers cloudinary-webhook` — لم أنشرها (مفيش auth).
+- متبقي كله: migrations القسم 4 (95b ← 105b ← 107a ← 107d ← 107e ← 104 ← 94 ← 102 ← 103 بالترتيب، dryrun_95b لازم يتكتب)، B2 (106a + PR2 واجهة + 106b)، BACKLOG.md، checklist اليدوية، vercel/Supabase logs بعد النشر.
