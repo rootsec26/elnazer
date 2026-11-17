@@ -235,218 +235,178 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         transition={{ duration: 0.7, ease: 'easeOut' }}
         className="relative w-full px-4 sm:px-6 lg:px-12 pt-2 pb-4"
       >
-        {/* ══ HERO — two columns ══ */}
-        <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-6 items-center min-h-[460px] sm:min-h-[540px]">
-          {/* RIGHT COLUMN (content) — first in DOM = right side in RTL */}
+        {/* ══ HERO — full-width cinematic image with overlaid content ══ */}
+        <div className="relative h-[68vh] min-h-[560px] w-full overflow-hidden rounded-[28px] border border-blue-100 bg-[#0B1530] shadow-[0_24px_60px_rgba(15,23,42,0.14)] sm:h-[78vh] lg:h-[90vh] lg:min-h-[640px] dark:border-white/10 dark:shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
+          {/* Hero image — 16:9 cover, face kept clear via object-position */}
+          <img
+            src="/images/confident-scholar-modern-study.webp"
+            alt={isAr ? 'أستاذ ميدو في مكتبة حديثة' : 'Mr. Mido in a modern study'}
+            loading="eager"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-[center_30%]"
+          />
+
+          {/* Readability gradients — dark on the text side (start edge) + bottom fade */}
+          <div className="hero-edge-fade absolute inset-0" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F4B]/45 via-transparent to-transparent" />
+
+          {/* Floating chips — kept off the center of the frame */}
+          <motion.div
+            animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
+            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute end-[4%] top-[8%] flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+          >
+            <Award className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+            A+
+          </motion.div>
+          <motion.div
+            animate={reduceMotion ? undefined : { y: [0, 6, 0] }}
+            transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+            className="absolute end-[16%] top-[5%] hidden items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur sm:flex dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+          >
+            <FileText className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
+            PDF
+          </motion.div>
+          <motion.div
+            animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
+            transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
+            className="absolute end-[6%] top-[42%] hidden items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur sm:flex dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+          >
+            <CaseSensitive className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+            ABC
+          </motion.div>
+          <motion.div
+            animate={reduceMotion ? undefined : { y: [0, 6, 0] }}
+            transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+            className="absolute end-[33%] bottom-[7%] flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+          >
+            <Play className="h-3.5 w-3.5 fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" aria-hidden="true" />
+            {isAr ? 'فيديو' : 'Video'}
+          </motion.div>
+          <motion.div
+            animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
+            transition={{ duration: 3.9, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
+            className="absolute end-[5%] bottom-[25%] flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+          >
+            <Headphones className="h-3.5 w-3.5 text-violet-500" aria-hidden="true" />
+            {isAr ? 'صوت' : 'Audio'}
+          </motion.div>
+
+          {/* Content column — anchored to the start edge over the image */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: 'easeOut', delay: 0.15 }}
-            className="flex flex-col items-center lg:items-start text-center lg:text-right"
+            className="absolute inset-y-0 start-0 flex w-full items-center px-5 sm:px-10 lg:w-[58%] lg:px-14"
           >
-            {/* Logo row: brand mark + divider + Al-Nazir */}
-            <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-100 dark:border-blue-400/25 bg-white dark:bg-[#0B1530] shadow-[0_8px_18px_rgba(37,99,235,0.15)]">
-                <Logo size={34} alt="Al-Nazir" />
-              </span>
-              <span className="hidden sm:block h-9 w-px bg-gradient-to-b from-transparent via-blue-300 to-transparent" />
-              <div className="text-right">
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0B1F4B] dark:text-[#F1F5FF]">
-                  Al-Nazir
-                </h1>
-                <p className="text-xs sm:text-sm font-bold text-[#2563EB] dark:text-[#60A5FA] -mt-0.5">
-                  {isAr ? 'منصة تعلم متميزة' : 'Premium Learning Platform'}
-                </p>
-              </div>
-            </div>
-
-            {/* Big headline */}
-            <h2 className="mt-5 sm:mt-6 leading-[1.15]">
-              <span
-                className="block text-[2.1rem] sm:text-6xl lg:text-[3.4rem] font-black tracking-tight text-[#0B1F4B] dark:text-[#F1F5FF]"
-              >
-                {isAr ? 'المنصة الشاملة' : 'The All-in-One'}
-              </span>
-              <span
-                className="block text-[2.1rem] sm:text-6xl lg:text-[3.4rem] font-black tracking-tight text-[#0B1F4B] dark:text-[#F1F5FF]"
-              >
-                {isAr ? 'للتعليم' : 'Platform for'}{' '}
-                <span className="relative inline-block text-[#2563EB] dark:text-[#60A5FA]">
-                  {isAr ? 'والإبداع' : 'Learning & Creativity'}
-                  <svg
-                    className="absolute -bottom-1.5 left-0 w-full text-[#2563EB] dark:text-[#60A5FA]"
-                    viewBox="0 0 140 14"
-                    fill="none"
-                    preserveAspectRatio="none"
-                    aria-hidden
-                  >
-                    <path
-                      d="M3 10 C 30 3, 70 2, 100 6 S 135 9, 137 6"
-                      stroke="currentColor"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      opacity="0.85"
-                    />
-                  </svg>
+            <div className="flex w-full flex-col items-center text-center lg:items-start lg:text-start">
+              {/* Logo row: brand mark + divider + Al-Nazir */}
+              <div className="flex items-center gap-3">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-[0_8px_18px_rgba(37,99,235,0.25)] backdrop-blur-md dark:bg-[#0B1530]/60">
+                  <Logo size={34} alt="Al-Nazir" />
                 </span>
-              </span>
-            </h2>
-
-            {/* Sub copy with side lines */}
-            <div className="mt-5 sm:mt-6 flex flex-col items-center lg:items-start gap-1.5">
-              <p className="text-sm sm:text-base font-semibold text-[#6B7A99] dark:text-[#9AA8C7]">
-                {isAr ? 'تعلم .. طور مهاراتك .. وحقق أهدافك' : 'Learn .. Develop your skills .. Achieve your goals'}
-              </p>
-              <div className="flex items-center gap-3" dir="ltr">
-                <span className="h-px w-10 sm:w-14 bg-gradient-to-r from-transparent to-blue-300 dark:to-blue-500/60" />
-                <span className="text-sm sm:text-base font-extrabold text-[#0B1F4B] dark:text-[#F1F5FF]">
-                  {isAr ? 'في مكان واحد' : 'in one place'}
-                </span>
-                <span className="h-px w-10 sm:w-14 bg-gradient-to-l from-transparent to-blue-300 dark:to-blue-500/60" />
-              </div>
-            </div>
-
-            {/* Pill action bar */}
-            <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-y-3 rounded-full border border-slate-200/70 bg-white/80 backdrop-blur-md px-3 sm:px-4 py-2.5 shadow-[0_14px_34px_rgba(15,23,42,0.10)] dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[0_14px_34px_rgba(0,0,0,0.4)]">
-              {/* Start now */}
-              <button
-                type="button"
-                onClick={() => _onNavigate?.('subjects')}
-                className="group/btn flex items-center gap-2.5 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-5 py-2.5 text-white shadow-[0_10px_24px_rgba(37,99,235,0.45)] transition-transform duration-300 hover:scale-[1.03] active:scale-95"
-              >
-                <span className="text-sm font-extrabold tracking-wide">
-                  {isAr ? 'ابدأ الآن' : 'Start Now'}
-                </span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-[#0B1530] shadow-inner">
-                  <ArrowLeft className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA] transition-transform duration-300 group-hover/btn:-translate-x-0.5" />
-                </span>
-              </button>
-
-              <span className="hidden sm:block h-9 w-px bg-slate-200 mx-1 dark:bg-white/10" />
-
-              {/* Feature 1 */}
-              <div className="flex items-center gap-2.5 px-2 sm:px-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-[#60A5FA]">
-                  <Rocket className="h-[18px] w-[18px]" strokeWidth={2.2} />
-                </span>
-                <span className="text-right leading-tight">
-                  <span className="block text-[13px] font-extrabold text-[#0B1F4B] dark:text-[#F1F5FF]">
-                    {isAr ? 'بيئة تعليمية متطورة' : 'Advanced learning environment'}
-                  </span>
-                  <span className="block text-[11px] font-semibold text-[#6B7A99] dark:text-[#9AA8C7]">
-                    {isAr ? 'سهلة الاستخدام' : 'Easy to use'}
-                  </span>
-                </span>
+                <span className="hidden h-9 w-px bg-gradient-to-b from-transparent via-blue-200 to-transparent sm:block" />
+                <div className="text-start">
+                  <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
+                    Al-Nazir
+                  </h1>
+                  <p className="-mt-0.5 text-xs font-bold text-[#60A5FA] sm:text-sm">
+                    {isAr ? 'منصة تعلم متميزة' : 'Premium Learning Platform'}
+                  </p>
+                </div>
               </div>
 
-              <span className="hidden sm:block h-9 w-px bg-slate-200 mx-1 dark:bg-white/10" />
-
-              {/* Feature 2 */}
-              <div className="flex items-center gap-2.5 px-2 sm:px-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-[#60A5FA]">
-                  <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={2.2} />
+              {/* Big headline */}
+              <h2 className="mt-5 leading-[1.15] sm:mt-6">
+                <span className="block text-[2.1rem] font-black tracking-tight text-white sm:text-6xl lg:text-[3.4rem]">
+                  {isAr ? 'المنصة الشاملة' : 'The All-in-One'}
                 </span>
-                <span className="text-right leading-tight">
-                  <span className="block text-[13px] font-extrabold text-[#0B1F4B] dark:text-[#F1F5FF]">
-                    {isAr ? 'محتوى حصري' : 'Exclusive content'}
-                  </span>
-                  <span className="block text-[11px] font-semibold text-[#6B7A99] dark:text-[#9AA8C7]">
-                    {isAr ? 'أحدث التقنيات' : 'Latest technologies'}
-                  </span>
-                </span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* LEFT COLUMN (image) — second in DOM = left side in RTL */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.3 }}
-            className="relative flex justify-center lg:justify-end items-end order-first lg:order-none"
-          >
-            <div className="relative w-full max-w-md sm:max-w-lg lg:max-w-xl">
-              {/* Soft ground shadow under the framed portrait */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 w-[68%]"
-              >
-                <div className="h-12 sm:h-14 rounded-[100%] bg-[radial-gradient(ellipse,rgba(30,64,175,0.32)_0%,transparent_70%)] blur-xl dark:bg-[radial-gradient(ellipse,rgba(59,130,246,0.30)_0%,transparent_70%)]" />
-              </div>
-
-              {/* Theme glow behind the portrait — sits under the frame, never over text */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[95%] aspect-square rounded-full opacity-60 dark:opacity-70 blur-3xl bg-[radial-gradient(circle,rgba(59,130,246,0.35)_0%,rgba(99,102,241,0.22)_40%,rgba(139,92,246,0.10)_65%,transparent_75%)]"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute left-1/2 top-[52%] -translate-x-1/2 w-[70%] aspect-[2/1] rounded-[100%] opacity-50 dark:opacity-60 blur-2xl bg-[radial-gradient(ellipse,rgba(37,99,235,0.28)_0%,rgba(37,99,235,0.10)_55%,transparent_75%)]"
-              />
-
-              {/* Framed teacher portrait with floating chips */}
-              <div className="relative mx-auto w-[86%] sm:w-[80%] max-w-[430px]">
-                {/* Gradient frame */}
-                <div className="rounded-[2rem] bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-500 p-[3px] shadow-[0_24px_60px_rgba(37,99,235,0.30)] ring-1 ring-blue-300/50 dark:ring-blue-400/25 dark:shadow-[0_24px_60px_rgba(37,99,235,0.22)]">
-                  <div className="relative overflow-hidden rounded-[calc(2rem-3px)] bg-[#0B1530]">
-                    <img
-                      src="/images/hero-teacher.webp"
-                      alt={isAr ? 'صورة المدرس في منصة الناظر للتعليم' : 'Teacher portrait on Al-Nazir learning platform'}
-                      width={1120}
-                      height={1140}
-                      loading="eager"
-                      decoding="async"
-                      className="block aspect-square w-full object-cover object-[50%_38%]"
-                    />
-                    {/* Inner vignette softens the photo edges so it blends into the card */}
-                    <div
+                <span className="block text-[2.1rem] font-black tracking-tight text-white sm:text-6xl lg:text-[3.4rem]">
+                  {isAr ? 'للتعليم' : 'Platform for'}{' '}
+                  <span className="relative inline-block text-[#60A5FA]">
+                    {isAr ? 'والإبداع' : 'Learning & Creativity'}
+                    <svg
+                      className="absolute -bottom-2.5 left-0 w-full text-[#60A5FA]"
+                      viewBox="0 0 140 14"
+                      fill="none"
+                      preserveAspectRatio="none"
                       aria-hidden
-                      className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_115%_115%_at_50%_42%,transparent_58%,rgba(2,6,23,0.38)_100%)]"
-                    />
-                  </div>
+                    >
+                      <path
+                        d="M3 10 C 30 3, 70 2, 100 6 S 135 9, 137 6"
+                        stroke="currentColor"
+                        strokeWidth="6"
+                        strokeLinecap="round"
+                        opacity="0.85"
+                      />
+                    </svg>
+                  </span>
+                </span>
+              </h2>
+
+              {/* Sub copy with side lines */}
+              <div className="mt-5 flex flex-col items-center gap-1.5 sm:mt-6 lg:items-start">
+                <p className="text-sm font-semibold text-white/80 sm:text-base">
+                  {isAr ? 'تعلم .. طور مهاراتك .. وحقق أهدافك' : 'Learn .. Develop your skills .. Achieve your goals'}
+                </p>
+                <div className="flex items-center gap-3" dir="ltr">
+                  <span className="h-px w-10 bg-gradient-to-r from-transparent to-blue-300 sm:w-14 dark:to-blue-500/60" />
+                  <span className="text-sm font-extrabold text-white sm:text-base">
+                    {isAr ? 'في مكان واحد' : 'in one place'}
+                  </span>
+                  <span className="h-px w-10 bg-gradient-to-l from-transparent to-blue-300 sm:w-14 dark:to-blue-500/60" />
+                </div>
+              </div>
+
+              {/* Pill action bar */}
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-y-3 rounded-full border border-white/25 bg-white/10 px-3 py-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.25)] backdrop-blur-md sm:mt-8 sm:px-4 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[0_14px_34px_rgba(0,0,0,0.4)] lg:justify-start">
+                {/* Start now */}
+                <button
+                  type="button"
+                  onClick={() => _onNavigate?.('subjects')}
+                  className="group/btn flex items-center gap-2.5 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-5 py-2.5 text-white shadow-[0_10px_24px_rgba(37,99,235,0.45)] transition-transform duration-300 hover:scale-[1.03] active:scale-95"
+                >
+                  <span className="text-sm font-extrabold tracking-wide">
+                    {isAr ? 'ابدأ الآن' : 'Start Now'}
+                  </span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-inner dark:bg-[#0B1530]">
+                    <ArrowLeft className="h-4 w-4 text-[#2563EB] transition-transform duration-300 group-hover/btn:-translate-x-0.5 dark:text-[#60A5FA]" />
+                  </span>
+                </button>
+
+                <span className="mx-1 hidden h-9 w-px bg-white/20 sm:block dark:bg-white/10" />
+
+                {/* Feature 1 */}
+                <div className="flex items-center gap-2.5 px-2 sm:px-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-[#93C5FD]">
+                    <Rocket className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                  </span>
+                  <span className="text-end leading-tight">
+                    <span className="block text-[13px] font-extrabold text-white">
+                      {isAr ? 'بيئة تعليمية متطورة' : 'Advanced learning environment'}
+                    </span>
+                    <span className="block text-[11px] font-semibold text-white/65">
+                      {isAr ? 'سهلة الاستخدام' : 'Easy to use'}
+                    </span>
+                  </span>
                 </div>
 
-                {/* Floating chips — balanced around the frame, kept off the face */}
-                <motion.div
-                  animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
-                  transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute -top-3.5 left-4 sm:left-7 flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
-                >
-                  <Award className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-                  A+
-                </motion.div>
-                <motion.div
-                  animate={reduceMotion ? undefined : { y: [0, 6, 0] }}
-                  transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-                  className="absolute top-[14%] -right-2 sm:-right-4 flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
-                >
-                  <FileText className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
-                  PDF
-                </motion.div>
-                <motion.div
-                  animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
-                  transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
-                  className="absolute top-[48%] -left-2 sm:-left-4 flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
-                >
-                  <CaseSensitive className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
-                  ABC
-                </motion.div>
-                <motion.div
-                  animate={reduceMotion ? undefined : { y: [0, 6, 0] }}
-                  transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-                  className="absolute bottom-[34%] -right-2 sm:-right-4 flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
-                >
-                  <Play className="h-3.5 w-3.5 fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" aria-hidden="true" />
-                  {isAr ? 'فيديو' : 'Video'}
-                </motion.div>
-                <motion.div
-                  animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
-                  transition={{ duration: 3.9, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
-                  className="absolute -bottom-3.5 right-6 sm:right-10 flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
-                >
-                  <Headphones className="h-3.5 w-3.5 text-violet-500" aria-hidden="true" />
-                  {isAr ? 'صوت' : 'Audio'}
-                </motion.div>
+                <span className="mx-1 hidden h-9 w-px bg-white/20 sm:block dark:bg-white/10" />
+
+                {/* Feature 2 */}
+                <div className="flex items-center gap-2.5 px-2 sm:px-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-[#93C5FD]">
+                    <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                  </span>
+                  <span className="text-end leading-tight">
+                    <span className="block text-[13px] font-extrabold text-white">
+                      {isAr ? 'محتوى حصري' : 'Exclusive content'}
+                    </span>
+                    <span className="block text-[11px] font-semibold text-white/65">
+                      {isAr ? 'أحدث التقنيات' : 'Latest technologies'}
+                    </span>
+                  </span>
+                </div>
               </div>
             </div>
           </motion.div>

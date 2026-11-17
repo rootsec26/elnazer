@@ -133,7 +133,7 @@ export const Sidebar = React.memo(function Sidebar() {
             />
           </span>
           <div className="hidden lg:block">
-            <h1 className="text-lg font-extrabold uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm font-sans">
+            <h1 className="text-lg font-extrabold uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 bg-clip-text text-transparent drop-shadow-sm">
               {t("brandName")}
             </h1>
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6B7280]">
