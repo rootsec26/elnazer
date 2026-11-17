@@ -6,10 +6,10 @@ import type { SystemId } from "../constants/systems";
  * ── صور المراحل ──
  * place them in: public/images/levels/
  *
- *   preparatory.png       → المرحلة الإعدادية   (موجودة بالفعل)
- *   baccalaureate.png     → البكالوريا
- *   general-secondary.png → الثانوية العامة
- *   azhari.png            → الثانوية الأزهرية
+ *   preparatory.webp       → المرحلة الإعدادية   (موجودة بالفعل)
+ *   baccalaureate.webp     → البكالوريا
+ *   general-secondary.webp → الثانوية العامة
+ *   azhari.webp            → الثانوية الأزهرية
  *
  * لو ملف الصورة مش موجود أو فشل تحميله، الكارت بيعرض placeholder "صورة قريبًا"
  * تلقائيًا — يعني تقدر تضيف الصور بالترتيب ده من غير أي تعديل كود.
@@ -40,7 +40,7 @@ export interface LevelCardData {
 export const LEVEL_CARDS: LevelCardData[] = [
   {
     id: "preparatory",
-    image: "/images/levels/preparatory.png",
+    image: "/images/levels/preparatory.webp",
     objectPosition: "center 12%",
     title: { ar: "المرحلة الإعدادية", en: "Preparatory Stage" },
     description: {
@@ -52,18 +52,20 @@ export const LEVEL_CARDS: LevelCardData[] = [
   },
   {
     id: "baccalaureate",
-    image: "/images/levels/baccalaureate.png",
+    image: "/images/levels/baccalaureate.webp",
+    objectPosition: "center 25%",
     title: { ar: "البكالوريا", en: "Baccalaureate" },
     description: {
       ar: "مراجعات نهائية ونماذج امتحانات البكالوريا",
       en: "Final reviews & baccalaureate exam models",
     },
     gradesLabel: { ar: "تاني ثانوي بس", en: "2nd Secondary only" },
-    imageAlt: { ar: "طلاب البكالوريا", en: "Baccalaureate students" },
+    imageAlt: { ar: "البكالوريا - أستاذ ميدو", en: "Baccalaureate - Mr. Mido" },
   },
   {
     id: "general",
-    image: "/images/levels/general-secondary.png",
+    image: "/images/levels/general-secondary.webp",
+    objectPosition: "center 25%",
     title: { ar: "الثانوية العامة", en: "General Secondary" },
     description: {
       ar: "ملخصات وقواعد وتدريبات لكل صفوف الثانوية",
@@ -74,13 +76,14 @@ export const LEVEL_CARDS: LevelCardData[] = [
   },
   {
     id: "azhari",
-    image: "/images/levels/azhari.png",
+    image: "/images/levels/azhari.webp",
+    objectPosition: "center 25%",
     title: { ar: "الثانوية الأزهرية", en: "Azhari Secondary" },
     description: {
       ar: "محتوى شامل لصفوف الثانوية الأزهرية",
       en: "Full content for all Azhari secondary grades",
     },
     gradesLabel: { ar: "أولى / تانية / تالتة ثانوي أزهر", en: "1st / 2nd / 3rd Azhari" },
-    imageAlt: { ar: "طلاب الثانوية الأزهرية", en: "Azhari secondary students" },
+    imageAlt: { ar: "الثانوية الأزهرية - أستاذ ميدو", en: "Azhari Secondary - Mr. Mido" },
   },
 ];

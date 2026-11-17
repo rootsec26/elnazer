@@ -1262,3 +1262,70 @@ html[dir="rtl"] body
     background: #ffffff !important;
   }
 }
+
+/* PremiumHero edge fade — dark navy gradient on the text side.
+   Direction-aware: text sits at the inline-start edge in both RTL and LTR. */
+.hero-edge-fade {
+  background: linear-gradient(
+    to left,
+    rgba(11, 31, 75, 0.85) 0%,
+    rgba(11, 31, 75, 0.30) 45%,
+    transparent 78%
+  );
+}
+[dir="ltr"] .hero-edge-fade {
+  background: linear-gradient(
+    to right,
+    rgba(11, 31, 75, 0.85) 0%,
+    rgba(11, 31, 75, 0.30) 45%,
+    transparent 78%
+  );
+}
+
+/* ── FeatureCards: per-card accent hover (reusable via --card-color) ──
+   Hover on desktop, :active on touch. All transitions 0.3s ease. */
+.feature-card {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.feature-card:hover,
+.feature-card:active {
+  background-color: color-mix(in srgb, var(--card-color) 16%, rgba(255, 255, 255, 0.75));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--card-color) 28%, transparent);
+}
+.feature-card:hover .fc-icon-box,
+.feature-card:active .fc-icon-box {
+  transform: scale(1.1) translateY(-2px);
+}
+.feature-card:hover .fc-title,
+.feature-card:active .fc-title {
+  color: var(--card-color);
+}
+.feature-card:hover .fc-sub,
+.feature-card:active .fc-sub {
+  color: #3B4A63;
+}
+.feature-card:hover .fc-arrow,
+.feature-card:active .fc-arrow {
+  background-color: var(--card-color);
+  border-color: transparent;
+}
+.feature-card:hover .fc-arrow-icon,
+.feature-card:active .fc-arrow-icon {
+  color: #ffffff;
+  transform: translateX(-4px);
+}
+.dark .feature-card:hover,
+.dark .feature-card:active {
+  background-color: color-mix(in srgb, var(--card-color) 18%, rgba(255, 255, 255, 0.05));
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.dark .feature-card:hover .fc-sub,
+.dark .feature-card:active .fc-sub {
+  color: #E2E8F0;
+}

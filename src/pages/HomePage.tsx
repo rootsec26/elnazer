@@ -37,6 +37,7 @@ import { SummaryWithRatings } from "../types/database";
 import { normalizeAcademicLevel } from "../constants/academic";
 import { ChooseLevelSection } from "../components/home/ChooseLevelSection";
 import { HeroBackdrop } from "../components/home/HeroBackdrop";
+import { CatchphraseSection } from "../components/home/CatchphraseSection";
 import { HomeAppDownloadBanner } from "../components/HomeAppDownloadBanner";
 import { TeacherBookingBanner } from "../components/TeacherBookingBanner";
 import { useBanRestriction } from "../components/BanAllowlistGuard";
@@ -354,6 +355,9 @@ function HomePage({ onNavigate }: HomePageProps) {
           <FeatureCards />
           <PremiumHero onNavigate={onNavigate} />
         </section>
+
+        {/* ── Catchphrase section — Mr. Mido's famous line ── */}
+        <CatchphraseSection />
 
         {/* ── Teacher booking banner — Biology/Arabic content is coming soon ── */}
         <TeacherBookingBanner onNavigate={onNavigate} />
