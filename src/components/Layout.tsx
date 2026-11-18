@@ -32,14 +32,14 @@ export function Layout({ children }: LayoutProps) {
   }, [isHomePage]);
 
   return (
-    <div className={`min-h-screen ${homeBackground} transition-colors flex flex-col relative overflow-hidden`}>
+    <div className={`min-h-svh ${homeBackground} transition-colors flex flex-col relative overflow-hidden`}>
       {!isHomePage && (
         <>
           <div className={`fixed inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] ${gradient} transition-all duration-1000`} />
           <FloatingDecor mood={mood} particleSpeed={config.particleSpeed} />
         </>
       )}
-      <div className="relative z-10 flex flex-col min-h-screen md:pr-[76px]">
+      <div className="relative z-10 flex flex-col min-h-svh md:pr-[76px]">
         <AppSidebar />
         <GlobalAnnouncementBanner />
         <main className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 flex-grow w-full pb-28">

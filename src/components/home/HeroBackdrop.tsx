@@ -57,7 +57,7 @@ export function HeroBackdrop() {
 
       {/* Dotted patterns on the left & right edges */}
       <div
-        className="absolute inset-y-0 left-0 w-24 opacity-70 [mask-image:linear-gradient(to_right,black,transparent)]"
+        className="absolute inset-y-0 left-0 w-16 sm:w-24 opacity-70 [mask-image:linear-gradient(to_right,black,transparent)]"
         style={{
           backgroundImage:
             "radial-gradient(circle, rgba(59,130,246,0.35) 1.6px, transparent 1.7px)",
@@ -65,7 +65,7 @@ export function HeroBackdrop() {
         }}
       />
       <div
-        className="absolute inset-y-0 right-0 w-24 opacity-70 [mask-image:linear-gradient(to_left,black,transparent)]"
+        className="absolute inset-y-0 right-0 w-16 sm:w-24 opacity-70 [mask-image:linear-gradient(to_left,black,transparent)]"
         style={{
           backgroundImage:
             "radial-gradient(circle, rgba(59,130,246,0.35) 1.6px, transparent 1.7px)",
@@ -74,7 +74,7 @@ export function HeroBackdrop() {
       />
 
       {/* Glossy 3D blue spheres — top-left & bottom-right corners */}
-      <div className="absolute -left-12 -top-12 h-36 w-36 sm:h-44 sm:w-44">
+      <div className="absolute -left-8 -top-8 hidden h-24 w-24 sm:-left-12 sm:-top-12 sm:block sm:h-44 sm:w-44">
         <div
           className="h-full w-full rounded-full"
           style={{
@@ -86,7 +86,7 @@ export function HeroBackdrop() {
         />
         <div className="absolute left-[18%] top-[12%] h-[16%] w-[34%] -rotate-[24deg] rounded-full bg-white/90 blur-[3px]" />
       </div>
-      <div className="absolute -bottom-14 -right-14 h-40 w-40 sm:h-48 sm:w-48">
+      <div className="absolute -bottom-10 -right-10 hidden h-28 w-28 sm:-bottom-14 sm:-right-14 sm:block sm:h-48 sm:w-48">
         <div
           className="h-full w-full rounded-full"
           style={{
