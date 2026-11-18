@@ -233,62 +233,72 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 0.7, ease: 'easeOut' }}
-        className="relative w-full px-4 sm:px-6 lg:px-12 pt-2 pb-4"
+        className="relative w-full px-3 sm:px-6 lg:px-12 pt-2 pb-4"
       >
         {/* ══ HERO — full-width cinematic image with overlaid content ══ */}
-        <div className="relative h-[68vh] min-h-[560px] w-full overflow-hidden rounded-[28px] border border-blue-100 bg-[#0B1530] shadow-[0_24px_60px_rgba(15,23,42,0.14)] sm:h-[78vh] lg:h-[90vh] lg:min-h-[640px] dark:border-white/10 dark:shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
+        <div className="relative flex min-h-[70svh] w-full flex-col overflow-hidden rounded-[28px] border border-blue-100 bg-[#0B1530] shadow-[0_24px_60px_rgba(15,23,42,0.14)] sm:min-h-[76svh] lg:h-[90vh] lg:min-h-[640px] dark:border-white/10 dark:shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
           {/* Hero image — 16:9 cover, face kept clear via object-position */}
           <img
             src="/images/confident-scholar-modern-study.webp"
             alt={isAr ? 'أستاذ ميدو في مكتبة حديثة' : 'Mr. Mido in a modern study'}
             loading="eager"
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover object-[center_30%]"
+            className="absolute inset-0 hidden h-full w-full object-cover object-[center_30%] sm:block"
           />
 
+          {/* Mobile-only photo block — face fully visible, no text over it */}
+          <img
+            src="/images/confident-scholar-modern-study.webp"
+            alt={isAr ? 'أستاذ ميدو في مكتبة حديثة' : 'Mr. Mido in a modern study'}
+            loading="eager"
+            decoding="async"
+            className="relative block h-[320px] w-full object-cover object-[center_top] sm:hidden"
+          />
+          <div className="absolute inset-x-0 top-[288px] h-32 bg-gradient-to-b from-transparent to-[#0B1530] sm:hidden" aria-hidden="true" />
+
           {/* Readability gradients — dark on the text side (start edge) + bottom fade */}
-          <div className="hero-edge-fade absolute inset-0" />
+          <div className="hero-edge-fade absolute inset-0 hidden sm:block" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F4B]/45 via-transparent to-transparent" />
 
           {/* Floating chips — kept off the center of the frame */}
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
             transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute end-[4%] top-[8%] flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+            className="absolute end-[4%] top-[6%] flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
           >
-            <Award className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+            <Award className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-500" aria-hidden="true" />
             A+
           </motion.div>
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, 6, 0] }}
             transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-            className="absolute end-[16%] top-[5%] hidden items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur sm:flex dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+            className="absolute end-[16%] top-[5%] hidden items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur sm:flex dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
           >
-            <FileText className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
+            <FileText className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-red-500" aria-hidden="true" />
             PDF
           </motion.div>
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
             transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
-            className="absolute end-[6%] top-[42%] hidden items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur sm:flex dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+            className="absolute end-[6%] top-[42%] hidden items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur sm:flex dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
           >
-            <CaseSensitive className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+            <CaseSensitive className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-emerald-500" aria-hidden="true" />
             ABC
           </motion.div>
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, 6, 0] }}
             transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-            className="absolute end-[33%] bottom-[7%] flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+            className="absolute end-[4%] top-[270px] flex items-center gap-1.5 sm:top-auto sm:end-[33%] sm:bottom-[7%] rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
           >
-            <Play className="h-3.5 w-3.5 fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" aria-hidden="true" />
+            <Play className="h-3 w-3 sm:h-3.5 sm:w-3.5 fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" aria-hidden="true" />
             {isAr ? 'فيديو' : 'Video'}
           </motion.div>
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
             transition={{ duration: 3.9, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
-            className="absolute end-[5%] bottom-[25%] flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
+            className="absolute end-[5%] bottom-[25%] hidden items-center gap-1.5 sm:flex rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#0B1530]/90 dark:text-blue-300"
           >
-            <Headphones className="h-3.5 w-3.5 text-violet-500" aria-hidden="true" />
+            <Headphones className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-violet-500" aria-hidden="true" />
             {isAr ? 'صوت' : 'Audio'}
           </motion.div>
 
@@ -297,7 +307,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: 'easeOut', delay: 0.15 }}
-            className="absolute inset-y-0 start-0 flex w-full items-center px-5 sm:px-10 lg:w-[58%] lg:px-14"
+            className="relative z-10 flex w-full flex-1 flex-col justify-center px-4 pb-8 pt-1 sm:px-8 sm:py-8 lg:absolute lg:inset-y-0 lg:start-0 lg:w-[58%] lg:px-14 lg:py-0"
           >
             <div className="flex w-full flex-col items-center text-center lg:items-start lg:text-start">
               {/* Logo row: brand mark + divider + Al-Nazir */}
@@ -310,7 +320,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                   <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
                     Al-Nazir
                   </h1>
-                  <p className="-mt-0.5 text-xs font-bold text-[#60A5FA] sm:text-sm">
+                  <p className="-mt-0.5 text-xs font-bold text-sky-300 sm:text-[#60A5FA] sm:text-sm">
                     {isAr ? 'منصة تعلم متميزة' : 'Premium Learning Platform'}
                   </p>
                 </div>
@@ -318,12 +328,12 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
               {/* Big headline */}
               <h2 className="mt-5 leading-[1.15] sm:mt-6">
-                <span className="block text-[2.1rem] font-black tracking-tight text-white sm:text-6xl lg:text-[3.4rem]">
+                <span className="block text-[clamp(1.7rem,8.5vw,2.1rem)] font-black tracking-tight text-white sm:text-5xl md:text-6xl lg:text-[3.4rem]">
                   {isAr ? 'المنصة الشاملة' : 'The All-in-One'}
                 </span>
-                <span className="block text-[2.1rem] font-black tracking-tight text-white sm:text-6xl lg:text-[3.4rem]">
+                <span className="block text-[clamp(1.7rem,8.5vw,2.1rem)] font-black tracking-tight text-white sm:text-5xl md:text-6xl lg:text-[3.4rem]">
                   {isAr ? 'للتعليم' : 'Platform for'}{' '}
-                  <span className="relative inline-block text-[#60A5FA]">
+                  <span className="relative inline-block text-sky-300 sm:text-[#60A5FA]">
                     {isAr ? 'والإبداع' : 'Learning & Creativity'}
                     <svg
                       className="absolute -bottom-2.5 left-0 w-full text-[#60A5FA]"
@@ -359,12 +369,12 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
               </div>
 
               {/* Pill action bar */}
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-y-3 rounded-full border border-white/25 bg-white/10 px-3 py-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.25)] backdrop-blur-md sm:mt-8 sm:px-4 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[0_14px_34px_rgba(0,0,0,0.4)] lg:justify-start">
+              <div className="mt-6 grid grid-cols-2 gap-2 rounded-[24px] border border-white/25 bg-white/10 px-3 py-3 shadow-[0_14px_34px_rgba(0,0,0,0.25)] backdrop-blur-md sm:mt-8 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-y-3 sm:rounded-full sm:px-4 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[0_14px_34px_rgba(0,0,0,0.4)] lg:justify-start">
                 {/* Start now */}
                 <button
                   type="button"
                   onClick={() => _onNavigate?.('subjects')}
-                  className="group/btn flex items-center gap-2.5 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-5 py-2.5 text-white shadow-[0_10px_24px_rgba(37,99,235,0.45)] transition-transform duration-300 hover:scale-[1.03] active:scale-95"
+                  className="group/btn col-span-2 flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-5 py-2.5 text-white shadow-[0_10px_24px_rgba(37,99,235,0.45)] transition-transform duration-300 hover:scale-[1.03] active:scale-95 sm:w-auto"
                 >
                   <span className="text-sm font-extrabold tracking-wide">
                     {isAr ? 'ابدأ الآن' : 'Start Now'}
@@ -377,15 +387,15 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 <span className="mx-1 hidden h-9 w-px bg-white/20 sm:block dark:bg-white/10" />
 
                 {/* Feature 1 */}
-                <div className="flex items-center gap-2.5 px-2 sm:px-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-[#93C5FD]">
-                    <Rocket className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                <div className="flex items-center justify-center gap-2 px-1 sm:justify-start sm:gap-2.5 sm:px-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-[#93C5FD] sm:h-9 sm:w-9 sm:rounded-xl">
+                    <Rocket className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
                   </span>
                   <span className="text-end leading-tight">
-                    <span className="block text-[13px] font-extrabold text-white">
+                    <span className="block text-[11px] font-extrabold text-white sm:text-[13px]">
                       {isAr ? 'بيئة تعليمية متطورة' : 'Advanced learning environment'}
                     </span>
-                    <span className="block text-[11px] font-semibold text-white/65">
+                    <span className="block text-[10px] font-semibold text-white/65 sm:text-[11px]">
                       {isAr ? 'سهلة الاستخدام' : 'Easy to use'}
                     </span>
                   </span>
@@ -394,15 +404,15 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 <span className="mx-1 hidden h-9 w-px bg-white/20 sm:block dark:bg-white/10" />
 
                 {/* Feature 2 */}
-                <div className="flex items-center gap-2.5 px-2 sm:px-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-[#93C5FD]">
-                    <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                <div className="flex items-center justify-center gap-2 px-1 sm:justify-start sm:gap-2.5 sm:px-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-[#93C5FD] sm:h-9 sm:w-9 sm:rounded-xl">
+                    <ShieldCheck className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
                   </span>
                   <span className="text-end leading-tight">
-                    <span className="block text-[13px] font-extrabold text-white">
+                    <span className="block text-[11px] font-extrabold text-white sm:text-[13px]">
                       {isAr ? 'محتوى حصري' : 'Exclusive content'}
                     </span>
-                    <span className="block text-[11px] font-semibold text-white/65">
+                    <span className="block text-[10px] font-semibold text-white/65 sm:text-[11px]">
                       {isAr ? 'أحدث التقنيات' : 'Latest technologies'}
                     </span>
                   </span>

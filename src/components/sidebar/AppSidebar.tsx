@@ -168,6 +168,10 @@ export function AppSidebar() {
   const themeIcon = resolvedTheme === "dark" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />;
   const themeLabel = language === "ar" ? "المظهر" : "Theme";
 
+  // Bottom nav shows the first few primary destinations; everything else
+  // stays reachable through the "More" button which opens the drawer below.
+  const bottomNavItems = mainItems.slice(0, 4);
+
   const renderNavItem = (item: NavEntry, collapsed: boolean, key: string, onClose?: () => void) => (
     <SidebarItem
       key={key}
@@ -320,23 +324,45 @@ export function AppSidebar() {
 
   return (
     <>
-      {/* ── Mobile top bar (< md) ── */}
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-slate-200/70 bg-[#F5F8FF]/95 px-4 backdrop-blur dark:border-white/10 dark:bg-[#0B1530]/95 md:hidden">
-        <Link to="/" className="flex items-center gap-2" aria-label={t("brandName")}>
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-white">
-            <Logo size={28} alt={t("brandName")} />
-          </span>
-          <span className="text-base font-bold text-blue-900 dark:text-blue-200">{t("brandName")}</span>
-        </Link>
+      {/* ── Mobile bottom navigation (< md) — primary items + "More" drawer ── */}
+      <nav
+        dir={dir}
+        aria-label={language === "ar" ? "التنقل السفلي" : "Bottom navigation"}
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-200/70 bg-[#F5F8FF]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-white/10 dark:bg-[#0B1530]/95 md:hidden"
+      >
+        {bottomNavItems.map((item) => {
+          const active = item.to ? isActive(item.to) : false;
+          return (
+            <Link
+              key={item.to ?? item.label}
+              to={item.to!}
+              aria-label={item.label}
+              className={`flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500/60 ${
+                active
+                  ? "text-amber-700 dark:text-amber-300"
+                  : "text-slate-500 dark:text-slate-400"
+              }`}
+            >
+              {item.icon}
+              <span className="max-w-full truncate">{item.label}</span>
+            </Link>
+          );
+        })}
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          aria-label={t("aria.navMenu")}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/70 text-slate-600 transition-colors hover:bg-blue-50/60 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-blue-500/10 dark:hover:text-blue-300"
+          aria-label={language === "ar" ? "المزيد" : "More"}
+          aria-expanded={mobileOpen}
+          className={`flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500/60 ${
+            mobileOpen
+              ? "text-amber-700 dark:text-amber-300"
+              : "text-slate-500 dark:text-slate-400"
+          }`}
         >
           <Menu className="h-5 w-5" />
+          <span>{language === "ar" ? "المزيد" : "More"}</span>
         </button>
-      </div>
+      </nav>
 
       {/* ── Desktop icon rail (md+) — fixed right, expands on hover/focus ── */}
       <aside
