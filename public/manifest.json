@@ -10,7 +10,7 @@
   "lang": "ar",
   "theme_color": "#306699",
   "background_color": "#FAF8F5",
-  "orientation": "portrait",
+  "orientation": "any",
   "categories": [
     "education",
     "productivity"

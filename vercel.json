@@ -37,7 +37,7 @@
                 },
                 {
                     "key": "Permissions-Policy",
-                        "value": "geolocation=(), microphone=(self), camera=(self), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=(), interest-cohort=()"
+                    "value": "geolocation=(), microphone=(self), camera=(self), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=(), interest-cohort=()"
                 },
                 {
                     "key": "Strict-Transport-Security",
@@ -71,6 +71,23 @@
                 {
                     "key": "Cache-Control",
                     "value": "no-cache, must-revalidate"
+                }
+            ]
+        },
+        {
+            "source": "/downloads/(.*\\.exe)",
+            "headers": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/octet-stream"
+                },
+                {
+                    "key": "Content-Disposition",
+                    "value": "attachment; filename=\"al-nazir-setup.exe\""
+                },
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=0, must-revalidate"
                 }
             ]
         },

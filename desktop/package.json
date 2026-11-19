@@ -1,0 +1,60 @@
+{
+  "name": "al-nazir-desktop",
+  "version": "1.0.0",
+  "description": "Al-Nazir Windows desktop app",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "electron .",
+    "build": "electron-builder --win nsis --x64",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.alnazir.desktop",
+    "productName": "Al-Nazir",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "offline.html",
+      "assets/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "al-nazir-setup.exe",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Al-Nazir"
+    },
+    "protocols": [
+      {
+        "name": "Al-Nazir Auth",
+        "schemes": [
+          "al-nazir"
+        ]
+      }
+    ]
+  },
+  "author": "Al-Nazir"
+}

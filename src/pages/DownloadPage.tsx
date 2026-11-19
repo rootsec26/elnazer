@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Download,
   Home,
+  Monitor,
   Plus,
   Share2,
   Smartphone,
@@ -14,6 +15,9 @@ import { PwaInstallButton } from "../components/PwaInstallButton";
 import { HeroBackdrop } from "../components/home/HeroBackdrop";
 
 const APK_URL = "/downloads/al-nazir.apk";
+const EXE_URL =
+  "https://github.com/rootsec26/elnazer/releases/latest/download/al-nazir-setup.exe";
+const EXE_FALLBACK_SIZE = "81.9 MB";
 const APP_VERSION = "1.0.0";
 
 function formatBytes(bytes: number) {
@@ -31,6 +35,14 @@ const androidSteps = [
   "سجّل الدخول بحساب Google من داخل التطبيق.",
 ];
 
+const windowsSteps = [
+  "اضغط زر التحميل وانتظر انتهاء تنزيل الملف.",
+  "شغّل الملف al-nazir-setup.exe.",
+  'لو ظهرت شاشة "Windows protected your PC" اضغط "More info" ثم "Run anyway".',
+  "افتح التطبيق من سطح المكتب أو قائمة Start.",
+  "سجّل الدخول بحساب Google؛ هيفتح المتصفح وبعد الموافقة هيرجعك للتطبيق تلقائياً.",
+];
+
 const iphoneSteps = [
   "افتح الموقع في Safari (مش Chrome).",
   "اضغط زر المشاركة Share من أسفل Safari.",
@@ -41,6 +53,16 @@ const iphoneSteps = [
 export default function DownloadPage() {
   const [apkSize, setApkSize] = useState<string | null>(null);
   const [apkBytes, setApkBytes] = useState<number | null>(null);
+  const [exeSize, setExeSize] = useState<string | null>(null);
+  const [exeBytes, setExeBytes] = useState<number | null>(null);
+  const [detectedOS, setDetectedOS] = useState<"windows" | "android" | "ios" | "other">("other");
+
+  useEffect(() => {
+    const ua = navigator.userAgent.toLowerCase();
+    if (ua.includes("windows")) setDetectedOS("windows");
+    else if (ua.includes("android")) setDetectedOS("android");
+    else if (ua.includes("iphone") || ua.includes("ipad")) setDetectedOS("ios");
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -58,7 +80,27 @@ export default function DownloadPage() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    fetch(EXE_URL, { method: "HEAD", cache: "no-store" })
+      .then((response) => {
+        const length = response.headers.get("content-length");
+        if (!active || !length) return;
+        const bytes = Number(length);
+        setExeBytes(bytes);
+        setExeSize(formatBytes(bytes));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const isPlaceholder = apkBytes !== null && apkBytes < 1024 * 1024;
+  const isExePlaceholder = exeBytes !== null && exeBytes < 1024 * 1024;
+
+  const isWindows = detectedOS === "windows";
+  const isAndroid = detectedOS === "android";
 
   return (
     <div dir="rtl" lang="ar" className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#F5F8FF] to-white text-[#0B1F4B] dark:from-[#0B1530] dark:to-[#050B1A] dark:text-[#F1F5FF]">
@@ -83,78 +125,164 @@ export default function DownloadPage() {
         </header>
 
         <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
-          <section className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            <div>
-              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 text-sm font-bold text-[#2563EB] dark:border-blue-400/30 dark:bg-blue-500/10 dark:text-blue-300">
-                <Smartphone className="h-4 w-4" />
-                نسخة أندرويد الرسمية
-              </p>
-              <h1 className="text-4xl font-black leading-tight text-[#0B1F4B] dark:text-[#F1F5FF] sm:text-5xl">
-                حمّل تطبيق الناظر على <span className="text-[#2563EB] dark:text-[#60A5FA]">موبايلك</span>
-              </h1>
-              <p className="mt-4 max-w-2xl text-lg leading-8 text-[#6B7A99] dark:text-[#9AA8C7]">
-                تطبيق TWA خفيف يفتح نفس المنصة داخل أندرويد، وتسجيل الدخول بحساب
-                Google يتم داخل التطبيق ويرجع لك تلقائياً بعد الانتهاء.
-              </p>
+          <section className="text-center">
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 text-sm font-bold text-[#2563EB] dark:border-blue-400/30 dark:bg-blue-500/10 dark:text-blue-300">
+              <Smartphone className="h-4 w-4" />
+              {isWindows ? "نسخة ويندوز الرسمية" : isAndroid ? "نسخة أندرويد الرسمية" : "حمّل تطبيق الناظر"}
+            </p>
+            <h1 className="text-4xl font-black leading-tight text-[#0B1F4B] dark:text-[#F1F5FF] sm:text-5xl">
+              {isWindows ? (
+                <>حمّل تطبيق الناظر على <span className="text-[#2563EB] dark:text-[#60A5FA]">ويندوز</span></>
+              ) : isAndroid ? (
+                <>حمّل تطبيق الناظر على <span className="text-[#2563EB] dark:text-[#60A5FA]">موبايلك</span></>
+              ) : (
+                <>حمّل تطبيق الناظر على <span className="text-[#2563EB] dark:text-[#60A5FA]">موبايلك أو ويندوز</span></>
+              )}
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-[#6B7A99] dark:text-[#9AA8C7]">
+              {isWindows
+                ? "تطبيق Electron أصلي يفتح نفس المنصة داخل ويندوز، وتسجيل الدخول بحساب Google يتم في المتصفح ويرجع لك تلقائياً بعد الانتهاء."
+                : isAndroid
+                  ? "تطبيق TWA خفيف يفتح نفس المنصة داخل أندرويد، وتسجيل الدخول بحساب Google يتم داخل التطبيق ويرجع لك تلقائياً بعد الانتهاء."
+                  : "حمّل النسخة المناسبة لجهازك: تطبيق TWA لأندرويد أو تطبيق Electron لويندوز. تسجيل الدخول بحساب Google يتم في المتصفح ويرجع لك تلقائياً."}
+            </p>
+          </section>
 
-              <div className="mt-8 rounded-[24px] border border-blue-100 bg-white/75 p-5 shadow-[0_14px_34px_rgba(37,99,235,0.10)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(37,99,235,0.16)] dark:border-white/10 dark:bg-white/[0.05] dark:shadow-[0_14px_34px_rgba(0,0,0,0.35)] dark:hover:shadow-[0_20px_44px_rgba(37,99,235,0.25)]">
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                  <img
-                    src="/images/al-nazir-logo.png"
-                    alt="Al-Nazir"
-                    className="h-24 w-24 rounded-3xl bg-white dark:bg-[#0B1530] object-contain p-2 shadow-[0_10px_24px_rgba(37,99,235,0.15)] ring-1 ring-blue-100 dark:ring-blue-400/25"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-2xl font-black text-[#0B1F4B] dark:text-[#F1F5FF]">Al-Nazir | منصة الناظر</h2>
-                    <div className="mt-2 flex flex-wrap gap-2 text-sm font-bold">
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-[#0B1F4B] ring-1 ring-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-400/25">
-                        الإصدار {APP_VERSION}
+          <section className="mt-10 grid gap-8 lg:grid-cols-2">
+            {/* Windows Card */}
+            <div className={`rounded-[24px] border bg-white/75 p-6 shadow-[0_14px_34px_rgba(37,99,235,0.10)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 dark:bg-white/[0.05] ${isWindows ? "border-blue-300 ring-2 ring-blue-400/50 dark:border-blue-400/50 dark:ring-blue-400/30" : "border-blue-100 dark:border-white/10"}`}>
+              <div className="mb-4 flex items-center gap-3">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 ring-1 ring-blue-100 dark:from-blue-500/15 dark:to-indigo-500/10 dark:ring-blue-400/25 ${isWindows ? "ring-2 ring-blue-400/50" : ""}`}>
+                  <Monitor className="h-6 w-6 text-[#2563EB] dark:text-[#60A5FA]" />
+                </span>
+                <div>
+                  <h2 className="text-xl font-black text-[#0B1F4B] dark:text-[#F1F5FF]">ويندوز</h2>
+                  <p className="text-sm text-[#6B7A99] dark:text-[#9AA8C7]">تطبيق Electron أصلي لجهاز الكمبيوتر</p>
+                </div>
+                {isWindows && (
+                  <span className="mr-auto rounded-full bg-blue-500 px-3 py-1 text-xs font-black text-white">مناسب لجهازك</span>
+                )}
+              </div>
+              <div className="flex items-center gap-4 mb-4">
+                <img
+                  src="/images/al-nazir-logo.png"
+                  alt="Al-Nazir"
+                  className="h-16 w-16 rounded-2xl bg-white dark:bg-[#0B1530] object-contain p-2 shadow-[0_8px_18px_rgba(37,99,235,0.15)] ring-1 ring-blue-100 dark:ring-blue-400/25"
+                />
+                <div>
+                  <h3 className="text-lg font-black text-[#0B1F4B] dark:text-[#F1F5FF]">Al-Nazir | منصة الناظر</h3>
+                  <div className="mt-1 flex flex-wrap gap-2 text-xs font-bold">
+                    <span className="rounded-full bg-blue-50 px-2 py-1 text-[#0B1F4B] ring-1 ring-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-400/25">
+                      الإصدار {APP_VERSION}
+                    </span>
+                    <span className="rounded-full bg-blue-50 px-2 py-1 text-[#0B1F4B] ring-1 ring-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-400/25">
+                      الحجم {exeSize ?? EXE_FALLBACK_SIZE}
+                    </span>
+                    {isExePlaceholder && (
+                      <span className="rounded-full bg-blue-100 px-2 py-1 text-[#1D4ED8] ring-1 ring-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:ring-blue-400/30">
+                        ملف تجريبي
                       </span>
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-[#0B1F4B] ring-1 ring-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-400/25">
-                        الحجم {apkSize ?? "..."}
-                      </span>
-                      {isPlaceholder && (
-                        <span className="rounded-full bg-blue-100 px-3 py-1 text-[#1D4ED8] ring-1 ring-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:ring-blue-400/30">
-                          ملف تجريبي
-                        </span>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </div>
-
-                <a
-                  href={APK_URL}
-                  download="al-nazir.apk"
-                  className="group/btn mt-6 inline-flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-6 py-4 text-lg font-black text-white shadow-[0_12px_28px_rgba(37,99,235,0.45)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_38px_rgba(37,99,235,0.55)] dark:shadow-[0_12px_28px_rgba(37,99,235,0.25)] dark:hover:shadow-[0_18px_38px_rgba(37,99,235,0.35)] active:scale-95"
-                >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white dark:bg-[#0B1530] shadow-inner">
-                    <Download className="h-5 w-5 text-[#2563EB] dark:text-[#60A5FA] transition-transform duration-300 group-hover/btn:-translate-y-0.5" />
-                  </span>
-                  حمّل التطبيق للأندرويد
-                </a>
-                <p className="mt-3 text-center text-xs text-[#6B7A99] dark:text-[#9AA8C7]">
-                  {isPlaceholder
-                    ? "الملف الحالي placeholder وسيتم استبداله بإصدار APK النهائي."
-                    : "سيتم تنزيل al-nazir.apk مباشرة من الموقع."}
-                </p>
               </div>
-            </div>
-
-            <div className="rounded-[24px] border border-blue-100 bg-white/75 p-6 shadow-[0_14px_34px_rgba(37,99,235,0.10)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(37,99,235,0.16)] dark:border-white/10 dark:bg-white/[0.05] dark:shadow-[0_14px_34px_rgba(0,0,0,0.35)] dark:hover:shadow-[0_20px_44px_rgba(37,99,235,0.25)]">
-              <h2 className="text-2xl font-black text-[#0B1F4B] dark:text-[#F1F5FF]">خطوات التثبيت على أندرويد</h2>
-              <ol className="mt-5 space-y-4">
-                {androidSteps.map((step, index) => (
-                  <li key={step} className="flex gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] text-sm font-black text-white shadow-[0_6px_14px_rgba(37,99,235,0.35)]">
+              <a
+                href={EXE_URL}
+                download="al-nazir-setup.exe"
+                className="group/btn mt-4 inline-flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-6 py-4 text-lg font-black text-white shadow-[0_12px_28px_rgba(37,99,235,0.45)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_38px_rgba(37,99,235,0.55)] dark:shadow-[0_12px_28px_rgba(37,99,235,0.25)] dark:hover:shadow-[0_18px_38px_rgba(37,99,235,0.35)] active:scale-95"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white dark:bg-[#0B1530] shadow-inner">
+                  <Download className="h-5 w-5 text-[#2563EB] dark:text-[#60A5FA] transition-transform duration-300 group-hover/btn:-translate-y-0.5" />
+                </span>
+                حمّل التطبيق لويندوز
+              </a>
+              <p className="mt-3 text-center text-xs text-[#6B7A99] dark:text-[#9AA8C7]">
+                سيتم تنزيل al-nazir-setup.exe مباشرة من GitHub Releases.
+              </p>
+              <ol className="mt-5 space-y-2">
+                {windowsSteps.map((step, index) => (
+                  <li key={step} className="flex gap-2 text-sm leading-6 text-[#3D4A6B] dark:text-[#C4CFE4]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] text-xs font-black text-white">
                       {index + 1}
                     </span>
-                    <p className="pt-1 text-sm leading-6 text-[#3D4A6B] dark:text-[#C4CFE4]">{step}</p>
+                    <span className="pt-0.5">{step}</span>
                   </li>
                 ))}
               </ol>
+              <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 p-3 text-xs leading-5 text-[#1D4ED8] dark:border-blue-400/30 dark:bg-blue-500/10 dark:text-blue-300">
+                <div className="mb-1 flex items-center gap-2 font-black">
+                  <AlertTriangle className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]" />
+                  ملاحظة مهمة
+                </div>
+                التطبيق مش موقّع بشهادة Code Signing، لذلك ممكن يظهر تحذير SmartScreen.
+                اضغط «More info» ثم «Run anyway» بعد التأكد إنك حمّلت الملف من هذا الموقع.
+              </div>
+            </div>
 
-              <div className="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-[#1D4ED8] dark:border-blue-400/30 dark:bg-blue-500/10 dark:text-blue-300">
-                <div className="mb-2 flex items-center gap-2 font-black">
+            {/* Android Card */}
+            <div className={`rounded-[24px] border bg-white/75 p-6 shadow-[0_14px_34px_rgba(37,99,235,0.10)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 dark:bg-white/[0.05] ${isAndroid ? "border-blue-300 ring-2 ring-blue-400/50 dark:border-blue-400/50 dark:ring-blue-400/30" : "border-blue-100 dark:border-white/10"}`}>
+              <div className="mb-4 flex items-center gap-3">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 ring-1 ring-blue-100 dark:from-blue-500/15 dark:to-indigo-500/10 dark:ring-blue-400/25 ${isAndroid ? "ring-2 ring-blue-400/50" : ""}`}>
+                  <Smartphone className="h-6 w-6 text-[#2563EB] dark:text-[#60A5FA]" />
+                </span>
+                <div>
+                  <h2 className="text-xl font-black text-[#0B1F4B] dark:text-[#F1F5FF]">أندرويد</h2>
+                  <p className="text-sm text-[#6B7A99] dark:text-[#9AA8C7]">تطبيق TWA خفيف للموبايل</p>
+                </div>
+                {isAndroid && (
+                  <span className="mr-auto rounded-full bg-blue-500 px-3 py-1 text-xs font-black text-white">مناسب لجهازك</span>
+                )}
+              </div>
+              <div className="flex items-center gap-4 mb-4">
+                <img
+                  src="/images/al-nazir-logo.png"
+                  alt="Al-Nazir"
+                  className="h-16 w-16 rounded-2xl bg-white dark:bg-[#0B1530] object-contain p-2 shadow-[0_8px_18px_rgba(37,99,235,0.15)] ring-1 ring-blue-100 dark:ring-blue-400/25"
+                />
+                <div>
+                  <h3 className="text-lg font-black text-[#0B1F4B] dark:text-[#F1F5FF]">Al-Nazir | منصة الناظر</h3>
+                  <div className="mt-1 flex flex-wrap gap-2 text-xs font-bold">
+                    <span className="rounded-full bg-blue-50 px-2 py-1 text-[#0B1F4B] ring-1 ring-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-400/25">
+                      الإصدار {APP_VERSION}
+                    </span>
+                    <span className="rounded-full bg-blue-50 px-2 py-1 text-[#0B1F4B] ring-1 ring-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-400/25">
+                      الحجم {apkSize ?? "..."}
+                    </span>
+                    {isPlaceholder && (
+                      <span className="rounded-full bg-blue-100 px-2 py-1 text-[#1D4ED8] ring-1 ring-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:ring-blue-400/30">
+                        ملف تجريبي
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <a
+                href={APK_URL}
+                download="al-nazir.apk"
+                className="group/btn mt-4 inline-flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-6 py-4 text-lg font-black text-white shadow-[0_12px_28px_rgba(37,99,235,0.45)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_38px_rgba(37,99,235,0.55)] dark:shadow-[0_12px_28px_rgba(37,99,235,0.25)] dark:hover:shadow-[0_18px_38px_rgba(37,99,235,0.35)] active:scale-95"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white dark:bg-[#0B1530] shadow-inner">
+                  <Download className="h-5 w-5 text-[#2563EB] dark:text-[#60A5FA] transition-transform duration-300 group-hover/btn:-translate-y-0.5" />
+                </span>
+                حمّل التطبيق للأندرويد
+              </a>
+              <p className="mt-3 text-center text-xs text-[#6B7A99] dark:text-[#9AA8C7]">
+                {isPlaceholder
+                  ? "الملف الحالي placeholder وسيتم استبداله بإصدار APK النهائي."
+                  : "سيتم تنزيل al-nazir.apk مباشرة من الموقع."}
+              </p>
+              <ol className="mt-5 space-y-2">
+                {androidSteps.map((step, index) => (
+                  <li key={step} className="flex gap-2 text-sm leading-6 text-[#3D4A6B] dark:text-[#C4CFE4]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] text-xs font-black text-white">
+                      {index + 1}
+                    </span>
+                    <span className="pt-0.5">{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 p-3 text-xs leading-5 text-[#1D4ED8] dark:border-blue-400/30 dark:bg-blue-500/10 dark:text-blue-300">
+                <div className="mb-1 flex items-center gap-2 font-black">
                   <AlertTriangle className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]" />
                   ملاحظة مهمة
                 </div>
