@@ -15,8 +15,7 @@ import { PwaInstallButton } from "../components/PwaInstallButton";
 import { HeroBackdrop } from "../components/home/HeroBackdrop";
 
 const APK_URL = "/downloads/al-nazir.apk";
-const EXE_URL =
-  "https://github.com/rootsec26/elnazer/releases/latest/download/al-nazir-setup.exe";
+const EXE_URL = "/downloads/al-nazir-setup.exe";
 const EXE_FALLBACK_SIZE = "81.9 MB";
 const APP_VERSION = "1.0.0";
 
@@ -197,7 +196,7 @@ export default function DownloadPage() {
                 حمّل التطبيق لويندوز
               </a>
               <p className="mt-3 text-center text-xs text-[#6B7A99] dark:text-[#9AA8C7]">
-                سيتم تنزيل al-nazir-setup.exe مباشرة من GitHub Releases.
+                سيتم تنزيل al-nazir-setup.exe مباشرة من الموقع.
               </p>
               <ol className="mt-5 space-y-2">
                 {windowsSteps.map((step, index) => (
