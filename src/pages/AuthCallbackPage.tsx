@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -12,6 +12,36 @@ const FAIL_SAFE_TIMEOUT_MS = 2500;
 const VALIDATION_TIMEOUT_MS = 8000;
 
 const AUTH_MODE_KEY = "auth_mode";
+// Set by /auth/desktop when the Windows app initiates sign-in in the system
+// browser. Holds the app's PKCE challenge + state for the final handoff.
+const DESKTOP_AUTH_KEY = "desktop_auth";
+const CHALLENGE_RE = /^[A-Za-z0-9_-]{43}$/;
+
+interface DesktopAuthPending {
+  challenge: string;
+  state: string;
+}
+
+function readDesktopAuthPending(): DesktopAuthPending | null {
+  try {
+    const raw = sessionStorage.getItem(DESKTOP_AUTH_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed.challenge === "string" &&
+      CHALLENGE_RE.test(parsed.challenge) &&
+      typeof parsed.state === "string" &&
+      parsed.state.length > 0 &&
+      parsed.state.length <= 256
+    ) {
+      return { challenge: parsed.challenge, state: parsed.state };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export default function AuthCallbackPage() {
   const { language, dir } = useLanguage();
@@ -22,6 +52,56 @@ export default function AuthCallbackPage() {
   );
   const completedRef = useRef(false);
   const sessionHandledRef = useRef(false);
+  // Windows desktop handoff state — set when the `desktop_auth` flag was
+  // stashed by /auth/desktop. desktopLink holds the al-nazir:// URL so the
+  // fallback "open app" button works even if the auto-redirect is blocked.
+  const [desktopLink, setDesktopLink] = useState<string | null>(null);
+  const [desktopError, setDesktopError] = useState<string | null>(null);
+  const [desktopBusy, setDesktopBusy] = useState(false);
+  const desktopPendingRef = useRef<DesktopAuthPending | null>(null);
+  const desktopSessionRef = useRef<Session | null>(null);
+
+  // Mint a one-time code server-side and bounce to al-nazir://auth?code=..
+  const completeDesktopSignIn = useCallback(
+    async (session: Session, pending: DesktopAuthPending) => {
+      desktopPendingRef.current = pending;
+      desktopSessionRef.current = session;
+      setDesktopBusy(true);
+      setDesktopError(null);
+      setStatus(
+        language === "ar"
+          ? "بنربط جلستك بتطبيق الناظر..."
+          : "Linking your session to the Al-Nazir app..."
+      );
+      try {
+        const res = await fetch("/api/auth/desktop/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ challenge: pending.challenge, session }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.code) {
+          throw new Error(data?.error || "complete_failed");
+        }
+        const deepLink = `al-nazir://auth?code=${encodeURIComponent(
+          data.code
+        )}&state=${encodeURIComponent(pending.state)}`;
+        setDesktopLink(deepLink);
+        setDesktopBusy(false);
+        // Hand off to the OS protocol handler. If the app isn't installed or
+        // the browser blocks the redirect, the fallback UI below takes over.
+        window.location.href = deepLink;
+      } catch {
+        setDesktopBusy(false);
+        setDesktopError(
+          language === "ar"
+            ? "تعذّر إكمال تسجيل الدخول في التطبيق. تأكد إن التطبيق مثبّت ومفتوح، ثم حاول مرة أخرى."
+            : "Could not finish signing in to the app. Make sure the app is installed and try again."
+        );
+      }
+    },
+    [language]
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -51,6 +131,7 @@ export default function AuthCallbackPage() {
     const clearAuthMode = () => {
       try {
         sessionStorage.removeItem(AUTH_MODE_KEY);
+        sessionStorage.removeItem(DESKTOP_AUTH_KEY);
       } catch {
         // best-effort
       }
@@ -252,7 +333,14 @@ export default function AuthCallbackPage() {
         }
       }
 
+      // Windows desktop handoff: if /auth/desktop stashed a pending PKCE
+      // challenge, hand the verified session to the app instead of going home.
+      const desktopPending = readDesktopAuthPending();
       clearAuthMode();
+      if (desktopPending) {
+        await completeDesktopSignIn(session, desktopPending);
+        return;
+      }
       goHome();
     };
 
@@ -291,7 +379,70 @@ export default function AuthCallbackPage() {
       if (failSafeTimer) clearTimeout(failSafeTimer);
       if (authSubscription) authSubscription.unsubscribe();
     };
-  }, [language]);
+  }, [language, completeDesktopSignIn]);
+
+  const retryDesktop = () => {
+    if (desktopSessionRef.current && desktopPendingRef.current) {
+      completeDesktopSignIn(desktopSessionRef.current, desktopPendingRef.current);
+    }
+  };
+
+  // Desktop handoff UI: shown while minting the one-time code, after the
+  // al-nazir:// redirect fires (fallback button), or on failure (retry).
+  if (desktopLink || desktopError || desktopBusy) {
+    return (
+      <div
+        dir={dir}
+        className="bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 dark:from-[#1d1815] dark:via-[#171310] dark:to-[#14100c] min-h-[calc(100vh-80px)] flex items-center justify-center p-4"
+      >
+        <div className="bg-card/90 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-xl dark:shadow-none rounded-3xl p-8 max-w-sm w-full text-center flex flex-col items-center gap-4">
+          {desktopBusy ? (
+            <>
+              <div className="h-12 w-12 animate-spin rounded-full border-4 border-amber-500 border-t-transparent" />
+              <p className="text-lg font-semibold text-amber-900 dark:text-amber-300">{status}</p>
+            </>
+          ) : desktopError ? (
+            <>
+              <p className="text-lg font-semibold text-red-700 dark:text-red-300">
+                {language === "ar" ? "حصلت مشكلة" : "Something went wrong"}
+              </p>
+              <p className="text-sm text-amber-700/80 dark:text-amber-400/80">{desktopError}</p>
+              <button
+                onClick={retryDesktop}
+                className="mt-2 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-6 py-2.5 text-sm font-black text-white shadow-[0_8px_20px_rgba(37,99,235,0.4)] transition-transform hover:scale-[1.03] active:scale-95"
+              >
+                {language === "ar" ? "إعادة المحاولة" : "Retry"}
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-lg font-semibold text-amber-900 dark:text-amber-300">
+                {language === "ar"
+                  ? "تم تسجيل الدخول بنجاح!"
+                  : "Signed in successfully!"}
+              </p>
+              <p className="text-sm text-amber-700/80 dark:text-amber-400/80">
+                {language === "ar"
+                  ? "لو التطبيق مفتوح المفروض يكون اتسجل دخولك تلقائياً. لو لسه، اضغط الزر ده:"
+                  : "If the app is open you should already be signed in. Otherwise, tap the button below:"}
+              </p>
+              <a
+                href={desktopLink || "#"}
+                className="mt-2 inline-flex items-center justify-center rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-6 py-2.5 text-sm font-black text-white shadow-[0_8px_20px_rgba(37,99,235,0.4)] transition-transform hover:scale-[1.03] active:scale-95"
+              >
+                {language === "ar" ? "فتح تطبيق الناظر" : "Open Al-Nazir app"}
+              </a>
+              <p className="text-xs text-amber-700/60 dark:text-amber-400/60">
+                {language === "ar"
+                  ? "تقدر تقفل التبويب ده بعد ما التطبيق يفتح."
+                  : "You can close this tab once the app opens."}
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

@@ -44,6 +44,7 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const SignUpPage = lazy(() => import("./pages/SignUpPage"));
 const AuthCallbackPage = lazy(() => import("./pages/AuthCallbackPage"));
+const DesktopAuthPage = lazy(() => import("./pages/DesktopAuthPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const NoInternetPage = lazy(() => import("./pages/NoInternetPage"));
 const DownloadPage = lazy(() => import("./pages/DownloadPage"));
@@ -245,7 +246,7 @@ function AppContent() {
     if (urlParams.has('code') || urlParams.has('access_token')) {
       // Only clean up if we're NOT on a callback page (those handle their own flow)
       const pathname = window.location.pathname;
-      if (!pathname.startsWith('/auth/callback') && !pathname.startsWith('/auth/v1/callback')) {
+      if (!pathname.startsWith('/auth/callback') && !pathname.startsWith('/auth/v1/callback') && !pathname.startsWith('/auth/desktop')) {
         navigate('/', { replace: true });
       }
     }
@@ -503,6 +504,7 @@ function AppContent() {
             />
             <Route path="/auth/callback" element={<AuthCallbackPage />} />
             <Route path="/auth/v1/callback" element={<AuthCallbackPage />} />
+            <Route path="/auth/desktop" element={<DesktopAuthPage />} />
             <Route
               path="/reset-password"
               element={

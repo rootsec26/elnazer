@@ -18,6 +18,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "vitest run",
     "build:analyze": "vite build --mode analyze",
+    "build:desktop": "node scripts/build-desktop.mjs",
     "preview:build": "npm run build && npm run preview"
   },
   "dependencies": {
@@ -59,6 +60,7 @@
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.18",
     "dotenv": "^17.2.3",
+    "esbuild": "0.21.5",
     "eslint": "^9.9.1",
     "eslint-plugin-react-hooks": "^5.1.0-rc.0",
     "eslint-plugin-react-refresh": "^0.4.11",

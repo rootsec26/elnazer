@@ -819,6 +819,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signInWithGoogle = async (mode?: "signin" | "signup") => {
+    const desktopBridge = (window as any).alNazirDesktop;
+    if (desktopBridge?.startAuth) {
+      const authMode: "signin" | "signup" = mode === "signin" ? "signin" : "signup";
+      try {
+        sessionStorage.setItem("auth_mode", authMode);
+      } catch {}
+      await desktopBridge.startAuth();
+      return;
+    }
     // Redirect to the dedicated callback page (handles PKCE code exchange).
     const authMode: "signin" | "signup" = mode === "signin" ? "signin" : "signup";
 
@@ -829,6 +838,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // lands in a fresh tab/context.
     const redirectUrl = new URL(`${window.location.origin}/auth/v1/callback`);
     redirectUrl.searchParams.set("auth_mode", authMode);
+    if (new URLSearchParams(window.location.search).has("desktop") || sessionStorage.getItem("desktop_auth")) {
+      redirectUrl.searchParams.set("desktop", "1");
+    }
     try {
       sessionStorage.setItem("auth_mode", authMode);
     } catch {

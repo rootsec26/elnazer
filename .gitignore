@@ -12,6 +12,14 @@ build/
 out/
 *.tsbuildinfo
 
+# Electron desktop app build output
+desktop/release/
+desktop/dist/
+desktop/node_modules/
+
+# Large installer binaries — host on GitHub Releases / storage instead
+public/downloads/*.exe
+
 # Environment variables
 .env
 .env.local

@@ -24,6 +24,8 @@ const ROUTES = {
   "/api/recaptcha/verify": "api/recaptcha/verify.ts",
   "/api/captcha/check": "api/captcha/check.ts",
   "/api/signup": "api/signup.ts",
+  "/api/auth/desktop/complete": "api/auth/desktop/complete.ts",
+  "/api/auth/desktop/exchange": "api/auth/desktop/exchange.ts",
 };
 
 mkdirSync(outDir, { recursive: true });
