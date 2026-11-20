@@ -14,6 +14,7 @@ interface AddQuizFormProps {
 interface QuizOption {
   id: string;
   title: string;
+  image_url?: string | null;
 }
 
 export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: AddQuizFormProps) {
@@ -30,7 +31,7 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
       try {
         let query = supabase
           .from("quizzes")
-          .select("id, title")
+          .select("id, title, image_url")
           .order("created_at", { ascending: false });
 
         // In course mode, only show quizzes not yet assigned to a course
@@ -90,7 +91,13 @@ export default function AddQuizForm({ unitId, courseId, onClose, onSuccess }: Ad
         const quizUrl = `/quiz-play/${selectedQuizId}`;
         const { error } = await supabase
           .from("content_items")
-          .insert({ unit_id: unitId, type: "quiz", title, url: quizUrl });
+          .insert({
+            unit_id: unitId,
+            type: "quiz",
+            title,
+            url: quizUrl,
+            image_url: selectedQuiz?.image_url || null,
+          });
         if (error) {
           console.error("Database error inserting quiz:", error);
           setError(language === "ar" ? "فشل حفظ الاختبار. يرجى المحاولة مرة أخرى." : "Failed to save quiz. Please try again.");

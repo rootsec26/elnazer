@@ -5,6 +5,8 @@ import { resolveContentLevel, getSystemLabels, getContentLevelDisplay } from "..
 import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { toUuidOrNull, resolveUnitUuid } from "../lib/uuid";
 import { X, Plus, Save } from "lucide-react";
+import { ImagePicker } from "./ImagePicker";
+import { isHttpsImageUrl } from "../lib/imageUrl";
 
 interface Grade {
   id: string;
@@ -152,6 +154,10 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
     if (!title.trim()) { setError(language === "ar" ? "عنوان الاختبار مطلوب" : "Quiz title is required"); return; }
     if (!gradeId) { setError(language === "ar" ? "يرجى اختيار صف" : "Please select a grade"); return; }
     if (!unitId) { setError(language === "ar" ? "يرجى اختيار وحدة" : "Please select a unit"); return; }
+    if (imageUrl.trim() && !isHttpsImageUrl(imageUrl)) {
+      setError(language === "ar" ? "رابط صورة الغلاف يجب أن يبدأ بـ https://" : "Cover image link must start with https://");
+      return;
+    }
 
     // UUID columns (grade_id / unit_id / course_id) reject numeric strings and
     // empty strings, so normalize every id before building the payload.
@@ -351,9 +357,8 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">{language === "ar" ? "رابط صورة الغلاف (اختياري)" : "Cover Image URL (optional)"}</label>
-            <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className={inputClass} placeholder="https://example.com/quiz-cover.jpg" />
-            <p className="text-[10px] text-muted-foreground mt-1">{language === "ar" ? "الصق رابط صورة خارجية. ستظهر هذه الصورة بجوار الاختبار. فارغ = بدون صورة." : "Paste an external image link. This image will show beside the quiz. Empty = no image."}</p>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-muted-foreground mb-1.5">{language === "ar" ? "صورة الغلاف (اختياري)" : "Cover Image (optional)"}</label>
+            <ImagePicker value={imageUrl} onChange={setImageUrl} folder="masarx-quiz-covers" aspectClassName="aspect-[16/9]" />
           </div>
 
           <div>

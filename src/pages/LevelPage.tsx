@@ -20,6 +20,7 @@ export default function LevelPage() {
   const [units, setUnits] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddUnit, setShowAddUnit] = useState(false);
+  const [editingUnit, setEditingUnit] = useState<any | null>(null);
   // Hydrates the dynamic-stage registry so /level/<slug> resolves on direct loads.
   useAcademicSystems();
 
@@ -96,6 +97,23 @@ export default function LevelPage() {
     window.addEventListener("focus", handleFocus);
     return () => window.removeEventListener("focus", handleFocus);
   }, [fetchUnits]);
+
+  const handleEditUnit = (unit: any) => {
+    setEditingUnit(unit);
+    setShowAddUnit(true);
+  };
+
+  const handleDeleteUnit = async (unit: any) => {
+    const title = unit.unit_name || unit.title || unit.name || "";
+    if (!window.confirm(language === "ar" ? `حذف الوحدة "${title}"؟ لا يمكن التراجع.` : `Delete unit "${title}"? This cannot be undone.`)) return;
+    const { error } = await supabase.from("units").delete().eq("id", unit.id);
+    if (error) {
+      console.error("Error deleting unit:", error);
+      window.alert(language === "ar" ? "فشل حذف الوحدة." : "Failed to delete unit.");
+      return;
+    }
+    fetchUnits();
+  };
 
   return (
     <div className="w-full min-h-screen bg-[#FAF8F5] dark:bg-background">
@@ -182,13 +200,21 @@ export default function LevelPage() {
 
       {/* Units List */}
       {loading ? (
-        <div className="space-y-6">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-40 rounded-3xl bg-card border border-blue-100/80 animate-pulse" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="rounded-3xl border border-slate-200/80 bg-white dark:border-white/10 dark:bg-[#0B1530] overflow-hidden animate-pulse">
+              <div className="aspect-[16/10] bg-slate-200 dark:bg-white/[0.06]" />
+              <div className="p-5 space-y-3">
+                <div className="h-4 w-2/3 rounded bg-slate-200 dark:bg-white/[0.08]" />
+                <div className="h-3 w-full rounded bg-slate-100 dark:bg-white/[0.05]" />
+                <div className="h-3 w-4/5 rounded bg-slate-100 dark:bg-white/[0.05]" />
+                <div className="h-9 w-full rounded-xl bg-slate-100 dark:bg-white/[0.06]" />
+              </div>
+            </div>
           ))}
         </div>
       ) : units?.filter((unit) => unit?.id).length > 0 ? (
-        <div className="space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
           {units
             ?.filter((unit) => unit?.id)
             .map((unit, index) => (
@@ -196,18 +222,23 @@ export default function LevelPage() {
                 key={unit.id}
                 unit={{
                   id: unit.id,
-                  unit_number: index + 1,
+                  unit_number: unit.unit_number ?? index + 1,
                   title: unit.title ?? unit.unit_name ?? unit.name,
                   unit_name: unit.unit_name,
                   description: unit.description,
+                  image_url: unit.image_url ?? null,
+                  secondary_level: unit.secondary_level,
+                  system: unit.system,
                   status: language === "ar" ? "لم يبدأ" : "Not Started",
                   videos_count: unit.videos_count ?? 0,
                   booklets_count: unit.files_count ?? unit.file_count ?? 0,
                   quizzes_count: unit.quizzes_count ?? 0,
-                  est_time: "-",
                 }}
                 index={index}
                 levelId={levelId}
+                isAdmin={isAdmin}
+                onEdit={handleEditUnit}
+                onDelete={handleDeleteUnit}
               />
             ))}
         </div>
@@ -247,8 +278,9 @@ export default function LevelPage() {
           levelId={parseInt(effectiveGradeId, 10)}
           defaultSystem={effectiveSystemId as "general" | "azhari" | "baccalaureate" | "preparatory"}
           defaultGrade={effectiveGradeId as "1" | "2" | "3"}
-          onClose={() => setShowAddUnit(false)}
-          onSuccess={(newUnit) => setUnits([...units, newUnit])}
+          editingUnit={editingUnit}
+          onClose={() => { setShowAddUnit(false); setEditingUnit(null); }}
+          onSuccess={() => { setShowAddUnit(false); setEditingUnit(null); fetchUnits(); }}
         />
       )}
 

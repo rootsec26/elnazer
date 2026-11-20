@@ -16,6 +16,9 @@ import {
   Award,
   Layers,
   ArrowRight,
+  MoreVertical,
+  Trash2,
+  Edit3,
 } from "lucide-react";
 import AddVideoForm from "../components/AddVideoForm";
 import AddFileForm from "../components/AddFileForm";
@@ -56,16 +59,210 @@ interface ContentItem {
   url?: string;
   file_path?: string;
   description?: string;
+  image_url?: string | null;
+}
+
+interface QuizMeta {
+  image_url?: string | null;
+  duration_seconds?: number | null;
+  questionsCount?: number;
+  bestScorePct?: number | null;
+}
+
+function getQuizIdFromUrl(url?: string): string | null {
+  if (!url) return null;
+  const parts = url.split("/").filter(Boolean);
+  return parts[parts.length - 1] || null;
+}
+
+function formatDuration(seconds?: number | null): string | null {
+  if (!seconds || seconds <= 0) return null;
+  const mins = Math.round(seconds / 60);
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+
+function QuizAdminMenu({
+  onEdit,
+  onDelete,
+  editLabel,
+  deleteLabel,
+}: {
+  onEdit: () => void;
+  onDelete: () => void;
+  editLabel: string;
+  deleteLabel: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
+
+  return (
+    <div ref={ref} className="absolute top-3 left-3 z-10" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/65"
+        aria-label="menu"
+      >
+        <MoreVertical className="h-4 w-4" />
+      </button>
+      {open && (
+        <div className="absolute left-0 top-10 w-36 overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900 shadow-xl">
+          <button
+            type="button"
+            onClick={() => { setOpen(false); onEdit(); }}
+            className="flex w-full items-center gap-2 px-3 py-2 text-xs font-bold text-zinc-200 hover:bg-white/[0.06]"
+          >
+            <Edit3 className="h-3.5 w-3.5" />
+            {editLabel}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setOpen(false); onDelete(); }}
+            className="flex w-full items-center gap-2 px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-500/10"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            {deleteLabel}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QuizCard({
+  item,
+  quizId,
+  meta,
+  isAdmin,
+  isAr,
+  onStart,
+  onEditQuiz,
+  onDeleteLink,
+}: {
+  item: ContentItem;
+  quizId: string | null;
+  meta?: QuizMeta;
+  isAdmin: boolean;
+  isAr: boolean;
+  onStart: (quizId: string) => void;
+  onEditQuiz: () => void;
+  onDeleteLink: () => void;
+}) {
+  const [coverFailed, setCoverFailed] = useState(false);
+  const coverUrl = meta?.image_url || item.image_url || null;
+  const duration = formatDuration(meta?.duration_seconds);
+  const questionsCount = meta?.questionsCount ?? 0;
+  const bestScore = meta?.bestScorePct ?? null;
+  const hasAttempted = bestScore !== null;
+
+  return (
+    <CursorSpotlight>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+        className="group flex flex-col overflow-hidden rounded-3xl border border-zinc-800/50 bg-zinc-900/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)]"
+      >
+        {/* Cover */}
+        <div className="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-amber-500/20 via-orange-500/10 to-transparent">
+          {coverUrl && !coverFailed ? (
+            <img
+              src={coverUrl}
+              alt={item.title}
+              loading="lazy"
+              onError={() => setCoverFailed(true)}
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10 shadow-lg shadow-amber-500/10 transition-transform duration-300 group-hover:scale-110">
+                <Award className="h-8 w-8 text-amber-400 dark:text-amber-300" />
+              </div>
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+          <span className="absolute top-3 right-3 rounded-full bg-black/45 px-2.5 py-1 text-[10px] font-black tracking-wide text-amber-300 backdrop-blur-sm">
+            {isAr ? "اختبار" : "QUIZ"}
+          </span>
+          {hasAttempted && (
+            <span className="absolute bottom-3 right-3 rounded-full bg-emerald-500/90 px-2.5 py-1 text-[10px] font-black text-white">
+              {isAr ? `أفضل نتيجة ${bestScore}%` : `Best ${bestScore}%`}
+            </span>
+          )}
+          {isAdmin && (
+            <QuizAdminMenu
+              onEdit={onEditQuiz}
+              onDelete={onDeleteLink}
+              editLabel={isAr ? "تعديل الاختبار" : "Edit quiz"}
+              deleteLabel={isAr ? "حذف من الوحدة" : "Remove from unit"}
+            />
+          )}
+        </div>
+
+        {/* Body */}
+        <div className="flex flex-1 flex-col gap-3 p-5">
+          <div>
+            <h3 className="text-base font-bold leading-snug text-white transition-colors group-hover:text-amber-300">
+              {item.title}
+            </h3>
+            {item.description && item.description !== "No description provided" && (
+              <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-zinc-400">{item.description}</p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {questionsCount > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] font-bold text-zinc-300">
+                <HelpCircle className="h-3 w-3 text-amber-400" />
+                {questionsCount} {isAr ? "سؤال" : "questions"}
+              </span>
+            )}
+            {duration && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] font-bold text-zinc-300">
+                ⏱ {duration}
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => quizId && onStart(quizId)}
+            disabled={!quizId}
+            className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-bold text-black shadow-lg shadow-amber-500/10 transition-all hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+          >
+            <Play className="h-4 w-4" />
+            {hasAttempted
+              ? (isAr ? "أعد الاختبار" : "Retake Quiz")
+              : (isAr ? "ابدأ الاختبار" : "Start Quiz")}
+          </button>
+        </div>
+      </motion.div>
+    </CursorSpotlight>
+  );
 }
 
 export default function UnitPage() {
   const { levelId, unitId } = useParams<{ levelId: string; unitId: string }>();
   const navigate = useNavigate();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user } = useAuth();
   const { language, t, dir } = useLanguage();
 
   const [unit, setUnit] = useState<any>(null);
   const [contentItems, setContentItems] = useState<ContentItem[]>([]);
+  const [quizMeta, setQuizMeta] = useState<Record<string, QuizMeta>>({});
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [activeTab, setActiveTab] = useState<"videos" | "files" | "quizzes">("videos");
   const [showAddVideo, setShowAddVideo] = useState(false);
   const [showAddFile, setShowAddFile] = useState(false);
@@ -99,7 +296,10 @@ export default function UnitPage() {
         .select("*")
         .eq("id", unitId)
         .single();
-      if (!error) setUnit(data);
+      if (!error) {
+        setUnit(data);
+        setHeroImgFailed(false);
+      }
     };
     fetchUnit();
   }, [unitId]);
@@ -120,6 +320,71 @@ export default function UnitPage() {
   useEffect(() => {
     fetchContent();
   }, [fetchContent]);
+
+  // Enrich quiz cards with cover image, duration, question count and the
+  // current student's best score (when available).
+  useEffect(() => {
+    const quizItems = contentItems.filter((c) => c.type === "quiz");
+    const ids = quizItems
+      .map((q) => getQuizIdFromUrl(q.url))
+      .filter((id): id is string => !!id);
+    if (ids.length === 0) {
+      setQuizMeta({});
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+      const [{ data: quizzes }, { data: questions }, { data: attempts }] =
+        await Promise.all([
+          supabase
+            .from("quizzes")
+            .select("id, image_url, duration_seconds")
+            .in("id", ids),
+          supabase
+            .from("quiz_questions")
+            .select("quiz_id")
+            .in("quiz_id", ids),
+          user?.id
+            ? supabase
+                .from("quiz_attempts")
+                .select("quiz_id, score, total_questions")
+                .eq("user_id", user.id)
+                .in("quiz_id", ids)
+            : Promise.resolve({ data: [] as any[] }),
+        ]);
+      if (cancelled) return;
+
+      const questionCounts: Record<string, number> = {};
+      (questions || []).forEach((row: any) => {
+        if (row.quiz_id) questionCounts[row.quiz_id] = (questionCounts[row.quiz_id] || 0) + 1;
+      });
+      const bestScores: Record<string, number> = {};
+      (attempts || []).forEach((row: any) => {
+        if (!row.quiz_id || !row.total_questions) return;
+        const pct = Math.round((row.score / row.total_questions) * 100);
+        bestScores[row.quiz_id] = Math.max(bestScores[row.quiz_id] ?? 0, pct);
+      });
+
+      const meta: Record<string, QuizMeta> = {};
+      (quizzes || []).forEach((quiz: any) => {
+        meta[quiz.id] = {
+          image_url: quiz.image_url ?? null,
+          duration_seconds: quiz.duration_seconds ?? null,
+          questionsCount: questionCounts[quiz.id] ?? 0,
+          bestScorePct: bestScores[quiz.id] ?? null,
+        };
+      });
+      setQuizMeta(meta);
+      } catch (err) {
+        console.warn("[UnitPage] Failed to load quiz metadata:", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [contentItems, user?.id]);
 
   const filtered = {
     videos: contentItems.filter((c) => c.type === "video"),
@@ -166,6 +431,16 @@ export default function UnitPage() {
           className="w-full rounded-3xl bg-gradient-to-r from-[#0F0C20] via-[#1A1638] to-[#2D1B4E] text-white p-6 md:p-8 relative overflow-hidden shadow-lg dark:shadow-none mb-6 border border-blue-900/40"
         >
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500" />
+          {unit?.image_url && !heroImgFailed && (
+            <img
+              src={unit.image_url}
+              alt=""
+              aria-hidden
+              onError={() => setHeroImgFailed(true)}
+              className="absolute inset-0 h-full w-full object-cover opacity-20 blur-[2px] scale-105"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-l from-[#0F0C20]/80 via-[#1A1638]/60 to-[#2D1B4E]/40" />
           <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4" />
 
@@ -454,65 +729,36 @@ export default function UnitPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+            className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]"
           >
             {filtered.quizzes.length ? (
-              filtered.quizzes.map((q) => (
-                <CursorSpotlight key={q.id}>
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    whileHover={{ scale: 1.02, transition: { type: "spring", stiffness: 400, damping: 25 } }}
-                    className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] transition-all duration-300"
-                  >
-                  {/* Icon Container */}
-                  <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center">
-                    <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg dark:shadow-none shadow-amber-500/10">
-                      <Award className="w-10 h-10 text-amber-400 dark:text-amber-300" />
-                    </div>
-                  </div>
-                  {/* Card Info */}
-                  <div className="p-6">
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-base font-bold text-white leading-snug group-hover:text-amber-300 dark:group-hover:text-amber-300 transition-colors">
-                        {q.title}
-                      </h3>
-                      <span className="shrink-0 inline-block bg-amber-500/10 text-amber-400 dark:text-amber-300 text-xs px-2 py-0.5 rounded-full border border-amber-500/20 font-medium">
-                        {language === "ar" ? "اختبار" : "Quiz"}
-                      </span>
-                    </div>
-                    {q.description && q.description !== "No description provided" && (
-                      <p className="text-zinc-400 dark:text-muted-foreground text-sm leading-relaxed line-clamp-2">{q.description}</p>
-                    )}
-                    <div className="mt-4 pt-3 border-t border-zinc-800/60 flex flex-col gap-2">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          const urlParts = q.url?.split("/");
-                          const quizId = urlParts?.[urlParts.length - 1];
-                          if (quizId) {
-                            navigate(`/quiz-exam/${quizId}`);
-                          }
-                        }}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black rounded-xl font-semibold text-sm shadow-lg dark:shadow-none shadow-amber-500/10 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
-                      >
-                        <Play className="w-4 h-4" />
-                        {language === "ar" ? "ابدأ الاختبار" : "Start Quiz"}
-                      </button>
-                      {isAdmin && (
-                        <div className="flex gap-2">
-                          <button className="flex-1 text-sm bg-zinc-800/80 text-zinc-300 dark:text-slate-200 py-2 px-3 rounded-lg hover:bg-zinc-700 transition border border-zinc-700/50">{language === "ar" ? "تعديل" : "Edit"}</button>
-                          <button className="flex-1 text-sm bg-red-600/10 text-red-400 dark:text-red-300 py-2 px-3 rounded-lg hover:bg-red-600/20 transition border border-red-500/20">{language === "ar" ? "حذف" : "Delete"}</button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-                </CursorSpotlight>
-              ))
+              filtered.quizzes.map((q) => {
+                const quizId = getQuizIdFromUrl(q.url);
+                const meta = quizId ? quizMeta[quizId] : undefined;
+                return (
+                  <QuizCard
+                    key={q.id}
+                    item={q}
+                    quizId={quizId}
+                    meta={meta}
+                    isAdmin={isAdmin}
+                    isAr={language === "ar"}
+                    onStart={(id) => navigate(`/quiz-exam/${id}`)}
+                    onEditQuiz={() => navigate("/quizzes")}
+                    onDeleteLink={async () => {
+                      if (!window.confirm(language === "ar" ? `إزالة الاختبار "${q.title}" من الوحدة؟` : `Remove quiz "${q.title}" from this unit?`)) return;
+                      const { error } = await supabase.from("content_items").delete().eq("id", q.id);
+                      if (error) {
+                        console.error("Error removing quiz link:", error);
+                        window.alert(language === "ar" ? "فشل إزالة الاختبار." : "Failed to remove quiz.");
+                        return;
+                      }
+                      fetchedContentRef.current = false;
+                      fetchContent();
+                    }}
+                  />
+                );
+              })
             ) : (
               <div className="col-span-full w-full bg-slate-50/50 dark:bg-muted/50 border-2 border-dashed border-blue-200/80 dark:border-blue-500/80 rounded-3xl p-12 flex flex-col items-center justify-center text-center space-y-3">
                 <div className="w-14 h-14 rounded-2xl bg-blue-100/80 dark:bg-blue-500/80 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl shadow-inner">
