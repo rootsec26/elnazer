@@ -4,10 +4,9 @@ import { ChevronRight } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { Logo } from "./Logo";
 
-// Decorative sea/waterfall layer — code-split so it never affects LCP/CLS.
-const FooterWaves = lazy(() =>
-  import("./FooterWaves").then((m) => ({ default: m.FooterWaves }))
-);
+// Thin decorative waterline at the footer's bottom edge — code-split so it
+// never affects LCP/CLS.
+const FooterWaves = lazy(() => import("./FooterWaves"));
 
 // Single source of truth for the Mr. Mido WhatsApp link — reused by the
 // payment paywall support line so the number is never duplicated.
@@ -21,10 +20,10 @@ const WhatsAppGlyph = () => (
 
 const ColumnHeading = ({ children }: { children: ReactNode }) => (
   <div className="mb-4">
-    <h3 className="text-sm font-bold tracking-wide text-cyan-100">
+    <h3 className="text-sm font-bold tracking-wide text-blue-900 dark:text-blue-200">
       {children}
     </h3>
-    <span className="mt-2 block h-px w-8 bg-gradient-to-l from-cyan-300/80 to-transparent" aria-hidden="true" />
+    <span className="mt-2 block h-px w-8 bg-gradient-to-l from-blue-500 to-transparent dark:from-blue-400/70" aria-hidden="true" />
   </div>
 );
 
@@ -45,11 +44,12 @@ export function Footer() {
   return (
     <footer
       id="footer"
-      className="footer-water relative overflow-x-clip text-cyan-50 pb-16 sm:pb-20"
+      className="relative bg-[#FAF7F2] dark:bg-[#0B1530] text-slate-800 dark:text-foreground pb-16 sm:pb-20"
     >
-      {/* Thin gradient hairline at the top */}
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-cyan-200/60 to-transparent" aria-hidden="true" />
+      {/* Thin amber gradient hairline at the top */}
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-blue-400/70 to-transparent dark:via-blue-500/40" aria-hidden="true" />
 
+      {/* Subtle waterline decoration pinned to the bottom edge */}
       <Suspense fallback={null}>
         <FooterWaves />
       </Suspense>
@@ -63,9 +63,9 @@ export function Footer() {
               <span className="w-11 h-11 rounded-xl bg-white dark:bg-white shadow-sm dark:shadow-none flex items-center justify-center" aria-hidden="true">
                 <Logo size={34} alt={t("brandName")} />
               </span>
-              <span className="text-xl font-serif font-bold text-cyan-50">{t("brandName")}</span>
+              <span className="text-xl font-serif font-bold text-blue-900 dark:text-blue-200">{t("brandName")}</span>
             </div>
-            <p className="text-sm text-cyan-100/80 leading-relaxed max-w-xs mx-auto md:mx-0">
+            <p className="text-sm text-slate-600 dark:text-muted-foreground leading-relaxed max-w-xs mx-auto md:mx-0">
               {t("footer.brandDesc")}
             </p>
           </div>
@@ -78,10 +78,10 @@ export function Footer() {
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="group inline-flex items-center justify-center md:justify-start gap-2 text-sm text-cyan-100/85 font-medium transition-all duration-200 hover:text-white"
+                    className="group inline-flex items-center justify-center md:justify-start gap-2 text-sm text-slate-600 dark:text-slate-300 font-medium transition-all duration-200 hover:text-blue-700 dark:hover:text-blue-300"
                   >
                     <ChevronRight
-                      className="w-3.5 h-3.5 text-cyan-300/80 transition-transform duration-200 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
+                      className="w-3.5 h-3.5 text-blue-500/70 dark:text-blue-400/70 rtl:rotate-180 transition-transform duration-200 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
                     <span>{link.label}</span>
@@ -94,7 +94,7 @@ export function Footer() {
           {/* Column 3: Support & Help */}
           <div>
             <ColumnHeading>{t("footer.supportHeading")}</ColumnHeading>
-            <p className="text-sm text-cyan-100/80 mb-5">{t("footer.supportDesc")}</p>
+            <p className="text-sm text-slate-600 dark:text-muted-foreground mb-5">{t("footer.supportDesc")}</p>
             <div className="flex flex-col items-center md:items-start gap-3">
               <a
                 href={whatsappMido}
@@ -119,18 +119,18 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 md:mt-14 border-t border-cyan-200/25 pt-6">
+        <div className="mt-12 md:mt-14 border-t border-blue-200/50 dark:border-white/10 pt-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-center sm:text-start">
-            <p className="text-sm text-cyan-100/60 font-medium order-1 sm:order-1">
+            <p className="text-sm text-slate-500 dark:text-muted-foreground font-medium order-1 sm:order-1">
               © 2026 {t("brandName")} — {t("footer.copyright")}
             </p>
-            <p className="text-sm text-cyan-100/60 order-2 sm:order-2">
+            <p className="text-sm text-slate-500 dark:text-muted-foreground order-2 sm:order-2">
               تم تطوير المنصة بواسطة{" "}
               <a
                 href="https://www.facebook.com/rootsec26/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-cyan-200 no-underline transition-colors hover:text-white hover:underline decoration-cyan-300/60 underline-offset-4"
+                className="font-semibold text-blue-800 dark:text-blue-300 no-underline transition-colors hover:text-blue-600 dark:hover:text-blue-200 hover:underline decoration-blue-500/60 underline-offset-4"
               >
                 Ashraf Omar
               </a>
