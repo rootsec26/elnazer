@@ -62,6 +62,7 @@ export default function QuizResultPage() {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [canShowResults, setCanShowResults] = useState(false);
   const [resultsMessage, setResultsMessage] = useState("");
+  const [attemptStats, setAttemptStats] = useState<{ bestPercentage: number; attemptsCount: number } | null>(null);
 
   useEffect(() => {
     if (!quizId || !user) {
@@ -153,15 +154,16 @@ export default function QuizResultPage() {
           return;
         }
 
-        // 4. Fetch the user's latest attempt
+        // 4. Fetch ALL of the user's finished attempts for this quiz:
+        //    latest attempt is shown; best attempt + count go in the
+        //    small summary line under the score.
         const { data: attempts, error: attemptError } = await supabase
           .from("quiz_attempts")
-          .select("*")
+          .select("id, quiz_id, user_id, score, total_questions, total_marks, percentage_score, answers, started_at, finished_at, time_taken_seconds")
           .eq("quiz_id", quizId)
           .eq("user_id", user.id)
           .not("finished_at", "is", null)
-          .order("finished_at", { ascending: false })
-          .limit(1);
+          .order("finished_at", { ascending: false });
 
         if (attemptError) throw attemptError;
 
@@ -172,6 +174,19 @@ export default function QuizResultPage() {
         }
 
         setAttempt(attempts[0]);
+
+        // Best attempt = highest percentage_score (fallback: score/total).
+        const pctOf = (a: any) =>
+          typeof a.percentage_score === "number"
+            ? a.percentage_score
+            : a.total_questions > 0
+              ? (a.score / a.total_questions) * 100
+              : 0;
+        const bestPct = Math.max(...attempts.map(pctOf));
+        setAttemptStats({
+          bestPercentage: Math.round(bestPct),
+          attemptsCount: attempts.length,
+        });
 
         // 5. Fetch questions for detailed breakdown
         const { data: questionsData, error: questionsError } = await supabase
@@ -359,6 +374,15 @@ export default function QuizResultPage() {
                 <div className="text-sm text-gray-500 dark:text-gray-400">{language === "ar" ? "الوقت المستغرق" : "Time Taken"}</div>
               </div>
             </div>
+          )}
+
+          {/* Best-attempt summary (only meaningful with retakes) */}
+          {attemptStats && attemptStats.attemptsCount > 1 && (
+            <p className="mt-4 text-center text-xs text-gray-500 dark:text-gray-400">
+              {language === "ar"
+                ? `أفضل محاولة: ${attemptStats.bestPercentage}% | عدد المحاولات: ${attemptStats.attemptsCount}`
+                : `Best attempt: ${attemptStats.bestPercentage}% | Attempts: ${attemptStats.attemptsCount}`}
+            </p>
           )}
         </div>
 

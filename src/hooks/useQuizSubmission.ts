@@ -213,10 +213,30 @@ export function useQuizSubmission({ userId, quizId }: UseQuizSubmissionArgs) {
             p_finished_at: sub.finishedAt,
             p_time_taken_seconds: sub.timeTakenSeconds,
             p_cheat_violations: sub.cheatViolations ?? 0,
+            p_attempt_id: sub.attemptId ?? null,
           });
           if (error) throw error;
           return rpcData;
         });
+
+        // Idempotent replay: the RPC detected the attempt was already
+        // finished and returned the STORED grade (results is empty).
+        // Trust `already_saved` — never depend on results.length.
+        if ((data as any)?.already_saved === true) {
+          const replay = data as {
+            attempt_id: string;
+            score: number;
+            total: number;
+            percentage?: number;
+          };
+          return {
+            saved: true,
+            alreadySaved: true,
+            attemptId: replay.attempt_id,
+            score: typeof replay.score === "number" ? replay.score : undefined,
+            total: replay.total,
+          };
+        }
 
         const result = data as {
           attempt_id: string;

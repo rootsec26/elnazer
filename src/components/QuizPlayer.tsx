@@ -310,6 +310,23 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     // Persist via the shared hook: server-side RPC first, Edge Function
     // fallback, pending-retry in localStorage on failure.
     if (user) {
+      // Find the open attempt so the RPC can finish THAT row
+      // (idempotent p_attempt_id path) instead of guessing.
+      let openAttemptId: string | null = null;
+      try {
+        const { data: open } = await supabase
+          .from("quiz_attempts")
+          .select("id")
+          .eq("quiz_id", quizId)
+          .eq("user_id", user.id)
+          .is("finished_at", null)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        openAttemptId = open?.id ?? null;
+      } catch {
+        // non-fatal — falls back to the legacy find-open-attempt path
+      }
       const submission: QuizSubmission = {
         quizId,
         userId: user.id,
@@ -318,7 +335,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
         finishedAt: new Date(finishedAtMs).toISOString(),
         timeTakenSeconds: takenSeconds,
         cheatViolations: 0,
-        attemptId: null,
+        attemptId: openAttemptId,
         savedAt: finishedAtMs,
       };
       try {
