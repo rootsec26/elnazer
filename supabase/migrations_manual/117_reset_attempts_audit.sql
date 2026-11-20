@@ -12,7 +12,6 @@ SET search_path TO 'public'
 AS $function$
 DECLARE
     v_deleted_count INTEGER;
-    v_audit_id      uuid;
 BEGIN
     -- Check if current user is super_admin or admin
     IF NOT EXISTS (
@@ -26,28 +25,26 @@ BEGIN
         );
     END IF;
 
-    -- Audit: record the attempt BEFORE deleting (captures who/when/whom)
-    INSERT INTO public.audit_logs (operation_name, user_id, timestamp, changed_data)
-    VALUES (
-        'reset_student_quiz_attempts',
-        auth.uid(),
-        now(),
-        jsonb_build_object('target_student_id', p_student_id, 'phase', 'started')
-    )
-    RETURNING id INTO v_audit_id;
-
     DELETE FROM public.quiz_attempts
     WHERE user_id = p_student_id;
 
     GET DIAGNOSTICS v_deleted_count = ROW_COUNT;
 
-    -- Update the audit row with the outcome
-    UPDATE public.audit_logs
-    SET changed_data = changed_data || jsonb_build_object(
-        'deleted_count', v_deleted_count,
-        'phase', 'completed'
-    )
-    WHERE id = v_audit_id;
+    -- Audit: record who/when/whom + outcome. Failure must NOT block the reset.
+    BEGIN
+        INSERT INTO public.audit_logs (operation_name, user_id, timestamp, changed_data)
+        VALUES (
+            'reset_student_quiz_attempts',
+            auth.uid(),
+            now(),
+            jsonb_build_object(
+                'target_student_id', p_student_id,
+                'deleted_count', v_deleted_count
+            )
+        );
+    EXCEPTION WHEN OTHERS THEN
+        RAISE WARNING 'audit log failed: %', SQLERRM;
+    END;
 
     RETURN jsonb_build_object(
         'success', true,
