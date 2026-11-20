@@ -1330,3 +1330,65 @@ html[dir="rtl"] body
 .dark .feature-card:active .fc-sub {
   color: #E2E8F0;
 }
+
+/* ===== Footer Portfolio Button ===== */
+@keyframes portfolioShine {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  55%, 100% { transform: translateX(320%) skewX(-18deg); }
+}
+
+@keyframes portfolioAura {
+  0%, 100% { opacity: 0.35; transform: scale(0.98); }
+  50% { opacity: 0.6; transform: scale(1.04); }
+}
+
+@keyframes portfolioArrowNudge {
+  0%, 68%, 100% { transform: translate(0, 0); }
+  78%, 90% { transform: translate(2px, -2px); }
+}
+
+@keyframes portfolioBagWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(8deg); }
+  75% { transform: rotate(-8deg); }
+}
+
+.portfolio-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Soft pulsing glow ring behind the button */
+.portfolio-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(59, 130, 246, 0.55), rgba(34, 211, 238, 0.25) 70%, transparent);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+/* Slow shine sweep across the button (~every 4s) */
+.portfolio-btn::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-btn::before {
+    animation: portfolioAura 3.2s ease-in-out infinite;
+  }
+  .portfolio-btn::after {
+    animation: portfolioShine 4s ease-in-out infinite;
+  }
+}

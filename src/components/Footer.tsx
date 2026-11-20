@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { ArrowUpRight, Briefcase, ChevronRight } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { Logo } from "./Logo";
 
@@ -124,17 +124,60 @@ export function Footer() {
             <p className="text-sm text-slate-500 dark:text-muted-foreground font-medium order-1 sm:order-1">
               © 2026 {t("brandName")} — {t("footer.copyright")}
             </p>
-            <p className="text-sm text-slate-500 dark:text-muted-foreground order-2 sm:order-2">
-              تم تطوير المنصة بواسطة{" "}
-              <a
-                href="https://www.facebook.com/rootsec26/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-blue-800 dark:text-blue-300 no-underline transition-colors hover:text-blue-600 dark:hover:text-blue-200 hover:underline decoration-blue-500/60 underline-offset-4"
-              >
-                Ashraf Omar
-              </a>
-            </p>
+            {/* سطر الـ credit: عمود رأسي — الاسم (فيسبوك) + أيقونة الـ portfolio تحتها */}
+            <div className="flex flex-col items-center gap-2 order-2 sm:order-2 sm:items-start">
+              <p className="text-sm text-slate-500 dark:text-muted-foreground">
+                تم تطوير المنصة بواسطة{" "}
+                <span dir="ltr" className="inline">
+                  <a
+                    href="https://www.facebook.com/rootsec26/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-blue-800 dark:text-blue-300 no-underline transition-colors hover:text-blue-600 dark:hover:text-blue-200 hover:underline decoration-blue-500/60 underline-offset-4"
+                  >
+                    Ashraf Omar
+                  </a>
+                </span>
+              </p>
+              {/* Portfolio button — gradient pill مع hover preview card */}
+              <div dir="ltr" className="flex flex-col items-center gap-2 sm:items-start">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-600/80 dark:text-blue-300/70">
+                  Developer Portfolio
+                </span>
+                <div className="group/portfolio relative">
+                  <a
+                    href="https://rootsec26.vercel.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Ashraf Omar – Portfolio (opens in a new tab)"
+                    className="portfolio-btn inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400 px-5 text-sm font-semibold text-white shadow-[0_16px_36px_-12px_rgba(37,99,235,0.55)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.04] hover:shadow-[0_22px_44px_-12px_rgba(37,99,235,0.7)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] dark:focus-visible:ring-blue-300 dark:focus-visible:ring-offset-[#0B1530]"
+                  >
+                    <Briefcase
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover/portfolio:motion-safe:animate-[portfolioBagWiggle_0.7s_ease-in-out_infinite]"
+                    />
+                    <span>View my Portfolio</span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 motion-safe:animate-[portfolioArrowNudge_3.6s_ease-in-out_infinite] group-hover/portfolio:motion-safe:animate-none group-hover/portfolio:translate-x-[3px] group-hover/portfolio:-translate-y-[3px]"
+                    />
+                  </a>
+                  {/* hover preview card — desktop/hover devices only */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-56 -translate-x-1/2 translate-y-1 rounded-xl border border-white/10 bg-[#0B1530]/95 px-4 py-3 text-left shadow-2xl backdrop-blur-md opacity-0 transition-all duration-200 group-hover/portfolio:translate-y-0 group-hover/portfolio:opacity-100 group-focus-within/portfolio:translate-y-0 group-focus-within/portfolio:opacity-100 md:block [@media(hover:none)]:hidden dark:bg-[#0d1b3d]/95"
+                  >
+                    <p className="text-sm font-bold text-white">Ashraf Omar</p>
+                    <p className="text-xs text-blue-200/80">AI Student &amp; Full-Stack Developer</p>
+                    <p className="mt-1 text-[11px] text-slate-400">rootsec26.vercel.app</p>
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-[#0B1530]/95 dark:border-t-[#0d1b3d]/95"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
