@@ -75,31 +75,6 @@ export class QuizService {
         return { quiz, questions: normalizedQuestions };
     }
 
-    // Submit a quiz attempt
-    async submitAttempt(
-        quizId: string,
-        userId: string,
-        score: number,
-        totalQuestions: number,
-        answers: any[],
-        startedAt?: string,
-        finishedAt?: string,
-        timeTakenSeconds?: number
-    ) {
-        const { error } = await supabase.from('quiz_attempts').insert({
-            quiz_id: quizId,
-            user_id: userId,
-            score,
-            total_questions: totalQuestions,
-            answers,
-            started_at: startedAt ?? null,
-            finished_at: finishedAt ?? null,
-            time_taken_seconds: typeof timeTakenSeconds === 'number' ? timeTakenSeconds : null,
-        });
-
-        if (error) throw error;
-    }
-
     // Server-side quiz submission via RPC (secure grading)
     async submitAttemptSecure(
         quizId: string,
