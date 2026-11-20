@@ -4,10 +4,12 @@ import {
   AnimatePresence,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
   useMotionValueEvent,
   type MotionValue,
 } from "framer-motion";
+import Lenis from "lenis";
 import {
   ArrowLeft,
   ArrowRight,
@@ -306,10 +308,25 @@ const ScrollStageCard = ({
   };
   // d = المسافة بين مرحلة السكرول الحالية والمرحلة دي (0 = في النص بالظبط)
   const distance = useTransform(progress, (p) => p * (count - 1) - index);
-  const shaped = useTransform(distance, shapeDistance);
-  const opacity = useTransform(shaped, (d) => 1 - Math.abs(d));
-  const y = useTransform(shaped, (d) => d * 76);
-  const scale = useTransform(shaped, (d) => 1 - Math.abs(d) * 0.08);
+  const shapedRaw = useTransform(distance, shapeDistance);
+  // spring خفيف على مسافة المرحلة — بيمتص أي رعشة في السكرول
+  // وبيخلي تبديل المراحل buttery بدل ما يلحق السكرول حرفيًا
+  const shaped = useSpring(shapedRaw, {
+    stiffness: 100,
+    damping: 30,
+    mass: 0.5,
+  });
+  // نمط deck/carousel: الكارت بيفضل opaque طول معظم الانتقال
+  // وبينسحب أفقيًا — الـ fade بيحصل بس في آخر 45% عشان ميبانش
+  // كأنه بيختفي mid-transition. الاتجاه: الجديد بيدخل من اليمين
+  // والقديم بيخرج شمال (طبيعي في RTL).
+  const opacity = useTransform(shaped, (d) => {
+    const a = Math.abs(d);
+    return a <= 0.55 ? 1 : Math.max(0, 1 - (a - 0.55) / 0.45);
+  });
+  const x = useTransform(shaped, (d) => d * 90);
+  const y = useTransform(shaped, (d) => d * 12);
+  const scale = useTransform(shaped, (d) => 1 - Math.abs(d) * 0.05);
 
   // الـ gradient mask بيبهت الحافة اللي بتلمس المحتوى عشان الصورة تندمج
   // مع خلفية الكارت بدل الحد القاطع — الاتجاه بيتعكس حسب RTL/LTR
@@ -321,7 +338,7 @@ const ScrollStageCard = ({
   return (
     <motion.div
       className={`absolute inset-0 flex items-center justify-center p-1 sm:p-2 max-md:p-0 ${visible ? "" : "invisible"} ${active ? "" : "pointer-events-none"}`}
-      style={{ opacity, y, scale, willChange: "transform, opacity" }}
+      style={{ opacity, x, y, scale, willChange: "transform, opacity" }}
       aria-hidden={!active}
     >
       <div
@@ -432,9 +449,21 @@ const ScrollInfoBlock = ({
   isActive: boolean;
 }) => {
   const distance = useTransform(progress, (p) => p * (count - 1) - index);
-  const shaped = useTransform(distance, shapeDistance);
-  const opacity = useTransform(shaped, (d) => 1 - Math.abs(d));
-  const y = useTransform(shaped, (d) => d * 30);
+  const shapedRaw = useTransform(distance, shapeDistance);
+  const shaped = useSpring(shapedRaw, {
+    stiffness: 100,
+    damping: 30,
+    mass: 0.5,
+  });
+  // نفس منطق الكارت: النص يفضل واضح طول الانتقال تقريبًا
+  // والـ fade في الآخر — مع drift رأسي خفيف جدًا
+  const opacity = useTransform(shaped, (d) => {
+    const a = Math.abs(d);
+    return a <= 0.55 ? 1 : Math.max(0, 1 - (a - 0.55) / 0.45);
+  });
+  const y = useTransform(shaped, (d) => d * 22);
+  // scale خفيف على الرقم الكبير بس — crossfade أنعم من غير ما يهز العنوان
+  const numScale = useTransform(shaped, (d) => 1 - Math.min(Math.abs(d), 1) * 0.05);
 
   return (
     <motion.div
@@ -442,9 +471,10 @@ const ScrollInfoBlock = ({
       style={{ opacity, y, willChange: "transform, opacity" }}
       aria-hidden={!isActive}
     >
-      <div
+      <motion.div
         className="font-black leading-none tabular-nums"
         style={{
+          scale: numScale,
           color: palette.hex,
           fontSize: "clamp(56px, 9vw, 144px)",
           textShadow: `0 8px 40px ${palette.hex}33`,
@@ -452,7 +482,7 @@ const ScrollInfoBlock = ({
         aria-hidden
       >
         {String(index + 1).padStart(2, "0")}
-      </div>
+      </motion.div>
       <h3 className="mt-1 text-xl font-black leading-tight text-foreground md:text-3xl lg:text-[2.5rem]">
         {level.title[language]}
       </h3>
@@ -528,6 +558,41 @@ const LevelsScrollStory = ({
     offset: ["start start", "end end"],
   });
 
+  // Lenis — smooth scroll خفيف (~3KB). بيشتغل على window scroll
+  // فـ useScroll/framer-motion بيفضل متزامن تلقائيًا (نفس scrollY).
+  // المكوّن ده بيترندر بس لما !reduceMotion — فالـ smoothing
+  // مش بيفعّل أصلًا مع prefers-reduced-motion.
+  const lenisRef = useRef<Lenis | null>(null);
+  useEffect(() => {
+    const lenis = new Lenis({
+      lerp: 0.09, // سلاسة بين 0.08–0.1 حسب ذوقك
+      smoothWheel: true,
+      smoothTouch: false, // touch يفضل native momentum — ميتكسرش على الموبايل
+      wheelMultiplier: 1,
+    });
+    lenisRef.current = lenis;
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // preload صورة المرحلة التانية — عشان الـ crossfade ما يقطعش
+  useEffect(() => {
+    const next = levelCards[1]?.image;
+    if (!next) return;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = next;
+  }, [levelCards]);
+
   // ملاحظة: مفيش position:sticky لأن Layout_root عليه overflow-hidden
   // فبيكسر الـ sticky — بدلها بنثبّت البانل بـ translateY مربوط بنفس
   // scrollYProgress (نفس سلوك الـ sticky بالظبط).
@@ -545,6 +610,10 @@ const LevelsScrollStory = ({
   }, [count]);
 
   const panelY = useTransform(scrollYProgress, (p) => p * scrollable);
+
+  // تلميح السكرول: يظهر في البداية ويختفي بـ fade ناعم أول ما المستخدم يتحرك
+  const hintOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0]);
+  const hintY = useTransform(scrollYProgress, [0, 0.12], [0, -10]);
 
   // المرحلة النشطة (أقرب عدد صحيح) — بتتحكم في الـ visibility/accessibility بس
   const [activeIndex, setActiveIndex] = useState(0);
@@ -569,10 +638,18 @@ const LevelsScrollStory = ({
       el.getBoundingClientRect().top +
       window.scrollY +
       (index / (count - 1)) * scrollable;
-    window.scrollTo({
-      top,
-      behavior: reduceMotion ? "auto" : "smooth",
-    });
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.scrollTo(top, {
+        duration: 1.2,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      });
+    } else {
+      window.scrollTo({
+        top,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    }
   };
 
   return (
@@ -628,10 +705,13 @@ const LevelsScrollStory = ({
                   />
                 ))}
               </div>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-muted-foreground/80 lg:justify-start">
+              <motion.p
+                style={{ opacity: hintOpacity, y: hintY }}
+                className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-muted-foreground/80 lg:justify-start"
+              >
                 <ChevronsDown className="h-3.5 w-3.5 animate-bounce" />
                 {t("home.scrollHint")}
-              </p>
+              </motion.p>
             </div>
           </div>
 
