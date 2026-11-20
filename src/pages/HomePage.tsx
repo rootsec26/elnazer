@@ -40,6 +40,7 @@ import { HeroBackdrop } from "../components/home/HeroBackdrop";
 import { CatchphraseSection } from "../components/home/CatchphraseSection";
 import { HomeAppDownloadBanner } from "../components/HomeAppDownloadBanner";
 import { TeacherBookingBanner } from "../components/TeacherBookingBanner";
+import { SmartSearch } from "../components/SmartSearch";
 import { useBanRestriction } from "../components/BanAllowlistGuard";
 
 interface HomePageProps {
@@ -355,6 +356,9 @@ function HomePage({ onNavigate }: HomePageProps) {
           <FeatureCards />
           <PremiumHero onNavigate={onNavigate} />
         </section>
+
+        {/* ── Smart Search — lessons, subjects, teachers, topics ── */}
+        <SmartSearch className="max-w-3xl mx-auto w-full" />
 
         {/* ── Catchphrase section — Mr. Mido's famous line ── */}
         <CatchphraseSection />
