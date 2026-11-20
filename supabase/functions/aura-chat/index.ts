@@ -282,10 +282,10 @@ async function isSpecEditor(userId: string): Promise<boolean> {
   return !!data && data.length > 0
 }
 
-// AuraAI is gated to enrolled students and active learners.
+// AuraAI is gated to paid subscribers who have completed their first month
+// and opened the platform at least 6 times in the last 30 days.
 // Staff (any active admins row: super_admin/admin/doctor/viewer) always pass.
-// Students pass with an ACTIVE course enrollment OR any learning activity
-// (lecture_progress / quiz_attempts rows). Fail closed on unexpected errors.
+// The check_auraai_access RPC is the single source of truth — fail closed.
 async function isAuraEligible(userId: string): Promise<boolean> {
   try {
     const { data: staff } = await supabase
@@ -296,13 +296,12 @@ async function isAuraEligible(userId: string): Promise<boolean> {
       .limit(1)
     if (staff && staff.length > 0) return true
 
-    const head = { count: 'exact' as const, head: true }
-    const [enrollment, progress, attempts] = await Promise.all([
-      supabase.from('enrollments').select('id', head).eq('student_id', userId).eq('status', 'active'),
-      supabase.from('lecture_progress').select('id', head).eq('student_id', userId),
-      supabase.from('quiz_attempts').select('id', head).eq('user_id', userId),
-    ])
-    return [enrollment, progress, attempts].some(r => !r.error && (r.count || 0) > 0)
+    const { data, error } = await supabase.rpc('check_auraai_access', { p_user_id: userId })
+    if (error) {
+      console.error('check_auraai_access error:', error)
+      return false
+    }
+    return (data as any)?.can_access === true
   } catch (err) {
     console.error('isAuraEligible error:', err)
     return false

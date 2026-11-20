@@ -482,6 +482,18 @@ export type TranslationKey =
   | "aura.lockedTitle"
   | "aura.lockedDesc"
   | "aura.lockedCta"
+  | "aura.termsTitle"
+  | "aura.termsLine1"
+  | "aura.termsLine2"
+  | "aura.gateTitle"
+  | "aura.gateSubtitle"
+  | "aura.gateCond1"
+  | "aura.gateCond1Done"
+  | "aura.gateCond1Pending"
+  | "aura.gateCond2"
+  | "aura.gateCond2Status"
+  | "aura.gateCtaSubscribe"
+  | "aura.gateCtaProgress"
   | "aura.modeTutor"
   | "aura.modeTutorDesc"
   | "aura.modeChat"
@@ -1253,6 +1265,18 @@ export const translations: Record<Language, Translations> = {
     "aura.lockedTitle": "AuraAI is for enrolled students",
     "aura.lockedDesc": "Subscribe to a course or start learning on the platform to unlock AuraAI — your AI English tutor.",
     "aura.lockedCta": "Browse courses",
+    "aura.termsTitle": "AuraAI usage terms",
+    "aura.termsLine1": "1. Active subscription in a paid course.",
+    "aura.termsLine2": "2. Account older than 30 days + at least 6 platform opens in the last 30 days.",
+    "aura.gateTitle": "Access to AuraAI is currently locked",
+    "aura.gateSubtitle": "To chat with AuraAI, you must meet both conditions:",
+    "aura.gateCond1": "Subscription in a paid course",
+    "aura.gateCond1Done": "Subscribed",
+    "aura.gateCond1Pending": "Not subscribed",
+    "aura.gateCond2": "Completed one month since registration + opened the platform at least 6 times",
+    "aura.gateCond2Status": "Registered {days} days ago — opens this month: {count}/6",
+    "aura.gateCtaSubscribe": "Subscribe to a paid course",
+    "aura.gateCtaProgress": "Track your progress / account details",
     "aura.modeTutor": "English Tutor",
     "aura.modeTutorDesc": "Learn through Socratic conversation — explain, get quizzed, earn a score and badges.",
     "aura.modeChat": "Free chat with AuraAI",
@@ -2004,6 +2028,18 @@ export const translations: Record<Language, Translations> = {
     "aura.lockedTitle": "AuraAI للطلاب المشتركين",
     "aura.lockedDesc": "اشترك في كورس أو ابدأ تتعلم على المنصة عشان تفتح AuraAI — مدرّس الإنجليزي الذكي بتاعك.",
     "aura.lockedCta": "تصفح الكورسات",
+    "aura.termsTitle": "شروط استخدام AuraAI",
+    "aura.termsLine1": "١. اشتراك فعّال في كورس مدفوع.",
+    "aura.termsLine2": "٢. حسابك مضى عليه شهر كامل + فتحت المنصة ٦ مرات على الأقل خلال آخر ٣٠ يوم.",
+    "aura.gateTitle": "الوصول إلى AuraAI مغلق حالياً",
+    "aura.gateSubtitle": "للتحدث مع AuraAI، لازم تحقق الشرطين:",
+    "aura.gateCond1": "اشتراك في كورس مدفوع",
+    "aura.gateCond1Done": "مشترك",
+    "aura.gateCond1Pending": "غير مشترك",
+    "aura.gateCond2": "كملت شهر من التسجيل + فتحت المنصة ٦ مرات على الأقل",
+    "aura.gateCond2Status": "أنت مسجل من: {days} يوم — الفتحات في الشهر: {count}/6",
+    "aura.gateCtaSubscribe": "اشترك في كورس مدفوع",
+    "aura.gateCtaProgress": "تابع تقدمك / تفاصيل الحساب",
     "aura.modeTutor": "مدرّس الإنجليزي",
     "aura.modeTutorDesc": "اتعلم بالأسلوب الحواري — اشرح، اتحاسب، وخد نتيجة وميداليات.",
     "aura.modeChat": "شات حر مع AuraAI",

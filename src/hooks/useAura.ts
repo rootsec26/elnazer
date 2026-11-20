@@ -76,52 +76,64 @@ async function invokeAura(body: Record<string, any>): Promise<any> {
   return data;
 }
 
-// AuraAI is gated: staff always pass; students need an active course
-// enrollment OR any learning activity (lecture progress / quiz attempts).
-// The edge function enforces the same rule server-side — this is UX only.
+export interface AuraAccessInfo {
+  has_paid_course: boolean;
+  account_age_days: number;
+  session_count_30d: number;
+  can_access: boolean;
+}
+
+// AuraAI is gated server-side by the check_auraai_access RPC:
+//   1) active paid course enrollment/subscription
+//   2) account age >= 30 days AND >= 6 platform opens in the last 30 days
+// Staff always pass. This hook is UX only — the edge function re-checks.
 export function useAuraEligibility() {
   const { user, isAdmin, isAdminLoading, adminRole } = useAuth();
   const [eligible, setEligible] = useState(false);
   const [eligibilityLoading, setEligibilityLoading] = useState(true);
+  const [access, setAccess] = useState<AuraAccessInfo | null>(null);
 
   useEffect(() => {
     if (isAdminLoading) return;
     const staff = isAdmin || !!adminRole;
     if (!user) {
       setEligible(false);
+      setAccess(null);
       setEligibilityLoading(false);
       return;
     }
     if (staff) {
       setEligible(true);
+      setAccess(null);
       setEligibilityLoading(false);
       return;
     }
     let cancelled = false;
     setEligibilityLoading(true);
     (async () => {
-      const head = { count: 'exact' as const, head: true };
-      const [enrollment, progress, attempts] = await Promise.allSettled([
-        supabase.from('enrollments').select('id', head).eq('student_id', user.id).eq('status', 'active'),
-        supabase.from('lecture_progress').select('id', head).eq('student_id', user.id),
-        supabase.from('quiz_attempts').select('id', head).eq('user_id', user.id),
-      ]);
+      const { data, error } = await supabase.rpc('check_auraai_access', { p_user_id: user.id });
       if (cancelled) return;
-      const has = (r: PromiseSettledResult<any>) =>
-        r.status === 'fulfilled' && !r.value.error && (r.value.count || 0) > 0;
-      setEligible(has(enrollment) || has(progress) || has(attempts));
+      if (error) {
+        console.error('AuraAI: check_auraai_access failed', error);
+        setEligible(false);
+        setAccess(null);
+      } else {
+        const info = (data || null) as AuraAccessInfo | null;
+        setAccess(info);
+        setEligible(info?.can_access === true);
+      }
       setEligibilityLoading(false);
     })();
     return () => { cancelled = true; };
   }, [user, isAdmin, isAdminLoading, adminRole]);
 
-  return { eligible, eligibilityLoading };
+  return { eligible, eligibilityLoading, access };
 }
 
 export function useAura() {
   const { user } = useAuth();
   const { t } = useLanguage();
-  const { eligible, eligibilityLoading } = useAuraEligibility();
+  const { eligible, eligibilityLoading, access } = useAuraEligibility();
   const [lessons, setLessons] = useState<AuraLesson[]>([]);
   const [lessonsLoading, setLessonsLoading] = useState(true);
   const [session, setSession] = useState<AuraSession | null>(null);
@@ -294,6 +306,7 @@ export function useAura() {
     user,
     eligible,
     eligibilityLoading,
+    access,
     lessons,
     lessonsLoading,
     session,

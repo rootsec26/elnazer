@@ -9,8 +9,9 @@ import { BRAND } from '../../lib/brand';
 import {
   Send, Loader2, User, GraduationCap, MessageCircle,
   BookOpen, ArrowLeft, RefreshCw, Clock, Check, Award, Target,
-  Mic, Square, Volume2, Printer, History, Lock,
+  Mic, Square, Volume2, Printer, History,
 } from 'lucide-react';
+import { AuraLockedScreen } from './AuraChatShell';
 import toast from 'react-hot-toast';
 
 type Persona = 'peer' | 'examiner';
@@ -72,7 +73,7 @@ const ScoreRing: React.FC<{ value: number }> = ({ value }) => {
 export const AuraTutorMode: React.FC = () => {
   const { t: tt } = useLanguage();
   const {
-    eligible, eligibilityLoading,
+    eligible, eligibilityLoading, access,
     lessons, lessonsLoading, session, messages, sending, loadingHistory,
     verdict, verdictLoading,
     startSession, sendMessage, getVerdict, resetSession, transcribe,
@@ -542,26 +543,7 @@ export const AuraTutorMode: React.FC = () => {
   }
 
   if (!eligible) {
-    return (
-      <div className="aura-theme min-h-[calc(100vh-5rem)] px-4 py-16">
-        <div className="max-w-md mx-auto text-center space-y-6">
-          <div className="w-16 h-16 rounded-3xl bg-[var(--aura-accent-soft)] border border-[var(--aura-accent-line)] flex items-center justify-center mx-auto">
-            <Lock className="w-7 h-7" style={{ color: 'var(--aura-accent)' }} />
-          </div>
-          <div className="space-y-2">
-            <h1 className="aura-serif text-2xl font-black" style={{ color: 'var(--aura-text)' }}>
-              {tt('aura.lockedTitle')}
-            </h1>
-            <p className={AURA_MUTED}>{tt('aura.lockedDesc')}</p>
-          </div>
-          <Link to="/courses">
-            <Button className="text-white px-8" style={{ backgroundColor: 'var(--aura-accent-strong)' }}>
-              {tt('aura.lockedCta')}
-            </Button>
-          </Link>
-        </div>
-      </div>
-    );
+    return <AuraLockedScreen access={access} />;
   }
 
   return (
