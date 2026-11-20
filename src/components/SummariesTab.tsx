@@ -21,8 +21,9 @@ import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { formatDate } from "../lib/formatDate";
 import { supabase } from "../lib/supabase";
-import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
-import { ACADEMIC_SYSTEMS } from "../constants/systems";
+import { DEPARTMENTS } from "../constants/academic";
+import { getSystemLabels, getSystemDef } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import toast from "react-hot-toast";
 
 interface SummariesTabProps {
@@ -44,6 +45,7 @@ export function SummariesTab({
 }: SummariesTabProps) {
   const { user, isAdmin } = useAuth();
   const { language } = useLanguage();
+  const { systems, levelOptions } = useAcademicSystems();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "all" | "pending" | "approved" | "rejected"
@@ -154,10 +156,12 @@ export function SummariesTab({
         pdfUrl = publicUrl;
       }
 
+      // Dynamic stages: the stage slug IS the academic level.
+      const isDynamicStage = !!getSystemDef(addFormData.system)?.isDynamic;
       const { error } = await supabase.from("summaries").insert([{
         title: addFormData.title.trim(),
         subject: addFormData.subject.trim(),
-        year: addFormData.year,
+        year: isDynamicStage ? addFormData.system : addFormData.year,
         department: addFormData.department,
         content: addFormData.content.trim(),
         system: addFormData.system,
@@ -558,8 +562,10 @@ export function SummariesTab({
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
                   >
                     <option value="">{language === "ar" ? "اختر المستوى" : "Select Level"}</option>
-                    {ACADEMIC_LEVELS.map((level) => (
-                      <option key={level} value={level}>{level}</option>
+                    {levelOptions.map((level) => (
+                      <option key={level.value} value={level.value}>
+                        {language === "ar" ? level.ar : level.en}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -571,15 +577,21 @@ export function SummariesTab({
                 </label>
                 <select
                   value={addFormData.system}
-                  onChange={(e) => setAddFormData({ ...addFormData, system: e.target.value })}
+                  onChange={(e) => {
+                    const nextSystem = e.target.value;
+                    const isDynamic = !!getSystemDef(nextSystem)?.isDynamic;
+                    setAddFormData({
+                      ...addFormData,
+                      system: nextSystem,
+                      // للمراحل الديناميكية الـ slug هو المستوى الأكاديمي
+                      year: isDynamic ? nextSystem : addFormData.year,
+                    });
+                  }}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
                 >
-                  {ACADEMIC_SYSTEMS.map((sys) => (
+                  {systems.map((sys) => (
                     <option key={sys.id} value={sys.id}>
-                      {sys.id === "general" ? (language === "ar" ? "الثانوية العامة" : "General Secondary") :
-                       sys.id === "azhari" ? (language === "ar" ? "الثانوية الأزهرية" : "Azhari Secondary") :
-                       sys.id === "baccalaureate" ? (language === "ar" ? "البكالوريا" : "Baccalaureate") :
-                       (language === "ar" ? "الإعدادية" : "Preparatory")}
+                      {getSystemLabels(sys.id, language === "ar" ? "ar" : "en").title}
                     </option>
                   ))}
                 </select>

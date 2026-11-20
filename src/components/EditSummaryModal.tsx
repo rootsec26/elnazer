@@ -4,7 +4,8 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import type { Summary, SummaryWithRatings } from "../types/database";
 import { FileDropzone } from "./FileDropzone";
-import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
+import { DEPARTMENTS } from "../constants/academic";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { useLanguage } from "../contexts/LanguageContext";
 
 interface EditSummaryModalProps {
@@ -22,6 +23,7 @@ export function EditSummaryModal({
 }: EditSummaryModalProps) {
   const { language, t, dir } = useLanguage();
   const { user } = useAuth();
+  const { levelOptions } = useAcademicSystems();
   const [formData, setFormData] = useState({
     title: "",
     subject: "",
@@ -218,9 +220,9 @@ export function EditSummaryModal({
                 <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
                   {language === "ar" ? "اختار المستوى" : "Select Level"}
                 </option>
-                {ACADEMIC_LEVELS.map((level) => (
-                  <option key={level} value={level} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
-                    {level}
+                {levelOptions.map((level) => (
+                  <option key={level.value} value={level.value} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
+                    {language === "ar" ? level.ar : level.en}
                   </option>
                 ))}
               </select>

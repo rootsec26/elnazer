@@ -4,7 +4,7 @@ import { useSummaries } from "../hooks/useSummaries";
 import { useAuth } from "../contexts/AuthContext";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { SummaryWithRatings } from "../types/database";
-import { ACADEMIC_LEVELS } from "../constants/academic";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { useLanguage } from "../contexts/LanguageContext";
 import { formatDate } from "../lib/formatDate";
 
@@ -17,6 +17,7 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
   const { user } = useAuth();
   const summariesHook = useSummaries();
   const { trackSummaryClick } = useAnalytics();
+  const { levelOptions } = useAcademicSystems();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
@@ -102,9 +103,9 @@ function SummariesListPage({ onNavigate }: SummariesListPageProps) {
               <option value="">
                   {t("summaries.allLevels")}
                 </option>
-              {ACADEMIC_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {level}
+              {levelOptions.map((level) => (
+                <option key={level.value} value={level.value}>
+                  {language === "ar" ? level.ar : level.en}
                 </option>
               ))}
             </select>

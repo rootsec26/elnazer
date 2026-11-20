@@ -31,6 +31,7 @@ import { useRoutePersistence, loadSavedRoute, isExcludedRoute, ONE_HOUR_MS } fro
 import { useSessionTracker } from "./hooks/useSessionTracker";
 import { useContentProtection } from "./hooks/useContentProtection";
 import { useDevToolsBlocker } from "./hooks/useDevToolsBlocker";
+import { ensureStageSystemsLoaded } from "./lib/stageSystems";
 
 // Eager load critical pages, lazy load others for better performance
 import HomePage from "./pages/HomePage";
@@ -86,6 +87,10 @@ const ParentReportPage = lazy(() => import("./pages/ParentReportPage"));
 const AuraHistoryPage = lazy(() => import("./pages/AuraHistoryPage").then(m => ({ default: m.AuraHistoryPage })));
 const BookingPage = lazy(() => import("./pages/BookingPage"));
 const SubjectComingSoonPage = lazy(() => import("./pages/SubjectComingSoonPage"));
+const SecretRoomEnterPage = lazy(() => import("./pages/secret-room/SecretRoomEnterPage"));
+const SecretRoomPage = lazy(() => import("./pages/secret-room/SecretRoomPage"));
+const SecretRoomVaultPage = lazy(() => import("./pages/secret-room/SecretRoomVaultPage"));
+const SecretRoomDailyPage = lazy(() => import("./pages/secret-room/SecretRoomDailyPage"));
 
 // Lazy load non-essential components (deferred to after main UI)
 const SecurityNotifications = lazy(() => import("./components/SecurityNotifications"));
@@ -156,6 +161,12 @@ function AppContent() {
 
   // Persist the current route on every navigation (tracking only — restoration is synchronous below)
   useRoutePersistence();
+
+  // Hydrate the dynamic academic-stage registry (stage_cards → systems) once,
+  // so /level/<slug> routes and stage dropdowns work on direct page loads.
+  useEffect(() => {
+    ensureStageSystemsLoaded();
+  }, []);
 
   // Move useEffects UP here after the initial hooks
 
@@ -283,6 +294,32 @@ function AppContent() {
       >
         <ErrorBoundary>
           <DownloadPage />
+        </ErrorBoundary>
+      </Suspense>
+    );
+  }
+
+  // Secret Room — fully standalone immersive pages: no splash, no Layout
+  // (sidebar/navbar), no onboarding modal. Access is enforced inside each
+  // page by SecretRoomAccessGate (server-side check_secret_room_access RPC,
+  // falling back to the existing session unlock flag).
+  if (location.pathname === "/secret-room" || location.pathname.startsWith("/secret-room/")) {
+    return (
+      <Suspense
+        fallback={
+          <div className="fixed inset-0 bg-[#05030a] flex items-center justify-center">
+            <div className="h-12 w-12 rounded-full border-2 border-amber-200/20 border-t-amber-200 animate-spin"></div>
+          </div>
+        }
+      >
+        <ErrorBoundary>
+          <Routes>
+            <Route path="/secret-room/enter" element={<SecretRoomEnterPage />} />
+            <Route path="/secret-room/vault" element={<SecretRoomVaultPage />} />
+            <Route path="/secret-room/daily" element={<SecretRoomDailyPage />} />
+            <Route path="/secret-room" element={<SecretRoomPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </ErrorBoundary>
       </Suspense>
     );

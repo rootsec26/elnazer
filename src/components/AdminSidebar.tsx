@@ -31,6 +31,7 @@ import {
   Clock,
   Sparkles,
   UserCheck,
+  School,
 } from "lucide-react";
 
 interface MenuItem {
@@ -51,6 +52,7 @@ interface AdminSidebarProps {
 const menuItems: MenuItem[] = [
   { key: "courses", label: "Courses", icon: GraduationCap, roles: ["doctor", "super_admin", "admin"], section: "content" },
   { key: "units", label: "Units", icon: Layers, roles: [], section: "content" },
+  { key: "stages", label: "Stage Cards", icon: School, roles: ["doctor", "super_admin", "admin"], section: "content" },
   { key: "summaries", label: "Summaries", icon: BookOpen, roles: [], section: "content" },
   { key: "manage_videos", label: "Manage Videos", icon: Video, roles: ["super_admin"], section: "content" },
   { key: "manage_files", label: "Manage Files", icon: FileText, roles: ["super_admin"], section: "content" },
@@ -98,6 +100,7 @@ const sectionIcons: Record<string, string> = {
 const arabicTabLabels: Record<string, string> = {
   courses: "الكورسات",
   units: "الوحدات",
+  stages: "المراحل الدراسية",
   summaries: "الملخصات",
   manage_videos: "إدارة الفيديوهات",
   manage_files: "إدارة الملفات",

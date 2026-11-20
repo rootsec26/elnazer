@@ -3,7 +3,8 @@ import { X, Upload, Sparkles } from "lucide-react";
 import { Database } from "../types/database";
 import { uploadToCloudinary } from "../lib/cloudinary";
 import { FileDropzone } from "./FileDropzone";
-import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
+import { DEPARTMENTS } from "../constants/academic";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 
@@ -28,7 +29,8 @@ export function AddNewsModal({
   onAddNews,
 }: AddNewsModalProps) {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { levelOptions } = useAcademicSystems();
   const [fileFile, setFileFile] = useState<File | null>(null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [customCategory, setCustomCategory] = useState<string>("");
@@ -201,9 +203,9 @@ export function AddNewsModal({
                 className="gold-select w-full px-4 py-2.5 rounded-lg text-sm"
               >
                 <option value="" className="bg-zinc-900 text-zinc-100 dark:text-slate-200">{t("summaries.allLevels")}</option>
-                {ACADEMIC_LEVELS.map((level) => (
-                  <option key={level} value={level} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
-                    {level}
+                {levelOptions.map((level) => (
+                  <option key={level.value} value={level.value} className="bg-zinc-900 text-zinc-100 dark:text-slate-200">
+                    {language === "ar" ? level.ar : level.en}
                   </option>
                 ))}
               </select>

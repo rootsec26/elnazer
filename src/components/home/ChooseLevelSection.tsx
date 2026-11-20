@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BookOpen, GraduationCap } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { supabase } from "../../lib/supabase";
 import {
-  ACADEMIC_SYSTEMS,
   buildRouteId,
   getGradeLabels,
   getSystemLabels,
@@ -12,7 +11,9 @@ import {
   type SystemId,
   type GradeId,
 } from "../../constants/systems";
-import { LEVEL_CARDS, type LevelCardData } from "../../data/levels";
+import { buildLevelCards, type LevelCardData } from "../../data/levels";
+import { useStageCards } from "../../hooks/useStageCards";
+import { useAcademicSystems } from "../../hooks/useAcademicSystems";
 
 type Step = "system" | "grade";
 
@@ -66,8 +67,10 @@ const LevelImage = ({ level, sizes }: { level: LevelCardData; sizes: string }) =
   );
 };
 
+const CARD_WIDTH_CLASS = "w-full md:w-[calc(50%-12px)] xl:w-[calc(25%-18px)]";
+
 const LevelSkeletonCard = () => (
-  <div className="flex h-full flex-col overflow-hidden rounded-[20px] border border-border bg-card shadow-sm">
+  <div className={`flex h-full flex-col overflow-hidden rounded-[20px] border border-border bg-card shadow-sm ${CARD_WIDTH_CLASS}`}>
     <div className="aspect-[910/591] w-full animate-pulse bg-muted" />
     <div className="flex flex-1 flex-col gap-3 p-5">
       <div className="h-3 w-24 animate-pulse rounded-full bg-muted" />
@@ -83,36 +86,52 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
   const reduceMotion = useReducedMotion();
   const [step, setStep] = useState<Step>("system");
   const [selectedSystem, setSelectedSystem] = useState<SystemId | null>(null);
-  const [unitCounts, setUnitCounts] = useState<Partial<Record<SystemId, number>> | null>(null);
+  const [unitCounts, setUnitCounts] = useState<Record<string, number> | null>(null);
+  const { rows: stageRows, loading: stagesLoading } = useStageCards();
+  const { systems } = useAcademicSystems();
+
+  // كروت المراحل: بيانات الداتابيز فوق الافتراضية — لو التحميل فشل أو الجدول فاضي
+  // buildLevelCards بيرجع LEVEL_CARDS زي ما هي
+  const levelCards = useMemo(() => buildLevelCards(stageRows), [stageRows]);
+  const levelsLoading = unitCounts === null || stagesLoading;
 
   // عدد الوحدات لكل نظام — تجميعي من جدول units عبر resolveContentLevel
   useEffect(() => {
     let cancelled = false;
-    supabase
-      .from("units")
-      .select("id, secondary_level")
-      .then(({ data, error }) => {
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("units")
+          .select("id, secondary_level");
         if (cancelled) return;
         if (error || !data) {
           setUnitCounts({});
           return;
         }
-        const counts: Partial<Record<SystemId, number>> = {};
+        const counts: Record<string, number> = {};
         for (const unit of data) {
           const resolved = resolveContentLevel(unit.secondary_level);
           if (resolved) counts[resolved.systemId] = (counts[resolved.systemId] ?? 0) + 1;
         }
         setUnitCounts(counts);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setUnitCounts({});
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };
   }, []);
 
   const handleSystemClick = (systemId: SystemId) => {
+    const system = systems.find((s) => s.id === systemId);
+    // Dynamic stages have a single implicit grade — go straight to their
+    // materials page (route = the stage slug itself).
+    if (system?.isDynamic) {
+      onSelect(systemId, system.defaultGrade);
+      onNavigate("level", systemId);
+      return;
+    }
     setSelectedSystem(systemId);
     setStep("grade");
   };
@@ -129,7 +148,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
   };
 
   const gradesForSystem = selectedSystem
-    ? ACADEMIC_SYSTEMS.find((s) => s.id === selectedSystem)?.grades ?? []
+    ? systems.find((s) => s.id === selectedSystem)?.grades ?? []
     : [];
 
   const unitsLabel = (systemId: SystemId): string | null => {
@@ -176,17 +195,19 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
             exit={reduceMotion ? undefined : { opacity: 0, x: -24 }}
             transition={{ duration: 0.3 }}
           >
-            {/* Skeleton أثناء تحميل الأعداد */}
-            {unitCounts === null && (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-                {LEVEL_CARDS.map((level) => (
+            {/* Skeleton أثناء تحميل الأعداد وبيانات الكروت */}
+            {levelsLoading && (
+              <div className="flex flex-wrap justify-center gap-6">
+                {levelCards.map((level) => (
                   <LevelSkeletonCard key={level.id} />
                 ))}
               </div>
             )}
 
-            <div className={unitCounts === null ? "hidden" : "grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4"}>
-              {LEVEL_CARDS.map((level, index) => {
+            {/* flex-wrap + justify-center: أي عدد مراحل (5، 6، أكتر) بيتوزع
+                بشكل مظبوط وكروت آخر صف بتتوسّط تلقائيًا */}
+            <div className={levelsLoading ? "hidden" : "flex flex-wrap justify-center gap-6"}>
+              {levelCards.map((level, index) => {
                 const countLabel = unitsLabel(level.id);
                 return (
                   <motion.div
@@ -205,7 +226,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
                         handleSystemClick(level.id);
                       }
                     }}
-                    className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.05),0_8px_24px_-8px_rgba(16,24,40,0.12)] transition-shadow duration-300 hover:shadow-[0_2px_4px_rgba(16,24,40,0.06),0_20px_40px_-12px_rgba(37,99,235,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60 focus-visible:ring-offset-2 dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)] dark:hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.6)]"
+                    className={`group flex h-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.05),0_8px_24px_-8px_rgba(16,24,40,0.12)] transition-shadow duration-300 hover:shadow-[0_2px_4px_rgba(16,24,40,0.06),0_20px_40px_-12px_rgba(37,99,235,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60 focus-visible:ring-offset-2 dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)] dark:hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.6)] ${CARD_WIDTH_CLASS}`}
                   >
                     {/* منطقة الصورة 910/591 بعرض الكارت كامل */}
                     <div className="relative aspect-[910/591] w-full overflow-hidden bg-card">
@@ -271,7 +292,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
               </button>
               {selectedSystem && (
                 <span className="inline-flex items-center rounded-full bg-[#2563EB] px-4 py-2 text-sm font-bold text-white shadow-md dark:bg-[#1D4ED8]">
-                  {LEVEL_CARDS.find((l) => l.id === selectedSystem)?.title[language] ??
+                  {levelCards.find((l) => l.id === selectedSystem)?.title[language] ??
                     getSystemLabels(selectedSystem, language).title}
                 </span>
               )}

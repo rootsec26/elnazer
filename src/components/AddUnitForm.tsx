@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { ACADEMIC_SYSTEMS, getGradeLabels, SystemId, GradeId } from '../constants/systems';
+import { getGradeLabels, getSystemLabels, SystemId, GradeId, getSystemDef } from '../constants/systems';
+import { useAcademicSystems } from '../hooks/useAcademicSystems';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface AddUnitFormProps {
@@ -28,13 +29,14 @@ export const AddUnitForm: React.FC<AddUnitFormProps> = ({ levelId }) => {
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
   const isRtl = language === 'ar';
+  const { systems } = useAcademicSystems();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     const gradeLabels = getGradeLabels(selectedGrade, systemId, language === 'ar' ? 'ar' : 'en');
-    const academicLevel = gradeLabels.labelEn;
+    const academicLevel = gradeLabels.title;
 
     const { data, error: dbError } = await supabase.from('units').insert([
       {
@@ -54,7 +56,7 @@ export const AddUnitForm: React.FC<AddUnitFormProps> = ({ levelId }) => {
   };
 
   // Compute available grades based on selected system
-  const system = ACADEMIC_SYSTEMS.find((s) => s.id === systemId);
+  const system = getSystemDef(systemId);
   const availableGrades = system ? system.grades : ['1', '2', '3'];
 
   const gradeOptions: LevelOption[] = availableGrades.map((grade) => {
@@ -99,12 +101,9 @@ export const AddUnitForm: React.FC<AddUnitFormProps> = ({ levelId }) => {
           onChange={e => setSystemId(e.target.value as SystemId)}
           className="w-full bg-zinc-950/50 backdrop-blur-sm border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
         >
-          {ACADEMIC_SYSTEMS.map((sys) => (
+          {systems.map((sys) => (
             <option key={sys.id} value={sys.id}>
-              {sys.id === "general" ? "General Secondary" :
-               sys.id === "azhari" ? "Azhari Secondary" :
-               sys.id === "baccalaureate" ? "Baccalaureate" :
-               "Preparatory"}
+              {getSystemLabels(sys.id, language === 'ar' ? 'ar' : 'en').title}
             </option>
           ))}
         </select>

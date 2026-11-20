@@ -8,7 +8,7 @@ import {
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { isDeveloperEmail } from "../constants/developer";
-import { ACADEMIC_LEVELS } from "../constants/academic";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import toast from "react-hot-toast";
 
 interface InactiveStudent {
@@ -80,6 +80,7 @@ function getInactiveColor(days: number): string {
 
 export function InactiveBacklogRadar() {
   const { adminRole } = useAuth();
+  const { levelOptions } = useAcademicSystems();
   const isSuperAdmin = adminRole === "super_admin";
 
   const [students, setStudents] = useState<InactiveStudent[]>([]);
@@ -400,8 +401,8 @@ export function InactiveBacklogRadar() {
           className="px-3 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-colors"
         >
           <option value="">All Grades</option>
-          {ACADEMIC_LEVELS.map((level) => (
-            <option key={level} value={level}>{level}</option>
+          {levelOptions.map((level) => (
+            <option key={level.value} value={level.value}>{level.en}</option>
           ))}
         </select>
         <select

@@ -20,6 +20,7 @@ import type { SystemId } from "../constants/systems";
  */
 
 export interface LevelCardData {
+  /** Stage slug — one of the 4 core systems OR a dynamic stage id from stage_cards. */
   id: SystemId;
   /** مسار الصورة داخل public/ — null أو ملف غير موجود = placeholder */
   image: string | null;
@@ -87,3 +88,109 @@ export const LEVEL_CARDS: LevelCardData[] = [
     imageAlt: { ar: "الثانوية الأزهرية - أستاذ ميدو", en: "Azhari Secondary - Mr. Mido" },
   },
 ];
+
+/**
+ * صف من جدول stage_cards في قاعدة البيانات.
+ * `id` هو نفسه SystemId (preparatory / baccalaureate / general / azhari)
+ * وهو المفتاح الثابت اللي بيربط الكارت بنظام المحتوى — الاسم قابل للتعديل
+ * بس الـ id مش بيتغير أبداً.
+ */
+export interface StageCardRow {
+  id: string;
+  sort_order: number;
+  name_ar: string;
+  name_en: string;
+  description_ar: string;
+  description_en: string;
+  badge_text_ar: string;
+  badge_text_en: string;
+  image_url: string | null;
+  image_object_position: string;
+  image_alt_ar: string;
+  image_alt_en: string;
+  is_active: boolean;
+}
+
+const pick = (value: string | null | undefined, fallback: string): string =>
+  value && value.trim() ? value : fallback;
+
+/**
+ * يدمج صفوف stage_cards فوق القيم الافتراضية في LEVEL_CARDS.
+ * - الـ 4 مراحل الأساسية بتندمج مع بياناتها الافتراضية.
+ * - أي مرحلة جديدة (slug مش من الأنظمة الأساسية) بتتبني بالكامل من صف
+ *   الداتابيز — الصورة الفاضية بتعرض placeholder "صورة قريبًا".
+ * - الصفوف المعطّلة (is_active=false) مش بتظهر للطلاب.
+ * - الترتيب بييجي من sort_order في الداتابيز.
+ */
+export function buildLevelCards(rows: StageCardRow[] | null | undefined): LevelCardData[] {
+  if (!rows || rows.length === 0) return LEVEL_CARDS;
+
+  const defaultsById = new Map(LEVEL_CARDS.map((card) => [card.id as string, card]));
+  const activeRows = rows
+    .filter((row) => row.is_active)
+    .sort((a, b) => a.sort_order - b.sort_order);
+
+  if (activeRows.length === 0) return LEVEL_CARDS;
+
+  const seen = new Set<string>();
+  const cards: LevelCardData[] = [];
+
+  for (const row of activeRows) {
+    const def = defaultsById.get(row.id);
+    seen.add(row.id);
+
+    if (!def) {
+      // مرحلة ديناميكية جديدة — كل بياناتها من الداتابيز
+      const nameAr = pick(row.name_ar, row.name_en || row.id);
+      const nameEn = pick(row.name_en, row.name_ar || row.id);
+      cards.push({
+        id: row.id,
+        image: row.image_url?.trim() ? row.image_url : null,
+        objectPosition: row.image_object_position?.trim() || "center",
+        title: { ar: nameAr, en: nameEn },
+        description: {
+          ar: row.description_ar?.trim() ?? "",
+          en: row.description_en?.trim() ?? "",
+        },
+        gradesLabel: {
+          ar: row.badge_text_ar?.trim() ?? "",
+          en: row.badge_text_en?.trim() ?? "",
+        },
+        imageAlt: {
+          ar: pick(row.image_alt_ar, nameAr),
+          en: pick(row.image_alt_en, nameEn),
+        },
+      });
+      continue;
+    }
+
+    cards.push({
+      ...def,
+      image: row.image_url?.trim() ? row.image_url : def.image,
+      objectPosition: row.image_object_position?.trim() || def.objectPosition,
+      title: {
+        ar: pick(row.name_ar, def.title.ar),
+        en: pick(row.name_en, def.title.en),
+      },
+      description: {
+        ar: pick(row.description_ar, def.description.ar),
+        en: pick(row.description_en, def.description.en),
+      },
+      gradesLabel: {
+        ar: pick(row.badge_text_ar, def.gradesLabel.ar),
+        en: pick(row.badge_text_en, def.gradesLabel.en),
+      },
+      imageAlt: {
+        ar: pick(row.image_alt_ar, def.imageAlt.ar),
+        en: pick(row.image_alt_en, def.imageAlt.en),
+      },
+    });
+  }
+
+  // أي مرحلة موجودة في الكود ومش موجودة في الداتابيز تفضل ظاهرة ببياناتها الافتراضية
+  for (const def of LEVEL_CARDS) {
+    if (!seen.has(def.id as string)) cards.push(def);
+  }
+
+  return cards;
+}

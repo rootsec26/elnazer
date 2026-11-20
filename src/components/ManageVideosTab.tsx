@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { PlayCircle, Trash2, RefreshCw, Search, Filter, ShieldAlert } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
-import { ACADEMIC_SYSTEMS } from "../constants/systems";
+import { getSystemLabels } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { useLanguage } from "../contexts/LanguageContext";
 import toast from "react-hot-toast";
 
@@ -25,6 +26,7 @@ interface CourseItem {
 export function ManageVideosTab() {
   const { isAdmin, adminRole } = useAuth();
   const { language } = useLanguage();
+  const { systems } = useAcademicSystems();
   const isSuperAdmin = adminRole === "super_admin";
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -261,9 +263,9 @@ export function ManageVideosTab() {
             className="w-full px-3 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-sm text-white focus:outline-none focus:border-gold/40 transition-colors"
           >
             <option value="">All Systems</option>
-            {ACADEMIC_SYSTEMS.map((sys) => (
+            {systems.map((sys) => (
               <option key={sys.id} value={sys.id}>
-                {sys.id}
+                {getSystemLabels(sys.id, language === "ar" ? "ar" : "en").title}
               </option>
             ))}
           </select>

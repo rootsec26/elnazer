@@ -15,6 +15,7 @@ import { getVideosByLevelAndUnit, getFilesByLevelAndUnit, getVocabularyByLevelAn
 import { getYouTubeEmbedUrl } from "../utils/youtube";
 import { toUuidOrNull } from "../lib/uuid";
 import { parseRouteId, getContentLevel } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 
 // Import new unit components
 import UnitHeader from "../components/unit/UnitHeader";
@@ -123,6 +124,8 @@ export default function UnitContentPage() {
   const navigate = useNavigate();
   const { user, isAdmin, adminRole } = useAuth();
   const { language, t, dir } = useLanguage();
+  // Hydrates the dynamic-stage registry so /level/<slug>/unit/... resolves.
+  useAcademicSystems();
 
   // Resolve composite or legacy route ID to full level name for data fetching
   const decodedLevel = resolveLevelName(levelId);

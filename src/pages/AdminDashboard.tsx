@@ -15,8 +15,9 @@ import { AddNewsModal } from "../components/AddNewsModal";
 import { EditSummaryModal } from "../components/EditSummaryModal";
 import { AddCourseModal } from "../components/AddCourseModal";
 import { AdminSidebar } from "../components/AdminSidebar";
-import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
-import { ACADEMIC_SYSTEMS } from "../constants/systems";
+import { DEPARTMENTS } from "../constants/academic";
+import { getSystemLabels } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import type { SummaryWithRatings } from "../types/database";
@@ -54,6 +55,7 @@ const PaymentRequestsTab = lazy(() => import("../components/PaymentRequestsTab")
 const AuraAdminTab = lazy(() => import("../components/AuraAdminTab").then(m => ({ default: m.AuraAdminTab })));
 const TeacherProfileTab = lazy(() => import("../components/TeacherProfileTab").then(m => ({ default: m.TeacherProfileTab })));
 const BookingsTab = lazy(() => import("../components/BookingsTab").then(m => ({ default: m.BookingsTab })));
+const StagesManagementTab = lazy(() => import("../components/StagesManagementTab").then(m => ({ default: m.StagesManagementTab })));
 
 const TabFallback = () => (
   <div className="flex items-center justify-center py-12">
@@ -89,6 +91,7 @@ const MemoizedHonorRoll = memo(HonorRoll);
 const MemoizedSuperAdminControlPanel = memo(SuperAdminControlPanel);
 const MemoizedInactiveBacklogRadar = memo(InactiveBacklogRadar);
 const MemoizedPaymentRequestsTab = memo(PaymentRequestsTab);
+const MemoizedStagesManagementTab = memo(StagesManagementTab);
 
 export function AdminDashboard() {
   const navigate = useNavigate();
@@ -112,7 +115,7 @@ export function AdminDashboard() {
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get("tab");
     const validTabs = [
-      "courses", "summaries", "news", "quizzes", "units",
+      "courses", "summaries", "news", "quizzes", "units", "stages",
       "students", "appeals", "student_bans", "enrollments",
       "analytics", "page_management", "global_banner",
       "admin_management", "super_analytics", "security", "secret_room",
@@ -138,7 +141,7 @@ export function AdminDashboard() {
     const courseParam = searchParams.get("course");
     const lectureIdParam = searchParams.get("lectureId");
     
-    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "student_bans", "monthly_leaderboard", "global_banner", "notifications", "teacher_profile", "bookings"].includes(tabParam)) {
+    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "stages", "student_bans", "monthly_leaderboard", "global_banner", "notifications", "teacher_profile", "bookings"].includes(tabParam)) {
       // Route protection: prevent admins from accessing super_admin tabs via URL
       const restrictedTabs = ["critical_unban", "admin_management", "super_analytics", "super_control"];
       if (restrictedTabs.includes(tabParam) && adminRole !== "super_admin") {
@@ -155,6 +158,7 @@ export function AdminDashboard() {
 
   const summariesHook = useSummaries();
   const newsHook = useNews();
+  const { systems: academicSystems, levelOptions: academicLevelOptions } = useAcademicSystems();
   const [quizSearchTerm, setQuizSearchTerm] = useState("");
   const [quizCourseFilter, setQuizCourseFilter] = useState("");
   const quizzesHook = useQuizzes({ page: 1, searchTerm: quizSearchTerm, courseFilter: quizCourseFilter });
@@ -255,6 +259,14 @@ export function AdminDashboard() {
         ) : (
           <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "ليس لديك صلاحية لإدارة الوحدات" : "You don't have permission to manage units"}
+          </div>
+        );
+      case "stages":
+        return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
+          <MemoizedStagesManagementTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+            {language === "ar" ? "ليس لديك صلاحية لإدارة المراحل الدراسية" : "You don't have permission to manage stage cards"}
           </div>
         );
       case "summaries":
@@ -576,9 +588,9 @@ export function AdminDashboard() {
               className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             >
               <option value="">{language === "ar" ? "جميع المستويات" : "All Levels"}</option>
-              {ACADEMIC_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {level}
+              {academicLevelOptions.map((level) => (
+                <option key={level.value} value={level.value}>
+                  {language === "ar" ? level.ar : level.en}
                 </option>
               ))}
             </select>
@@ -591,12 +603,9 @@ export function AdminDashboard() {
               className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             >
               <option value="">{language === "ar" ? "جميع الأنظمة" : "All Systems"}</option>
-              {ACADEMIC_SYSTEMS.map((sys) => (
+              {academicSystems.map((sys) => (
                 <option key={sys.id} value={sys.id}>
-                  {sys.id === "general" ? (language === "ar" ? "الثانوية العامة" : "General Secondary") :
-                   sys.id === "azhari" ? (language === "ar" ? "الثانوية الأزهرية" : "Azhari Secondary") :
-                   sys.id === "baccalaureate" ? (language === "ar" ? "البكالوريا" : "Baccalaureate") :
-                   (language === "ar" ? "الإعدادية" : "Preparatory")}
+                  {getSystemLabels(sys.id, language === "ar" ? "ar" : "en").title}
                 </option>
               ))}
             </select>
