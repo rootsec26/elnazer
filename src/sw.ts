@@ -6,9 +6,9 @@ import { ExpirationPlugin } from "workbox-expiration";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
 
 const OFFLINE_URL = "/offline.html";
-const PAGES_CACHE = "alnazir-pages-v1";
-const IMAGES_CACHE = "alnazir-images-v1";
-const FONTS_CACHE = "alnazir-fonts-v1";
+const PAGES_CACHE = "alnazir-pages-v2";
+const IMAGES_CACHE = "alnazir-images-v2";
+const FONTS_CACHE = "alnazir-fonts-v2";
 
 // Never cache auth flows, API calls, downloads, or protected media through the
 // navigation/runtime caches below. These requests stay network-only.
@@ -48,6 +48,16 @@ async function navigationHandler({ request }) {
     throw error;
   }
 }
+
+// Downloads and ranged requests must always go straight to the network —
+// never cache them and never answer from a cache.
+registerRoute(
+  ({ url, request }) =>
+    url.pathname.startsWith("/downloads/") ||
+    url.pathname.startsWith("/.well-known/") ||
+    request.headers.has("range"),
+  async ({ request }) => fetch(request)
+);
 
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();

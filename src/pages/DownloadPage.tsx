@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
@@ -49,12 +49,29 @@ const iphoneSteps = [
   "افتح التطبيق من الشاشة الرئيسية.",
 ];
 
+type DownloadStatus = "idle" | "starting" | "error";
+
 export default function DownloadPage() {
   const [apkSize, setApkSize] = useState<string | null>(null);
   const [apkBytes, setApkBytes] = useState<number | null>(null);
   const [exeSize, setExeSize] = useState<string | null>(null);
   const [exeBytes, setExeBytes] = useState<number | null>(null);
+  const [apkStatus, setApkStatus] = useState<DownloadStatus>("idle");
+  const [exeStatus, setExeStatus] = useState<DownloadStatus>("idle");
   const [detectedOS, setDetectedOS] = useState<"windows" | "android" | "ios" | "other">("other");
+
+  const handleDownloadClick = (
+    event: ReactMouseEvent<HTMLAnchorElement>,
+    status: DownloadStatus,
+    setStatus: (value: DownloadStatus) => void
+  ) => {
+    if (status === "error") {
+      event.preventDefault();
+      return;
+    }
+    setStatus("starting");
+    window.setTimeout(() => setStatus("idle"), 4000);
+  };
 
   useEffect(() => {
     const ua = navigator.userAgent.toLowerCase();
@@ -67,13 +84,19 @@ export default function DownloadPage() {
     let active = true;
     fetch(APK_URL, { method: "HEAD", cache: "no-store" })
       .then((response) => {
+        if (!response.ok) {
+          if (active) setApkStatus("error");
+          return;
+        }
         const length = response.headers.get("content-length");
         if (!active || !length) return;
         const bytes = Number(length);
         setApkBytes(bytes);
         setApkSize(formatBytes(bytes));
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setApkStatus("error");
+      });
     return () => {
       active = false;
     };
@@ -83,13 +106,19 @@ export default function DownloadPage() {
     let active = true;
     fetch(EXE_URL, { method: "HEAD", cache: "no-store" })
       .then((response) => {
+        if (!response.ok) {
+          if (active) setExeStatus("error");
+          return;
+        }
         const length = response.headers.get("content-length");
         if (!active || !length) return;
         const bytes = Number(length);
         setExeBytes(bytes);
         setExeSize(formatBytes(bytes));
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setExeStatus("error");
+      });
     return () => {
       active = false;
     };
@@ -188,15 +217,18 @@ export default function DownloadPage() {
               <a
                 href={EXE_URL}
                 download="al-nazir-setup.exe"
+                onClick={(event) => handleDownloadClick(event, exeStatus, setExeStatus)}
                 className="group/btn mt-4 inline-flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-6 py-4 text-lg font-black text-white shadow-[0_12px_28px_rgba(37,99,235,0.45)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_38px_rgba(37,99,235,0.55)] dark:shadow-[0_12px_28px_rgba(37,99,235,0.25)] dark:hover:shadow-[0_18px_38px_rgba(37,99,235,0.35)] active:scale-95"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white dark:bg-[#0B1530] shadow-inner">
                   <Download className="h-5 w-5 text-[#2563EB] dark:text-[#60A5FA] transition-transform duration-300 group-hover/btn:-translate-y-0.5" />
                 </span>
-                حمّل التطبيق لويندوز
+                {exeStatus === "starting" ? "جاري بدء التحميل..." : "حمّل التطبيق لويندوز"}
               </a>
               <p className="mt-3 text-center text-xs text-[#6B7A99] dark:text-[#9AA8C7]">
-                سيتم تنزيل al-nazir-setup.exe مباشرة من الموقع.
+                {exeStatus === "error"
+                  ? "تعذّر الوصول إلى ملف التحميل حالياً. حاول مرة أخرى لاحقاً أو حدّث الصفحة."
+                  : "سيتم تنزيل al-nazir-setup.exe مباشرة من الموقع."}
               </p>
               <ol className="mt-5 space-y-2">
                 {windowsSteps.map((step, index) => (
@@ -258,17 +290,20 @@ export default function DownloadPage() {
               <a
                 href={APK_URL}
                 download="al-nazir.apk"
+                onClick={(event) => handleDownloadClick(event, apkStatus, setApkStatus)}
                 className="group/btn mt-4 inline-flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-6 py-4 text-lg font-black text-white shadow-[0_12px_28px_rgba(37,99,235,0.45)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_38px_rgba(37,99,235,0.55)] dark:shadow-[0_12px_28px_rgba(37,99,235,0.25)] dark:hover:shadow-[0_18px_38px_rgba(37,99,235,0.35)] active:scale-95"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white dark:bg-[#0B1530] shadow-inner">
                   <Download className="h-5 w-5 text-[#2563EB] dark:text-[#60A5FA] transition-transform duration-300 group-hover/btn:-translate-y-0.5" />
                 </span>
-                حمّل التطبيق للأندرويد
+                {apkStatus === "starting" ? "جاري بدء التحميل..." : "حمّل التطبيق للأندرويد"}
               </a>
               <p className="mt-3 text-center text-xs text-[#6B7A99] dark:text-[#9AA8C7]">
-                {isPlaceholder
-                  ? "الملف الحالي placeholder وسيتم استبداله بإصدار APK النهائي."
-                  : "سيتم تنزيل al-nazir.apk مباشرة من الموقع."}
+                {apkStatus === "error"
+                  ? "تعذّر الوصول إلى ملف التحميل حالياً. حاول مرة أخرى لاحقاً أو حدّث الصفحة."
+                  : isPlaceholder
+                    ? "الملف الحالي placeholder وسيتم استبداله بإصدار APK النهائي."
+                    : "سيتم تنزيل al-nazir.apk مباشرة من الموقع."}
               </p>
               <ol className="mt-5 space-y-2">
                 {androidSteps.map((step, index) => (
