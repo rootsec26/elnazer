@@ -42,7 +42,7 @@ export const AuraFreeChat: React.FC = () => {
   const { t: tt } = useLanguage();
   const navigate = useNavigate();
   const { conversationId } = useParams<{ conversationId?: string }>();
-  const { eligible, eligibilityLoading } = useAuraEligibility();
+  const { eligible, eligibilityLoading, access } = useAuraEligibility();
   const chat = useAuraFreeChat(conversationId || null);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -198,7 +198,7 @@ export const AuraFreeChat: React.FC = () => {
       </div>
     );
   }
-  if (!eligible) return <AuraLockedScreen />;
+  if (!eligible) return <AuraLockedScreen access={access} />;
 
   // ---------- render ----------
   const sidebarContent = (
