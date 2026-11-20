@@ -1,4 +1,4 @@
-import { X, CheckCircle, XCircle, Clock, Target, Star } from "lucide-react";
+import { X, CheckCircle, XCircle, Clock, Target, Star, AlertTriangle, RefreshCw, Loader2 } from "lucide-react";
 import { QuizImage } from "./QuizImage";
 
 interface QuestionResult {
@@ -26,6 +26,10 @@ interface ResultsModalProps {
     results_released?: boolean;
     results_visible_at?: string | null;
   } | null;
+  saveStatus?: "idle" | "saved" | "failed";
+  onRetrySave?: () => void;
+  isRetryingSave?: boolean;
+  language?: string;
 }
 
 export function ResultsModal({
@@ -36,6 +40,10 @@ export function ResultsModal({
   timeTaken,
   detailedResults,
   displaySettings,
+  saveStatus,
+  onRetrySave,
+  isRetryingSave,
+  language,
 }: ResultsModalProps) {
   if (!isOpen) return null;
 
@@ -110,6 +118,39 @@ export function ResultsModal({
             </button>
           </div>
         </div>
+
+        {/* Unsaved-result warning */}
+        {saveStatus === "failed" && (
+          <div className="mx-6 mt-6 flex items-start gap-3 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-4">
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+                {language === "ar"
+                  ? "نتيجتك لم تُحفظ في قاعدة البيانات"
+                  : "Your result was NOT saved to the database"}
+              </p>
+              <p className="text-xs text-amber-700 dark:text-amber-400/80 mt-1">
+                {language === "ar"
+                  ? "إجاباتك محفوظة مؤقتًا على جهازك. سنعيد الإرسال تلقائيًا عند عودة الاتصال."
+                  : "Your answers are kept temporarily on this device. We'll resend automatically when the connection is back."}
+              </p>
+              {onRetrySave && (
+                <button
+                  onClick={onRetrySave}
+                  disabled={isRetryingSave}
+                  className="mt-3 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-60 transition-colors"
+                >
+                  {isRetryingSave ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-4 h-4" />
+                  )}
+                  {language === "ar" ? "إعادة المحاولة" : "Retry saving"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Score Summary */}
         <div className="p-6">

@@ -370,7 +370,25 @@ export function HonorRoll() {
         return;
       }
 
-      const userIds = [...new Set(attempts.map((a: any) => a.user_id))];
+      // One row per student — retakes keep only their best attempt.
+      const bestByUser = new Map<string, any>();
+      for (const a of attempts as any[]) {
+        const prev = bestByUser.get(a.user_id);
+        const pctOf = (r: any) => (r.total_questions > 0 ? r.score / r.total_questions : 0);
+        const prevPct = prev ? pctOf(prev) : -1;
+        if (!prev || pctOf(a) > prevPct ||
+            (pctOf(a) === prevPct && (a.time_taken_seconds ?? Infinity) < (prev.time_taken_seconds ?? Infinity))) {
+          bestByUser.set(a.user_id, a);
+        }
+      }
+      const deduped = [...bestByUser.values()]
+        .sort((a, b) =>
+          (b.total_questions > 0 ? b.score / b.total_questions : 0) - (a.total_questions > 0 ? a.score / a.total_questions : 0) ||
+          (a.time_taken_seconds ?? Infinity) - (b.time_taken_seconds ?? Infinity)
+        )
+        .slice(0, topN);
+
+      const userIds = [...new Set(deduped.map((a: any) => a.user_id))];
       const { data: profiles } = await supabase
         .from("profiles")
         .select("id, full_name, display_name, email, avatar_url, academic_level")
@@ -378,7 +396,7 @@ export function HonorRoll() {
 
       const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]));
 
-      const entries: StudentEntry[] = (attempts as any[]).map((a, i) => {
+      const entries: StudentEntry[] = (deduped as any[]).map((a, i) => {
         const profile = profileMap.get(a.user_id);
         const pct = a.total_questions > 0 ? Math.round((a.score / a.total_questions) * 100) : 0;
         return {

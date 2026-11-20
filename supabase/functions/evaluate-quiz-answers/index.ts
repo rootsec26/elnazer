@@ -244,7 +244,7 @@ Deno.serve(async (req) => {
 
     const { data: questions, error: questionsError } = await supabase
       .from('quiz_questions')
-      .select('id, question, options, correct_answer')
+      .select('id, question, options, correct_answer, points')
       .eq('quiz_id', quizId)
       .order('order_index');
 
@@ -274,6 +274,17 @@ Deno.serve(async (req) => {
       options: Array.isArray(q.options) ? q.options : (typeof q.options === 'string' ? JSON.parse(q.options) : []),
       // Keep raw correct_answer - we normalize it at comparison time
     }));
+
+    // Grade-weight bookkeeping: score is points-based, percentages are 0-100.
+    const maxPoints = normalizedQuestions.reduce((sum, q: any) => sum + (Number(q.points) || 1), 0);
+    const pointsEarned = evaluatedAnswers.reduce((sum: number, a: any) => {
+      if (!a.is_correct) return sum;
+      const q = normalizedQuestions.find((nq: any) => String(nq.id) === String(a.question_id));
+      return sum + (Number(q?.points) || 1);
+    }, 0);
+    const correctCount = evaluatedAnswers.filter((a: any) => a.is_correct).length;
+    const percentage = maxPoints > 0 ? Math.round((pointsEarned / maxPoints) * 10000) / 100 : 0;
+    const finishedAt = new Date().toISOString();
 
     const questionsById = new Map(normalizedQuestions.map(q => [String(q.id), q]));
 
@@ -330,12 +341,20 @@ Deno.serve(async (req) => {
       .insert({
         quiz_id: quizId,
         user_id: userId,
-        score: score,
+        score: pointsEarned,
+        total_marks: maxPoints,
         total_questions: normalizedQuestions.length,
+        percentage,
+        percentage_score: percentage,
+        correct_answers: correctCount,
+        wrong_answers: normalizedQuestions.length - correctCount,
         answers: cleanAnswers,
+        status: 'completed',
         started_at: serverStartedAt || startedAt || null,
-        finished_at: new Date().toISOString(),
+        finished_at: finishedAt,
+        completed_at: finishedAt,
         // Server-derived duration only — client timeTakenSeconds is not trusted.
+        time_taken: serverTimeTaken,
         time_taken_seconds: serverTimeTaken,
       })
       .select()
@@ -372,7 +391,7 @@ Deno.serve(async (req) => {
       JSON.stringify({
         success: true,
         attempt_id: attempt.id,
-        score: score,
+        score: pointsEarned,
         total_questions: normalizedQuestions.length,
         answers: cleanAnswers,
       }),

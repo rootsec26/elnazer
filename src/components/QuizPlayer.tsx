@@ -18,6 +18,14 @@ import { LatexRenderer } from "./LatexRenderer";
 import { QuizImage } from "./quiz/QuizImage";
 import { supabase } from "../lib/supabase";
 import { toast } from "react-hot-toast";
+import {
+  useQuizSubmission,
+  readQuizDraft,
+  readPendingSubmission,
+  writeQuizDraft,
+  type QuizSubmission,
+} from "../hooks/useQuizSubmission";
+import { logSupabaseError } from "../lib/sessionGuard";
 
 interface QuizPlayerProps {
   quizId: string;
@@ -57,6 +65,9 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
   const finishingRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [correctAnswers, setCorrectAnswers] = useState<Record<string, number> | null>(null);
+  const draftRestoredRef = useRef(false);
+  const { saveStatus, isRetrying, submit: persistSubmission, retryPending } =
+    useQuizSubmission({ userId: user?.id, quizId });
 
   const formatTime = (totalSeconds: number) => {
     const s = Math.max(0, totalSeconds);
@@ -146,6 +157,53 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
   useEffect(() => {
     loadQuiz();
   }, [quizId]);
+
+  // ---- Local draft: autosave answers so an expired session / closed tab
+  // never loses progress. Restored once questions are loaded.
+  useEffect(() => {
+    if (!user || !quizId || showResults || answers.length === 0) return;
+    const answersMap: Record<string, number> = {};
+    for (const a of answers) {
+      if (a?.question_id != null && typeof a.selected_option === "number") {
+        answersMap[a.question_id] = a.selected_option;
+      }
+    }
+    if (Object.keys(answersMap).length === 0) return;
+    const t = window.setTimeout(() => {
+      writeQuizDraft(user.id, quizId, {
+        answers: answersMap,
+        startedAt: startTime ? new Date(startTime).toISOString() : null,
+      });
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [user, quizId, showResults, answers, startTime]);
+
+  // Restore draft once (skip when a finished submission is pending retry).
+  useEffect(() => {
+    if (!user || !quizId || showResults || questions.length === 0 || draftRestoredRef.current) return;
+    draftRestoredRef.current = true;
+    if (readPendingSubmission(user.id, quizId)) return;
+    const draft = readQuizDraft(user.id, quizId);
+    if (!draft || Object.keys(draft.answers).length === 0) return;
+    // Align restored answers to question order for the review UI.
+    const restored = questions
+      .map((q: any) => {
+        const idx = draft.answers[q.id];
+        return typeof idx === "number"
+          ? { question_id: q.id, selected_option: idx, is_correct: false }
+          : null;
+      })
+      .filter(Boolean) as any[];
+    if (restored.length > 0) {
+      setAnswers(restored);
+      toast.success(
+        language === "ar"
+          ? `رجّعنا ${restored.length} إجابة محفوظة من جلستك السابقة`
+          : `Restored ${restored.length} saved answer${restored.length === 1 ? "" : "s"} from your previous session`
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, quizId, showResults, questions.length]);
 
   useEffect(() => {
     if (showResults) return;
@@ -249,26 +307,29 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
       selected_option: a.selected_option,
     }));
 
-    // 1) Preferred path: server-side grading via RPC (SECURITY DEFINER, keeps
-    //    answer keys off the client) which persists the attempt into quiz_attempts.
+    // Persist via the shared hook: server-side RPC first, Edge Function
+    // fallback, pending-retry in localStorage on failure.
     if (user) {
+      const submission: QuizSubmission = {
+        quizId,
+        userId: user.id,
+        answers: answersPayload,
+        startedAt: startTime ? new Date(startTime).toISOString() : null,
+        finishedAt: new Date(finishedAtMs).toISOString(),
+        timeTakenSeconds: takenSeconds,
+        cheatViolations: 0,
+        attemptId: null,
+        savedAt: finishedAtMs,
+      };
       try {
-        const { data, error } = await supabase.rpc("submit_quiz_attempt", {
-          p_quiz_id: quizId,
-          p_answers: JSON.parse(JSON.stringify(answersPayload)),
-          p_started_at: startTime ? new Date(startTime).toISOString() : null,
-          p_finished_at: new Date().toISOString(),
-          p_time_taken_seconds: takenSeconds,
-          p_cheat_violations: 0,
-        });
-
-        if (error) throw error;
-
-        saved = true;
-        finalScore = data?.score ?? 0;
-        finalResults = data?.results ?? null;
+        const res = await persistSubmission(submission);
+        if (res.saved) {
+          saved = true;
+          if (typeof res.score === "number") finalScore = res.score;
+          if (res.results?.length) finalResults = res.results;
+        }
       } catch (err) {
-        console.warn("[QuizPlayer] Secure grading RPC failed — using local fallback:", err);
+        logSupabaseError("QuizPlayer persist submission", err);
       }
     }
 
@@ -290,39 +351,16 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     }
     if (Object.keys(correctMap).length > 0) setCorrectAnswers(correctMap);
 
-    // 2) Fallback path: the RPC failed, so persist via the
-    //    evaluate-quiz-answers Edge Function (service_role grading).
-    //    Direct quiz_attempts writes are no longer allowed to carry
-    //    client-computed scores (DB trigger enforces this).
-    if (!saved && user) {
-      try {
-        const graded = answersPayload.map((a) => {
-          const correct = correctMap[a.question_id];
-          const isCorrect = correct != null && Number(a.selected_option) === Number(correct);
-          return { ...a, is_correct: isCorrect };
-        });
-        finalScore = graded.filter((a) => a.is_correct).length;
-        finalResults = graded;
-
-        const { data: fnData, error: fnError } = await supabase.functions.invoke(
-          "evaluate-quiz-answers",
-          {
-            body: {
-              quizId,
-              userId: user.id,
-              answers: answersPayload,
-              startedAt: startTime ? new Date(startTime).toISOString() : null,
-              timeTakenSeconds: takenSeconds,
-            },
-          }
-        );
-        if (fnError) throw fnError;
-        if (fnData?.attempt_id) saved = true;
-        console.log("[QuizPlayer] Submission persisted via evaluate-quiz-answers fallback");
-      } catch (err) {
-        console.error("[QuizPlayer] Fallback submission also failed — attempt not saved:", err);
-        toast.error(language === "ar" ? "معرفناش نحفظ محاولتك. تأكد من اتصالك والمحاولة تاني." : "We couldn't save your attempt. Please check your connection and try again.");
-      }
+    // Local grading for the on-screen review when the server didn't return
+    // per-question results (or persistence failed entirely).
+    if (!finalResults) {
+      const graded = answersPayload.map((a) => {
+        const correct = correctMap[a.question_id];
+        const isCorrect = correct != null && Number(a.selected_option) === Number(correct);
+        return { ...a, is_correct: isCorrect };
+      });
+      if (!saved) finalScore = graded.filter((a) => a.is_correct).length;
+      finalResults = graded;
     }
 
     // Merge per-question grading results into the local answers for the review.
@@ -467,6 +505,39 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
   }
 
   if (showResults) {
+    const unsavedBanner = saveStatus === "failed" ? (
+      <div className="mb-8 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-start">
+        <XCircle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+        <div className="flex-1">
+          <p className="text-sm font-bold text-amber-300">
+            {language === "ar" ? "نتيجتك لم تُحفظ في قاعدة البيانات" : "Your result was NOT saved to the database"}
+          </p>
+          <p className="text-xs text-amber-200/70 mt-1">
+            {language === "ar"
+              ? "إجاباتك محفوظة مؤقتًا على جهازك. سنعيد الإرسال تلقائيًا عند عودة الاتصال."
+              : "Your answers are kept temporarily on this device. We'll resend automatically when the connection is back."}
+          </p>
+          <button
+            onClick={() => {
+              void retryPending().then((res) => {
+                if (res?.saved) toast.success(language === "ar" ? "تم حفظ نتيجتك بنجاح" : "Your result was saved successfully");
+                else toast.error(language === "ar" ? "لسه مقدرناش نحفظ — هنجرب تاني" : "Still couldn't save — will retry again");
+              });
+            }}
+            disabled={isRetrying}
+            className="mt-3 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-60 transition-colors"
+          >
+            {isRetrying ? (
+              <div className="w-4 h-4 border-2 border-slate-950/30 border-t-slate-950 rounded-full animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4" />
+            )}
+            {language === "ar" ? "إعادة المحاولة" : "Retry saving"}
+          </button>
+        </div>
+      </div>
+    ) : null;
+
     // Read canShowResults from quiz_display_settings with fallback to quiz columns
     const canShowResults = (() => {
       const mode = quiz.results_visibility_mode;
@@ -495,6 +566,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     if (!canShowResults) {
       return (
         <div className="bg-slate-900/40 rounded-2xl p-8 text-center border border-slate-800/60 shadow-2xl dark:shadow-none animate-in fade-in zoom-in duration-500">
+          {unsavedBanner}
           <div className="w-24 h-24 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
             <Clock className="w-12 h-12 text-amber-400 dark:text-amber-300" />
           </div>
@@ -543,6 +615,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
     return (
       <div className="bg-slate-900/40 rounded-2xl p-8 text-center border border-slate-800/60 shadow-2xl dark:shadow-none animate-in fade-in zoom-in duration-500">
+        {unsavedBanner}
         {/* Hero Banner */}
         <div className="mb-8">
           <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold mb-6 ${
