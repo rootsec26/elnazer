@@ -252,7 +252,13 @@ export function QuizzesTab({
         if (attemptsError) throw attemptsError;
 
         if (attempts && attempts.length > 0) {
-          const notifications = attempts.map((attempt: any) => ({
+          // One notification per student — keep their best attempt's score.
+          const bestByUser = new Map<string, any>();
+          for (const a of attempts as any[]) {
+            const prev = bestByUser.get(a.user_id);
+            if (!prev || (a.score ?? 0) > (prev.score ?? 0)) bestByUser.set(a.user_id, a);
+          }
+          const notifications = [...bestByUser.values()].map((attempt: any) => ({
             user_id: attempt.user_id,
             title: language === "ar" ? "تم إصدار نتائج الاختبار" : "Quiz Results Released",
             message: language === "ar"
@@ -371,7 +377,13 @@ export function QuizzesTab({
         if (attemptsError) throw attemptsError;
 
         if (attempts && attempts.length > 0) {
-          const notifications = attempts.map((attempt: any) => ({
+          // One notification per student — keep their best attempt's score.
+          const bestByUser = new Map<string, any>();
+          for (const a of attempts as any[]) {
+            const prev = bestByUser.get(a.user_id);
+            if (!prev || (a.score ?? 0) > (prev.score ?? 0)) bestByUser.set(a.user_id, a);
+          }
+          const notifications = [...bestByUser.values()].map((attempt: any) => ({
             user_id: attempt.user_id,
             title: language === "ar" ? "تم نشر نتائج الاختبار" : "Quiz Results Published",
             message: language === "ar"

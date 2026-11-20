@@ -13,6 +13,15 @@ import { ResultsModal } from "../components/quiz/ResultsModal";
 import { Loader2, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import toast from "react-hot-toast";
 import { useQuizInspectionGuard } from "../hooks/useQuizInspectionGuard";
+import { withSessionRecovery, logSupabaseError } from "../lib/sessionGuard";
+import {
+  useQuizSubmission,
+  readQuizDraft,
+  writeQuizDraft,
+  clearQuizDraft,
+  readPendingSubmission,
+  type QuizSubmission,
+} from "../hooks/useQuizSubmission";
 
 const AntiCheatShield = import.meta.env.DEV ? lazy(() => import("../components/AntiCheatShield")) : () => null;
 
@@ -33,6 +42,7 @@ function QuizExamContent() {
     setCurrentQuestion,
     markAsVisited,
     goToNext,
+    selectOption,
   } = useQuizContext();
 
   const [loading, setLoading] = useState(true);
@@ -56,6 +66,11 @@ function QuizExamContent() {
   const isInitializingAttemptRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const [attemptReady, setAttemptReady] = useState(false);
+  const draftRestoredRef = useRef(false);
+  const durationRef = useRef<number>(600);
+  const { saveStatus, isRetrying, submit: persistSubmission, retryPending } =
+    useQuizSubmission({ userId: user?.id, quizId });
 
   useQuizInspectionGuard(isQuizActive);
 
@@ -86,7 +101,7 @@ function QuizExamContent() {
           .maybeSingle();
 
         if (quizError) {
-          console.error("[QuizExam] Quiz fetch error:", quizError);
+          logSupabaseError("QuizExam quiz fetch", quizError);
           
           // Provide specific error messages based on error code
           if (quizError.code === 'PGRST116') {
@@ -124,7 +139,7 @@ function QuizExamContent() {
               return;
             }
           } else if (countError) {
-            console.warn("[QuizExam] Could not check attempt limit:", countError);
+            logSupabaseError("QuizExam attempt-limit check", countError);
             // Continue anyway - don't block on count error
           }
         }
@@ -144,7 +159,9 @@ function QuizExamContent() {
         setQuizMeta(mergedMeta);
 
         setQuizTitle(quiz.title);
-        setQuizDuration(quiz.duration_seconds || 600);
+        const duration = quiz.duration_seconds || 600;
+        durationRef.current = duration;
+        setQuizDuration(duration);
 
         // Fetch questions
         const { data: questionsData, error: questionsError } = await supabase
@@ -154,7 +171,7 @@ function QuizExamContent() {
           .order("order_index", { ascending: true });
 
         if (questionsError) {
-          console.error("[QuizExam] Questions fetch error:", questionsError);
+          logSupabaseError("QuizExam questions fetch", questionsError);
           
           // Provide specific error messages based on error code
           if (questionsError.code === '42501' || questionsError.message?.includes('row-level security')) {
@@ -177,7 +194,7 @@ function QuizExamContent() {
 
         setIsQuizActive(true);
       } catch (err: any) {
-        console.error("[QuizExam] Load error:", err);
+        logSupabaseError("QuizExam load", err);
         setError(err.message || (language === "ar" ? "معرفناش نحمّل الاختبار" : "Failed to load quiz"));
       } finally {
         setLoading(false);
@@ -189,7 +206,7 @@ function QuizExamContent() {
 
   // Create quiz_attempts row when quiz activates (for cheat tracking)
   useEffect(() => {
-    if (!isQuizActive || !user || !quizId || questions.length === 0) return;
+    if (!isQuizActive || !user || !quizId || questions.length === 0 || showResults) return;
     
     const initAttempt = async () => {
       // Prevent duplicate initialization
@@ -207,72 +224,131 @@ function QuizExamContent() {
           return;
         }
         
-        // First, check if an existing in-progress attempt exists
-        const { data: existingAttempt, error: fetchError } = await supabase
-          .from("quiz_attempts")
-          .select("id, cheat_violations")
-          .eq("quiz_id", quizId)
-          .eq("user_id", user.id)
-          .is("finished_at", null)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        
-        if (fetchError) {
-          console.error("[QuizExam] Error checking for existing attempt:", fetchError);
-        }
-        
-        if (existingAttempt) {
-          setAttemptId(existingAttempt.id);
-          if (existingAttempt.cheat_violations) {
-            setCheatViolations(existingAttempt.cheat_violations);
-            cheatViolationsRef.current = existingAttempt.cheat_violations;
-          }
-          return;
-        }
-        
-        // No existing attempt, create a new one
-        
-        const { data, error } = await supabase
-          .from("quiz_attempts")
-          .insert({
-            quiz_id: quizId,
-            user_id: user.id,
-            score: 0,
-            total_questions: questions.length,
-            started_at: new Date().toISOString(),
-            cheat_violations: 0,
-          })
-          .select("id")
-          .single();
-        
-        if (error) {
-          console.error("[QuizExam] Failed to create quiz attempt:", error);
-          // Handle 409 Conflict (duplicate) by trying to fetch again
-          if (error.code === '23505' || error.code === '409') {
-            const { data: retryAttempt } = await supabase
+        // First, check if an existing in-progress attempt exists.
+        // withSessionRecovery: on an expired JWT it refreshes once, retries
+        // once, and otherwise signs out locally + redirects to /login.
+        let existingAttempt: { id: string; cheat_violations: number | null; started_at: string | null } | null = null;
+        try {
+          existingAttempt = await withSessionRecovery(async () => {
+            const { data, error } = await supabase
               .from("quiz_attempts")
-              .select("id")
+              .select("id, cheat_violations, started_at")
               .eq("quiz_id", quizId)
               .eq("user_id", user.id)
               .is("finished_at", null)
               .order("created_at", { ascending: false })
               .limit(1)
               .maybeSingle();
-            
-            if (retryAttempt) {
-              setAttemptId(retryAttempt.id);
+            if (error) throw error;
+            return data;
+          });
+        } catch (fetchErr) {
+          logSupabaseError("QuizExam existing-attempt check", fetchErr);
+          // If we cannot verify, still try to insert — the partial unique
+          // index + 23505 retry below keeps this race-safe.
+        }
+
+        if (existingAttempt) {
+          // Server-side remaining time: the attempt clock started at
+          // started_at, not when this page mounted.
+          const durationSec = durationRef.current;
+          const startedMs = existingAttempt.started_at
+            ? new Date(existingAttempt.started_at).getTime()
+            : Date.now();
+          const elapsedSec = Math.max(0, Math.floor((Date.now() - startedMs) / 1000));
+          const remainingSec = durationSec - elapsedSec;
+
+          if (remainingSec <= 0) {
+            // Stale open attempt — auto-close it with whatever answers we
+            // have (local draft), then fall through and start a fresh one.
+            const draft = readQuizDraft(user.id, quizId);
+            const closeSubmission: QuizSubmission = {
+              quizId,
+              userId: user.id,
+              answers: draft
+                ? Object.entries(draft.answers).map(([question_id, selected_option]) => ({
+                    question_id,
+                    selected_option,
+                  }))
+                : [],
+              startedAt: existingAttempt.started_at,
+              finishedAt: new Date().toISOString(),
+              timeTakenSeconds: durationSec,
+              cheatViolations: existingAttempt.cheat_violations ?? 0,
+              attemptId: existingAttempt.id,
+              savedAt: Date.now(),
+            };
+            await persistSubmission(closeSubmission);
+            existingAttempt = null;
+          } else {
+            // Resume on the SAME attempt but with the real remaining time.
+            setQuizDuration(remainingSec);
+            setAttemptId(existingAttempt.id);
+            if (existingAttempt.cheat_violations) {
+              setCheatViolations(existingAttempt.cheat_violations);
+              cheatViolationsRef.current = existingAttempt.cheat_violations;
             }
+            setAttemptReady(true);
+            return;
           }
-        } else if (data) {
-          setAttemptId(data.id);
+        }
+
+        // No existing attempt, create a new one
+        try {
+          const data = await withSessionRecovery(async () => {
+            const { data: inserted, error } = await supabase
+              .from("quiz_attempts")
+              .insert({
+                quiz_id: quizId,
+                user_id: user.id,
+                score: 0,
+                total_questions: questions.length,
+                started_at: new Date().toISOString(),
+                cheat_violations: 0,
+              })
+              .select("id")
+              .single();
+            if (error) throw error;
+            return inserted;
+          });
+          if (data) setAttemptId(data.id);
+        } catch (error: any) {
+          // 23505/409 = another tab/StrictMode already opened an attempt —
+          // fetch and resume it instead of failing.
+          if (error?.code === "23505" || error?.code === "409" || error?.status === 409) {
+            try {
+              const retryAttempt = await withSessionRecovery(async () => {
+                const { data, error: retryError } = await supabase
+                  .from("quiz_attempts")
+                  .select("id")
+                  .eq("quiz_id", quizId)
+                  .eq("user_id", user.id)
+                  .is("finished_at", null)
+                  .order("created_at", { ascending: false })
+                  .limit(1)
+                  .maybeSingle();
+                if (retryError) throw retryError;
+                return data;
+              });
+              if (retryAttempt) setAttemptId(retryAttempt.id);
+            } catch (retryErr) {
+              logSupabaseError("QuizExam attempt-resume after conflict", retryErr);
+            }
+          } else {
+            logSupabaseError("QuizExam create attempt", error);
+          }
         }
       } finally {
         isInitializingAttemptRef.current = false;
+        setAttemptReady(true);
       }
     };
     initAttempt();
-  }, [isQuizActive, user, quizId, questions.length]);
+    // showResults guard: never (re)create an attempt after submission.
+    // persistSubmission identity changes with saveStatus — including it is
+    // safe because the guards above make re-runs no-ops.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isQuizActive, user, quizId, questions.length, showResults]);
 
   // Tab-blur cheat violation tracker → shows AntiCheatShield
   useEffect(() => {
@@ -326,6 +402,75 @@ function QuizExamContent() {
       markAsVisited(questions[nextIndex].id);
     }
   }, [questions, state.currentQuestionIndex, goToNext, markAsVisited]);
+
+  // ---- Local draft: keep answers in localStorage so an expired session /
+  // closed tab never loses the exam. Restored once questions are loaded.
+  const examStartRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (isQuizActive && user && quizId && !examStartRef.current) {
+      examStartRef.current = new Date(startTime).toISOString();
+    }
+  }, [isQuizActive, user, quizId, startTime]);
+
+  // Autosave draft on every answer change + when the tab hides.
+  useEffect(() => {
+    if (!user || !quizId || !isQuizActive || showResults) return;
+    const save = () => {
+      if (!examStartRef.current) return;
+      writeQuizDraft(user.id, quizId, {
+        answers: state.answers,
+        startedAt: examStartRef.current,
+      });
+    };
+    const t = window.setTimeout(save, 400);
+    const onHide = () => {
+      if (document.visibilityState === "hidden") save();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", save);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", save);
+    };
+  }, [user, quizId, isQuizActive, showResults, state.answers]);
+
+  // Restore a saved draft once (skip when a finished submission is pending —
+  // that path retries the save instead of resuming the exam).
+  useEffect(() => {
+    if (!user || !quizId || !isQuizActive || draftRestoredRef.current) return;
+    if (questions.length === 0) return;
+    draftRestoredRef.current = true;
+    if (readPendingSubmission(user.id, quizId)) return;
+    const draft = readQuizDraft(user.id, quizId);
+    if (!draft || Object.keys(draft.answers).length === 0) return;
+    let restored = 0;
+    for (const [qid, idx] of Object.entries(draft.answers)) {
+      if (questions.some((q) => q.id === qid) && typeof idx === "number") {
+        selectOption(qid, idx);
+        restored++;
+      }
+    }
+    if (restored > 0) {
+      toast.success(
+        language === "ar"
+          ? `رجّعنا ${restored} إجابة محفوظة من جلستك السابقة`
+          : `Restored ${restored} saved answer${restored === 1 ? "" : "s"} from your previous session`
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, quizId, isQuizActive, questions.length]);
+
+  // Manual retry wrapper (adds toasts; the hook handles storage + online).
+  const handleRetrySave = useCallback(async () => {
+    const res = await retryPending();
+    if (res?.saved) {
+      if (res.attemptId) setAttemptId(res.attemptId);
+      toast.success(language === "ar" ? "تم حفظ نتيجتك بنجاح" : "Your result was saved successfully");
+    } else {
+      toast.error(language === "ar" ? "لسه مقدرناش نحفظ — هنجرب تاني" : "Still couldn't save — will retry again");
+    }
+  }, [retryPending, language]);
 
   // Submit quiz via server-side RPC (secure grading)
   const handleSubmitQuiz = useCallback(async () => {
@@ -389,64 +534,35 @@ function QuizExamContent() {
         };
       });
 
-    try {
-      const { data, error } = await supabase.rpc('submit_quiz_attempt', {
-        p_quiz_id: quizId,
-        p_answers: JSON.parse(JSON.stringify(answersArray)),
-        p_started_at: new Date(startTime).toISOString(),
-        p_finished_at: new Date(endTime).toISOString(),
-        p_time_taken_seconds: takenSeconds,
-        p_cheat_violations: cheatViolationsRef.current,
-      });
+    // Always grade locally for the on-screen review; persistence is separate
+    // so a DB failure never hides the student's answers.
+    const graded = answersArray.map((a) => {
+      const correct = correctMap[a.question_id];
+      const isCorrect = correct != null && Number(a.selected_option) === Number(correct);
+      return { ...a, is_correct: isCorrect, points_earned: isCorrect ? 1 : 0 };
+    });
+    detailed = buildDetailed(graded);
+    finalScore = graded.filter((a) => a.is_correct).length;
 
-      if (error) throw error;
+    const payload: QuizSubmission = {
+      quizId,
+      userId: user.id,
+      answers: answersArray,
+      startedAt: examStartRef.current ?? new Date(startTime).toISOString(),
+      finishedAt: new Date(endTime).toISOString(),
+      timeTakenSeconds: takenSeconds,
+      cheatViolations: cheatViolationsRef.current,
+      attemptId,
+      savedAt: endTime,
+    };
 
-      const result = data as {
-        attempt_id: string;
-        score: number;
-        total: number;
-        results: { question_id: string; selected_option: number | null; is_correct: boolean; points_earned: number }[];
-      };
-
+    const persist = await persistSubmission(payload);
+    if (persist.saved) {
       saved = true;
-      finalScore = result.score ?? 0;
-      setAttemptId(result.attempt_id);
-      detailed = buildDetailed(result.results ?? []);
-    } catch (err: any) {
-      console.error("[QuizExam] Server-side grading failed — using local fallback:", err);
-      try {
-        // Local grading against correct keys fetched above.
-        const graded = answersArray.map((a) => {
-          const correct = correctMap[a.question_id];
-          const isCorrect = correct != null && Number(a.selected_option) === Number(correct);
-          return { ...a, is_correct: isCorrect, points_earned: isCorrect ? 1 : 0 };
-        });
-        finalScore = graded.filter((a) => a.is_correct).length;
-        detailed = buildDetailed(graded);
-
-        // The RPC failed, so persist via the evaluate-quiz-answers Edge
-        // Function (service_role grading). Direct quiz_attempts writes
-        // can no longer carry client-computed scores (DB trigger).
-        const { data: fnData, error: fnError } = await supabase.functions.invoke(
-          "evaluate-quiz-answers",
-          {
-            body: {
-              quizId,
-              userId: user.id,
-              answers: answersArray,
-              startedAt: new Date(startTime).toISOString(),
-              timeTakenSeconds: takenSeconds,
-            },
-          }
-        );
-        if (fnError) throw fnError;
-        if (fnData?.attempt_id) {
-          saved = true;
-          setAttemptId(fnData.attempt_id);
-        }
-      } catch (fallbackErr) {
-        console.error("[QuizExam] Fallback grading/persist also failed:", fallbackErr);
-      }
+      if (persist.attemptId) setAttemptId(persist.attemptId);
+      if (typeof persist.score === "number") finalScore = persist.score;
+      if (persist.results?.length) detailed = buildDetailed(persist.results);
+      clearQuizDraft(user.id, quizId);
     }
 
     setTimeTaken(takenSeconds);
@@ -459,10 +575,14 @@ function QuizExamContent() {
     setIsSubmitting(false);
 
     if (!saved) {
-      console.warn("[QuizExam] Attempt could not be persisted to the database.");
-      toast.error(language === "ar" ? "معرفناش نحفظ محاولتك. تأكد من اتصالك والمحاولة تاني." : "We couldn't save your attempt. Please check your connection and try again.");
+      logSupabaseError("QuizExam", "Attempt could not be persisted to the database");
+      toast.error(
+        language === "ar"
+          ? "⚠️ نتيجتك لم تُحفظ في قاعدة البيانات. هنعيد إرسالها تلقائيًا عند عودة الاتصال، أو اضغط «إعادة المحاولة»."
+          : "⚠️ Your result was NOT saved. We'll retry automatically when the connection is back, or press Retry."
+      );
     }
-  }, [user, quizId, questions, state.answers, startTime, attemptId, showResults]);
+  }, [user, quizId, questions, state.answers, startTime, attemptId, showResults, persistSubmission]);
 
   // Keep ref in sync so visibility handler always calls latest version
   submitQuizRef.current = handleSubmitQuiz;
@@ -590,7 +710,7 @@ function QuizExamContent() {
 
         {/* Right Sidebar - Timer & Overview */}
         <div className="w-72 flex-shrink-0 p-4 border-l border-gray-200 dark:border-white/[0.06] bg-card dark:bg-[#070A0F] overflow-y-auto space-y-4">
-          {!showResults && <QuizTimer onTimeUp={handleTimeUp} />}
+          {attemptReady && !showResults && <QuizTimer onTimeUp={handleTimeUp} />}
           <QuizOverview />
         </div>
       </div>
@@ -599,7 +719,7 @@ function QuizExamContent() {
       <div className="lg:hidden flex-1 flex flex-col">
         {/* Top Bar - Timer, Progress, Review & Submit (sticky) */}
         <div className="sticky top-0 z-20 bg-card dark:bg-[#070A0F] border-b border-gray-200 dark:border-white/[0.06] p-3">
-          {!showResults && <QuizTimer onTimeUp={handleTimeUp} compact />}
+          {attemptReady && !showResults && <QuizTimer onTimeUp={handleTimeUp} compact />}
         </div>
 
         {/* Middle/Main Area - Question Content */}
@@ -653,6 +773,10 @@ function QuizExamContent() {
         timeTaken={timeTaken}
         detailedResults={detailedResults}
         displaySettings={quizMeta}
+        saveStatus={saveStatus === "saving" ? "idle" : saveStatus}
+        onRetrySave={() => void handleRetrySave()}
+        isRetryingSave={isRetrying}
+        language={language}
       />
     </div>
   );

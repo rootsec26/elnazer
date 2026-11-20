@@ -707,11 +707,13 @@ export function useStudentAnalytics(studentId: string | undefined) {
         studentProfile = profile || null;
       }
 
-      // Fetch grade history
+      // Fetch grade history — real quiz_attempts columns (user_id, not
+      // student_id; total_marks/total_questions instead of max_score).
       const { data: gradeHistory, error: historyError } = await supabase
         .from('quiz_attempts')
-        .select('score, max_score, created_at, quiz:quizzes(title)')
-        .eq('student_id', studentId)
+        .select('score, total_marks, total_questions, percentage_score, finished_at, created_at, quiz:quizzes(title)')
+        .eq('user_id', studentId)
+        .not('finished_at', 'is', null)
         .order('created_at', { ascending: true })
         .limit(20);
 
@@ -753,9 +755,9 @@ export function useStudentAnalytics(studentId: string | undefined) {
         teacherNotes: analyticsData.notes,
         analytics: {
           gradeHistory: gradeHistory?.map((g: any) => ({
-            date: g.created_at,
-            score: g.score,
-            maxScore: g.max_score,
+            date: g.finished_at ?? g.created_at,
+            score: g.percentage_score ?? g.score,
+            maxScore: g.total_marks ?? g.total_questions,
             quizName: g.quiz?.title
           })) || [],
           subjectPerformance: [], // TODO
