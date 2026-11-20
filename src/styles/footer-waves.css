@@ -1,0 +1,343 @@
+/* ==========================================================================
+   Footer "sea & waterfall" theme — Al-Nazir
+   All tunables live here as CSS variables.
+   Animates transform / opacity / background-position only (compositor-safe).
+   ========================================================================== */
+
+/* ---------- Palette (per mode) ---------- */
+:root {
+  --water-top: #38bdf8;
+  --water-bottom: #0c4a6e;
+  --water-deep: #082f49;
+
+  --wave-color-1: rgba(186, 230, 253, 0.30);
+  --wave-color-2: rgba(125, 211, 252, 0.45);
+  --wave-color-3: rgba(56, 189, 248, 0.62);
+
+  --caustic-a: rgba(255, 255, 255, 0.16);
+  --caustic-b: rgba(165, 243, 252, 0.14);
+  --bubble-color: rgba(255, 255, 255, 0.55);
+  --fall-stripe: rgba(255, 255, 255, 0.5);
+  --fall-core: rgba(224, 242, 254, 0.55);
+  --mist-color: rgba(255, 255, 255, 0.35);
+
+  /* Motion tuning */
+  --wave-speed-1: 26s;
+  --wave-speed-2: 18s;
+  --wave-speed-3: 12s;
+  --bubble-rise: 9s;
+  --fall-speed: 1.1s;
+  --caustic-speed: 22s;
+
+  --fw-parallax-x: 10px;
+  --fw-parallax-y: 7px;
+}
+
+.dark {
+  --water-top: #0284c7;
+  --water-bottom: #041e3a;
+  --water-deep: #020c1a;
+
+  --wave-color-1: rgba(125, 211, 252, 0.22);
+  --wave-color-2: rgba(56, 189, 248, 0.32);
+  --wave-color-3: rgba(14, 165, 233, 0.5);
+
+  --caustic-a: rgba(186, 230, 253, 0.14);
+  --caustic-b: rgba(255, 255, 255, 0.10);
+  --bubble-color: rgba(186, 230, 253, 0.5);
+  --fall-stripe: rgba(186, 230, 253, 0.45);
+  --fall-core: rgba(224, 242, 254, 0.4);
+  --mist-color: rgba(186, 230, 253, 0.3);
+}
+
+/* ---------- Footer surface ---------- */
+.footer-water {
+  position: relative;
+  overflow: hidden; /* fallback for older browsers */
+  overflow: clip; /* clips decorative bleed + prevents any horizontal scroll */
+  background: linear-gradient(
+    180deg,
+    var(--water-top) 0%,
+    var(--water-bottom) 55%,
+    var(--water-deep) 100%
+  );
+  color: #f0f9ff;
+}
+
+/* ---------- Decorative sea layer ---------- */
+.fw-sea {
+  position: absolute;
+  inset: -3%; /* extra bleed so mouse parallax never reveals edges */
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transform: translate(
+    calc(var(--fw-mx, 0) * var(--fw-parallax-x)),
+    calc(var(--fw-my, 0) * var(--fw-parallax-y))
+  );
+}
+
+/* Caustics — soft drifting light blobs */
+.fw-caustics {
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--caustic-a) 0%,
+    transparent 62%
+  );
+  top: -18%;
+  inset-inline-start: -12%;
+  animation: fw-caustic-a var(--caustic-speed) ease-in-out infinite alternate;
+}
+.fw-caustics--b {
+  top: auto;
+  bottom: -25%;
+  inset-inline-start: auto;
+  inset-inline-end: -15%;
+  width: 48vmax;
+  height: 48vmax;
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--caustic-b) 0%,
+    transparent 60%
+  );
+  animation-name: fw-caustic-b;
+  animation-duration: calc(var(--caustic-speed) * 1.4);
+}
+
+@keyframes fw-caustic-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(6%, 8%, 0) scale(1.12); }
+  100% { transform: translate3d(-4%, 12%, 0) scale(0.96); }
+}
+@keyframes fw-caustic-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-7%, -9%, 0) scale(1.1); }
+  100% { transform: translate3d(5%, -5%, 0) scale(1.05); }
+}
+
+/* Bubbles — rise + fade, compositor-only */
+.fw-bubbles {
+  position: absolute;
+  inset: 0;
+}
+.fw-bubble {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgba(255, 255, 255, 0.9) 0%,
+    var(--bubble-color) 45%,
+    transparent 75%
+  );
+  opacity: 0;
+  animation: fw-rise var(--bubble-rise, 9s) linear infinite;
+  animation-play-state: paused;
+}
+.footer-water.is-active .fw-bubble {
+  animation-play-state: running;
+}
+@keyframes fw-rise {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  8%   { opacity: 0.75; }
+  60%  { opacity: 0.45; }
+  100% { transform: translate3d(2.5vw, -820px, 0); opacity: 0; }
+}
+
+/* Waterfall — thin elegant fall on the physical-left (north) side in RTL */
+.fw-waterfall {
+  position: absolute;
+  top: clamp(84px, 11vw, 150px);
+  bottom: 12%;
+  left: clamp(8px, 1.2vw, 22px);
+  width: clamp(16px, 2vw, 30px);
+}
+.fw-fall-stripes {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 7px,
+      var(--fall-stripe) 7px 10px,
+      transparent 10px 24px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.35) 0%,
+      var(--fall-core) 30%,
+      rgba(186, 230, 253, 0.25) 100%
+    );
+  /* edge fade so it reads as falling water, not a solid bar */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  filter: blur(0.6px);
+  animation: fw-fall var(--fall-speed) linear infinite;
+  animation-play-state: paused;
+}
+.footer-water.is-active .fw-fall-stripes {
+  animation-play-state: running;
+}
+@keyframes fw-fall {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 0 24px, 0 0; }
+}
+.fw-fall-mist {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 260%;
+  height: 90px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.fw-fall-mist::before,
+.fw-fall-mist::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    var(--mist-color) 0%,
+    transparent 70%
+  );
+  filter: blur(10px);
+  animation: fw-mist 3.2s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.fw-fall-mist::before {
+  width: 120px;
+  height: 44px;
+  left: 0;
+  bottom: 0;
+}
+.fw-fall-mist::after {
+  width: 90px;
+  height: 36px;
+  right: 0;
+  bottom: 4px;
+  animation-delay: -1.6s;
+}
+.footer-water.is-active .fw-fall-mist::before,
+.footer-water.is-active .fw-fall-mist::after {
+  animation-play-state: running;
+}
+@keyframes fw-mist {
+  0%, 100% { transform: translateY(6px) scale(0.7); opacity: 0.25; }
+  50%      { transform: translateY(-10px) scale(1.25); opacity: 0.6; }
+}
+
+/* ---------- Wave divider ---------- */
+.fw-waves {
+  position: relative;
+  z-index: 1;
+  height: clamp(80px, 12vw, 160px);
+  overflow: hidden;
+}
+.fw-wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  display: block;
+  will-change: transform;
+  animation: fw-drift linear infinite;
+  animation-play-state: paused;
+}
+.fw-wave path {
+  fill: var(--wave-color-1);
+}
+.fw-wave--back {
+  animation-duration: var(--wave-speed-1);
+}
+.fw-wave--mid {
+  animation-duration: var(--wave-speed-2);
+  animation-direction: reverse;
+}
+.fw-wave--mid path {
+  fill: var(--wave-color-2);
+}
+.fw-wave--front {
+  animation-duration: var(--wave-speed-3);
+}
+.fw-wave--front path {
+  fill: var(--wave-color-3);
+}
+.footer-water.is-active .fw-wave {
+  animation-play-state: running;
+}
+/* back layer uses --wave-speed-1 via inline style fallback */
+@keyframes fw-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ---------- Entrance: gentle rise + fade when footer scrolls in ---------- */
+.footer-water .fw-wave,
+.footer-water .fw-sea {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.9s ease 0.15s,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+/* .fw-sea keeps its mouse-parallax transform — re-declare it here so the
+   entrance transition doesn't fight it (parallax vars are 0 until mousemove) */
+.footer-water.is-active .fw-wave,
+.footer-water.is-active .fw-sea {
+  opacity: 1;
+  transform: translate3d(
+    calc(var(--fw-mx, 0) * var(--fw-parallax-x)),
+    calc(var(--fw-my, 0) * var(--fw-parallax-y)),
+    0
+  );
+}
+.footer-water.is-active .fw-wave {
+  /* waves drift horizontally; only fade/rise on entry, then let keyframes own x */
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.9s ease 0.15s;
+}
+
+/* ---------- Reduced motion: static but intact ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .footer-water .fw-wave,
+  .footer-water .fw-caustics,
+  .footer-water .fw-bubble,
+  .footer-water .fw-fall-stripes,
+  .footer-water .fw-fall-mist::before,
+  .footer-water .fw-fall-mist::after {
+    animation: none !important;
+    animation-play-state: paused !important;
+  }
+  .footer-water .fw-wave,
+  .footer-water .fw-sea {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Mobile: fewer layers, lighter waterfall ---------- */
+@media (max-width: 768px) {
+  .fw-wave--back {
+    display: none; /* 2 waves on mobile */
+  }
+  .fw-bubble--desktop-only {
+    display: none; /* 5 bubbles on mobile */
+  }
+  .fw-waterfall {
+    left: 6px;
+    width: 16px;
+    top: clamp(70px, 14vw, 110px);
+  }
+  .fw-waves {
+    height: clamp(64px, 14vw, 110px);
+  }
+}

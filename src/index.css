@@ -1,5 +1,6 @@
 /* Content Protection Styles - MUST be first before @tailwind */
 @import "./styles/content-protection.css";
+@import "./styles/footer-waves.css";
 
 @tailwind base;
 @tailwind components;
