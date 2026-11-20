@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from "../contexts/LanguageContext";
 import { normalizeAcademicLevel } from '../constants/academic';
+import { SmartSearch } from '../components/SmartSearch';
 import {
   fadeUp,
   staggerContainer,
@@ -374,31 +375,12 @@ export default function CoursesPage() {
         </motion.div>
       </motion.div>
 
-      {/* Search Bar */}
-      <div className="bg-card p-4 rounded-3xl border border-border/80 shadow-sm dark:shadow-none">
-        <div className="relative flex-1">
-          <svg
-            className="w-5 h-5 text-slate-400 dark:text-muted-foreground absolute left-4 top-1/2 -translate-y-1/2"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-          <input
-            type="text"
-            placeholder={t("courses.searchPlaceholder")}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-muted border border-border rounded-2xl text-sm text-slate-800 dark:text-foreground placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-card transition-all"
-          />
-        </div>
-      </div>
+      {/* Smart Search Bar — filters the grid below AND shows instant cross-platform results */}
+      <SmartSearch
+        value={searchQuery}
+        onChange={setSearchQuery}
+        placeholder={t("courses.searchPlaceholder")}
+      />
 
       {/* Course Grid */}
       {filteredCourses.length === 0 ? (

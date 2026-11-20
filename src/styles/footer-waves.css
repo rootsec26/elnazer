@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Footer "sea line" — a thin, subtle waterline at the very bottom edge.
+   Light-mode beige footer stays untouched; this is pure decoration.
+   Animates transform only. All tunables are CSS variables below.
+   ========================================================================== */
+
+:root {
+  --fw-line-color-a: rgba(37, 99, 235, 0.20);
+  --fw-line-color-b: rgba(14, 165, 233, 0.16);
+  --fw-line-height: clamp(30px, 4.5vw, 52px);
+  --fw-line-speed-a: 22s;
+  --fw-line-speed-b: 30s;
+}
+
+.dark {
+  --fw-line-color-a: rgba(125, 211, 252, 0.20);
+  --fw-line-color-b: rgba(56, 189, 248, 0.14);
+}
+
+/* Pinned to the bottom edge; clips the 200%-wide drifting SVGs. */
+.fw-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--fw-line-height);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fw-bottom-wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  display: block;
+  will-change: transform;
+  animation: fw-line-drift linear infinite;
+}
+.fw-bottom-wave--a {
+  animation-duration: var(--fw-line-speed-a);
+}
+.fw-bottom-wave--a path {
+  fill: var(--fw-line-color-a);
+}
+.fw-bottom-wave--b {
+  animation-duration: var(--fw-line-speed-b);
+  animation-direction: reverse;
+}
+.fw-bottom-wave--b path {
+  fill: var(--fw-line-color-b);
+}
+
+@keyframes fw-line-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Mobile: smaller and lighter */
+@media (max-width: 768px) {
+  :root {
+    --fw-line-height: 26px;
+  }
+}
+
+/* Reduced motion: static waterline, shape preserved */
+@media (prefers-reduced-motion: reduce) {
+  .fw-bottom-wave {
+    animation: none !important;
+  }
+}

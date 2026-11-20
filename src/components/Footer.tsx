@@ -1,8 +1,12 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { Logo } from "./Logo";
+
+// Thin decorative waterline at the footer's bottom edge — code-split so it
+// never affects LCP/CLS.
+const FooterWaves = lazy(() => import("./FooterWaves"));
 
 // Single source of truth for the Mr. Mido WhatsApp link — reused by the
 // payment paywall support line so the number is never duplicated.
@@ -45,7 +49,12 @@ export function Footer() {
       {/* Thin amber gradient hairline at the top */}
       <div className="h-px w-full bg-gradient-to-r from-transparent via-blue-400/70 to-transparent dark:via-blue-500/40" aria-hidden="true" />
 
-      <div className="max-w-6xl mx-auto px-6 md:px-10 py-12 md:py-16">
+      {/* Subtle waterline decoration pinned to the bottom edge */}
+      <Suspense fallback={null}>
+        <FooterWaves />
+      </Suspense>
+
+      <div className="relative max-w-6xl mx-auto px-6 md:px-10 py-12 md:py-16">
         {/* 3 equal columns, top-aligned; single centered column on mobile */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12 items-start text-center md:text-start">
           {/* Column 1: Brand */}
