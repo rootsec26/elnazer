@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
-import { supabase } from '../lib/supabase';
 import { validateSecretRoomAccess } from '../lib/secretRoom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
@@ -12,13 +12,9 @@ import {
 import { SecretRoom3DLock } from './ui/3d/SecretRoom3DLock';
 import { Logo } from './Logo';
 import {
-  StudentRoomView,
   getGradeId,
   getGradeLabel,
   SESSION_KEY,
-  type SecretRoomContentItem,
-  type SecretTipItem,
-  type SecretQuizSubmitResult
 } from './SecretRoomEntry';
 
 // ─────────────────────────────────────────────
@@ -32,6 +28,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
   const { language } = useLanguage();
   const { user, adminRole, loading: authLoading } = useAuth();
   const reduceMotion = useReducedMotion();
+  const navigate = useNavigate();
 
   const academicLevel = user?.user_metadata?.academic_level;
   const gradeId = getGradeId(academicLevel);
@@ -40,98 +37,12 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
   const [showLockScreen, setShowLockScreen] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
-  const [showRoomContent, setShowRoomContent] = useState(false);
 
   const [password, setPassword] = useState('');
   const [accessCode, setAccessCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
-  // Gamification
-  const [studentPoints, setStudentPoints] = useState(0);
-  const [studentLevel, setStudentLevel] = useState(1);
-  const [studentStreak, setStudentStreak] = useState(0);
-
-  // Content feeds
-  const [allContent, setAllContent] = useState<SecretRoomContentItem[]>([]);
-  const [secretTips, setSecretTips] = useState<SecretTipItem[]>([]);
-  const [completedQuizzes, setCompletedQuizzes] = useState<string[]>([]);
-
-  const fetchProfileStats = async () => {
-    if (!user) return;
-    const { data, error: err } = await supabase
-      .from('profiles')
-      .select('points, level, streak_days')
-      .eq('id', user.id)
-      .maybeSingle();
-    if (!err && data) {
-      setStudentPoints(data.points || 0);
-      setStudentLevel(data.level || 1);
-      setStudentStreak(data.streak_days || 0);
-    }
-  };
-
-  // Durable completion state lives in secret_room_quiz_attempts (written only
-  // by the submit_secret_room_quiz RPC). If the table/RPC isn't deployed yet
-  // this returns an empty list instead of breaking the room.
-  const fetchCompletedQuizzes = async () => {
-    if (!user) return;
-    const { data, error: err } = await supabase
-      .from('secret_room_quiz_attempts')
-      .select('content_id')
-      .eq('student_id', user.id)
-      .eq('is_correct', true);
-    if (!err && data) {
-      setCompletedQuizzes(data.map((r: any) => r.content_id));
-    }
-  };
-
-  const fetchSecretRoomContent = async () => {
-    try {
-      const { data, error: err } = await supabase
-        .from('secret_room_content')
-        .select('*')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
-      if (err) throw err;
-      setAllContent(data || []);
-    } catch (e: any) {
-      console.error('Error fetching content:', e);
-    }
-  };
-
-  const fetchSecretTips = async () => {
-    try {
-      const { data, error: err } = await supabase
-        .from('secret_tips')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (err) throw err;
-      setSecretTips(data || []);
-    } catch (e: any) {
-      console.error('Error fetching secret tips:', e);
-    }
-  };
-
-  const handleRefreshAll = () => {
-    fetchSecretRoomContent();
-    fetchSecretTips();
-    fetchProfileStats();
-    fetchCompletedQuizzes();
-  };
-
-  useEffect(() => {
-    fetchSecretRoomContent();
-    fetchSecretTips();
-  }, []);
-
-  useEffect(() => {
-    if (user) {
-      fetchProfileStats();
-      fetchCompletedQuizzes();
-    }
-  }, [user]);
 
   // Restore session unlock
   useEffect(() => {
@@ -143,8 +54,10 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
   const handleCardClick = () => {
     if (!user) return;
-    if (isAdmin) { setShowRoomContent(true); return; }
-    if (isUnlocked) { setShowRoomContent(true); return; }
+    if (isAdmin || isUnlocked) {
+      navigate('/secret-room/enter');
+      return;
+    }
     setShowLockScreen(true);
   };
 
@@ -165,8 +78,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
       if (result.success) {
         sessionStorage.setItem(SESSION_KEY, gradeId!);
         setIsUnlocked(true);
-        setShowLockScreen(false);
-        setShowRoomContent(true);
+        navigate('/secret-room/enter');
       } else {
         setError(result.message || (language === "ar" ? 'رمز الدخول أو كلمة المرور غير صح.' : 'Incorrect access code or password.'));
       }
@@ -177,50 +89,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
     }
   };
 
-  // Grading + points are computed inside the submit_secret_room_quiz RPC.
-  // The client only sends the quiz id and the chosen letter — never points,
-  // never the correct answer, never its own user id.
-  const handleSubmitQuiz = async (quizId: string, selectedLetter: string): Promise<SecretQuizSubmitResult> => {
-    if (!user) throw new Error('Not authenticated');
-    const { data, error } = await supabase.rpc('submit_secret_room_quiz', {
-      p_content_id: quizId,
-      p_selected_option: selectedLetter
-    });
-    if (error) throw error;
-    const result = (data || { success: false, error: 'Empty response' }) as SecretQuizSubmitResult;
-    if (result.success === false) {
-      throw new Error(result.error || 'Quiz submission failed');
-    }
-    // Sync local gamification state from the authoritative server values.
-    if (typeof result.points === 'number') setStudentPoints(result.points);
-    if (typeof result.level === 'number') setStudentLevel(result.level);
-    if (typeof result.streak_days === 'number') setStudentStreak(result.streak_days);
-    if (result.is_correct && !result.already_completed) {
-      setCompletedQuizzes(prev => (prev.includes(quizId) ? prev : [...prev, quizId]));
-    }
-    return result;
-  };
-
   if (authLoading) return null;
-
-  if (showRoomContent) {
-    return (
-      <StudentRoomView
-        gradeId={isAdmin ? 'Grade12' : (gradeId || 'Grade10')}
-        isAdmin={isAdmin}
-        onClose={() => setShowRoomContent(false)}
-        allContent={allContent}
-        secretTips={secretTips}
-        onRefresh={handleRefreshAll}
-        completedQuizzes={completedQuizzes}
-        onSubmitAnswer={handleSubmitQuiz}
-        studentPoints={studentPoints}
-        studentLevel={studentLevel}
-        studentStreak={studentStreak}
-        user={user}
-      />
-    );
-  }
 
   // ── Brand-new premium vault banner ──
   const locked = !(isUnlocked || isAdmin);

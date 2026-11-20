@@ -2,7 +2,8 @@ import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { X, Video, Loader2 } from "lucide-react";
 import { getYouTubeEmbedUrl } from "../utils/youtube";
-import { ACADEMIC_SYSTEMS } from "../constants/systems";
+import { getSystemLabels } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { useLanguage } from "../contexts/LanguageContext";
 
 interface AddVideoFormProps {
@@ -14,6 +15,7 @@ interface AddVideoFormProps {
 
 export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: AddVideoFormProps) {
   const { language } = useLanguage();
+  const { systems } = useAcademicSystems();
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -107,12 +109,9 @@ export default function AddVideoForm({ unitId, courseId, onClose, onSuccess }: A
               onChange={(e) => setSystemId(e.target.value)}
               className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400/40 focus:border-transparent transition-all"
             >
-              {ACADEMIC_SYSTEMS.map((sys) => (
+              {systems.map((sys) => (
                 <option key={sys.id} value={sys.id}>
-                  {sys.id === "general" ? "General Secondary" :
-                   sys.id === "azhari" ? "Azhari Secondary" :
-                   sys.id === "baccalaureate" ? "Baccalaureate" :
-                   "Preparatory"}
+                  {getSystemLabels(sys.id, language === "ar" ? "ar" : "en").title}
                 </option>
               ))}
             </select>

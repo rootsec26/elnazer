@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { useLanguage } from '../contexts/LanguageContext';
-import { ACADEMIC_SYSTEMS, getGradeLabels, SystemId, GradeId } from '../constants/systems';
+import { getSystemLabels, SystemId, GradeId } from '../constants/systems';
+import { useAcademicSystems } from '../hooks/useAcademicSystems';
 import { Lock, Unlock, Copy, Check, Users, Search, RefreshCw, Gift, AlertCircle, X, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface Student {
@@ -26,6 +27,7 @@ interface GeneratedCode {
 
 export function SecretRoomCodeGenerator() {
   const { language, t, dir } = useLanguage();
+  const { systems } = useAcademicSystems();
   const [students, setStudents] = useState<Student[]>([]);
   const [filteredStudents, setFilteredStudents] = useState<Student[]>([]);
   const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
@@ -49,8 +51,8 @@ export function SecretRoomCodeGenerator() {
   // System and Grade selection
   const [selectedSystem, setSelectedSystem] = useState<SystemId>('general');
   const [selectedGrade, setSelectedGrade] = useState<GradeId>('1');
-  const systemOptions = ACADEMIC_SYSTEMS.map((s) => s.id);
-  const gradeOptions = ACADEMIC_SYSTEMS.find((s) => s.id === selectedSystem)?.grades ?? ['1', '2', '3'];
+  const systemOptions = systems.map((s) => s.id);
+  const gradeOptions = systems.find((s) => s.id === selectedSystem)?.grades ?? ['1', '2', '3'];
 
   // Fetch students
   useEffect(() => {
@@ -280,20 +282,19 @@ const generateCodes = async () => {
                 <label className="block text-sm text-amber-900 dark:text-amber-100 mb-2">{language === "ar" ? "النظام الدراسي" : "Educational System"}</label>
                 <select
                   value={selectedSystem}
-                  onChange={(e) => setSelectedSystem(e.target.value as SystemId)}
+                  onChange={(e) => {
+                    const nextSystem = e.target.value as SystemId;
+                    setSelectedSystem(nextSystem);
+                    const nextGrades = systems.find((s) => s.id === nextSystem)?.grades ?? ['1'];
+                    setSelectedGrade(nextGrades[0] as GradeId);
+                  }}
                   className="w-full px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none"
                 >
                   {systemOptions.map((system) => (
                     <option key={system} value={system}>
                       {language === "ar"
-                        ? system === "general"
-                          ? 'الثانوية العامة'
-                          : system === "azhari"
-                          ? 'الأزهر'
-                          : system === "baccalaureate"
-                          ? 'البكالوريا'
-                          : 'الإعدادية'
-                        : system}
+                        ? (getSystemLabels(system, "ar").title || system)
+                        : (getSystemLabels(system, "en").title || system)}
                     </option>
                   ))}
                 </select>
@@ -307,19 +308,25 @@ const generateCodes = async () => {
                 onChange={(e) => setSelectedGrade(e.target.value as GradeId)}
                 className="w-full px-3 py-2 bg-gray-50 dark:bg-white/[0.04] border border-amber-200 dark:border-amber-500/30 rounded-lg text-amber-900 dark:text-amber-100 focus:ring-2 focus:ring-amber-300 focus:outline-none"
               >
-                {gradeOptions.map((grade) => (
-                  <option key={grade} value={grade}>
-                    {language === "ar"
-                      ? selectedSystem === "general"
-                        ? grade === "1" ? 'أولى ثانوي' : grade === "2" ? 'ثانية ثانوي' : 'ثالثة ثانوي'
-                        : selectedSystem === "azhari"
-                        ? grade === "1" ? 'أولى أزهر' : grade === "2" ? 'ثانية أزهر' : 'ثالثة أزهر'
-                        : selectedSystem === "baccalaureate"
-                        ? 'بكالوريا - 2 ثانوي'
-                        : grade === "1" ? 'أولى إعدادي' : grade === "2" ? 'ثانية إعدادي' : 'ثالثة إعدادي'
-                      : grade}
-                  </option>
-                ))}
+                {gradeOptions.map((grade) => {
+                  const isDynamic = !['general', 'azhari', 'baccalaureate', 'preparatory'].includes(selectedSystem);
+                  const dynamicTitle = isDynamic ? getSystemLabels(selectedSystem, language).title : '';
+                  return (
+                    <option key={grade} value={grade}>
+                      {isDynamic
+                        ? dynamicTitle
+                        : language === "ar"
+                        ? selectedSystem === "general"
+                          ? grade === "1" ? 'أولى ثانوي' : grade === "2" ? 'ثانية ثانوي' : 'ثالثة ثانوي'
+                          : selectedSystem === "azhari"
+                          ? grade === "1" ? 'أولى أزهر' : grade === "2" ? 'ثانية أزهر' : 'ثالثة أزهر'
+                          : selectedSystem === "baccalaureate"
+                          ? 'بكالوريا - 2 ثانوي'
+                          : grade === "1" ? 'أولى إعدادي' : grade === "2" ? 'ثانية إعدادي' : 'ثالثة إعدادي'
+                        : grade}
+                    </option>
+                  );
+                })}
               </select>
             </div>
             

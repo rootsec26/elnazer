@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "../../lib/supabase";
 import { X, Layers, Loader2 } from "lucide-react";
-import { ACADEMIC_SYSTEMS, getGradeLabels, getContentLevel, SystemId, GradeId } from "../../constants/systems";
+import { getGradeLabels, getContentLevel, SystemId, GradeId, getSystemDef } from "../../constants/systems";
+import { useAcademicSystems } from "../../hooks/useAcademicSystems";
 import { useLanguage } from "../../contexts/LanguageContext";
 
 interface AddUnitFormProps {
@@ -22,10 +23,19 @@ export default function AddUnitForm({ levelId, onClose, onSuccess, defaultSystem
   const [selectedGrade, setSelectedGrade] = useState<GradeId>(defaultGrade || "1");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { systems } = useAcademicSystems();
 
-  // Compute available grades based on selected system
-  const system = ACADEMIC_SYSTEMS.find((s) => s.id === systemId);
+  // Compute available grades based on selected system (core systems keep
+  // their grade lists; dynamic stages expose a single implicit grade).
+  const system = getSystemDef(systemId);
   const availableGrades = system ? system.grades : ["1", "2", "3"];
+
+  // Keep the selected grade valid when the system changes.
+  useEffect(() => {
+    if (system && !system.grades.includes(selectedGrade)) {
+      setSelectedGrade(system.defaultGrade as GradeId);
+    }
+  }, [systemId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Build grade options with localized labels
   const gradeOptions = availableGrades.map((grade) => {

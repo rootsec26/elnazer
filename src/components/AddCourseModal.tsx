@@ -2,6 +2,7 @@ import { Loader2, Save, X, Sparkles } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 
 interface AddCourseModalProps {
   showAddCourse: boolean;
@@ -17,6 +18,7 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
   onSave,
 }) => {
   const { user } = useAuth();
+  const { levelOptions } = useAcademicSystems();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
@@ -198,16 +200,11 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({
               className={selectClass}
             >
               <option value="" className="bg-card text-slate-900 dark:text-foreground">All Levels</option>
-              <option value="1st Secondary" className="bg-card text-slate-900 dark:text-foreground">1st Secondary</option>
-              <option value="2nd Secondary" className="bg-card text-slate-900 dark:text-foreground">2nd Secondary</option>
-              <option value="3rd Secondary" className="bg-card text-slate-900 dark:text-foreground">3rd Secondary</option>
-              <option value="Azhari 1st Secondary" className="bg-card text-slate-900 dark:text-foreground">Azhari 1st Secondary</option>
-              <option value="Azhari 2nd Secondary" className="bg-card text-slate-900 dark:text-foreground">Azhari 2nd Secondary</option>
-              <option value="Azhari 3rd Secondary" className="bg-card text-slate-900 dark:text-foreground">Azhari 3rd Secondary</option>
-              <option value="Baccalaureate 2nd Secondary" className="bg-card text-slate-900 dark:text-foreground">Baccalaureate 2nd Secondary</option>
-              <option value="1st Preparatory" className="bg-card text-slate-900 dark:text-foreground">1st Preparatory</option>
-              <option value="2nd Preparatory" className="bg-card text-slate-900 dark:text-foreground">2nd Preparatory</option>
-              <option value="3rd Preparatory" className="bg-card text-slate-900 dark:text-foreground">3rd Preparatory</option>
+              {levelOptions.map((level) => (
+                <option key={level.value} value={level.value} className="bg-card text-slate-900 dark:text-foreground">
+                  {level.en}
+                </option>
+              ))}
             </select>
             <p className="text-xs text-muted-foreground mt-1.5">
               Select the target academic level for this course (optional)

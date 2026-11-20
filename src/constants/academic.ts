@@ -1,3 +1,5 @@
+import { isDynamicSystemId } from "./systems";
+
 export const ACADEMIC_LEVELS = [
     "1st Secondary",
     "2nd Secondary",
@@ -43,5 +45,8 @@ export function normalizeAcademicLevel(raw: unknown): string | null {
     for (const level of ACADEMIC_LEVELS) {
         if (level.toLowerCase() === lower) return level;
     }
+    // Dynamic stage slugs are stored verbatim as academic_level / year /
+    // secondary_level — accept them unchanged so student filters keep working.
+    if (isDynamicSystemId(str)) return str;
     return null;
 }

@@ -2,13 +2,16 @@ import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import {
-  ACADEMIC_SYSTEMS,
   getGradeLabels,
   getContentLevel,
+  getContentLevelDisplay,
+  getSystemDef,
+  getSystemLabels,
   resolveContentLevel,
   SystemId,
   GradeId,
 } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { useLanguage } from "../contexts/LanguageContext";
 import {
   Plus,
@@ -50,6 +53,7 @@ export function UnitsManagementTab() {
   const { isAdmin, adminRole } = useAuth();
   const { language } = useLanguage();
   const isRtl = language === "ar";
+  const { systems } = useAcademicSystems();
   const [units, setUnits] = useState<Unit[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -70,11 +74,11 @@ export function UnitsManagementTab() {
 
   // Keep the selected grade valid whenever the academic system changes.
   useEffect(() => {
-    const currentSystem = ACADEMIC_SYSTEMS.find((s) => s.id === formSystem);
+    const currentSystem = getSystemDef(formSystem);
     if (!currentSystem) return;
-    const allowedGrades = currentSystem.grades as readonly string[];
+    const allowedGrades = currentSystem.grades;
     if (!allowedGrades.includes(formGrade)) {
-      setFormGrade((allowedGrades[0] || "1") as GradeId);
+      setFormGrade(currentSystem.defaultGrade);
     }
   }, [formSystem, formGrade]);
 
@@ -111,7 +115,7 @@ export function UnitsManagementTab() {
   };
 
   // Compute available grades based on selected system
-  const system = ACADEMIC_SYSTEMS.find((s) => s.id === formSystem);
+  const system = getSystemDef(formSystem);
   const availableFormGrades = system ? system.grades : ["1", "2", "3"];
 
   const formGradeOptions = availableFormGrades.map((grade) => {
@@ -194,11 +198,10 @@ export function UnitsManagementTab() {
   const handleEdit = (unit: Unit) => {
     const resolved = resolveContentLevel(unit.secondary_level);
     const unitSystem =
-      (unit.system as SystemId | null) && ACADEMIC_SYSTEMS.some((s) => s.id === unit.system)
+      unit.system && systems.some((s) => s.id === unit.system)
         ? (unit.system as SystemId)
         : resolved?.systemId || "general";
-    const fallbackGrade =
-      (ACADEMIC_SYSTEMS.find((s) => s.id === unitSystem)?.grades[0] || "1") as GradeId;
+    const fallbackGrade = getSystemDef(unitSystem)?.defaultGrade || "1";
 
     setEditingUnit(unit);
     setFormSystem(unitSystem);
@@ -277,10 +280,10 @@ export function UnitsManagementTab() {
           onChange={(e) => setSelectedLevel(e.target.value)}
           className="px-4 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rtl:text-right"
         >
-          <option value="" className="bg-zinc-900 text-zinc-100">All Levels</option>
+          <option value="" className="bg-zinc-900 text-zinc-100">{isRtl ? "كل المستويات" : "All Levels"}</option>
           {Object.keys(groupedUnits).map((level) => (
             <option key={level} value={level} className="bg-zinc-900 text-zinc-100">
-              {level}
+              {getContentLevelDisplay(level, language === "ar" ? "ar" : "en")}
             </option>
           ))}
         </select>
@@ -289,10 +292,10 @@ export function UnitsManagementTab() {
           onChange={(e) => setSelectedSystem(e.target.value)}
           className="px-4 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rtl:text-right"
         >
-          <option value="" className="bg-zinc-900 text-zinc-100">All Systems</option>
-          {ACADEMIC_SYSTEMS.map((sys) => (
+          <option value="" className="bg-zinc-900 text-zinc-100">{isRtl ? "كل الأنظمة" : "All Systems"}</option>
+          {systems.map((sys) => (
             <option key={sys.id} value={sys.id} className="bg-zinc-900 text-zinc-100">
-              {sys.id}
+              {getSystemLabels(sys.id, language === "ar" ? "ar" : "en").title}
             </option>
           ))}
         </select>
@@ -310,7 +313,7 @@ export function UnitsManagementTab() {
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <GraduationCap className="w-5 h-5 text-indigo-500" />
-                  {level}
+                  {getContentLevelDisplay(level, language === "ar" ? "ar" : "en")}
                   <span className="text-sm font-normal text-zinc-500">
                     ({levelUnits.length} units)
                   </span>
@@ -397,12 +400,9 @@ export function UnitsManagementTab() {
                   required
                   className="w-full px-3 py-2 border border-zinc-800 bg-zinc-900 text-zinc-100 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 rtl:text-right"
                 >
-                  {ACADEMIC_SYSTEMS.map((sys) => (
+                  {systems.map((sys) => (
                     <option key={sys.id} value={sys.id} className="bg-zinc-900 text-zinc-100">
-                      {sys.id === "general" ? "General Secondary" :
-                       sys.id === "azhari" ? "Azhari Secondary" :
-                       sys.id === "baccalaureate" ? "Baccalaureate" :
-                       "Preparatory"}
+                      {getSystemLabels(sys.id, language === "ar" ? "ar" : "en").title}
                     </option>
                   ))}
                 </select>

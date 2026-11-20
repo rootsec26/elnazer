@@ -5,7 +5,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { EditSummaryModal } from "../components/EditSummaryModal";
 import { supabase } from "../lib/supabase";
-import { Quiz, Summary } from "../types/database";
+import { Quiz, SummaryWithRatings } from "../types/database";
 import { openSecureLink } from "../utils/sanitize";
 import { useLanguage } from "../contexts/LanguageContext";
 import { getDateLocale } from "../lib/formatDate";
@@ -21,8 +21,8 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
   const { user, isAdmin } = useAuth();
   const summariesHook = useSummaries();
   const { trackSummaryClick } = useAnalytics();
-  const [filteredSummaries, setFilteredSummaries] = useState<Summary[]>([]);
-  const [editingSummary, setEditingSummary] = useState<Summary | null>(null);
+  const [filteredSummaries, setFilteredSummaries] = useState<SummaryWithRatings[]>([]);
+  const [editingSummary, setEditingSummary] = useState<SummaryWithRatings | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [activeTab, setActiveTab] = useState<"summaries" | "videos" | "files" | "exams">("summaries");
   const [activeVideoLang, setActiveVideoLang] = useState<"ar" | "en">("ar");
@@ -180,7 +180,7 @@ function SubjectSummariesPage({ subjectId, level, onNavigate }: SubjectSummaries
     return [] as Array<{ title: string; description: string; url: string }>;
   }, [normalizedSubjectName]);
 
-  const handleEditSummary = (summary: Summary) => {
+  const handleEditSummary = (summary: SummaryWithRatings) => {
     setEditingSummary(summary);
     setShowEditModal(true);
   };

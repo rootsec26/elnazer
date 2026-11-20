@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { Crown, Medal, Trophy, Target, Sparkles, Star, TrendingUp, Award, Zap, BookOpen } from 'lucide-react';
-import { ACADEMIC_LEVELS } from '../constants/academic';
+import { useAcademicSystems } from '../hooks/useAcademicSystems';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface LeaderboardEntry {
@@ -233,7 +233,8 @@ function LeaderboardRow({ entry, index, isCurrentUser }: { entry: LeaderboardEnt
 
 export function MonthlyLeaderboard() {
   const { language, t, dir } = useLanguage();
-  const [selectedStage, setSelectedStage] = useState<string>(ACADEMIC_LEVELS[0]);
+  const { levelOptions } = useAcademicSystems();
+  const [selectedStage, setSelectedStage] = useState<string>(levelOptions[0]?.value ?? "1st Secondary");
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDataEmpty, setIsDataEmpty] = useState(false);
@@ -305,16 +306,16 @@ export function MonthlyLeaderboard() {
 
         <div className="p-6 sm:p-8">
           <div className="flex flex-wrap gap-3 bg-slate-50 dark:bg-muted border border-slate-100 dark:border-border p-2 rounded-xl w-fit mb-8">
-            {ACADEMIC_LEVELS.map((stage) => (
+            {levelOptions.map((stage) => (
               <button
-                key={stage}
-                onClick={() => setSelectedStage(stage)}
-                className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${(selectedStage === stage
+                key={stage.value}
+                onClick={() => setSelectedStage(stage.value)}
+                className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${(selectedStage === stage.value
                     ? 'bg-gradient-to-r from-indigo-500 to-blue-600 text-white shadow-md shadow-blue-100 border border-blue-200 dark:border-blue-500/30'
                     : 'text-muted-foreground hover:text-slate-800 dark:hover:text-foreground hover:bg-card hover:border-border border border-transparent'
                   )}`}
               >
-                {language === "ar" ? (stageLabelsAr[stage] || stage) : (stageLabels[stage] || stage)}
+                {language === "ar" ? (stageLabelsAr[stage.value] || stage.ar) : (stageLabels[stage.value] || stage.en)}
               </button>
             ))}
           </div>

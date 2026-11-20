@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { parseRouteId, buildRouteId, getSystemLabels, getGradeLabels, getContentLevel } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import AddUnitForm from "../components/admin/AddUnitForm";
 import ManageUnitContent from "../components/admin/ManageUnitContent";
 import { SmartInsightCard } from "../components/SmartInsightCard";
@@ -19,8 +20,11 @@ export default function LevelPage() {
   const [units, setUnits] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddUnit, setShowAddUnit] = useState(false);
+  // Hydrates the dynamic-stage registry so /level/<slug> resolves on direct loads.
+  useAcademicSystems();
 
-  // Parse composite route ID (e.g., "azhari-2", "general-1") or legacy ID ("1", "2", "3")
+  // Parse composite route ID (e.g., "azhari-2", "general-1"), a dynamic stage
+  // slug ("final-review"), or legacy ID ("1", "2", "3")
   const parsedRoute = levelId ? parseRouteId(levelId) : null;
   const systemId = parsedRoute?.systemId || "general";
   const gradeId = parsedRoute?.gradeId || "1";

@@ -6,8 +6,9 @@ import { useNotifications as useBrowserNotifications } from "../components/Notif
 import { useNotifications as useDbNotifications } from "../hooks/useNotifications";
 import { toast } from "react-hot-toast";
 import type { SummaryInsert } from "../types/database";
-import { ACADEMIC_LEVELS, DEPARTMENTS } from "../constants/academic";
-import { ACADEMIC_SYSTEMS } from "../constants/systems";
+import { DEPARTMENTS } from "../constants/academic";
+import { getSystemLabels, getSystemDef } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { ENGLISH_SUBJECTS } from "../constants/subjects";
 import { useLanguage } from "../contexts/LanguageContext";
 
@@ -20,6 +21,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
   const { user, displayName } = useAuth();
   const { sendNotification } = useBrowserNotifications();
   const { notifyAdmins } = useDbNotifications();
+  const { systems, levelOptions } = useAcademicSystems();
   const [formData, setFormData] = useState({
     title: "",
     subject: "",
@@ -70,10 +72,12 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
       }
 
       // Create summary record in database
+      // Dynamic stages: the stage slug IS the academic level.
+      const isDynamicStage = !!getSystemDef(formData.system)?.isDynamic;
       const summaryData: SummaryInsert = {
         title: formData.title,
         subject: formData.subject,
-        year: formData.year,
+        year: isDynamicStage ? formData.system : formData.year,
         department: formData.department,
         system: formData.system,
         content: formData.content,
@@ -127,6 +131,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
         subject: "",
         year: "",
         department: "",
+        system: "general",
         content: "",
       });
       setPdfUrl("");
@@ -237,12 +242,9 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 }
                 className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-card dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors"
               >
-                {ACADEMIC_SYSTEMS.map((sys) => (
+                {systems.map((sys) => (
                   <option key={sys.id} value={sys.id}>
-                    {sys.id === "general" ? (language === "ar" ? "الثانوية العامة" : "General Secondary") :
-                     sys.id === "azhari" ? (language === "ar" ? "الثانوية الأزهرية" : "Azhari Secondary") :
-                     sys.id === "baccalaureate" ? (language === "ar" ? "البكالوريا" : "Baccalaureate") :
-                     (language === "ar" ? "الإعدادية" : "Preparatory")}
+                    {getSystemLabels(sys.id, language === "ar" ? "ar" : "en").title}
                   </option>
                 ))}
               </select>
@@ -300,9 +302,9 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 <option value="">
                   {language === "ar" ? "اختر المستوى" : "Select Level"}
                 </option>
-                {ACADEMIC_LEVELS.map((level) => (
-                  <option key={level} value={level}>
-                    {level}
+                {levelOptions.map((level) => (
+                  <option key={level.value} value={level.value}>
+                    {language === "ar" ? level.ar : level.en}
                   </option>
                 ))}
               </select>

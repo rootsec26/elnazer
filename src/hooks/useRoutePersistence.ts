@@ -24,6 +24,7 @@ export const EXCLUDED_ROUTES = [
   "/security-warning",
   "/download",
   "/offline",
+  "/secret-room",
 ];
 
 export function isExcludedRoute(pathname: string): boolean {

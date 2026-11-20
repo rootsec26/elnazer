@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "../contexts/LanguageContext";
-import { ACADEMIC_SYSTEMS, resolveContentLevel } from "../constants/systems";
+import { resolveContentLevel, getSystemLabels, getContentLevelDisplay } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { toUuidOrNull, resolveUnitUuid } from "../lib/uuid";
 import { X, Plus, Save } from "lucide-react";
 
@@ -44,6 +45,7 @@ interface CreateQuizModalProps {
 
 export function CreateQuizModal({ onClose, onCreated, userId, courseId }: CreateQuizModalProps) {
   const { language, t, dir } = useLanguage();
+  const { systems } = useAcademicSystems();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -286,12 +288,9 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
               }}
               className={selectClass}
             >
-              {ACADEMIC_SYSTEMS.map((sys) => (
+              {systems.map((sys) => (
                 <option key={sys.id} value={sys.id} className="bg-card text-slate-900 dark:text-foreground">
-                  {sys.id === "general" ? (language === "ar" ? "الثانوية العامة" : "General Secondary") :
-                   sys.id === "azhari" ? (language === "ar" ? "الثانوية الأزهرية" : "Azhari Secondary") :
-                   sys.id === "baccalaureate" ? (language === "ar" ? "البكالوريا" : "Baccalaureate") :
-                   (language === "ar" ? "الإعدادية" : "Preparatory")}
+                  {getSystemLabels(sys.id, language === "ar" ? "ar" : "en").title}
                 </option>
               ))}
             </select>
@@ -302,7 +301,7 @@ export function CreateQuizModal({ onClose, onCreated, userId, courseId }: Create
             <select value={gradeId} onChange={(e) => setGradeId(e.target.value)} className={selectClass}>
               <option value="" className="bg-card text-slate-900 dark:text-foreground">{language === "ar" ? "-- اختر الصف --" : "-- Select Grade --"}</option>
               {systemGrades.map((g) => (
-                <option key={g.id} value={g.id} className="bg-card text-slate-900 dark:text-foreground">{g.name}</option>
+                <option key={g.id} value={g.id} className="bg-card text-slate-900 dark:text-foreground">{getContentLevelDisplay(g.name, language === "ar" ? "ar" : "en")}</option>
               ))}
             </select>
             {systemGrades.length === 0 && (

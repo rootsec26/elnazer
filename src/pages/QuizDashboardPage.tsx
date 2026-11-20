@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BookOpen, ChevronDown } from "lucide-react";
 import { supabase } from "../lib/supabase";
-import { resolveContentLevel } from "../constants/systems";
+import { resolveContentLevel, getContentLevelDisplay } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { resolveUnitUuid, toUuidOrNull } from "../lib/uuid";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -30,6 +31,7 @@ const ITEMS_PER_PAGE = 20;
 function QuizDashboardPage(_props: QuizDashboardPageProps) {
   const { language, t, dir } = useLanguage();
   const { isAdmin } = useAuth();
+  useAcademicSystems();
   const [searchParams] = useSearchParams();
   const [quizzes, setQuizzes] = useState<QuizWithRatings[]>([]);
   const [loading, setLoading] = useState(true);
@@ -197,7 +199,7 @@ function QuizDashboardPage(_props: QuizDashboardPageProps) {
                   >
                     <option value="">{language === "ar" ? "كل الصفوف" : "All Grades"}</option>
                     {grades.map((g) => (
-                      <option key={g.id} value={g.id}>{g.name}</option>
+                      <option key={g.id} value={g.id}>{getContentLevelDisplay(g.name, language === "ar" ? "ar" : "en")}</option>
                     ))}
                   </select>
                   <ChevronDown className="w-4 h-4 text-blue-500 dark:text-blue-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />

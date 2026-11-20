@@ -4,7 +4,8 @@ import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { GraduationCap, School, BookOpen, ArrowRight, ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ACADEMIC_SYSTEMS, type SystemId, type GradeId } from "../constants/systems";
+import { getContentLevel, isDynamicSystemId, type SystemId, type GradeId } from "../constants/systems";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -67,7 +68,7 @@ const GRADE_OPTIONS: Record<SystemId, { id: GradeId; icon: typeof School; color:
   ],
 };
 
-const SYSTEM_LABELS: Record<SystemId, { en: string; ar: string }> = {
+const SYSTEM_LABELS: Record<string, { en: string; ar: string }> = {
   general: { en: "General Secondary", ar: "الثانوية العامة" },
   azhari: { en: "Azhari Secondary", ar: "الثانوية الأزهرية" },
   baccalaureate: { en: "Baccalaureate", ar: "البكالوريا" },
@@ -83,6 +84,7 @@ const GRADE_LABELS: Record<string, { en: string; ar: string }> = {
 export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
   const { language, t, dir } = useLanguage();
   const { user } = useAuth();
+  const { dynamicSystems } = useAcademicSystems();
   const [step, setStep] = useState<"system" | "grade">("system");
   const [selectedSystem, setSelectedSystem] = useState<SystemId | null>(null);
   const [selectedGrade, setSelectedGrade] = useState<GradeId | null>(null);
@@ -108,7 +110,12 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
   const handleSystemSelect = (systemId: SystemId) => {
     setSelectedSystem(systemId);
     setSelectedGrade(null);
-    setStep("grade");
+    if (isDynamicSystemId(systemId)) {
+      // Dynamic stages have a single implicit grade — skip the grade step.
+      setSelectedGrade("1");
+    } else {
+      setStep("grade");
+    }
   };
 
   const handleGradeSelect = (gradeId: GradeId) => {
@@ -133,7 +140,9 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
         "2": selectedSystem === "azhari" ? "Azhari 2nd Secondary" : selectedSystem === "preparatory" ? "2nd Preparatory" : selectedSystem === "baccalaureate" ? "Baccalaureate 2nd Secondary" : "2nd Secondary",
         "3": selectedSystem === "azhari" ? "Azhari 3rd Secondary" : selectedSystem === "preparatory" ? "3rd Preparatory" : "3rd Secondary",
       };
-      const academicLevel = academicLevelMap[selectedGrade] || "1st Secondary";
+      const academicLevel = selectedSystem && isDynamicSystemId(selectedSystem)
+        ? getContentLevel(selectedSystem, selectedGrade)
+        : (academicLevelMap[selectedGrade] || "1st Secondary");
 
       const { error: metadataError } = await supabase.auth.updateUser({
         data: { academic_level: academicLevel, academic_system: selectedSystem },
@@ -165,7 +174,26 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
 
   if (!isOpen) return null;
 
-  const gradesForSystem = selectedSystem ? GRADE_OPTIONS[selectedSystem] : [];
+  const gradesForSystem = selectedSystem ? (GRADE_OPTIONS[selectedSystem as keyof typeof GRADE_OPTIONS] ?? []) : [];
+
+  // Student-facing: only active dynamic stages, styled like the core options.
+  const dynamicSystemOptions = dynamicSystems
+    .filter((stage) => stage.isActive)
+    .map((stage) => ({
+      id: stage.id as SystemId,
+      icon: BookOpen,
+      color: "from-cyan-600/20 to-cyan-800/10",
+      border: "border-cyan-500/30 hover:border-cyan-400",
+      iconColor: "text-cyan-400 dark:text-cyan-300",
+      iconBg: "bg-cyan-500/10",
+      label: { en: stage.nameEn || stage.id, ar: stage.nameAr || stage.nameEn || stage.id },
+    }));
+  const allSystemOptions = [...SYSTEM_OPTIONS, ...dynamicSystemOptions];
+  const labelFor = (systemId: SystemId) => {
+    const dynamic = dynamicSystems.find((stage) => stage.id === systemId);
+    if (dynamic) return { en: dynamic.nameEn || dynamic.id, ar: dynamic.nameAr || dynamic.nameEn || dynamic.id };
+    return SYSTEM_LABELS[systemId] ?? { en: systemId, ar: systemId };
+  };
 
   return (
     <AnimatePresence>
@@ -225,7 +253,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     transition={{ duration: 0.25 }}
                     className="space-y-3"
                   >
-                    {SYSTEM_OPTIONS.map((system) => {
+                    {allSystemOptions.map((system) => {
                       const Icon = system.icon;
                       const isSelected = selectedSystem === system.id;
                       return (
@@ -246,7 +274,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                           </div>
                           <div className="flex-1 text-right">
                             <p className={`font-bold text-sm ${isSelected ? "text-slate-900 dark:text-foreground" : "text-slate-600 dark:text-muted-foreground"}`}>
-                              {SYSTEM_LABELS[system.id][language]}
+                              {labelFor(system.id)[language]}
                             </p>
                           </div>
                           <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
