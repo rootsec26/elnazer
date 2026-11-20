@@ -728,6 +728,7 @@ export type Database = {
           unit_name: string
           unit_number: number | null
           description: string | null
+          image_url: string | null
           created_at: string
         }
         Insert: {
@@ -736,6 +737,7 @@ export type Database = {
           unit_name: string
           unit_number?: number | null
           description?: string | null
+          image_url?: string | null
           created_at?: string
         }
         Update: {
@@ -744,6 +746,7 @@ export type Database = {
           unit_name?: string
           unit_number?: number | null
           description?: string | null
+          image_url?: string | null
           created_at?: string
         }
       }

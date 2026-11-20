@@ -31,6 +31,7 @@ import { supabase } from "../lib/supabase";
 import { toast } from "react-hot-toast";
 import { QuizQuestionBuilder } from "./QuizQuestionBuilder";
 import { CreateQuizModal } from "./CreateQuizModal";
+import { ImagePicker } from "./ImagePicker";
 import { ConfirmActionModal, CRITICAL_ACTIONS } from "./ui/ConfirmActionModal";
 
 interface CourseItem {
@@ -96,6 +97,7 @@ export function QuizzesTab({
     shuffle_questions: boolean;
     max_attempts: string;
     results_visible_at: string;
+    image_url: string;
   }>>({});
   const [savingControlsId, setSavingControlsId] = useState<string | null>(null);
   const [displaySettings, setDisplaySettings] = useState<DisplaySettingsMap>({});
@@ -438,6 +440,7 @@ export function QuizzesTab({
         shuffle_questions: (quiz as any).shuffle_questions ?? false,
         max_attempts: (quiz as any).max_attempts?.toString() ?? "",
         results_visible_at: toLocalDatetime(settings?.results_visible_at || (quiz as any).results_visible_at),
+        image_url: (quiz as any).image_url || "",
       },
     }));
   };
@@ -501,6 +504,7 @@ export function QuizzesTab({
         anti_cheat_tab_switch_limit: draft.anti_cheat_tab_switch_limit ? parseInt(draft.anti_cheat_tab_switch_limit) : null,
         shuffle_questions: draft.shuffle_questions,
         max_attempts: draft.max_attempts.trim() !== "" ? parseInt(draft.max_attempts) : null,
+        image_url: draft.image_url?.trim() || null,
       };
 
       const { error } = await supabase
@@ -935,6 +939,20 @@ export function QuizzesTab({
                         />
                         <span className="text-xs text-slate-600 dark:text-slate-400">{language === "ar" ? "ترتيب عشوائي للأسئلة لكل طالب" : "Randomize question order per student"}</span>
                       </label>
+                    </div>
+
+                    {/* Cover Image */}
+                    <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-white/10">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{language === "ar" ? "صورة الغلاف" : "Cover Image"}</span>
+                      </div>
+                      <ImagePicker
+                        value={controlsDraft[quiz.id]?.image_url ?? ""}
+                        onChange={(url) => updateControlsDraft(quiz.id, "image_url", url)}
+                        folder="masarx-quiz-covers"
+                        aspectClassName="aspect-[16/9]"
+                      />
                     </div>
 
                     {/* Results Visibility */}

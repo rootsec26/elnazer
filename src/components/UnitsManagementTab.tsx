@@ -26,6 +26,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { Button } from "./ui/Button";
+import { ImagePicker } from "./ImagePicker";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/Card";
 
 interface Unit {
@@ -34,6 +35,7 @@ interface Unit {
   unit_name: string;
   unit_number: number | null;
   description: string | null;
+  image_url?: string | null;
   system: string | null;
 }
 
@@ -41,12 +43,14 @@ interface UnitFormData {
   unit_name: string;
   unit_number: string;
   description: string;
+  image_url: string;
 }
 
 const EMPTY_FORM: UnitFormData = {
   unit_name: "",
   unit_number: "",
   description: "",
+  image_url: "",
 };
 
 export function UnitsManagementTab() {
@@ -151,6 +155,7 @@ export function UnitsManagementTab() {
       unit_name: formData.unit_name.trim(),
       unit_number: unitNumber,
       description: formData.description.trim() || null,
+      image_url: formData.image_url.trim() || null,
       system: formSystem,
     };
 
@@ -210,6 +215,7 @@ export function UnitsManagementTab() {
       unit_name: unit.unit_name,
       unit_number: unit.unit_number?.toString() || "",
       description: unit.description || "",
+      image_url: unit.image_url || "",
     });
     setShowAddModal(true);
   };
@@ -467,6 +473,17 @@ export function UnitsManagementTab() {
                   placeholder={isRtl ? "وصف اختياري" : "Brief description of the unit..."}
                   rows={3}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 rtl:text-right"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1 text-zinc-300 rtl:text-right">
+                  {isRtl ? "صورة الغلاف (اختياري)" : "Cover Image (Optional)"}</label>
+                <ImagePicker
+                  value={formData.image_url}
+                  onChange={(url) => setFormData({ ...formData, image_url: url })}
+                  folder="masarx-unit-covers"
+                  aspectClassName="aspect-[16/9]"
                 />
               </div>
 

@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../lib/supabase";
 import { X, Layers, Loader2 } from "lucide-react";
-import { getGradeLabels, getContentLevel, SystemId, GradeId, getSystemDef } from "../../constants/systems";
+import { getGradeLabels, getContentLevel, resolveContentLevel, SystemId, GradeId, getSystemDef } from "../../constants/systems";
 import { useAcademicSystems } from "../../hooks/useAcademicSystems";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { ImagePicker } from "../ImagePicker";
 
 interface AddUnitFormProps {
   levelId: number;
@@ -11,14 +12,16 @@ interface AddUnitFormProps {
   onSuccess: (newUnit: any) => void;
   defaultSystem?: SystemId;
   defaultGrade?: GradeId;
+  editingUnit?: any | null;
 }
 
-export default function AddUnitForm({ levelId, onClose, onSuccess, defaultSystem, defaultGrade }: AddUnitFormProps) {
+export default function AddUnitForm({ levelId, onClose, onSuccess, defaultSystem, defaultGrade, editingUnit }: AddUnitFormProps) {
   const { language } = useLanguage();
   const isRtl = language === "ar";
   const [unitName, setUnitName] = useState("");
   const [unitNumber, setUnitNumber] = useState("");
   const [description, setDescription] = useState("");
+  const [coverImage, setCoverImage] = useState("");
   const [systemId, setSystemId] = useState<SystemId>(defaultSystem || "general");
   const [selectedGrade, setSelectedGrade] = useState<GradeId>(defaultGrade || "1");
   const [loading, setLoading] = useState(false);
@@ -36,6 +39,22 @@ export default function AddUnitForm({ levelId, onClose, onSuccess, defaultSystem
       setSelectedGrade(system.defaultGrade as GradeId);
     }
   }, [systemId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Prefill the form when editing an existing unit.
+  useEffect(() => {
+    if (!editingUnit) return;
+    setUnitName(editingUnit.unit_name || editingUnit.title || "");
+    setUnitNumber(editingUnit.unit_number?.toString() || "");
+    setDescription(editingUnit.description || "");
+    setCoverImage(editingUnit.image_url || "");
+    const resolved = resolveContentLevel(editingUnit.secondary_level);
+    if (resolved) {
+      setSystemId(resolved.systemId as SystemId);
+      setSelectedGrade(resolved.gradeId as GradeId);
+    } else if (editingUnit.system) {
+      setSystemId(editingUnit.system as SystemId);
+    }
+  }, [editingUnit]);
 
   // Build grade options with localized labels
   const gradeOptions = availableGrades.map((grade) => {
@@ -69,13 +88,18 @@ export default function AddUnitForm({ levelId, onClose, onSuccess, defaultSystem
       unit_name: unitName.trim(),
       unit_number: unitNumber ? parseInt(unitNumber, 10) : null,
       description: description || null,
+      image_url: coverImage.trim() || null,
       system: systemId,
     };
 
-    const { data, error } = await supabase
-      .from("units")
-      .insert(payload)
-      .single();
+    const { data, error } = editingUnit
+      ? await supabase
+          .from("units")
+          .update(payload)
+          .eq("id", editingUnit.id)
+          .select()
+          .single()
+      : await supabase.from("units").insert(payload).select().single();
 
     setLoading(false);
     if (error) {
@@ -102,7 +126,7 @@ export default function AddUnitForm({ levelId, onClose, onSuccess, defaultSystem
             <span className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
               <Layers className="w-5 h-5 text-amber-500" />
             </span>
-            {isRtl ? "إضافة وحدة جديدة" : "Add New Unit"}
+            {isRtl ? (editingUnit ? "تعديل وحدة" : "إضافة وحدة جديدة") : (editingUnit ? "Edit Unit" : "Add New Unit")}
           </h2>
           <button
             type="button"
@@ -173,6 +197,13 @@ export default function AddUnitForm({ levelId, onClose, onSuccess, defaultSystem
             />
           </div>
 
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 rtl:text-right">
+              {isRtl ? "صورة الغلاف (اختياري)" : "Cover Image (Optional)"}
+            </label>
+            <ImagePicker value={coverImage} onChange={setCoverImage} folder="masarx-unit-covers" aspectClassName="aspect-[16/9]" />
+          </div>
+
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 rtl:text-right">
               <p className="text-red-600 text-sm">{error}</p>
@@ -198,7 +229,7 @@ export default function AddUnitForm({ levelId, onClose, onSuccess, defaultSystem
                   {isRtl ? "حفظ..." : "Saving..."}
                 </>
               ) : (
-                isRtl ? "حفظ الوحدة" : "Save Unit"
+                isRtl ? (editingUnit ? "حفظ التعديلات" : "حفظ الوحدة") : (editingUnit ? "Save Changes" : "Save Unit")
               )}
             </button>
           </div>
