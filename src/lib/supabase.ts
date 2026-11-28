@@ -72,6 +72,16 @@ export const supabase: SupabaseClient = createBrowserClient(supabaseUrl, supabas
   },
 });
 
+// Anonymous-only client for public counters/lists. It never attaches a user
+// access token, so stale/expired sessions cannot turn public reads into 401s.
+export const anonSupabase: SupabaseClient = createBrowserClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+});
+
 // Logging removed - was causing connection errors
 
 // Health check function to test Supabase connection

@@ -63,7 +63,7 @@ registerRoute(
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 self.skipWaiting();
-self.clientsClaim();
+self.addEventListener("activate", () => self.clients.claim());
 
 registerRoute(
   new NavigationRoute(navigationHandler, {

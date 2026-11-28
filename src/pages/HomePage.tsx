@@ -24,7 +24,7 @@ import {
   floatLoop,
   driftLoop,
 } from "../lib/animations";
-import { supabase } from "../lib/supabase";
+import { supabase, anonSupabase } from "../lib/supabase";
 import { useSummaries } from "../hooks/useSummaries";
 import { useSubjects } from "../hooks/useSubjects";
 import { useAuth } from "../contexts/AuthContext";
@@ -78,7 +78,7 @@ function FloatingBlobs() {
 
 function HomePage({ onNavigate }: HomePageProps) {
   const { language, t } = useLanguage();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const { isBanned } = useBanRestriction();
   const restrictedHome = !!user && isBanned;
   const { summaries, editSummary, loading: summariesLoading } = useSummaries();
@@ -110,15 +110,16 @@ function HomePage({ onNavigate }: HomePageProps) {
   };
 
   useEffect(() => {
+    if (authLoading) return;
     let cancelled = false;
 
     const fetchStats = async () => {
       try {
         const promises: any[] = [
           // profiles is no longer publicly readable — use the narrow RPC.
-          supabase.rpc("get_public_student_count"),
-          supabase.from("summaries").select("id", { count: "exact", head: true }),
-          supabase.from("quizzes").select("id", { count: "exact", head: true }),
+          anonSupabase.rpc("get_public_student_count"),
+          anonSupabase.from("summaries").select("id", { count: "exact", head: true }),
+          anonSupabase.from("quizzes").select("id", { count: "exact", head: true }),
         ];
         if (user) {
           promises.push(
@@ -155,7 +156,7 @@ function HomePage({ onNavigate }: HomePageProps) {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, authLoading]);
 
   useEffect(() => {
     // Filter summaries by approval status AND subject visibility
