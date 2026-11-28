@@ -57,10 +57,11 @@ function getFingerprintComponents(): Record<string, string> {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
     if (gl) {
-      const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+      const glCtx = gl as WebGLRenderingContext;
+      const debugInfo = glCtx.getExtension('WEBGL_debug_renderer_info');
       if (debugInfo) {
-        components.webglVendor = gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL);
-        components.webglRenderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+        components.webglVendor = String(glCtx.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL));
+        components.webglRenderer = String(glCtx.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL));
       }
     }
   } catch {

@@ -1,5 +1,6 @@
 import { Ban, Clock, Shield, AlertTriangle } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
+import { SUPPORT_CONTACTS } from "../config/supportContacts";
 
 interface BanScreenProps {
   daysRemaining: number;
@@ -93,7 +94,7 @@ export function BanScreen({ daysRemaining, banReason, bannedUntil }: BanScreenPr
               {language === "ar" ? "لو فاكر إن ده غلط، كلم الدعم:" : "If you believe this is an error, please contact support:"}
             </p>
             <a
-              href="https://wa.me/201003157008"
+              href={SUPPORT_CONTACTS.mido.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 mt-2 px-4 py-2.5 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] hover:bg-[#25D366]/20 hover:border-[#25D366]/50 transition-all cursor-pointer text-sm font-semibold"

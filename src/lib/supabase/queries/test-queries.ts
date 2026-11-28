@@ -46,13 +46,13 @@ export async function testAllQueries(): Promise<void> {
 
     // Test 3: Get videos for the unit
     console.log('3️⃣ Testing getVideosByUnit()...');
-    const videos = await getVideosByUnit(testUnit.id);
+    const videos = await getVideosByUnit(testGrade, testUnit.unit_name);
     console.log(`✅ Found ${videos.length} videos`);
     console.log('');
 
     // Test 4: Get files for the unit
     console.log('4️⃣ Testing getFilesByUnit()...');
-    const files = await getFilesByUnit(testUnit.id);
+    const files = await getFilesByUnit(testGrade, testUnit.unit_name);
     console.log(`✅ Found ${files.length} files`);
     console.log('');
 
@@ -64,13 +64,13 @@ export async function testAllQueries(): Promise<void> {
 
     // Test 6: Get quizzes for the unit
     console.log('6️⃣ Testing getQuizzesByUnit()...');
-    const quizzes = await getQuizzesByUnit(testUnit.id);
+    const quizzes = await getQuizzesByUnit(testGrade, testUnit.unit_name);
     console.log(`✅ Found ${quizzes.length} quizzes`);
     console.log('');
 
     // Test 7: Get announcements for the unit
     console.log('7️⃣ Testing getAnnouncementsByUnit()...');
-    const announcements = await getAnnouncementsByUnit(testUnit.id);
+    const announcements = await getAnnouncementsByUnit(testGrade, testUnit.unit_name);
     console.log(`✅ Found ${announcements.length} announcements`);
     console.log('');
 

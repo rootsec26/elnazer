@@ -38,7 +38,7 @@ export function useStudyMood() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved && saved in MOOD_CONFIGS) return saved as StudyMood;
-    } catch {}
+    } catch { /* noop */ }
     return "focus";
   });
   const [lastActivity, setLastActivity] = useState(Date.now());
@@ -48,7 +48,7 @@ export function useStudyMood() {
     setLastActivity(Date.now());
     try {
       localStorage.setItem(STORAGE_KEY, newMood);
-    } catch {}
+    } catch { /* noop */ }
   }, []);
 
   const triggerAchievement = useCallback(() => {

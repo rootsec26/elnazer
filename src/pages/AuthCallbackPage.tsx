@@ -2,6 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "../contexts/LanguageContext";
+import {
+  ensureMyActivationProfile,
+  submitStudentVerification,
+} from "../lib/accountActivation";
+import { isValidEgyptianPhone, phonesAreDifferent } from "../lib/egyptianPhone";
 
 // Fail-safe: if the code exchange hasn't produced a session within this window,
 // force-redirect home so the user is never stuck on this screen.
@@ -10,6 +15,10 @@ const FAIL_SAFE_TIMEOUT_MS = 2500;
 // hasn't resolved within this window we fail OPEN (redirect home) so legitimate
 // users are not blocked by a slow/transient DB error.
 const VALIDATION_TIMEOUT_MS = 8000;
+// auth.users.created_at is set when the account is first created. A Google
+// OAuth round-trip lands seconds later, so a "fresh" auth user means this is
+// a brand-new sign-up rather than a returning account.
+const FRESH_AUTH_WINDOW_MS = 5 * 60 * 1000;
 
 const AUTH_MODE_KEY = "auth_mode";
 // Set by /auth/desktop when the Windows app initiates sign-in in the system
@@ -154,14 +163,21 @@ export default function AuthCallbackPage() {
       return "signin";
     };
 
-    // Is this email a registered platform account? profiles.email is
-    // client-editable, so we must NOT use it for this gate. Instead resolve
-    // auth.users by email via all_users_view (auth-side data), then check
-    // whether any of those auth user ids has a profiles row. The same email
-    // can map to more than one auth user (e.g. Google created a fresh auth
-    // user for an email that already had a password account), so we check all
-    // matches with limit(1) — not maybeSingle — so a duplicate can't throw.
-    const emailHasProfile = async (user: User): Promise<boolean> => {
+    // Was this auth account created moments ago by the OAuth round-trip we are
+    // currently handling? Returning users have an older auth.users.created_at.
+    const isFreshAuthUser = (user: User): boolean => {
+      const created = user.created_at ? new Date(user.created_at).getTime() : NaN;
+      return Number.isFinite(created) && Date.now() - created < FRESH_AUTH_WINDOW_MS;
+    };
+
+    // Does this email already belong to a DIFFERENT auth account that has a
+    // profile? profiles.email is client-editable, so we must NOT use it for
+    // this gate. Instead resolve auth.users by email via all_users_view
+    // (auth-side data), then check whether any OTHER auth user id has a
+    // profiles row. The on_auth_user_created trigger auto-creates a profiles
+    // row for the user who just signed in, so we MUST exclude session.user.id
+    // — otherwise every brand-new sign-up looks "already registered".
+    const emailHasOtherProfile = async (user: User): Promise<boolean> => {
       if (!user.email) return false;
       const { data: authRows, error: authError } = await supabase
         .from("all_users_view")
@@ -169,13 +185,17 @@ export default function AuthCallbackPage() {
         .eq("email", user.email)
         .limit(10);
       if (authError) throw authError;
-      const authUserIds = (authRows || [])
-        .map((row: any) => row.user_id as string | undefined)
-        .filter((id): id is string => !!id);
-      if (authUserIds.length === 0) return false;
+      const otherIds = Array.from(
+        new Set(
+          (authRows || [])
+            .map((row: any) => row.user_id as string | undefined)
+            .filter((id): id is string => !!id && id !== user.id)
+        )
+      );
+      if (otherIds.length === 0) return false;
       const { data: profileRows, error: profileError } = await supabase.rpc(
         "profile_ids_exist",
-        { p_ids: authUserIds }
+        { p_ids: otherIds }
       );
       if (profileError) throw profileError;
       return !!profileRows?.length;
@@ -222,19 +242,42 @@ export default function AuthCallbackPage() {
       }
 
       const mode = resolveAuthMode();
+      let postSignupVerification = false;
+      const freshAuthUser = isFreshAuthUser(session.user);
 
-      // Resolve profile existence. A `null` result means the validation/debounce
-      // window elapsed — we FAIL OPEN rather than wrongly blocking a user.
-      let exists = false;
-      try {
-        const resolved = await Promise.race([
-          emailHasProfile(session.user).then((found) => ({ found }) as const),
-          new Promise<null>((resolve) =>
-            setTimeout(() => resolve(null), VALIDATION_TIMEOUT_MS)
-          ),
-        ]);
-        if (resolved === null) {
-          console.warn("Profile validation timed out; blocking sign-in for safety.");
+      // A just-created auth user is ALWAYS a new account, no matter which page
+      // started the OAuth round-trip — the auth_mode flag can be lost across
+      // the Google redirect, so we must not depend on it here. The only
+      // question is whether this email is already tied to a DIFFERENT auth
+      // account that has a profile. We run this duplicate check only for fresh
+      // users so a slow/transient DB error can never lock out a returning
+      // sign-in. A `null` result means the validation window elapsed — we fail
+      // closed so unregistered users cannot slip through.
+      let preExistingAccount = false;
+      if (freshAuthUser) {
+        try {
+          const resolved = await Promise.race([
+            emailHasOtherProfile(session.user).then((found) => ({ found }) as const),
+            new Promise<null>((resolve) =>
+              setTimeout(() => resolve(null), VALIDATION_TIMEOUT_MS)
+            ),
+          ]);
+          if (resolved === null) {
+            console.warn("Profile validation timed out; blocking sign-up for safety.");
+            try {
+              await supabase.auth.signOut();
+            } catch {
+              // Best-effort revoke
+            }
+            clearAuthMode();
+            window.location.replace("/signup?notRegistered=1");
+            return;
+          }
+          preExistingAccount = resolved.found;
+        } catch {
+          // DB validation failed — block sign-up so duplicates cannot be
+          // created via a transient error.
+          console.error("Profile existence check failed; blocking sign-up:", session.user?.email || session.user?.id);
           try {
             await supabase.auth.signOut();
           } catch {
@@ -244,41 +287,11 @@ export default function AuthCallbackPage() {
           window.location.replace("/signup?notRegistered=1");
           return;
         }
-        exists = resolved.found;
-      } catch {
-        // DB validation failed — block sign-in so unregistered users cannot
-        // bypass the gate via a transient error.
-        console.error("Profile existence check failed; blocking sign-in:", session.user?.email || session.user?.id);
-        try {
-          await supabase.auth.signOut();
-        } catch {
-          // Best-effort revoke
-        }
-        clearAuthMode();
-        window.location.replace("/signup?notRegistered=1");
-        return;
       }
 
-      // Missing profile during a SIGN-IN → abort the sign-in session entirely.
-      if (mode === "signin" && !exists) {
-        setStatus(
-          language === "ar"
-            ? "الحساب غير موجود. بحوّلك لإنشاء حساب جديد..."
-            : "Account not found. Redirecting to sign up..."
-        );
-        try {
-          await supabase.auth.signOut();
-        } catch {
-          // Best-effort revoke; cookies are still cleared below by the app.
-        }
-        clearAuthMode();
-        window.location.replace("/signup?notRegistered=1");
-        return;
-      }
-
-      // Existing profile during a SIGN-UP → block re-registration, redirect
-      // to sign-in so the user doesn't create a duplicate account.
-      if (mode === "signup" && exists) {
+      // Reject re-registration: either a fresh account whose email is already
+      // tied to another profile, or an established account re-using /signup.
+      if ((freshAuthUser && preExistingAccount) || (!freshAuthUser && mode === "signup")) {
         setStatus(
           language === "ar"
             ? "لديك حساب بالفعل على المنصة. بحوّلك لصفحة تسجيل الدخول..."
@@ -294,11 +307,11 @@ export default function AuthCallbackPage() {
         return;
       }
 
-      // New user during SIGN-UP → verify the captcha cookie BEFORE creating
-      // the profile. The cookie is HttpOnly, so the check happens server-side;
-      // on failure the endpoint also best-effort deletes the orphaned auth
-      // user, then we sign out and send them back to /signup.
-      if (mode === "signup" && !exists) {
+      // Brand-new account → verify the captcha cookie BEFORE creating the
+      // profile. The cookie is HttpOnly, so the check happens server-side; on
+      // failure the endpoint also best-effort deletes the orphaned auth user,
+      // then we sign out and send them back to /signup.
+      if (freshAuthUser && !preExistingAccount) {
         let captchaOk = false;
         try {
           const res = await fetch("/api/captcha/check", {
@@ -331,6 +344,37 @@ export default function AuthCallbackPage() {
         } catch (err) {
           console.error("Failed to create profile for new Google sign-up:", err);
         }
+
+        // New student accounts start as pending and must complete WhatsApp
+        // verification before accessing protected content.
+        try {
+          await ensureMyActivationProfile();
+          let phones: { student_phone?: string; parent_phone?: string } | null = null;
+          try {
+            const raw = sessionStorage.getItem("pending_signup_phones");
+            phones = raw ? JSON.parse(raw) : null;
+          } catch {
+            phones = null;
+          }
+          if (
+            phones?.student_phone &&
+            phones?.parent_phone &&
+            isValidEgyptianPhone(phones.student_phone) &&
+            isValidEgyptianPhone(phones.parent_phone) &&
+            phonesAreDifferent(phones.student_phone, phones.parent_phone)
+          ) {
+            await submitStudentVerification(phones.student_phone, phones.parent_phone);
+          }
+        } catch (err) {
+          console.error("Activation profile setup failed:", err);
+        } finally {
+          try {
+            sessionStorage.removeItem("pending_signup_phones");
+          } catch {
+            // best-effort
+          }
+        }
+        postSignupVerification = true;
       }
 
       // Windows desktop handoff: if /auth/desktop stashed a pending PKCE
@@ -339,6 +383,10 @@ export default function AuthCallbackPage() {
       clearAuthMode();
       if (desktopPending) {
         await completeDesktopSignIn(session, desktopPending);
+        return;
+      }
+      if (postSignupVerification) {
+        window.location.replace("/verify-account");
         return;
       }
       goHome();

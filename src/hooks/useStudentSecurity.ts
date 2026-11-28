@@ -133,6 +133,7 @@ export const useStudentSecurity = (studentId: string | undefined) => {
         }));
       }
     } catch {
+      /* noop */
     }
   }, [studentId]);
 
@@ -172,6 +173,7 @@ export const useStudentSecurity = (studentId: string | undefined) => {
         };
       }
     } catch {
+      /* noop */
     }
     return null;
   }, [studentId, deviceFingerprint, checkBanStatus]);
@@ -209,6 +211,7 @@ export const useStudentSecurity = (studentId: string | undefined) => {
         };
       }
     } catch {
+      /* noop */
     }
     return null;
   }, [studentId, deviceFingerprint, checkBanStatus]);
@@ -264,6 +267,7 @@ export const useStudentSecurity = (studentId: string | undefined) => {
         };
       }
     } catch {
+      /* noop */
     }
     return null;
   }, [studentId, deviceFingerprint, checkBanStatus]);

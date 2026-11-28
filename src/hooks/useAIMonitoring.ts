@@ -424,7 +424,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
         banReason = 'Gaze away from screen for more than 5 seconds';
         break;
         
-      case 'multiple_persons':
+      case 'multiple_persons': {
         severity = 'critical';
         message = `${value} person(s) detected in front of camera. Please ensure you are alone.`;
         
@@ -440,6 +440,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
         }
         sessionDataRef.current.personViolations++;
         break;
+      }
         
       case 'phone_detected':
         if (session.isExam) {
@@ -491,6 +492,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
         metadata: { value, session_type: session.isExam ? 'exam' : 'video' },
       });
     } catch {
+      /* noop */
     }
     
     // Trigger ban if needed
@@ -527,6 +529,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
         },
       }));
     } catch {
+      /* noop */
     }
   }, [user]);
 
@@ -573,6 +576,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
         updated_at: new Date().toISOString(),
       }, { onConflict: 'user_id,session_id' });
     } catch {
+      /* noop */
     }
   }, [user, session, state.engagement.average]);
 
@@ -680,6 +684,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
           await generateEngagementReport();
         }
       } catch {
+        /* noop */
       }
     }
     
@@ -714,6 +719,7 @@ export function useAIMonitoring(session: MonitoringSession | null) {
         processed_at: new Date().toISOString(),
       });
     } catch {
+      /* noop */
     }
   }, [user, session, state.engagement, state.emotion.dominant]);
 

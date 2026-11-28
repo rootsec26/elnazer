@@ -533,7 +533,7 @@ export const AdminAnalyticsPage = ({
                 const { data: authUser } = await supabase.auth.admin.getUserById(uId);
                 if (authUser?.user?.email) userName = authUser.user.email;
               }
-            } catch {}
+            } catch { /* noop */ }
             return {
               user_name: userName,
               quiz_title: quizTitle,

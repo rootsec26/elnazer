@@ -31,7 +31,7 @@ class AnalyticsService {
             const page = window.location.pathname;
             let actionType = eventName;
             let contentType = metadata.contentType || 'unknown';
-            let contentId = metadata.id || metadata.contentId;
+            const contentId = metadata.id || metadata.contentId;
 
             // Map event names to valid analytics enum values
             // action_type: 'view', 'click', 'download', 'share', 'enroll', 'quiz_attempt'
@@ -101,12 +101,13 @@ class AnalyticsService {
                     page: page,
                     session_id: getSessionId()
                 },
-            }, { onConflict: undefined, ignoreDuplicates: true });
+            });
 
             if (error) {
                 if (error.code === '409' || (error as any)?.status === 409) return;
             }
         } catch {
+          /* noop */
         }
     }
 
@@ -133,8 +134,10 @@ class AnalyticsService {
             });
 
             if (error) {
+              /* noop */
             }
         } catch {
+          /* noop */
         }
     }
 

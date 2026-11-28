@@ -218,6 +218,7 @@ export function useSecurity(): SecurityCheck {
           },
         });
       } catch {
+        /* noop */
       }
     },
     [user]

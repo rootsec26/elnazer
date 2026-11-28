@@ -48,10 +48,10 @@ export function useNews() {
       }
 
       // Start a new request
-      inflightRequest = (async () => {
+      inflightRequest = (async (): Promise<News[]> => {
         const { data, error } = await supabase
           .from("news")
-          .select("id,title,content,type,priority,is_active,created_by,created_at,custom_category,file_url,image_urls")
+          .select("id,title,content,type,priority,is_active,created_by,created_at,updated_at,subject,department,year,custom_category,file_url,image_urls")
           .order("created_at", { ascending: false })
           .limit(30);
 

@@ -1,6 +1,488 @@
 Project Root: ai-/
+├── .opencode/
+│   ├── agents/
+│   │   ├── gsd-advisor-researcher.md
+│   │   ├── gsd-ai-researcher.md
+│   │   ├── gsd-assumptions-analyzer.md
+│   │   ├── gsd-code-fixer.md
+│   │   ├── gsd-code-reviewer.md
+│   │   ├── gsd-codebase-mapper.md
+│   │   ├── gsd-debug-session-manager.md
+│   │   ├── gsd-debugger.md
+│   │   ├── gsd-doc-classifier.md
+│   │   ├── gsd-doc-synthesizer.md
+│   │   ├── gsd-doc-verifier.md
+│   │   ├── gsd-doc-writer.md
+│   │   ├── gsd-domain-researcher.md
+│   │   ├── gsd-eval-auditor.md
+│   │   ├── gsd-eval-planner.md
+│   │   ├── gsd-executor.md
+│   │   ├── gsd-framework-selector.md
+│   │   ├── gsd-integration-checker.md
+│   │   ├── gsd-intel-updater.md
+│   │   ├── gsd-nyquist-auditor.md
+│   │   ├── gsd-pattern-mapper.md
+│   │   ├── gsd-phase-researcher.md
+│   │   ├── gsd-plan-checker.md
+│   │   ├── gsd-planner.md
+│   │   ├── gsd-project-researcher.md
+│   │   ├── gsd-research-synthesizer.md
+│   │   ├── gsd-roadmapper.md
+│   │   ├── gsd-security-auditor.md
+│   │   ├── gsd-ui-auditor.md
+│   │   ├── gsd-ui-checker.md
+│   │   ├── gsd-ui-researcher.md
+│   │   ├── gsd-user-profiler.md
+│   │   └── gsd-verifier.md
+│   ├── command/
+│   │   ├── gsd-add-tests.md
+│   │   ├── gsd-ai-integration-phase.md
+│   │   ├── gsd-audit-fix.md
+│   │   ├── gsd-audit-milestone.md
+│   │   ├── gsd-audit-uat.md
+│   │   ├── gsd-autonomous.md
+│   │   ├── gsd-capture.md
+│   │   ├── gsd-cleanup.md
+│   │   ├── gsd-code-review.md
+│   │   ├── gsd-complete-milestone.md
+│   │   ├── gsd-config.md
+│   │   ├── gsd-debug.md
+│   │   ├── gsd-discuss-phase.md
+│   │   ├── gsd-docs-update.md
+│   │   ├── gsd-eval-review.md
+│   │   ├── gsd-execute-phase.md
+│   │   ├── gsd-explore.md
+│   │   ├── gsd-extract-learnings.md
+│   │   ├── gsd-fast.md
+│   │   ├── gsd-forensics.md
+│   │   ├── gsd-graphify.md
+│   │   ├── gsd-health.md
+│   │   ├── gsd-help.md
+│   │   ├── gsd-import.md
+│   │   ├── gsd-inbox.md
+│   │   ├── gsd-ingest-docs.md
+│   │   ├── gsd-manager.md
+│   │   ├── gsd-map-codebase.md
+│   │   ├── gsd-milestone-summary.md
+│   │   ├── gsd-mvp-phase.md
+│   │   ├── gsd-new-milestone.md
+│   │   ├── gsd-new-project.md
+│   │   ├── gsd-ns-context.md
+│   │   ├── gsd-ns-ideate.md
+│   │   ├── gsd-ns-manage.md
+│   │   ├── gsd-ns-project.md
+│   │   ├── gsd-ns-review.md
+│   │   ├── gsd-ns-workflow.md
+│   │   ├── gsd-pause-work.md
+│   │   ├── gsd-phase.md
+│   │   ├── gsd-plan-phase.md
+│   │   ├── gsd-plan-review-convergence.md
+│   │   ├── gsd-pr-branch.md
+│   │   ├── gsd-profile-user.md
+│   │   ├── gsd-progress.md
+│   │   ├── gsd-quick.md
+│   │   ├── gsd-resume-work.md
+│   │   ├── gsd-review-backlog.md
+│   │   ├── gsd-review.md
+│   │   ├── gsd-secure-phase.md
+│   │   ├── gsd-settings.md
+│   │   ├── gsd-ship.md
+│   │   ├── gsd-sketch.md
+│   │   ├── gsd-spec-phase.md
+│   │   ├── gsd-spike.md
+│   │   ├── gsd-stats.md
+│   │   ├── gsd-surface.md
+│   │   ├── gsd-thread.md
+│   │   ├── gsd-ui-phase.md
+│   │   ├── gsd-ui-review.md
+│   │   ├── gsd-ultraplan-phase.md
+│   │   ├── gsd-undo.md
+│   │   ├── gsd-update.md
+│   │   ├── gsd-validate-phase.md
+│   │   ├── gsd-verify-work.md
+│   │   ├── gsd-workspace.md
+│   │   └── gsd-workstreams.md
+│   ├── get-shit-done/
+│   │   ├── bin/
+│   │   │   ├── lib/
+│   │   │   │   ├── installer-migrations/
+│   │   │   │   │   ├── 000-first-time-baseline.cjs
+│   │   │   │   │   ├── 001-legacy-orphan-files.cjs
+│   │   │   │   │   └── 002-codex-legacy-hooks-json.cjs
+│   │   │   │   ├── active-workstream-store.cjs
+│   │   │   │   ├── adr-parser.cjs
+│   │   │   │   ├── artifacts.cjs
+│   │   │   │   ├── audit.cjs
+│   │   │   │   ├── cjs-command-router-adapter.cjs
+│   │   │   │   ├── clusters.cjs
+│   │   │   │   ├── command-aliases.generated.cjs
+│   │   │   │   ├── commands.cjs
+│   │   │   │   ├── config-schema.cjs
+│   │   │   │   ├── config.cjs
+│   │   │   │   ├── context-utilization.cjs
+│   │   │   │   ├── core.cjs
+│   │   │   │   ├── decisions.cjs
+│   │   │   │   ├── docs.cjs
+│   │   │   │   ├── drift.cjs
+│   │   │   │   ├── fallow-runner.cjs
+│   │   │   │   ├── frontmatter.cjs
+│   │   │   │   ├── gap-checker.cjs
+│   │   │   │   ├── graphify.cjs
+│   │   │   │   ├── gsd2-import.cjs
+│   │   │   │   ├── init-command-router.cjs
+│   │   │   │   ├── init.cjs
+│   │   │   │   ├── install-profiles.cjs
+│   │   │   │   ├── installer-migration-authoring.cjs
+│   │   │   │   ├── installer-migration-report.cjs
+│   │   │   │   ├── installer-migrations.cjs
+│   │   │   │   ├── intel.cjs
+│   │   │   │   ├── learnings.cjs
+│   │   │   │   ├── milestone.cjs
+│   │   │   │   ├── model-catalog.cjs
+│   │   │   │   ├── model-profiles.cjs
+│   │   │   │   ├── phase-command-router.cjs
+│   │   │   │   ├── phase.cjs
+│   │   │   │   ├── phases-command-router.cjs
+│   │   │   │   ├── plan-scan.cjs
+│   │   │   │   ├── planning-workspace.cjs
+│   │   │   │   ├── profile-output.cjs
+│   │   │   │   ├── profile-pipeline.cjs
+│   │   │   │   ├── review-reviewer-selection.cjs
+│   │   │   │   ├── roadmap-command-router.cjs
+│   │   │   │   ├── roadmap.cjs
+│   │   │   │   ├── runtime-homes.cjs
+│   │   │   │   ├── schema-detect.cjs
+│   │   │   │   ├── secrets.cjs
+│   │   │   │   ├── security.cjs
+│   │   │   │   ├── shell-command-projection.cjs
+│   │   │   │   ├── state-command-router.cjs
+│   │   │   │   ├── state-document.cjs
+│   │   │   │   ├── state-document.generated.cjs
+│   │   │   │   ├── state.cjs
+│   │   │   │   ├── surface.cjs
+│   │   │   │   ├── template.cjs
+│   │   │   │   ├── uat.cjs
+│   │   │   │   ├── validate-command-router.cjs
+│   │   │   │   ├── verify-command-router.cjs
+│   │   │   │   ├── verify.cjs
+│   │   │   │   ├── workstream-inventory.cjs
+│   │   │   │   ├── workstream-name-policy.cjs
+│   │   │   │   ├── workstream.cjs
+│   │   │   │   └── worktree-safety.cjs
+│   │   │   ├── shared/
+│   │   │   │   └── model-catalog.json
+│   │   │   ├── check-latest-version.cjs
+│   │   │   ├── gsd-tools.cjs
+│   │   │   └── verify-reapply-patches.cjs
+│   │   ├── contexts/
+│   │   │   ├── dev.md
+│   │   │   ├── research.md
+│   │   │   └── review.md
+│   │   ├── references/
+│   │   │   ├── few-shot-examples/
+│   │   │   │   ├── plan-checker.md
+│   │   │   │   └── verifier.md
+│   │   │   ├── agent-contracts.md
+│   │   │   ├── ai-evals.md
+│   │   │   ├── ai-frameworks.md
+│   │   │   ├── artifact-types.md
+│   │   │   ├── autonomous-smart-discuss.md
+│   │   │   ├── checkpoints.md
+│   │   │   ├── common-bug-patterns.md
+│   │   │   ├── context-budget.md
+│   │   │   ├── continuation-format.md
+│   │   │   ├── debugger-philosophy.md
+│   │   │   ├── decimal-phase-calculation.md
+│   │   │   ├── doc-conflict-engine.md
+│   │   │   ├── domain-probes.md
+│   │   │   ├── execute-mvp-tdd.md
+│   │   │   ├── executor-examples.md
+│   │   │   ├── gate-prompts.md
+│   │   │   ├── gates.md
+│   │   │   ├── git-integration.md
+│   │   │   ├── git-planning-commit.md
+│   │   │   ├── ios-scaffold.md
+│   │   │   ├── mandatory-initial-read.md
+│   │   │   ├── model-profile-resolution.md
+│   │   │   ├── model-profiles.md
+│   │   │   ├── mvp-concepts.md
+│   │   │   ├── phase-argument-parsing.md
+│   │   │   ├── planner-antipatterns.md
+│   │   │   ├── planner-chunked.md
+│   │   │   ├── planner-gap-closure.md
+│   │   │   ├── planner-human-verify-mode.md
+│   │   │   ├── planner-mvp-mode.md
+│   │   │   ├── planner-reviews.md
+│   │   │   ├── planner-revision.md
+│   │   │   ├── planner-source-audit.md
+│   │   │   ├── planning-config.md
+│   │   │   ├── project-skills-discovery.md
+│   │   │   ├── questioning.md
+│   │   │   ├── revision-loop.md
+│   │   │   ├── scout-codebase.md
+│   │   │   ├── skeleton-template.md
+│   │   │   ├── sketch-interactivity.md
+│   │   │   ├── sketch-theme-system.md
+│   │   │   ├── sketch-tooling.md
+│   │   │   ├── sketch-variant-patterns.md
+│   │   │   ├── spidr-splitting.md
+│   │   │   ├── tdd.md
+│   │   │   ├── thinking-models-debug.md
+│   │   │   ├── thinking-models-execution.md
+│   │   │   ├── thinking-models-planning.md
+│   │   │   ├── thinking-models-research.md
+│   │   │   ├── thinking-models-verification.md
+│   │   │   ├── thinking-partner.md
+│   │   │   ├── ui-brand.md
+│   │   │   ├── universal-anti-patterns.md
+│   │   │   ├── user-profiling.md
+│   │   │   ├── user-story-template.md
+│   │   │   ├── verification-overrides.md
+│   │   │   ├── verification-patterns.md
+│   │   │   ├── verify-mvp-mode.md
+│   │   │   ├── workstream-flag.md
+│   │   │   └── worktree-path-safety.md
+│   │   ├── templates/
+│   │   │   ├── codebase/
+│   │   │   │   ├── architecture.md
+│   │   │   │   ├── concerns.md
+│   │   │   │   ├── conventions.md
+│   │   │   │   ├── integrations.md
+│   │   │   │   ├── stack.md
+│   │   │   │   ├── structure.md
+│   │   │   │   └── testing.md
+│   │   │   ├── research-project/
+│   │   │   │   ├── ARCHITECTURE.md
+│   │   │   │   ├── FEATURES.md
+│   │   │   │   ├── PITFALLS.md
+│   │   │   │   ├── STACK.md
+│   │   │   │   └── SUMMARY.md
+│   │   │   ├── AI-SPEC.md
+│   │   │   ├── claude-md.md
+│   │   │   ├── config.json
+│   │   │   ├── context.md
+│   │   │   ├── continue-here.md
+│   │   │   ├── copilot-instructions.md
+│   │   │   ├── debug-subagent-prompt.md
+│   │   │   ├── DEBUG.md
+│   │   │   ├── dev-preferences.md
+│   │   │   ├── discovery.md
+│   │   │   ├── discussion-log.md
+│   │   │   ├── milestone-archive.md
+│   │   │   ├── milestone.md
+│   │   │   ├── phase-prompt.md
+│   │   │   ├── planner-subagent-prompt.md
+│   │   │   ├── project.md
+│   │   │   ├── README.md
+│   │   │   ├── requirements.md
+│   │   │   ├── research.md
+│   │   │   ├── retrospective.md
+│   │   │   ├── roadmap.md
+│   │   │   ├── SECURITY.md
+│   │   │   ├── spec.md
+│   │   │   ├── state.md
+│   │   │   ├── summary-complex.md
+│   │   │   ├── summary-minimal.md
+│   │   │   ├── summary-standard.md
+│   │   │   ├── summary.md
+│   │   │   ├── UAT.md
+│   │   │   ├── UI-SPEC.md
+│   │   │   ├── user-profile.md
+│   │   │   ├── user-setup.md
+│   │   │   ├── VALIDATION.md
+│   │   │   └── verification-report.md
+│   │   ├── workflows/
+│   │   │   ├── discuss-phase/
+│   │   │   │   ├── modes/
+│   │   │   │   │   ├── advisor.md
+│   │   │   │   │   ├── all.md
+│   │   │   │   │   ├── analyze.md
+│   │   │   │   │   ├── auto.md
+│   │   │   │   │   ├── batch.md
+│   │   │   │   │   ├── chain.md
+│   │   │   │   │   ├── default.md
+│   │   │   │   │   ├── power.md
+│   │   │   │   │   └── text.md
+│   │   │   │   └── templates/
+│   │   │   │       ├── checkpoint.json
+│   │   │   │       ├── context.md
+│   │   │   │       └── discussion-log.md
+│   │   │   ├── execute-phase/
+│   │   │   │   └── steps/
+│   │   │   │       ├── codebase-drift-gate.md
+│   │   │   │       ├── per-plan-worktree-gate.md
+│   │   │   │       └── post-merge-gate.md
+│   │   │   ├── add-backlog.md
+│   │   │   ├── add-phase.md
+│   │   │   ├── add-tests.md
+│   │   │   ├── add-todo.md
+│   │   │   ├── ai-integration-phase.md
+│   │   │   ├── analyze-dependencies.md
+│   │   │   ├── audit-fix.md
+│   │   │   ├── audit-milestone.md
+│   │   │   ├── audit-uat.md
+│   │   │   ├── autonomous.md
+│   │   │   ├── check-todos.md
+│   │   │   ├── cleanup.md
+│   │   │   ├── code-review-fix.md
+│   │   │   ├── code-review.md
+│   │   │   ├── complete-milestone.md
+│   │   │   ├── debug.md
+│   │   │   ├── diagnose-issues.md
+│   │   │   ├── discovery-phase.md
+│   │   │   ├── discuss-phase-assumptions.md
+│   │   │   ├── discuss-phase-power.md
+│   │   │   ├── discuss-phase.md
+│   │   │   ├── do.md
+│   │   │   ├── docs-update.md
+│   │   │   ├── edit-phase.md
+│   │   │   ├── eval-review.md
+│   │   │   ├── execute-phase.md
+│   │   │   ├── execute-plan.md
+│   │   │   ├── explore.md
+│   │   │   ├── extract-learnings.md
+│   │   │   ├── fast.md
+│   │   │   ├── forensics.md
+│   │   │   ├── graduation.md
+│   │   │   ├── health.md
+│   │   │   ├── help.md
+│   │   │   ├── import.md
+│   │   │   ├── inbox.md
+│   │   │   ├── ingest-docs.md
+│   │   │   ├── insert-phase.md
+│   │   │   ├── list-phase-assumptions.md
+│   │   │   ├── list-workspaces.md
+│   │   │   ├── manager.md
+│   │   │   ├── map-codebase.md
+│   │   │   ├── milestone-summary.md
+│   │   │   ├── mvp-phase.md
+│   │   │   ├── new-milestone.md
+│   │   │   ├── new-project.md
+│   │   │   ├── new-workspace.md
+│   │   │   ├── next.md
+│   │   │   ├── node-repair.md
+│   │   │   ├── note.md
+│   │   │   ├── pause-work.md
+│   │   │   ├── plan-milestone-gaps.md
+│   │   │   ├── plan-phase.md
+│   │   │   ├── plan-review-convergence.md
+│   │   │   ├── plant-seed.md
+│   │   │   ├── pr-branch.md
+│   │   │   ├── profile-user.md
+│   │   │   ├── progress.md
+│   │   │   ├── quick.md
+│   │   │   ├── reapply-patches.md
+│   │   │   ├── remove-phase.md
+│   │   │   ├── remove-workspace.md
+│   │   │   ├── resume-project.md
+│   │   │   ├── review.md
+│   │   │   ├── scan.md
+│   │   │   ├── secure-phase.md
+│   │   │   ├── session-report.md
+│   │   │   ├── settings-advanced.md
+│   │   │   ├── settings-integrations.md
+│   │   │   ├── settings.md
+│   │   │   ├── ship.md
+│   │   │   ├── sketch-wrap-up.md
+│   │   │   ├── sketch.md
+│   │   │   ├── spec-phase.md
+│   │   │   ├── spike-wrap-up.md
+│   │   │   ├── spike.md
+│   │   │   ├── stats.md
+│   │   │   ├── sync-skills.md
+│   │   │   ├── thread.md
+│   │   │   ├── transition.md
+│   │   │   ├── ui-phase.md
+│   │   │   ├── ui-review.md
+│   │   │   ├── ultraplan-phase.md
+│   │   │   ├── undo.md
+│   │   │   ├── update.md
+│   │   │   ├── validate-phase.md
+│   │   │   ├── verify-phase.md
+│   │   │   └── verify-work.md
+│   │   └── VERSION
+│   ├── hooks/
+│   │   ├── gsd-check-update-worker.js
+│   │   ├── gsd-check-update.js
+│   │   ├── gsd-context-monitor.js
+│   │   ├── gsd-phase-boundary.sh
+│   │   ├── gsd-prompt-guard.js
+│   │   ├── gsd-read-guard.js
+│   │   ├── gsd-read-injection-scanner.js
+│   │   ├── gsd-session-state.sh
+│   │   ├── gsd-statusline.js
+│   │   ├── gsd-update-banner.js
+│   │   ├── gsd-validate-commit.sh
+│   │   └── gsd-workflow-guard.js
+│   ├── .gitignore
+│   ├── .gsd-profile
+│   ├── gsd-file-manifest.json
+│   ├── gsd-install-state.json
+│   ├── opencode.json
+│   ├── package-lock.json
+│   ├── package.json
+│   └── settings.json
+├── .planning/
+│   ├── codebase/
+│   │   ├── ARCHITECTURE.md
+│   │   ├── CONCERNS.md
+│   │   ├── CONVENTIONS.md
+│   │   ├── INTEGRATIONS.md
+│   │   ├── STACK.md
+│   │   ├── STRUCTURE.md
+│   │   └── TESTING.md
+│   ├── debug/
+│   │   └── resolved/
+│   │       └── fix-login-for-users.md
+│   ├── phases/
+│   │   └── 01-foundation-stack-upgrades/
+│   ├── research/
+│   │   ├── ARCHITECTURE.md
+│   │   ├── FEATURES.md
+│   │   ├── PITFALLS.md
+│   │   ├── README.md
+│   │   ├── STACK.md
+│   │   └── SUMMARY.md
+│   ├── config.json
+│   ├── PROJECT.md
+│   ├── REQUIREMENTS.md
+│   ├── ROADMAP.md
+│   └── STATE.md
 ├── api/
 │   └── signup.ts
+├── docs/
+│   ├── architecture/
+│   │   ├── HIGH_LEVEL_ARCHITECTURE_SETUP.md
+│   │   └── SYSTEM_ARCHITECTURE.md
+│   ├── setup/
+│   │   ├── ACCESS_CODES_SETUP.md
+│   │   ├── AI_MONITORING_SETUP.md
+│   │   ├── DEPLOYMENT_GUIDE.md
+│   │   ├── SETUP.md
+│   │   ├── SETUP_STUDENT_PROFILES.md
+│   │   ├── SQL_TO_RUN.md
+│   │   └── STUDENT_REGISTRATION_SETUP.md
+│   ├── FIX_SUMMARY.md
+│   ├── QUICK_FIX_REFERENCE.md
+│   ├── README.md
+│   ├── ROUTES.md
+│   ├── SECURITY.md
+│   ├── TEACHER_DASHBOARD_README.md
+│   └── UPDATE_SUMMARY.md
+├── my-project/
+│   ├── .opencode/
+│   │   └── commands/
+│   │       ├── speckit.agent-context.update.md
+│   │       ├── speckit.analyze.md
+│   │       ├── speckit.checklist.md
+│   │       ├── speckit.clarify.md
+│   │       ├── speckit.constitution.md
+│   │       ├── speckit.implement.md
+│   │       ├── speckit.plan.md
+│   │       ├── speckit.specify.md
+│   │       ├── speckit.tasks.md
+│   │       └── speckit.taskstoissues.md
+│   └── AGENTS.md
 ├── public/
 │   ├── alnazer_logo.png.jpeg
 │   ├── alnazer_photo.jpg.jpeg
@@ -42,13 +524,15 @@ Project Root: ai-/
 │   │   │   ├── Badge.tsx
 │   │   │   ├── Button.tsx
 │   │   │   ├── Card.tsx
+│   │   │   ├── ConfirmModal.tsx
 │   │   │   ├── index.ts
 │   │   │   ├── Input.tsx
 │   │   │   ├── Progress.tsx
 │   │   │   ├── ScrollArea.tsx
 │   │   │   ├── Separator.tsx
 │   │   │   ├── Tabs.tsx
-│   │   │   └── Textarea.tsx
+│   │   │   ├── Textarea.tsx
+│   │   │   └── Toast.tsx
 │   │   ├── video/
 │   │   │   ├── index.ts
 │   │   │   └── ProtectedVideoPlayer.tsx
@@ -313,26 +797,6 @@ Project Root: ai-/
 │   │   ├── 25_protected_super_admin_and_user_management.sql
 │   │   ├── 25_secret_room_creator_dashboard.sql
 │   │   └── 26_teacher_profile_widget.sql
-│   ├── supabase/
-│   │   ├── .temp/
-│   │   │   └── cli-latest
-│   │   ├── migrations/
-│   │   │   └── 20260112053338_fix_summaries_subject_index.sql
-│   │   └── supabase/
-│   │       ├── .temp/
-│   │       │   └── cli-latest
-│   │       ├── migrations/
-│   │       │   └── 20260112055817_create_profiles_table.sql
-│   │       └── supabase/
-│   │           └── .temp/
-│   │               ├── cli-latest
-│   │               ├── gotrue-version
-│   │               ├── pooler-url
-│   │               ├── postgres-version
-│   │               ├── project-ref
-│   │               ├── rest-version
-│   │               ├── storage-migration
-│   │               └── storage-version
 │   ├── ADMIN_GUIDE_SIMPLE.md
 │   ├── admin_permissions_and_invitations.sql
 │   ├── admin_permissions_simple.sql
@@ -361,54 +825,29 @@ Project Root: ai-/
 │   ├── ultimate_security_protection.sql
 │   ├── vercel.json
 │   └── verify_and_manage_admins.sql
-├── .env.production
+├── test-data/
+│   ├── load-test.yml
+│   └── test-users.csv
+├── .env
 ├── .gitignore
 ├── .npmrc
 ├── .stylelintrc.json
-├── ACCESS_CODES_SETUP.md
-├── AI_MONITORING_SETUP.md
-├── DEPLOYMENT_GUIDE.md
+├── console.log
 ├── eslint.config.js
 ├── FEATURES.md
-├── fix_auth_calls.py
-├── fix_database_and_registration.sql
-├── fix_registration.sql
-├── fix_signin_authentication.sql
-├── FIX_SUMMARY.md
-├── HIGH_LEVEL_ARCHITECTURE_SETUP.md
 ├── index.html
 ├── LICENSE
-├── load-test.yml
 ├── middleware.ts
-├── mido.jpeg
 ├── package.json
 ├── pnpm-lock.yaml
 ├── pnpm-workspace.yaml
 ├── postcss.config.js
-├── professional_signin_fix.sql
-├── QUICK_FIX_REFERENCE.md
-├── README.md
-├── ROUTES.md
-├── secret_room_setup.sql
-├── SECURITY.md
-├── setup.bat
-├── SETUP.md
-├── setup.sh
-├── SETUP_STUDENT_PROFILES.md
-├── SQL_TO_RUN.md
-├── STUDENT_REGISTRATION_SETUP.md
-├── SYSTEM_ARCHITECTURE.md
 ├── tailwind.config.js
-├── TEACHER_DASHBOARD_README.md
-├── test-users.csv
-├── test_signup.js
+├── temp-prompt.txt
+├── temp.txt
 ├── tsconfig.app.json
+├── tsconfig.app.tsbuildinfo
 ├── tsconfig.json
 ├── tsconfig.node.json
-├── tsconfig.node.tsbuildinfo
-├── UPDATE_SUMMARY.md
 ├── vercel.json
-├── vite.config.ts
-├── vite.config.ts.timestamp-1768560611815-35ad5dbda868d.mjs
-├── vite.config.ts.timestamp-1778470115317-4e76e611d1cac.mjs
-└── vite.config.ts.timestamp-1780490397231-d43ba593be49e.mjs
+└── vite.config.ts

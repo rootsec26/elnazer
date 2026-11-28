@@ -43,6 +43,13 @@ function getReportBaseUrl(): { base: string; devFallback: boolean; missing: bool
   return { base: "", devFallback: false, missing: true };
 }
 
+const CAIRO_DATE_FMT = new Intl.DateTimeFormat("ar-EG", {
+  timeZone: "Africa/Cairo",
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+
 function normalizeEgyptianPhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, "");
   if (/^01[0-9]{9}$/.test(digits)) return "20" + digits.slice(1);
@@ -167,16 +174,7 @@ export function ParentReportLinkDialog({
     ? `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(waMessage)}`
     : null;
 
-  const dateFmt = useMemo(
-    () => new Intl.DateTimeFormat("ar-EG", {
-      timeZone: "Africa/Cairo",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }),
-    []
-  );
-  const fmtDate = (d: string | null) => (d ? dateFmt.format(new Date(d)) : "—");
+  const fmtDate = (d: string | null) => (d ? CAIRO_DATE_FMT.format(new Date(d)) : "—");
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">

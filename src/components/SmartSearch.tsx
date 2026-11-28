@@ -442,7 +442,7 @@ export function SmartSearch({
       const unitIds = Array.from(
         new Set(itemRows.map((i) => i.unit_id).filter(Boolean).map(String))
       );
-      let unitMap = new Map<string, any>();
+      const unitMap = new Map<string, any>();
       if (unitIds.length) {
         try {
           const { data: unitsData } = await supabase

@@ -80,7 +80,7 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
               academic_level: data.academic_level || "",
             });
           }
-        } catch {}
+        } catch { /* noop */ }
       };
       autoSelect();
     }

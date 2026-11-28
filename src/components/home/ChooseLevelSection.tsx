@@ -567,7 +567,7 @@ const LevelsScrollStory = ({
     const lenis = new Lenis({
       lerp: 0.09, // سلاسة بين 0.08–0.1 حسب ذوقك
       smoothWheel: true,
-      smoothTouch: false, // touch يفضل native momentum — ميتكسرش على الموبايل
+      syncTouch: false, // touch يفضل native momentum — ميتكسرش على الموبايل
       wheelMultiplier: 1,
     });
     lenisRef.current = lenis;

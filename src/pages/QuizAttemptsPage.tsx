@@ -41,8 +41,8 @@ export default function QuizAttemptsPage() {
 
         // Fetch display settings from quiz_display_settings table for all quizzes
         const quizIds = [...new Set((data || []).map((a: any) => a.quiz_id).filter(Boolean))];
-        let quizzesMap: Record<string, any> = {};
-        let displaySettingsMap: Record<string, any> = {};
+        const quizzesMap: Record<string, any> = {};
+        const displaySettingsMap: Record<string, any> = {};
 
         if (quizIds.length > 0) {
           // Fetch quiz titles + the quiz column's results_released as fallback

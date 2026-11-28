@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Briefcase, ChevronRight } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { Logo } from "./Logo";
+import { SUPPORT_CONTACTS } from "../config/supportContacts";
 
 // Thin decorative waterline at the footer's bottom edge — code-split so it
 // never affects LCP/CLS.
@@ -10,7 +11,7 @@ const FooterWaves = lazy(() => import("./FooterWaves"));
 
 // Single source of truth for the Mr. Mido WhatsApp link — reused by the
 // payment paywall support line so the number is never duplicated.
-export const WHATSAPP_MIDO_URL = "https://wa.me/201003157008";
+export const WHATSAPP_MIDO_URL = SUPPORT_CONTACTS.mido.whatsappUrl;
 
 const WhatsAppGlyph = () => (
   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -31,7 +32,7 @@ export function Footer() {
   const { t } = useLanguage();
   const message = encodeURIComponent(t("footer.whatsappMsg"));
   const whatsappMido = `${WHATSAPP_MIDO_URL}?text=${message}`;
-  const whatsappNada = `https://wa.me/201095071752?text=${message}`;
+  const whatsappNada = `${SUPPORT_CONTACTS.nada.whatsappUrl}?text=${message}`;
 
   const quickLinks = [
     { to: "/", label: t("nav.home") },

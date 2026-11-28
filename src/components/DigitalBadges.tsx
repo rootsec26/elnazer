@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGamification } from '../hooks/useGamification';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Badge, Progress } from './ui';
 import { Award, Lock, Unlock, Sparkles, Star, Target, Zap, Flame, BookOpen, Trophy, Crown, Medal, Gem, ChevronRight, X } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
+import type { TranslationKey } from '../contexts/LanguageContext';
 
 // Badge Color Schemes
 const badgeColors = {
@@ -297,15 +299,16 @@ export const DigitalBadges: React.FC<{
   showTitle?: boolean;
 }> = ({ studentId, showTitle = true }) => {
   const { badges, studentBadges, newBadges, markBadgesNotified, loading } = useGamification();
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showNotifications, setShowNotifications] = useState(true);
 
-  const categories = [
-    { id: 'all', label: 'All Badges', icon: Award },
-    { id: 'achievement', label: 'Achievements', icon: Trophy },
-    { id: 'streak', label: 'Streaks', icon: Flame },
-    { id: 'quiz', label: 'Quiz Master', icon: Target },
-    { id: 'special', label: 'Special', icon: Crown }
+  const categories: { id: string; labelKey: TranslationKey; icon: typeof Award }[] = [
+    { id: 'all', labelKey: 'badges.category.all', icon: Award },
+    { id: 'achievement', labelKey: 'badges.category.achievements', icon: Trophy },
+    { id: 'streak', labelKey: 'badges.category.streaks', icon: Flame },
+    { id: 'quiz', labelKey: 'badges.category.quizMaster', icon: Target },
+    { id: 'special', labelKey: 'badges.category.special', icon: Crown }
   ];
 
   const filteredBadges = selectedCategory === 'all' 

@@ -780,10 +780,10 @@ export default function StudentDashboard() {
         try {
           const local = JSON.parse(localStorage.getItem("honor_certificates_" + user.id) || "[]");
           all.push(...local);
-        } catch {}
+        } catch { /* noop */ }
 
         setCertificates(all);
-      } catch {}
+      } catch { /* noop */ }
     })();
   }, [user?.id]);
 

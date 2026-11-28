@@ -7,10 +7,10 @@ import { supabase } from './supabase';
 
 // SQL Injection patterns
 const SQL_INJECTION_PATTERNS = [
-  /(\%27)|(\')|(\-\-)|(\%23)|(#)/i,
-  /((\%3D)|(=))[^\n]*((\%27)|(\')|(\-\-)|(\%3B)|(;))/i,
-  /\w*((\%27)|(\'))((\%6F)|o|(\%4F))((\%72)|r|(\%52))/i,
-  /((\%27)|(\'))union/i,
+  /(%27)|(')|(--)|(%23)|(#)/i,
+  /((%3D)|(=))[^\n]*((%27)|(')|(--)|(%3B)|(;))/i,
+  /\w*((%27)|('))((%6F)|o|(%4F))((%72)|r|(%52))/i,
+  /((%27)|('))union/i,
   /exec(\s|\+)+(s|x)p\w+/i,
   /UNION\s+SELECT/i,
   /INSERT\s+INTO/i,
@@ -119,6 +119,7 @@ export class SecurityAnalyzer {
         timestamp: new Date().toISOString(),
       });
     } catch {
+      /* noop */
     }
   }
 }

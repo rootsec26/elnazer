@@ -249,13 +249,9 @@ export function useCriticalActionConfirmation() {
   ) => {
     if (!pendingAction) return;
 
-    try {
-      await onExecute("");
-      setIsConfirming(false);
-      setPendingAction(null);
-    } catch (error) {
-      throw error;
-    }
+    await onExecute("");
+    setIsConfirming(false);
+    setPendingAction(null);
   };
 
   const cancelConfirmation = () => {

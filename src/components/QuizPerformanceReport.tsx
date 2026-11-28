@@ -8,10 +8,10 @@ import {
 } from 'lucide-react';
 import { Button, Badge } from './ui';
 import { useLanguage } from '../contexts/LanguageContext';
-import type { QuizPerformanceReport, CategoryBreakdown, WeakPoint, Strength } from '../hooks/useQuizAnalytics';
+import type { QuizPerformanceReport as QuizPerformanceReportData, CategoryBreakdown, WeakPoint, Strength } from '../hooks/useQuizAnalytics';
 
 interface QuizPerformanceReportProps {
-  report: QuizPerformanceReport;
+  report: QuizPerformanceReportData;
   onRetakeQuiz: () => void;
   onReviewWeakPoints: () => void;
   onShareResults: () => void;

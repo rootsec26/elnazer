@@ -32,7 +32,7 @@ export function HomeAppDownloadBanner() {
   const dismiss = () => {
     try {
       localStorage.setItem(DISMISS_KEY, "1");
-    } catch {}
+    } catch { /* noop */ }
     setVisible(false);
   };
 

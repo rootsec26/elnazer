@@ -42,7 +42,7 @@ export function DeviceKickoutDialog({ isOpen, message, onClose }: DeviceKickoutD
 
         <Button
           onClick={onClose}
-          variant="primary"
+          variant="default"
           className="w-full bg-card text-red-900 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/10"
         >
           {language === "ar" ? "فهمت" : "Understood"}

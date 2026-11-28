@@ -69,7 +69,7 @@ export function TeacherProfileTab() {
     if (!user) return;
     setUploading(true);
     try {
-      const path = `teacher-profile/${Date.now()}-${file.name.replace(/[^\w.\-]/g, '_')}`;
+      const path = `teacher-profile/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
       const { error } = await supabase.storage.from('avatars').upload(path, file, {
         cacheControl: '3600', upsert: true, contentType: file.type,
       });

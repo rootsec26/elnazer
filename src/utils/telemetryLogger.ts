@@ -24,7 +24,7 @@ export const TelemetryLogger = {
       events.push({ timestamp: new Date().toISOString(), event_type, event_title, context_meta });
       if (events.length > MAX_EVENTS) events.splice(0, events.length - MAX_EVENTS);
       localStorage.setItem(key, JSON.stringify(events));
-    } catch {}
+    } catch { /* noop */ }
   },
 
   getEvents(userId: string): TelemetryEvent[] {
@@ -39,7 +39,7 @@ export const TelemetryLogger = {
 
   clear(userId: string) {
     if (!import.meta.env.DEV) return;
-    try { localStorage.removeItem(storageKey(userId)); } catch {}
+    try { localStorage.removeItem(storageKey(userId)); } catch { /* noop */ }
   },
 };
 

@@ -192,9 +192,9 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
       if (uploadError) {
         console.error("[PaymentRequestForm] storage upload failed:", {
           message: uploadError.message,
-          details: uploadError.details,
-          hint: uploadError.hint,
-          code: uploadError.code,
+          details: (uploadError as { details?: string }).details,
+          hint: (uploadError as { hint?: string }).hint,
+          code: (uploadError as { code?: string }).code,
         });
         throw uploadError;
       }

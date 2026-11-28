@@ -145,10 +145,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setShowSessionWarning(false);
   }, []);
 
+  type VerifyAdminResult = { isAdmin: boolean; banStatus: BanStatus | null };
+  type VerifyAdminFn = ((u: User | null, forceRefresh?: boolean) => Promise<VerifyAdminResult>) & {
+    currentPromise: Promise<VerifyAdminResult> | null;
+  };
+
   // Centralized function to verify admin status with caching
   // Uses a single batched RPC call instead of 4+ separate queries
   const verifyAdminStatus = useCallback(
-    async (u: User | null, forceRefresh = false): Promise<{ isAdmin: boolean; banStatus: BanStatus | null }> => {
+    (async (u: User | null, forceRefresh = false): Promise<VerifyAdminResult> => {
       if (!u) {
         setIsAdmin(false);
         setIsAdminLoading(false);
@@ -237,10 +242,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const result = await promise;
       verifyAdminStatus.currentPromise = null;
       return result;
-    },
+    }) as VerifyAdminFn,
     [adminCache]
   );
-  (verifyAdminStatus as any).currentPromise = null;
 
   // Public function to force refresh admin status
   const refreshAdminStatus = async () => {
@@ -292,6 +296,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           verifyAdminStatusRef.current(currentUser);
         }
       } catch {
+        /* noop */
       } finally {
         if (mounted) setLoading(false);
       }
@@ -458,7 +463,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const warningMs = timeoutMs - SESSION_WARNING_BEFORE_MS;
     let lastActivityTime = Date.now();
     let warningShown = false;
-    let checkInterval: ReturnType<typeof setInterval>;
 
     const resetActivityTimer = () => {
       lastActivityTime = Date.now();
@@ -514,7 +518,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     // Check every minute
-    checkInterval = setInterval(checkIdleTimeout, IDLE_CHECK_INTERVAL_MS);
+    const checkInterval = setInterval(checkIdleTimeout, IDLE_CHECK_INTERVAL_MS);
 
     return () => {
       ACTIVITY_EVENTS.forEach((event) => {
@@ -552,33 +556,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateAvatar = async (file: File) => {
     if (!user) throw new Error("No user logged in");
 
-    try {
-      // Convert file to base64
-      const base64 = await fileToBase64(file);
+    // Convert file to base64
+    const base64 = await fileToBase64(file);
 
-      // Call upload-avatar Edge Function which updates both Cloudinary and database
-      const { data, error } = await supabase.functions.invoke("upload-avatar", {
-        body: {
-          file: base64,
-          fileName: file.name,
-          contentType: file.type,
-          folder: "avatars",
-          resourceType: "image",
-        },
-      });
+    // Call upload-avatar Edge Function which updates both Cloudinary and database
+    const { data, error } = await supabase.functions.invoke("upload-avatar", {
+      body: {
+        file: base64,
+        fileName: file.name,
+        contentType: file.type,
+        folder: "avatars",
+        resourceType: "image",
+      },
+    });
 
-      if (error) {
-        throw new Error(`Upload failed: ${error.message}`);
-      }
+    if (error) {
+      throw new Error(`Upload failed: ${error.message}`);
+    }
 
-      if (data.success && data.url) {
-        // Update local state - the Edge Function already updated the database
-        setAvatarUrl(data.url);
-      } else {
-        throw new Error("Upload failed");
-      }
-    } catch (error) {
-      throw error;
+    if (data.success && data.url) {
+      // Update local state - the Edge Function already updated the database
+      setAvatarUrl(data.url);
+    } else {
+      throw new Error("Upload failed");
     }
   };
 
@@ -824,7 +824,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const authMode: "signin" | "signup" = mode === "signin" ? "signin" : "signup";
       try {
         sessionStorage.setItem("auth_mode", authMode);
-      } catch {}
+      } catch { /* noop */ }
       await desktopBridge.startAuth();
       return;
     }

@@ -167,7 +167,10 @@ src/components/DevGodModeOverlay.tsx
 src/components/AntiCheatShield.tsx
 src/hooks/useSecurityAlerts.ts
 .vercel
-.env*
+# Secret env files only — .env.example must stay tracked
+.env
+.env.*
+!.env.example
 
 # Android signing material — never commit keystores or passwords
 *.keystore
@@ -191,3 +194,4 @@ typechk.txt
 tsc_*.txt
 src_backup*
 _db_snapshot/
+.env*

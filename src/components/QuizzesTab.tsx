@@ -172,7 +172,7 @@ export function QuizzesTab({
   }, []);
 
   const filteredQuizzes = useMemo(() => {
-    let filtered = quizzes;
+    const filtered = quizzes;
     // Client-side sorting only (search and filtering are server-side now)
     filtered.sort((a, b) => {
       let aValue: any, bValue: any;

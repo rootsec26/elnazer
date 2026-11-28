@@ -43,6 +43,7 @@ export function useBanCheck(userId: string | undefined) {
         });
       }
     } catch {
+      /* noop */
     } finally {
       setLoading(false);
     }

@@ -5,6 +5,8 @@ import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { ShieldAlert } from "lucide-react";
 import { Logo } from "../components/Logo";
+import { checkRateLimit } from "../utils/rateLimiter";
+import { isValidEgyptianPhone, phonesAreDifferent } from "../lib/egyptianPhone";
 
 interface SignUpPageProps {
   onNavigate: (page: string) => void;
@@ -31,10 +33,13 @@ const GoogleIcon = ({ light = false }: { light?: boolean }) => (
 
 function SignUpPage({ onNavigate }: SignUpPageProps) {
   const { signInWithGoogle } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const ar = language === "ar";
   const [searchParams] = useSearchParams();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
+  const [studentPhone, setStudentPhone] = useState("");
+  const [parentPhone, setParentPhone] = useState("");
 
   // Set by AuthCallbackPage when a Google sign-in attempt used an email that
   // has no account in the platform yet (blocked before entering).
@@ -60,6 +65,27 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
     if (!captchaVerified) {
       setError(t("auth.captchaRequired"));
       return;
+    }
+    if (!isValidEgyptianPhone(studentPhone) || !isValidEgyptianPhone(parentPhone)) {
+      setError(ar ? "أدخل رقم موبايل مصري صحيح للطالب وولي الأمر" : "Enter a valid Egyptian mobile number for student and parent");
+      return;
+    }
+    if (!phonesAreDifferent(studentPhone, parentPhone)) {
+      setError(ar ? "رقم الطالب لازم يكون مختلف عن رقم ولي الأمر" : "Student phone must differ from parent phone");
+      return;
+    }
+    const rate = checkRateLimit("signup", 3, 5 * 60 * 1000);
+    if (!rate.allowed) {
+      setError(ar ? `محاولات تسجيل كثيرة. حاول بعد ${rate.retryAfterSeconds} ثانية` : `Too many signup attempts. Try again in ${rate.retryAfterSeconds}s`);
+      return;
+    }
+    try {
+      sessionStorage.setItem(
+        "pending_signup_phones",
+        JSON.stringify({ student_phone: studentPhone, parent_phone: parentPhone })
+      );
+    } catch {
+      // sessionStorage unavailable — verification page can collect phones later.
     }
     try {
       setError("");
@@ -148,6 +174,36 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
             {error}
           </div>
         )}
+
+        {/* Student + parent phones (required for WhatsApp activation) */}
+        <div className="mb-4 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              {ar ? "رقم الطالب" : "Student phone"}
+            </label>
+            <input
+              value={studentPhone}
+              onChange={(e) => setStudentPhone(e.target.value)}
+              inputMode="tel"
+              dir="ltr"
+              placeholder="01xxxxxxxxx"
+              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              {ar ? "رقم ولي الأمر" : "Parent phone"}
+            </label>
+            <input
+              value={parentPhone}
+              onChange={(e) => setParentPhone(e.target.value)}
+              inputMode="tel"
+              dir="ltr"
+              placeholder="01xxxxxxxxx"
+              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100"
+            />
+          </div>
+        </div>
 
         {/* reCAPTCHA v2 — must be solved before Google sign-up is allowed */}
         {RECAPTCHA_SITE_KEY && (

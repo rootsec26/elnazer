@@ -4,7 +4,8 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 
 // KaTeX-safe DOMPurify config: allow KaTeX-generated elements while stripping dangerous attributes
-const KATEX_PURIFY_CONFIG: DOMPurify.Config = {
+type SanitizeConfig = NonNullable<Parameters<typeof DOMPurify.sanitize>[1]>;
+const KATEX_PURIFY_CONFIG: SanitizeConfig = {
   ALLOWED_TAGS: [
     'span', 'math', 'semantics', 'annotation', 'mrow', 'mi', 'mo', 'mn',
     'msup', 'msub', 'mfrac', 'msqrt', 'mroot', 'mtext', 'mpadded',

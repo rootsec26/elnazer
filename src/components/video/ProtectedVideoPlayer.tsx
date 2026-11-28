@@ -154,6 +154,7 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
         setWatermarkText(`${name} | ${phone} | ${userIdShort}`);
       }
     } catch {
+      /* noop */
     }
   }, [user]);
 
@@ -385,14 +386,6 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
       }
     }
     
-    ;({
-      errorMessage,
-      videoId,
-      videoUrl: videoRef.current?.src,
-      error: e,
-      videoError: videoRef.current?.error,
-    });
-    
     setState(prev => ({
       ...prev,
       error: errorMessage,
@@ -575,7 +568,7 @@ export const ProtectedVideoPlayer: React.FC<ProtectedVideoPlayerProps> = ({
         onPause={handlePause}
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleEnded}
-        onError={handleError}
+        onError={(e) => handleError(e?.nativeEvent ?? undefined)}
         onWaiting={() => setState(prev => ({ ...prev, isBuffering: true }))}
         onCanPlay={() => setState(prev => ({ ...prev, isBuffering: false }))}
         onContextMenu={(e) => e.preventDefault()}

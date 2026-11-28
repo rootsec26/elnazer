@@ -175,7 +175,9 @@ export const AuraFreeChat: React.FC = () => {
 
   useEffect(() => () => {
     if (recordTimerRef.current) clearInterval(recordTimerRef.current);
-    mediaRecorderRef.current?.state !== 'inactive' && mediaRecorderRef.current?.stop();
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
   }, []);
 
   // ---------- conversation list actions ----------

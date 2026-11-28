@@ -31,6 +31,8 @@ import { useRoutePersistence, loadSavedRoute, isExcludedRoute, ONE_HOUR_MS } fro
 import { useSessionTracker } from "./hooks/useSessionTracker";
 import { useContentProtection } from "./hooks/useContentProtection";
 import { useDevToolsBlocker } from "./hooks/useDevToolsBlocker";
+import { useAccountActivation } from "./hooks/useAccountActivation";
+import { getActivationRedirect } from "./lib/accountActivation";
 import { ensureStageSystemsLoaded } from "./lib/stageSystems";
 
 // Eager load critical pages, lazy load others for better performance
@@ -95,6 +97,7 @@ const SecretRoomDailyPage = lazy(() => import("./pages/secret-room/SecretRoomDai
 // Lazy load non-essential components (deferred to after main UI)
 const SecurityNotifications = lazy(() => import("./components/SecurityNotifications"));
 const BannedPage = lazy(() => import("./pages/BannedPage").then(m => ({ default: m.BannedPage })));
+const VerificationPage = lazy(() => import("./pages/VerificationPage"));
 
 // Protected Route Component - Now using AuthGuard for enhanced security
 function ProtectedRoute({
@@ -132,6 +135,7 @@ function AppContent() {
   // 1. ALL HOOKS MUST BE DECLARED FIRST AT THE VERY TOP
   useSessionTracker();
   const { user, loading, academicLevelVerified, isAdminLoading } = useAuth();
+  const { status: accountStatus } = useAccountActivation();
   const location = useLocation();
   const navigate = useNavigate();
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -210,6 +214,20 @@ function AppContent() {
     // for users who have already completed onboarding.
     if (isAdminLoading) return;
 
+    // Pending/rejected/suspended students must not see onboarding — they are
+    // restricted to public pages + /verify-account by the activation guard.
+    if (user && accountStatus === null) return;
+    if (
+      user &&
+      accountStatus &&
+      !accountStatus.is_admin &&
+      accountStatus.account_status !== "active" &&
+      accountStatus.account_status !== "unknown"
+    ) {
+      setShowOnboarding(false);
+      return;
+    }
+
     // SERVER-VERIFIED source of truth (profiles table via SECURITY DEFINER RPC).
     // user_metadata is NEVER trusted here — it lives in localStorage and can be
     // edited via DevTools to bypass onboarding.
@@ -219,7 +237,7 @@ function AppContent() {
       // Fail closed: no verified academic level on the server → force onboarding
       setShowOnboarding(true);
     }
-  }, [user, loading, isAdminLoading, academicLevelVerified]);
+  }, [user, loading, isAdminLoading, academicLevelVerified, accountStatus]);
 
   // Scroll to top on route change
   useEffect(() => {
@@ -355,6 +373,21 @@ function AppContent() {
         </div>
       </div>
     );
+  }
+
+  // Account activation gate: pending/rejected/suspended students may only use
+  // public pages and /verify-account. Status is re-read from the DB on route
+  // changes, window focus, and every 30s so admin actions apply immediately.
+  if (user && !isAdminLoading && accountStatus === null) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-background flex items-center justify-center">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 dark:border-amber-500"></div>
+      </div>
+    );
+  }
+  const activationRedirect = getActivationRedirect(accountStatus, location.pathname);
+  if (activationRedirect) {
+    return <Navigate to={activationRedirect} replace />;
   }
 
   return (
@@ -716,6 +749,14 @@ function AppContent() {
             <Route path="/biology" element={<SubjectComingSoonPage />} />
             <Route path="/arabic" element={<SubjectComingSoonPage />} />
             <Route path="/banned" element={<BannedPage />} />
+            <Route
+              path="/verify-account"
+              element={
+                <ProtectedRoute>
+                  <VerificationPage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </ErrorBoundary>

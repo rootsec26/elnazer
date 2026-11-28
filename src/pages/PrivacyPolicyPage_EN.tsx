@@ -7,6 +7,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { SUPPORT_CONTACTS } from "../config/supportContacts";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -126,7 +127,7 @@ export default function PrivacyPolicyPage() {
                 </p>
               </div>
               <a
-                href="https://wa.me/201003157008"
+                href={SUPPORT_CONTACTS.mido.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-3 px-8 py-4 bg-card text-brand-blue rounded-2xl font-bold hover:bg-slate-50 dark:hover:bg-muted transition-all shadow-xl dark:shadow-none shadow-black/10 group/btn"

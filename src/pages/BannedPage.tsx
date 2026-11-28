@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../contexts/LanguageContext';
 import { getDateLocale } from '../lib/formatDate';
+import { SUPPORT_CONTACTS } from '../config/supportContacts';
 
 interface OwnBan {
   id: string;
@@ -119,8 +120,8 @@ export function BannedPage() {
     }
   };
 
-  const whatsappMido = 'https://wa.me/201003157008';
-  const whatsappNada = 'https://wa.me/201095071752';
+  const whatsappMido = SUPPORT_CONTACTS.mido.whatsappUrl;
+  const whatsappNada = SUPPORT_CONTACTS.nada.whatsappUrl;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-50 via-[#FFF9EC] to-amber-50 dark:from-[#171310] dark:via-[#241d17] dark:to-[#171310] flex items-center justify-center p-4">

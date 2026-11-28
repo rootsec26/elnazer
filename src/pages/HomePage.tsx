@@ -39,6 +39,7 @@ import { ChooseLevelSection } from "../components/home/ChooseLevelSection";
 import { HeroBackdrop } from "../components/home/HeroBackdrop";
 import { CatchphraseSection } from "../components/home/CatchphraseSection";
 import { HomeAppDownloadBanner } from "../components/HomeAppDownloadBanner";
+import { EiffelSection } from "../components/eiffel/EiffelSection";
 import { TeacherBookingBanner } from "../components/TeacherBookingBanner";
 import { SmartSearch } from "../components/SmartSearch";
 import { useBanRestriction } from "../components/BanAllowlistGuard";
@@ -356,6 +357,9 @@ function HomePage({ onNavigate }: HomePageProps) {
           <FeatureCards />
           <PremiumHero onNavigate={onNavigate} />
         </section>
+
+        {/* ── Interactive 3D journey tower — lazy-loaded on scroll ── */}
+        <EiffelSection />
 
         {/* ── Smart Search — lessons, subjects, teachers, topics ── */}
         <SmartSearch className="max-w-3xl mx-auto w-full" />

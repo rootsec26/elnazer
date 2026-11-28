@@ -82,7 +82,7 @@ function storageSet(key: string, value: unknown) {
 function storageRemove(key: string) {
   try {
     localStorage.removeItem(key);
-  } catch {}
+  } catch { /* noop */ }
 }
 
 export function readPendingSubmission(

@@ -39,7 +39,7 @@ function defer(fn: () => void): void {
 async function silentDbInsert(table: string, payload: TelemetryPayload): Promise<void> {
   try {
     await supabase.from(table).insert(payload);
-  } catch {}
+  } catch { /* noop */ }
 }
 
 async function silentRpc<T>(fnName: string, params: Record<string, unknown>): Promise<T | null> {

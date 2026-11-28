@@ -227,7 +227,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     return () => {
       window.clearInterval(interval);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [quizId, showResults]);
 
   const handleOptionSelect = (index: number) => {
@@ -438,8 +438,9 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
 
   // Keep the latest closure in a ref so the timer effect can always submit the
   // most recent answers/state instead of the initial render's values.
-  const finishQuizRef = useRef<typeof finishQuiz>(() => {});
-  finishQuizRef.current = finishQuiz;
+  type FinishQuizFn = (timeout?: boolean) => Promise<void>;
+  const finishQuizRef = useRef<FinishQuizFn>(async () => {});
+  finishQuizRef.current = finishQuiz as FinishQuizFn;
 
   if (loading) {
     return (

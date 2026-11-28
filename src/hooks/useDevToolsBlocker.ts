@@ -30,7 +30,7 @@ export function useDevToolsBlocker() {
       Object.defineProperty(win.__REACT_DEVTOOLS_GLOBAL_HOOK__, 'length', {
         get: () => 0,
       });
-    } catch {}
+    } catch { /* noop */ }
 
     return () => {
       if (originalHook) {

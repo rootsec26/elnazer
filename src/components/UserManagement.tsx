@@ -234,7 +234,7 @@ export function UserManagement() {
       (enrollmentsData || []).forEach((e: any) => allCourseIds.add(e.course_id));
       (codesData || []).forEach((c: any) => allCourseIds.add(c.course_id));
 
-      let coursesMap: Record<string, string> = {};
+      const coursesMap: Record<string, string> = {};
       if (allCourseIds.size > 0) {
         const { data: coursesData } = await supabase
           .from('courses')

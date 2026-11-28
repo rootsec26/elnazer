@@ -34,6 +34,7 @@ class PerformanceMonitor {
       // Monitor resource loading
       this.observeResourceTiming();
     } catch {
+      /* noop */
     }
   }
 
@@ -42,7 +43,7 @@ class PerformanceMonitor {
       if (!('PerformanceObserver' in window)) return;
 
       let clsValue = 0;
-      let sessionEntries: PerformanceEntry[] = [];
+      const sessionEntries: PerformanceEntry[] = [];
 
       const observer = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
@@ -71,6 +72,7 @@ class PerformanceMonitor {
       });
     } catch (e) {
       
+      /* noop */
     }
   }
 
@@ -89,6 +91,7 @@ class PerformanceMonitor {
       observer.observe({ entryTypes: ['first-input'] });
     } catch (e) {
       
+      /* noop */
     }
   }
 
@@ -107,6 +110,7 @@ class PerformanceMonitor {
       observer.observe({ entryTypes: ['largest-contentful-paint'] });
     } catch (e) {
       
+      /* noop */
     }
   }
 
@@ -125,6 +129,7 @@ class PerformanceMonitor {
       observer.observe({ entryTypes: ['paint'] });
     } catch (e) {
       
+      /* noop */
     }
   }
 
@@ -143,6 +148,7 @@ class PerformanceMonitor {
       observer.observe({ entryTypes: ['navigation'] });
     } catch (e) {
       
+      /* noop */
     }
   }
 
@@ -162,6 +168,7 @@ class PerformanceMonitor {
       });
     } catch (e) {
       
+      /* noop */
     }
   }
 
@@ -181,6 +188,7 @@ class PerformanceMonitor {
       observer.observe({ entryTypes: ['resource'] });
     } catch (e) {
       
+      /* noop */
     }
   }
 

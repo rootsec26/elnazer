@@ -163,6 +163,24 @@ export type TranslationKey =
   | "news.newNewsNeedsReview"
   | "news.newNewsPublished"
   | "news.addError"
+  | "admin.news.mustBeLoggedIn"
+  | "admin.news.uploadError"
+  | "admin.news.addTitle"
+  | "admin.news.addSubtitle"
+  | "admin.news.titleLabel"
+  | "admin.news.titlePlaceholder"
+  | "admin.news.typeLabel"
+  | "admin.news.typeImportant"
+  | "admin.news.typeCustom"
+  | "admin.news.customCategoryLabel"
+  | "admin.news.customCategoryPlaceholder"
+  | "admin.news.contentLabel"
+  | "admin.news.contentPlaceholder"
+  | "admin.news.levelLabel"
+  | "admin.news.departmentLabel"
+  | "admin.news.allDepartments"
+  | "admin.news.subjectLabel"
+  | "admin.news.subjectPlaceholder"
   // ── SubjectsPage ──
   | "subjects.badge"
   | "subjects.heading"
@@ -904,6 +922,24 @@ export const translations: Record<Language, Translations> = {
     "news.newNewsNeedsReview": "New news needs review",
     "news.newNewsPublished": "New news!",
     "news.addError": "An error occurred while adding news",
+    "admin.news.mustBeLoggedIn": "You must be logged in to add news",
+    "admin.news.uploadError": "An error occurred while uploading files",
+    "admin.news.addTitle": "Add news",
+    "admin.news.addSubtitle": "Share an announcement, update or important notice with students",
+    "admin.news.titleLabel": "Title",
+    "admin.news.titlePlaceholder": "News title",
+    "admin.news.typeLabel": "Type",
+    "admin.news.typeImportant": "Important",
+    "admin.news.typeCustom": "Custom category",
+    "admin.news.customCategoryLabel": "Custom category",
+    "admin.news.customCategoryPlaceholder": "e.g. Exam schedule",
+    "admin.news.contentLabel": "Content",
+    "admin.news.contentPlaceholder": "Write the news content...",
+    "admin.news.levelLabel": "Level",
+    "admin.news.departmentLabel": "Department",
+    "admin.news.allDepartments": "All departments",
+    "admin.news.subjectLabel": "Subject",
+    "admin.news.subjectPlaceholder": "Optional subject",
     // ── SubjectsPage ──
     "subjects.badge": "Explore & Learn",
     "subjects.heading": "English",
@@ -1684,6 +1720,24 @@ export const translations: Record<Language, Translations> = {
     "news.newNewsNeedsReview": "خبر جديد مستني مراجعة",
     "news.newNewsPublished": "خبر جديد!",
     "news.addError": "حصلت مشكلة وإحنا بنضيف الخبر",
+    "admin.news.mustBeLoggedIn": "لازم تكون مسجل دخول عشان تضيف خبر",
+    "admin.news.uploadError": "حصلت مشكلة وإحنا بنرفع الملفات",
+    "admin.news.addTitle": "إضافة خبر",
+    "admin.news.addSubtitle": "شارك إعلان أو تحديث أو إشعار مهم مع الطلاب",
+    "admin.news.titleLabel": "العنوان",
+    "admin.news.titlePlaceholder": "عنوان الخبر",
+    "admin.news.typeLabel": "النوع",
+    "admin.news.typeImportant": "مهم",
+    "admin.news.typeCustom": "تصنيف مخصص",
+    "admin.news.customCategoryLabel": "التصنيف المخصص",
+    "admin.news.customCategoryPlaceholder": "مثال: جدول الامتحانات",
+    "admin.news.contentLabel": "المحتوى",
+    "admin.news.contentPlaceholder": "اكتب محتوى الخبر...",
+    "admin.news.levelLabel": "المرحلة",
+    "admin.news.departmentLabel": "القسم",
+    "admin.news.allDepartments": "كل الأقسام",
+    "admin.news.subjectLabel": "المادة",
+    "admin.news.subjectPlaceholder": "المادة (اختياري)",
     // ── SubjectsPage ──
     "subjects.badge": "استكشف وتعلّم",
     "subjects.heading": "المواد",

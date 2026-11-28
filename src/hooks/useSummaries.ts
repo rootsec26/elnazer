@@ -157,7 +157,7 @@ export function useSummaries() {
       setSummaries([]);
       setLoading(false);
     }
-  }, [session, fetchSummaries]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [session, fetchSummaries]);
 
   return {
     summaries,

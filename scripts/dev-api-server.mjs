@@ -20,6 +20,12 @@ try {
   }
 } catch {}
 
+for (const key of ["VITE_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "RECAPTCHA_SECRET_KEY"]) {
+  if (!process.env[key]) {
+    console.warn(`[dev-api] missing ${key} — captcha/signup endpoints will fail`);
+  }
+}
+
 const ROUTES = {
   "/api/recaptcha/verify": "api/recaptcha/verify.ts",
   "/api/captcha/check": "api/captcha/check.ts",

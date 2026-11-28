@@ -96,7 +96,7 @@ export async function uploadSecretRoomFile(
   file: File,
   kind: 'content' | 'cover'
 ): Promise<{ url?: string; path?: string; error?: string }> {
-  const safeName = file.name.replace(/[^\w.\-]+/g, '_');
+  const safeName = file.name.replace(/[^\w.-]+/g, '_');
   const path = `${kind}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
   const { error } = await supabase.storage
     .from(SECRET_ROOM_FILES_BUCKET)

@@ -236,7 +236,7 @@ export const AuraTutorMode: React.FC = () => {
     if (!ttsOn) { window.speechSynthesis?.cancel(); return; }
     const last = [...messages].reverse().find(m => m.role === 'assistant');
     if (last) speak(last.content);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [messages, ttsOn]);
 
   // ---------- print ----------
