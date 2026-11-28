@@ -9,8 +9,11 @@ export const BRONZE_COLOR = "#5f4e43";
 export const BRONZE_MATERIAL = {
   metalness: 0.8,
   roughness: 0.38,
-  envMapIntensity: 1.2,
+  envMapIntensity: 1.45,
 } as const;
+
+/** Main iron members read ~38% chunkier so the tower is not a wireframe. */
+const STRUCTURE_THICKNESS = 1.38;
 
 export const TOWER = {
   /** half-width (corner beam distance from axis) at ground, units */
@@ -77,7 +80,7 @@ export function columnOffsetAt(y: number): number {
 
 /** Radius of a corner column tube at height y. */
 export function columnRadiusAt(y: number): number {
-  return 0.035 + 0.07 * Math.max(0, 1 - y / 30);
+  return (0.035 + 0.07 * Math.max(0, 1 - y / 30)) * STRUCTURE_THICKNESS;
 }
 
 /** Radius of a lattice brace at height y. */
@@ -186,7 +189,7 @@ export function buildLatticeSegments(
     const yb = levels[i + 1];
     const ca = cornersAt(ya);
     const cb = cornersAt(yb);
-    const r = braceRadiusAt(yb) * braceMul;
+    const r = braceRadiusAt(yb) * braceMul * STRUCTURE_THICKNESS;
 
     // Per face: two diagonals forming an X between level a and level b.
     // Face z=+: corners index 0 (-,+) and 1 (+,+)
@@ -215,5 +218,25 @@ export function lightPositions(levels: number[]): Array<[number, number, number]
     const w = widthAt(y) * 0.985;
     pts.push([-w, y, w], [w, y, w], [w, y, -w], [-w, y, -w]);
   }
+  return pts;
+}
+
+/** Extra golden accents concentrated on the platforms and lantern so the
+ *  silhouette reads from the base all the way to the antenna tip. */
+export function accentLightPositions(): Array<[number, number, number]> {
+  const pts: Array<[number, number, number]> = [];
+  const ring = (y: number, radius: number, count: number) => {
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      pts.push([Math.cos(a) * radius, y, Math.sin(a) * radius]);
+    }
+  };
+
+  ring(TOWER.floor1.y + 0.38, TOWER.floor1.halfWidth + 0.55, 8);
+  ring(TOWER.floor2.y + 0.38, TOWER.floor2.halfWidth + 0.5, 8);
+  ring(TOWER.floor3.y + 0.38, TOWER.floor3.halfWidth + 0.45, 8);
+  ring(TOWER.lantern.y + 0.55, 0.85, 6);
+  ring(31.7, 0.3, 4);
+  ring(32.45, 0.12, 4);
   return pts;
 }

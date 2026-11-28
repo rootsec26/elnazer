@@ -67,7 +67,8 @@ export function EiffelSection() {
   return (
     <section
       ref={ref}
-      className="relative h-[100svh] min-h-[560px] w-full overflow-hidden rounded-[32px] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+      data-eiffel-section
+      className="relative h-[max(100svh,800px)] min-h-[800px] w-full overflow-hidden rounded-[32px] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
       style={{ background: SECTION_BG }}
       aria-label={isAr ? "رحلة تفاعلية" : "Interactive journey"}
     >
@@ -116,6 +117,7 @@ export function EiffelSection() {
 
       {/* ── caption overlay: top center on mobile, start side on desktop ── */}
       <div
+        data-eiffel-caption
         className={`pointer-events-none absolute inset-x-0 top-0 z-10 px-6 pb-2 pt-5 text-center transition-opacity duration-500 lg:inset-y-0 lg:start-8 lg:flex lg:max-w-[420px] lg:items-center lg:px-0 lg:pb-0 lg:pt-0 lg:text-start ${
           inFocus ? "opacity-0" : "opacity-100"
         }`}
@@ -146,7 +148,7 @@ export function EiffelSection() {
       </div>
 
       {/* ── bottom bar: floats over the sky — progress + stage chips ── */}
-      <div className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 overflow-x-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-8 [scrollbar-width:thin] lg:[justify-content:safe_center]">
+      <div data-eiffel-chips className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 overflow-x-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-8 [scrollbar-width:thin] lg:[justify-content:safe_center]">
         {inFocus && (
           <span className="shrink-0 rounded-full border border-white/15 bg-[#0a1428]/70 px-3 py-1.5 text-[11px] font-bold text-slate-200 backdrop-blur-md">
             {towerParts.find((p) => p.id === selectedPartId)!.order + 1} / {towerParts.length}

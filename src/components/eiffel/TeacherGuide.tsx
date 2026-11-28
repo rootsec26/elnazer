@@ -96,6 +96,7 @@ export default function TeacherGuide() {
   return (
     <div
       ref={ref}
+      data-eiffel-teacher
       className="pointer-events-none absolute bottom-0 left-0 top-0 z-[6] hidden w-[30%] min-w-[300px] max-w-[480px] min-[1200px]:block"
       aria-hidden={inFocus}
     >

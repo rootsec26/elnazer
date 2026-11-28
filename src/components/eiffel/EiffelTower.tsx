@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import {
@@ -13,6 +13,7 @@ import {
   buildLatticeSegments,
   baseLevels,
   lightPositions,
+  accentLightPositions,
   type BeamSegment,
 } from "./eiffelProfile";
 import { towerParts } from "./towerParts";
@@ -20,6 +21,8 @@ import {
   useTowerStore,
   registerProxy,
   unregisterProxy,
+  registerStructurePart,
+  unregisterStructurePart,
 } from "./towerStore";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -129,10 +132,28 @@ function HitProxy({
   };
 
   return (
-    <mesh ref={meshRef} position={position} rotation={rotation} userData={{ partId }} {...handlers}>
+    <mesh ref={meshRef} position={position} rotation={rotation} userData={{ partId, hitProxy: true }} {...handlers}>
       <boxGeometry args={args} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
+  );
+}
+
+/** Real structure group registered for the overview bounds solver. */
+function StructurePart({ id, children }: { id: string; children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null!);
+
+  useEffect(() => {
+    const obj = ref.current;
+    if (!obj) return;
+    registerStructurePart(id, obj);
+    return () => unregisterStructurePart(id, obj);
+  }, [id]);
+
+  return (
+    <group ref={ref} userData={{ partId: id }}>
+      {children}
+    </group>
   );
 }
 
@@ -177,7 +198,7 @@ function GlowInstances({ positions }: { positions: Array<[number, number, number
       new THREE.MeshStandardMaterial({
         color: "#000000",
         emissive: "#ffab5e",
-        emissiveIntensity: 6.5,
+        emissiveIntensity: 7.2,
         roughness: 0.4,
       }),
     []
@@ -187,7 +208,7 @@ function GlowInstances({ positions }: { positions: Array<[number, number, number
     const mesh = ref.current;
     if (!mesh) return;
     const m = new THREE.Matrix4();
-    const s = new THREE.Vector3(0.055, 0.055, 0.055);
+    const s = new THREE.Vector3(0.06, 0.06, 0.06);
     for (let i = 0; i < positions.length; i++) {
       const p = positions[i];
       m.compose(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Quaternion(), s);
@@ -196,7 +217,14 @@ function GlowInstances({ positions }: { positions: Array<[number, number, number
     mesh.instanceMatrix.needsUpdate = true;
   }, [positions]);
 
-  return <instancedMesh ref={ref} args={[geometry, material, positions.length]} raycast={() => null} />;
+  return (
+    <instancedMesh
+      ref={ref}
+      args={[geometry, material, positions.length]}
+      userData={{ excludeFromOverview: true }}
+      raycast={() => null}
+    />
+  );
 }
 
 /**
@@ -371,7 +399,7 @@ function Beacon() {
     }
   });
   return (
-    <mesh position={[0, TOWER.tip, 0]} raycast={() => null}>
+    <mesh position={[0, TOWER.tip, 0]} userData={{ excludeFromOverview: true }} raycast={() => null}>
       <sphereGeometry args={[0.09, 10, 8]} />
       <meshStandardMaterial
         ref={matRef}
@@ -417,6 +445,11 @@ export function EiffelTower() {
   const upperSegs = useMemo(() => buildLatticeSegments(upperLv, 2), [upperLv]);
   const lowerLights = useMemo(() => lightPositions(lowerLv), [lowerLv]);
   const upperLights = useMemo(() => lightPositions(upperLv), [upperLv]);
+  const accentLights = useMemo(() => accentLightPositions(), []);
+  const allLights = useMemo(
+    () => [...lowerLights, ...upperLights, ...accentLights],
+    [lowerLights, upperLights, accentLights]
+  );
 
   const midLegs = TOWER.floor2.y;
   const midShaft = TOWER.lantern.y - 0.15;
@@ -434,10 +467,9 @@ export function EiffelTower() {
       ))}
 
       {/* ── legs: corner columns + dense lower lattice (ground → floor 2) ── */}
-      <group userData={{ partId: "legs" }}>
+      <StructurePart id="legs">
         <CornerColumns y0={0} y1={midLegs} material={partMaterials.legs} />
         <BeamInstances segments={lowerSegs} material={partMaterials.legs} />
-        <GlowInstances positions={lowerLights} />
         {/* 4 corner-leg proxies below the arches */}
         {([
           [-4.9, 2.2, -4.9],
@@ -447,10 +479,10 @@ export function EiffelTower() {
         ] as Array<[number, number, number]>).map((p, i) => (
           <HitProxy key={i} partId="legs" position={p} args={[2.6, 4.4, 2.6]} />
         ))}
-      </group>
+      </StructurePart>
 
       {/* ── arches: 4 semicircular braces below floor 1 ── */}
-      <group userData={{ partId: "arches" }}>
+      <StructurePart id="arches">
         {[0, 1, 2, 3].map((k) => (
           <group key={k} rotation={[0, (k * Math.PI) / 2, 0]}>
             <ArchFace material={partMaterials.arches} />
@@ -465,41 +497,40 @@ export function EiffelTower() {
             rotation={[0, (k * Math.PI) / 2, 0]}
           />
         ))}
-      </group>
+      </StructurePart>
 
       {/* ── floor 1 (widest platform) ── */}
-      <group userData={{ partId: "floor1" }}>
+      <StructurePart id="floor1">
         <Platform y={TOWER.floor1.y} deckHalf={TOWER.floor1.halfWidth + 0.6} material={partMaterials.floor1} />
         <HitProxy partId="floor1" position={[0, 6.6, 0]} args={[8.2, 3.8, 8.2]} />
-      </group>
+      </StructurePart>
 
       {/* ── floor 2 ── */}
-      <group userData={{ partId: "floor2" }}>
+      <StructurePart id="floor2">
         <Platform y={TOWER.floor2.y} deckHalf={TOWER.floor2.halfWidth + 0.55} material={partMaterials.floor2} />
         <HitProxy partId="floor2" position={[0, 10.75, 0]} args={[4.8, 4.6, 4.8]} />
-      </group>
+      </StructurePart>
 
       {/* ── upper shaft: columns + lattice between floor 2 and floor 3 ── */}
-      <group userData={{ partId: "upperShaft" }}>
+      <StructurePart id="upperShaft">
         <CornerColumns y0={midLegs} y1={midShaft} material={partMaterials.upperShaft} />
         <BeamInstances segments={upperSegs} material={partMaterials.upperShaft} />
-        <GlowInstances positions={upperLights} />
         <HitProxy partId="upperShaft" position={[0, 19.7, 0]} args={[3.0, 13.6, 3.0]} />
-      </group>
+      </StructurePart>
 
       {/* ── floor 3 (summit platform) ── */}
-      <group userData={{ partId: "floor3" }}>
+      <StructurePart id="floor3">
         <Platform y={TOWER.floor3.y} deckHalf={TOWER.floor3.halfWidth + 0.5} material={partMaterials.floor3} />
         <HitProxy partId="floor3" position={[0, 27.8, 0]} args={[3.0, 2.7, 3.0]} />
-      </group>
+      </StructurePart>
 
       {/* ── lantern + antenna ── */}
-      <group userData={{ partId: "antenna" }}>
+      <StructurePart id="antenna">
         {/* lantern cupola */}
         <mesh material={partMaterials.antenna} position={[0, 30.45, 0]} castShadow raycast={() => null}>
           <cylinderGeometry args={[0.2, 0.5, 0.9, 12]} />
         </mesh>
-        <mesh position={[0, 30.95, 0]} raycast={() => null}>
+        <mesh position={[0, 30.95, 0]} userData={{ excludeFromOverview: true }} raycast={() => null}>
           <sphereGeometry args={[0.2, 12, 10]} />
           <meshStandardMaterial
             color="#ffd9a0"
@@ -515,7 +546,10 @@ export function EiffelTower() {
         </mesh>
         <Beacon />
         <HitProxy partId="antenna" position={[0, 31.1, 0]} args={[1.6, 4.4, 1.6]} />
-      </group>
+      </StructurePart>
+
+      {/* golden accents distributed along the full height */}
+      <GlowInstances positions={allLights} />
     </group>
   );
 }

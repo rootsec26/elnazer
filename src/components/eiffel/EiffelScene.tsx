@@ -11,21 +11,25 @@ import { EiffelTower } from "./EiffelTower";
 import SpaceBackground from "./SpaceBackground";
 import HoloDock from "./HoloDock";
 import { towerParts, PART_ANCHORS } from "./towerParts";
-import { useTowerStore, getPartBounds, partProxyObjects } from "./towerStore";
+import { TOWER } from "./eiffelProfile";
+import { useTowerStore, getPartBounds, getStructurePartBounds } from "./towerStore";
 
 /* ── tunable constants ─────────────────────────────────────────── */
-const OVERVIEW_FOV = 45;
+const OVERVIEW_FOV = 40;
 
 /* overview framing: usable screen rect (px) the tower must fill */
-const TOP_PADDING_DESKTOP = 24;    // px above the tower on lg+
-const TOP_PADDING_MOBILE = 176;    // height of the text block + 16px
-const BOTTOM_RESERVED = 136;       // stage-chips row height + clear gap
-const TOWER_FILL = 0.94;           // tower height = 94% of usable height
-const OVERVIEW_SCREEN_X_RTL = 0.5;    // tower centered horizontally (teacher left, text right)
-const OVERVIEW_SCREEN_X_LTR = 0.5;
+const TOP_PADDING = 12;            // px above the tower on desktop
+const MOBILE_TOP_PADDING = 232;    // fallback: mobile caption block + gap
+const CHIPS_ROW_HEIGHT = 84;       // fallback: chip height + bottom safe padding
+const BOTTOM_RESERVED = CHIPS_ROW_HEIGHT + 12;
+const TOWER_FILL = 0.98;           // tower height = 98% of usable height
+const OVERVIEW_SCREEN_X = 0.5;     // centered between teacher and text block
 const OVERVIEW_PHI = 1.62;         // slightly low camera angle (~93°)
-const OVERVIEW_THETA = 0.6;        // fixed pleasant azimuth
-const OVERVIEW_POS = new THREE.Vector3(28, 14, 41); // approx, rig snaps exact pose on mount
+const OVERVIEW_THETA = 0.1;        // near-frontal azimuth keeps the silhouette narrow
+const OVERVIEW_MIN_DISTANCE = 12;
+const OVERVIEW_MAX_DISTANCE = 280;
+const OVERVIEW_FAR = 600;
+const OVERVIEW_POS = new THREE.Vector3(34, 15, 48); // approx, rig snaps exact pose on mount
 
 const FLY_DURATION = 1.4;          // s, overview → part / part → overview
 const FLY_PART_TO_PART = 1.1;      // s, switching directly between parts
@@ -150,54 +154,32 @@ function computePartGoal(
   };
 }
 
-/** World-space bounds of the WHOLE tower (union of all hit proxies). */
+/** World-space bounds of the WHOLE tower structure (no proxies/decor). */
 function getTowerBounds(): THREE.Box3 {
   const box = new THREE.Box3();
   let any = false;
   for (const part of towerParts) {
-    const b = getPartBounds(part.id);
+    const b = getStructurePartBounds(part.id);
     if (b) {
       box.union(b);
       any = true;
     }
   }
-  if (!any) box.set(new THREE.Vector3(-7, 0, -7), new THREE.Vector3(7, 34, 7));
+  if (!any) box.set(new THREE.Vector3(-7, 0, -7), new THREE.Vector3(7, TOWER.tip, 7));
   return box;
 }
 
-let overviewFitLogged = false;
+const TOWER_BOTTOM = new THREE.Vector3(0, 0, 0);
+const TOWER_TOP = new THREE.Vector3(0, TOWER.tip, 0);
 
-function projectToScreen(
-  point: THREE.Vector3,
-  camera: THREE.PerspectiveCamera,
-  size: { width: number; height: number }
-) {
-  const p = point.clone().project(camera);
-  return {
-    x: ((p.x + 1) / 2) * size.width,
-    y: ((1 - p.y) / 2) * size.height,
-  };
-}
-
-function logOverviewFitDiagnostics(
-  camera: THREE.PerspectiveCamera,
-  size: { width: number; height: number },
-  box: THREE.Box3,
-  usableH: number,
+function poseOverviewProbe(
+  probe: THREE.PerspectiveCamera,
+  target: THREE.Vector3,
   radius: number,
-  offsetX: number,
-  offsetY: number
+  size: { width: number; height: number },
+  offsetX = 0,
+  offsetY = 0
 ) {
-  if (!import.meta.env.DEV || overviewFitLogged) return;
-  overviewFitLogged = true;
-
-  const target = box.getCenter(new THREE.Vector3());
-  const probe = new THREE.PerspectiveCamera(
-    camera.fov,
-    size.width / size.height,
-    camera.near,
-    camera.far
-  );
   probe.position
     .setFromSpherical(new THREE.Spherical(radius, OVERVIEW_PHI, OVERVIEW_THETA))
     .add(target);
@@ -205,80 +187,217 @@ function logOverviewFitDiagnostics(
   probe.updateMatrixWorld();
   probe.setViewOffset(size.width, size.height, offsetX, offsetY, size.width, size.height);
   probe.updateMatrixWorld();
+}
 
-  const bottom = projectToScreen(new THREE.Vector3(0, 0, 0), probe, size);
-  const top = projectToScreen(new THREE.Vector3(0, TOWER_TIP_DIAGNOSTIC, 0), probe, size);
-  const projectedHeight = bottom.y - top.y;
-  const proxyCounts = Object.fromEntries(
-    [...partProxyObjects.entries()].map(([id, objs]) => [id, objs.length])
-  );
+function projectProbePoint(
+  probe: THREE.PerspectiveCamera,
+  point: THREE.Vector3,
+  size: { width: number; height: number }
+) {
+  const p = point.clone().project(probe);
+  return {
+    x: ((p.x + 1) / 2) * size.width,
+    y: ((1 - p.y) / 2) * size.height,
+  };
+}
 
-  console.log("[EiffelScene] overview fit diagnostics", {
-    box: {
+function towerProjectedSpan(
+  probe: THREE.PerspectiveCamera,
+  size: { width: number; height: number }
+) {
+  const bottom = projectProbePoint(probe, TOWER_BOTTOM, size);
+  const top = projectProbePoint(probe, TOWER_TOP, size);
+  return {
+    bottom,
+    top,
+    heightPx: bottom.y - top.y,
+    centerX: (bottom.x + top.x) / 2,
+    midY: (bottom.y + top.y) / 2,
+  };
+}
+
+function logOverviewFit(
+  probe: THREE.PerspectiveCamera,
+  box: THREE.Box3,
+  size: { width: number; height: number },
+  usableH: number,
+  topPad: number,
+  bottomReserved: number,
+  radius: number,
+  offsetX: number,
+  offsetY: number,
+  span: ReturnType<typeof towerProjectedSpan>
+) {
+  if (!import.meta.env.DEV) return;
+
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  const corner = new THREE.Vector3();
+  for (let i = 0; i < 8; i++) {
+    corner.set(
+      i & 1 ? box.max.x : box.min.x,
+      i & 2 ? box.max.y : box.min.y,
+      i & 4 ? box.max.z : box.min.z
+    );
+    const p = projectProbePoint(probe, corner, size);
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y);
+    maxY = Math.max(maxY, p.y);
+  }
+
+  console.warn("[EiffelScene] overview fit", {
+    sectionHeightPx: size.height,
+    sectionWidthPx: size.width,
+    usableHeightPx: usableH,
+    topPad,
+    bottomReserved,
+    towerFillPx: span.heightPx,
+    sectionFill: span.heightPx / size.height,
+    usableFill: span.heightPx / usableH,
+    cameraDistance: radius,
+    fov: probe.fov,
+    phi: OVERVIEW_PHI,
+    theta: OVERVIEW_THETA,
+    viewOffset: { x: offsetX, y: offsetY },
+    projectedTopY: span.top.y,
+    projectedBottomY: span.bottom.y,
+    structureBox: {
       min: box.min.toArray(),
       max: box.max.toArray(),
       size: box.getSize(new THREE.Vector3()).toArray(),
     },
-    proxyCounts,
-    usableHeightPx: usableH,
-    sectionHeightPx: size.height,
-    cameraDistance: radius,
-    fov: camera.fov,
-    target: target.toArray(),
-    viewOffset: { x: offsetX, y: offsetY },
-    projectedTowerHeightPx: projectedHeight,
-    sectionFill: projectedHeight / size.height,
-    usableFill: projectedHeight / usableH,
-    projectedTopY: top.y,
-    projectedBottomY: bottom.y,
+    structureScreenBounds: {
+      widthPx: maxX - minX,
+      heightPx: maxY - minY,
+      left: minX,
+      right: maxX,
+    },
   });
 }
 
-const TOWER_TIP_DIAGNOSTIC = 33;
+interface OverviewLayout {
+  desiredX: number;
+  topPad: number;
+  bottomReserved: number;
+}
+
+/** Measure the real DOM overlays so the tower fits between teacher/text/chips. */
+function measureOverviewLayout(size: { width: number; height: number }): OverviewLayout {
+  const isDesktop = size.width >= DESKTOP_MIN_WIDTH;
+  const fallback: OverviewLayout = {
+    desiredX: OVERVIEW_SCREEN_X * size.width,
+    topPad: isDesktop ? TOP_PADDING : MOBILE_TOP_PADDING,
+    bottomReserved: BOTTOM_RESERVED,
+  };
+  if (typeof document === "undefined") return fallback;
+
+  const section = document.querySelector<HTMLElement>("[data-eiffel-section]");
+  const canvas = section?.querySelector("canvas");
+  if (!section || !canvas) return fallback;
+
+  const canvasRect = canvas.getBoundingClientRect();
+  if (canvasRect.width <= 0 || canvasRect.height <= 0) return fallback;
+  const sx = size.width / canvasRect.width;
+  const sy = size.height / canvasRect.height;
+  const toX = (clientX: number) => (clientX - canvasRect.left) * sx;
+  const toY = (clientY: number) => (clientY - canvasRect.top) * sy;
+
+  const caption = section.querySelector<HTMLElement>("[data-eiffel-caption]");
+  const teacher = section.querySelector<HTMLElement>("[data-eiffel-teacher]");
+  const chips = section.querySelector<HTMLElement>("[data-eiffel-chips]");
+  const chip = chips?.querySelector<HTMLElement>("button");
+
+  const layout = { ...fallback };
+
+  if (!isDesktop && caption) {
+    const captionBottom = toY(caption.getBoundingClientRect().bottom);
+    if (captionBottom > 0) layout.topPad = captionBottom + 12;
+  }
+
+  if (chip) {
+    const chipTop = toY(chip.getBoundingClientRect().top);
+    const reserved = size.height - chipTop + 12;
+    if (reserved > 24 && reserved < size.height * 0.5) layout.bottomReserved = reserved;
+  }
+
+  if (isDesktop && document.documentElement.dir === "rtl" && teacher && caption) {
+    const teacherRect = teacher.getBoundingClientRect();
+    const captionRect = caption.getBoundingClientRect();
+    if (teacherRect.width > 0 && captionRect.width > 0) {
+      const left = toX(teacherRect.right) + 10;
+      const right = toX(captionRect.left) - 10;
+      if (right > left + 80) layout.desiredX = (left + right) / 2;
+    }
+  }
+
+  return layout;
+}
 
 /**
- * Overview camera goal: fit the whole tower into the usable screen rect
- * (section height minus TOP_PADDING and BOTTOM_RESERVED), centered in that
- * rect via view offset, slightly off-center horizontally on desktop.
+ * Overview camera goal: binary-search the camera distance until the real
+ * tower axis (y=0 → antenna tip) projects to TOWER_FILL of the usable height,
+ * then use the view offset to center that span inside the usable rect.
  */
 function computeOverviewGoal(
   camera: THREE.PerspectiveCamera,
   size: { width: number; height: number }
 ): CameraGoal {
   const box = getTowerBounds();
-  const center = box.getCenter(new THREE.Vector3());
-  const dims = box.getSize(new THREE.Vector3());
+  const target = box.getCenter(new THREE.Vector3());
+  target.y = TOWER.tip / 2;
 
-  const isDesktop = size.width >= DESKTOP_MIN_WIDTH;
-  const isRtl = document.documentElement.dir === "rtl";
-  const topPad = isDesktop ? TOP_PADDING_DESKTOP : TOP_PADDING_MOBILE;
-  const usableH = Math.max(200, size.height - topPad - BOTTOM_RESERVED);
+  const layout = measureOverviewLayout(size);
+  const { topPad, bottomReserved, desiredX } = layout;
+  const usableH = Math.max(160, size.height - topPad - bottomReserved);
+  const targetPx = TOWER_FILL * usableH;
 
-  // tower height must occupy TOWER_FILL of the usable height
-  const fracOfFull = (TOWER_FILL * usableH) / size.height;
-  const vFov = THREE.MathUtils.degToRad(camera.fov);
-  const distV = (dims.y / 2) / (Math.tan(vFov / 2) * fracOfFull);
+  const probe = new THREE.PerspectiveCamera(
+    camera.fov,
+    size.width / size.height,
+    camera.near,
+    camera.far
+  );
 
-  // horizontal sanity: tower width ≤ ~55% of usable width
-  const effW = isDesktop ? size.width * DESKTOP_EFFECTIVE_WIDTH : size.width;
-  const aspect = effW / size.height;
-  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
-  const distH = (Math.max(dims.x, dims.z) / 2) / (Math.tan(hFov / 2) * 0.55);
-  const radius = Math.max(distV, distH, 20);
+  const heightAt = (radius: number) => {
+    poseOverviewProbe(probe, target, radius, size, 0, 0);
+    return towerProjectedSpan(probe, size).heightPx;
+  };
 
-  // center the tower vertically inside the usable rect → constant offset
-  const offsetY = (BOTTOM_RESERVED - topPad) / 2;
-  const screenX = isDesktop
-    ? isRtl
-      ? OVERVIEW_SCREEN_X_RTL
-      : OVERVIEW_SCREEN_X_LTR
-    : 0.5;
-  const offsetX = (0.5 - screenX) * size.width;
+  let lo = OVERVIEW_MIN_DISTANCE;
+  let hi = OVERVIEW_MAX_DISTANCE;
+  const closestHeight = heightAt(lo);
+  const farthestHeight = heightAt(hi);
+  let radius = lo;
 
-  logOverviewFitDiagnostics(camera, size, box, usableH, radius, offsetX, offsetY);
+  if (targetPx >= closestHeight) {
+    radius = lo;
+  } else if (targetPx <= farthestHeight) {
+    radius = hi;
+  } else {
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2;
+      if (heightAt(mid) > targetPx) lo = mid;
+      else hi = mid;
+    }
+    radius = (lo + hi) / 2;
+  }
+
+  poseOverviewProbe(probe, target, radius, size, 0, 0);
+  const span = towerProjectedSpan(probe, size);
+
+  const desiredMidY = size.height / 2 + (topPad - bottomReserved) / 2;
+  const offsetX = span.centerX - desiredX;
+  const offsetY = span.midY - desiredMidY;
+
+  poseOverviewProbe(probe, target, radius, size, offsetX, offsetY);
+  const finalSpan = towerProjectedSpan(probe, size);
+  logOverviewFit(probe, box, size, usableH, topPad, bottomReserved, radius, offsetX, offsetY, finalSpan);
 
   return {
-    target: center,
+    target,
     radius,
     phi: OVERVIEW_PHI,
     theta: OVERVIEW_THETA,
@@ -482,8 +601,8 @@ function CameraRig() {
 
   const applyOverviewLimits = () => {
     if (!controls) return;
-    controls.minDistance = 25;
-    controls.maxDistance = 140;
+    controls.minDistance = OVERVIEW_MIN_DISTANCE;
+    controls.maxDistance = OVERVIEW_MAX_DISTANCE;
     controls.minAzimuthAngle = -Infinity;
     controls.maxAzimuthAngle = Infinity;
     controls.minPolarAngle = Math.PI * 0.1;
@@ -613,7 +732,7 @@ export default function EiffelScene() {
   return (
     <Canvas
       dpr={[1, 1.75]}
-      camera={{ position: [OVERVIEW_POS.x, OVERVIEW_POS.y, OVERVIEW_POS.z], fov: OVERVIEW_FOV, near: 0.5, far: 400 }}
+      camera={{ position: [OVERVIEW_POS.x, OVERVIEW_POS.y, OVERVIEW_POS.z], fov: OVERVIEW_FOV, near: 0.5, far: OVERVIEW_FAR }}
       gl={{
         antialias: true,
         alpha: true,
@@ -629,7 +748,7 @@ export default function EiffelScene() {
       {/* warm key light — direction matches the procedural sun sprite */}
       <directionalLight
         position={[30, 38, -90]}
-        intensity={2.1}
+        intensity={2.3}
         color="#fff1d6"
       />
       {/* cool blue fill */}
@@ -638,22 +757,28 @@ export default function EiffelScene() {
         intensity={0.9}
         color="#4a6cff"
       />
+      {/* soft front key so the iron face toward the camera reads solid */}
+      <directionalLight
+        position={[24, 20, 70]}
+        intensity={0.85}
+        color="#ffe7c4"
+      />
       {/* rim lights: cool blue behind-left, warm gold behind-right */}
       <directionalLight
         position={[-26, 22, -30]}
-        intensity={1.5}
+        intensity={2.3}
         color="#5f8dff"
       />
       <directionalLight
         position={[26, 26, -28]}
-        intensity={1.3}
+        intensity={2.1}
         color="#e8b98a"
       />
       <pointLight position={[0, 30, 0]} intensity={14} distance={20} color="#ff9d4d" />
 
       {/* ── environment (reflections only, no background) ── */}
       <Suspense fallback={null}>
-        <Environment preset="night" background={false} environmentIntensity={0.4} />
+        <Environment preset="night" background={false} environmentIntensity={0.55} />
       </Suspense>
 
       {/* ── procedural space + hologram dock + tower ── */}
@@ -672,8 +797,8 @@ export default function EiffelScene() {
         enableDamping
         dampingFactor={0.06}
         enablePan={false}
-        minDistance={25}
-        maxDistance={140}
+        minDistance={OVERVIEW_MIN_DISTANCE}
+        maxDistance={OVERVIEW_MAX_DISTANCE}
         minPolarAngle={Math.PI * 0.1}
         maxPolarAngle={Math.PI * 0.56}
       />
