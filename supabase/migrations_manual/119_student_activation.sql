@@ -177,7 +177,9 @@ CREATE OR REPLACE FUNCTION public.generate_activation_code()
 RETURNS TEXT
 LANGUAGE plpgsql
 VOLATILE
-SET search_path = pg_catalog, public
+-- pgcrypto lives in the `extensions` schema on Supabase; include it so
+-- gen_random_bytes resolves regardless of which schema it was installed into.
+SET search_path = pg_catalog, public, extensions
 AS $$
 DECLARE
     v_bytes BYTEA;
