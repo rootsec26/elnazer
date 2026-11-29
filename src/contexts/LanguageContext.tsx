@@ -126,6 +126,7 @@ export type TranslationKey =
   | "home.systemPreparatoryDesc"
   | "home.systemPreparatoryBadge"
   | "home.chooseGrade"
+  | "home.chooseGradeHighlight"
   | "home.chooseGradeDesc"
   | "home.backToSystems"
   | "home.grade1"
@@ -134,6 +135,7 @@ export type TranslationKey =
   | "home.gradePrep1"
   | "home.gradePrep2"
   | "home.gradePrep3"
+  | "home.fullCurriculum"
   | "home.yourLevelBadge"
   | "home.levelImageSoon"
   | "home.pickYear"
@@ -885,6 +887,7 @@ export const translations: Record<Language, Translations> = {
     "home.systemPreparatoryDesc": "Preparatory education for intermediate stage",
     "home.systemPreparatoryBadge": "1st/2nd/3rd Preparatory",
     "home.chooseGrade": "Choose Your",
+    "home.chooseGradeHighlight": "Grade",
     "home.chooseGradeDesc": "Select your grade level within the chosen system",
     "home.backToSystems": "Back to Systems",
     "home.grade1": "1st Secondary",
@@ -893,6 +896,7 @@ export const translations: Record<Language, Translations> = {
     "home.gradePrep1": "1st Preparatory",
     "home.gradePrep2": "2nd Preparatory",
     "home.gradePrep3": "3rd Preparatory",
+    "home.fullCurriculum": "Full Curriculum",
     "home.yourLevelBadge": "Your Level",
     "home.levelImageSoon": "Image coming soon",
     "home.pickYear": "Pick your year",
@@ -1683,6 +1687,7 @@ export const translations: Record<Language, Translations> = {
     "home.systemPreparatoryDesc": "المرحلة الإعدادية",
     "home.systemPreparatoryBadge": "أولى / ثانية / ثالثة إعدادي",
     "home.chooseGrade": "اختار",
+    "home.chooseGradeHighlight": "الصف الدراسي",
     "home.chooseGradeDesc": "اختار الصف الدراسي في النظام ده",
     "home.backToSystems": "ارجع للأنظمة",
     "home.grade1": "أولى ثانوي",
@@ -1691,6 +1696,7 @@ export const translations: Record<Language, Translations> = {
     "home.gradePrep1": "أولى إعدادي",
     "home.gradePrep2": "ثانية إعدادي",
     "home.gradePrep3": "ثالثة إعدادي",
+    "home.fullCurriculum": "المنهج الكامل",
     "home.yourLevelBadge": "مستواك",
     "home.levelImageSoon": "صورة قريبًا",
     "home.pickYear": "اختار السنة",

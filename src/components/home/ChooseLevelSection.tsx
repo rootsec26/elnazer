@@ -12,7 +12,6 @@ import {
 import Lenis from "lenis";
 import {
   ArrowLeft,
-  ArrowRight,
   BookMarked,
   BookOpen,
   Blocks,
@@ -24,21 +23,16 @@ import {
 import { useLanguage, type Language } from "../../contexts/LanguageContext";
 import { supabase } from "../../lib/supabase";
 import {
-  buildRouteId,
-  getGradeLabels,
-  getSystemLabels,
   resolveContentLevel,
   type SystemId,
-  type GradeId,
 } from "../../constants/systems";
 import { buildLevelCards, type LevelCardData } from "../../data/levels";
 import { useStageCards } from "../../hooks/useStageCards";
 import { useAcademicSystems } from "../../hooks/useAcademicSystems";
+import { paletteFor, type StagePalette } from "./stageTheme";
 
 // Spotlight Focus — lazy chunk منفصل عشان مياخدش من bundle الصفحة
 const StageSpotlight = lazy(() => import("./StageSpotlight"));
-
-type Step = "system" | "grade";
 
 interface ChooseLevelSectionProps {
   onSelect: (systemId: string, gradeId: string) => void;
@@ -120,86 +114,6 @@ const LevelSkeletonCard = () => (
    كل مرحلة بتاخد 100vh من السكرول، والانتقالات مربوطة بـ scroll
    progress (opacity / translateY / scale) — بدون scroll-jacking.
    ───────────────────────────────────────────────────────────── */
-
-interface StagePalette {
-  hex: string;
-  bar: string;
-  chip: string;
-  cardBg: string;
-  iconChip: string;
-}
-
-/**
- * باليت لكل مرحلة — متناسقة مع هوية المنصة الزرقاء.
- * ترتيبها مرتبط بالأنظمة الأساسية، وأي مرحلة ديناميكية جديدة
- * بتاخد باليت إضافية من الدورة تلقائيًا.
- */
-const PALETTES: StagePalette[] = [
-  {
-    // blue — الثانوية العامة
-    hex: "#2563EB",
-    bar: "bg-blue-500",
-    chip: "border-blue-200/70 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300",
-    cardBg:
-      "bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-[#0B1B3F] dark:via-[#0A1428] dark:to-[#0B1530]",
-    iconChip: "bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300",
-  },
-  {
-    // emerald — الثانوية الأزهرية
-    hex: "#059669",
-    bar: "bg-emerald-500",
-    chip: "border-emerald-200/70 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
-    cardBg:
-      "bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-[#0A2E24] dark:via-[#0A1428] dark:to-[#0B1530]",
-    iconChip: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
-  },
-  {
-    // amber — البكالوريا
-    hex: "#D97706",
-    bar: "bg-amber-500",
-    chip: "border-amber-200/70 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300",
-    cardBg:
-      "bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-[#3A2408] dark:via-[#0A1428] dark:to-[#0B1530]",
-    iconChip: "bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300",
-  },
-  {
-    // violet — المرحلة الإعدادية
-    hex: "#7C3AED",
-    bar: "bg-violet-500",
-    chip: "border-violet-200/70 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300",
-    cardBg:
-      "bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-[#221245] dark:via-[#0A1428] dark:to-[#0B1530]",
-    iconChip: "bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
-  },
-  {
-    // rose — مراحل ديناميكية إضافية
-    hex: "#E11D48",
-    bar: "bg-rose-500",
-    chip: "border-rose-200/70 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300",
-    cardBg:
-      "bg-gradient-to-br from-rose-50 via-white to-pink-50 dark:from-[#3A0F22] dark:via-[#0A1428] dark:to-[#0B1530]",
-    iconChip: "bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300",
-  },
-  {
-    // cyan — مراحل ديناميكية إضافية
-    hex: "#0891B2",
-    bar: "bg-cyan-500",
-    chip: "border-cyan-200/70 bg-cyan-50 text-cyan-700 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300",
-    cardBg:
-      "bg-gradient-to-br from-cyan-50 via-white to-sky-50 dark:from-[#0A2A33] dark:via-[#0A1428] dark:to-[#0B1530]",
-    iconChip: "bg-cyan-100 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300",
-  },
-];
-
-const PALETTE_BY_ID: Record<string, number> = {
-  general: 0,
-  azhari: 1,
-  baccalaureate: 2,
-  preparatory: 3,
-};
-
-const paletteFor = (level: LevelCardData, index: number): StagePalette =>
-  PALETTES[PALETTE_BY_ID[level.id] ?? (4 + index) % PALETTES.length];
 
 const STAGE_ICONS = [School, BookMarked, GraduationCap, Blocks, Layers, BookOpen];
 const ICON_BY_ID: Record<string, number> = {
@@ -881,8 +795,6 @@ const LevelsGridLegacy = ({
 export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionProps) => {
   const { language, t } = useLanguage();
   const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState<Step>("system");
-  const [selectedSystem, setSelectedSystem] = useState<SystemId | null>(null);
   const [unitCounts, setUnitCounts] = useState<Record<string, number> | null>(null);
   const { rows: stageRows, loading: stagesLoading } = useStageCards();
   const { systems } = useAcademicSystems();
@@ -929,24 +841,9 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
       onNavigate("level", systemId);
       return;
     }
-    setSelectedSystem(systemId);
-    setStep("grade");
+    // Core stages → dedicated grade-selection page (/stage/:stageId)
+    onNavigate("stage", systemId);
   };
-
-  const handleGradeClick = (gradeId: GradeId) => {
-    if (!selectedSystem) return;
-    onSelect(selectedSystem, gradeId);
-    onNavigate("level", buildRouteId(selectedSystem, gradeId));
-  };
-
-  const handleBackClick = () => {
-    setStep("system");
-    setSelectedSystem(null);
-  };
-
-  const gradesForSystem = selectedSystem
-    ? systems.find((s) => s.id === selectedSystem)?.grades ?? []
-    : [];
 
   const getUnitsLabel = (systemId: SystemId): string | null => {
     if (unitCounts === null) return null; // still loading
@@ -978,94 +875,26 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
         </p>
       </div>
 
-      <AnimatePresence mode="wait">
-        {step === "system" ? (
-          <motion.div
-            key="system"
-            initial={reduceMotion ? false : { opacity: 0, x: -24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, x: -24 }}
-            transition={{ duration: 0.3 }}
-          >
-            {levelsLoading || !useScrollStory ? (
-              <LevelsGridLegacy
-                levelCards={levelCards}
-                levelsLoading={levelsLoading}
-                getUnitsLabel={getUnitsLabel}
-                onSystemClick={handleSystemClick}
-              />
-            ) : (
-              <LevelsScrollStory
-                levelCards={levelCards}
-                getUnitsLabel={getUnitsLabel}
-                onSystemClick={handleSystemClick}
-              />
-            )}
-          </motion.div>
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, x: -24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        {levelsLoading || !useScrollStory ? (
+          <LevelsGridLegacy
+            levelCards={levelCards}
+            levelsLoading={levelsLoading}
+            getUnitsLabel={getUnitsLabel}
+            onSystemClick={handleSystemClick}
+          />
         ) : (
-          <motion.div
-            key="grade"
-            initial={reduceMotion ? false : { opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, x: 24 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="mb-8 flex items-center justify-between gap-4">
-              <button
-                onClick={handleBackClick}
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-bold text-foreground shadow-sm transition-all hover:bg-muted hover:shadow-md"
-              >
-                <ArrowRight className="h-4 w-4" />
-                {t("home.backToSystems")}
-              </button>
-              {selectedSystem && (
-                <span className="inline-flex items-center rounded-full bg-[#2563EB] px-4 py-2 text-sm font-bold text-white shadow-md dark:bg-[#1D4ED8]">
-                  {levelCards.find((l) => l.id === selectedSystem)?.title[language] ??
-                    getSystemLabels(selectedSystem, language).title}
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {gradesForSystem.map((gradeId, index) => {
-                const labels = getGradeLabels(gradeId, selectedSystem!, language);
-                return (
-                  <motion.div
-                    key={gradeId}
-                    initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: reduceMotion ? 0 : index * 0.08 }}
-                    whileHover={reduceMotion ? undefined : { y: -4 }}
-                    whileTap={{ scale: 0.97 }}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={labels.title}
-                    onClick={() => handleGradeClick(gradeId as GradeId)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        handleGradeClick(gradeId as GradeId);
-                      }
-                    }}
-                    className="group flex h-full cursor-pointer flex-col rounded-[20px] border border-border bg-card p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05),0_8px_24px_-8px_rgba(16,24,40,0.12)] transition-shadow duration-300 hover:shadow-[0_2px_4px_rgba(16,24,40,0.06),0_20px_40px_-12px_rgba(37,99,235,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60 focus-visible:ring-offset-2 dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)]"
-                  >
-                    <h3 className="text-xl font-bold text-foreground">{labels.title}</h3>
-                    <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                      {labels.description}
-                    </p>
-                    <div className="mt-auto pt-5">
-                      <div className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-3 text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.5)] transition-colors duration-300 group-hover:bg-[#1D4ED8]">
-                        <span>{t("home.accessMaterials")}</span>
-                        <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </motion.div>
+          <LevelsScrollStory
+            levelCards={levelCards}
+            getUnitsLabel={getUnitsLabel}
+            onSystemClick={handleSystemClick}
+          />
         )}
-      </AnimatePresence>
+      </motion.div>
     </section>
   );
 };

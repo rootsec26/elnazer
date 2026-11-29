@@ -62,6 +62,7 @@ const QuizAttemptsPage = lazy(() => import("./pages/QuizAttemptsPage"));
 const QuizResultPage = lazy(() => import("./pages/QuizResultPage"));
 // Secondary Education System Pages
 const LevelPage = lazy(() => import("./pages/LevelPage"));
+const StageGradesPage = lazy(() => import("./pages/StageGradesPage"));
 import UnitPage from "./pages/UnitPage";
 const UnitContentPage = lazy(() => import("./pages/UnitContentPage"));
 // Course-related pages
@@ -436,6 +437,7 @@ function AppContent() {
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:courseId" element={<CourseDetailPage />} />
             {/* Secondary Education System Routes */}
+            <Route path="/stage/:stageId" element={<StageGradesPage />} />
             <Route path="/level/:levelId" element={<LevelPage />} />
             <Route path="/level/:levelId/unit/:unitId" element={<UnitPage />} />
             <Route
