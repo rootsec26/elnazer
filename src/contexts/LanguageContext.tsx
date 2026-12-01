@@ -260,6 +260,7 @@ export type TranslationKey =
   | "username.saved"
   | "username.cooldown"
   | "username.tooDifferent"
+  | "username.reserved"
   // ── Community ──
   | "nav.community"
   | "community.homeTitle"
@@ -306,6 +307,20 @@ export type TranslationKey =
   | "community.whyUsernameDesc"
   | "community.privateSoonTitle"
   | "community.privateSoonDesc"
+  | "community.report"
+  | "community.reportTitle"
+  | "community.reportSent"
+  | "community.reportAgainst"
+  | "community.reportReason"
+  | "community.reportDetails"
+  | "community.reportDetailsPlaceholder"
+  | "community.reportSubmit"
+  | "community.reasonSpam"
+  | "community.reasonHarassment"
+  | "community.reasonImpersonation"
+  | "community.reasonInappropriate"
+  | "community.reasonOther"
+  | "community.removeMember"
   // ── QuizDashboardPage ──
   | "quiz.title"
   | "quiz.desc"
@@ -1085,6 +1100,7 @@ export const translations: Record<Language, Translations> = {
     "username.saved": "Username updated successfully",
     "username.cooldown": "You can change your username again {days} day(s) after your last change",
     "username.tooDifferent": "The new username is too different from your current one — keep it recognizably similar so people know it's you",
+    "username.reserved": "This username is reserved and can't be used",
     // ── Community ──
     "nav.community": "Platform Group",
     "community.homeTitle": "Platform Group",
@@ -1131,6 +1147,20 @@ export const translations: Record<Language, Translations> = {
     "community.whyUsernameDesc": "Your @username is how classmates recognize you inside the groups — it keeps discussions clear and avoids confusion. It's optional: set it anytime from your profile.",
     "community.privateSoonTitle": "Private messaging coming soon",
     "community.privateSoonDesc": "Direct messages between students will be added soon — for now all discussions happen inside the groups only.",
+    "community.report": "Report",
+    "community.reportTitle": "Report student",
+    "community.reportSent": "Report sent — an admin will review it.",
+    "community.reportAgainst": "Reporting:",
+    "community.reportReason": "Reason",
+    "community.reportDetails": "Details (optional)",
+    "community.reportDetailsPlaceholder": "Describe what happened...",
+    "community.reportSubmit": "Send report",
+    "community.reasonSpam": "Spam",
+    "community.reasonHarassment": "Harassment or bullying",
+    "community.reasonImpersonation": "Impersonation",
+    "community.reasonInappropriate": "Inappropriate content",
+    "community.reasonOther": "Other",
+    "community.removeMember": "Remove",
     // ── QuizDashboardPage ──
     "quiz.title": "Quizzes",
     "quiz.desc": "Browse, take, and manage your quizzes",
@@ -1949,6 +1979,7 @@ export const translations: Record<Language, Translations> = {
     "username.saved": "تم تحديث اسم المستخدم بنجاح",
     "username.cooldown": "لازم تعدي {days} أيام على الأقل قبل ما تغيّر الـ username تاني",
     "username.tooDifferent": "الاسم الجديد مختلف أوي عن اسمك الحالي — لازم يفضل قريب منه عشان الناس تعرف إنك إنت",
+    "username.reserved": "الاسم ده محجوز ومش ممكن يتستخدم",
     // ── Community ──
     "nav.community": "جروب المنصة",
     "community.homeTitle": "جروب المنصة",
@@ -1995,6 +2026,20 @@ export const translations: Record<Language, Translations> = {
     "community.whyUsernameDesc": "الـ @username هو اللي بيخليك تظهر باسم موحّد قدام زمايلك جوه الجروبات، وبيمنع اللبس بين الطلبة. اختياري خالص — تقدر تحطه أو تعدله من صفحة البروفايل في أي وقت.",
     "community.privateSoonTitle": "المراسلة الخاصة قريباً",
     "community.privateSoonDesc": "مراسلة الطلبة لبعض مباشرة هتتوفر قريب — دلوقتي كل النقاشات جوه الجروبات بس.",
+    "community.report": "إبلاغ",
+    "community.reportTitle": "إبلاغ عن طالب",
+    "community.reportSent": "تم إرسال البلاغ — الأدمن هيراجعه.",
+    "community.reportAgainst": "بتبلّغ عن:",
+    "community.reportReason": "سبب البلاغ",
+    "community.reportDetails": "التفاصيل (اختياري)",
+    "community.reportDetailsPlaceholder": "اكتب اللي حصل بالتفصيل...",
+    "community.reportSubmit": "ابعت البلاغ",
+    "community.reasonSpam": "سبام",
+    "community.reasonHarassment": "تنمر أو مضايقة",
+    "community.reasonImpersonation": "انتحال شخصية",
+    "community.reasonInappropriate": "محتوى غير لائق",
+    "community.reasonOther": "سبب تاني",
+    "community.removeMember": "إزالة",
     // ── QuizDashboardPage ──
     "quiz.title": "الاختبارات",
     "quiz.desc": "تصفّح اختباراتك وجهّز واستعد",

@@ -8,6 +8,7 @@ import {
   Clock,
   Download,
   FileText,
+  Flag,
   Info,
   Loader2,
   Megaphone,
@@ -54,8 +55,10 @@ import {
   getCommunityMessages,
   markCommunityMessagesRead,
   moderateCommunityMember,
+  removeCommunityMember,
   requestCommunityMembership,
   sendCommunityMessage,
+  submitCommunityReport,
   setCommunityAnnouncementMode,
   toggleCommunityMessagePin,
   uploadCommunityFile,
@@ -120,6 +123,12 @@ export default function CommunityChatPage() {
   const [membersOpen, setMembersOpen] = useState(false);
   const [members, setMembers] = useState<CommunityMemberRow[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{ userId: string; name: string; messageId?: string | null } | null>(null);
+  const [reportReason, setReportReason] = useState("spam");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportSent, setReportSent] = useState(false);
+  const [removeBusy, setRemoveBusy] = useState<string | null>(null);
   const [announcementSaving, setAnnouncementSaving] = useState(false);
   const [moderationBusy, setModerationBusy] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
@@ -488,12 +497,22 @@ export default function CommunityChatPage() {
     setMembersOpen(true);
     setMembersLoading(true);
     try {
-      const rows = await getCommunityMembers(groupId);
-      setMembers(rows);
+      const res = await getCommunityMembers(groupId);
+      setMembers(res.members);
     } catch {
       setMembers([]);
     } finally {
       setMembersLoading(false);
+    }
+  }, [groupId]);
+
+  const refreshMembers = useCallback(async () => {
+    if (!groupId) return;
+    try {
+      const res = await getCommunityMembers(groupId);
+      setMembers(res.members);
+    } catch {
+      // ignore
     }
   }, [groupId]);
 
@@ -527,16 +546,68 @@ export default function CommunityChatPage() {
       setModerationBusy(`${member.user_id}:${action}`);
       try {
         await moderateCommunityMember(groupId, member.user_id, action, null, durationHours ?? null);
-        const rows = await getCommunityMembers(groupId);
-        setMembers(rows);
+        await refreshMembers();
       } catch {
         // ignore
       } finally {
         setModerationBusy(null);
       }
     },
-    [groupId, moderationBusy]
+    [groupId, moderationBusy, refreshMembers]
   );
+
+  const handleRemoveMember = useCallback(
+    async (member: CommunityMemberRow) => {
+      if (!groupId || removeBusy) return;
+      setRemoveBusy(member.user_id);
+      try {
+        await removeCommunityMember(groupId, member.user_id);
+        await refreshMembers();
+      } catch {
+        // ignore
+      } finally {
+        setRemoveBusy(null);
+      }
+    },
+    [groupId, removeBusy, refreshMembers]
+  );
+
+  const openReport = useCallback((userId: string, name: string, messageId?: string | null) => {
+    setReportTarget({ userId, name, messageId: messageId ?? null });
+    setReportReason("spam");
+    setReportDetails("");
+    setReportSent(false);
+  }, []);
+
+  const closeReport = useCallback(() => {
+    if (reportBusy) return;
+    setReportTarget(null);
+  }, [reportBusy]);
+
+  const submitReport = useCallback(async () => {
+    if (!groupId || !reportTarget || reportBusy) return;
+    setReportBusy(true);
+    try {
+      await submitCommunityReport({
+        groupId,
+        reportedUserId: reportTarget.userId,
+        reason: reportReason,
+        details: reportDetails.trim() || null,
+        messageId: reportTarget.messageId ?? null,
+      });
+      setReportSent(true);
+      window.setTimeout(() => setReportTarget(null), 1200);
+    } catch (e) {
+      const code = e instanceof CommunityApiError ? e.code : "unknown";
+      if (code === "already_reported") {
+        setReportSent(true);
+        window.setTimeout(() => setReportTarget(null), 1200);
+      }
+      // other errors: keep modal open silently
+    } finally {
+      setReportBusy(false);
+    }
+  }, [groupId, reportBusy, reportDetails, reportReason, reportTarget]);
 
   const groupTitle = activeEntry ? entryName(activeEntry) : communityGroupName(group, language);
   const groupDesc = useMemo(() => {
@@ -549,52 +620,83 @@ export default function CommunityChatPage() {
   const blockReason = membership?.send_block_reason;
 
   const memberActionButtons = (member: CommunityMemberRow) => {
-    if (!isAdminMember || member.user_id === user?.id) return null;
+    const isSelf = member.user_id === user?.id;
+    if (isSelf) return null;
+    const memberName =
+      member.display_name || (member.username ? `@${member.username}` : language === "ar" ? "طالب" : "Student");
     const banned = !!member.banned_at && (!member.banned_until || new Date(member.banned_until) > new Date());
     const muted = !!member.muted_until && new Date(member.muted_until) > new Date();
     return (
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {banned ? (
-          <button
-            type="button"
-            onClick={() => handleMemberAction(member, "unban")}
-            className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/25"
-          >
-            {t("community.unban")}
-          </button>
-        ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setMembersOpen(false);
+            openReport(member.user_id, memberName);
+          }}
+          className="flex items-center gap-1 rounded-lg bg-red-500/10 px-2.5 py-1 text-[11px] font-bold text-red-500 hover:bg-red-500/20 dark:text-red-300"
+        >
+          <Flag className="h-3 w-3" />
+          {t("community.report")}
+        </button>
+        {isAdminMember && (
           <>
+            {banned ? (
+              <button
+                type="button"
+                onClick={() => handleMemberAction(member, "unban")}
+                className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/25"
+              >
+                {t("community.unban")}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleMemberAction(member, "mute", 1)}
+                  className="rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-amber-500/25"
+                >
+                  {t("community.mute1h")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMemberAction(member, "mute", 24)}
+                  className="rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-amber-500/25"
+                >
+                  {t("community.mute24h")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMemberAction(member, "ban")}
+                  className="rounded-lg bg-red-500/15 px-2.5 py-1 text-[11px] font-bold text-red-300 hover:bg-red-500/25"
+                >
+                  {t("community.ban")}
+                </button>
+              </>
+            )}
+            {!banned && muted && (
+              <button
+                type="button"
+                onClick={() => handleMemberAction(member, "unmute")}
+                className="rounded-lg bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-300 hover:bg-sky-500/25"
+              >
+                {t("community.unmute")}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => handleMemberAction(member, "mute", 1)}
-              className="rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-amber-500/25"
+              disabled={removeBusy === member.user_id}
+              onClick={() => handleRemoveMember(member)}
+              className="flex items-center gap-1 rounded-lg bg-red-600/20 px-2.5 py-1 text-[11px] font-bold text-red-600 hover:bg-red-600/30 disabled:opacity-50 dark:text-red-300"
             >
-              {t("community.mute1h")}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleMemberAction(member, "mute", 24)}
-              className="rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-amber-500/25"
-            >
-              {t("community.mute24h")}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleMemberAction(member, "ban")}
-              className="rounded-lg bg-red-500/15 px-2.5 py-1 text-[11px] font-bold text-red-300 hover:bg-red-500/25"
-            >
-              {t("community.ban")}
+              {removeBusy === member.user_id ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Trash2 className="h-3 w-3" />
+              )}
+              {t("community.removeMember")}
             </button>
           </>
-        )}
-        {!banned && muted && (
-          <button
-            type="button"
-            onClick={() => handleMemberAction(member, "unmute")}
-            className="rounded-lg bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-300 hover:bg-sky-500/25"
-          >
-            {t("community.unmute")}
-          </button>
         )}
       </div>
     );
@@ -820,26 +922,23 @@ export default function CommunityChatPage() {
             {group.member_count} {t("community.members")}
           </p>
         </div>
-        {/* The members RPC is moderators-only server-side — only admins get the button. */}
+        <button
+          type="button"
+          onClick={openMembers}
+          className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-sky-50 hover:text-sky-600 dark:text-slate-400 dark:hover:bg-sky-500/10 dark:hover:text-sky-300"
+          aria-label={t("community.members")}
+        >
+          <Users className="h-5 w-5" />
+        </button>
         {isAdminMember && (
-          <>
-            <button
-              type="button"
-              onClick={openMembers}
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-sky-50 hover:text-sky-600 dark:text-slate-400 dark:hover:bg-sky-500/10 dark:hover:text-sky-300"
-              aria-label={t("community.members")}
-            >
-              <Users className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={openMembers}
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-amber-500 transition-colors hover:bg-amber-500/10 dark:text-amber-300"
-              aria-label={t("community.adminPanel")}
-            >
-              <Shield className="h-5 w-5" />
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={openMembers}
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-amber-500 transition-colors hover:bg-amber-500/10 dark:text-amber-300"
+            aria-label={t("community.adminPanel")}
+          >
+            <Shield className="h-5 w-5" />
+          </button>
         )}
       </header>
 
@@ -1002,6 +1101,23 @@ export default function CommunityChatPage() {
                     >
                       <MessageCircleReply className="h-3.5 w-3.5" />
                     </button>
+                    {!isOwn && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openReport(
+                            message.sender_id,
+                            message.sender_display_name ||
+                              (message.sender_username ? `@${message.sender_username}` : t("community.report")),
+                            message.id
+                          )
+                        }
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+                        aria-label={t("community.report")}
+                      >
+                        <Flag className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                     {isAdminMember && (
                       <>
                         <button
@@ -1212,6 +1328,77 @@ export default function CommunityChatPage() {
                 })
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Report modal */}
+      {reportTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={closeReport}>
+          <div
+            className="w-full max-w-md overflow-hidden rounded-[24px] border border-sky-100 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0B1530]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/10">
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
+                <Flag className="h-4 w-4 text-red-500" />
+                {t("community.reportTitle")}
+              </h2>
+              <button type="button" onClick={closeReport} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={t("common.close")}>
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {reportSent ? (
+              <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+                <Check className="h-8 w-8 text-emerald-500" />
+                <p className="text-sm font-bold text-slate-700 dark:text-slate-200">{t("community.reportSent")}</p>
+              </div>
+            ) : (
+              <div className="space-y-3 p-4">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {t("community.reportAgainst")} <span className="font-bold text-slate-700 dark:text-slate-200">{reportTarget.name}</span>
+                </p>
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                    {t("community.reportReason")}
+                  </label>
+                  <select
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
+                  >
+                    <option value="spam">{t("community.reasonSpam")}</option>
+                    <option value="harassment">{t("community.reasonHarassment")}</option>
+                    <option value="impersonation">{t("community.reasonImpersonation")}</option>
+                    <option value="inappropriate">{t("community.reasonInappropriate")}</option>
+                    <option value="other">{t("community.reasonOther")}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                    {t("community.reportDetails")}
+                  </label>
+                  <textarea
+                    value={reportDetails}
+                    onChange={(e) => setReportDetails(e.target.value)}
+                    maxLength={2000}
+                    rows={4}
+                    placeholder={t("community.reportDetailsPlaceholder")}
+                    className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-sky-300 focus:ring-2 focus:ring-sky-200/60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={submitReport}
+                  disabled={reportBusy}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-red-500 px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-red-600 disabled:opacity-60"
+                >
+                  {reportBusy && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {t("community.reportSubmit")}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

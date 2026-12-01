@@ -85,7 +85,7 @@ export function UsernameOnboardingModal({ isOpen }: UsernameOnboardingModalProps
         setError(t("username.taken"));
       } else if (code === "reserved_username") {
         setStatus("invalid");
-        setError(t("username.invalid"));
+        setError(t("username.reserved"));
       } else {
         setError(t("username.updateError"));
       }

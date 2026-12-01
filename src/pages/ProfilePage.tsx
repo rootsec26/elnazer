@@ -108,6 +108,9 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
       } else if (code === "username_too_different") {
         setUsernameStatus("error");
         setUsernameFeedback({ type: "error", message: t("username.tooDifferent") });
+      } else if (code === "reserved_username") {
+        setUsernameStatus("error");
+        setUsernameFeedback({ type: "error", message: t("username.reserved") });
       } else {
         setUsernameFeedback({ type: "error", message: t("username.updateError") });
       }

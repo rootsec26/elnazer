@@ -25,6 +25,7 @@ export type CommunityErrorCode =
   | "forbidden"
   | "not_found"
   | "already_reviewed"
+  | "already_reported"
   | "unknown";
 
 export class CommunityApiError extends Error {
@@ -48,7 +49,8 @@ function toCommunityErrorCode(value: unknown): CommunityErrorCode {
     value === "reply_not_found" ||
     value === "forbidden" ||
     value === "not_found" ||
-    value === "already_reviewed"
+    value === "already_reviewed" ||
+    value === "already_reported"
     ? value
     : "unknown";
 }
@@ -310,11 +312,101 @@ export async function moderateCommunityMember(
   return membership;
 }
 
-export async function getCommunityMembers(groupId: string): Promise<CommunityMemberRow[]> {
+export async function getCommunityMembers(groupId: string): Promise<{ members: CommunityMemberRow[]; isModerator: boolean }> {
   const { data, error } = await supabase.rpc("get_community_members", { p_group_id: groupId });
   if (error) unwrapRpcError(error);
   assertRpcSuccess(data);
-  return ((data as { members?: CommunityMemberRow[] }).members ?? []) as CommunityMemberRow[];
+  return {
+    members: ((data as { members?: CommunityMemberRow[] }).members ?? []) as CommunityMemberRow[],
+    isModerator: Boolean((data as { is_moderator?: boolean }).is_moderator),
+  };
+}
+
+export async function removeCommunityMember(groupId: string, userId: string): Promise<void> {
+  const { data, error } = await supabase.rpc("remove_community_member", {
+    p_group_id: groupId,
+    p_user_id: userId,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+}
+
+// ------------------------------------------------------------
+// Reports
+// ------------------------------------------------------------
+
+export interface CommunityReportRow {
+  id: string;
+  group_id: string;
+  group_slug: string;
+  group_name_ar: string;
+  group_name_en: string;
+  group_kind?: string;
+  batch_key?: string | null;
+  reporter_id: string;
+  reported_user_id: string;
+  message_id: string | null;
+  reason: string;
+  details: string | null;
+  status: "pending" | "reviewed" | "dismissed";
+  review_note: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  reporter_username: string | null;
+  reporter_display_name: string | null;
+  reporter_email: string | null;
+  reporter_avatar_url: string | null;
+  reported_username: string | null;
+  reported_display_name: string | null;
+  reported_email: string | null;
+  reported_avatar_url: string | null;
+  message_content: string | null;
+  message_created_at: string | null;
+}
+
+export async function submitCommunityReport(input: {
+  groupId: string;
+  reportedUserId: string;
+  reason: string;
+  details?: string | null;
+  messageId?: string | null;
+}): Promise<void> {
+  const { data, error } = await supabase.rpc("submit_community_report", {
+    p_group_id: input.groupId,
+    p_reported_user_id: input.reportedUserId,
+    p_reason: input.reason,
+    p_details: input.details ?? null,
+    p_message_id: input.messageId ?? null,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+}
+
+export async function getCommunityReports(
+  status: "pending" | "reviewed" | "dismissed" | null = null,
+  limit = 200
+): Promise<CommunityReportRow[]> {
+  const { data, error } = await supabase.rpc("admin_get_community_reports", {
+    p_status: status,
+    p_limit: limit,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  return ((data as { reports?: CommunityReportRow[] }).reports ?? []) as CommunityReportRow[];
+}
+
+export async function reviewCommunityReport(
+  reportId: string,
+  status: "reviewed" | "dismissed",
+  note?: string | null
+): Promise<void> {
+  const { data, error } = await supabase.rpc("admin_review_community_report", {
+    p_report_id: reportId,
+    p_status: status,
+    p_note: note ?? null,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
 }
 
 export async function markCommunityMessagesRead(groupId: string): Promise<void> {

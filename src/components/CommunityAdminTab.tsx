@@ -4,6 +4,7 @@ import {
   Check,
   Clock,
   FileText,
+  Flag,
   Loader2,
   Megaphone,
   MessagesSquare,
@@ -18,12 +19,15 @@ import { formatCommunityTime, isSafeCommunityMediaUrl } from "../lib/community";
 import {
   getCommunityAdminMessages,
   getCommunityAdminOverview,
+  getCommunityReports,
   reviewCommunityJoinRequest,
+  reviewCommunityReport,
   setCommunityAnnouncementMode,
   type CommunityAdminGroupRow,
   type CommunityAdminMessageRow,
   type CommunityAdminOverview,
   type CommunityJoinRequestRow,
+  type CommunityReportRow,
 } from "../lib/communityApi";
 
 const isAr = (language: string) => language === "ar";
@@ -43,11 +47,13 @@ export function CommunityAdminTab() {
 
   const [overview, setOverview] = useState<CommunityAdminOverview | null>(null);
   const [messages, setMessages] = useState<CommunityAdminMessageRow[]>([]);
+  const [reports, setReports] = useState<CommunityReportRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [groupFilter, setGroupFilter] = useState<string>("all");
   const [reviewBusy, setReviewBusy] = useState<string | null>(null);
   const [announcementBusy, setAnnouncementBusy] = useState<string | null>(null);
+  const [reportBusy, setReportBusy] = useState<string | null>(null);
 
   const levelLabel = useCallback(
     (key?: string | null) => {
@@ -60,12 +66,14 @@ export function CommunityAdminTab() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [ov, msgs] = await Promise.all([
+      const [ov, msgs, reps] = await Promise.all([
         getCommunityAdminOverview(),
         getCommunityAdminMessages(groupFilter === "all" ? null : groupFilter, 150),
+        getCommunityReports(null, 200),
       ]);
       setOverview(ov);
       setMessages(msgs);
+      setReports(reps);
       setError(false);
     } catch {
       setError(true);
@@ -88,6 +96,13 @@ export function CommunityAdminTab() {
         { event: "*", schema: "public", table: "community_join_requests" },
         () => {
           getCommunityAdminOverview().then(setOverview).catch(() => {});
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "community_reports" },
+        () => {
+          getCommunityReports(null, 200).then(setReports).catch(() => {});
         }
       )
       .subscribe();
@@ -141,6 +156,21 @@ export function CommunityAdminTab() {
         // ignore
       } finally {
         setAnnouncementBusy(null);
+      }
+    },
+    []
+  );
+
+  const handleReportReview = useCallback(
+    async (report: CommunityReportRow, status: "reviewed" | "dismissed") => {
+      setReportBusy(report.id);
+      try {
+        await reviewCommunityReport(report.id, status);
+        setReports((prev) => prev.map((r) => (r.id === report.id ? { ...r, status } : r)));
+      } catch {
+        // ignore
+      } finally {
+        setReportBusy(null);
       }
     },
     []
@@ -286,6 +316,109 @@ export function CommunityAdminTab() {
                 ))}
               </div>
             )}
+          </div>
+        )}
+      </section>
+
+      {/* Reports */}
+      <section>
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-slate-800 dark:text-slate-100">
+          <Flag className="h-4 w-4 text-red-500" />
+          {ar ? "البلاغات" : "Reports"}
+          {reports.some((r) => r.status === "pending") && (
+            <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-bold text-red-500 dark:text-red-300">
+              {reports.filter((r) => r.status === "pending").length}
+            </span>
+          )}
+        </h3>
+        {reports.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-400 dark:border-white/10">
+            {ar ? "مفيش بلاغات" : "No reports"}
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {reports.map((r) => {
+              const pending = r.status === "pending";
+              const g = overview.groups.find((x) => x.id === r.group_id);
+              return (
+                <div
+                  key={r.id}
+                  className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-white/[0.03]"
+                >
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Flag className={`h-4 w-4 shrink-0 ${pending ? "text-red-500" : "text-slate-400"}`} />
+                    <span className="text-sm font-extrabold text-slate-800 dark:text-slate-100" dir="auto">
+                      {r.reported_display_name || r.reported_email || "—"}
+                      {r.reported_username && (
+                        <span className="ms-1.5 text-xs font-bold text-sky-500" dir="ltr">
+                          @{r.reported_username}
+                        </span>
+                      )}
+                    </span>
+                    <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-500 dark:text-red-300">
+                      {r.reason}
+                    </span>
+                    <span className="text-[10px] font-semibold text-slate-400">
+                      {g ? groupLabel(g, language, levelLabel) : r.group_name_ar} · {formatCommunityTime(r.created_at, language)}
+                    </span>
+                    {!pending && (
+                      <span
+                        className={`ms-auto rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                          r.status === "reviewed"
+                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                            : "bg-slate-500/15 text-slate-500 dark:text-slate-300"
+                        }`}
+                      >
+                        {r.status === "reviewed" ? (ar ? "تمت المراجعة" : "Reviewed") : ar ? "مرفوض" : "Dismissed"}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    {ar ? "البلاغ من" : "Reported by"}{" "}
+                    <span className="font-bold text-slate-600 dark:text-slate-300" dir="auto">
+                      {r.reporter_display_name || r.reporter_email || "—"}
+                    </span>
+                    {r.reporter_username && (
+                      <span className="ms-1 font-bold text-sky-500" dir="ltr">
+                        @{r.reporter_username}
+                      </span>
+                    )}
+                  </p>
+                  {r.details && (
+                    <p className="mt-1 whitespace-pre-wrap break-words rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300" dir="auto">
+                      {r.details}
+                    </p>
+                  )}
+                  {r.message_content && (
+                    <p className="mt-1 truncate rounded-xl border-s-2 border-sky-300 bg-sky-50/60 px-3 py-1.5 text-[11px] text-slate-500 dark:border-sky-400/40 dark:bg-sky-500/[0.07] dark:text-slate-400" dir="auto">
+                      {ar ? "الرسالة:" : "Message:"} {r.message_content}
+                    </p>
+                  )}
+                  {pending && (
+                    <div className="mt-2.5 flex gap-2">
+                      <button
+                        type="button"
+                        disabled={reportBusy === r.id}
+                        onClick={() => handleReportReview(r, "reviewed")}
+                        className="flex items-center gap-1 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-emerald-600 disabled:opacity-50"
+                      >
+                        {reportBusy === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                        {ar ? "تمت المراجعة" : "Mark reviewed"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={reportBusy === r.id}
+                        onClick={() => handleReportReview(r, "dismissed")}
+                        className="flex items-center gap-1 rounded-xl bg-slate-500/15 px-3 py-1.5 text-xs font-extrabold text-slate-500 transition hover:bg-slate-500/25 disabled:opacity-50 dark:text-slate-300"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        {ar ? "تجاهل" : "Dismiss"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
       </section>
