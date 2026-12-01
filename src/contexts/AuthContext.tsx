@@ -15,6 +15,7 @@ import { getCurrentUser, clearCurrentUserCache } from "../lib/currentUser";
 import { getDetailedFingerprint } from "../utils/deviceFingerprint";
 import { checkRateLimit, resetRateLimit } from "../utils/rateLimiter";
 import { isDeveloperEmail } from "../constants/developer";
+import { setMyUsername } from "../lib/usernameApi";
 
 const ADMIN_IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes for admins
 const USER_IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000; // 2 hours for regular users
@@ -45,6 +46,10 @@ interface AuthContextType {
   avatarUrl: string | null;
   // Server-verified academic level (from profiles table via RPC — NOT tamperable client-side)
   academicLevelVerified: string | null;
+  // Server-verified unique username from profiles (source of truth for onboarding)
+  username: string | null;
+  usernameLoaded: boolean;
+  updateUsername: (username: string) => Promise<string>;
   // Ban System
   banStatus: BanStatus | null;
   checkBanStatus: () => Promise<BanStatus | null>;
@@ -52,7 +57,7 @@ interface AuthContextType {
   updateAvatar: (file: File) => Promise<void>;
   refreshAdminStatus: () => Promise<boolean>;
   signIn: (email: string, password: string) => Promise<{ requires2FA: false; banStatus?: BanStatus }>;
-  signUp: (email: string, password: string, metadata?: { first_name?: string; last_name?: string; student_phone?: string; parent_phone?: string; academic_level?: string; full_name?: string }) => Promise<any>;
+  signUp: (email: string, password: string, metadata?: { first_name?: string; last_name?: string; student_phone?: string; parent_phone?: string; academic_level?: string; full_name?: string; username?: string }) => Promise<any>;
   // Google OAuth flow originator. "signin" originates from LoginPage and, after
   // the OAuth round-trip, AuthCallbackPage enforces that a platform profile
   // exists (blocking brand-new emails). "signup" originates from SignUpPage and
@@ -86,6 +91,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   // Server-verified academic level from profiles (source of truth for onboarding)
   const [academicLevelVerified, setAcademicLevelVerified] = useState<string | null>(null);
+  // Server-verified username from profiles (source of truth for username onboarding)
+  const [username, setUsername] = useState<string | null>(null);
+  const [usernameLoaded, setUsernameLoaded] = useState(false);
   const [isRoot, setIsRoot] = useState(false);
   // Dev-only impersonation (localhost)
   const [impersonatedUser, setImpersonatedUser] = useState<User | null>(null);
@@ -158,6 +166,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsAdmin(false);
         setIsAdminLoading(false);
         setAcademicLevelVerified(null);
+        setUsername(null);
+        setUsernameLoaded(false);
         return { isAdmin: false, banStatus: null };
       }
 
@@ -170,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // SECURITY: Admin status is ONLY determined by server-side RPC.
         // Never trust client-modifiable user_metadata for authorization.
         setIsAdminLoading(true);
+        setUsernameLoaded(false);
 
         // Single batched RPC call (replaces 4+ separate queries)
         // Fetches profile, role, and ban status in ONE database trip
@@ -185,6 +196,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setAdminRole(null);
             // Fail closed on onboarding too — without DB verification we can't trust the client
             setAcademicLevelVerified(null);
+            setUsername(null);
+            setUsernameLoaded(true);
             return { isAdmin: false, banStatus: null };
           }
 
@@ -221,6 +234,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setAcademicLevelVerified(
             (profile?.academic_level as string) || null
           );
+          setUsername((profile?.username as string) || null);
+          setUsernameLoaded(true);
 
           // Cache the result
           setAdminCache((prev) => ({ ...prev, [u.id]: { isAdmin: isDbAdmin, role } }));
@@ -232,6 +247,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setAdminRole(null);
           // Fail closed on onboarding too
           setAcademicLevelVerified(null);
+          setUsername(null);
+          setUsernameLoaded(true);
           return { isAdmin: false, banStatus: null };
         } finally {
           setIsAdminLoading(false);
@@ -258,6 +275,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const result = await verifyAdminStatus(freshUser, true); // Force refresh
     return result.isAdmin;
+  };
+
+  const updateUsername = async (nextUsername: string) => {
+    const savedUsername = await setMyUsername(nextUsername);
+    setUsername(savedUsername);
+    setUsernameLoaded(true);
+    return savedUsername;
   };
 
   // Refs to avoid unnecessary effect re-runs when functions or state change
@@ -359,6 +383,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 setDisplayName(null);
                 setAvatarUrl(null);
                 setAcademicLevelVerified(null);
+                setUsername(null);
+                setUsernameLoaded(false);
                 setIsAdmin(false);
                 setIsAdminLoading(false);
                 setAdminRole(null);
@@ -425,6 +451,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setIsAdmin(false);
           setIsAdminLoading(false);
           setAdminRole(null);
+          setUsername(null);
+          setUsernameLoaded(false);
+          setAcademicLevelVerified(null);
         }
 
         // Analytics for sign in
@@ -729,7 +758,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { requires2FA: false };
   };
 
-  const signUp = async (email: string, password: string, metadata?: { full_name?: string, academic_level?: string }) => {
+  const signUp = async (email: string, password: string, metadata?: { full_name?: string, academic_level?: string, username?: string }) => {
     try {
       // Client-side rate limit: 3 attempts per 5 minutes
       const rateCheck = checkRateLimit('signup', 3, 5 * 60 * 1000);
@@ -940,6 +969,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const effectiveDisplayName = import.meta.env.DEV && impersonatedUser
     ? (impersonatedUser.user_metadata?.full_name as string) || impersonatedUser.email?.split('@')[0] || 'Impersonated User'
     : displayName;
+  const effectiveUsername = import.meta.env.DEV && impersonatedUser
+    ? ((impersonatedUser.user_metadata?.username as string) || null)
+    : username;
 
   return (
     <AuthContext.Provider
@@ -954,6 +986,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         displayName: effectiveDisplayName,
         avatarUrl,
         academicLevelVerified,
+        username: effectiveUsername,
+        usernameLoaded,
+        updateUsername,
         // Ban System
         banStatus,
         checkBanStatus,

@@ -7,6 +7,8 @@ import {
   submitStudentVerification,
 } from "../lib/accountActivation";
 import { isValidEgyptianPhone, phonesAreDifferent } from "../lib/egyptianPhone";
+import { setMyUsername } from "../lib/usernameApi";
+import { isUsernameInputValid, sanitizeUsernameInput } from "../lib/username";
 
 // Fail-safe: if the code exchange hasn't produced a session within this window,
 // force-redirect home so the user is never stuck on this screen.
@@ -21,6 +23,7 @@ const VALIDATION_TIMEOUT_MS = 8000;
 const FRESH_AUTH_WINDOW_MS = 5 * 60 * 1000;
 
 const AUTH_MODE_KEY = "auth_mode";
+const PENDING_SIGNUP_USERNAME_KEY = "pending_signup_username";
 // Set by /auth/desktop when the Windows app initiates sign-in in the system
 // browser. Holds the app's PKCE challenge + state for the final handoff.
 const DESKTOP_AUTH_KEY = "desktop_auth";
@@ -343,6 +346,27 @@ export default function AuthCallbackPage() {
           await ensureGoogleProfile(session.user);
         } catch (err) {
           console.error("Failed to create profile for new Google sign-up:", err);
+        }
+
+        // Apply the username chosen on /signup. If it was taken between the
+        // availability check and the OAuth round-trip, the student can pick
+        // another one later from Profile or the community page (username is
+        // optional — there is no forced onboarding modal).
+        try {
+          const pendingUsername = sanitizeUsernameInput(
+            sessionStorage.getItem(PENDING_SIGNUP_USERNAME_KEY) || ""
+          );
+          if (pendingUsername && isUsernameInputValid(pendingUsername)) {
+            await setMyUsername(pendingUsername);
+          }
+        } catch (err) {
+          console.error("Failed to apply pending signup username:", err);
+        } finally {
+          try {
+            sessionStorage.removeItem(PENDING_SIGNUP_USERNAME_KEY);
+          } catch {
+            // best-effort
+          }
         }
 
         // New student accounts start as pending and must complete WhatsApp

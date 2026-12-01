@@ -41,6 +41,7 @@ import { CatchphraseSection } from "../components/home/CatchphraseSection";
 import { HomeAppDownloadBanner } from "../components/HomeAppDownloadBanner";
 import { EiffelSection } from "../components/eiffel/EiffelSection";
 import { TeacherBookingBanner } from "../components/TeacherBookingBanner";
+import { CommunityCard } from "../components/home/CommunityCard";
 import { SmartSearch } from "../components/SmartSearch";
 import { useBanRestriction } from "../components/BanAllowlistGuard";
 
@@ -370,6 +371,9 @@ function HomePage({ onNavigate }: HomePageProps) {
 
         {/* ── Teacher booking banner — Biology/Arabic content is coming soon ── */}
         <TeacherBookingBanner onNavigate={onNavigate} />
+
+        {/* ── Community & groups card — official Al-Nazir group chat ── */}
+        <CommunityCard onNavigate={onNavigate} />
 
         {/* ── 5. BOTTOM SECTION ("ABOUT AL-NAZIR PLATFORM") ── */}
         <motion.div

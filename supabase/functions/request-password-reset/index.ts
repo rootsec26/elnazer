@@ -15,7 +15,7 @@ const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 // Email sender
 // =====================
 async function sendPasswordResetEmail(email: string, resetToken: string) {
-  const frontendUrl = Deno.env.get("FRONTEND_URL") || "https://masar-x.vercel.app";
+  const frontendUrl = Deno.env.get("FRONTEND_URL") || "https://elnazer.vercel.app";
   const resetUrl = `${frontendUrl}/reset-password?token=${resetToken}`;
 
   if (!BREVO_API_KEY) {

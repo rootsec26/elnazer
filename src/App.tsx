@@ -94,6 +94,7 @@ const SecretRoomEnterPage = lazy(() => import("./pages/secret-room/SecretRoomEnt
 const SecretRoomPage = lazy(() => import("./pages/secret-room/SecretRoomPage"));
 const SecretRoomVaultPage = lazy(() => import("./pages/secret-room/SecretRoomVaultPage"));
 const SecretRoomDailyPage = lazy(() => import("./pages/secret-room/SecretRoomDailyPage"));
+const CommunityChatPage = lazy(() => import("./pages/CommunityChatPage"));
 
 // Lazy load non-essential components (deferred to after main UI)
 const SecurityNotifications = lazy(() => import("./components/SecurityNotifications"));
@@ -239,6 +240,9 @@ function AppContent() {
       setShowOnboarding(true);
     }
   }, [user, loading, isAdminLoading, academicLevelVerified, accountStatus]);
+
+  // Username is OPTIONAL — students set it from Profile or the community
+  // page whenever they want. No forced onboarding modal.
 
   // Scroll to top on route change
   useEffect(() => {
@@ -666,6 +670,14 @@ function AppContent() {
               element={
                 <ProtectedRoute>
                   <MonthlyLeaderboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/community"
+              element={
+                <ProtectedRoute>
+                  <CommunityChatPage />
                 </ProtectedRoute>
               }
             />

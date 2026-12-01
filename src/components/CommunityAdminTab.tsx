@@ -1,0 +1,473 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  BadgeCheck,
+  Check,
+  Clock,
+  FileText,
+  Loader2,
+  Megaphone,
+  MessagesSquare,
+  RefreshCw,
+  Users,
+  X,
+} from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
+import { supabase } from "../lib/supabase";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
+import { formatCommunityTime, isSafeCommunityMediaUrl } from "../lib/community";
+import {
+  getCommunityAdminMessages,
+  getCommunityAdminOverview,
+  reviewCommunityJoinRequest,
+  setCommunityAnnouncementMode,
+  type CommunityAdminGroupRow,
+  type CommunityAdminMessageRow,
+  type CommunityAdminOverview,
+  type CommunityJoinRequestRow,
+} from "../lib/communityApi";
+
+const isAr = (language: string) => language === "ar";
+
+function groupLabel(group: { name_ar: string; name_en: string; kind?: string; batch_key?: string | null }, language: string, levelLabel: (k?: string | null) => string) {
+  if (group.kind === "batch" && group.batch_key) {
+    const lvl = levelLabel(group.batch_key);
+    return isAr(language) ? `جروب ${lvl}` : `${lvl} Group`;
+  }
+  return isAr(language) ? group.name_ar || group.name_en : group.name_en || group.name_ar;
+}
+
+export function CommunityAdminTab() {
+  const { language } = useLanguage();
+  const { levelOptions } = useAcademicSystems();
+  const ar = isAr(language);
+
+  const [overview, setOverview] = useState<CommunityAdminOverview | null>(null);
+  const [messages, setMessages] = useState<CommunityAdminMessageRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [groupFilter, setGroupFilter] = useState<string>("all");
+  const [reviewBusy, setReviewBusy] = useState<string | null>(null);
+  const [announcementBusy, setAnnouncementBusy] = useState<string | null>(null);
+
+  const levelLabel = useCallback(
+    (key?: string | null) => {
+      if (!key) return "";
+      const opt = levelOptions.find((o) => o.value === key);
+      return opt ? (ar ? opt.ar : opt.en) : key;
+    },
+    [levelOptions, ar]
+  );
+
+  const loadAll = useCallback(async () => {
+    try {
+      const [ov, msgs] = await Promise.all([
+        getCommunityAdminOverview(),
+        getCommunityAdminMessages(groupFilter === "all" ? null : groupFilter, 150),
+      ]);
+      setOverview(ov);
+      setMessages(msgs);
+      setError(false);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [groupFilter]);
+
+  useEffect(() => {
+    setLoading(true);
+    loadAll();
+  }, [loadAll]);
+
+  // Realtime: refresh when join requests change
+  useEffect(() => {
+    const channel = supabase
+      .channel("admin-community-requests")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "community_join_requests" },
+        () => {
+          getCommunityAdminOverview().then(setOverview).catch(() => {});
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const pendingRequests = useMemo(
+    () => (overview?.requests ?? []).filter((r) => r.status === "pending"),
+    [overview]
+  );
+  const reviewedRequests = useMemo(
+    () => (overview?.requests ?? []).filter((r) => r.status !== "pending").slice(0, 30),
+    [overview]
+  );
+
+  const handleReview = useCallback(
+    async (req: CommunityJoinRequestRow, approve: boolean) => {
+      const key = `${req.group_id}:${req.user_id}`;
+      setReviewBusy(key);
+      try {
+        await reviewCommunityJoinRequest(req.group_id, req.user_id, approve);
+        const ov = await getCommunityAdminOverview();
+        setOverview(ov);
+      } catch {
+        // ignore
+      } finally {
+        setReviewBusy(null);
+      }
+    },
+    []
+  );
+
+  const handleAnnouncement = useCallback(
+    async (group: CommunityAdminGroupRow, enabled: boolean) => {
+      setAnnouncementBusy(group.id);
+      try {
+        await setCommunityAnnouncementMode(group.id, enabled);
+        setOverview((prev) =>
+          prev
+            ? {
+                ...prev,
+                groups: prev.groups.map((g) =>
+                  g.id === group.id ? { ...g, announcement_mode: enabled } : g
+                ),
+              }
+            : prev
+        );
+      } catch {
+        // ignore
+      } finally {
+        setAnnouncementBusy(null);
+      }
+    },
+    []
+  );
+
+  if (loading && !overview) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <Loader2 className="h-8 w-8 animate-spin text-sky-400" />
+      </div>
+    );
+  }
+
+  if (error || !overview) {
+    return (
+      <div className="py-10 text-center">
+        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+          {ar ? "حصلت مشكلة في تحميل بيانات المجتمع" : "Failed to load community data"}
+        </p>
+        <button
+          type="button"
+          onClick={() => { setLoading(true); loadAll(); }}
+          className="mt-3 rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white hover:bg-sky-600"
+        >
+          {ar ? "حاول تاني" : "Retry"}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-500">
+            <MessagesSquare className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+              {ar ? "إدارة جروب المنصة" : "Platform Group Management"}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {ar
+                ? "طلبات الانضمام + كل الرسايل والإيميلات والـ usernames"
+                : "Join requests + all messages, emails and usernames"}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => { setLoading(true); loadAll(); }}
+          className="flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          {ar ? "تحديث" : "Refresh"}
+        </button>
+      </div>
+
+      {/* Groups overview */}
+      <section>
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-slate-800 dark:text-slate-100">
+          <Users className="h-4 w-4 text-sky-500" />
+          {ar ? "الجروبات" : "Groups"}
+        </h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {overview.groups.map((g) => (
+            <div
+              key={g.id}
+              className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <div className="flex items-center gap-2">
+                <span className="truncate text-sm font-extrabold text-slate-800 dark:text-slate-100">
+                  {groupLabel(g, language, levelLabel)}
+                </span>
+                {g.is_verified && <BadgeCheck className="h-4 w-4 shrink-0 text-sky-400" />}
+                {g.kind === "batch" && (
+                  <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-bold text-violet-500 dark:text-violet-300">
+                    {ar ? "دفعة" : "Batch"}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-[11px] text-slate-400" dir="ltr">
+                {g.slug}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                <span className="flex items-center gap-1">
+                  <Users className="h-3.5 w-3.5" />
+                  {g.member_count} {ar ? "عضو" : "members"}
+                </span>
+                {g.pending_count > 0 && (
+                  <span className="flex items-center gap-1 text-amber-500">
+                    <Clock className="h-3.5 w-3.5" />
+                    {g.pending_count} {ar ? "طلب معلّق" : "pending"}
+                  </span>
+                )}
+                <label className="ms-auto flex items-center gap-1.5">
+                  <Megaphone className="h-3.5 w-3.5 text-amber-500" />
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={g.announcement_mode}
+                    disabled={announcementBusy === g.id}
+                    onClick={() => handleAnnouncement(g, !g.announcement_mode)}
+                    className={`relative h-5 w-9 rounded-full transition ${g.announcement_mode ? "bg-amber-500" : "bg-slate-300 dark:bg-slate-600"}`}
+                  >
+                    <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${g.announcement_mode ? (ar ? "left-0.5" : "right-0.5") : ar ? "right-0.5" : "left-0.5"}`} />
+                  </button>
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Join requests */}
+      <section>
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-slate-800 dark:text-slate-100">
+          <Clock className="h-4 w-4 text-amber-500" />
+          {ar ? "طلبات الانضمام" : "Join Requests"}
+          {pendingRequests.length > 0 && (
+            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">
+              {pendingRequests.length}
+            </span>
+          )}
+        </h3>
+        {overview.requests.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-400 dark:border-white/10">
+            {ar ? "مفيش طلبات انضمام لسه" : "No join requests yet"}
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {pendingRequests.map((r) => (
+              <RequestRow key={`${r.group_id}:${r.user_id}`} req={r} busy={reviewBusy} onReview={handleReview} levelLabel={levelLabel} language={language} ar={ar} />
+            ))}
+            {reviewedRequests.length > 0 && (
+              <div className="pt-2">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                  {ar ? "طلبات تمت مراجعتها" : "Reviewed requests"}
+                </p>
+                {reviewedRequests.map((r) => (
+                  <RequestRow key={`${r.group_id}:${r.user_id}`} req={r} busy={reviewBusy} onReview={handleReview} levelLabel={levelLabel} language={language} ar={ar} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Messages browser */}
+      <section>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-800 dark:text-slate-100">
+            <MessagesSquare className="h-4 w-4 text-sky-500" />
+            {ar ? "رسايل الجروبات" : "Group Messages"}
+          </h3>
+          <select
+            value={groupFilter}
+            onChange={(e) => setGroupFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 dark:border-white/10 dark:bg-[#0B1530] dark:text-slate-300"
+          >
+            <option value="all">{ar ? "كل الجروبات" : "All groups"}</option>
+            {overview.groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {groupLabel(g, language, levelLabel)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10">
+          {messages.length === 0 ? (
+            <p className="p-6 text-center text-sm text-slate-400">
+              {ar ? "مفيش رسايل" : "No messages"}
+            </p>
+          ) : (
+            <div className="max-h-[480px] divide-y divide-slate-100 overflow-y-auto dark:divide-white/5">
+              {messages.map((m) => (
+                <div key={m.id} className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-white/[0.03]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-xs font-black text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
+                    {m.sender_avatar_url ? (
+                      <img src={m.sender_avatar_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      (m.sender_username || m.sender_display_name || "?").slice(0, 1).toUpperCase()
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className="truncate text-xs font-extrabold text-slate-800 dark:text-slate-100" dir="auto">
+                        {m.sender_display_name || m.sender_email || "—"}
+                      </span>
+                      {m.sender_username && (
+                        <span className="text-[11px] font-bold text-sky-500" dir="ltr">
+                          @{m.sender_username}
+                        </span>
+                      )}
+                      {m.sender_email && (
+                        <span className="text-[10px] text-slate-400" dir="ltr">
+                          {m.sender_email}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-[10px] font-semibold text-slate-400">
+                      {(() => {
+                        const g = overview.groups.find((x) => x.slug === m.group_slug);
+                        return (
+                          <>
+                            {g ? groupLabel(g, language, levelLabel) : ar ? m.group_name_ar : m.group_name_en}{" "}
+                            · {formatCommunityTime(m.created_at, language)}
+                          </>
+                        );
+                      })()}
+                    </p>
+                    <div className="mt-1">
+                      {m.is_deleted ? (
+                        <p className="text-xs italic text-slate-400">{ar ? "رسالة محذوفة" : "Deleted message"}</p>
+                      ) : m.message_type === "image" && isSafeCommunityMediaUrl(m.media_url) ? (
+                        <a href={m.media_url} target="_blank" rel="noreferrer" className="text-xs font-bold text-sky-600 hover:underline dark:text-sky-300">
+                          {ar ? "صورة" : "Image"}
+                        </a>
+                      ) : m.message_type === "file" && isSafeCommunityMediaUrl(m.media_url) ? (
+                        <a href={m.media_url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-xs font-bold text-sky-600 hover:underline dark:text-sky-300">
+                          <FileText className="h-3.5 w-3.5" />
+                          {m.file_name || (ar ? "ملف" : "File")}
+                        </a>
+                      ) : (
+                        <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-600 dark:text-slate-300" dir="auto">
+                          {m.content}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function RequestRow({
+  req,
+  busy,
+  onReview,
+  levelLabel,
+  language,
+  ar,
+}: {
+  req: CommunityJoinRequestRow;
+  busy: string | null;
+  onReview: (req: CommunityJoinRequestRow, approve: boolean) => void;
+  levelLabel: (k?: string | null) => string;
+  language: string;
+  ar: boolean;
+}) {
+  const key = `${req.group_id}:${req.user_id}`;
+  const isBusy = busy === key;
+  const groupName = groupLabel(
+    { name_ar: req.group_name_ar, name_en: req.group_name_en, kind: req.group_kind, batch_key: req.batch_key },
+    language,
+    levelLabel
+  );
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-white/[0.03]">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-sm font-black text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
+        {req.avatar_url ? (
+          <img src={req.avatar_url} alt="" className="h-full w-full object-cover" />
+        ) : (
+          (req.username || req.display_name || "?").slice(0, 1).toUpperCase()
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-extrabold text-slate-800 dark:text-slate-100" dir="auto">
+          {req.display_name || req.email || "—"}
+          {req.username && (
+            <span className="ms-1.5 text-xs font-bold text-sky-500" dir="ltr">
+              @{req.username}
+            </span>
+          )}
+        </p>
+        <p className="truncate text-[11px] text-slate-400">
+          {req.email && <span dir="ltr">{req.email} · </span>}
+          {req.academic_level ? levelLabel(req.academic_level) || req.academic_level : "—"}
+          {" → "}
+          {groupName}
+        </p>
+        <p className="text-[10px] text-slate-400">{formatCommunityTime(req.created_at, language)}</p>
+      </div>
+      <div className="flex items-center gap-2">
+        {req.status === "pending" ? (
+          <>
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => onReview(req, true)}
+              className="flex items-center gap-1 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-emerald-600 disabled:opacity-50"
+            >
+              {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+              {ar ? "قبول" : "Approve"}
+            </button>
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => onReview(req, false)}
+              className="flex items-center gap-1 rounded-xl bg-red-500/15 px-3 py-1.5 text-xs font-extrabold text-red-500 transition hover:bg-red-500/25 disabled:opacity-50 dark:text-red-300"
+            >
+              <X className="h-3.5 w-3.5" />
+              {ar ? "رفض" : "Reject"}
+            </button>
+          </>
+        ) : (
+          <span
+            className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+              req.status === "approved"
+                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                : "bg-red-500/15 text-red-500 dark:text-red-300"
+            }`}
+          >
+            {req.status === "approved" ? (ar ? "مقبول" : "Approved") : ar ? "مرفوض" : "Rejected"}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default CommunityAdminTab;

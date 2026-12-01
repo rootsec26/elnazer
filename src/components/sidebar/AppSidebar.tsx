@@ -24,6 +24,7 @@ import {
   Monitor,
   Check,
   Download,
+  MessagesSquare,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAuth } from "../../contexts/AuthContext";
@@ -135,6 +136,9 @@ export function AppSidebar() {
     ...(accountRestricted
       ? []
       : [
+          ...(user
+            ? [{ to: "/community", icon: <MessagesSquare className="h-5 w-5" />, label: t("nav.community") }]
+            : []),
           { to: "/news", icon: <Newspaper className="h-5 w-5" />, label: t("nav.news") },
           { to: "/subjects", icon: <GraduationCap className="h-5 w-5" />, label: t("nav.subjects") },
           { to: "/courses", icon: <BookOpen className="h-5 w-5" />, label: t("nav.courses") },

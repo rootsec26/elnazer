@@ -32,6 +32,7 @@ import {
   Sparkles,
   UserCheck,
   School,
+  MessagesSquare,
 } from "lucide-react";
 
 interface MenuItem {
@@ -57,6 +58,7 @@ const menuItems: MenuItem[] = [
   { key: "manage_videos", label: "Manage Videos", icon: Video, roles: ["super_admin"], section: "content" },
   { key: "manage_files", label: "Manage Files", icon: FileText, roles: ["super_admin"], section: "content" },
   { key: "students", label: "Students", icon: Users, roles: ["super_admin", "admin"], section: "users" },
+  { key: "community", label: "Community", icon: MessagesSquare, roles: ["super_admin", "admin"], section: "users" },
   { key: "activation_requests", label: "Activation Requests", icon: UserCheck, roles: ["super_admin", "admin"], section: "users" },
   { key: "enrollments", label: "Payments", icon: CreditCard, roles: ["doctor", "super_admin", "admin"], section: "users" },
   { key: "payment_requests", label: "Payment Requests", icon: CreditCard, roles: ["doctor", "super_admin", "admin"], section: "users" },
@@ -106,6 +108,7 @@ const arabicTabLabels: Record<string, string> = {
   manage_videos: "إدارة الفيديوهات",
   manage_files: "إدارة الملفات",
   students: "الطلاب",
+  community: "جروب المنصة",
   activation_requests: "طلبات التفعيل",
   enrollments: "المدفوعات",
   payment_requests: "طلبات الدفع",

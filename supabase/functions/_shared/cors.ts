@@ -1,8 +1,20 @@
-const allowedOrigins = [
-  'https://masarx.vercel.app',
+const staticOrigins = [
+  'https://elnazer.vercel.app',
   'http://localhost:3000',
   'http://localhost:5173',  // Vite dev server
 ];
+
+// Extra origins from secrets: FRONTEND_URL (single) and ALLOWED_ORIGINS
+// (comma-separated). Set FRONTEND_URL to the production domain so the
+// deployed site is not blocked by CORS.
+const envOrigins = [
+  Deno.env.get('FRONTEND_URL'),
+  ...(Deno.env.get('ALLOWED_ORIGINS') || '').split(','),
+]
+  .map((o) => (o || '').trim())
+  .filter(Boolean);
+
+const allowedOrigins = [...new Set([...staticOrigins, ...envOrigins])];
 
 export const corsHeaders = {
   'Access-Control-Allow-Origin': (origin: string | undefined) => {

@@ -242,6 +242,70 @@ export type TranslationKey =
   | "profile.adminPanel"
   | "profile.editProfile"
   | "profile.nameError"
+  // ── Username ──
+  | "username.label"
+  | "username.placeholder"
+  | "username.hint"
+  | "username.checking"
+  | "username.available"
+  | "username.taken"
+  | "username.invalid"
+  | "username.checkUnavailable"
+  | "username.updateError"
+  | "username.modalTitle"
+  | "username.modalDesc"
+  | "username.modalSubmit"
+  | "username.profileTitle"
+  | "username.profileDesc"
+  | "username.saved"
+  | "username.cooldown"
+  | "username.tooDifferent"
+  // ── Community ──
+  | "nav.community"
+  | "community.homeTitle"
+  | "community.homeDesc"
+  | "community.yourHandle"
+  | "community.openGroup"
+  | "community.members"
+  | "community.back"
+  | "community.placeholder"
+  | "community.send"
+  | "community.reply"
+  | "community.cancelReply"
+  | "community.pinned"
+  | "community.deletedMessage"
+  | "community.download"
+  | "community.empty"
+  | "community.loading"
+  | "community.error"
+  | "community.announcementBanner"
+  | "community.mutedBanner"
+  | "community.bannedBanner"
+  | "community.attach"
+  | "community.photo"
+  | "community.file"
+  | "community.adminPanel"
+  | "community.announcementMode"
+  | "community.pin"
+  | "community.unpin"
+  | "community.deleteMessage"
+  | "community.mute1h"
+  | "community.mute24h"
+  | "community.ban"
+  | "community.unban"
+  | "community.unmute"
+  | "community.noMembers"
+  | "community.verifiedBadge"
+  | "community.batchGroup"
+  | "community.batchSubtitle"
+  | "community.requestJoin"
+  | "community.joinPending"
+  | "community.joinRejected"
+  | "community.rejoin"
+  | "community.whyUsernameTitle"
+  | "community.whyUsernameDesc"
+  | "community.privateSoonTitle"
+  | "community.privateSoonDesc"
   // ── QuizDashboardPage ──
   | "quiz.title"
   | "quiz.desc"
@@ -1003,6 +1067,70 @@ export const translations: Record<Language, Translations> = {
     "profile.adminPanel": "Admin Panel",
     "profile.editProfile": "Edit Profile",
     "profile.nameError": "An error occurred while updating the display name",
+    // ── Username ──
+    "username.label": "Username",
+    "username.placeholder": "student_name",
+    "username.hint": "3-30 chars: lowercase letters, numbers, _ only",
+    "username.checking": "Checking availability...",
+    "username.available": "Username is available",
+    "username.taken": "This username is already taken",
+    "username.invalid": "Use 3-30 lowercase letters, numbers, or underscores",
+    "username.checkUnavailable": "Could not check username availability. Try again.",
+    "username.updateError": "Could not update username. Try again.",
+    "username.modalTitle": "Choose your username",
+    "username.modalDesc": "Pick a unique username for your Al-Nazir profile. You need it to continue.",
+    "username.modalSubmit": "Save username",
+    "username.profileTitle": "USERNAME",
+    "username.profileDesc": "Your public @username on Al-Nazir",
+    "username.saved": "Username updated successfully",
+    "username.cooldown": "You can change your username again {days} day(s) after your last change",
+    "username.tooDifferent": "The new username is too different from your current one — keep it recognizably similar so people know it's you",
+    // ── Community ──
+    "nav.community": "Platform Group",
+    "community.homeTitle": "Platform Group",
+    "community.homeDesc": "Join the official group for all batches — study discussions, questions, and real-time chat with classmates.",
+    "community.yourHandle": "Your handle",
+    "community.openGroup": "Open group",
+    "community.members": "Members",
+    "community.back": "Back",
+    "community.placeholder": "Message Al-Nazir...",
+    "community.send": "Send",
+    "community.reply": "Reply",
+    "community.cancelReply": "Cancel reply",
+    "community.pinned": "Pinned message",
+    "community.deletedMessage": "This message was deleted",
+    "community.download": "Download",
+    "community.empty": "No messages yet. Start the conversation!",
+    "community.loading": "Loading community...",
+    "community.error": "Something went wrong. Please try again.",
+    "community.announcementBanner": "Announcement mode is on — only admins can send messages.",
+    "community.mutedBanner": "You are muted. You can read but not send right now.",
+    "community.bannedBanner": "You are banned from this group.",
+    "community.attach": "Attach",
+    "community.photo": "Photo",
+    "community.file": "PDF / file",
+    "community.adminPanel": "Admin controls",
+    "community.announcementMode": "Announcement mode",
+    "community.pin": "Pin message",
+    "community.unpin": "Unpin message",
+    "community.deleteMessage": "Delete message",
+    "community.mute1h": "Mute 1h",
+    "community.mute24h": "Mute 24h",
+    "community.ban": "Ban",
+    "community.unban": "Unban",
+    "community.unmute": "Unmute",
+    "community.noMembers": "No members yet",
+    "community.verifiedBadge": "Verified",
+    "community.batchGroup": "{level} Group",
+    "community.batchSubtitle": "Discussions and resources for {level} students",
+    "community.requestJoin": "Request to join",
+    "community.joinPending": "Your request is pending — an admin will review it soon.",
+    "community.joinRejected": "Your join request was declined.",
+    "community.rejoin": "Send request again",
+    "community.whyUsernameTitle": "Why do we use @username?",
+    "community.whyUsernameDesc": "Your @username is how classmates recognize you inside the groups — it keeps discussions clear and avoids confusion. It's optional: set it anytime from your profile.",
+    "community.privateSoonTitle": "Private messaging coming soon",
+    "community.privateSoonDesc": "Direct messages between students will be added soon — for now all discussions happen inside the groups only.",
     // ── QuizDashboardPage ──
     "quiz.title": "Quizzes",
     "quiz.desc": "Browse, take, and manage your quizzes",
@@ -1803,6 +1931,70 @@ export const translations: Record<Language, Translations> = {
     "profile.adminPanel": "لوحة الإدارة",
     "profile.editProfile": "عدّل حسابك",
     "profile.nameError": "حصلت مشكلة وإحنا بنحدّث اسمك",
+    // ── Username ──
+    "username.label": "اسم المستخدم",
+    "username.placeholder": "student_name",
+    "username.hint": "من 3 لـ 30 حرف: حروف إنجليزية صغيرة وأرقام و _ بس",
+    "username.checking": "بنتأكد إن الاسم متاح...",
+    "username.available": "الاسم متاح",
+    "username.taken": "الاسم ده مستخدم بالفعل",
+    "username.invalid": "استخدم من 3 لـ 30 حرف إنجليزي صغير أو رقم أو _",
+    "username.checkUnavailable": "معرفناش نتأكد من الاسم، حاول تاني.",
+    "username.updateError": "معرفناش نحدّث الاسم، حاول تاني.",
+    "username.modalTitle": "اختار اسم المستخدم",
+    "username.modalDesc": "اختار اسم مستخدم unique لملفك في الناظر. لازم يكمل عشان تقدر تستخدم المنصة.",
+    "username.modalSubmit": "احفظ الاسم",
+    "username.profileTitle": "اسم المستخدم",
+    "username.profileDesc": "الـ @username بتاعك في الناظر",
+    "username.saved": "تم تحديث اسم المستخدم بنجاح",
+    "username.cooldown": "لازم تعدي {days} أيام على الأقل قبل ما تغيّر الـ username تاني",
+    "username.tooDifferent": "الاسم الجديد مختلف أوي عن اسمك الحالي — لازم يفضل قريب منه عشان الناس تعرف إنك إنت",
+    // ── Community ──
+    "nav.community": "جروب المنصة",
+    "community.homeTitle": "جروب المنصة",
+    "community.homeDesc": "انضم للجروب الرسمي لكل الدفعات — نقاشات دراسية وأسئلة وشات مع زمايلك في الوقت الفعلي.",
+    "community.yourHandle": "الـ @ بتاعك",
+    "community.openGroup": "افتح الجروب",
+    "community.members": "الأعضاء",
+    "community.back": "رجوع",
+    "community.placeholder": "اكتب رسالة...",
+    "community.send": "ابعت",
+    "community.reply": "رد",
+    "community.cancelReply": "إلغاء الرد",
+    "community.pinned": "رسالة مثبتة",
+    "community.deletedMessage": "الرسالة دي اتمسحت",
+    "community.download": "تحميل",
+    "community.empty": "مفيش رسايل لسه. ابدأ الكلام!",
+    "community.loading": "بنحمّل المجتمع...",
+    "community.error": "حصلت مشكلة. حاول تاني.",
+    "community.announcementBanner": "وضع الإعلانات شغال — المشرفين بس اللي يقدروا يبعتوا.",
+    "community.mutedBanner": "إنت مكتوم مؤقتًا. تقدر تقرأ بس مش تبعت دلوقتي.",
+    "community.bannedBanner": "إنت محظور من الجروب ده.",
+    "community.attach": "إرفاق",
+    "community.photo": "صورة",
+    "community.file": "ملف PDF",
+    "community.adminPanel": "صلاحيات المشرف",
+    "community.announcementMode": "وضع الإعلانات",
+    "community.pin": "تثبيت الرسالة",
+    "community.unpin": "إلغاء التثبيت",
+    "community.deleteMessage": "حذف الرسالة",
+    "community.mute1h": "كتم ساعة",
+    "community.mute24h": "كتم ٢٤ ساعة",
+    "community.ban": "حظر",
+    "community.unban": "فك الحظر",
+    "community.unmute": "فك الكتم",
+    "community.noMembers": "مفيش أعضاء لسه",
+    "community.verifiedBadge": "موثّق",
+    "community.batchGroup": "جروب {level}",
+    "community.batchSubtitle": "نقاشات وملخصات خاصة بطلبة {level}",
+    "community.requestJoin": "طلب انضمام",
+    "community.joinPending": "طلبك قيد المراجعة — الأدمن هيوافق عليك قريب.",
+    "community.joinRejected": "طلب الانضمام بتاعك اترفض.",
+    "community.rejoin": "ابعت الطلب تاني",
+    "community.whyUsernameTitle": "ليه بنستخدم @username؟",
+    "community.whyUsernameDesc": "الـ @username هو اللي بيخليك تظهر باسم موحّد قدام زمايلك جوه الجروبات، وبيمنع اللبس بين الطلبة. اختياري خالص — تقدر تحطه أو تعدله من صفحة البروفايل في أي وقت.",
+    "community.privateSoonTitle": "المراسلة الخاصة قريباً",
+    "community.privateSoonDesc": "مراسلة الطلبة لبعض مباشرة هتتوفر قريب — دلوقتي كل النقاشات جوه الجروبات بس.",
     // ── QuizDashboardPage ──
     "quiz.title": "الاختبارات",
     "quiz.desc": "تصفّح اختباراتك وجهّز واستعد",

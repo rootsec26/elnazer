@@ -49,13 +49,11 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
   const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY as
     | string
     | undefined;
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const [captchaLoading, setCaptchaLoading] = useState(false);
   const captchaRef = useRef<ReCAPTCHA>(null);
 
   const resetCaptcha = () => {
-    setCaptchaToken(null);
     setCaptchaVerified(false);
     captchaRef.current?.reset();
   };
@@ -102,7 +100,6 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
   // Widget solved → ask our server to verify the token. The button stays
   // disabled until the server confirms (signed HttpOnly cookie is set).
   const handleCaptchaChange = async (token: string | null) => {
-    setCaptchaToken(token);
     setCaptchaVerified(false);
     if (!token) return;
     try {

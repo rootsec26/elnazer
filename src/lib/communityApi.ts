@@ -1,0 +1,390 @@
+import { supabase } from "./supabase";
+import {
+  COMMUNITY_FILES_BUCKET,
+  COMMUNITY_MAX_MESSAGE_LENGTH,
+  COMMUNITY_PAGE_SIZE,
+  type CommunityGroupEntry,
+  type CommunityGroupInfo,
+  type CommunityGroupState,
+  type CommunityMemberRow,
+  type CommunityMembership,
+  type CommunityMessage,
+  type CommunityPinnedMessage,
+  type CommunityRole,
+} from "./community";
+
+export type CommunityErrorCode =
+  | "unauthorized"
+  | "not_member"
+  | "join_required"
+  | "banned"
+  | "muted"
+  | "announcement_mode"
+  | "invalid_message"
+  | "reply_not_found"
+  | "forbidden"
+  | "not_found"
+  | "already_reviewed"
+  | "unknown";
+
+export class CommunityApiError extends Error {
+  code: CommunityErrorCode;
+
+  constructor(code: CommunityErrorCode, message?: string) {
+    super(message || code);
+    this.name = "CommunityApiError";
+    this.code = code;
+  }
+}
+
+function toCommunityErrorCode(value: unknown): CommunityErrorCode {
+  return value === "unauthorized" ||
+    value === "not_member" ||
+    value === "join_required" ||
+    value === "banned" ||
+    value === "muted" ||
+    value === "announcement_mode" ||
+    value === "invalid_message" ||
+    value === "reply_not_found" ||
+    value === "forbidden" ||
+    value === "not_found" ||
+    value === "already_reviewed"
+    ? value
+    : "unknown";
+}
+
+function unwrapRpcError(error: { message?: string } | null): never {
+  throw new CommunityApiError("unknown", error?.message);
+}
+
+function assertRpcSuccess(data: unknown): asserts data is Record<string, unknown> {
+  if (data && typeof data === "object" && (data as { success?: boolean }).success === false) {
+    throw new CommunityApiError(toCommunityErrorCode((data as { error?: unknown }).error));
+  }
+}
+
+export interface CommunityGroupInfoResponse {
+  group: CommunityGroupInfo;
+  member_count: number;
+}
+
+export async function getCommunityGroupInfo(slug: string): Promise<CommunityGroupInfoResponse | null> {
+  const { data, error } = await supabase.rpc("get_community_group_info", { p_slug: slug });
+  if (error) unwrapRpcError(error);
+  return (data as CommunityGroupInfoResponse | null) ?? null;
+}
+
+export async function ensureCommunityMembership(slug: string): Promise<CommunityGroupState> {
+  const { data, error } = await supabase.rpc("ensure_community_membership", { p_slug: slug });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  const state = data as unknown as CommunityGroupState;
+  if (!state?.group) {
+    throw new CommunityApiError("unknown", "Invalid community state");
+  }
+  return state;
+}
+
+export async function getCommunityGroups(): Promise<CommunityGroupEntry[]> {
+  const { data, error } = await supabase.rpc("get_community_groups");
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  return ((data as { groups?: CommunityGroupEntry[] }).groups ?? []) as CommunityGroupEntry[];
+}
+
+export async function requestCommunityMembership(
+  groupId: string
+): Promise<{ status: "member" | "pending"; membership?: CommunityMembership }> {
+  const { data, error } = await supabase.rpc("request_community_membership", {
+    p_group_id: groupId,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  const status = (data as { status?: string }).status;
+  if (status !== "member" && status !== "pending") {
+    throw new CommunityApiError("unknown", "Unexpected join status");
+  }
+  return {
+    status,
+    membership: (data as { membership?: CommunityMembership }).membership,
+  };
+}
+
+// ------------------------------------------------------------
+// Admin RPCs
+// ------------------------------------------------------------
+
+export interface CommunityJoinRequestRow {
+  group_id: string;
+  user_id: string;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+  reviewed_at: string | null;
+  group_slug: string;
+  group_name_ar: string;
+  group_name_en: string;
+  group_kind?: string;
+  batch_key?: string | null;
+  display_name: string | null;
+  username: string | null;
+  email: string | null;
+  academic_level: string | null;
+  academic_system: string | null;
+  avatar_url: string | null;
+}
+
+export interface CommunityAdminGroupRow {
+  id: string;
+  slug: string;
+  kind?: string;
+  batch_key?: string | null;
+  name_ar: string;
+  name_en: string;
+  avatar_url: string | null;
+  is_verified: boolean;
+  announcement_mode: boolean;
+  member_count: number;
+  pending_count: number;
+}
+
+export interface CommunityAdminMessageRow {
+  id: string;
+  group_id: string;
+  group_slug: string;
+  group_name_ar: string;
+  group_name_en: string;
+  sender_id: string;
+  content: string;
+  message_type: string;
+  media_url: string | null;
+  file_name: string | null;
+  is_deleted: boolean;
+  created_at: string;
+  sender_display_name: string | null;
+  sender_username: string | null;
+  sender_email: string | null;
+  sender_avatar_url: string | null;
+}
+
+export interface CommunityAdminOverview {
+  groups: CommunityAdminGroupRow[];
+  requests: CommunityJoinRequestRow[];
+}
+
+export async function getCommunityAdminOverview(): Promise<CommunityAdminOverview> {
+  const { data, error } = await supabase.rpc("admin_get_community_overview");
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  return {
+    groups: ((data as { groups?: CommunityAdminGroupRow[] }).groups ?? []) as CommunityAdminGroupRow[],
+    requests: ((data as { requests?: CommunityJoinRequestRow[] }).requests ?? []) as CommunityJoinRequestRow[],
+  };
+}
+
+export async function getCommunityAdminMessages(
+  groupId?: string | null,
+  limit = 100
+): Promise<CommunityAdminMessageRow[]> {
+  const { data, error } = await supabase.rpc("admin_get_community_messages", {
+    p_group_id: groupId ?? null,
+    p_limit: limit,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  return ((data as { messages?: CommunityAdminMessageRow[] }).messages ?? []) as CommunityAdminMessageRow[];
+}
+
+export async function reviewCommunityJoinRequest(
+  groupId: string,
+  userId: string,
+  approve: boolean
+): Promise<{ status: "approved" | "rejected" }> {
+  const { data, error } = await supabase.rpc("admin_review_community_request", {
+    p_group_id: groupId,
+    p_user_id: userId,
+    p_approve: approve,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  const status = (data as { status?: string }).status;
+  if (status !== "approved" && status !== "rejected") {
+    throw new CommunityApiError("unknown", "Unexpected review status");
+  }
+  return { status };
+}
+
+export async function getCommunityMessages(
+  groupId: string,
+  before?: string | null
+): Promise<CommunityMessage[]> {
+  const { data, error } = await supabase.rpc("get_community_messages", {
+    p_group_id: groupId,
+    p_limit: COMMUNITY_PAGE_SIZE,
+    p_before: before ?? null,
+  });
+  if (error) unwrapRpcError(error);
+  const rows = (data as CommunityMessage[] | null) ?? [];
+  return [...rows].reverse();
+}
+
+export interface SendCommunityMessageInput {
+  groupId: string;
+  content: string;
+  messageType?: "text" | "image" | "file";
+  mediaUrl?: string | null;
+  fileName?: string | null;
+  fileSize?: number | null;
+  mimeType?: string | null;
+  replyToId?: string | null;
+}
+
+export async function sendCommunityMessage(input: SendCommunityMessageInput): Promise<CommunityMessage> {
+  const content = input.content.trim();
+  const messageType = input.messageType ?? "text";
+  if (messageType === "text" && (!content || content.length > COMMUNITY_MAX_MESSAGE_LENGTH)) {
+    throw new CommunityApiError("invalid_message");
+  }
+  if (messageType !== "text" && !input.mediaUrl) {
+    throw new CommunityApiError("invalid_message");
+  }
+
+  const { data, error } = await supabase.rpc("send_community_message", {
+    p_group_id: input.groupId,
+    p_content: content,
+    p_message_type: messageType,
+    p_media_url: input.mediaUrl ?? null,
+    p_file_name: input.fileName ?? null,
+    p_file_size: input.fileSize ?? null,
+    p_mime_type: input.mimeType ?? null,
+    p_reply_to_id: input.replyToId ?? null,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  const message = (data as { message?: CommunityMessage }).message;
+  if (!message?.id) throw new CommunityApiError("unknown", "Message was not created");
+  return message;
+}
+
+export async function deleteCommunityMessage(messageId: string): Promise<void> {
+  const { data, error } = await supabase.rpc("delete_community_message", { p_message_id: messageId });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+}
+
+export async function toggleCommunityMessagePin(messageId: string): Promise<{ pinned: boolean }> {
+  const { data, error } = await supabase.rpc("toggle_community_message_pin", { p_message_id: messageId });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  return { pinned: Boolean((data as { pinned?: boolean }).pinned) };
+}
+
+export async function setCommunityAnnouncementMode(groupId: string, enabled: boolean): Promise<void> {
+  const { data, error } = await supabase.rpc("set_community_announcement_mode", {
+    p_group_id: groupId,
+    p_enabled: enabled,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+}
+
+export type CommunityModerationAction = "mute" | "unmute" | "ban" | "unban";
+
+export async function moderateCommunityMember(
+  groupId: string,
+  userId: string,
+  action: CommunityModerationAction,
+  reason?: string | null,
+  durationHours?: number | null
+): Promise<CommunityMembership> {
+  const { data, error } = await supabase.rpc("moderate_community_member", {
+    p_group_id: groupId,
+    p_user_id: userId,
+    p_action: action,
+    p_reason: reason ?? null,
+    p_duration_hours: durationHours ?? null,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  const membership = (data as { membership?: CommunityMembership }).membership;
+  if (!membership) throw new CommunityApiError("unknown", "Membership was not returned");
+  return membership;
+}
+
+export async function getCommunityMembers(groupId: string): Promise<CommunityMemberRow[]> {
+  const { data, error } = await supabase.rpc("get_community_members", { p_group_id: groupId });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+  return ((data as { members?: CommunityMemberRow[] }).members ?? []) as CommunityMemberRow[];
+}
+
+export async function markCommunityMessagesRead(groupId: string): Promise<void> {
+  const { error } = await supabase.rpc("mark_community_messages_read", { p_group_id: groupId });
+  if (error) unwrapRpcError(error);
+}
+
+const COMMUNITY_ALLOWED_MIME = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "application/pdf",
+]);
+const COMMUNITY_MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+export async function uploadCommunityFile(file: File, userId: string): Promise<{ url: string; path: string }> {
+  if (!COMMUNITY_ALLOWED_MIME.has(file.type)) {
+    throw new CommunityApiError("invalid_message", "Unsupported file type");
+  }
+  if (file.size <= 0 || file.size > COMMUNITY_MAX_FILE_SIZE) {
+    throw new CommunityApiError("invalid_message", "File is too large");
+  }
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80) || "file";
+  const path = `${userId}/${Date.now()}_${safeName}`;
+  const { error } = await supabase.storage
+    .from(COMMUNITY_FILES_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+  const { data } = supabase.storage.from(COMMUNITY_FILES_BUCKET).getPublicUrl(path);
+  return { url: data.publicUrl, path };
+}
+
+export function communityModerationLabel(language: string): {
+  title: string;
+  members: string;
+  mute1h: string;
+  mute24h: string;
+  ban: string;
+  unban: string;
+  unmute: string;
+} {
+  return language === "ar"
+    ? {
+        title: "إدارة المجتمع",
+        members: "الأعضاء",
+        mute1h: "كتم ساعة",
+        mute24h: "كتم 24 ساعة",
+        ban: "حظر",
+        unban: "إلغاء الحظر",
+        unmute: "إلغاء الكتم",
+      }
+    : {
+        title: "Community controls",
+        members: "Members",
+        mute1h: "Mute 1h",
+        mute24h: "Mute 24h",
+        ban: "Ban",
+        unban: "Unban",
+        unmute: "Unmute",
+      };
+}
+
+export type {
+  CommunityGroupEntry,
+  CommunityGroupInfo,
+  CommunityGroupState,
+  CommunityMemberRow,
+  CommunityMembership,
+  CommunityMessage,
+  CommunityPinnedMessage,
+  CommunityRole,
+};

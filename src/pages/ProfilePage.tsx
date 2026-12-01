@@ -1,21 +1,127 @@
-import { useState } from "react";
-import { User, Mail, Shield, Edit3, Save, X, RefreshCw, Calendar, Clock, Award, Settings, Bell, ArrowLeft, Crown, Star, Zap, Lock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { User, Mail, Edit3, Save, X, RefreshCw, Calendar, Clock, Award, Settings, Bell, ArrowLeft, Crown, Star, Zap, AtSign } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { getDateLocale } from "../lib/formatDate";
 import { NotificationSettings } from "../components/NotificationManager";
 import { AdminProfileImage } from "../components/AdminProfileImage";
+import { checkUsernameAvailability } from "../lib/usernameApi";
+import {
+  isUsernameInputValid,
+  isValidUsernameFormat,
+  isReservedUsername,
+  normalizeUsername,
+  sanitizeUsernameInput,
+} from "../lib/username";
 
 interface ProfilePageProps {
   onNavigate: (page: string) => void;
 }
 
 function ProfilePage({ onNavigate }: ProfilePageProps) {
-  const { user, displayName, isAdmin, isAdminLoading, adminRole, updateDisplayName, refreshAdminStatus } = useAuth();
+  const { user, displayName, isAdmin, isAdminLoading, adminRole, username, updateDisplayName, updateUsername, refreshAdminStatus } = useAuth();
   const { language, t } = useLanguage();
   const [isEditing, setIsEditing] = useState(false);
   const [newDisplayName, setNewDisplayName] = useState(displayName || "");
   const [isSaving, setIsSaving] = useState(false);
+  const [isEditingUsername, setIsEditingUsername] = useState(false);
+  const [newUsername, setNewUsername] = useState(username || "");
+  const [usernameStatus, setUsernameStatus] = useState<
+    "idle" | "checking" | "available" | "taken" | "invalid" | "error"
+  >("idle");
+  const [usernameSaving, setUsernameSaving] = useState(false);
+  const [usernameFeedback, setUsernameFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!isEditingUsername) return;
+    const normalized = normalizeUsername(newUsername);
+    const current = normalizeUsername(username || "");
+    if (!normalized || normalized === current) {
+      setUsernameStatus("idle");
+      return;
+    }
+    if (!isValidUsernameFormat(normalized) || isReservedUsername(normalized)) {
+      setUsernameStatus("invalid");
+      return;
+    }
+
+    let cancelled = false;
+    setUsernameStatus("checking");
+    const timer = window.setTimeout(async () => {
+      try {
+        const available = await checkUsernameAvailability(normalized);
+        if (!cancelled) setUsernameStatus(available ? "available" : "taken");
+      } catch {
+        if (!cancelled) setUsernameStatus("error");
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [isEditingUsername, newUsername, username]);
+
+  const handleStartUsernameEdit = () => {
+    setNewUsername(username || "");
+    setUsernameStatus("idle");
+    setUsernameFeedback(null);
+    setIsEditingUsername(true);
+  };
+
+  const handleSaveUsername = async () => {
+    const normalized = sanitizeUsernameInput(newUsername);
+    setNewUsername(normalized);
+    setUsernameFeedback(null);
+
+    if (normalized === normalizeUsername(username || "")) {
+      setIsEditingUsername(false);
+      return;
+    }
+
+    if (!isUsernameInputValid(normalized)) {
+      setUsernameStatus("invalid");
+      setUsernameFeedback({ type: "error", message: t("username.invalid") });
+      return;
+    }
+
+    setUsernameSaving(true);
+    try {
+      await updateUsername(normalized);
+      setUsernameFeedback({ type: "success", message: t("username.saved") });
+      setIsEditingUsername(false);
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      const days = (err as { daysRemaining?: number })?.daysRemaining;
+      if (code === "username_taken") {
+        setUsernameStatus("taken");
+        setUsernameFeedback({ type: "error", message: t("username.taken") });
+      } else if (code === "username_cooldown") {
+        setUsernameStatus("error");
+        setUsernameFeedback({
+          type: "error",
+          message: t("username.cooldown").replace("{days}", String(days ?? "")),
+        });
+      } else if (code === "username_too_different") {
+        setUsernameStatus("error");
+        setUsernameFeedback({ type: "error", message: t("username.tooDifferent") });
+      } else {
+        setUsernameFeedback({ type: "error", message: t("username.updateError") });
+      }
+    } finally {
+      setUsernameSaving(false);
+    }
+  };
+
+  const handleCancelUsernameEdit = () => {
+    setNewUsername(username || "");
+    setUsernameStatus("idle");
+    setUsernameFeedback(null);
+    setIsEditingUsername(false);
+  };
 
   // Note: Admin status is now cached and doesn't need refresh on every visit
 
@@ -207,6 +313,102 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
             </div>
           ) : (
             <p className="text-base font-bold text-slate-800 dark:text-foreground">{displayName || t("profile.notSet")}</p>
+          )}
+        </div>
+
+        {/* Username Card */}
+        <div className="group p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none transition-all duration-300">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-300 flex items-center justify-center">
+                <AtSign className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-xs font-semibold text-slate-400 dark:text-muted-foreground tracking-wider">{t("username.profileTitle")}</span>
+                <p className="text-[11px] text-muted-foreground">{t("username.profileDesc")}</p>
+              </div>
+            </div>
+            {!isEditingUsername && (
+              <button
+                onClick={handleStartUsernameEdit}
+                className="p-2 text-violet-600 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-500/10 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+              >
+                <Edit3 className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {usernameFeedback && (
+            <div
+              className={`mb-3 rounded-xl border p-2.5 text-xs font-medium ${
+                usernameFeedback.type === "success"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                  : "border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+              }`}
+            >
+              {usernameFeedback.message}
+            </div>
+          )}
+
+          {isEditingUsername ? (
+            <div className="space-y-3">
+              <div className="relative">
+                <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={newUsername}
+                  onChange={(e) => setNewUsername(sanitizeUsernameInput(e.target.value))}
+                  className="w-full rounded-xl border border-border bg-slate-50 py-2.5 pl-9 pr-4 font-mono text-sm font-bold text-slate-800 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 dark:bg-muted dark:text-foreground"
+                  placeholder={t("username.placeholder")}
+                  maxLength={30}
+                />
+              </div>
+              <div className="flex min-h-4 items-center justify-between gap-3 text-xs">
+                <span
+                  className={
+                    usernameStatus === "available"
+                      ? "text-emerald-600 dark:text-emerald-300"
+                      : usernameStatus === "taken" || usernameStatus === "invalid" || usernameStatus === "error"
+                        ? "text-red-600 dark:text-red-300"
+                        : "text-muted-foreground"
+                  }
+                >
+                  {usernameStatus === "checking"
+                    ? t("username.checking")
+                    : usernameStatus === "available"
+                      ? t("username.available")
+                      : usernameStatus === "taken"
+                        ? t("username.taken")
+                        : usernameStatus === "invalid"
+                          ? t("username.invalid")
+                          : usernameStatus === "error"
+                            ? t("username.checkUnavailable")
+                            : t("username.hint")}
+                </span>
+                <span className="text-muted-foreground" dir="ltr">{newUsername.length}/30</span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleSaveUsername}
+                  disabled={usernameSaving || usernameStatus === "checking" || usernameStatus === "taken" || usernameStatus === "invalid" || usernameStatus === "error"}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-violet-600 text-white font-semibold rounded-xl hover:bg-violet-700 transition-all disabled:opacity-50"
+                >
+                  <Save className="w-4 h-4" />
+                  {usernameSaving ? t("common.loading") : t("profile.save")}
+                </button>
+                <button
+                  onClick={handleCancelUsernameEdit}
+                  className="px-4 py-2 bg-muted text-slate-600 dark:text-muted-foreground rounded-xl hover:bg-slate-200 dark:hover:bg-white/10 transition-all"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="text-base font-bold text-slate-800 dark:text-foreground" dir="ltr">
+              {username ? `@${username}` : t("profile.notSet")}
+            </p>
           )}
         </div>
 

@@ -175,6 +175,7 @@ export function useAuraFreeChat(initialConversationId?: string | null) {
         try { body = await res.json(); } catch { /* ignore */ }
         throw Object.assign(new Error('http_error'), {
           code: mapHttpError(res.status, body),
+          status: res.status,
           detail: typeof body?.error === 'string' && body.error ? body.error : undefined,
         });
       }
@@ -220,10 +221,21 @@ export function useAuraFreeChat(initialConversationId?: string | null) {
           setTimeout(() => loadMessages(cid), 6000);
         }
       } else if (err?.message === 'Failed to fetch' || err?.name === 'TypeError') {
+        // Genuine network failure OR a CORS block (browser masks both as
+        // TypeError). Log everything we know so production issues are
+        // diagnosable from devtools instead of guessed.
+        console.error('AuraAI free chat network failure:', {
+          url: FUNCTIONS_URL,
+          message: err?.message,
+          cause: err?.cause?.message || String(err?.cause || ''),
+        });
         setError({ code: 'offline', retryText: text });
       } else {
         const code = (err as any)?.code as FreeChatError['code'] | undefined;
         const detail = (err as any)?.detail as string | undefined;
+        console.error('AuraAI free chat error:', {
+          code, status: (err as any)?.status, detail, message: err?.message,
+        });
         setError({ code: code || 'generic', retryText: text, detail });
       }
     } finally {

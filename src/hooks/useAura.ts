@@ -68,6 +68,12 @@ async function invokeAura(body: Record<string, any>): Promise<any> {
   if (error) {
     let payload: any = {};
     try { payload = await (error as any).context?.json?.() ?? {}; } catch { /* ignore */ }
+    console.error('AuraAI invoke failed:', {
+      status: (error as any).context?.status,
+      message: error.message,
+      error: payload?.error,
+      code: payload?.code,
+    });
     const err: any = new Error(payload?.error || error.message || 'Request failed');
     err.status = (error as any).context?.status;
     err.data = payload;
