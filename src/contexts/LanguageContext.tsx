@@ -5,6 +5,7 @@ import {
   useState,
   ReactNode,
   useCallback,
+  useMemo,
 } from "react";
 
 export type Language = "en" | "ar";
@@ -2667,16 +2668,19 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     [language]
   );
 
+  const contextValue = useMemo(
+    () => ({
+      language,
+      dir: (language === "ar" ? "rtl" : "ltr") as Dir,
+      t,
+      toggleLanguage,
+      setLanguage,
+    }),
+    [language, t, toggleLanguage, setLanguage]
+  );
+
   return (
-    <LanguageContext.Provider
-      value={{
-        language,
-        dir: language === "ar" ? "rtl" : "ltr",
-        t,
-        toggleLanguage,
-        setLanguage,
-      }}
-    >
+    <LanguageContext.Provider value={contextValue}>
       {children}
     </LanguageContext.Provider>
   );

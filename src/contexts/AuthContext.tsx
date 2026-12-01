@@ -6,6 +6,7 @@ import {
   ReactNode,
   useCallback,
   useRef,
+  useMemo,
 } from "react";
 import { useNavigate } from "react-router-dom";
 import { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
@@ -264,7 +265,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   // Public function to force refresh admin status
-  const refreshAdminStatus = async () => {
+  const refreshAdminStatus = useCallback(async () => {
     const freshUser = await getCurrentUser();
     if (freshUser) setUser(freshUser);
     // Clear memory cache to force fresh DB lookup
@@ -275,14 +276,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const result = await verifyAdminStatus(freshUser, true); // Force refresh
     return result.isAdmin;
-  };
+  }, [verifyAdminStatus]);
 
-  const updateUsername = async (nextUsername: string) => {
+  const updateUsername = useCallback(async (nextUsername: string) => {
     const savedUsername = await setMyUsername(nextUsername);
     setUsername(savedUsername);
     setUsernameLoaded(true);
     return savedUsername;
-  };
+  }, []);
 
   // Refs to avoid unnecessary effect re-runs when functions or state change
   const verifyAdminStatusRef = useRef(verifyAdminStatus);
@@ -557,7 +558,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [user, isAdmin, navigate, clearAllSessionData]);
 
-  const updateDisplayName = async (name: string) => {
+  const updateDisplayName = useCallback(async (name: string) => {
     if (!user) throw new Error("No user logged in");
     
     // Sanitize display name: strip HTML, limit length
@@ -580,9 +581,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .from("profiles")
       .upsert({ id: user.id, display_name: sanitizedName }, { onConflict: "id" });
     setDisplayName(sanitizedName);
-  };
+  }, [user]);
 
-  const updateAvatar = async (file: File) => {
+  // Helper function to convert file to base64
+  const fileToBase64 = useCallback((file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        const base64 = reader.result as string;
+        // Remove the data URL prefix
+        const base64Data = base64.split(",")[1];
+        resolve(base64Data);
+      };
+      reader.onerror = (error) => reject(error);
+    });
+  }, []);
+
+  const updateAvatar = useCallback(async (file: File) => {
     if (!user) throw new Error("No user logged in");
 
     // Convert file to base64
@@ -609,22 +625,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       throw new Error("Upload failed");
     }
-  };
-
-  // Helper function to convert file to base64
-  const fileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        const base64 = reader.result as string;
-        // Remove the data URL prefix
-        const base64Data = base64.split(",")[1];
-        resolve(base64Data);
-      };
-      reader.onerror = (error) => reject(error);
-    });
-  };
+  }, [user, fileToBase64]);
 
   // Check if a user has a profile in the profiles table.
   // Used to prevent login for users who don't have a registered account.
@@ -671,7 +672,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const signIn = async (email: string, password: string): Promise<{ requires2FA: false; banStatus?: BanStatus }> => {
+  const signIn = useCallback(async (email: string, password: string): Promise<{ requires2FA: false; banStatus?: BanStatus }> => {
     // Client-side rate limit: 5 attempts per minute
     const rateCheck = checkRateLimit('login', 5, 60 * 1000);
     if (!rateCheck.allowed) {
@@ -756,9 +757,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     return { requires2FA: false };
-  };
+  }, [checkProfileExists, getDisplayName, clearAllSessionData]);
 
-  const signUp = async (email: string, password: string, metadata?: { full_name?: string, academic_level?: string, username?: string }) => {
+  const signUp = useCallback(async (email: string, password: string, metadata?: { full_name?: string, academic_level?: string, username?: string }) => {
     try {
       // Client-side rate limit: 3 attempts per 5 minutes
       const rateCheck = checkRateLimit('signup', 3, 5 * 60 * 1000);
@@ -845,9 +846,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       throw err;
     }
-  };
+  }, []);
 
-  const signInWithGoogle = async (mode?: "signin" | "signup") => {
+  const signInWithGoogle = useCallback(async (mode?: "signin" | "signup") => {
     const desktopBridge = (window as any).alNazirDesktop;
     if (desktopBridge?.startAuth) {
       const authMode: "signin" | "signup" = mode === "signin" ? "signin" : "signup";
@@ -894,7 +895,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (data?.url) {
       window.location.assign(data.url);
     }
-  };
+  }, []);
 
   const signOut = useCallback(async () => {
     if (user) {
@@ -973,45 +974,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ? ((impersonatedUser.user_metadata?.username as string) || null)
     : username;
 
+  const contextValue = useMemo(
+    () => ({
+      user: effectiveUser,
+      session: import.meta.env.DEV && impersonatedUser ? null : session,
+      loading,
+      isAdmin: effectiveIsAdmin,
+      isAdminLoading,
+      adminRole: effectiveAdminRole,
+      isRoot: effectiveIsRoot,
+      displayName: effectiveDisplayName,
+      avatarUrl,
+      academicLevelVerified,
+      username: effectiveUsername,
+      usernameLoaded,
+      updateUsername,
+      // Ban System
+      banStatus,
+      checkBanStatus,
+      updateDisplayName,
+      updateAvatar,
+      refreshAdminStatus,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      signOut,
+      // Session security
+      showSessionWarning,
+      dismissSessionWarning,
+      // Dev-only impersonation
+      impersonatedUser,
+      isImpersonating,
+      impersonateUser,
+      stopImpersonating,
+      // Dev role override
+      devRoleOverride,
+      toggleDevRole,
+    }),
+    [
+      effectiveUser, session, impersonatedUser, loading, effectiveIsAdmin,
+      isAdminLoading, effectiveAdminRole, effectiveIsRoot, effectiveDisplayName,
+      avatarUrl, academicLevelVerified, effectiveUsername, usernameLoaded,
+      updateUsername, banStatus, checkBanStatus, updateDisplayName, updateAvatar,
+      refreshAdminStatus, signIn, signUp, signInWithGoogle, signOut,
+      showSessionWarning, dismissSessionWarning, isImpersonating,
+      impersonateUser, stopImpersonating, devRoleOverride, toggleDevRole,
+    ]
+  );
+
   return (
-    <AuthContext.Provider
-      value={{
-        user: effectiveUser,
-        session: import.meta.env.DEV && impersonatedUser ? null : session,
-        loading,
-        isAdmin: effectiveIsAdmin,
-        isAdminLoading,
-        adminRole: effectiveAdminRole,
-        isRoot: effectiveIsRoot,
-        displayName: effectiveDisplayName,
-        avatarUrl,
-        academicLevelVerified,
-        username: effectiveUsername,
-        usernameLoaded,
-        updateUsername,
-        // Ban System
-        banStatus,
-        checkBanStatus,
-        updateDisplayName,
-        updateAvatar,
-        refreshAdminStatus,
-        signIn,
-        signUp,
-        signInWithGoogle,
-        signOut,
-        // Session security
-        showSessionWarning,
-        dismissSessionWarning,
-        // Dev-only impersonation
-        impersonatedUser,
-        isImpersonating,
-        impersonateUser,
-        stopImpersonating,
-        // Dev role override
-        devRoleOverride,
-        toggleDevRole,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

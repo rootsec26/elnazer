@@ -1,21 +1,12 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import {
-  motion,
-  AnimatePresence,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useMotionValueEvent,
-  type MotionValue,
-} from "framer-motion";
-import Lenis from "lenis";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   BookMarked,
   BookOpen,
   Blocks,
-  ChevronsDown,
+  ChevronsLeft,
+  ChevronsRight,
   GraduationCap,
   Layers,
   School,
@@ -110,9 +101,11 @@ const LevelSkeletonCard = () => (
 );
 
 /* ─────────────────────────────────────────────────────────────
-   Scroll Storytelling — "اختار مستواك"
-   كل مرحلة بتاخد 100vh من السكرول، والانتقالات مربوطة بـ scroll
-   progress (opacity / translateY / scale) — بدون scroll-jacking.
+   Stage Rail — "اختار السنة"
+   شريط مراحل أفقي (pills) فوق + rail كروت scroll-snap تحته.
+   التنقل بسكرول أفقي طبيعي: سحب/تراكباد/عجلة ماوس (بتتحول
+   أفقي جوه الـ rail بس) — من غير scroll-jacking ولا Lenis
+   ولا motion values لكل فريم، فالأداء خفيف على أي جهاز.
    ───────────────────────────────────────────────────────────── */
 
 const STAGE_ICONS = [School, BookMarked, GraduationCap, Blocks, Layers, BookOpen];
@@ -125,58 +118,75 @@ const ICON_BY_ID: Record<string, number> = {
 const iconFor = (level: LevelCardData, index: number) =>
   STAGE_ICONS[ICON_BY_ID[level.id] ?? (4 + index) % STAGE_ICONS.length];
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-
-/**
- * تشكيل مسافة المرحلة (hold → swap):
- * المرحلة بتفضل ثابتة تمامًا أول ~18% من المسافة بين مرحلتين،
- * وبعدين الانتقال بيحصل في نافذة ~50% بـ smoothstep — كده كل مرحلة
- * "تستقر" على الشاشة قبل ما التالية تدخل، والانتقال حاسم وسريع
- * بدل fade بطيء ممتد على السكرول كله.
- */
-const HOLD = 0.18;
-const SWAP = 0.5;
-const shapeDistance = (d: number): number => {
-  const ad = Math.abs(d);
-  if (ad <= HOLD) return 0;
-  if (ad >= HOLD + SWAP) return Math.sign(d);
-  const t = (ad - HOLD) / SWAP;
-  const e = t * t * (3 - 2 * t); // smoothstep
-  return Math.sign(d) * e;
+/* ── حبّة مرحلة في الشريط العلوي — الخلفية النشطة بتتحرك
+      بين الحبات بـ layoutId بلون المرحلة ── */
+const StagePill = ({
+  level,
+  index,
+  palette,
+  active,
+  buttonRef,
+  onClick,
+}: {
+  level: LevelCardData;
+  index: number;
+  palette: StagePalette;
+  active: boolean;
+  buttonRef: (el: HTMLButtonElement | null) => void;
+  onClick: () => void;
+}) => {
+  const { language } = useLanguage();
+  const StageIcon = iconFor(level, index);
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      onClick={onClick}
+      aria-current={active ? "true" : undefined}
+      className={`relative flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-bold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60 sm:text-sm ${
+        active
+          ? "border-transparent text-white"
+          : "border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground"
+      }`}
+    >
+      {active && (
+        <motion.span
+          layoutId="stage-pill-active"
+          className="absolute inset-0 rounded-full"
+          style={{ backgroundColor: palette.hex }}
+          transition={{ type: "spring", stiffness: 420, damping: 34 }}
+        />
+      )}
+      <StageIcon className="relative h-4 w-4 shrink-0" strokeWidth={2.2} />
+      <span className="relative whitespace-nowrap">{level.title[language]}</span>
+    </button>
+  );
 };
 
-/* ── كارت مرحلة واحد: كل الخصائص مربوطة بـ scroll progress ── */
-const ScrollStageCard = ({
-  progress,
-  index,
-  count,
+/* ── كارت مرحلة عريض جوه الـ rail — ثابت (مفيش scroll-driven
+      transforms)، كل الحركة جاية من الـ native scroll-snap ── */
+const StageCard = ({
   level,
+  index,
   language,
   palette,
   unitsLabel,
   onOpen,
   priority,
-  visible,
-  active,
   onSpotlight,
   spotlightId,
 }: {
-  progress: MotionValue<number>;
-  index: number;
-  count: number;
   level: LevelCardData;
+  index: number;
   language: Language;
   palette: StagePalette;
   unitsLabel: string | null;
   onOpen: () => void;
   priority: boolean;
-  visible: boolean;
-  /** المرحلة النشطة حاليًا — بس هي اللي بتاخد كلكات/فوكس */
-  active: boolean;
   /** فتح الـ Spotlight Focus على صورة المرحلة */
   onSpotlight: () => void;
-  /** layoutId مشترك مع صورة الـ spotlight (undefined مع reduced-motion) */
-  spotlightId?: string;
+  /** layoutId مشترك مع صورة الـ spotlight */
+  spotlightId: string;
 }) => {
   const { t } = useLanguage();
   const StageIcon = iconFor(level, index);
@@ -198,7 +208,7 @@ const ScrollStageCard = ({
   );
 
   const handlePointerEnter = (e: React.PointerEvent) => {
-    if (!active || e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse") return;
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
     hoverTimer.current = setTimeout(onSpotlight, 140);
   };
@@ -220,27 +230,6 @@ const ScrollStageCard = ({
       onSpotlight();
     }
   };
-  // d = المسافة بين مرحلة السكرول الحالية والمرحلة دي (0 = في النص بالظبط)
-  const distance = useTransform(progress, (p) => p * (count - 1) - index);
-  const shapedRaw = useTransform(distance, shapeDistance);
-  // spring خفيف على مسافة المرحلة — بيمتص أي رعشة في السكرول
-  // وبيخلي تبديل المراحل buttery بدل ما يلحق السكرول حرفيًا
-  const shaped = useSpring(shapedRaw, {
-    stiffness: 100,
-    damping: 30,
-    mass: 0.5,
-  });
-  // نمط deck/carousel: الكارت بيفضل opaque طول معظم الانتقال
-  // وبينسحب أفقيًا — الـ fade بيحصل بس في آخر 45% عشان ميبانش
-  // كأنه بيختفي mid-transition. الاتجاه: الجديد بيدخل من اليمين
-  // والقديم بيخرج شمال (طبيعي في RTL).
-  const opacity = useTransform(shaped, (d) => {
-    const a = Math.abs(d);
-    return a <= 0.55 ? 1 : Math.max(0, 1 - (a - 0.55) / 0.45);
-  });
-  const x = useTransform(shaped, (d) => d * 90);
-  const y = useTransform(shaped, (d) => d * 12);
-  const scale = useTransform(shaped, (d) => 1 - Math.abs(d) * 0.05);
 
   // الـ gradient mask بيبهت الحافة اللي بتلمس المحتوى عشان الصورة تندمج
   // مع خلفية الكارت بدل الحد القاطع — الاتجاه بيتعكس حسب RTL/LTR
@@ -250,209 +239,96 @@ const ScrollStageCard = ({
       : "linear-gradient(to right, black 55%, transparent 96%)";
 
   return (
-    <motion.div
-      className={`absolute inset-0 flex items-center justify-center p-1 sm:p-2 max-md:p-0 ${visible ? "" : "invisible"} ${active ? "" : "pointer-events-none"}`}
-      style={{ opacity, x, y, scale, willChange: "transform, opacity" }}
-      aria-hidden={!active}
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={level.title[language]}
+      onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+      className="group relative flex h-full w-full flex-col overflow-hidden rounded-[30px] border border-border/60 bg-card shadow-[0_10px_36px_-14px_rgba(16,24,40,0.22)] transition-shadow duration-300 hover:shadow-[0_16px_48px_-14px_rgba(16,24,40,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60 focus-visible:ring-offset-2 dark:border-white/10 dark:shadow-[0_16px_48px_-16px_rgba(0,0,0,0.55)] dark:hover:shadow-[0_20px_56px_-16px_rgba(0,0,0,0.65)] md:flex-row"
     >
-      <div
-        role="button"
-        tabIndex={active ? 0 : -1}
-        aria-label={level.title[language]}
-        onClick={onOpen}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onOpen();
-          }
-        }}
-        className="group relative flex h-full w-full max-w-[940px] flex-col overflow-hidden rounded-[30px] border border-border/60 bg-card shadow-[0_10px_36px_-14px_rgba(16,24,40,0.22)] transition-shadow duration-300 hover:shadow-[0_16px_48px_-14px_rgba(16,24,40,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60 focus-visible:ring-offset-2 dark:border-white/10 dark:shadow-[0_16px_48px_-16px_rgba(0,0,0,0.55)] dark:hover:shadow-[0_20px_56px_-16px_rgba(0,0,0,0.65)] md:h-[clamp(300px,40vh,380px)] md:w-[min(940px,100%)] md:flex-row"
-      >
-        {/* خلفية مميزة لكل مرحلة + شريط الـ accent الجانبي */}
-        <div className={`absolute inset-0 ${palette.cardBg}`} aria-hidden />
-        <div className={`absolute inset-y-0 start-0 w-[5px] ${palette.bar}`} aria-hidden />
+      {/* خلفية مميزة لكل مرحلة + شريط الـ accent الجانبي */}
+      <div className={`absolute inset-0 ${palette.cardBg}`} aria-hidden />
+      <div className={`absolute inset-y-0 start-0 w-[5px] ${palette.bar}`} aria-hidden />
 
-        <div className="relative flex h-full w-full flex-col md:flex-row">
-          {/* الصورة — بعرض ثابت ~40% وارتفاع الكارت بالكامل على الديسكتوب،
-              وفوق على الموبايل. object-position: center top عشان الوش يبان
-              بنفس الـ framing في كل المراحل */}
-          <div
-            role="button"
-            tabIndex={active ? 0 : -1}
-            aria-label={level.title[language]}
-            onPointerEnter={handlePointerEnter}
-            onPointerLeave={handlePointerLeave}
-            onClick={handleImageClick}
-            onKeyDown={handleImageKeyDown}
-            className="relative h-[38%] w-full shrink-0 cursor-zoom-in overflow-hidden md:h-full md:w-[40%] lg:w-[38%]"
-            style={{ maskImage: seamMask, WebkitMaskImage: seamMask }}
-          >
-            {/* layoutId = shared-element transition مع صورة الـ spotlight */}
-            <motion.div layoutId={spotlightId} className="h-full w-full">
-              <LevelImage
-                level={level}
-                priority={priority}
-                objectPosition="center top"
-                sizes="(max-width: 768px) 90vw, 400px"
-              />
-            </motion.div>
+      <div className="relative flex h-full w-full flex-col md:flex-row">
+        {/* الصورة — بعرض ثابت ~40% وارتفاع الكارت بالكامل على الديسكتوب،
+            وفوق على الموبايل. object-position: center top عشان الوش يبان
+            بنفس الـ framing في كل المراحل */}
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={level.title[language]}
+          onPointerEnter={handlePointerEnter}
+          onPointerLeave={handlePointerLeave}
+          onClick={handleImageClick}
+          onKeyDown={handleImageKeyDown}
+          className="relative h-[38%] w-full shrink-0 cursor-zoom-in overflow-hidden md:h-full md:w-[40%] lg:w-[38%]"
+          style={{ maskImage: seamMask, WebkitMaskImage: seamMask }}
+        >
+          {/* layoutId = shared-element transition مع صورة الـ spotlight */}
+          <motion.div layoutId={spotlightId} className="h-full w-full">
+            <LevelImage
+              level={level}
+              priority={priority}
+              objectPosition="center top"
+              sizes="(max-width: 768px) 90vw, 400px"
+            />
+          </motion.div>
+        </div>
+
+        {/* المحتوى */}
+        <div className="flex flex-1 flex-col justify-center gap-2.5 p-5 md:gap-4 md:p-8 lg:p-9">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex max-w-full items-center gap-1.5 truncate rounded-full border px-3 py-1 text-[11px] font-bold sm:text-xs ${palette.chip}`}
+            >
+              <StageIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+              <span className="truncate">{level.gradesLabel[language]}</span>
+            </span>
           </div>
-
-          {/* المحتوى */}
-          <div className="flex flex-1 flex-col justify-center gap-2.5 p-5 md:gap-4 md:p-8 lg:p-9">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex max-w-full items-center gap-1.5 truncate rounded-full border px-3 py-1 text-[11px] font-bold sm:text-xs ${palette.chip}`}
-              >
-                <StageIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
-                <span className="truncate">{level.gradesLabel[language]}</span>
-              </span>
-            </div>
-            <h3 className="text-[clamp(1.35rem,2.4vw,2.25rem)] font-black leading-tight text-foreground">
-              {level.title[language]}
-            </h3>
-            <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              {level.description[language]}
-            </p>
-            <div className="flex min-h-5 items-center gap-1.5 text-[11px] font-semibold text-muted-foreground sm:text-xs">
-              {unitsLabel ? (
-                <>
-                  <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" />
-                  <span>{unitsLabel}</span>
-                </>
-              ) : null}
-            </div>
-            <div className="pt-1.5">
-              <button
-                type="button"
-                tabIndex={active ? 0 : -1}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpen();
-                }}
-                onKeyDown={(e) => e.stopPropagation()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.45)] transition-all duration-300 hover:bg-[#1D4ED8] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60 focus-visible:ring-offset-2 sm:text-sm md:w-auto"
-              >
-                <span>{t("home.accessMaterials")}</span>
-                <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
-              </button>
-            </div>
+          <h3 className="text-[clamp(1.35rem,2.4vw,2.25rem)] font-black leading-tight text-foreground">
+            {level.title[language]}
+          </h3>
+          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            {level.description[language]}
+          </p>
+          <div className="flex min-h-5 items-center gap-1.5 text-[11px] font-semibold text-muted-foreground sm:text-xs">
+            {unitsLabel ? (
+              <>
+                <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" />
+                <span>{unitsLabel}</span>
+              </>
+            ) : null}
+          </div>
+          <div className="pt-1.5">
+            <button
+              type="button"
+              tabIndex={0}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpen();
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.45)] transition-all duration-300 hover:bg-[#1D4ED8] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60 focus-visible:ring-offset-2 sm:text-sm md:w-auto"
+            >
+              <span>{t("home.accessMaterials")}</span>
+              <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
+            </button>
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
-/* ── بلوك معلومات المرحلة (رقم + عنوان + وصف) مع crossfade ── */
-const ScrollInfoBlock = ({
-  progress,
-  index,
-  count,
-  level,
-  language,
-  palette,
-  isActive,
-}: {
-  progress: MotionValue<number>;
-  index: number;
-  count: number;
-  level: LevelCardData;
-  language: Language;
-  palette: StagePalette;
-  isActive: boolean;
-}) => {
-  const distance = useTransform(progress, (p) => p * (count - 1) - index);
-  const shapedRaw = useTransform(distance, shapeDistance);
-  const shaped = useSpring(shapedRaw, {
-    stiffness: 100,
-    damping: 30,
-    mass: 0.5,
-  });
-  // نفس منطق الكارت: النص يفضل واضح طول الانتقال تقريبًا
-  // والـ fade في الآخر — مع drift رأسي خفيف جدًا
-  const opacity = useTransform(shaped, (d) => {
-    const a = Math.abs(d);
-    return a <= 0.55 ? 1 : Math.max(0, 1 - (a - 0.55) / 0.45);
-  });
-  const y = useTransform(shaped, (d) => d * 22);
-  // scale خفيف على الرقم الكبير بس — crossfade أنعم من غير ما يهز العنوان
-  const numScale = useTransform(shaped, (d) => 1 - Math.min(Math.abs(d), 1) * 0.05);
-
-  return (
-    <motion.div
-      className="absolute inset-0 flex flex-col justify-center"
-      style={{ opacity, y, willChange: "transform, opacity" }}
-      aria-hidden={!isActive}
-    >
-      <motion.div
-        className="font-black leading-none tabular-nums"
-        style={{
-          scale: numScale,
-          color: palette.hex,
-          fontSize: "clamp(56px, 9vw, 144px)",
-          textShadow: `0 8px 40px ${palette.hex}33`,
-        }}
-        aria-hidden
-      >
-        {String(index + 1).padStart(2, "0")}
-      </motion.div>
-      <h3 className="mt-1 text-xl font-black leading-tight text-foreground md:text-3xl lg:text-[2.5rem]">
-        {level.title[language]}
-      </h3>
-      <p className="mt-2 hidden max-w-md text-sm leading-relaxed text-muted-foreground md:block lg:text-base">
-        {level.description[language]}
-      </p>
-    </motion.div>
-  );
-};
-
-/* ── شريط تقدم من N قطع — كل قطعة button بينقل للمرحلة ── */
-const ProgressSegment = ({
-  progress,
-  index,
-  count,
-  palette,
-  label,
-  active,
-  onClick,
-}: {
-  progress: MotionValue<number>;
-  index: number;
-  count: number;
-  palette: StagePalette;
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) => {
-  // تعبئة تراكمية: القطعة i بتتملى لما مرحلة السكرول توصل i
-  const fill = useTransform(progress, (p) =>
-    clamp01(p * (count - 1) - index + 1)
-  );
-  const width = useTransform(fill, (v) => `${v * 100}%`);
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      aria-current={active ? "step" : undefined}
-      className="group flex-1 cursor-pointer rounded-full p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60 focus-visible:ring-offset-2"
-    >
-      <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-muted">
-        <motion.span
-          style={{ width, willChange: "width" }}
-          className={`absolute inset-y-0 start-0 rounded-full ${palette.bar} transition-opacity ${
-            active ? "opacity-100" : "opacity-60 group-hover:opacity-100"
-          }`}
-        />
-      </span>
-    </button>
-  );
-};
-
-/* ── قسم السكرول الكامل ── */
-const LevelsScrollStory = ({
+/* ── الـ rail الكامل: pills + كروت scroll-snap ── */
+const LevelsStageRail = ({
   levelCards,
   getUnitsLabel,
   onSystemClick,
@@ -461,205 +337,186 @@ const LevelsScrollStory = ({
   getUnitsLabel: (systemId: SystemId) => string | null;
   onSystemClick: (systemId: SystemId) => void;
 }) => {
-  const { language, t } = useLanguage();
+  const { language, t, dir } = useLanguage();
   const reduceMotion = useReducedMotion();
-  const trackRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const count = levelCards.length;
-
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ["start start", "end end"],
-  });
-
-  // Lenis — smooth scroll خفيف (~3KB). بيشتغل على window scroll
-  // فـ useScroll/framer-motion بيفضل متزامن تلقائيًا (نفس scrollY).
-  // المكوّن ده بيترندر بس لما !reduceMotion — فالـ smoothing
-  // مش بيفعّل أصلًا مع prefers-reduced-motion.
-  const lenisRef = useRef<Lenis | null>(null);
-  useEffect(() => {
-    const lenis = new Lenis({
-      lerp: 0.09, // سلاسة بين 0.08–0.1 حسب ذوقك
-      smoothWheel: true,
-      syncTouch: false, // touch يفضل native momentum — ميتكسرش على الموبايل
-      wheelMultiplier: 1,
-    });
-    lenisRef.current = lenis;
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, []);
-
-  // preload صورة المرحلة التانية — عشان الـ crossfade ما يقطعش
-  useEffect(() => {
-    const next = levelCards[1]?.image;
-    if (!next) return;
-    const img = new Image();
-    img.decoding = "async";
-    img.src = next;
-  }, [levelCards]);
-
-  // ملاحظة: مفيش position:sticky لأن Layout_root عليه overflow-hidden
-  // فبيكسر الـ sticky — بدلها بنثبّت البانل بـ translateY مربوط بنفس
-  // scrollYProgress (نفس سلوك الـ sticky بالظبط).
-  const [scrollable, setScrollable] = useState(0);
-  useEffect(() => {
-    const measure = () => {
-      const track = trackRef.current;
-      const panel = panelRef.current;
-      if (!track || !panel) return;
-      setScrollable(Math.max(0, track.offsetHeight - panel.offsetHeight));
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [count]);
-
-  const panelY = useTransform(scrollYProgress, (p) => p * scrollable);
-
-  // تلميح السكرول: يظهر في البداية ويختفي بـ fade ناعم أول ما المستخدم يتحرك
-  const hintOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0]);
-  const hintY = useTransform(scrollYProgress, [0, 0.12], [0, -10]);
-
-  // المرحلة النشطة (أقرب عدد صحيح) — بتتحكم في الـ visibility/accessibility بس
   const [activeIndex, setActiveIndex] = useState(0);
   // Spotlight Focus — مرحلة واحدة مفتوحة في كل لحظة
   const [spotlight, setSpotlight] = useState<{
     level: LevelCardData;
     index: number;
   } | null>(null);
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const next = Math.min(count - 1, Math.max(0, Math.round(v * (count - 1))));
-    setActiveIndex((prev) => (prev === next ? prev : next));
-  });
+
+  // المرحلة النشطة = الكارت الأقرب لمركز الـ rail.
+  // scroll listener واحد + rAF throttle — مفيش motion values.
+  useEffect(() => {
+    const el = railRef.current;
+    if (!el) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const center = el.getBoundingClientRect().left + el.clientWidth / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      el.querySelectorAll<HTMLElement>("[data-stage-index]").forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        const d = Math.abs(rect.left + rect.width / 2 - center);
+        if (d < bestDist) {
+          bestDist = d;
+          best = Number(node.dataset.stageIndex);
+        }
+      });
+      setActiveIndex((prev) => (prev === best ? prev : best));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      ro.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [count]);
+
+  // تحويل عجلة الماوس الرأسية لحركة أفقية جوه الـ rail بس.
+  // عند أول/آخر مرحلة بنسيب الصفحة تسكرول عادي (مفيش scroll-jacking).
+  useEffect(() => {
+    const el = railRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 4) return;
+      // RTL: scrollLeft سالب (0 = البداية، -max = النهاية) — العكس في LTR
+      const rtl = getComputedStyle(el).direction === "rtl";
+      const lo = rtl ? -max : 0;
+      const hi = rtl ? 0 : max;
+      const target = Math.min(hi, Math.max(lo, el.scrollLeft + e.deltaY * (rtl ? -1 : 1)));
+      if (target === el.scrollLeft) return; // عند الحد — سيب الصفحة تسكرول
+      e.preventDefault();
+      el.scrollLeft = target;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  // المشوار على حبّة الـ pill النشطة عشان تفضل ظاهرة في الشريط
+  useEffect(() => {
+    pillRefs.current[activeIndex]?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  }, [activeIndex, reduceMotion]);
 
   const scrollToStage = (index: number) => {
-    const el = trackRef.current;
-    if (!el || count <= 1) return;
-    const stickyHeight =
-      (el.firstElementChild as HTMLElement | null)?.offsetHeight ??
-      window.innerHeight;
-    const scrollable = Math.max(0, el.offsetHeight - stickyHeight);
-    const top =
-      el.getBoundingClientRect().top +
-      window.scrollY +
-      (index / (count - 1)) * scrollable;
-    const lenis = lenisRef.current;
-    if (lenis) {
-      lenis.scrollTo(top, {
-        duration: 1.2,
-        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      });
-    } else {
-      window.scrollTo({
-        top,
+    railRef.current
+      ?.querySelector<HTMLElement>(`[data-stage-index="${index}"]`)
+      ?.scrollIntoView({
         behavior: reduceMotion ? "auto" : "smooth",
+        inline: "center",
+        block: "nearest",
       });
-    }
+  };
+
+  // أسهم الكيبورد على الـ rail — الاتجاه بيتعكس حسب RTL/LTR
+  const handleRailKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const forwardKey = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+    const delta = e.key === forwardKey ? 1 : -1;
+    const next = Math.min(count - 1, Math.max(0, activeIndex + delta));
+    if (next === activeIndex) return;
+    e.preventDefault();
+    scrollToStage(next);
   };
 
   return (
-    <div
-      ref={trackRef}
-      className="relative"
-      style={{ height: `${count * 100}vh` }}
-    >
-      {/* البانل مثبّت داخل التراك: absolute + translateY مربوط بالسكرول
-          (بديل sticky لأن الـ Layout_root عليه overflow-hidden) */}
-      <motion.div
-        ref={panelRef}
-        style={{ y: panelY, willChange: "transform" }}
-        className="absolute inset-x-0 top-0 h-screen overflow-hidden supports-[height:100dvh]:h-[100dvh]"
-      >
-        <div className="mx-auto flex h-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6 md:flex-row md:items-stretch md:gap-8 md:px-6 lg:gap-10 lg:px-8">
-          {/* ── Info Panel (الجانب الأيمن في RTL) — على الموبايل display:contents
-              عشان نرتّب: عنوان → رقم/اسم → كارت → progress ── */}
-          <div className="flex w-full flex-col gap-3 max-md:contents md:h-auto md:w-[32%] md:shrink-0 md:max-w-[330px] md:justify-center md:gap-6 lg:w-[34%] lg:max-w-md xl:w-[30%]">
-            <p className="shrink-0 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground max-md:order-1">
-              {t("home.pickYear")}
-            </p>
-
-            {/* البلوكات المتراكبة */}
-            <div className="relative h-[clamp(170px,26vh,230px)] max-md:order-2 max-md:h-[96px]">
-              {levelCards.map((level, index) => (
-                <ScrollInfoBlock
-                  key={level.id}
-                  progress={scrollYProgress}
-                  index={index}
-                  count={count}
-                  level={level}
-                  language={language}
-                  palette={paletteFor(level, index)}
-                  isActive={index === activeIndex}
-                />
-              ))}
-            </div>
-
-            {/* Progress segments + تلميح السكرول */}
-            <div className="shrink-0 pb-1 max-md:order-4">
-              <div className="flex items-center gap-2" role="group" aria-label={t("home.pickYear")}>
-                {levelCards.map((level, index) => (
-                  <ProgressSegment
-                    key={level.id}
-                    progress={scrollYProgress}
-                    index={index}
-                    count={count}
-                    palette={paletteFor(level, index)}
-                    label={`${index + 1}. ${level.title[language]}`}
-                    active={index === activeIndex}
-                    onClick={() => scrollToStage(index)}
-                  />
-                ))}
-              </div>
-              <motion.p
-                style={{ opacity: hintOpacity, y: hintY }}
-                className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-muted-foreground/80 lg:justify-start"
-              >
-                <ChevronsDown className="h-3.5 w-3.5 animate-bounce" />
-                {t("home.scrollHint")}
-              </motion.p>
-            </div>
-          </div>
-
-          {/* ── Card Stage (الجانب الشمال) — على الموبايل: مربع aspect 4/3
-              متمركز، والكارت جواه ياخد كل المساحة ── */}
-          <div className="relative max-md:order-3 max-md:mx-auto max-md:aspect-[4/3] max-md:w-full max-md:max-w-[560px] md:min-h-0 md:flex-1">
-            {levelCards.map((level, index) => {
-              // الكارت ظاهر فعليًا لما يكون هو النشط أو أقرب جار ليه
-              // (الجار بيبقى نص ظاهر أثناء الانتقال)
-              const visible = Math.abs(index - activeIndex) <= 1;
-              return (
-                <ScrollStageCard
-                  key={level.id}
-                  progress={scrollYProgress}
-                  index={index}
-                  count={count}
-                  level={level}
-                  language={language}
-                  palette={paletteFor(level, index)}
-                  unitsLabel={getUnitsLabel(level.id)}
-                  onOpen={() => onSystemClick(level.id)}
-                  priority={index === 0}
-                  visible={visible}
-                  active={index === activeIndex}
-                  onSpotlight={() => setSpotlight({ level, index })}
-                  spotlightId={
-                    reduceMotion ? undefined : `stage-spotlight-${level.id}`
-                  }
-                />
-              );
-            })}
-          </div>
+    <div className="flex flex-col gap-5 md:gap-7">
+      {/* eyebrow + عداد المراحل + شريط الحبات */}
+      <div className="flex flex-col gap-3.5">
+        <div className="flex items-end justify-between gap-4">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
+            {t("home.pickYear")}
+          </p>
+          <p
+            className="text-xs font-black tabular-nums text-muted-foreground/70"
+            aria-hidden
+          >
+            {String(activeIndex + 1).padStart(2, "0")}
+            <span className="mx-1 text-muted-foreground/40">/</span>
+            {String(count).padStart(2, "0")}
+          </p>
         </div>
-      </motion.div>
+        <div
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0"
+          role="group"
+          aria-label={t("home.pickYear")}
+        >
+          {levelCards.map((level, index) => (
+            <StagePill
+              key={level.id}
+              level={level}
+              index={index}
+              palette={paletteFor(level, index)}
+              active={index === activeIndex}
+              buttonRef={(el) => {
+                pillRefs.current[index] = el;
+              }}
+              onClick={() => scrollToStage(index)}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* الـ rail — الكروت الجانبية بتبان كنظرة مسبقة (peek) */}
+      <div
+        ref={railRef}
+        onKeyDown={handleRailKeyDown}
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-2"
+        role="region"
+        aria-label={t("home.pickYear")}
+      >
+        {levelCards.map((level, index) => {
+          const isActive = index === activeIndex;
+          return (
+            <div
+              key={level.id}
+              data-stage-index={index}
+              className={`h-[430px] w-[86%] shrink-0 snap-center transition-all duration-300 sm:h-[400px] sm:w-[80%] md:h-[clamp(300px,40vh,380px)] md:w-[min(880px,88%)] lg:w-[min(920px,86%)] ${
+                isActive ? "" : "scale-[0.98] opacity-55"
+              }`}
+            >
+              <StageCard
+                level={level}
+                index={index}
+                language={language}
+                palette={paletteFor(level, index)}
+                unitsLabel={getUnitsLabel(level.id)}
+                onOpen={() => onSystemClick(level.id)}
+                priority={index <= 1}
+                onSpotlight={() => setSpotlight({ level, index })}
+                spotlightId={`stage-spotlight-${level.id}`}
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* تلميح السكرول الأفقي — الاتجاه بيتعكس حسب RTL/LTR */}
+      <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-muted-foreground/80 lg:justify-start">
+        {dir === "rtl" ? (
+          <ChevronsLeft className="h-3.5 w-3.5 animate-pulse" />
+        ) : (
+          <ChevronsRight className="h-3.5 w-3.5 animate-pulse" />
+        )}
+        {t("home.scrollHint")}
+      </p>
 
       {/* Spotlight Focus — Portal (z-120) فوق كل حاجة بما فيها السايدبار */}
       <AnimatePresence>
@@ -854,18 +711,18 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
       : `${count} ${count === 1 ? "unit" : "units"}`;
   };
 
-  // الـ scroll story محتاج مرحلتين على الأقل؛ غير كده fallback عادي
-  const useScrollStory = !reduceMotion && levelCards.length >= 2;
+  // الـ rail محتاج مرحلتين على الأقل؛ غير كده fallback عادي
+  const useStageRail = !reduceMotion && levelCards.length >= 2;
 
   return (
-    <section className="relative py-12 md:py-24">
+    <section className="relative py-12 md:py-20">
       {/* خلفية ضبابية ناعمة */}
       <div className="pointer-events-none absolute inset-x-0 top-1/3 -z-10 flex justify-center">
         <div className="h-72 w-full max-w-5xl rounded-full bg-gradient-to-r from-blue-200/40 via-indigo-100/50 to-sky-200/40 blur-3xl dark:from-blue-500/10 dark:via-blue-500/5 dark:to-blue-500/10" />
       </div>
 
       {/* العنوان */}
-      <div className="mb-10 text-center md:mb-14">
+      <div className="mb-10 text-center md:mb-12">
         <h2 className="text-3xl font-black leading-tight text-foreground sm:text-4xl lg:text-[44px]">
           {t("home.chooseLevel")}{" "}
           <span className="text-primary">{t("home.chooseLevelHighlight")}</span>
@@ -880,7 +737,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3 }}
       >
-        {levelsLoading || !useScrollStory ? (
+        {levelsLoading || !useStageRail ? (
           <LevelsGridLegacy
             levelCards={levelCards}
             levelsLoading={levelsLoading}
@@ -888,7 +745,7 @@ export const ChooseLevelSection = ({ onSelect, onNavigate }: ChooseLevelSectionP
             onSystemClick={handleSystemClick}
           />
         ) : (
-          <LevelsScrollStory
+          <LevelsStageRail
             levelCards={levelCards}
             getUnitsLabel={getUnitsLabel}
             onSystemClick={handleSystemClick}

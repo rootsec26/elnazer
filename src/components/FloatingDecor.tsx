@@ -6,18 +6,18 @@ interface FloatingDecorProps {
   particleSpeed?: number;
 }
 
-const MOOD_COLORS: Record<StudyMood, { shapes: string[]; orbs: string[] }> = {
+const MOOD_COLORS: Record<StudyMood, { shapes: string[]; orbs: [string, string, string] }> = {
   focus: {
     shapes: ["text-indigo-400/10 dark:text-indigo-300/10", "text-indigo-400/8 dark:text-indigo-300/8", "text-violet-400/8 dark:text-violet-300/8", "text-indigo-300/6 dark:text-indigo-300/6", "text-violet-300/6 dark:text-violet-300/6"],
-    orbs: ["bg-indigo-500/[0.04]", "bg-violet-500/[0.03]", "bg-indigo-400/[0.02]"],
+    orbs: ["rgba(99,102,241,0.05)", "rgba(139,92,246,0.04)", "rgba(129,140,248,0.03)"],
   },
   relax: {
     shapes: ["text-blue-400/10 dark:text-blue-300/10", "text-cyan-400/8 dark:text-cyan-300/8", "text-blue-300/8 dark:text-blue-300/8", "text-cyan-300/6 dark:text-cyan-300/6", "text-sky-400/6 dark:text-sky-300/6"],
-    orbs: ["bg-blue-500/[0.04]", "bg-cyan-500/[0.03]", "bg-sky-400/[0.02]"],
+    orbs: ["rgba(59,130,246,0.05)", "rgba(6,182,212,0.04)", "rgba(56,189,248,0.03)"],
   },
   achievement: {
     shapes: ["text-amber-400/12 dark:text-amber-300/12", "text-orange-400/10 dark:text-orange-300/10", "text-amber-300/10 dark:text-amber-300/10", "text-orange-300/8 dark:text-orange-300/8", "text-yellow-400/8 dark:text-yellow-300/8"],
-    orbs: ["bg-amber-500/[0.05]", "bg-orange-500/[0.04]", "bg-yellow-400/[0.03]"],
+    orbs: ["rgba(245,158,11,0.06)", "rgba(249,115,22,0.05)", "rgba(250,204,21,0.04)"],
   },
 };
 
@@ -89,6 +89,7 @@ export function FloatingDecor({ mood = "focus", particleSpeed = 1 }: FloatingDec
             top: shape.startY,
             width: shape.size,
             height: shape.size,
+            willChange: "transform",
           }}
           animate={{
             x: shape.x,
@@ -114,22 +115,38 @@ export function FloatingDecor({ mood = "focus", particleSpeed = 1 }: FloatingDec
         </motion.div>
       ))}
 
-      {/* Mood-reactive gradient orbs */}
+      {/* Mood-reactive gradient orbs — radial-gradient instead of filter:blur()
+          so they don't create huge GPU blur layers on every page */}
       <motion.div
-        className={`absolute w-[500px] h-[500px] rounded-full ${colors.orbs[0]} blur-[100px]`}
-        style={{ left: "10%", top: "20%" }}
+        className="absolute w-[500px] h-[500px] rounded-full"
+        style={{
+          left: "10%",
+          top: "20%",
+          background: `radial-gradient(circle, ${colors.orbs[0]} 0%, transparent 70%)`,
+          willChange: "transform",
+        }}
         animate={{ x: [0, 80, 0], y: [0, -60, 0] }}
         transition={{ duration: 35 * speedMultiplier, repeat: Infinity, ease: "linear" }}
       />
       <motion.div
-        className={`absolute w-[400px] h-[400px] rounded-full ${colors.orbs[1]} blur-[80px]`}
-        style={{ right: "10%", top: "60%" }}
+        className="absolute w-[400px] h-[400px] rounded-full"
+        style={{
+          right: "10%",
+          top: "60%",
+          background: `radial-gradient(circle, ${colors.orbs[1]} 0%, transparent 70%)`,
+          willChange: "transform",
+        }}
         animate={{ x: [0, -70, 0], y: [0, 50, 0] }}
         transition={{ duration: 30 * speedMultiplier, repeat: Infinity, ease: "linear" }}
       />
       <motion.div
-        className={`absolute w-[350px] h-[350px] rounded-full ${colors.orbs[2]} blur-[90px]`}
-        style={{ left: "40%", bottom: "10%" }}
+        className="absolute w-[350px] h-[350px] rounded-full"
+        style={{
+          left: "40%",
+          bottom: "10%",
+          background: `radial-gradient(circle, ${colors.orbs[2]} 0%, transparent 70%)`,
+          willChange: "transform",
+        }}
         animate={{ x: [0, 60, 0], y: [0, -40, 0] }}
         transition={{ duration: 28 * speedMultiplier, repeat: Infinity, ease: "linear" }}
       />
