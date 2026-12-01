@@ -16,6 +16,7 @@ import {
   Paperclip,
   Pin,
   PinOff,
+  Search,
   Send,
   Shield,
   Smile,
@@ -100,7 +101,7 @@ function MessageStatus({ status }: { status: CommunityMessage["status"] }) {
 
 export default function CommunityChatPage() {
   const navigate = useNavigate();
-  const { user, username } = useAuth();
+  const { user } = useAuth();
   const { language, t, dir } = useLanguage();
   const { levelOptions } = useAcademicSystems();
 
@@ -123,6 +124,7 @@ export default function CommunityChatPage() {
   const [membersOpen, setMembersOpen] = useState(false);
   const [members, setMembers] = useState<CommunityMemberRow[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
+  const [memberSearch, setMemberSearch] = useState("");
   const [reportTarget, setReportTarget] = useState<{ userId: string; name: string; messageId?: string | null } | null>(null);
   const [reportReason, setReportReason] = useState("spam");
   const [reportDetails, setReportDetails] = useState("");
@@ -610,6 +612,15 @@ export default function CommunityChatPage() {
   }, [groupId, reportBusy, reportDetails, reportReason, reportTarget]);
 
   const groupTitle = activeEntry ? entryName(activeEntry) : communityGroupName(group, language);
+  const filteredMembers = useMemo(() => {
+    const q = memberSearch.trim().toLowerCase();
+    if (!q) return members;
+    return members.filter(
+      (m) =>
+        (m.display_name || "").toLowerCase().includes(q) ||
+        (m.username || "").toLowerCase().includes(q)
+    );
+  }, [members, memberSearch]);
   const groupDesc = useMemo(() => {
     if (!activeEntry) return communityGroupDescription(group, language);
     if (activeEntry.group.kind === "batch" && activeEntry.group.batch_key) {
@@ -865,7 +876,7 @@ export default function CommunityChatPage() {
     <div className="mx-auto flex h-[calc(100vh-8rem)] min-h-[560px] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] border border-sky-100/70 bg-[#F5F8FF]/80 shadow-[0_20px_60px_rgba(37,99,235,0.10)] backdrop-blur dark:border-white/10 dark:bg-[#0B1530]/80 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
       {/* Group switcher tabs */}
       {entries.length > 1 && (
-        <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-sky-100/80 bg-white/50 px-3 py-2.5 backdrop-blur dark:border-white/10 dark:bg-[#0B1530]/50">
+        <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-sky-100/80 bg-gradient-to-b from-white/70 to-white/30 px-3 py-2.5 backdrop-blur dark:border-white/10 dark:from-[#0B1530]/70 dark:to-[#0B1530]/30">
           {entries.map((e) => {
             const active = e.group.slug === activeEntry.group.slug;
             return (
@@ -873,14 +884,32 @@ export default function CommunityChatPage() {
                 key={e.group.id}
                 type="button"
                 onClick={() => setSelectedSlug(e.group.slug)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-2xl border px-4 py-2 text-xs font-bold transition ${
+                className={`group/tab flex shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-bold transition-all duration-200 ${
                   active
-                    ? "border-sky-400 bg-sky-500/15 text-sky-700 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-200"
-                    : "border-slate-200 bg-white/70 text-slate-500 hover:border-sky-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
+                    ? "border-sky-400/60 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/30"
+                    : "border-slate-200/80 bg-white/80 text-slate-500 hover:-translate-y-px hover:border-sky-300 hover:text-sky-700 hover:shadow-md dark:border-white/10 dark:bg-white/5 dark:text-slate-400 dark:hover:border-sky-400/40 dark:hover:text-sky-200"
                 }`}
               >
-                {entryName(e)}
-                {e.status === "pending" && <Clock className="h-3.5 w-3.5" />}
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-lg text-[10px] font-black ${
+                    active
+                      ? "bg-white/20 text-white"
+                      : "bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300"
+                  }`}
+                >
+                  {e.group.avatar_url ? (
+                    <img src={e.group.avatar_url} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    entryName(e).slice(0, 1)
+                  )}
+                </span>
+                <span className="max-w-[140px] truncate">{entryName(e)}</span>
+                {e.group.kind === "batch" && (
+                  <span className={`rounded-full px-1.5 py-px text-[9px] font-black uppercase tracking-wide ${active ? "bg-white/25 text-white" : "bg-violet-500/15 text-violet-500 dark:text-violet-300"}`}>
+                    {language === "ar" ? "دفعة" : "B"}
+                  </span>
+                )}
+                {e.status === "pending" && <Clock className={`h-3.5 w-3.5 ${active ? "text-white/80" : "text-amber-500"}`} />}
               </button>
             );
           })}
@@ -897,28 +926,35 @@ export default function CommunityChatPage() {
         >
           <ArrowRight className={`h-5 w-5 ${dir === "rtl" ? "" : "rotate-180"}`} />
         </button>
-        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-2xl bg-sky-100 ring-2 ring-sky-200/70 dark:bg-sky-500/15 dark:ring-sky-400/30">
-          {group.avatar_url ? (
-            <img src={group.avatar_url} alt={groupTitle} className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-lg font-black text-sky-600 dark:text-sky-300">
-              {groupTitle.slice(0, 1)}
-            </div>
+        <div className="relative shrink-0">
+          <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-sky-400 via-sky-500 to-blue-600 text-lg font-black text-white shadow-lg shadow-sky-500/30 ring-2 ring-sky-200/80 dark:ring-sky-400/30">
+            {group.avatar_url ? (
+              <img src={group.avatar_url} alt={groupTitle} className="h-full w-full object-cover" />
+            ) : (
+              groupTitle.slice(0, 1)
+            )}
+          </div>
+          {group.is_verified && (
+            <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#0B1530] ring-2 ring-white dark:ring-[#0B1530]">
+              <VerifiedBadge className="h-3 w-3" />
+            </span>
           )}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h1 className="truncate text-base font-extrabold text-slate-900 dark:text-white">{groupTitle}</h1>
-            {group.is_verified && <VerifiedBadge className="h-4 w-4" />}
             {group.announcement_mode && (
-              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">
+              <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">
+                <Megaphone className="h-3 w-3" />
                 {t("community.announcementMode")}
               </span>
             )}
           </div>
           <p className="truncate text-xs text-slate-500 dark:text-slate-400">
             {groupDesc}
-            {" · "}
+          </p>
+          <p className="mt-0.5 flex items-center gap-1 text-[11px] font-bold text-slate-400">
+            <Users className="h-3 w-3" />
             {group.member_count} {t("community.members")}
           </p>
         </div>
@@ -1246,25 +1282,55 @@ export default function CommunityChatPage() {
 
       {/* Members / admin modal */}
       {membersOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={() => setMembersOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" onClick={() => setMembersOpen(false)}>
           <div
-            className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-[24px] border border-sky-100 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0B1530]"
+            className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0B1530]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/10">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
-                <Users className="h-4 w-4 text-sky-500" />
-                {t("community.members")}
-                <span className="text-xs font-bold text-slate-400">({members.length})</span>
-              </h2>
-              <button type="button" onClick={() => setMembersOpen(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={t("common.close")}>
-                <X className="h-4 w-4" />
-              </button>
+            {/* Header */}
+            <div className="relative shrink-0 border-b border-slate-100 px-5 pb-4 pt-5 dark:border-white/10">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-sky-500/[0.07] to-transparent dark:from-sky-400/[0.08]" />
+              <div className="relative flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/30">
+                    <Users className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                      {t("community.members")}
+                    </h2>
+                    <p className="text-[11px] font-bold text-slate-400">
+                      {members.length} {language === "ar" ? "عضو" : members.length === 1 ? "member" : "members"}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMembersOpen(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-white/10 dark:hover:text-slate-200"
+                  aria-label={t("common.close")}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Search */}
+              <div className="relative mt-4">
+                <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={memberSearch}
+                  onChange={(e) => setMemberSearch(e.target.value)}
+                  placeholder={language === "ar" ? "دوّر على عضو بالاسم أو الـ @username" : "Search by name or @username"}
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 ps-9 pe-3 text-sm font-semibold text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-sky-300 focus:bg-white focus:ring-2 focus:ring-sky-200/60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:focus:border-sky-400/50"
+                />
+              </div>
             </div>
 
+            {/* Announcement toggle (admins) */}
             {isAdminMember && (
-              <div className="border-b border-slate-100 px-4 py-3 dark:border-white/10">
-                <label className="flex items-center justify-between gap-3 text-xs font-bold text-slate-600 dark:text-slate-300">
+              <div className="shrink-0 border-b border-slate-100 px-5 py-3 dark:border-white/10">
+                <label className="flex items-center justify-between gap-3 rounded-2xl bg-amber-50/80 px-3.5 py-2.5 text-xs font-bold text-slate-600 dark:bg-amber-500/[0.08] dark:text-slate-300">
                   <span className="flex items-center gap-2">
                     <Megaphone className="h-4 w-4 text-amber-500" />
                     {t("community.announcementMode")}
@@ -1275,7 +1341,7 @@ export default function CommunityChatPage() {
                     aria-checked={!!group.announcement_mode}
                     disabled={announcementSaving}
                     onClick={() => handleAnnouncementToggle(!group.announcement_mode)}
-                    className={`relative h-6 w-11 rounded-full transition ${group.announcement_mode ? "bg-amber-500" : "bg-slate-300 dark:bg-slate-600"}`}
+                    className={`relative h-6 w-11 shrink-0 rounded-full transition ${group.announcement_mode ? "bg-amber-500" : "bg-slate-300 dark:bg-slate-600"}`}
                   >
                     <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${group.announcement_mode ? (dir === "rtl" ? "left-0.5" : "right-0.5") : dir === "rtl" ? "right-0.5" : "left-0.5"}`} />
                   </button>
@@ -1283,49 +1349,83 @@ export default function CommunityChatPage() {
               </div>
             )}
 
-            <div className="max-h-[55vh] overflow-y-auto p-2">
+            {/* List */}
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
               {membersLoading ? (
-                <div className="flex items-center justify-center py-10">
-                  <Loader2 className="h-6 w-6 animate-spin text-sky-400" />
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="h-7 w-7 animate-spin text-sky-400" />
                 </div>
-              ) : members.length === 0 ? (
-                <p className="py-10 text-center text-sm text-slate-400">{t("community.noMembers")}</p>
+              ) : filteredMembers.length === 0 ? (
+                <div className="flex flex-col items-center gap-2 py-12 text-center">
+                  <Users className="h-8 w-8 text-slate-300 dark:text-slate-600" />
+                  <p className="text-sm text-slate-400">{memberSearch ? (language === "ar" ? "مفيش نتايج" : "No results") : t("community.noMembers")}</p>
+                </div>
               ) : (
-                members.map((member) => {
-                  const role: CommunityRole = member.role;
-                  const isSelf = member.user_id === user?.id;
-                  return (
-                    <div key={member.user_id} className="rounded-2xl px-3 py-2.5 hover:bg-sky-50/60 dark:hover:bg-white/5">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-sm font-black text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
-                          {member.avatar_url ? (
-                            <img src={member.avatar_url} alt="" className="h-full w-full object-cover" />
-                          ) : (
-                            (member.username || member.display_name || "?").slice(0, 1).toUpperCase()
-                          )}
+                <div className="space-y-1">
+                  {filteredMembers.map((member) => {
+                    const role: CommunityRole = member.role;
+                    const isSelf = member.user_id === user?.id;
+                    const isStaff = role === "admin" || role === "owner";
+                    const banned = !!member.banned_at && (!member.banned_until || new Date(member.banned_until) > new Date());
+                    const muted = !!member.muted_until && new Date(member.muted_until) > new Date();
+                    return (
+                      <div
+                        key={member.user_id}
+                        className={`rounded-2xl px-3 py-2.5 transition ${
+                          isStaff ? "bg-gradient-to-r from-amber-50/70 to-transparent dark:from-amber-500/[0.06]" : "hover:bg-sky-50/60 dark:hover:bg-white/5"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="relative shrink-0">
+                            <div
+                              className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-full text-sm font-black ${
+                                isStaff
+                                  ? "bg-gradient-to-br from-amber-400 to-orange-500 text-white ring-2 ring-amber-300/60 dark:ring-amber-400/30"
+                                  : "bg-gradient-to-br from-sky-400 to-blue-600 text-white ring-2 ring-sky-200/70 dark:ring-sky-400/20"
+                              }`}
+                            >
+                              {member.avatar_url ? (
+                                <img src={member.avatar_url} alt="" className="h-full w-full object-cover" />
+                              ) : (
+                                (member.username || member.display_name || "?").slice(0, 1).toUpperCase()
+                              )}
+                            </div>
+                            {isStaff && (
+                              <span className="absolute -bottom-0.5 -end-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-white ring-2 ring-white dark:ring-[#0B1530]">
+                                <Shield className="h-2.5 w-2.5" />
+                              </span>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="flex items-center gap-1.5 truncate text-sm font-bold text-slate-800 dark:text-slate-100" dir="auto">
+                              <span className="truncate">{member.display_name || member.username || "Student"}</span>
+                              {isStaff && (
+                                <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-px text-[9px] font-black uppercase tracking-wide text-amber-600 dark:text-amber-300">
+                                  {role === "owner" ? "Owner" : "Admin"}
+                                </span>
+                              )}
+                              {isSelf && (
+                                <span className="shrink-0 rounded-full bg-sky-500/15 px-1.5 py-px text-[9px] font-black text-sky-600 dark:text-sky-300">
+                                  {language === "ar" ? "أنت" : "you"}
+                                </span>
+                              )}
+                            </p>
+                            <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold">
+                              {member.username ? (
+                                <span className="text-sky-500" dir="ltr">@{member.username}</span>
+                              ) : (
+                                <span className="text-slate-400">{language === "ar" ? "بدون اسم مستخدم" : "no handle"}</span>
+                              )}
+                              {banned && <span className="text-red-500">· {t("community.ban")}</span>}
+                              {!banned && muted && <span className="text-amber-500">· {t("community.mute24h")}</span>}
+                            </p>
+                          </div>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100" dir="auto">
-                            {member.display_name || member.username || "Student"}
-                            {member.username ? <span className="ms-1 text-xs font-semibold text-sky-500" dir="ltr">@{member.username}</span> : null}
-                            {isSelf && <span className="ms-1 text-[10px] text-slate-400">({language === "ar" ? "أنت" : "you"})</span>}
-                          </p>
-                          <p className="text-[11px] font-semibold text-slate-400">
-                            {role === "owner" ? "Owner" : role === "admin" ? "Admin" : ""}
-                            {!!member.banned_at && (!member.banned_until || new Date(member.banned_until) > new Date()) ? ` · ${t("community.ban")}` : ""}
-                            {!!member.muted_until && new Date(member.muted_until) > new Date() ? ` · ${t("community.mute24h")}` : ""}
-                          </p>
-                        </div>
-                        {member.user_id === user?.id && username ? (
-                          <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-600 dark:bg-sky-500/15 dark:text-sky-300" dir="ltr">
-                            @{username}
-                          </span>
-                        ) : null}
+                        {memberActionButtons(member)}
                       </div>
-                      {memberActionButtons(member)}
-                    </div>
-                  );
-                })
+                    );
+                  })}
+                </div>
               )}
             </div>
           </div>
@@ -1334,49 +1434,74 @@ export default function CommunityChatPage() {
 
       {/* Report modal */}
       {reportTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={closeReport}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" onClick={closeReport}>
           <div
-            className="w-full max-w-md overflow-hidden rounded-[24px] border border-sky-100 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0B1530]"
+            className="w-full max-w-md overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0B1530]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/10">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
-                <Flag className="h-4 w-4 text-red-500" />
-                {t("community.reportTitle")}
-              </h2>
-              <button type="button" onClick={closeReport} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={t("common.close")}>
-                <X className="h-4 w-4" />
-              </button>
+            {/* Header */}
+            <div className="relative border-b border-slate-100 px-5 pb-4 pt-5 dark:border-white/10">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-red-500/[0.06] to-transparent" />
+              <div className="relative flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-lg shadow-red-500/30">
+                    <Flag className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-extrabold text-slate-900 dark:text-white">{t("community.reportTitle")}</h2>
+                    <p className="text-[11px] font-semibold text-slate-400">{t("community.reportAgainst")} <span className="text-slate-600 dark:text-slate-200">{reportTarget.name}</span></p>
+                  </div>
+                </div>
+                <button type="button" onClick={closeReport} className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-white/10 dark:hover:text-slate-200" aria-label={t("common.close")}>
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             {reportSent ? (
-              <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-                <Check className="h-8 w-8 text-emerald-500" />
+              <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15">
+                  <Check className="h-7 w-7 text-emerald-500" />
+                </div>
                 <p className="text-sm font-bold text-slate-700 dark:text-slate-200">{t("community.reportSent")}</p>
               </div>
             ) : (
-              <div className="space-y-3 p-4">
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {t("community.reportAgainst")} <span className="font-bold text-slate-700 dark:text-slate-200">{reportTarget.name}</span>
-                </p>
+              <div className="space-y-4 p-5">
+                {/* Reason chips */}
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-wide text-slate-400">
                     {t("community.reportReason")}
                   </label>
-                  <select
-                    value={reportReason}
-                    onChange={(e) => setReportReason(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
-                  >
-                    <option value="spam">{t("community.reasonSpam")}</option>
-                    <option value="harassment">{t("community.reasonHarassment")}</option>
-                    <option value="impersonation">{t("community.reasonImpersonation")}</option>
-                    <option value="inappropriate">{t("community.reasonInappropriate")}</option>
-                    <option value="other">{t("community.reasonOther")}</option>
-                  </select>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(
+                      [
+                        ["spam", t("community.reasonSpam")],
+                        ["harassment", t("community.reasonHarassment")],
+                        ["impersonation", t("community.reasonImpersonation")],
+                        ["inappropriate", t("community.reasonInappropriate")],
+                        ["other", t("community.reasonOther")],
+                      ] as const
+                    ).map(([value, label]) => {
+                      const selected = reportReason === value;
+                      return (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => setReportReason(value)}
+                          className={`rounded-xl border px-3 py-2 text-start text-xs font-bold transition ${
+                            selected
+                              ? "border-red-400 bg-red-500/10 text-red-600 dark:border-red-400/50 dark:bg-red-500/15 dark:text-red-300"
+                              : "border-slate-200 bg-slate-50 text-slate-500 hover:border-red-200 hover:text-red-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:border-red-400/30"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-wide text-slate-400">
                     {t("community.reportDetails")}
                   </label>
                   <textarea
@@ -1385,16 +1510,16 @@ export default function CommunityChatPage() {
                     maxLength={2000}
                     rows={4}
                     placeholder={t("community.reportDetailsPlaceholder")}
-                    className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-sky-300 focus:ring-2 focus:ring-sky-200/60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
+                    className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-200/60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:focus:border-red-400/50"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={submitReport}
                   disabled={reportBusy}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-red-500 px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-red-600 disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-red-500 to-rose-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-red-500/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {reportBusy && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {reportBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Flag className="h-4 w-4" />}
                   {t("community.reportSubmit")}
                 </button>
               </div>

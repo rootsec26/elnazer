@@ -32,6 +32,26 @@ import {
 
 const isAr = (language: string) => language === "ar";
 
+const REASON_STYLES: Record<string, string> = {
+  spam: "bg-orange-500/10 text-orange-600 dark:text-orange-300",
+  harassment: "bg-red-500/10 text-red-600 dark:text-red-300",
+  impersonation: "bg-violet-500/10 text-violet-600 dark:text-violet-300",
+  inappropriate: "bg-rose-500/10 text-rose-600 dark:text-rose-300",
+  other: "bg-slate-500/10 text-slate-500 dark:text-slate-300",
+};
+
+function reasonLabel(reason: string, ar: boolean): string {
+  const map: Record<string, [string, string]> = {
+    spam: ["Spam", "سبام"],
+    harassment: ["Harassment", "تنمر / مضايقة"],
+    impersonation: ["Impersonation", "انتحال شخصية"],
+    inappropriate: ["Inappropriate", "محتوى غير لائق"],
+    other: ["Other", "أخرى"],
+  };
+  const pair = map[reason];
+  return pair ? (ar ? pair[1] : pair[0]) : reason;
+}
+
 function groupLabel(group: { name_ar: string; name_en: string; kind?: string; batch_key?: string | null }, language: string, levelLabel: (k?: string | null) => string) {
   if (group.kind === "batch" && group.batch_key) {
     const lvl = levelLabel(group.batch_key);
@@ -343,79 +363,100 @@ export function CommunityAdminTab() {
               return (
                 <div
                   key={r.id}
-                  className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-white/[0.03]"
+                  className={`overflow-hidden rounded-2xl border bg-white dark:bg-white/[0.03] ${
+                    pending
+                      ? "border-red-200/70 dark:border-red-500/20"
+                      : "border-slate-200 dark:border-white/10"
+                  }`}
                 >
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <Flag className={`h-4 w-4 shrink-0 ${pending ? "text-red-500" : "text-slate-400"}`} />
-                    <span className="text-sm font-extrabold text-slate-800 dark:text-slate-100" dir="auto">
-                      {r.reported_display_name || r.reported_email || "—"}
-                      {r.reported_username && (
-                        <span className="ms-1.5 text-xs font-bold text-sky-500" dir="ltr">
-                          @{r.reported_username}
-                        </span>
-                      )}
-                    </span>
-                    <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-500 dark:text-red-300">
-                      {r.reason}
-                    </span>
-                    <span className="text-[10px] font-semibold text-slate-400">
-                      {g ? groupLabel(g, language, levelLabel) : r.group_name_ar} · {formatCommunityTime(r.created_at, language)}
-                    </span>
-                    {!pending && (
-                      <span
-                        className={`ms-auto rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                          r.status === "reviewed"
-                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
-                            : "bg-slate-500/15 text-slate-500 dark:text-slate-300"
-                        }`}
-                      >
-                        {r.status === "reviewed" ? (ar ? "تمت المراجعة" : "Reviewed") : ar ? "مرفوض" : "Dismissed"}
+                  <div className="flex items-start gap-3 px-4 py-3.5">
+                    {/* Reported user avatar */}
+                    <div className="relative shrink-0">
+                      <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-sm font-black text-white">
+                        {r.reported_avatar_url ? (
+                          <img src={r.reported_avatar_url} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          (r.reported_username || r.reported_display_name || "?").slice(0, 1).toUpperCase()
+                        )}
+                      </div>
+                      <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white ring-2 ring-white dark:ring-[#0B1530]">
+                        <Flag className="h-2.5 w-2.5" />
                       </span>
-                    )}
-                  </div>
-                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                    {ar ? "البلاغ من" : "Reported by"}{" "}
-                    <span className="font-bold text-slate-600 dark:text-slate-300" dir="auto">
-                      {r.reporter_display_name || r.reporter_email || "—"}
-                    </span>
-                    {r.reporter_username && (
-                      <span className="ms-1 font-bold text-sky-500" dir="ltr">
-                        @{r.reporter_username}
-                      </span>
-                    )}
-                  </p>
-                  {r.details && (
-                    <p className="mt-1 whitespace-pre-wrap break-words rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300" dir="auto">
-                      {r.details}
-                    </p>
-                  )}
-                  {r.message_content && (
-                    <p className="mt-1 truncate rounded-xl border-s-2 border-sky-300 bg-sky-50/60 px-3 py-1.5 text-[11px] text-slate-500 dark:border-sky-400/40 dark:bg-sky-500/[0.07] dark:text-slate-400" dir="auto">
-                      {ar ? "الرسالة:" : "Message:"} {r.message_content}
-                    </p>
-                  )}
-                  {pending && (
-                    <div className="mt-2.5 flex gap-2">
-                      <button
-                        type="button"
-                        disabled={reportBusy === r.id}
-                        onClick={() => handleReportReview(r, "reviewed")}
-                        className="flex items-center gap-1 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-emerald-600 disabled:opacity-50"
-                      >
-                        {reportBusy === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                        {ar ? "تمت المراجعة" : "Mark reviewed"}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={reportBusy === r.id}
-                        onClick={() => handleReportReview(r, "dismissed")}
-                        className="flex items-center gap-1 rounded-xl bg-slate-500/15 px-3 py-1.5 text-xs font-extrabold text-slate-500 transition hover:bg-slate-500/25 disabled:opacity-50 dark:text-slate-300"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                        {ar ? "تجاهل" : "Dismiss"}
-                      </button>
                     </div>
-                  )}
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="truncate text-sm font-extrabold text-slate-800 dark:text-slate-100" dir="auto">
+                          {r.reported_display_name || r.reported_email || "—"}
+                        </span>
+                        {r.reported_username && (
+                          <span className="text-xs font-bold text-sky-500" dir="ltr">
+                            @{r.reported_username}
+                          </span>
+                        )}
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${REASON_STYLES[r.reason] ?? REASON_STYLES.other}`}>
+                          {reasonLabel(r.reason, ar)}
+                        </span>
+                        {!pending && (
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              r.status === "reviewed"
+                                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                                : "bg-slate-500/15 text-slate-500 dark:text-slate-300"
+                            }`}
+                          >
+                            {r.status === "reviewed" ? (ar ? "تمت المراجعة" : "Reviewed") : ar ? "مرفوض" : "Dismissed"}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-[10px] font-semibold text-slate-400">
+                        {g ? groupLabel(g, language, levelLabel) : r.group_name_ar} · {formatCommunityTime(r.created_at, language)}
+                      </p>
+                      <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        {ar ? "البلاغ من" : "Reported by"}{" "}
+                        <span className="font-bold text-slate-600 dark:text-slate-300" dir="auto">
+                          {r.reporter_display_name || r.reporter_email || "—"}
+                        </span>
+                        {r.reporter_username && (
+                          <span className="ms-1 font-bold text-sky-500" dir="ltr">
+                            @{r.reporter_username}
+                          </span>
+                        )}
+                      </p>
+                      {r.details && (
+                        <p className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300" dir="auto">
+                          {r.details}
+                        </p>
+                      )}
+                      {r.message_content && (
+                        <p className="mt-2 truncate rounded-xl border-s-2 border-sky-300 bg-sky-50/60 px-3 py-1.5 text-[11px] text-slate-500 dark:border-sky-400/40 dark:bg-sky-500/[0.07] dark:text-slate-400" dir="auto">
+                          {ar ? "الرسالة:" : "Message:"} {r.message_content}
+                        </p>
+                      )}
+                      {pending && (
+                        <div className="mt-3 flex gap-2">
+                          <button
+                            type="button"
+                            disabled={reportBusy === r.id}
+                            onClick={() => handleReportReview(r, "reviewed")}
+                            className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm shadow-emerald-500/25 transition hover:brightness-110 disabled:opacity-50"
+                          >
+                            {reportBusy === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                            {ar ? "تمت المراجعة" : "Mark reviewed"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={reportBusy === r.id}
+                            onClick={() => handleReportReview(r, "dismissed")}
+                            className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-extrabold text-slate-500 transition hover:bg-slate-100 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                            {ar ? "تجاهل" : "Dismiss"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               );
             })}
