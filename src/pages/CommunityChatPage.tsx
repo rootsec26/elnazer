@@ -54,6 +54,7 @@ import {
   getCommunityGroups,
   getCommunityMembers,
   getCommunityMessages,
+  getCommunityMessagesByIds,
   markCommunityMessagesRead,
   moderateCommunityMember,
   removeCommunityMember,
@@ -269,6 +270,30 @@ export default function CommunityChatPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeEntry?.group.slug, activeStatus]);
 
+  // Message content is encrypted at rest, so realtime payloads only carry
+  // ids and metadata. INSERTs fetch their decrypted text through the
+  // gateway; one small authenticated call per new message.
+  const fetchDecryptedMessages = useCallback(async (ids: string[]) => {
+    if (ids.length === 0) return;
+    try {
+      const fetched = await getCommunityMessagesByIds(ids);
+      if (fetched.length === 0) return;
+      setMessages((prev) => {
+        const merged = [...prev];
+        for (const message of fetched) {
+          const idx = merged.findIndex((m) => m.id === message.id);
+          if (idx === -1) merged.push(message);
+          else merged[idx] = message;
+        }
+        // Keep chat order stable regardless of fetch completion order.
+        merged.sort((a, b) => a.created_at.localeCompare(b.created_at));
+        return merged;
+      });
+    } catch {
+      // Transient failure — the message appears on the next refresh.
+    }
+  }, []);
+
   // Realtime: messages + group announcement flag
   useEffect(() => {
     if (!groupId) return;
@@ -285,17 +310,24 @@ export default function CommunityChatPage() {
             return;
           }
           if (!next?.id) return;
-          setMessages((prev) => {
-            const idx = prev.findIndex((m) => m.id === next.id);
-            if (idx === -1) {
-              return next.is_deleted ? prev : [...prev, next];
+          if (payload.eventType === "UPDATE") {
+            if (next.is_deleted) {
+              setMessages((prev) => prev.filter((m) => m.id !== next.id));
+            } else {
+              // Merge metadata only — payload content is ciphertext at rest.
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === next.id
+                    ? { ...m, is_pinned: next.is_pinned, status: next.status, updated_at: next.updated_at }
+                    : m
+                )
+              );
             }
-            if (next.is_deleted) return prev.filter((m) => m.id !== next.id);
-            const copy = [...prev];
-            copy[idx] = next;
-            return copy;
-          });
-          if (payload.eventType === "INSERT" && next.sender_id !== user?.id) scheduleMarkRead();
+            return;
+          }
+          // INSERT: fetch the decrypted message text through the gateway.
+          fetchDecryptedMessages([next.id]);
+          if (next.sender_id !== user?.id) scheduleMarkRead();
         }
       )
       .on(
@@ -310,7 +342,7 @@ export default function CommunityChatPage() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [groupId, refreshMembershipState, scheduleMarkRead, user?.id]);
+  }, [groupId, fetchDecryptedMessages, refreshMembershipState, scheduleMarkRead, user?.id]);
 
   // Keep pinned banner in sync with message updates
   useEffect(() => {

@@ -23,6 +23,10 @@
     "composite": true
   },
   "include": [
-    "src"
+    "src",
+    // Shared with the community-messages Edge Function (single source of
+    // truth for chat input validation — the browser gets instant feedback
+    // with the exact rules the server enforces before storing anything).
+    "supabase/functions/_shared/communityMessageValidation.ts"
   ]
 }

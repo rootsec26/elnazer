@@ -1,7 +1,6 @@
 import { supabase } from "./supabase";
 import {
   COMMUNITY_FILES_BUCKET,
-  COMMUNITY_MAX_MESSAGE_LENGTH,
   COMMUNITY_PAGE_SIZE,
   type CommunityGroupEntry,
   type CommunityGroupInfo,
@@ -12,6 +11,10 @@ import {
   type CommunityPinnedMessage,
   type CommunityRole,
 } from "./community";
+// Single source of truth shared with the community-messages gateway: the
+// same rules run in the browser (instant feedback) and on the server
+// (authoritative check before anything is stored).
+import { validateCommunityMessageText } from "../../supabase/functions/_shared/communityMessageValidation";
 
 export type CommunityErrorCode =
   | "unauthorized"
@@ -65,6 +68,45 @@ function assertRpcSuccess(data: unknown): asserts data is Record<string, unknown
   }
 }
 
+// ------------------------------------------------------------
+// community-messages gateway (Edge Function)
+//
+// The single path for message content: the server encrypts before it is
+// stored (AES-256-GCM, migration 126) and decrypts before it is returned.
+// The function runs every RPC with the caller's own JWT, so all SQL-side
+// membership / moderation checks keep applying.
+// ------------------------------------------------------------
+const COMMUNITY_GATEWAY_FUNCTION = "community-messages";
+// Must stay in sync with the gateway's per-request cap.
+const COMMUNITY_GATEWAY_MAX_GET_IDS = 60;
+
+async function gatewayErrorBody(error: unknown): Promise<Record<string, unknown> | null> {
+  // supabase-js 2.110: FunctionsHttpError.context is the raw Response;
+  // earlier versions exposed the parsed body directly.
+  const context = (error as { context?: unknown } | null)?.context;
+  try {
+    if (context instanceof Response) return (await context.clone().json()) as Record<string, unknown>;
+    if (context && typeof context === "object") return context as Record<string, unknown>;
+    if (typeof context === "string") return JSON.parse(context) as Record<string, unknown>;
+  } catch {
+    // No parseable body (network failure, HTML error page, ...)
+  }
+  return null;
+}
+
+async function invokeCommunityGateway<T>(body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke(COMMUNITY_GATEWAY_FUNCTION, { body });
+  if (error) {
+    const code = await gatewayErrorBody(error).then(
+      (parsed) => (typeof parsed?.error === "string" ? parsed.error : "unknown"),
+      () => "unknown",
+    );
+    throw new CommunityApiError(toCommunityErrorCode(code), error.message);
+  }
+  assertRpcSuccess(data);
+  return data as T;
+}
+
 export interface CommunityGroupInfoResponse {
   group: CommunityGroupInfo;
   member_count: number;
@@ -77,10 +119,10 @@ export async function getCommunityGroupInfo(slug: string): Promise<CommunityGrou
 }
 
 export async function ensureCommunityMembership(slug: string): Promise<CommunityGroupState> {
-  const { data, error } = await supabase.rpc("ensure_community_membership", { p_slug: slug });
-  if (error) unwrapRpcError(error);
-  assertRpcSuccess(data);
-  const state = data as unknown as CommunityGroupState;
+  const state = await invokeCommunityGateway<CommunityGroupState>({
+    action: "state",
+    p_slug: slug,
+  });
   if (!state?.group) {
     throw new CommunityApiError("unknown", "Invalid community state");
   }
@@ -187,13 +229,12 @@ export async function getCommunityAdminMessages(
   groupId?: string | null,
   limit = 100
 ): Promise<CommunityAdminMessageRow[]> {
-  const { data, error } = await supabase.rpc("admin_get_community_messages", {
+  const data = await invokeCommunityGateway<{ messages?: CommunityAdminMessageRow[] }>({
+    action: "admin-list",
     p_group_id: groupId ?? null,
     p_limit: limit,
   });
-  if (error) unwrapRpcError(error);
-  assertRpcSuccess(data);
-  return ((data as { messages?: CommunityAdminMessageRow[] }).messages ?? []) as CommunityAdminMessageRow[];
+  return data.messages ?? [];
 }
 
 export async function reviewCommunityJoinRequest(
@@ -219,14 +260,27 @@ export async function getCommunityMessages(
   groupId: string,
   before?: string | null
 ): Promise<CommunityMessage[]> {
-  const { data, error } = await supabase.rpc("get_community_messages", {
+  const data = await invokeCommunityGateway<{ messages?: CommunityMessage[] }>({
+    action: "list",
     p_group_id: groupId,
     p_limit: COMMUNITY_PAGE_SIZE,
     p_before: before ?? null,
   });
-  if (error) unwrapRpcError(error);
-  const rows = (data as CommunityMessage[] | null) ?? [];
-  return [...rows].reverse();
+  // The gateway returns oldest-first already.
+  return data.messages ?? [];
+}
+
+// Point read used by the realtime path: INSERT payloads only carry ids and
+// metadata (content is encrypted at rest), so the page fetches the decrypted
+// text of just the new messages through the gateway.
+export async function getCommunityMessagesByIds(ids: string[]): Promise<CommunityMessage[]> {
+  const unique = [...new Set(ids)].slice(0, COMMUNITY_GATEWAY_MAX_GET_IDS);
+  if (unique.length === 0) return [];
+  const data = await invokeCommunityGateway<{ messages?: CommunityMessage[] }>({
+    action: "get",
+    p_ids: unique,
+  });
+  return data.messages ?? [];
 }
 
 export interface SendCommunityMessageInput {
@@ -241,18 +295,21 @@ export interface SendCommunityMessageInput {
 }
 
 export async function sendCommunityMessage(input: SendCommunityMessageInput): Promise<CommunityMessage> {
-  const content = input.content.trim();
   const messageType = input.messageType ?? "text";
-  if (messageType === "text" && (!content || content.length > COMMUNITY_MAX_MESSAGE_LENGTH)) {
-    throw new CommunityApiError("invalid_message");
-  }
+  // Same rules the gateway enforces on the server (length, empty text,
+  // active content) — this gives instant feedback before the request.
+  const content = validateCommunityMessageText(input.content, {
+    allowEmpty: messageType !== "text",
+  });
+  if (!content.ok) throw new CommunityApiError("invalid_message");
   if (messageType !== "text" && !input.mediaUrl) {
     throw new CommunityApiError("invalid_message");
   }
 
-  const { data, error } = await supabase.rpc("send_community_message", {
+  const data = await invokeCommunityGateway<{ message?: CommunityMessage }>({
+    action: "send",
     p_group_id: input.groupId,
-    p_content: content,
+    p_content: content.text,
     p_message_type: messageType,
     p_media_url: input.mediaUrl ?? null,
     p_file_name: input.fileName ?? null,
@@ -260,9 +317,7 @@ export async function sendCommunityMessage(input: SendCommunityMessageInput): Pr
     p_mime_type: input.mimeType ?? null,
     p_reply_to_id: input.replyToId ?? null,
   });
-  if (error) unwrapRpcError(error);
-  assertRpcSuccess(data);
-  const message = (data as { message?: CommunityMessage }).message;
+  const message = data.message;
   if (!message?.id) throw new CommunityApiError("unknown", "Message was not created");
   return message;
 }
@@ -386,13 +441,12 @@ export async function getCommunityReports(
   status: "pending" | "reviewed" | "dismissed" | null = null,
   limit = 200
 ): Promise<CommunityReportRow[]> {
-  const { data, error } = await supabase.rpc("admin_get_community_reports", {
+  const data = await invokeCommunityGateway<{ reports?: CommunityReportRow[] }>({
+    action: "admin-reports",
     p_status: status,
     p_limit: limit,
   });
-  if (error) unwrapRpcError(error);
-  assertRpcSuccess(data);
-  return ((data as { reports?: CommunityReportRow[] }).reports ?? []) as CommunityReportRow[];
+  return data.reports ?? [];
 }
 
 export async function reviewCommunityReport(
