@@ -25,6 +25,7 @@ import {
   Check,
   Download,
   MessagesSquare,
+  Store,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAuth } from "../../contexts/AuthContext";
@@ -142,6 +143,7 @@ export function AppSidebar() {
           { to: "/news", icon: <Newspaper className="h-5 w-5" />, label: t("nav.news") },
           { to: "/subjects", icon: <GraduationCap className="h-5 w-5" />, label: t("nav.subjects") },
           { to: "/courses", icon: <BookOpen className="h-5 w-5" />, label: t("nav.courses") },
+          { to: "/book-store", icon: <Store className="h-5 w-5" />, label: t("nav.store") },
           { to: "/quizzes", icon: <HelpCircle className="h-5 w-5" />, label: t("nav.quizzes") },
           { to: "/aura", icon: <AuraMark className="h-5 w-5" />, label: t("nav.aura") },
           { to: "/monthly-leaderboard", icon: <Trophy className="h-5 w-5" />, label: t("nav.leaderboard") },

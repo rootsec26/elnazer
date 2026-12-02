@@ -52,6 +52,7 @@ interface AdminSidebarProps {
 
 const menuItems: MenuItem[] = [
   { key: "courses", label: "Courses", icon: GraduationCap, roles: ["doctor", "super_admin", "admin"], section: "content" },
+  { key: "book_store", label: "Book Store", icon: BookOpen, roles: ["doctor", "super_admin", "admin"], section: "content" },
   { key: "units", label: "Units", icon: Layers, roles: [], section: "content" },
   { key: "stages", label: "Stage Cards", icon: School, roles: ["doctor", "super_admin", "admin"], section: "content" },
   { key: "summaries", label: "Summaries", icon: BookOpen, roles: [], section: "content" },
@@ -102,6 +103,7 @@ const sectionIcons: Record<string, string> = {
 
 const arabicTabLabels: Record<string, string> = {
   courses: "الكورسات",
+  book_store: "متجر الكتب",
   units: "الوحدات",
   stages: "المراحل الدراسية",
   summaries: "الملخصات",

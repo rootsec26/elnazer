@@ -23,6 +23,7 @@ export type TranslationKey =
   | "nav.news"
   | "nav.subjects"
   | "nav.courses"
+  | "nav.store"
   | "nav.quizzes"
   | "nav.leaderboard"
   | "nav.addSummary"
@@ -863,6 +864,7 @@ export const translations: Record<Language, Translations> = {
     "nav.news": "News",
     "nav.subjects": "Subjects",
     "nav.courses": "Courses",
+    "nav.store": "Book Store",
     "nav.quizzes": "Quizzes",
     "nav.leaderboard": "Leaderboard",
     "nav.addSummary": "Add Summary",
@@ -1742,6 +1744,7 @@ export const translations: Record<Language, Translations> = {
     "nav.news": "الأخبار",
     "nav.subjects": "المواد",
     "nav.courses": "الكورسات",
+    "nav.store": "متجر الكتب",
     "nav.quizzes": "الاختبارات",
     "nav.leaderboard": "لوحة الصدارة",
     "nav.addSummary": "ضيف ملخص",

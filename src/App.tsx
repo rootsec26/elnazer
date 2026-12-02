@@ -95,6 +95,7 @@ const SecretRoomPage = lazy(() => import("./pages/secret-room/SecretRoomPage"));
 const SecretRoomVaultPage = lazy(() => import("./pages/secret-room/SecretRoomVaultPage"));
 const SecretRoomDailyPage = lazy(() => import("./pages/secret-room/SecretRoomDailyPage"));
 const CommunityChatPage = lazy(() => import("./pages/CommunityChatPage"));
+const BookStorePage = lazy(() => import("./pages/BookStorePage"));
 
 // Lazy load non-essential components (deferred to after main UI)
 const SecurityNotifications = lazy(() => import("./components/SecurityNotifications"));
@@ -440,6 +441,14 @@ function AppContent() {
             />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+            <Route
+              path="/book-store"
+              element={
+                <ProtectedRoute>
+                  <BookStorePage />
+                </ProtectedRoute>
+              }
+            />
             {/* Secondary Education System Routes */}
             <Route path="/stage/:stageId" element={<StageGradesPage />} />
             <Route path="/level/:levelId" element={<LevelPage />} />

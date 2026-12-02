@@ -58,6 +58,7 @@ const BookingsTab = lazy(() => import("../components/BookingsTab").then(m => ({ 
 const StagesManagementTab = lazy(() => import("../components/StagesManagementTab").then(m => ({ default: m.StagesManagementTab })));
 const ActivationRequestsTab = lazy(() => import("../components/ActivationRequestsTab").then(m => ({ default: m.ActivationRequestsTab })));
 const CommunityAdminTab = lazy(() => import("../components/CommunityAdminTab").then(m => ({ default: m.CommunityAdminTab })));
+const BookStoreTab = lazy(() => import("../components/BookStoreTab").then(m => ({ default: m.BookStoreTab })));
 
 const TabFallback = () => (
   <div className="flex items-center justify-center py-12">
@@ -96,6 +97,7 @@ const MemoizedPaymentRequestsTab = memo(PaymentRequestsTab);
 const MemoizedStagesManagementTab = memo(StagesManagementTab);
 const MemoizedActivationRequestsTab = memo(ActivationRequestsTab);
 const MemoizedCommunityAdminTab = memo(CommunityAdminTab);
+const MemoizedBookStoreTab = memo(BookStoreTab);
 
 export function AdminDashboard() {
   const navigate = useNavigate();
@@ -123,7 +125,7 @@ export function AdminDashboard() {
       "students", "appeals", "student_bans", "enrollments",
       "analytics", "page_management", "global_banner",
       "admin_management", "super_analytics", "security", "secret_room",
-      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog", "payment_requests", "teacher_profile", "bookings", "activation_requests", "community"
+      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog", "payment_requests", "teacher_profile", "bookings", "activation_requests", "community", "book_store"
     ];
     if (tabParam && validTabs.includes(tabParam)) {
       return tabParam;
@@ -145,7 +147,7 @@ export function AdminDashboard() {
     const courseParam = searchParams.get("course");
     const lectureIdParam = searchParams.get("lectureId");
     
-    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "stages", "student_bans", "monthly_leaderboard", "global_banner", "notifications", "teacher_profile", "bookings", "activation_requests", "community"].includes(tabParam)) {
+    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "stages", "student_bans", "monthly_leaderboard", "global_banner", "notifications", "teacher_profile", "bookings", "activation_requests", "community", "book_store"].includes(tabParam)) {
       // Route protection: prevent admins from accessing super_admin tabs via URL
       const restrictedTabs = ["critical_unban", "admin_management", "super_analytics", "super_control"];
       if (restrictedTabs.includes(tabParam) && adminRole !== "super_admin") {
@@ -528,6 +530,14 @@ export function AdminDashboard() {
         ) : (
           <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {language === "ar" ? "يمكن للمديرين فقط إدارة ملف المدرس" : "Only admins can manage the teacher profile"}
+          </div>
+        );
+      case "book_store":
+        return (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin") ? (
+          <MemoizedBookStoreTab />
+        ) : (
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+            {language === "ar" ? "ليس لديك صلاحية للوصول إلى متجر الكتب" : "You don't have permission to access the book store"}
           </div>
         );
       case "notifications":
