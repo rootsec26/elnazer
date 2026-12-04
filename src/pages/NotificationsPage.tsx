@@ -29,7 +29,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 const priorityColors: Record<string, { bg: string; text: string; border: string }> = {
   urgent: { bg: 'bg-red-100 dark:bg-red-500/15', text: 'text-red-700 dark:text-red-400', border: 'border-red-200 dark:border-red-500/30' },
   high: { bg: 'bg-orange-100 dark:bg-orange-500/15', text: 'text-orange-700 dark:text-orange-400', border: 'border-orange-200 dark:border-orange-500/30' },
-  normal: { bg: 'bg-amber-100 dark:bg-amber-500/15', text: 'text-amber-700 dark:text-amber-400', border: 'border-amber-200 dark:border-amber-500/30' },
+  normal: { bg: 'bg-blue-100 dark:bg-blue-500/15', text: 'text-blue-700 dark:text-blue-400', border: 'border-blue-200 dark:border-blue-500/30' },
   low: { bg: 'bg-muted', text: 'text-muted-foreground', border: 'border-border' }
 };
 
@@ -160,19 +160,21 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="bg-amber-50/20 dark:bg-amber-500/20 border border-amber-100/50 rounded-3xl p-4 sm:p-6">
+      <div className="bg-blue-50/20 dark:bg-blue-500/20 border border-blue-100/50 rounded-3xl p-4 sm:p-6">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4">
           <button
             onClick={onBack}
-            className="p-2 rounded-xl bg-card border border-border text-slate-600 dark:text-muted-foreground hover:border-amber-300 dark:hover:border-amber-500/40 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-400 shadow-sm dark:shadow-none transition-colors"
+            className="p-2 rounded-xl bg-card border border-border text-slate-600 dark:text-muted-foreground hover:border-blue-300 dark:hover:border-blue-500/40 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:text-blue-700 dark:hover:text-blue-400 shadow-sm dark:shadow-none transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
             <h1 className="text-2xl font-bold text-slate-800 dark:text-foreground flex items-center gap-2">
-              <Bell className="w-6 h-6 text-amber-500 dark:text-amber-400" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 shadow-md shadow-sky-500/30">
+                <Bell className="w-5 h-5 text-white" />
+              </span>
               {language === 'ar' ? 'الإشعارات' : 'Notifications'}
             </h1>
             <p className="text-muted-foreground text-sm">
@@ -187,7 +189,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
           {unreadCount > 0 && (
             <button
               onClick={markAllAsRead}
-              className="flex items-center gap-2 px-4 py-2 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-500/15 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 rounded-xl text-blue-700 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-500/15 transition-colors"
             >
               <CheckCheck className="w-4 h-4" />
                <span className="hidden sm:inline">{language === 'ar' ? 'تحديد الكل كمقروء' : 'Mark all as read'}</span>
@@ -195,7 +197,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
           )}
           <button
             onClick={() => setShowSettings(true)}
-            className="p-2 rounded-xl bg-card border border-border text-slate-600 dark:text-muted-foreground hover:border-amber-300 dark:hover:border-amber-500/40 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-400 shadow-sm dark:shadow-none transition-colors"
+            className="p-2 rounded-xl bg-card border border-border text-slate-600 dark:text-muted-foreground hover:border-blue-300 dark:hover:border-blue-500/40 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:text-blue-700 dark:hover:text-blue-400 shadow-sm dark:shadow-none transition-colors"
           >
             <Settings className="w-5 h-5" />
           </button>
@@ -211,7 +213,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
             placeholder={language === 'ar' ? 'البحث عن الإشعارات...' : 'Search notifications...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 bg-card border border-border rounded-xl text-slate-800 dark:text-foreground placeholder:text-slate-400 dark:placeholder:text-muted-foreground focus:border-amber-400 focus:outline-none"
+            className="w-full pl-12 pr-4 py-3 bg-card border border-border rounded-xl text-slate-800 dark:text-foreground placeholder:text-slate-400 dark:placeholder:text-muted-foreground focus:border-blue-400 focus:outline-none"
           />
         </div>
         
@@ -227,7 +229,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
               onClick={() => setFilter(f.id as FilterType)}
               className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
                 filter === f.id
-                  ? 'bg-amber-500 text-white font-semibold shadow-sm'
+                  ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white font-semibold shadow-md shadow-sky-500/25'
                   : 'bg-card text-slate-600 dark:text-muted-foreground border border-border hover:bg-slate-50 dark:hover:bg-muted'
               }`}
             >
@@ -241,14 +243,14 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
       {/* Notifications List */}
       <div className="space-y-3">
         {loading ? (
-          <div className="p-12 text-center bg-card/80 border border-amber-100/80 shadow-sm dark:shadow-none rounded-3xl">
-            <div className="w-12 h-12 border-2 border-amber-300 dark:border-amber-500/40 border-t-amber-500 rounded-full animate-spin mx-auto mb-4" />
+          <div className="p-12 text-center bg-card/80 border border-blue-100/80 shadow-sm dark:shadow-none rounded-3xl">
+            <div className="w-12 h-12 border-2 border-blue-300 dark:border-blue-500/40 border-t-blue-500 rounded-full animate-spin mx-auto mb-4" />
             <p className="text-muted-foreground">{language === 'ar' ? 'بنحمّل الإشعارات...' : 'Loading notifications...'}</p>
           </div>
         ) : filteredNotifications.length === 0 ? (
-          <div className="p-12 text-center bg-card/80 border border-amber-100/80 shadow-sm dark:shadow-none rounded-3xl">
-            <div className="w-20 h-20 bg-amber-50 dark:bg-amber-500/10 border border-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Bell className="w-10 h-10 text-amber-500 dark:text-amber-400" />
+          <div className="p-12 text-center bg-card/80 border border-blue-100/80 shadow-sm dark:shadow-none rounded-3xl">
+            <div className="w-20 h-20 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Bell className="w-10 h-10 text-blue-500 dark:text-blue-400" />
             </div>
             <h3 className="text-lg font-semibold text-slate-700 dark:text-muted-foreground mb-2">
               {searchQuery 
@@ -274,11 +276,14 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
                 transition={{ delay: index * 0.05 }}
                 className={`group relative p-5 bg-card border rounded-xl transition-all cursor-pointer ${
                   !notification.is_read 
-                    ? 'border-amber-300 dark:border-amber-500/40 shadow-md shadow-amber-100' 
-                    : 'border-border hover:border-amber-300 dark:hover:border-amber-500/40'
+                    ? 'border-blue-300 dark:border-blue-500/40 shadow-md shadow-blue-100' 
+                    : 'border-border hover:border-blue-300 dark:hover:border-blue-500/40'
                 }`}
                 onClick={() => handleNotificationClick(notification)}
               >
+                {!notification.is_read && (
+                  <span className="absolute inset-y-3 start-1 w-1 rounded-full bg-gradient-to-b from-sky-400 to-blue-600" aria-hidden="true" />
+                )}
                 <div className="flex gap-4">
                   {/* Icon */}
                   <div className={`w-12 h-12 rounded-xl ${priorityStyle.bg} border ${priorityStyle.border} flex items-center justify-center shrink-0`}>
@@ -293,12 +298,12 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
                       <div className="flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className={`font-bold text-lg ${
-                            notification.is_read ? 'text-slate-800 dark:text-foreground' : 'text-amber-600 dark:text-amber-400'
+                            notification.is_read ? 'text-slate-800 dark:text-foreground' : 'text-blue-600 dark:text-blue-400'
                           }`}>
                             {notification.title}
                           </h3>
                           {!notification.is_read && (
-                            <span className="px-2 py-0.5 bg-amber-500 text-white text-xs font-bold rounded-full">
+                            <span className="px-2 py-0.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-bold rounded-full shadow-sm shadow-sky-500/30">
                               {language === 'ar' ? 'جديد' : 'New'}
                             </span>
                           )}
@@ -318,7 +323,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
                             <span>{language === 'ar' ? 'من: ' : 'From: '}{notification.sender_name}</span>
                           )}
                           {notification.related_content_title && (
-                            <span className="text-amber-600 dark:text-amber-400">
+                            <span className="text-blue-600 dark:text-blue-400">
                               {language === 'ar' ? 'متعلق بـ: ' : 'Related to: '}{notification.related_content_title}
                             </span>
                           )}
@@ -333,7 +338,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
                               e.stopPropagation();
                               markAsRead(notification.id);
                             }}
-                            className="p-2 text-slate-400 dark:text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 rounded-lg transition-colors"
+                            className="p-2 text-slate-400 dark:text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg transition-colors"
                             title={language === 'ar' ? 'تحديد كمقروء' : 'Mark as read'}
                           >
                             <Check className="w-5 h-5" />
@@ -374,12 +379,12 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-card border border-amber-200/60 dark:border-amber-500/60 rounded-2xl shadow-2xl dark:shadow-none max-w-md w-full max-h-[90vh] overflow-hidden"
+              className="bg-card border border-blue-200/60 dark:border-blue-500/60 rounded-2xl shadow-2xl dark:shadow-none max-w-md w-full max-h-[90vh] overflow-hidden"
             >
               {/* Header */}
-              <div className="flex items-center justify-between p-4 border-b border-amber-100">
+              <div className="flex items-center justify-between p-4 border-b border-blue-100">
                 <h3 className="text-lg font-bold text-slate-800 dark:text-foreground flex items-center gap-2">
-                   <Settings className="w-5 h-5 text-amber-500 dark:text-amber-400" />
+                   <Settings className="w-5 h-5 text-blue-500 dark:text-blue-400" />
                    {language === 'ar' ? 'إعدادات الإشعارات' : 'Notification Settings'}
                 </h3>
                 <button
@@ -393,7 +398,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
               {/* Settings Content */}
               <div className="p-4 max-h-[60vh] overflow-y-auto space-y-6">
                 {/* In-App Notifications */}
-                <div className="flex items-center justify-between p-3 bg-amber-50/60 dark:bg-amber-500/60 border border-amber-100/60 rounded-xl">
+                <div className="flex items-center justify-between p-3 bg-blue-50/60 dark:bg-blue-500/60 border border-blue-100/60 rounded-xl">
                   <div>
                      <p className="font-medium text-slate-800 dark:text-foreground">{language === 'ar' ? 'إشعارات التطبيق' : 'In-App Notifications'}</p>
                      <p className="text-sm text-muted-foreground">{language === 'ar' ? 'عرض الإشعارات المنبثقة' : 'Show popup notifications'}</p>
@@ -401,7 +406,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
                   <button
                     onClick={() => updatePreferences({ in_app_enabled: !preferences?.in_app_enabled })}
                     className={`w-12 h-6 rounded-full transition-colors relative ${
-                      preferences?.in_app_enabled ? 'bg-amber-500' : 'bg-slate-300 dark:bg-white/15'
+                      preferences?.in_app_enabled ? 'bg-blue-500' : 'bg-slate-300 dark:bg-white/15'
                     }`}
                   >
                     <span className={`absolute top-1 w-4 h-4 rounded-full bg-card transition-all ${
@@ -411,7 +416,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
                 </div>
 
                 {/* Sound */}
-                <div className="flex items-center justify-between p-3 bg-amber-50/60 dark:bg-amber-500/60 border border-amber-100/60 rounded-xl">
+                <div className="flex items-center justify-between p-3 bg-blue-50/60 dark:bg-blue-500/60 border border-blue-100/60 rounded-xl">
                   <div>
                      <p className="font-medium text-slate-800 dark:text-foreground">{language === 'ar' ? 'صوت التنبيه' : 'Notification Sound'}</p>
                      <p className="text-sm text-muted-foreground">{language === 'ar' ? 'تشغيل صوت عند وصول إشعار جديد' : 'Play sound when a new notification arrives'}</p>
@@ -419,7 +424,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
                   <button
                     onClick={() => updatePreferences({ sound_enabled: !preferences?.sound_enabled })}
                     className={`w-12 h-6 rounded-full transition-colors relative ${
-                      preferences?.sound_enabled ? 'bg-amber-500' : 'bg-slate-300 dark:bg-white/15'
+                      preferences?.sound_enabled ? 'bg-blue-500' : 'bg-slate-300 dark:bg-white/15'
                     }`}
                   >
                     <span className={`absolute top-1 w-4 h-4 rounded-full bg-card transition-all ${
@@ -430,7 +435,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
 
                 {/* Email Notifications */}
                 <div className="space-y-3">
-                   <h4 className="font-semibold text-amber-600 dark:text-amber-400">{language === 'ar' ? 'إشعارات البريد الإلكتروني' : 'Email Notifications'}</h4>
+                   <h4 className="font-semibold text-blue-600 dark:text-blue-400">{language === 'ar' ? 'إشعارات البريد الإلكتروني' : 'Email Notifications'}</h4>
                    {[
                      { key: 'email_new_summary', label: 'email_new_summary' },
                      { key: 'email_new_news', label: 'email_new_news' },
@@ -443,7 +448,7 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
                         type="checkbox"
                         checked={preferences?.[item.key as keyof typeof preferences] as boolean || false}
                         onChange={(e) => updatePreferences({ [item.key]: e.target.checked })}
-                        className="w-5 h-5 rounded border-slate-300 dark:border-white/15 text-amber-500 dark:text-amber-400 focus:ring-amber-400 bg-card"
+                        className="w-5 h-5 rounded border-slate-300 dark:border-white/15 text-blue-500 dark:text-blue-400 focus:ring-blue-400 bg-card"
                       />
                     </div>
                   ))}
@@ -451,10 +456,10 @@ export function NotificationsPage({ onBack, onNavigate }: NotificationsPageProps
               </div>
 
               {/* Footer */}
-              <div className="p-4 border-t border-amber-100">
+              <div className="p-4 border-t border-blue-100">
                 <button
                   onClick={() => setShowSettings(false)}
-                  className="w-full py-3 bg-amber-500 text-white font-bold rounded-xl hover:bg-amber-600 transition-colors"
+                  className="w-full py-3 bg-blue-500 text-white font-bold rounded-xl hover:bg-blue-600 transition-colors"
                 >
                    {language === 'ar' ? 'تم' : 'Done'}
                 </button>

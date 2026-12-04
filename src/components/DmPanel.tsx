@@ -544,6 +544,11 @@ export function DmPanel({ open, onClose, peer }: DmPanelProps) {
                       </button>
                     </div>
                     {errorMsg && <p className="text-xs font-bold text-red-500">{errorMsg}</p>}
+                    <p className="text-[11px] font-bold text-sky-500">
+                      {ar
+                        ? `كود ${partnerName} وصلك في الإشعارات — انسخه من هناك`
+                        : `${partnerName}'s code was sent to your notifications — copy it from there`}
+                    </p>
                     <p className="text-[11px] font-semibold text-slate-400">
                       {ar ? "الكود الخاص بك (لمشاركته):" : "Your own code (to share):"}{" "}
                       <button type="button" onClick={copyMyCode} className="font-mono font-black text-sky-500 hover:underline" dir="ltr">
@@ -579,7 +584,7 @@ export function DmPanel({ open, onClose, peer }: DmPanelProps) {
                       <p className="mt-2 text-[10px] font-semibold text-slate-400">
                         {copied
                           ? ar ? "تم النسخ — أرسله للطالب" : "Copied — send it to the student"
-                          : ar ? "اضغط للنسخ ثم أرسله له" : "Tap to copy, then send it to them"}
+                          : ar ? "اضغط للنسخ — أو ابعته بضغطة واحدة بالزرار تحت" : "Tap to copy — or send it with the button below"}
                       </p>
                     </div>
                     <button
@@ -590,8 +595,8 @@ export function DmPanel({ open, onClose, peer }: DmPanelProps) {
                     >
                       {busyId === activeId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                       {codeSent
-                        ? ar ? "تم الإرسال ✓" : "Sent ✓"
-                        : ar ? "إرسال الكود الخاص بي للموافقة" : "Send My Private Code"}
+                        ? ar ? "تم إرسال الكود ✓" : "Code sent ✓"
+                        : ar ? "إرسال الكود في إشعار للطالب" : "Send code via notification"}
                     </button>
                   </div>
                 )}
