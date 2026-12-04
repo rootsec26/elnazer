@@ -11,9 +11,9 @@
    - --font-body:    Latin/numbers -> Plus Jakarta Sans, Arabic -> IBM Plex Sans Arabic
    - --font-latin:   Latin-only brand/number styling */
 :root {
-  --font-heading: "Plus Jakarta Sans", "Amiri", "Traditional Arabic", serif;
-  --font-body: "Plus Jakarta Sans", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-latin: "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif;
+  --font-heading: "Cairo", "Plus Jakarta Sans", "Amiri", "Traditional Arabic", serif;
+  --font-body: "Inter", "IBM Plex Sans Arabic", "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif;
+  --font-latin: "Inter", "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif;
 }
 
 /* Base font family */
@@ -27,6 +27,13 @@
     letter-spacing: 0;
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
+  }
+  /* Static top spotlight — obsidian canvas accent, zero animation cost */
+  .dark body {
+    background-image: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.12), transparent);
+    background-repeat: no-repeat;
+    background-size: 100% 60vh;
+    background-attachment: fixed;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
@@ -128,36 +135,36 @@
 }
 
 .dark {
-  /* Navy dark palette — homepage identity: deep blue surfaces + blue accents.
+  /* Obsidian Slate palette — Linear/Vercel-grade dark surfaces.
      HSL triplets feed the Tailwind CSS-var colors (bg-background,
      bg-card, text-foreground, border-border, ...). */
-  --background: 222 68% 6%;
-  --foreground: 222 71% 96%;
+  --background: 222 42% 6%;        /* #090D16 obsidian canvas */
+  --foreground: 210 40% 98%;       /* #F8FAFC crisp white */
 
-  --card: 222 63% 12%;
-  --card-foreground: 222 71% 96%;
+  --card: 220 42% 13%;             /* #131C2E slate navy surface */
+  --card-foreground: 210 40% 98%;
 
-  --primary: 221 83% 53%;
+  --primary: 221 83% 53%;          /* #2563EB electric blue */
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 222 50% 16%;
-  --secondary-foreground: 222 60% 92%;
+  --secondary: 220 40% 10%;        /* #0F172A-ish */
+  --secondary-foreground: 220 40% 92%;
 
-  --muted: 222 45% 16%;
-  --muted-foreground: 220 27% 69%;
+  --muted: 220 35% 15%;
+  --muted-foreground: 215 20% 65%; /* #94A3B8 readable slate */
 
-  --accent: 217 91% 60%;
+  --accent: 199 89% 60%;           /* sky accent */
   --accent-foreground: 222 60% 10%;
 
   --destructive: 0 72% 55%;
   --destructive-foreground: 0 0% 98%;
 
-  --border: 222 45% 20%;
-  --input: 222 45% 18%;
-  --ring: 217 91% 60%;
+  --border: 220 30% 18%;
+  --input: 220 30% 16%;
+  --ring: 199 89% 60%;
 
-  --popover: 222 63% 12%;
-  --popover-foreground: 222 71% 96%;
+  --popover: 220 42% 13%;
+  --popover-foreground: 210 40% 98%;
 
   /* Brand Colors - Dark Mode */
   --brand-black: 5, 5, 5;
@@ -170,16 +177,16 @@
   --brand-gold-bright: 251, 191, 36;
   --brand-gray: 156, 163, 175;
 
-  /* Dark Mode Gradients — navy homepage surfaces */
+  /* Dark Mode Gradients — obsidian slate surfaces */
   --primary-gradient: linear-gradient(
     135deg,
-    #0B1530 0%,
-    #050B1A 100%
+    #131C2E 0%,
+    #090D16 100%
   );
   --secondary-gradient: linear-gradient(
     135deg,
-    #0E1A38 0%,
-    #0A1428 100%
+    #162033 0%,
+    #0B101B 100%
   );
   --accent-gradient: linear-gradient(
     135deg,
@@ -204,10 +211,10 @@
   );
   --success-gradient: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
 
-  /* Navy-tinted glassmorphism for dark surfaces */
-  --glass-bg: rgba(13, 27, 61, 0.9);
-  --glass-border: rgba(96, 165, 250, 0.18);
-  --glass-highlight: rgba(96, 165, 250, 0.08);
+  /* Obsidian-tinted glassmorphism for dark surfaces */
+  --glass-bg: rgba(17, 24, 39, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
   --card-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.6);
   --luxury-shadow: 0 0 50px rgba(37, 99, 235, 0.22);
   --blue-shadow: 0 0 50px rgba(59, 130, 246, 0.2);
@@ -236,7 +243,7 @@
 
 .golden-card {
   position: relative;
-  background: #0A0F1C;
+  background: #0b101b;
   border-radius: 16px;
   overflow: hidden;
 }
@@ -255,7 +262,7 @@
   content: '';
   position: absolute;
   inset: 2px;
-  background: linear-gradient(135deg, #0A0F1C 0%, #050505 100%);
+  background: linear-gradient(135deg, #0b101b 0%, #050505 100%);
   border-radius: inherit;
   z-index: -1;
 }
@@ -666,7 +673,7 @@
 
 /* Glass morphism premium base - supports both light and dark mode */
 .glass-premium {
-  @apply bg-white/80 dark:bg-white/[0.03] backdrop-blur-2xl;
+  @apply bg-white/80 dark:bg-white/[0.03] backdrop-blur;
   @apply border border-slate-200/60 dark:border-white/[0.06];
 }
 
@@ -1179,11 +1186,11 @@ select option:checked {
   color: var(--aura-text);
 }
 .dark .aura-theme {
-  --aura-bg: #050B1A;
-  --aura-card: #0B1530;
+  --aura-bg: #090d16;
+  --aura-card: #131c2e;
   --aura-card-border: rgba(96, 165, 250, 0.18);
   --aura-text: #F1F5FF;
-  --aura-muted: #9AA8C7;
+  --aura-muted: #cbd5e1;
   --aura-accent: #60A5FA;
   --aura-accent-strong: #3B82F6;
   --aura-accent-soft: rgba(96, 165, 250, 0.14);

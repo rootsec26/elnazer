@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Bell, X, Check, Trash2, Settings, FileText, Newspaper, HelpCircle, Lock, Gift, BookOpen, AlertTriangle, Trophy, Clock, Sparkles, ExternalLink, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { useNotifications, Notification } from '../hooks/useNotificationsNew';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -170,7 +170,7 @@ export function NotificationBell({ onNavigate, onOpenSettings, sidebar = false }
 
       {(() => {
         const presence = (
-          <AnimatePresence>
+          <>
             {isOpen && (
           <motion.div
             ref={containerRef}
@@ -341,7 +341,7 @@ export function NotificationBell({ onNavigate, onOpenSettings, sidebar = false }
             </div>
           </motion.div>
             )}
-          </AnimatePresence>
+          </>
         );
         return sidebar ? createPortal(presence, document.body) : presence;
       })()}

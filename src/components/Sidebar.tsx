@@ -12,6 +12,7 @@ import {
   Newspaper,
   BookOpen,
   ChevronRight,
+  MessageCircle,
 } from "lucide-react";
 import React, { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
@@ -52,7 +53,7 @@ function NavItem({ icon, label, path, isActive, onClick, dir }: NavItemProps) {
 }
 
 export const Sidebar = React.memo(function Sidebar() {
-  const { user, isAdmin, isAdminLoading, signOut } = useAuth();
+  const { user, isAdmin, isAdminLoading, isStudentModerator, signOut } = useAuth();
   const { language, dir, t } = useLanguage();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const navigate = useNavigate();
@@ -106,10 +107,18 @@ export const Sidebar = React.memo(function Sidebar() {
       path: "monthly-leaderboard",
     },
     {
-      icon: <Plus className="w-5 h-5" />,
-      label: t("nav.addSummary"),
-      path: "add",
+      icon: <MessageCircle className="w-5 h-5" />,
+      label: t("nav.community"),
+      path: "community",
     },
+    // /add is admin-only + student moderators (AuthGuard allowStudentModerator)
+    ...(isAdmin || isStudentModerator
+      ? [{
+          icon: <Plus className="w-5 h-5" />,
+          label: t("nav.addSummary"),
+          path: "add",
+        }]
+      : []),
   ];
 
   const sidebarContent = (
@@ -123,7 +132,7 @@ export const Sidebar = React.memo(function Sidebar() {
           onClick={() => handleNavigate("home")}
           className="flex items-center gap-3 text-white hover:text-[#8B5CF6] transition-colors"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white dark:bg-[#0B1530] p-1 shadow-md dark:shadow-none">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white dark:bg-[#131c2e] p-1 shadow-md dark:shadow-none">
             <img
               src="/brand-logo.png"
               alt="Al-Nazir"

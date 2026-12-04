@@ -25,7 +25,7 @@ export const PALETTES: StagePalette[] = [
     bar: "bg-blue-500",
     chip: "border-blue-200/70 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300",
     cardBg:
-      "bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-[#0B1B3F] dark:via-[#0A1428] dark:to-[#0B1530]",
+      "bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-[#0B1B3F] dark:via-[#0b101b] dark:to-[#131c2e]",
     iconChip: "bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300",
   },
   {
@@ -34,7 +34,7 @@ export const PALETTES: StagePalette[] = [
     bar: "bg-emerald-500",
     chip: "border-emerald-200/70 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
     cardBg:
-      "bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-[#0A2E24] dark:via-[#0A1428] dark:to-[#0B1530]",
+      "bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-[#0A2E24] dark:via-[#0b101b] dark:to-[#131c2e]",
     iconChip: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
   },
   {
@@ -43,7 +43,7 @@ export const PALETTES: StagePalette[] = [
     bar: "bg-amber-500",
     chip: "border-amber-200/70 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300",
     cardBg:
-      "bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-[#3A2408] dark:via-[#0A1428] dark:to-[#0B1530]",
+      "bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-[#3A2408] dark:via-[#0b101b] dark:to-[#131c2e]",
     iconChip: "bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300",
   },
   {
@@ -52,7 +52,7 @@ export const PALETTES: StagePalette[] = [
     bar: "bg-violet-500",
     chip: "border-violet-200/70 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300",
     cardBg:
-      "bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-[#221245] dark:via-[#0A1428] dark:to-[#0B1530]",
+      "bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-[#221245] dark:via-[#0b101b] dark:to-[#131c2e]",
     iconChip: "bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
   },
   {
@@ -61,7 +61,7 @@ export const PALETTES: StagePalette[] = [
     bar: "bg-rose-500",
     chip: "border-rose-200/70 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300",
     cardBg:
-      "bg-gradient-to-br from-rose-50 via-white to-pink-50 dark:from-[#3A0F22] dark:via-[#0A1428] dark:to-[#0B1530]",
+      "bg-gradient-to-br from-rose-50 via-white to-pink-50 dark:from-[#3A0F22] dark:via-[#0b101b] dark:to-[#131c2e]",
     iconChip: "bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300",
   },
   {
@@ -70,7 +70,7 @@ export const PALETTES: StagePalette[] = [
     bar: "bg-cyan-500",
     chip: "border-cyan-200/70 bg-cyan-50 text-cyan-700 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300",
     cardBg:
-      "bg-gradient-to-br from-cyan-50 via-white to-sky-50 dark:from-[#0A2A33] dark:via-[#0A1428] dark:to-[#0B1530]",
+      "bg-gradient-to-br from-cyan-50 via-white to-sky-50 dark:from-[#0A2A33] dark:via-[#0b101b] dark:to-[#131c2e]",
     iconChip: "bg-cyan-100 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300",
   },
 ];

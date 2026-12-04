@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Bell } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import { useNotifications } from "../hooks/useNotifications";
 import { NotificationHeader } from "./NotificationHeader";
 import { NotificationList } from "./NotificationList";

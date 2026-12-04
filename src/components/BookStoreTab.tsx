@@ -507,7 +507,7 @@ export function BookStoreTab() {
           className={`px-4 py-2 rounded-xl text-sm font-bold transition ${
             subTab === "books"
               ? "bg-amber-500 text-white"
-              : "bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-amber-300"
+              : "bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-amber-300"
           }`}
         >
           <Package className="w-4 h-4 inline-block me-1.5 -mt-0.5" />
@@ -518,7 +518,7 @@ export function BookStoreTab() {
           className={`px-4 py-2 rounded-xl text-sm font-bold transition relative ${
             subTab === "requests"
               ? "bg-amber-500 text-white"
-              : "bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-amber-300"
+              : "bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-amber-300"
           }`}
         >
           <Inbox className="w-4 h-4 inline-block me-1.5 -mt-0.5" />
@@ -541,7 +541,7 @@ export function BookStoreTab() {
             : (ar ? "بحث بالكتاب أو الطالب..." : "Search by book or student...")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pr-10 pl-4 py-2 border border-slate-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-400 transition"
+          className="w-full pr-10 pl-4 py-2 border border-slate-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-400 transition"
         />
       </div>
 
@@ -568,7 +568,7 @@ export function BookStoreTab() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredItems.map((book) => (
-                <div key={book.id} className={`rounded-2xl border bg-white dark:bg-[#0B1530] overflow-hidden ${book.is_active ? "border-slate-200 dark:border-white/10" : "border-slate-200 dark:border-white/10 opacity-60"}`}>
+                <div key={book.id} className={`rounded-2xl border bg-white dark:bg-[#131c2e] overflow-hidden ${book.is_active ? "border-slate-200 dark:border-white/10" : "border-slate-200 dark:border-white/10 opacity-60"}`}>
                   <div className="h-40 bg-slate-100 dark:bg-white/[0.05] overflow-hidden">
                     {book.cover_image_url ? (
                       <img src={book.cover_image_url} alt={book.title} className="w-full h-full object-cover" />
@@ -624,7 +624,7 @@ export function BookStoreTab() {
                 className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
                   statusFilter === f.key
                     ? "bg-amber-500 text-white"
-                    : "bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-amber-300"
+                    : "bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-amber-300"
                 }`}
               >
                 {ar ? f.ar : f.en}
@@ -645,7 +645,7 @@ export function BookStoreTab() {
           ) : (
             <div className="grid grid-cols-1 gap-3">
               {filteredRequests.map((req) => (
-                <div key={req.id} className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] p-4">
+                <div key={req.id} className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] p-4">
                   <div className="flex flex-col md:flex-row items-center gap-4">
                     <button
                       onClick={() => openReview(req)}
@@ -709,7 +709,7 @@ export function BookStoreTab() {
       {formOpen && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setFormOpen(false)}>
           <div
-            className="bg-white dark:bg-[#0B1530] rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
+            className="bg-white dark:bg-[#131c2e] rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6 space-y-5">
@@ -891,7 +891,7 @@ export function BookStoreTab() {
       {selectedReq && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => { setSelectedReq(null); setPendingAction(null); setReqNote(""); }}>
           <div
-            className="bg-white dark:bg-[#0B1530] rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
+            className="bg-white dark:bg-[#131c2e] rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6">

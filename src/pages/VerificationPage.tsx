@@ -163,7 +163,7 @@ export default function VerificationPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-[calc(100vh-80px)] flex items-center justify-center bg-slate-50 dark:bg-[#050B1A]">
+      <div className="min-h-[calc(100vh-80px)] flex items-center justify-center bg-slate-50 dark:bg-[#090d16]">
         <Loader2 className="h-10 w-10 animate-spin text-amber-500" />
       </div>
     );
@@ -173,8 +173,8 @@ export default function VerificationPage() {
 
   if (!status) {
     return (
-      <div className="min-h-[calc(100vh-80px)] flex items-center justify-center bg-slate-50 dark:bg-[#050B1A] p-4">
-        <div className="max-w-md w-full rounded-3xl border border-red-200 dark:border-red-500/30 bg-white dark:bg-[#0B1530] p-6 text-center">
+      <div className="min-h-[calc(100vh-80px)] flex items-center justify-center bg-slate-50 dark:bg-[#090d16] p-4">
+        <div className="max-w-md w-full rounded-3xl border border-red-200 dark:border-red-500/30 bg-white dark:bg-[#131c2e] p-6 text-center">
           <ShieldAlert className="mx-auto h-10 w-10 text-red-500" />
           <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{error || (ar ? "تعذر التحميل" : "Failed to load")}</p>
           <button onClick={load} className="mt-4 rounded-xl bg-amber-500 px-5 py-2 text-sm font-bold text-white">
@@ -196,7 +196,7 @@ export default function VerificationPage() {
 
   return (
     <div className="min-h-[calc(100vh-80px)] bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 dark:from-[#1d1815] dark:via-[#171310] dark:to-[#14100c] p-4">
-      <div className="mx-auto max-w-2xl rounded-3xl border border-amber-200/80 dark:border-amber-500/30 bg-white/95 dark:bg-[#0B1530]/95 p-6 shadow-xl dark:shadow-none sm:p-8">
+      <div className="mx-auto max-w-2xl rounded-3xl border border-amber-200/80 dark:border-amber-500/30 bg-white/95 dark:bg-[#131c2e]/95 p-6 shadow-xl dark:shadow-none sm:p-8">
         <div className="text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300">
             <Smartphone className="h-7 w-7" />

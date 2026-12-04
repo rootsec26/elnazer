@@ -140,7 +140,7 @@ export function SecretRoomCodesTab() {
               const nextGrades = systems.find((s) => s.id === nextSystem)?.grades ?? ['1'];
               setSelectedGrade(nextGrades[0] as GradeId);
             }}
-            className="w-full px-4 py-2 border border-amber-200 dark:border-amber-500/30 rounded-lg focus:ring-2 focus:ring-amber-300 focus:outline-none bg-white dark:bg-[#0B1530] text-amber-900 dark:text-gray-800"
+            className="w-full px-4 py-2 border border-amber-200 dark:border-amber-500/30 rounded-lg focus:ring-2 focus:ring-amber-300 focus:outline-none bg-white dark:bg-[#131c2e] text-amber-900 dark:text-gray-800"
           >
             {systems.map((system) => (
               <option key={system.id} value={system.id}>
@@ -158,7 +158,7 @@ export function SecretRoomCodesTab() {
           <select
             value={selectedGrade}
             onChange={(e) => setSelectedGrade(e.target.value as GradeId)}
-            className="w-full px-4 py-2 border border-amber-200 dark:border-amber-500/30 rounded-lg focus:ring-2 focus:ring-amber-300 focus:outline-none bg-white dark:bg-[#0B1530] text-amber-900 dark:text-gray-800"
+            className="w-full px-4 py-2 border border-amber-200 dark:border-amber-500/30 rounded-lg focus:ring-2 focus:ring-amber-300 focus:outline-none bg-white dark:bg-[#131c2e] text-amber-900 dark:text-gray-800"
           >
             {gradeOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -185,7 +185,7 @@ export function SecretRoomCodesTab() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
 
         {/* Password Setter */}
-        <div className="bg-white dark:bg-[#0B1530] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none">
+        <div className="bg-white dark:bg-[#131c2e] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none">
           <h4 className="text-amber-900 dark:text-amber-100 font-semibold flex items-center gap-2 mb-4">
             <Key className="w-4 h-4 text-amber-400" />
             {language === "ar" ? "تعيين كلمة مرور الوصول" : "Set Access Password"}
@@ -209,7 +209,7 @@ export function SecretRoomCodesTab() {
         </div>
 
         {/* Code Generator */}
-        <div className="bg-white dark:bg-[#0B1530] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none">
+        <div className="bg-white dark:bg-[#131c2e] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none">
           <h4 className="text-amber-900 dark:text-amber-100 font-semibold flex items-center gap-2 mb-4">
             <Plus className="w-4 h-4 text-amber-400" />
             {language === "ar" ? "إنشاء رموز وصول ديناميكية" : "Generate Dynamic Access Codes"}
@@ -255,7 +255,7 @@ export function SecretRoomCodesTab() {
                   <th className="p-3 font-medium text-center">{language === "ar" ? "إجراءات" : "Actions"}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-amber-200/50 bg-white dark:bg-[#0B1530]">
+              <tbody className="divide-y divide-amber-200/50 bg-white dark:bg-[#131c2e]">
                 {codes.map(code => {
                   const student = code.used_by_student_id ? studentNames.get(code.used_by_student_id) : null;
                   const studentLabel = student?.display_name || student?.email || code.used_by_student_id || '-';

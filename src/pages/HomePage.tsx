@@ -14,7 +14,7 @@ import {
   Headphones,
   ShieldAlert,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import { Paper3DGlass } from "../components/ui/3d/Level3DGlassIcons";
 import { AnimatedCounter } from "../components/ui/AnimatedCounter";
 import {
@@ -42,6 +42,7 @@ import { HomeAppDownloadBanner } from "../components/HomeAppDownloadBanner";
 import { EiffelSection } from "../components/eiffel/EiffelSection";
 import { TeacherBookingBanner } from "../components/TeacherBookingBanner";
 import { CommunityCard } from "../components/home/CommunityCard";
+import { ModeratorRequestCard } from "../components/home/ModeratorRequestCard";
 import { SmartSearch } from "../components/SmartSearch";
 import { useBanRestriction } from "../components/BanAllowlistGuard";
 
@@ -317,7 +318,7 @@ function HomePage({ onNavigate }: HomePageProps) {
   ];
 
   return (
-    <div className="space-y-8 bg-[#FAF8F5] dark:bg-[#050B1A]">
+    <div className="space-y-8 bg-[#FAF8F5] dark:bg-[#090d16]">
         <FloatingBlobs />
 
         {/* ── BAN RESTRICTION BANNER ── */}
@@ -354,7 +355,7 @@ function HomePage({ onNavigate }: HomePageProps) {
         <HomeAppDownloadBanner />
 
         {/* ── 3+4. HERO: feature cards + banner on the new blue theme ── */}
-        <section className="relative overflow-hidden rounded-[32px] border border-blue-100/70 bg-gradient-to-b from-[#F5F8FF] to-white shadow-[0_20px_60px_rgba(37,99,235,0.08)] dark:border-white/10 dark:from-[#0B1530] dark:to-[#050B1A] dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+        <section className="relative overflow-hidden rounded-[32px] border border-blue-100/70 bg-gradient-to-b from-[#F5F8FF] to-white shadow-[0_20px_60px_rgba(37,99,235,0.08)] dark:border-white/10 dark:from-[#131c2e] dark:to-[#090d16] dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
           <HeroBackdrop />
           <FeatureCards />
           <PremiumHero onNavigate={onNavigate} />
@@ -374,6 +375,9 @@ function HomePage({ onNavigate }: HomePageProps) {
 
         {/* ── Community & groups card — official Al-Nazir group chat ── */}
         <CommunityCard onNavigate={onNavigate} />
+
+        {/* ── Student moderator upgrade request — students only ── */}
+        <ModeratorRequestCard />
 
         {/* ── 5. BOTTOM SECTION ("ABOUT AL-NAZIR PLATFORM") ── */}
         <motion.div
@@ -613,14 +617,14 @@ function HomePage({ onNavigate }: HomePageProps) {
           </motion.div>
 
           {summariesLoading || subjectsLoading ? (
-            <div className="rounded-[28px] border border-white/70 bg-card/60 dark:border-white/10 dark:bg-white/[0.04] p-14 text-center shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur-xl">
+            <div className="rounded-[28px] border border-white/70 bg-card/60 dark:border-white/10 dark:bg-white/[0.04] p-14 text-center shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur">
               <div className="mx-auto mb-5 h-24 w-24 animate-pulse opacity-70">
                 <Paper3DGlass />
               </div>
               <p className="font-medium text-muted-foreground dark:text-muted-foreground">{t("home.loadingSummaries")}</p>
             </div>
           ) : displaySummaries.length === 0 ? (
-            <div className="rounded-[28px] border border-white/70 bg-card/60 dark:border-white/10 dark:bg-white/[0.04] p-14 text-center shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur-xl">
+            <div className="rounded-[28px] border border-white/70 bg-card/60 dark:border-white/10 dark:bg-white/[0.04] p-14 text-center shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur">
               <div className="mx-auto mb-6 h-28 w-28 opacity-80">
                 <Paper3DGlass />
               </div>
@@ -632,7 +636,7 @@ function HomePage({ onNavigate }: HomePageProps) {
               </p>
             </div>
           ) : (
-            <div className="rounded-[28px] border border-white/70 bg-card/60 dark:border-white/10 dark:bg-white/[0.04] p-6 shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur-xl sm:p-8">
+            <div className="rounded-[28px] border border-white/70 bg-card/60 dark:border-white/10 dark:bg-white/[0.04] p-6 shadow-[inset_0_2px_8px_rgba(255,255,255,0.7),0_12px_32px_rgba(15,23,42,0.08)] dark:shadow-none backdrop-blur sm:p-8">
               <motion.div
                 variants={staggerContainer}
                 initial="hidden"

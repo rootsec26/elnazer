@@ -185,7 +185,7 @@ export function BookingsTab() {
             placeholder={ar ? "بحث بالاسم أو البريد أو الواتساب..." : "Search by name, email, or WhatsApp..."}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pr-10 pl-4 py-2 border border-slate-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
+            className="w-full pr-10 pl-4 py-2 border border-slate-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
           />
         </div>
         <div className="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
@@ -274,7 +274,7 @@ export function BookingsTab() {
           onClick={() => setSelected(null)}
         >
           <div
-            className="bg-white dark:bg-[#0B1530] rounded-2xl shadow-2xl dark:shadow-none max-w-2xl w-full border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
+            className="bg-white dark:bg-[#131c2e] rounded-2xl shadow-2xl dark:shadow-none max-w-2xl w-full border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6">

@@ -55,7 +55,7 @@ export function QuizTimer({ onTimeUp, compact = false }: QuizTimerProps) {
   }
 
   return (
-    <div className="bg-card dark:bg-[#070A0F] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06] p-4">
+    <div className="bg-card dark:bg-[#090d16] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06] p-4">
       {/* Timer Display */}
       <div className="text-center mb-4">
         <div

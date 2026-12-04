@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { useNavigate } from 'react-router-dom';
 import { useVideoNotes, VideoNote, NoteSummary } from '../hooks/useVideoNotes';
 import { NoteCard } from '../components/NoteCard';

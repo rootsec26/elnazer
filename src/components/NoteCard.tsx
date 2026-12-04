@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { 
   Clock, Play, Pin, Star, Globe, Trash2, Edit2, 
   Tag, ChevronRight, MoreVertical, BookOpen, 
@@ -237,7 +237,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -4 }}
-      className={`group relative rounded-2xl bg-gradient-to-br ${colorStyle.bg} border ${colorStyle.border} backdrop-blur-xl overflow-hidden transition-all duration-300 hover:border-amber-500/30 hover:shadow-lg ${colorStyle.glow}`}
+      className={`group relative rounded-2xl bg-gradient-to-br ${colorStyle.bg} border ${colorStyle.border} backdrop-blur overflow-hidden transition-all duration-300 hover:border-amber-500/30 hover:shadow-lg ${colorStyle.glow}`}
     >
       {/* Decorative elements */}
       <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/5 to-transparent rounded-full blur-3xl pointer-events-none" />

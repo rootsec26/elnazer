@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { useGamification } from '../hooks/useGamification';
 import { Leaderboard } from '../components/Leaderboard';
 import { DigitalBadges, BadgeNotification } from '../components/DigitalBadges';
@@ -20,7 +20,7 @@ const RankProgressCard: React.FC<{ studentRank: any }> = ({ studentRank }) => {
   const progress = studentRank ? (studentRank.weekly_score / nextRankScore) * 100 : 0;
   
   return (
-    <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden relative group">
+    <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur overflow-hidden relative group">
       <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       
       <CardHeader className="relative z-10">
@@ -146,7 +146,7 @@ const StatsOverviewCard: React.FC<{
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.1 }}
         >
-          <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden group hover:border-gray-600 transition-colors">
+          <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur overflow-hidden group hover:border-gray-600 transition-colors">
             <CardContent className="p-4">
               <div className={`w-10 h-10 rounded-xl ${stat.bg} flex items-center justify-center mb-3`}>
                 <stat.icon className={`w-5 h-5 ${stat.color}`} />
@@ -177,7 +177,7 @@ const RecentActivity: React.FC<{ activities: any[] }> = ({ activities }) => {
   };
 
   return (
-    <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden">
+    <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur overflow-hidden">
       <CardHeader>
         <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
           <BarChart3 className="w-5 h-5 text-blue-400 dark:text-blue-300" />
@@ -418,7 +418,7 @@ const Gamification: React.FC = () => {
         {/* Main Content Tabs */}
         <div className="mt-8">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="bg-gray-900/50 border border-gray-800/50 p-1 rounded-xl backdrop-blur-xl">
+            <TabsList className="bg-gray-900/50 border border-gray-800/50 p-1 rounded-xl backdrop-blur">
               <TabsTrigger
                 value="overview"
                 className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
@@ -462,7 +462,7 @@ const Gamification: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl">
+                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur">
                   <CardHeader className="flex flex-row items-center justify-between">
                     <div>
                       <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">

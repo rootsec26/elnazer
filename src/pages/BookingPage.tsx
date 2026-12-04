@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import { CalendarClock, Sparkles } from "lucide-react";
 import { BookingForm } from "../components/BookingForm";
 import { useLanguage } from "../contexts/LanguageContext";

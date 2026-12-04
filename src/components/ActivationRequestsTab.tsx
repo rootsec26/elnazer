@@ -331,7 +331,7 @@ export function ActivationRequestsTab() {
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder={ar ? "ابحث بالاسم / رقم / كود..." : "Search name / phone / code..."}
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] py-2.5 pl-4 pr-10 text-sm text-slate-800 dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] py-2.5 pl-4 pr-10 text-sm text-slate-800 dark:text-slate-100"
             />
           </div>
         </div>
@@ -360,7 +360,7 @@ export function ActivationRequestsTab() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530]">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e]">
         {loading ? (
           <div className="flex items-center justify-center py-16"><Loader2 className="h-10 w-10 animate-spin text-amber-500" /></div>
         ) : rows.length === 0 ? (
@@ -438,7 +438,7 @@ export function ActivationRequestsTab() {
 
       {editRow && (
         <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 p-4" onClick={() => !savingEdit && setEditRow(null)}>
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0B1530] p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#131c2e] p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">{ar ? "تعديل الأرقام" : "Edit phones"}</h3>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{ar ? "تعديل أي رقم هيلغي تأكيده تلقائياً." : "Editing any phone resets its verification."}</p>
             <div className="mt-4 space-y-3">

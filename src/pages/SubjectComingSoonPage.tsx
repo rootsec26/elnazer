@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import { Dna, CalendarClock, ArrowLeft, Construction } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { fadeUp, staggerContainer, floatLoop, driftLoop } from "../lib/animations";
@@ -11,7 +11,7 @@ export default function SubjectComingSoonPage() {
   return (
     <div className="relative min-h-[70vh] flex items-center justify-center py-10 overflow-hidden">
       {/* ── Background: soft blue-white gradient ── */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#F5F8FF] to-white dark:from-[#0B1530] dark:to-[#050B1A] pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#F5F8FF] to-white dark:from-[#131c2e] dark:to-[#090d16] pointer-events-none" />
 
       {/* Ambient blue swooshes */}
       <div className="absolute -top-32 -left-24 w-[28rem] h-[28rem] rounded-full bg-blue-200/40 blur-3xl pointer-events-none dark:bg-blue-500/15" />
@@ -118,7 +118,7 @@ export default function SubjectComingSoonPage() {
 
             <motion.p
               variants={fadeUp}
-              className="text-sm text-[#6B7A99] leading-relaxed dark:text-[#9AA8C7] max-w-sm mx-auto"
+              className="text-sm text-[#94a3b8] leading-relaxed dark:text-[#cbd5e1] max-w-sm mx-auto"
             >
               {ar
                 ? "إحنا بنجهّز محتوى الأحياء والعربي على المنصة. لو أنت مدرس وعايز تضيف محتواك، احجز مكانك دلوقتي."

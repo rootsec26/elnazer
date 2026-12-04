@@ -39,7 +39,7 @@ export function QuestionCard({ onSaveAndNext }: QuestionCardProps) {
   };
 
   return (
-    <div className="bg-card dark:bg-[#070A0F] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06] p-4 sm:p-5 md:p-6">
+    <div className="bg-card dark:bg-[#090d16] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06] p-4 sm:p-5 md:p-6">
       {/* Question Header */}
       <div className="flex items-center justify-between mb-3 sm:mb-4">
         <span className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-muted-foreground dark:text-gray-400">

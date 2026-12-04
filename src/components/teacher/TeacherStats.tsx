@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from '@/lib/motion';
 import type { LucideIcon } from 'lucide-react';
 
 /** Animated count-up that respects prefers-reduced-motion. */

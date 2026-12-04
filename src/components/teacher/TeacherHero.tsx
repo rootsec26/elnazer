@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from '@/lib/motion';
 import { GraduationCap } from 'lucide-react';
 import { VerifiedSeal, FacebookIcon } from '../TeacherIdentity';
 import { pick, type LocalizedText } from '../../lib/teacherContent';

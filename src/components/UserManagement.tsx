@@ -8,7 +8,7 @@ import {
   Loader2, ChevronDown, ChevronUp, CreditCard, Key, BookOpen,
   BarChart3, Mail, Link2,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { isDeveloperEmail } from "../constants/developer";
 import { useLanguage } from "../contexts/LanguageContext";
 import { ParentReportLinkDialog, type ParentReportLinkRow } from "./admin/ParentReportLinkDialog";
@@ -532,12 +532,12 @@ export function UserManagement() {
             setSearchTerm(e.target.value);
             setCurrentPage(1);
           }}
-          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 font-medium shadow-sm dark:shadow-none w-full"
+          className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 font-medium shadow-sm dark:shadow-none w-full"
         />
       </div>
 
       {/* Users Table */}
-      <div className="w-full overflow-x-auto border border-slate-200 dark:border-white/10 rounded-xl bg-white dark:bg-[#0B1530] shadow-sm dark:shadow-none">
+      <div className="w-full overflow-x-auto border border-slate-200 dark:border-white/10 rounded-xl bg-white dark:bg-[#131c2e] shadow-sm dark:shadow-none">
         {loading ? (
           <div className="p-12 text-center">
             <Loader2 className="w-8 h-8 text-amber-500 dark:text-amber-300 animate-spin mx-auto mb-4" />
@@ -585,7 +585,7 @@ export function UserManagement() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 bg-white dark:bg-[#0B1530]">
+            <tbody className="divide-y divide-slate-200 bg-white dark:bg-[#131c2e]">
               {users.map((userData) => {
                 const isPaid = userData.enrollments.length > 0;
                 const isExpanded = expandedUser === userData.user_id;
@@ -689,7 +689,7 @@ export function UserManagement() {
                             value={userData.user_role}
                             disabled={updatingUser === userData.user_id || userData.is_protected_super_admin}
                             onChange={(e) => assignRole(userData.user_id, e.target.value)}
-                            className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 rounded-lg px-2 py-1.5 text-xs font-medium focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 disabled:opacity-60"
+                            className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 rounded-lg px-2 py-1.5 text-xs font-medium focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 disabled:opacity-60"
                           >
                             {availableRoles.map((role) => (
                               <option key={role.value} value={role.value}>
@@ -743,7 +743,7 @@ export function UserManagement() {
                                       {userData.enrollments.map((enrollment) => (
                                         <div
                                           key={enrollment.enrollment_id}
-                                          className="flex items-center justify-between bg-white dark:bg-[#0B1530] rounded-lg px-4 py-3 border border-emerald-100"
+                                          className="flex items-center justify-between bg-white dark:bg-[#131c2e] rounded-lg px-4 py-3 border border-emerald-100"
                                         >
                                           <div>
                                             <div className="text-slate-900 dark:text-slate-100 font-medium text-sm">
@@ -778,7 +778,7 @@ export function UserManagement() {
                                         {userData.accessCodes.map((codeInfo) => (
                                           <div
                                             key={codeInfo.code_id}
-                                            className="flex items-center justify-between bg-white dark:bg-[#0B1530] rounded-lg px-4 py-3 border border-emerald-100"
+                                            className="flex items-center justify-between bg-white dark:bg-[#131c2e] rounded-lg px-4 py-3 border border-emerald-100"
                                           >
                                             <div>
                                               <div className="text-slate-900 dark:text-slate-100 font-mono font-medium text-sm tracking-wider">
@@ -799,7 +799,7 @@ export function UserManagement() {
                                         ))}
                                       </div>
                                     ) : (
-                                      <div className="text-sm text-slate-600 dark:text-slate-400 bg-white dark:bg-[#0B1530] rounded-lg px-4 py-3 border border-slate-200 dark:border-white/10">
+                                      <div className="text-sm text-slate-600 dark:text-slate-400 bg-white dark:bg-[#131c2e] rounded-lg px-4 py-3 border border-slate-200 dark:border-white/10">
                                         No redemption codes found
                                       </div>
                                     )}

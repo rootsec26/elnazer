@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "@/lib/motion";
 import { useTowerStore } from "./towerStore";
 import { towerParts } from "./towerParts";
 
@@ -153,7 +153,7 @@ export default function TeacherGuide() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                 transition={{ duration: 0.35, ease: "easeOut" }}
-                className="absolute max-w-[220px] rounded-2xl border bg-[#0a1428]/75 px-3.5 py-2.5 text-center backdrop-blur-md"
+                className="absolute max-w-[220px] rounded-2xl border bg-[#0b101b]/75 px-3.5 py-2.5 text-center backdrop-blur-md"
                 style={{
                   left: "64%",
                   top: "40%",

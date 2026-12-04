@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { 
   Trophy, Target, Clock, TrendingUp, AlertTriangle, 
   CheckCircle, BookOpen, Zap, ChevronRight, Star,
@@ -163,7 +163,7 @@ const CategoryCard: React.FC<{
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
       whileHover={{ y: -4, scale: 1.02 }}
-      className={`relative p-5 rounded-2xl backdrop-blur-xl border overflow-hidden ${
+      className={`relative p-5 rounded-2xl backdrop-blur border overflow-hidden ${
         isWeak 
           ? 'bg-gradient-to-br from-red-500/10 to-red-600/5 border-red-500/30' 
           : isGood
@@ -447,7 +447,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
-            className="rounded-2xl bg-gray-900/50 border border-gray-800/50 backdrop-blur-xl overflow-hidden"
+            className="rounded-2xl bg-gray-900/50 border border-gray-800/50 backdrop-blur overflow-hidden"
           >
             <button
               onClick={() => setExpandedSection(expandedSection === 'categories' ? null : 'categories')}
@@ -495,7 +495,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7 }}
-              className="rounded-2xl bg-gray-900/50 border border-red-500/30 backdrop-blur-xl overflow-hidden"
+              className="rounded-2xl bg-gray-900/50 border border-red-500/30 backdrop-blur overflow-hidden"
             >
               <button
                 onClick={() => setExpandedSection(expandedSection === 'weak' ? null : 'weak')}
@@ -542,7 +542,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.8 }}
-              className="rounded-2xl bg-gray-900/50 border border-emerald-500/30 backdrop-blur-xl overflow-hidden"
+              className="rounded-2xl bg-gray-900/50 border border-emerald-500/30 backdrop-blur overflow-hidden"
             >
               <button
                 onClick={() => setExpandedSection(expandedSection === 'strengths' ? null : 'strengths')}
@@ -589,7 +589,7 @@ export const QuizPerformanceReport: React.FC<QuizPerformanceReportProps> = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.9 }}
-              className="rounded-2xl bg-gradient-to-br from-amber-500/10 to-yellow-600/10 border border-amber-500/30 backdrop-blur-xl p-6"
+              className="rounded-2xl bg-gradient-to-br from-amber-500/10 to-yellow-600/10 border border-amber-500/30 backdrop-blur p-6"
             >
               <div className="flex items-center gap-3 mb-4">
                 <div className="p-2 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-500">

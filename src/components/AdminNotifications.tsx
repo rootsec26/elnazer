@@ -359,7 +359,7 @@ export function AdminNotifications() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-6 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none space-y-4">
+      <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-6 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none space-y-4">
         <div>
           <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
             Notification Title
@@ -369,7 +369,7 @@ export function AdminNotifications() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Important Announcement"
-            className="w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
+            className="w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             maxLength={200}
           />
         </div>
@@ -383,7 +383,7 @@ export function AdminNotifications() {
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Write your notification message..."
             rows={4}
-            className="w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition resize-none"
+            className="w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition resize-none"
             maxLength={1000}
           />
           <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 text-right">{message.length}/1000</p>
@@ -425,7 +425,7 @@ export function AdminNotifications() {
               value={specificInput}
               onChange={(e) => setSpecificInput(e.target.value)}
               placeholder="student@example.com or UUID"
-              className="w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
+              className="w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             />
           </div>
         )}

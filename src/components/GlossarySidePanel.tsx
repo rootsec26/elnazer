@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { useGlossaryContext, GlossaryTerm, GlossaryExample } from '../contexts/GlossaryContext';
 import { 
   Search, X, Volume2, Heart, BookOpen, Clock, 
@@ -573,7 +573,7 @@ export const GlossarySidePanel: React.FC = () => {
             className="fixed right-0 top-0 bottom-0 w-full max-w-lg bg-gradient-to-b from-gray-900 via-gray-900 to-gray-950 border-l border-gray-800/50 shadow-2xl dark:shadow-none z-50 flex flex-col"
           >
             {/* Panel Header */}
-            <div className="p-4 border-b border-gray-800/50 bg-gray-900/50 backdrop-blur-xl">
+            <div className="p-4 border-b border-gray-800/50 bg-gray-900/50 backdrop-blur">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600">

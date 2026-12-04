@@ -32,7 +32,7 @@ export function Logo({
 
   const icon = onDark ? (
     <span
-      className="inline-flex items-center justify-center rounded-2xl bg-white dark:bg-[#0B1530] shadow-md dark:shadow-none"
+      className="inline-flex items-center justify-center rounded-2xl bg-white dark:bg-[#131c2e] shadow-md dark:shadow-none"
       style={{ padding: Math.round(size * 0.12) }}
     >
       {mark}

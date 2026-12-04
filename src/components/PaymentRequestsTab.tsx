@@ -234,7 +234,7 @@ export function PaymentRequestsTab() {
             placeholder={ar ? "بحث باسم الطالب أو البريد أو الكورس..." : "Search by student name, email, or course..."}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pr-10 pl-4 py-2 border border-slate-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-400 transition"
+            className="w-full pr-10 pl-4 py-2 border border-slate-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-400 transition"
           />
         </div>
         <div className="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
@@ -263,7 +263,7 @@ export function PaymentRequestsTab() {
         <select
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
-          className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-400 transition"
+          className="bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-400 transition"
         >
           <option value="">{ar ? "كل الكورسات" : "All courses"}</option>
           {courses.map((c) => (
@@ -342,7 +342,7 @@ export function PaymentRequestsTab() {
       {selected && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => { setSelected(null); setPendingAction(null); setNote(""); }}>
           <div
-            className="bg-white dark:bg-[#0B1530] rounded-2xl shadow-2xl dark:shadow-none max-w-2xl w-full border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
+            className="bg-white dark:bg-[#131c2e] rounded-2xl shadow-2xl dark:shadow-none max-w-2xl w-full border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6">

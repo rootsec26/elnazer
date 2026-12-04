@@ -7,7 +7,7 @@ import {
   Shield, Star, Zap, Trophy, Flame, Play, Brain, Video, CheckCircle, Plus, Trash2, X, Award
 } from 'lucide-react';
 import { getYouTubeEmbedUrl } from '../utils/youtube';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 
 // ─────────────────────────────────────────────
 // Helpers

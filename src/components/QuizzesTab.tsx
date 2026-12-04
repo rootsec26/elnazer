@@ -562,7 +562,7 @@ export function QuizzesTab({
       </div>
 
       {quizzes.length === 0 ? (
-        <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-3xl p-16 md:p-20 flex flex-col items-center justify-center text-center shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
+        <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-3xl p-16 md:p-20 flex flex-col items-center justify-center text-center shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
           <div className="w-32 h-32 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-400/25 flex items-center justify-center text-blue-600 mb-6 shadow-sm dark:shadow-none relative">
             <BookOpen className="w-14 h-14" />
             <span className="absolute -top-2 -right-2 text-blue-400 text-lg">✨</span>
@@ -575,7 +575,7 @@ export function QuizzesTab({
       ) : (
         <>
       {/* Search and Filters */}
-      <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
+      <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1">
             <div className="relative">
@@ -589,7 +589,7 @@ export function QuizzesTab({
                   onSearch?.(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
               />
             </div>
           </div>
@@ -601,7 +601,7 @@ export function QuizzesTab({
                 onCourseFilter?.(e.target.value);
                 setCurrentPage(1);
               }}
-              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
             >
               <option value="">{language === "ar" ? "جميع الكورسات" : "All Courses"}</option>
               {courses.map((course) => (
@@ -615,7 +615,7 @@ export function QuizzesTab({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
             >
               <option value="date">{language === "ar" ? "الترتيب حسب التاريخ" : "Sort by Date"}</option>
               <option value="title">{language === "ar" ? "الترتيب حسب العنوان" : "Sort by Title"}</option>
@@ -637,7 +637,7 @@ export function QuizzesTab({
       {/* Quizzes List */}
       <div className="space-y-3">
         {          currentQuizzes.length === 0 ? (
-          <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-3xl p-12 text-center shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
+          <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-3xl p-12 text-center shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-400/25 flex items-center justify-center text-blue-600">
               <Eye className="w-8 h-8" />
             </div>
@@ -660,7 +660,7 @@ export function QuizzesTab({
             return (
               <div
                 key={quiz.id}
-                className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-[0_4px_25px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgba(124,58,237,0.08)] hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-300 group"
+                className="bg-white dark:bg-[#131c2e] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-[0_4px_25px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgba(124,58,237,0.08)] hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-300 group"
               >
                 <div className="flex flex-col gap-2 md:flex-row-reverse md:justify-between items-start mb-3">
                   {quiz.image_url && (
@@ -858,7 +858,7 @@ export function QuizzesTab({
                             min={0}
                             value={controlsDraft[quiz.id]?.duration_seconds ?? ""}
                             onChange={(e) => updateControlsDraft(quiz.id, "duration_seconds", e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
+                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                             placeholder={language === "ar" ? "مثال: 600 (10 دقائق)" : "e.g. 600 (10 min)"}
                           />
                         </div>
@@ -869,7 +869,7 @@ export function QuizzesTab({
                             lang="en"
                             value={controlsDraft[quiz.id]?.expires_at || ""}
                             onChange={(e) => updateControlsDraft(quiz.id, "expires_at", e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
+                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                           />
                         </div>
                         <div>
@@ -879,7 +879,7 @@ export function QuizzesTab({
                             lang="en"
                             value={controlsDraft[quiz.id]?.delete_at || ""}
                             onChange={(e) => updateControlsDraft(quiz.id, "delete_at", e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
+                            className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                           />
                         </div>
                       </div>
@@ -912,7 +912,7 @@ export function QuizzesTab({
                           min={0}
                           value={controlsDraft[quiz.id]?.anti_cheat_tab_switch_limit ?? ""}
                           onChange={(e) => updateControlsDraft(quiz.id, "anti_cheat_tab_switch_limit", e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
+                          className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                           placeholder={language === "ar" ? "مثال: 3 = إرسال تلقائي بعد 3 تبديلات" : "e.g. 3 = auto-submit after 3 switches"}
                         />
                         <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">{language === "ar" ? "عند تجاوز الحد، يتم إرسال الاختبار تلقائياً بالإجابات الحالية." : "When exceeded, quiz auto-submits with current answers."}</p>
@@ -926,7 +926,7 @@ export function QuizzesTab({
                           min={1}
                           value={controlsDraft[quiz.id]?.max_attempts ?? ""}
                           onChange={(e) => updateControlsDraft(quiz.id, "max_attempts", e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
+                          className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                           placeholder={language === "ar" ? "مثال: 3" : "e.g. 3"}
                         />
                         <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">{language === "ar" ? "اتركه فارغاً للمحاولات غير المحدودة." : "Leave empty for unlimited attempts."}</p>
@@ -979,7 +979,7 @@ export function QuizzesTab({
                           <select
                             value={controlsDraft[quiz.id]?.results_visibility_mode || "immediate"}
                             onChange={(e) => updateControlsDraft(quiz.id, "results_visibility_mode", e.target.value)}
-                            className="appearance-none w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
+                            className="appearance-none w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
                           >
                             <option value="immediate">{language === "ar" ? "إصدار فوري" : "Immediate Release"}</option>
                             <option value="delayed">{language === "ar" ? "إصدار مؤجل" : "Delayed Release"}</option>
@@ -999,7 +999,7 @@ export function QuizzesTab({
                               lang="en"
                               value={controlsDraft[quiz.id]?.results_visible_at || ""}
                               onChange={(e) => updateControlsDraft(quiz.id, "results_visible_at", e.target.value)}
-                              className="flex-1 px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
+                              className="flex-1 px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition"
                               placeholder={language === "ar" ? "متى يجب أن تكون النتائج متاحة؟" : "When should results be available?"}
                             />
                             <button
@@ -1116,7 +1116,7 @@ export function QuizzesTab({
 
         {/* Pagination */}
         {effectiveTotalPages > 1 && (
-          <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
+          <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-[0_4px_25px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between">
               <div className="text-sm text-slate-500 dark:text-slate-400">
                 {useServerPagination ? (
@@ -1144,7 +1144,7 @@ export function QuizzesTab({
                     }
                   }}
                   disabled={effectiveCurrentPage === 1}
-                  className="p-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-slate-400 dark:text-slate-500"
+                  className="p-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] hover:border-blue-300 dark:hover:border-blue-400/40 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-slate-400 dark:text-slate-500"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -1161,7 +1161,7 @@ export function QuizzesTab({
                     }
                   }}
                   disabled={effectiveCurrentPage === effectiveTotalPages}
-                  className="p-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-slate-400 dark:text-slate-500"
+                  className="p-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] hover:border-blue-300 dark:hover:border-blue-400/40 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-slate-400 dark:text-slate-500"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>

@@ -697,19 +697,19 @@ function QuizExamContent() {
       {/* Desktop Layout: 3-column grid (lg screens and up) */}
       <div className="hidden lg:flex flex-1">
         {/* Left Sidebar - Question Palette */}
-        <div className="w-64 flex-shrink-0 p-4 border-r border-gray-200 dark:border-white/[0.06] bg-card dark:bg-[#070A0F] overflow-y-auto">
+        <div className="w-64 flex-shrink-0 p-4 border-r border-gray-200 dark:border-white/[0.06] bg-card dark:bg-[#090d16] overflow-y-auto">
           <QuestionSidebar onQuestionSelect={handleQuestionSelect} />
         </div>
 
         {/* Center - Question Card */}
-        <div className="flex-1 p-6 overflow-y-auto bg-gray-50 dark:bg-[#0A0D12]">
+        <div className="flex-1 p-6 overflow-y-auto bg-gray-50 dark:bg-[#0b101b]">
           <div className="max-w-3xl mx-auto">
             <QuestionCard onSaveAndNext={handleSaveAndNext} />
           </div>
         </div>
 
         {/* Right Sidebar - Timer & Overview */}
-        <div className="w-72 flex-shrink-0 p-4 border-l border-gray-200 dark:border-white/[0.06] bg-card dark:bg-[#070A0F] overflow-y-auto space-y-4">
+        <div className="w-72 flex-shrink-0 p-4 border-l border-gray-200 dark:border-white/[0.06] bg-card dark:bg-[#090d16] overflow-y-auto space-y-4">
           {attemptReady && !showResults && <QuizTimer onTimeUp={handleTimeUp} />}
           <QuizOverview />
         </div>
@@ -718,17 +718,17 @@ function QuizExamContent() {
       {/* Mobile/Tablet Layout: Single column (below lg breakpoint) */}
       <div className="lg:hidden flex-1 flex flex-col">
         {/* Top Bar - Timer, Progress, Review & Submit (sticky) */}
-        <div className="sticky top-0 z-20 bg-card dark:bg-[#070A0F] border-b border-gray-200 dark:border-white/[0.06] p-3">
+        <div className="sticky top-0 z-20 bg-card dark:bg-[#090d16] border-b border-gray-200 dark:border-white/[0.06] p-3">
           {attemptReady && !showResults && <QuizTimer onTimeUp={handleTimeUp} compact />}
         </div>
 
         {/* Middle/Main Area - Question Content */}
-        <div className="flex-1 p-3 sm:p-4 overflow-y-auto bg-gray-50 dark:bg-[#0A0D12]">
+        <div className="flex-1 p-3 sm:p-4 overflow-y-auto bg-gray-50 dark:bg-[#0b101b]">
           <QuestionCard onSaveAndNext={handleSaveAndNext} />
         </div>
 
         {/* Bottom Area - Collapsible Palette & Overview */}
-        <div className="border-t border-gray-200 dark:border-white/[0.06] bg-card dark:bg-[#070A0F]">
+        <div className="border-t border-gray-200 dark:border-white/[0.06] bg-card dark:bg-[#090d16]">
           {/* Toggle Button */}
           <button
             onClick={() => setShowMobilePalette(!showMobilePalette)}

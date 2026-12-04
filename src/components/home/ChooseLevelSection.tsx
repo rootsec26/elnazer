@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "@/lib/motion";
 import {
   ArrowLeft,
   BookMarked,
@@ -52,7 +52,7 @@ const LevelImage = ({
   if (!showImage) {
     return (
       <div
-        className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-blue-50 via-indigo-50 to-sky-50 dark:from-[#0F1A38] dark:via-[#0B1530] dark:to-[#0A1428]"
+        className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-blue-50 via-indigo-50 to-sky-50 dark:from-[#131c2e] dark:via-[#131c2e] dark:to-[#0b101b]"
         role="img"
         aria-label={alt}
       >

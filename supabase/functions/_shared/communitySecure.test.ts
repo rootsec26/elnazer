@@ -324,14 +324,14 @@ describe('state action', () => {
 
 // ---------- admin actions ----------
 describe('admin actions', () => {
-  it('decrypts admin message listings but keeps deleted messages empty', async () => {
+  it('decrypts admin message listings including soft-deleted messages', async () => {
     const cipher = await createChatCipher(KEY_A)
     const { ctx } = await makeCtx({
       admin_get_community_messages: async () => ({
         success: true,
         messages: [
           { id: MSG_ID, group_id: GROUP_ID, content: await cipher.encrypt('ظاهر للمشرف', CONTEXT), is_deleted: false },
-          { id: REPLY_ID, group_id: GROUP_ID, content: 'anything', is_deleted: true },
+          { id: REPLY_ID, group_id: GROUP_ID, content: await cipher.encrypt('محذوفة لكن ظاهرة للمشرف', CONTEXT), is_deleted: true },
         ],
       }),
     })
@@ -339,7 +339,7 @@ describe('admin actions', () => {
     const result = await handleCommunityAction(ctx, 'admin-list', { p_group_id: null })
     const messages = (result as { messages: Array<{ content: string }> }).messages
     expect(messages[0].content).toBe('ظاهر للمشرف')
-    expect(messages[1].content).toBe('')
+    expect(messages[1].content).toBe('محذوفة لكن ظاهرة للمشرف')
   })
 
   it('decrypts the message quote inside reports', async () => {

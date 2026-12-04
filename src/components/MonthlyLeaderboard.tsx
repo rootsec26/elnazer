@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { supabase } from '../lib/supabase';
 import { Crown, Medal, Trophy, Target, Sparkles, Star, TrendingUp, Award, Zap, BookOpen } from 'lucide-react';
 import { useAcademicSystems } from '../hooks/useAcademicSystems';

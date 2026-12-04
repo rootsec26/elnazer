@@ -54,7 +54,7 @@ const fmtDuration = (sec?: number | null) => {
 const StatCard = ({ icon: Icon, label, value, sub }: {
   icon: React.ElementType; label: string; value: React.ReactNode; sub?: string;
 }) => (
-  <div className="bg-white dark:bg-[#0B1530] rounded-xl p-3 border border-slate-100 dark:border-white/10">
+  <div className="bg-white dark:bg-[#131c2e] rounded-xl p-3 border border-slate-100 dark:border-white/10">
     <div className="flex items-center gap-2 mb-1">
       <Icon className="w-3.5 h-3.5 text-amber-500" />
       <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{label}</span>
@@ -289,7 +289,7 @@ export function StudentProfileDrawer({ studentId, onClose, onChanged }: {
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center gap-3 border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] px-4 py-3">
+        <div className="flex items-center gap-3 border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] px-4 py-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-white font-bold">
             {(overview?.profile.first_name?.[0] || overview?.profile.email?.[0] || '?').toUpperCase()}
           </div>
@@ -313,7 +313,7 @@ export function StudentProfileDrawer({ studentId, onClose, onChanged }: {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 dark:border-white/10 dark:bg-[#0B1530]">
+        <div className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 dark:border-white/10 dark:bg-[#131c2e]">
           {TABS.map(t => (
             <button key={t.key} onClick={() => setTab(t.key)}
               className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
@@ -364,10 +364,10 @@ export function StudentProfileDrawer({ studentId, onClose, onChanged }: {
 
         {/* Actions footer */}
         {!loading && overview && (
-          <div className="border-t border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-[#0B1530]">
+          <div className="border-t border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-[#131c2e]">
             <div className="flex flex-wrap items-center gap-2">
               <select value={enrollCourseId} onChange={e => setEnrollCourseId(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-white/10 dark:bg-[#0B1530] dark:text-slate-200">
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-white/10 dark:bg-[#131c2e] dark:text-slate-200">
                 <option value="">{tt('admin.s360.pickCourse')}</option>
                 {courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
               </select>
@@ -396,7 +396,7 @@ export function StudentProfileDrawer({ studentId, onClose, onChanged }: {
       {/* Ban modal */}
       {banModal && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 p-4" onClick={() => setBanModal(false)}>
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#0B1530]" onClick={e => e.stopPropagation()}>
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#131c2e]" onClick={e => e.stopPropagation()}>
             <h3 className="mb-3 text-sm font-bold text-slate-800 dark:text-slate-100">{tt('admin.s360.banTitle')}</h3>
             <input value={banReason} onChange={e => setBanReason(e.target.value)}
               placeholder={tt('admin.s360.banReason')}
@@ -424,7 +424,7 @@ export function StudentProfileDrawer({ studentId, onClose, onChanged }: {
       {/* Quiz review modal */}
       {(reviewLoading || review) && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 p-4" onClick={() => { setReview(null); setReviewLoading(false); }}>
-          <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#0B1530]" onClick={e => e.stopPropagation()}>
+          <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#131c2e]" onClick={e => e.stopPropagation()}>
             {reviewLoading ? (
               <div className="flex h-40 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
             ) : review && (
@@ -505,7 +505,7 @@ function OverviewTab({ o, tt }: { o: StudentOverview; tt: TFn }) {
         <StatCard icon={Calendar} label={tt('admin.s360.statLastActivity')} value={fmtDate(s.last_activity_at)} />
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-[#0B1530]">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-[#131c2e]">
         <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           <User className="h-3.5 w-3.5" /> {tt('admin.s360.profileInfo')}
         </h3>
@@ -557,7 +557,7 @@ function CoursesTab({ progress, tt, confirmUnenroll, setConfirmUnenroll, onUnenr
         const pct = c.total_count ? Math.round((c.completed_count / c.total_count) * 100) : 0;
         const confirming = confirmUnenroll === c.course_id;
         return (
-          <div key={c.enrollment_id} className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-[#0B1530]">
+          <div key={c.enrollment_id} className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-[#131c2e]">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h4 className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{c.course_title}</h4>
@@ -607,7 +607,7 @@ function ProgressTab({ progress, tt }: { progress: StudentProgress | null; tt: T
         // group items by unit_name preserving order (plain fn — no hooks in loop)
         const units = groupByUnit(c.items, tt('admin.s360.noUnit'));
         return (
-          <div key={c.enrollment_id} className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0B1530]">
+          <div key={c.enrollment_id} className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#131c2e]">
             <button onClick={() => setOpenCourse(open ? null : c.enrollment_id)}
               className="flex w-full items-center justify-between px-4 py-3 text-start">
               <div>
@@ -663,7 +663,7 @@ function QuizzesTab({ progress, tt, onReview }: {
         <StatCard icon={Award} label={tt('admin.s360.quizBest')} value={`${best}%`} />
         <StatCard icon={AlertTriangle} label={tt('admin.s360.quizWorst')} value={`${worst}%`} />
       </div>
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0B1530]">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#131c2e]">
         {progress.quiz_attempts.map(a => (
           <button key={a.attempt_id} onClick={() => onReview(a.attempt_id)}
             className="flex w-full items-center gap-3 border-b border-slate-100 px-4 py-2.5 text-start last:border-0 hover:bg-slate-50 dark:border-white/5 dark:hover:bg-white/[0.03]">
@@ -718,7 +718,7 @@ function ActivityTab({ o, tt }: { o: StudentOverview; tt: TFn }) {
         const [prefix, ...rest] = (ev.label || '').split(':');
         return (
           <div key={i} className="relative pb-4">
-            <span className="absolute -start-[21px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-white dark:bg-[#0B1530]">
+            <span className="absolute -start-[21px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-white dark:bg-[#131c2e]">
               <Icon className="h-3 w-3 text-amber-500" />
             </span>
             <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -751,7 +751,7 @@ function NotesTab({ notes, tt, newNote, setNewNote, onAdd, editingNoteId, setEdi
         <input value={newNote} onChange={e => setNewNote(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && onAdd()}
           placeholder={tt('admin.s360.notePlaceholder')}
-          className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#0B1530] dark:text-slate-100" />
+          className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#131c2e] dark:text-slate-100" />
         <button onClick={onAdd} disabled={!newNote.trim()}
           className="flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">
           <Plus className="h-3.5 w-3.5" /> {tt('admin.s360.addNote')}
@@ -759,7 +759,7 @@ function NotesTab({ notes, tt, newNote, setNewNote, onAdd, editingNoteId, setEdi
       </div>
       {notes.length === 0 && <Empty text={tt('admin.s360.emptyNotes')} />}
       {notes.map(n => (
-        <div key={n.id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-[#0B1530]">
+        <div key={n.id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-[#131c2e]">
           {editingNoteId === n.id ? (
             <div className="flex gap-2">
               <input value={editingNoteText} onChange={e => setEditingNoteText(e.target.value)} autoFocus

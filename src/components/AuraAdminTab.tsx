@@ -208,7 +208,7 @@ export function AuraAdminTab() {
   return (
     <div className="space-y-6">
       {/* Header + kill switch */}
-      <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-2xl p-5 flex flex-wrap items-center gap-4">
+      <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-2xl p-5 flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center"><Sparkles className="w-5 h-5 text-blue-600" /></div>
           <div>
@@ -243,7 +243,7 @@ export function AuraAdminTab() {
       {usage && (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {([["Messages 24h", usage.messages_24h], ["Verdicts 24h", usage.verdicts_24h], ["Verdicts total", usage.verdicts_total], ["Sessions total", usage.sessions_total], ["Active now", usage.active_sessions]] as const).map(([k, v]) => (
-            <div key={k} className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-xl p-3 text-center">
+            <div key={k} className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-xl p-3 text-center">
               <div className="text-lg font-bold text-slate-800 dark:text-slate-100">{v}</div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase">{k}</div>
             </div>
@@ -264,7 +264,7 @@ export function AuraAdminTab() {
       {subTab === "lessons" && (
         <>
           {/* Generate draft */}
-          <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-2xl p-5">
+          <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-2xl p-5">
             <h3 className="font-semibold text-slate-800 dark:text-slate-100 mb-3 flex items-center gap-2"><Sparkles className="w-4 h-4 text-blue-500" /> {L("Generate draft with AI", "توليد مسودة بـ AI")}</h3>
             <div className="grid md:grid-cols-4 gap-2">
               <input placeholder={L("Topic (e.g. Passive Voice)", "الموضوع (مثل: المبني للمجهول)")} value={genForm.topic}
@@ -289,7 +289,7 @@ export function AuraAdminTab() {
           </div>
 
           {/* Lessons table */}
-          <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-2xl overflow-hidden">
+          <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-2xl overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 dark:bg-white/[0.04] text-slate-500 dark:text-slate-400 text-xs uppercase">
                 <tr>
@@ -336,7 +336,7 @@ export function AuraAdminTab() {
           </div>
 
           {/* Sessions */}
-          <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-2xl overflow-hidden">
+          <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-2xl overflow-hidden">
             <div className="px-4 py-3 bg-slate-50 dark:bg-white/[0.04] text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">{L("Recent sessions", "آخر الجلسات")}</div>
             <table className="w-full text-sm">
               <thead className="text-slate-400 dark:text-slate-500 text-[11px] uppercase">
@@ -374,7 +374,7 @@ export function AuraAdminTab() {
               <p className="text-[10px] text-red-400 mt-2">{L("Lift via SQL: DELETE FROM aura_user_pauses WHERE user_id = '<uuid>'", "رفع الإيقاف يدويًا من قاعدة البيانات")}</p>
             </div>
           )}
-          <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-2xl overflow-hidden">
+          <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-2xl overflow-hidden">
             <div className="px-4 py-3 bg-slate-50 dark:bg-white/[0.04] flex items-center gap-3">
               <Flag className="w-4 h-4 text-slate-500 dark:text-slate-400" />
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">{L("Abuse flags", "بلاغات الإساءة")}</span>
@@ -409,7 +409,7 @@ export function AuraAdminTab() {
       )}
 
       {subTab === "analytics" && analytics && (
-        <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-2xl p-5">
+        <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-2xl p-5">
           <h3 className="font-semibold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2"><BarChart3 className="w-4 h-4 text-blue-500" /> {L("Per-lesson analytics", "تحليلات لكل درس")}</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -447,7 +447,7 @@ export function AuraAdminTab() {
       {/* Editor modal */}
       {editor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setEditor(null)}>
-          <div className="bg-white dark:bg-[#0B1530] rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-white dark:bg-[#131c2e] rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-slate-800 dark:text-slate-100">{editor.title}</h3>
               <button onClick={() => setEditor(null)} className="text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400"><XCircle className="w-5 h-5" /></button>
@@ -490,7 +490,7 @@ export function AuraAdminTab() {
       {/* Approve modal */}
       {approveTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setApproveTarget(null)}>
-          <div className="bg-white dark:bg-[#0B1530] rounded-2xl w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-white dark:bg-[#131c2e] rounded-2xl w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-2">
               {approveTarget.approve ? L("Approve lesson", "اعتماد الدرس") : L("Unapprove lesson", "إلغاء اعتماد الدرس")}
             </h3>

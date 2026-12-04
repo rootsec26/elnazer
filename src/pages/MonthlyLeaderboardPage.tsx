@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion } from '@/lib/motion';
 import { MonthlyLeaderboard } from '../components/MonthlyLeaderboard';
 import { Sparkles } from 'lucide-react';
 import { Leaderboard3DTrophy } from '../components/ui/3d/Leaderboard3DTrophy';

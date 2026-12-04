@@ -15,7 +15,7 @@ export function QuizOverview() {
   ];
 
   return (
-    <div className="bg-card dark:bg-[#070A0F] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06] p-4">
+    <div className="bg-card dark:bg-[#090d16] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06] p-4">
       <div className="flex items-center gap-2 mb-4">
         <BarChart3 className="w-4 h-4 text-gold" />
         <h3 className="text-sm font-semibold text-gray-700 dark:text-muted-foreground dark:text-gray-300">Overview</h3>

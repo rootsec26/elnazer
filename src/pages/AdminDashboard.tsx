@@ -585,9 +585,9 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/80 dark:bg-[#050B1A] text-slate-800 dark:text-slate-100 p-6" dir="ltr">
+    <div className="min-h-screen bg-slate-50/80 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 p-6" dir="ltr">
       {/* Premium Header */}
-      <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-3xl p-6 md:p-8 mb-6">
+      <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-3xl p-6 md:p-8 mb-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 flex items-center justify-center">
@@ -615,7 +615,7 @@ export function AdminDashboard() {
               onChange={(e) =>
                 setGlobalFilters((prev) => ({ ...prev, year: e.target.value }))
               }
-              className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
+              className="bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             >
               <option value="">{language === "ar" ? "جميع المستويات" : "All Levels"}</option>
               {academicLevelOptions.map((level) => (
@@ -630,7 +630,7 @@ export function AdminDashboard() {
               onChange={(e) =>
                 setGlobalFilters((prev) => ({ ...prev, system: e.target.value }))
               }
-              className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
+              className="bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             >
               <option value="">{language === "ar" ? "جميع الأنظمة" : "All Systems"}</option>
               {academicSystems.map((sys) => (
@@ -648,7 +648,7 @@ export function AdminDashboard() {
                   department: e.target.value,
                 }))
               }
-              className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
+              className="bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             >
               <option value="">{language === "ar" ? "جميع الأقسام" : "All Departments"}</option>
               {DEPARTMENTS.map((dept) => (
@@ -666,7 +666,7 @@ export function AdminDashboard() {
                   subject: e.target.value,
                 }))
               }
-              className="bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
+              className="bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 rounded-xl hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             >
               <option value="">{language === "ar" ? "جميع المواد" : "All Subjects"}</option>
               <option value="English">English</option>
@@ -701,7 +701,7 @@ export function AdminDashboard() {
           canAccessCourses={canAccessCourses}
         />
 
-        <div className="flex-1 min-w-0 bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-3xl p-4 sm:p-6 transition-colors">
+        <div className="flex-1 min-w-0 bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-3xl p-4 sm:p-6 transition-colors">
           {/* Assistant Admin Mode badge */}
           {adminRole === "admin" && (
             <div className="mb-4">

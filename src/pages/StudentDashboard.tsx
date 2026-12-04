@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import { useStudentAnalytics } from "../hooks/useStudentAnalytics";
 import { useStudentSecurity } from "../hooks/useStudentSecurity";
 import { useAuth } from "../contexts/AuthContext";
@@ -273,7 +273,7 @@ const StatCard: React.FC<StatCardProps> = ({ icon, label, value, subvalue, color
       whileHover={{ scale: 1.02, y: -4 }}
     >
       <Card
-        className={`bg-gradient-to-br ${colorClasses[color]} backdrop-blur-xl border hover:shadow-xl transition-all duration-500 group overflow-hidden relative`}
+        className={`bg-gradient-to-br ${colorClasses[color]} backdrop-blur border hover:shadow-xl transition-all duration-500 group overflow-hidden relative`}
       >
         {/* Animated background shine */}
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
@@ -329,7 +329,7 @@ const LevelCard: React.FC<{ level: number; points: number; streakDays: number }>
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5 }}
     >
-      <Card className="relative overflow-hidden bg-gradient-to-br from-amber-500/10 via-yellow-600/5 to-amber-500/10 border-amber-500/30 backdrop-blur-xl">
+      <Card className="relative overflow-hidden bg-gradient-to-br from-amber-500/10 via-yellow-600/5 to-amber-500/10 border-amber-500/30 backdrop-blur">
         {/* Animated aurora background */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -inset-[100%] bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-amber-500/10 animate-pulse blur-3xl" />
@@ -511,7 +511,7 @@ const SmartAlerts: React.FC<SmartAlertsProps> = ({ pendingItems, onDismiss, onAc
       exit={{ opacity: 0, y: -20 }}
       className="mb-6"
     >
-      <Card className={`relative overflow-hidden bg-gradient-to-br ${priorityColors[currentAlert.priority]} backdrop-blur-xl`}>
+      <Card className={`relative overflow-hidden bg-gradient-to-br ${priorityColors[currentAlert.priority]} backdrop-blur`}>
         {/* Animated background */}
         <div className="absolute inset-0 overflow-hidden">
           <motion.div
@@ -929,7 +929,7 @@ export default function StudentDashboard() {
 
       {/* Header with Glassmorphism */}
       <motion.div 
-        className="relative bg-gradient-to-b from-gray-900/90 to-[#050505] border-b border-gray-800/50 backdrop-blur-xl"
+        className="relative bg-gradient-to-b from-gray-900/90 to-[#050505] border-b border-gray-800/50 backdrop-blur"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
@@ -1001,7 +1001,7 @@ export default function StudentDashboard() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
           >
-            <Card className="mb-6 border-yellow-500/50 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 backdrop-blur-xl">
+            <Card className="mb-6 border-yellow-500/50 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 backdrop-blur">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <AlertTriangle className="w-5 h-5 text-yellow-500 dark:text-yellow-400" />
@@ -1082,7 +1082,7 @@ export default function StudentDashboard() {
           transition={{ delay: 0.5 }}
           className="mt-4"
         >
-          <Card className="bg-gradient-to-r from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden group cursor-pointer"
+          <Card className="bg-gradient-to-r from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur overflow-hidden group cursor-pointer"
             onClick={() => navigate('/gamification')}
           >
             <CardContent className="p-4 flex items-center justify-between">
@@ -1111,7 +1111,7 @@ export default function StudentDashboard() {
           transition={{ delay: 0.6 }}
           className="mt-4"
         >
-          <Card className="bg-gradient-to-r from-red-900/30 to-orange-900/20 border-red-700/30 backdrop-blur-xl overflow-hidden group cursor-pointer"
+          <Card className="bg-gradient-to-r from-red-900/30 to-orange-900/20 border-red-700/30 backdrop-blur overflow-hidden group cursor-pointer"
             onClick={() => navigate('/weak-points')}
           >
             <CardContent className="p-4 flex items-center justify-between">
@@ -1133,7 +1133,7 @@ export default function StudentDashboard() {
 
         {/* Tabs with Glassmorphism (controlled component) */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-8">
-          <TabsList className="bg-gray-900/50 border border-gray-800/50 p-1 rounded-xl backdrop-blur-xl">
+          <TabsList className="bg-gray-900/50 border border-gray-800/50 p-1 rounded-xl backdrop-blur">
             <TabsTrigger
               value="overview"
               className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-yellow-600 data-[state=active]:text-black rounded-lg"
@@ -1167,7 +1167,7 @@ export default function StudentDashboard() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
               >
-                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden relative group">
+                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur overflow-hidden relative group">
                   <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <CardHeader className="relative z-10">
                     <CardTitle className="text-white flex items-center gap-2">
@@ -1195,7 +1195,7 @@ export default function StudentDashboard() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden relative group">
+                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur overflow-hidden relative group">
                   <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <CardHeader className="relative z-10">
                     <CardTitle className="text-white flex items-center gap-2">
@@ -1278,7 +1278,7 @@ export default function StudentDashboard() {
                 transition={{ delay: 0.3 }}
                 className="md:col-span-2"
               >
-                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl h-full">
+                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur h-full">
                   <CardHeader>
                     <CardTitle className="text-white flex items-center gap-2">
                       <BarChart3 className="w-5 h-5 text-blue-400 dark:text-blue-300" />
@@ -1306,7 +1306,7 @@ export default function StudentDashboard() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
               >
-                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl h-full">
+                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur h-full">
                   <CardHeader>
                     <CardTitle className="text-white flex items-center gap-2">
                       <Clock className="w-5 h-5 text-blue-400 dark:text-blue-300" />
@@ -1329,7 +1329,7 @@ export default function StudentDashboard() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
             >
-              <Card className="bg-gradient-to-r from-gray-900/80 via-gray-800/50 to-gray-900/80 border-gray-700/50 backdrop-blur-xl overflow-hidden relative">
+              <Card className="bg-gradient-to-r from-gray-900/80 via-gray-800/50 to-gray-900/80 border-gray-700/50 backdrop-blur overflow-hidden relative">
                 <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-blue-500/5 to-blue-500/5 opacity-50" />
                 <CardContent className="p-6 relative z-10">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
@@ -1394,7 +1394,7 @@ export default function StudentDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
                   >
-                    <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden group hover:border-amber-500/30 transition-all duration-300">
+                    <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur overflow-hidden group hover:border-amber-500/30 transition-all duration-300">
                       <CardContent className="p-6">
                         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
                           <div>
@@ -1472,7 +1472,7 @@ export default function StudentDashboard() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                 >
-                  <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl">
+                  <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur">
                     <CardContent className="p-12 text-center">
                       <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-4">
                         <GraduationCap className="w-10 h-10 text-amber-400 dark:text-amber-300" />
@@ -1562,7 +1562,7 @@ export default function StudentDashboard() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
               >
-                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl mt-6">
+                <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur mt-6">
                   <CardContent className="p-8 text-center">
                     <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-4">
                       <Star className="w-10 h-10 text-amber-400 dark:text-amber-300" />

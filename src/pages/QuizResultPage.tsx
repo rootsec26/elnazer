@@ -210,8 +210,8 @@ export default function QuizResultPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#070A0F] flex items-center justify-center p-4">
-        <div className="bg-card dark:bg-[#0A0D12] rounded-2xl shadow-lg dark:shadow-none p-8 text-center max-w-md w-full">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#090d16] flex items-center justify-center p-4">
+        <div className="bg-card dark:bg-[#0b101b] rounded-2xl shadow-lg dark:shadow-none p-8 text-center max-w-md w-full">
           <AlertTriangle className="w-12 h-12 text-amber-500 dark:text-amber-400 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{language === "ar" ? "تسجيل الدخول مطلوب" : "Login Required"}</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-6">{language === "ar" ? "سجّل دخولك عشان تشوف نتائج اختبارك." : "Please log in to view your quiz results."}</p>
@@ -228,7 +228,7 @@ export default function QuizResultPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#070A0F] flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#090d16] flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-blue-600 dark:text-blue-400 animate-spin mx-auto mb-4" />
           <p className="text-gray-600 dark:text-gray-400">{language === "ar" ? "بنحمّل النتائج..." : "Loading results..."}</p>
@@ -239,8 +239,8 @@ export default function QuizResultPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#070A0F] flex items-center justify-center p-4">
-        <div className="bg-card dark:bg-[#0A0D12] rounded-2xl shadow-lg dark:shadow-none p-8 text-center max-w-md w-full">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#090d16] flex items-center justify-center p-4">
+        <div className="bg-card dark:bg-[#0b101b] rounded-2xl shadow-lg dark:shadow-none p-8 text-center max-w-md w-full">
           <div className="w-16 h-16 bg-red-100 dark:bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
             <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
           </div>
@@ -260,8 +260,8 @@ export default function QuizResultPage() {
   // Results not yet available
   if (!canShowResults) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#070A0F] flex items-center justify-center p-4">
-        <div className="bg-card dark:bg-[#0A0D12] rounded-2xl shadow-lg dark:shadow-none p-8 text-center max-w-md w-full">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#090d16] flex items-center justify-center p-4">
+        <div className="bg-card dark:bg-[#0b101b] rounded-2xl shadow-lg dark:shadow-none p-8 text-center max-w-md w-full">
           <div className="w-20 h-20 bg-amber-100 dark:bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
             <Lock className="w-10 h-10 text-amber-500 dark:text-amber-400" />
           </div>
@@ -305,7 +305,7 @@ export default function QuizResultPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#070A0F] py-8 px-4">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#090d16] py-8 px-4">
       <div className="max-w-3xl mx-auto">
         {/* Back Button */}
         <button
@@ -317,7 +317,7 @@ export default function QuizResultPage() {
         </button>
 
         {/* Quiz Title Card */}
-        <div className="bg-card dark:bg-[#0A0D12] rounded-2xl shadow-lg dark:shadow-none border border-gray-200 dark:border-white/[0.06] p-6 mb-6">
+        <div className="bg-card dark:bg-[#0b101b] rounded-2xl shadow-lg dark:shadow-none border border-gray-200 dark:border-white/[0.06] p-6 mb-6">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
             {quizMeta.title}
           </h1>
@@ -327,7 +327,7 @@ export default function QuizResultPage() {
         </div>
 
         {/* Score Card */}
-        <div className="bg-card dark:bg-[#0A0D12] rounded-2xl shadow-lg dark:shadow-none border border-gray-200 dark:border-white/[0.06] p-6 mb-6">
+        <div className="bg-card dark:bg-[#0b101b] rounded-2xl shadow-lg dark:shadow-none border border-gray-200 dark:border-white/[0.06] p-6 mb-6">
           <div className="flex justify-center mb-6">
             <div
               className={`inline-flex items-center gap-2 px-6 py-3 rounded-full text-lg font-bold ${
@@ -388,7 +388,7 @@ export default function QuizResultPage() {
 
         {/* Answer Review */}
         {!showScoreOnly && showFullAnswers && questions.length > 0 && (
-          <div className="bg-card dark:bg-[#0A0D12] rounded-2xl shadow-lg dark:shadow-none border border-gray-200 dark:border-white/[0.06] p-6">
+          <div className="bg-card dark:bg-[#0b101b] rounded-2xl shadow-lg dark:shadow-none border border-gray-200 dark:border-white/[0.06] p-6">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{language === "ar" ? "مراجعة الإجابات" : "Answer Review"}</h3>
             <div className="space-y-4">
               {questions.map((question, index) => {

@@ -87,7 +87,7 @@ export function SecretRoomCardTextsTab() {
       {(['vault', 'daily'] as const).map(key => {
         const meta = isAr ? CARD_META[key].ar : CARD_META[key].en;
         return (
-          <div key={key} className="bg-white dark:bg-[#0B1530] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none">
+          <div key={key} className="bg-white dark:bg-[#131c2e] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none">
             <h4 className="text-amber-900 dark:text-amber-100 font-semibold flex items-center gap-2 mb-1">
               <Type className="w-4 h-4 text-amber-400" />
               {meta.heading}

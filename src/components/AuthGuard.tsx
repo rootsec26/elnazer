@@ -11,6 +11,9 @@ interface AuthGuardProps {
   children: ReactNode;
   requireAuth?: boolean;
   requireAdmin?: boolean;
+  // When true, a student moderator (profiles.is_moderator) also passes the
+  // requireAdmin check — used only for narrow surfaces like /add summaries.
+  allowStudentModerator?: boolean;
   requireInstructor?: boolean;
   permissions?: Array<
     | "view:summaries"
@@ -43,13 +46,14 @@ export function AuthGuard({
   children,
   requireAuth = true,
   requireAdmin = false,
+  allowStudentModerator = false,
   requireInstructor = false,
   permissions = [],
   fallback,
   redirectTo = "/login",
 }: AuthGuardProps) {
   const { language, t, dir } = useLanguage();
-  const { user, isAdmin, isAdminLoading, loading: authLoading } = useAuth();
+  const { user, isAdmin, isAdminLoading, isStudentModerator, loading: authLoading } = useAuth();
   const { hasAnyPermission, loading: securityLoading, logSecurityEvent } =
     useSecurity();
   const location = useLocation();
@@ -64,7 +68,7 @@ export function AuthGuard({
       if (requireAdmin || permissions.length > 0) {
         const hasAccess =
           (!requireAuth || !!user) &&
-          (!requireAdmin || isAdmin) &&
+          (!requireAdmin || isAdmin || (allowStudentModerator && isStudentModerator)) &&
           (permissions.length === 0 || hasAnyPermission(permissions));
 
         if (!hasAccess && user) {
@@ -88,6 +92,8 @@ export function AuthGuard({
     authLoading,
     securityLoading,
     requireAdmin,
+    allowStudentModerator,
+    isStudentModerator,
     permissions,
     location.pathname,
     logSecurityEvent,
@@ -149,8 +155,9 @@ export function AuthGuard({
     return <Navigate to="/banned" replace />;
   }
 
-  // Check admin requirement
-  if (requireAdmin && !isAdmin) {
+  // Check admin requirement (student moderators pass only on routes that
+  // explicitly opt in via allowStudentModerator)
+  if (requireAdmin && !isAdmin && !(allowStudentModerator && isStudentModerator)) {
     toast.error(language === "ar" ? "تم رفض الوصول. معندكش صلاحية الوصول إلى لوحة الإدارة." : "Access denied. You don't have permission to access the admin dashboard.", { duration: 4000 });
     return <Navigate to="/" replace />;
   }
@@ -165,7 +172,7 @@ export function AuthGuard({
 
     return (
       <div className="min-h-screen bg-brand-black flex items-center justify-center p-4">
-        <div className="rounded-xl border border-white/[0.08] bg-brand-navy/80 backdrop-blur-xl p-8 max-w-md w-full text-center shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
+        <div className="rounded-xl border border-white/[0.08] bg-brand-navy/80 backdrop-blur p-8 max-w-md w-full text-center shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
           <Lock className="w-16 h-16 text-brand-gold mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-white mb-2">
             {language === "ar" ? "مطلوب وصول المدرّس" : "Instructor Access Required"}
@@ -192,7 +199,7 @@ export function AuthGuard({
 
     return (
       <div className="min-h-screen bg-brand-black flex items-center justify-center p-4">
-        <div className="rounded-xl border border-white/[0.08] bg-brand-navy/80 backdrop-blur-xl p-8 max-w-md w-full text-center shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
+        <div className="rounded-xl border border-white/[0.08] bg-brand-navy/80 backdrop-blur p-8 max-w-md w-full text-center shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
           <Lock className="w-16 h-16 text-brand-gold mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-white mb-2">
             {language === "ar" ? "صلاحيات غير كافية" : "Insufficient Permissions"}
@@ -276,7 +283,7 @@ export function ResourceGuard({
 
     return (
       <div className="min-h-screen bg-brand-black flex items-center justify-center p-4">
-        <div className="rounded-xl border border-white/[0.08] bg-brand-navy/80 backdrop-blur-xl p-8 max-w-md w-full text-center shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
+        <div className="rounded-xl border border-white/[0.08] bg-brand-navy/80 backdrop-blur p-8 max-w-md w-full text-center shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
           <Lock className="w-16 h-16 text-red-500 dark:text-red-400 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-white mb-2">
             {language === "ar" ? "مش مسموح لك بالوصول" : "Unauthorized"}

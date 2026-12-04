@@ -1,6 +1,6 @@
 /**
  * Content for each part of the interactive tower.
- * `id` matches the `userData.partId` groups inside EiffelTower.
+ * `id` matches the hotspot markers inside TowerSkyScene.
  * The tower is a visual metaphor for the student's English journey.
  */
 

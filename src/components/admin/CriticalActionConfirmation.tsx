@@ -77,7 +77,7 @@ export function CriticalActionConfirmation({
       />
 
       {/* Modal */}
-      <div className="relative bg-white dark:bg-[#0A0D12] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/[0.06] w-full max-w-md overflow-hidden">
+      <div className="relative bg-white dark:bg-[#0b101b] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/[0.06] w-full max-w-md overflow-hidden">
         {/* Header */}
         <div className={`px-6 py-4 border-b ${getRiskColor()}`}>
           <div className="flex items-center justify-between">

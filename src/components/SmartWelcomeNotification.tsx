@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { useStudentAnalytics } from '../hooks/useStudentAnalytics';
 import { useLanguage } from '../contexts/LanguageContext';
 import { X, BookOpen, Zap, ChevronLeft } from 'lucide-react';
@@ -176,7 +176,7 @@ export const SmartWelcomeNotification: React.FC<SmartWelcomeNotificationProps> =
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
           className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-lg px-4"
         >
-          <div className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br ${typeStyles[currentMessage.type]} backdrop-blur-lg shadow-2xl`}>
+          <div className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br ${typeStyles[currentMessage.type]} backdrop-blur shadow-2xl`}>
             {/* Animated background */}
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer" />
             

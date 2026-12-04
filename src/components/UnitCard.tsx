@@ -121,7 +121,7 @@ export const UnitCard: React.FC<UnitCardProps> = ({ unit, index = 0, levelId, is
   return (
     <div
       onClick={navigateToUnit}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/10 dark:border-white/10 dark:bg-[#0B1530] dark:shadow-none dark:hover:shadow-[0_0_30px_rgba(37,99,235,0.15)] cursor-pointer"
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/10 dark:border-white/10 dark:bg-[#131c2e] dark:shadow-none dark:hover:shadow-[0_0_30px_rgba(37,99,235,0.15)] cursor-pointer"
     >
       {/* Cover */}
       <div className={`relative ${showCover ? "aspect-[16/10]" : "aspect-[16/10]"} overflow-hidden bg-gradient-to-br ${GRADIENTS[numericSeed % GRADIENTS.length]}`}>

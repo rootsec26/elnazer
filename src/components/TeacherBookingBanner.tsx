@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import { GraduationCap, CalendarClock, Sparkles } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { fadeUp } from "../lib/animations";
@@ -18,7 +18,7 @@ export function TeacherBookingBanner({ onNavigate }: TeacherBookingBannerProps) 
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -4 }}
-      className="relative overflow-hidden rounded-[28px] border border-blue-100/80 bg-gradient-to-b from-[#F5F8FF] to-white p-6 md:p-10 shadow-[0_16px_48px_rgba(37,99,235,0.10)] dark:border-white/10 dark:from-[#0B1530] dark:to-[#0A1226] dark:shadow-[0_16px_48px_rgba(0,0,0,0.4)]"
+      className="relative overflow-hidden rounded-[28px] border border-blue-100/80 bg-gradient-to-b from-[#F5F8FF] to-white p-6 md:p-10 shadow-[0_16px_48px_rgba(37,99,235,0.10)] dark:border-white/10 dark:from-[#131c2e] dark:to-[#0b101b] dark:shadow-[0_16px_48px_rgba(0,0,0,0.4)]"
     >
       {/* Ambient blue swooshes */}
       <div className="absolute -top-28 -left-20 w-80 h-80 rounded-full bg-blue-200/40 blur-3xl pointer-events-none dark:bg-blue-500/15" />
@@ -51,7 +51,7 @@ export function TeacherBookingBanner({ onNavigate }: TeacherBookingBannerProps) 
             <h2 className="text-xl md:text-2xl font-extrabold text-[#0B1F4B] leading-snug dark:text-[#F1F5FF]">
               {ar ? "إنت مدرس؟ ضيف محتواك في الأحياء أو العربي!" : "Are you a teacher? Add your Biology or Arabic content"}
             </h2>
-            <p className="text-sm text-[#6B7A99] leading-relaxed dark:text-[#9AA8C7]">
+            <p className="text-sm text-[#94a3b8] leading-relaxed dark:text-[#cbd5e1]">
               {ar
                 ? "المواد الجديدة (الأحياء والعربي) لسه تحت التطوير، قدّم محتواك واحجز مكانك على المنصة."
                 : "New subjects (Biology & Arabic) are under development — submit your content and reserve your spot."}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import {
   Shield,
   ShieldAlert,
@@ -230,7 +230,7 @@ export function SecurityAlertsTab() {
                   resolved: showResolved || undefined,
                 });
               }}
-              className="appearance-none border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 px-4 py-2 pr-10 rounded-lg text-sm hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400"
+              className="appearance-none border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 px-4 py-2 pr-10 rounded-lg text-sm hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400"
             >
               {ALERT_TYPES.map((type) => (
                 <option key={type.value} value={type.value}>
@@ -253,7 +253,7 @@ export function SecurityAlertsTab() {
                   resolved: showResolved || undefined,
                 });
               }}
-              className="appearance-none border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 px-4 py-2 pr-10 rounded-lg text-sm hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400"
+              className="appearance-none border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 px-4 py-2 pr-10 rounded-lg text-sm hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400"
             >
               {SEVERITY_OPTIONS.map((sev) => (
                 <option key={sev.value} value={sev.value}>
@@ -423,7 +423,7 @@ export function SecurityAlertsTab() {
                               placeholder="Resolution notes..."
                               value={resolutionNotes}
                               onChange={(e) => setResolutionNotes(e.target.value)}
-                              className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 w-48"
+                              className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 w-48"
                             />
                             <button
                               onClick={() => handleResolve(alert.id)}

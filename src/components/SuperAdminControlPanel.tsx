@@ -676,7 +676,7 @@ export function SuperAdminControlPanel() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                 placeholder="Search by name, email, or UUID..."
-                className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pl-10 font-medium shadow-sm dark:shadow-none w-full text-sm"
+                className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pl-10 font-medium shadow-sm dark:shadow-none w-full text-sm"
               />
             </div>
             <button

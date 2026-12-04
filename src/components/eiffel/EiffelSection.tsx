@@ -1,16 +1,12 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { towerParts } from "./towerParts";
 import { useTowerStore } from "./towerStore";
 import TeacherGuide, { TeacherAvatar } from "./TeacherGuide";
+import { TowerSkyScene } from "./TowerSkyScene";
 
-/**
- * The three.js bundle is only fetched when the section scrolls into view.
- */
-const EiffelScene = lazy(() => import("./EiffelScene"));
-
-const SECTION_BG = "#01030a";
+const SECTION_BG = "#090d16";
 
 /**
  * Full-width interactive 3D journey section for the home page.
@@ -21,7 +17,6 @@ const SECTION_BG = "#01030a";
 export function EiffelSection() {
   const { language } = useLanguage();
   const ref = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
 
   const hoveredPartId = useTowerStore((s) => s.hoveredPartId);
   const selectedPartId = useTowerStore((s) => s.selectedPartId);
@@ -34,7 +29,6 @@ export function EiffelSection() {
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) setInView(true);
         // keep the sky animation paused when scrolled away
         setSceneInView(entry.isIntersecting);
       },
@@ -72,27 +66,20 @@ export function EiffelSection() {
       style={{ background: SECTION_BG }}
       aria-label={isAr ? "رحلة تفاعلية" : "Interactive journey"}
     >
-      {/* ── canvas: full-bleed over the ENTIRE section, behind chips ── */}
+      {/* ── static SVG scene: full-bleed over the ENTIRE section, behind chips ── */}
       <div className="absolute inset-0">
-        {inView ? (
-          <Suspense
-            fallback={
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-                <div className="h-10 w-10 animate-spin rounded-full border-2 border-amber-300/30 border-t-amber-300" />
-                <p className="text-sm text-slate-300/80">
-                  {isAr ? "جاري تحضير الرحلة..." : "Preparing your journey..."}
-                </p>
-              </div>
-            }
-          >
-            <EiffelScene />
-          </Suspense>
-        ) : null}
+        <TowerSkyScene
+          hoveredPartId={hoveredPartId}
+          selectedPartId={selectedPartId}
+          onHover={(id) => !inFocus && setHovered(id)}
+          onSelect={select}
+          inFocus={inFocus}
+        />
       </div>
 
       {/* ── soft edge fades so the section melts into the site's navy theme ── */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-28 bg-gradient-to-b from-[#0B1E3F]/85 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28 bg-gradient-to-t from-[#0B1E3F]/85 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-28 bg-gradient-to-b from-[#131c2e]/85 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28 bg-gradient-to-t from-[#131c2e]/85 to-transparent" />
       {/* subtle dark gradient behind the caption (desktop start side) */}
       <div
         className="pointer-events-none absolute inset-y-0 start-0 z-[5] hidden w-[48%] lg:block"
@@ -108,7 +95,7 @@ export function EiffelSection() {
         <button
           type="button"
           onClick={() => select(null)}
-          className="absolute start-4 top-4 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-[#0a1428]/80 px-4 py-2 text-sm font-bold text-white backdrop-blur-md transition-colors hover:bg-[#0a1428] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          className="absolute start-4 top-4 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-[#0b101b]/80 px-4 py-2 text-sm font-bold text-white backdrop-blur-md transition-colors hover:bg-[#0b101b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
           <BackArrow className="h-4 w-4" />
           {isAr ? "رجوع للبرج" : "Back to tower"}
@@ -129,7 +116,7 @@ export function EiffelSection() {
             <span className="min-[1200px]:hidden">
               <TeacherAvatar size={56} />
             </span>
-            <span className="inline-block rounded-full border border-amber-300/30 bg-[#0a1428]/60 px-4 py-1 text-[11px] font-bold tracking-[0.2em] text-amber-200/90 backdrop-blur-sm">
+            <span className="inline-block rounded-full border border-amber-300/30 bg-[#0b101b]/60 px-4 py-1 text-[11px] font-bold tracking-[0.2em] text-amber-200/90 backdrop-blur-sm">
               {isAr ? "رحلة تفاعلية" : "Interactive Journey"}
             </span>
           </div>
@@ -150,7 +137,7 @@ export function EiffelSection() {
       {/* ── bottom bar: floats over the sky — progress + stage chips ── */}
       <div data-eiffel-chips className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 overflow-x-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-8 [scrollbar-width:thin] lg:[justify-content:safe_center]">
         {inFocus && (
-          <span className="shrink-0 rounded-full border border-white/15 bg-[#0a1428]/70 px-3 py-1.5 text-[11px] font-bold text-slate-200 backdrop-blur-md">
+          <span className="shrink-0 rounded-full border border-white/15 bg-[#0b101b]/70 px-3 py-1.5 text-[11px] font-bold text-slate-200 backdrop-blur-md">
             {towerParts.find((p) => p.id === selectedPartId)!.order + 1} / {towerParts.length}
           </span>
         )}

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { User, Mail, Edit3, Save, X, RefreshCw, Calendar, Clock, Award, Settings, Bell, ArrowLeft, Crown, Star, Zap, AtSign } from "lucide-react";
+import { User, Mail, Edit3, Save, X, RefreshCw, Calendar, Clock, Award, Settings, Bell, ArrowLeft, Crown, Star, Zap, AtSign, KeyRound, Copy, Check } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { getDateLocale } from "../lib/formatDate";
 import { NotificationSettings } from "../components/NotificationManager";
 import { AdminProfileImage } from "../components/AdminProfileImage";
 import { checkUsernameAvailability } from "../lib/usernameApi";
+import { getMyDmCode } from "../lib/dmApi";
 import {
   isUsernameInputValid,
   isValidUsernameFormat,
@@ -34,6 +35,20 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
     type: "success" | "error";
     message: string;
   } | null>(null);
+  const [dmCode, setDmCode] = useState<string | null>(null);
+  const [dmCodeCopied, setDmCodeCopied] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMyDmCode()
+      .then((code) => {
+        if (!cancelled) setDmCode(code);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isEditingUsername) return;
@@ -414,6 +429,44 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
             </p>
           )}
         </div>
+
+        {/* Private Chat Code Card — secret DM verification code (own only) */}
+        {dmCode && (
+          <div className="p-5 rounded-2xl bg-card border border-sky-100 dark:border-sky-500/20 shadow-sm dark:shadow-none">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                <KeyRound className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-xs font-semibold text-slate-400 dark:text-muted-foreground tracking-wider">
+                  {language === "ar" ? "كود المحادثة الخاصة" : "Private Chat Code"}
+                </span>
+                <p className="text-[11px] text-slate-400 dark:text-muted-foreground">
+                  {language === "ar"
+                    ? "شاركه مع زميلك عشان يفعّل المحادثة الخاصة معاك — متشاروش مع حد تاني"
+                    : "Share it with a classmate to activate your private chat — keep it private"}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(dmCode);
+                  setDmCodeCopied(true);
+                  window.setTimeout(() => setDmCodeCopied(false), 1500);
+                } catch {
+                  // ignore
+                }
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-sky-200 bg-sky-50/60 px-4 py-3 font-mono text-lg font-black tracking-[0.2em] text-sky-700 transition hover:bg-sky-50 dark:border-sky-400/30 dark:bg-sky-500/[0.07] dark:text-sky-300"
+              dir="ltr"
+            >
+              {dmCode}
+              {dmCodeCopied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+            </button>
+          </div>
+        )}
 
         {/* Email Card */}
         <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none transition-all duration-300">

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import { ArrowRight, BookOpen, GraduationCap } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -115,7 +115,7 @@ export default function StageGradesPage() {
   };
 
   return (
-    <div className="w-full bg-[#FAF8F5] pb-16 dark:bg-[#050B1A]">
+    <div className="w-full bg-[#FAF8F5] pb-16 dark:bg-[#090d16]">
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
         {/* ── Breadcrumb / Header ── */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -143,7 +143,7 @@ export default function StageGradesPage() {
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#0B1B3F] via-[#0A1428] to-[#0B1530] p-6 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.55)] sm:p-10"
+          className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#0B1B3F] via-[#0b101b] to-[#131c2e] p-6 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.55)] sm:p-10"
         >
           {/* شريط الـ accent الجانبي + هالة */}
           <div

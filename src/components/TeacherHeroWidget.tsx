@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { Camera, Check, X, Edit2, User, Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
@@ -44,8 +44,8 @@ function FlyingText({
             {letters.map((char, ci) => (
               <motion.span
                 key={ci}
-                initial={{ opacity: 0, y: -48, rotateX: -90, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }}
+                initial={{ opacity: 0, y: -24, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{
                   duration: 0.55,
                   delay: delay + (wi * letters.length + ci) * 0.038,
@@ -523,10 +523,7 @@ export function TeacherHeroWidget({ onNavigate }: TeacherHeroWidgetProps) {
           {/* Text block */}
           <div className="flex-1 min-w-0">
             {/* Admin editable hero lines / static flying text for students */}
-            <h1
-              className="text-3xl sm:text-5xl font-extrabold text-white leading-tight mb-3"
-              style={{ perspective: '600px' }}
-            >
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-white leading-tight mb-3">
               {isAdmin ? (
                 <span className="block text-2xl sm:text-3xl">
                   <EditableField

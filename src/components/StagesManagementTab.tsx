@@ -86,7 +86,7 @@ const suggestSlug = (nameEn: string, existingIds: Set<string>): string => {
 };
 
 const inputClass =
-  "w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition";
+  "w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition";
 
 const labelClass = "block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5";
 
@@ -476,7 +476,7 @@ export function StagesManagementTab() {
           return (
             <div
               key={row.id}
-              className="flex items-center gap-3 bg-white dark:bg-[#0B1530] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none"
+              className="flex items-center gap-3 bg-white dark:bg-[#131c2e] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none"
             >
               <div className="w-20 h-14 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/[0.06]">
                 {thumb ? (
@@ -575,7 +575,7 @@ export function StagesManagementTab() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm dark:bg-black/60" onClick={closeEdit} />
           <div
-            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0B1530] rounded-3xl border border-slate-100 dark:border-white/10 shadow-2xl p-6"
+            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#131c2e] rounded-3xl border border-slate-100 dark:border-white/10 shadow-2xl p-6"
             dir={isAr ? "rtl" : "ltr"}
           >
             <div className="flex items-center justify-between mb-5">

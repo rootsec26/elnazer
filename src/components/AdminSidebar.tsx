@@ -227,7 +227,7 @@ export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCours
       {/* Mobile hamburger trigger */}
       <button
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed top-20 start-4 z-40 p-2.5 bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-xl text-slate-500 dark:text-slate-400 hover:text-blue-600 hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-200"
+        className="lg:hidden fixed top-20 start-4 z-40 p-2.5 bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-xl text-slate-500 dark:text-slate-400 hover:text-blue-600 hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-200"
         aria-label={language === "ar" ? "فتح قائمة الإدارة الجانبية" : "Open admin sidebar"}
       >
         <Menu className="w-5 h-5" />
@@ -235,7 +235,7 @@ export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCours
 
       {/* Desktop sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 relative">
-        <div className="sticky top-20 bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-2xl p-4 max-h-[calc(100vh-8rem)] overflow-y-auto">
+        <div className="sticky top-20 bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-2xl p-4 max-h-[calc(100vh-8rem)] overflow-y-auto">
           {/* Header with purple accent */}
           <div className="flex items-center gap-3 px-3 py-3 mb-1">
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-400/25 flex items-center justify-center">
@@ -262,7 +262,7 @@ export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCours
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm dark:bg-black/60"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="fixed top-0 start-0 h-full w-72 bg-white dark:bg-[#0B1530] border-e border-slate-100 dark:border-white/10 shadow-2xl dark:shadow-none z-50 flex flex-col">
+          <aside className="fixed top-0 start-0 h-full w-72 bg-white dark:bg-[#131c2e] border-e border-slate-100 dark:border-white/10 shadow-2xl dark:shadow-none z-50 flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-white/10">
               <span className="flex items-center gap-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
                 <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-400/25 flex items-center justify-center">

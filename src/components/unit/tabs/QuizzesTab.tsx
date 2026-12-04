@@ -249,7 +249,7 @@ export default function QuizzesTab({
               <div
                 key={quiz.id}
                 onClick={handleNavigate}
-                className={`group relative bg-zinc-900/40 backdrop-blur-xl border rounded-2xl overflow-hidden transition-all duration-300 ${
+                className={`group relative bg-zinc-900/40 backdrop-blur border rounded-2xl overflow-hidden transition-all duration-300 ${
                   isLocked
                     ? 'border-zinc-800/50 opacity-60 cursor-not-allowed'
                     : 'border-zinc-800/50 hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] cursor-pointer'

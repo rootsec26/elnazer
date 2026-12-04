@@ -1,25 +1,37 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BadgeCheck,
+  Ban,
   Check,
   Clock,
+  EyeOff,
   FileText,
   Flag,
   Loader2,
   Megaphone,
   MessagesSquare,
   RefreshCw,
+  RotateCcw,
+  Trash2,
+  UserMinus,
   Users,
+  VolumeX,
   X,
 } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { supabase } from "../lib/supabase";
 import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { formatCommunityTime, isSafeCommunityMediaUrl } from "../lib/community";
 import {
+  deleteCommunityMessage,
   getCommunityAdminMessages,
   getCommunityAdminOverview,
   getCommunityReports,
+  moderateCommunityMember,
+  permanentlyDeleteCommunityMessage,
+  removeCommunityMember,
+  restoreCommunityMessage,
   reviewCommunityJoinRequest,
   reviewCommunityReport,
   setCommunityAnnouncementMode,
@@ -27,6 +39,7 @@ import {
   type CommunityAdminMessageRow,
   type CommunityAdminOverview,
   type CommunityJoinRequestRow,
+  type CommunityModerationAction,
   type CommunityReportRow,
 } from "../lib/communityApi";
 
@@ -60,7 +73,167 @@ function groupLabel(group: { name_ar: string; name_en: string; kind?: string; ba
   return isAr(language) ? group.name_ar || group.name_en : group.name_en || group.name_ar;
 }
 
+function isFutureTimestamp(value: string | null | undefined): boolean {
+  if (!value) return false;
+  const time = new Date(value).getTime();
+  return !Number.isNaN(time) && time > Date.now();
+}
+
+function senderIsBanned(message: CommunityAdminMessageRow): boolean {
+  return !!message.sender_banned_at && (!message.sender_banned_until || isFutureTimestamp(message.sender_banned_until));
+}
+
+function senderIsMuted(message: CommunityAdminMessageRow): boolean {
+  return isFutureTimestamp(message.sender_muted_until);
+}
+
+function deletedBadgeLabel(message: CommunityAdminMessageRow, ar: boolean): string {
+  const senderIsStaff =
+    message.sender_is_platform_admin || message.sender_role === "admin" || message.sender_role === "owner";
+  if (message.deleted_by && message.deleted_by === message.sender_id && !senderIsStaff) {
+    return ar ? "محذوفة بواسطة الطالب" : "Deleted by student";
+  }
+  if (message.deleted_by) {
+    if (message.deleted_by_is_moderator && !message.sender_is_platform_admin) {
+      return ar ? "محذوفة بواسطة مشرف طلابي" : "Deleted by student mod";
+    }
+    return ar ? "محذوفة بواسطة المشرف" : "Deleted by moderator";
+  }
+  return ar ? "محذوفة" : "Deleted";
+}
+
+type AdminMessageVisibilityAction = "hide" | "restore" | "purge";
+
+function AdminMessageActions({
+  message,
+  busy,
+  isSelf,
+  ar,
+  onVisibility,
+  onModeration,
+  onRemove,
+}: {
+  message: CommunityAdminMessageRow;
+  busy: string | null;
+  isSelf: boolean;
+  ar: boolean;
+  onVisibility: (message: CommunityAdminMessageRow, action: AdminMessageVisibilityAction) => void;
+  onModeration: (message: CommunityAdminMessageRow, action: CommunityModerationAction, durationHours?: number) => void;
+  onRemove: (message: CommunityAdminMessageRow) => void;
+}) {
+  const banned = senderIsBanned(message);
+  const muted = senderIsMuted(message);
+  const anyBusy = busy?.startsWith(`${message.id}:`) ?? false;
+  const isBusy = (key: string) => busy === `${message.id}:${key}`;
+  const moderationKey = (action: CommunityModerationAction, durationHours?: number) =>
+    durationHours ? `${action}:${durationHours}` : action;
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+      {message.is_deleted ? (
+        <button
+          type="button"
+          disabled={anyBusy}
+          onClick={() => onVisibility(message, "restore")}
+          className="flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-600 transition hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-300"
+        >
+          {isBusy("restore") ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />}
+          {ar ? "استعادة" : "Restore"}
+        </button>
+      ) : (
+        <button
+          type="button"
+          disabled={anyBusy}
+          onClick={() => onVisibility(message, "hide")}
+          className="flex items-center gap-1 rounded-lg bg-slate-500/10 px-2.5 py-1 text-[11px] font-bold text-slate-500 transition hover:bg-slate-500/20 disabled:opacity-50 dark:text-slate-300"
+        >
+          {isBusy("hide") ? <Loader2 className="h-3 w-3 animate-spin" /> : <EyeOff className="h-3 w-3" />}
+          {ar ? "إخفاء" : "Hide"}
+        </button>
+      )}
+      <button
+        type="button"
+        disabled={anyBusy}
+        onClick={() => onVisibility(message, "purge")}
+        className="flex items-center gap-1 rounded-lg bg-red-500/10 px-2.5 py-1 text-[11px] font-bold text-red-500 transition hover:bg-red-500/20 disabled:opacity-50 dark:text-red-300"
+      >
+        {isBusy("purge") ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
+        {ar ? "حذف نهائي" : "Delete forever"}
+      </button>
+
+      {!isSelf && !message.sender_is_platform_admin && (
+        <>
+          {banned ? (
+            <button
+              type="button"
+              disabled={anyBusy}
+              onClick={() => onModeration(message, "unban")}
+              className="flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-600 transition hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-300"
+            >
+              {isBusy("unban") ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />}
+              {ar ? "إلغاء الحظر" : "Unban"}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={anyBusy}
+                onClick={() => onModeration(message, "mute", 1)}
+                className="flex items-center gap-1 rounded-lg bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-600 transition hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-300"
+              >
+                {isBusy(moderationKey("mute", 1)) ? <Loader2 className="h-3 w-3 animate-spin" /> : <VolumeX className="h-3 w-3" />}
+                {ar ? "كتم ساعة" : "Mute 1h"}
+              </button>
+              <button
+                type="button"
+                disabled={anyBusy}
+                onClick={() => onModeration(message, "mute", 24)}
+                className="flex items-center gap-1 rounded-lg bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-600 transition hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-300"
+              >
+                {isBusy(moderationKey("mute", 24)) ? <Loader2 className="h-3 w-3 animate-spin" /> : <VolumeX className="h-3 w-3" />}
+                {ar ? "كتم 24 ساعة" : "Mute 24h"}
+              </button>
+              <button
+                type="button"
+                disabled={anyBusy}
+                onClick={() => onModeration(message, "ban")}
+                className="flex items-center gap-1 rounded-lg bg-red-500/10 px-2.5 py-1 text-[11px] font-bold text-red-500 transition hover:bg-red-500/20 disabled:opacity-50 dark:text-red-300"
+              >
+                {isBusy("ban") ? <Loader2 className="h-3 w-3 animate-spin" /> : <Ban className="h-3 w-3" />}
+                {ar ? "حظر" : "Ban"}
+              </button>
+            </>
+          )}
+          {muted && (
+            <button
+              type="button"
+              disabled={anyBusy}
+              onClick={() => onModeration(message, "unmute")}
+              className="flex items-center gap-1 rounded-lg bg-sky-500/10 px-2.5 py-1 text-[11px] font-bold text-sky-600 transition hover:bg-sky-500/20 disabled:opacity-50 dark:text-sky-300"
+            >
+              {isBusy("unmute") ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />}
+              {ar ? "إلغاء الكتم" : "Unmute"}
+            </button>
+          )}
+          {message.sender_role && (
+            <button
+              type="button"
+              disabled={anyBusy}
+              onClick={() => onRemove(message)}
+              className="flex items-center gap-1 rounded-lg bg-red-600/10 px-2.5 py-1 text-[11px] font-bold text-red-600 transition hover:bg-red-600/20 disabled:opacity-50 dark:text-red-300"
+            >
+              {isBusy("remove") ? <Loader2 className="h-3 w-3 animate-spin" /> : <UserMinus className="h-3 w-3" />}
+              {ar ? "إزالة" : "Remove"}
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function CommunityAdminTab() {
+  const { user } = useAuth();
   const { language } = useLanguage();
   const { levelOptions } = useAcademicSystems();
   const ar = isAr(language);
@@ -74,6 +247,7 @@ export function CommunityAdminTab() {
   const [reviewBusy, setReviewBusy] = useState<string | null>(null);
   const [announcementBusy, setAnnouncementBusy] = useState<string | null>(null);
   const [reportBusy, setReportBusy] = useState<string | null>(null);
+  const [messageBusy, setMessageBusy] = useState<string | null>(null);
 
   const levelLabel = useCallback(
     (key?: string | null) => {
@@ -194,6 +368,63 @@ export function CommunityAdminTab() {
       }
     },
     []
+  );
+
+  const handleMessageVisibility = useCallback(
+    async (message: CommunityAdminMessageRow, action: AdminMessageVisibilityAction) => {
+      if (action === "purge") {
+        const confirmed = window.confirm(
+          ar
+            ? "حذف الرسالة نهائيًا من قاعدة البيانات؟ لا يمكن التراجع عن هذا الإجراء."
+            : "Permanently delete this message from the database? This cannot be undone."
+        );
+        if (!confirmed) return;
+      }
+
+      setMessageBusy(`${message.id}:${action}`);
+      try {
+        if (action === "hide") await deleteCommunityMessage(message.id);
+        else if (action === "restore") await restoreCommunityMessage(message.id);
+        else await permanentlyDeleteCommunityMessage(message.id);
+        await loadAll();
+      } catch {
+        // ignore
+      } finally {
+        setMessageBusy(null);
+      }
+    },
+    [ar, loadAll]
+  );
+
+  const handleMessageModeration = useCallback(
+    async (message: CommunityAdminMessageRow, action: CommunityModerationAction, durationHours?: number) => {
+      const key = `${message.id}:${action}${durationHours ? `:${durationHours}` : ""}`;
+      setMessageBusy(key);
+      try {
+        await moderateCommunityMember(message.group_id, message.sender_id, action, null, durationHours ?? null);
+        await loadAll();
+      } catch {
+        // ignore
+      } finally {
+        setMessageBusy(null);
+      }
+    },
+    [loadAll]
+  );
+
+  const handleRemoveMessageSender = useCallback(
+    async (message: CommunityAdminMessageRow) => {
+      setMessageBusy(`${message.id}:remove`);
+      try {
+        await removeCommunityMember(message.group_id, message.sender_id);
+        await loadAll();
+      } catch {
+        // ignore
+      } finally {
+        setMessageBusy(null);
+      }
+    },
+    [loadAll]
   );
 
   if (loading && !overview) {
@@ -379,7 +610,7 @@ export function CommunityAdminTab() {
                           (r.reported_username || r.reported_display_name || "?").slice(0, 1).toUpperCase()
                         )}
                       </div>
-                      <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white ring-2 ring-white dark:ring-[#0B1530]">
+                      <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white ring-2 ring-white dark:ring-[#131c2e]">
                         <Flag className="h-2.5 w-2.5" />
                       </span>
                     </div>
@@ -474,7 +705,7 @@ export function CommunityAdminTab() {
           <select
             value={groupFilter}
             onChange={(e) => setGroupFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 dark:border-white/10 dark:bg-[#0B1530] dark:text-slate-300"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 dark:border-white/10 dark:bg-[#131c2e] dark:text-slate-300"
           >
             <option value="all">{ar ? "كل الجروبات" : "All groups"}</option>
             {overview.groups.map((g) => (
@@ -492,63 +723,125 @@ export function CommunityAdminTab() {
             </p>
           ) : (
             <div className="max-h-[480px] divide-y divide-slate-100 overflow-y-auto dark:divide-white/5">
-              {messages.map((m) => (
-                <div key={m.id} className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-white/[0.03]">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-xs font-black text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
-                    {m.sender_avatar_url ? (
-                      <img src={m.sender_avatar_url} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      (m.sender_username || m.sender_display_name || "?").slice(0, 1).toUpperCase()
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="truncate text-xs font-extrabold text-slate-800 dark:text-slate-100" dir="auto">
-                        {m.sender_display_name || m.sender_email || "—"}
-                      </span>
-                      {m.sender_username && (
-                        <span className="text-[11px] font-bold text-sky-500" dir="ltr">
-                          @{m.sender_username}
-                        </span>
-                      )}
-                      {m.sender_email && (
-                        <span className="text-[10px] text-slate-400" dir="ltr">
-                          {m.sender_email}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-[10px] font-semibold text-slate-400">
-                      {(() => {
-                        const g = overview.groups.find((x) => x.slug === m.group_slug);
-                        return (
-                          <>
-                            {g ? groupLabel(g, language, levelLabel) : ar ? m.group_name_ar : m.group_name_en}{" "}
-                            · {formatCommunityTime(m.created_at, language)}
-                          </>
-                        );
-                      })()}
-                    </p>
-                    <div className="mt-1">
-                      {m.is_deleted ? (
-                        <p className="text-xs italic text-slate-400">{ar ? "رسالة محذوفة" : "Deleted message"}</p>
-                      ) : m.message_type === "image" && isSafeCommunityMediaUrl(m.media_url) ? (
-                        <a href={m.media_url} target="_blank" rel="noreferrer" className="text-xs font-bold text-sky-600 hover:underline dark:text-sky-300">
-                          {ar ? "صورة" : "Image"}
-                        </a>
-                      ) : m.message_type === "file" && isSafeCommunityMediaUrl(m.media_url) ? (
-                        <a href={m.media_url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-xs font-bold text-sky-600 hover:underline dark:text-sky-300">
-                          <FileText className="h-3.5 w-3.5" />
-                          {m.file_name || (ar ? "ملف" : "File")}
-                        </a>
+              {messages.map((m) => {
+                const isImage = m.message_type === "image" && isSafeCommunityMediaUrl(m.media_url);
+                const isFile = m.message_type === "file" && isSafeCommunityMediaUrl(m.media_url);
+                const hasMedia = isImage || isFile;
+                const banned = senderIsBanned(m);
+                const muted = senderIsMuted(m);
+                const group = overview.groups.find((x) => x.slug === m.group_slug);
+                const groupText = group
+                  ? groupLabel(group, language, levelLabel)
+                  : ar
+                    ? m.group_name_ar
+                    : m.group_name_en;
+
+                return (
+                  <div
+                    key={m.id}
+                    className={`flex items-start gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] ${
+                      m.is_deleted ? "bg-red-500/[0.025]" : ""
+                    }`}
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-xs font-black text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
+                      {m.sender_avatar_url ? (
+                        <img src={m.sender_avatar_url} alt="" className="h-full w-full object-cover" />
                       ) : (
-                        <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-600 dark:text-slate-300" dir="auto">
-                          {m.content}
-                        </p>
+                        (m.sender_username || m.sender_display_name || "?").slice(0, 1).toUpperCase()
                       )}
                     </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="truncate text-xs font-extrabold text-slate-800 dark:text-slate-100" dir="auto">
+                          {m.sender_display_name || m.sender_email || "—"}
+                        </span>
+                        {m.sender_username && (
+                          <span className="text-[11px] font-bold text-sky-500" dir="ltr">
+                            @{m.sender_username}
+                          </span>
+                        )}
+                        {m.sender_email && (
+                          <span className="text-[10px] text-slate-400" dir="ltr">
+                            {m.sender_email}
+                          </span>
+                        )}
+                        {m.sender_role && m.sender_role !== "member" && (
+                          <span className="rounded-full bg-sky-500/10 px-1.5 py-0.5 text-[9px] font-black text-sky-600 dark:text-sky-300">
+                            {ar ? "مشرف" : "Staff"}
+                          </span>
+                        )}
+                        {banned && (
+                          <span className="rounded-full bg-red-500/10 px-1.5 py-0.5 text-[9px] font-black text-red-500 dark:text-red-300">
+                            {ar ? "محظور" : "Banned"}
+                          </span>
+                        )}
+                        {!banned && muted && (
+                          <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-black text-amber-600 dark:text-amber-300">
+                            {ar ? "مكتوم" : "Muted"}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[10px] font-semibold text-slate-400">
+                        {groupText} · {formatCommunityTime(m.created_at, language)}
+                        {m.is_deleted && (
+                          <span
+                            className="ms-1.5 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[9px] font-black text-red-500 dark:text-red-300"
+                            title={m.deleted_by_display_name || m.deleted_by_username || undefined}
+                          >
+                            {deletedBadgeLabel(m, ar)}
+                          </span>
+                        )}
+                      </p>
+                      <div className="mt-1">
+                        {isImage && (
+                          <a
+                            href={m.media_url!}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mb-1 block w-fit overflow-hidden rounded-xl border border-slate-200 dark:border-white/10"
+                          >
+                            <img
+                              src={m.media_url!}
+                              alt={m.file_name || (ar ? "صورة" : "Image")}
+                              className="max-h-40 max-w-full object-cover"
+                              loading="lazy"
+                            />
+                          </a>
+                        )}
+                        {isFile && (
+                          <a
+                            href={m.media_url!}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mb-1 flex w-fit items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/70 px-2.5 py-1.5 text-xs font-bold text-sky-600 hover:bg-sky-100 dark:border-sky-400/30 dark:bg-sky-500/10 dark:text-sky-300"
+                          >
+                            <FileText className="h-3.5 w-3.5" />
+                            {m.file_name || (ar ? "ملف" : "File")}
+                          </a>
+                        )}
+                        {m.content ? (
+                          <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-600 dark:text-slate-300" dir="auto">
+                            {m.content}
+                          </p>
+                        ) : !hasMedia ? (
+                          <p className="text-xs italic text-slate-400">
+                            {ar ? "لا يوجد محتوى محفوظ" : "No preserved content"}
+                          </p>
+                        ) : null}
+                      </div>
+                      <AdminMessageActions
+                        message={m}
+                        busy={messageBusy}
+                        isSelf={m.sender_id === user?.id}
+                        ar={ar}
+                        onVisibility={handleMessageVisibility}
+                        onModeration={handleMessageModeration}
+                        onRemove={handleRemoveMessageSender}
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

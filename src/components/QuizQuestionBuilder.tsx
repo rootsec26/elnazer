@@ -193,17 +193,17 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
   const optionLabels = ["A", "B", "C", "D"];
 
   const inputClass =
-    "w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#0B1530] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+    "w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#131c2e] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
   const selectClass =
-    "w-full bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white dark:focus:bg-[#0B1530] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none cursor-pointer appearance-none";
+    "w-full bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white dark:focus:bg-[#131c2e] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none cursor-pointer appearance-none";
   const textareaClass =
-    "w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-300 dark:border-white/15 rounded-xl p-4 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#0B1530] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
+    "w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-300 dark:border-white/15 rounded-xl p-4 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#131c2e] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all outline-none";
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-6 pb-6 overflow-y-auto bg-slate-900/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-3xl mx-4 bg-white dark:bg-[#0B1530] rounded-2xl border border-slate-100 dark:border-white/10 shadow-2xl dark:shadow-none shadow-black/20 overflow-hidden">
+      <div className="relative w-full max-w-3xl mx-4 bg-white dark:bg-[#131c2e] rounded-2xl border border-slate-100 dark:border-white/10 shadow-2xl dark:shadow-none shadow-black/20 overflow-hidden">
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-white dark:bg-[#0B1530] border-b border-slate-100 dark:border-white/10 px-6 py-4 flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-white dark:bg-[#131c2e] border-b border-slate-100 dark:border-white/10 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center">
               <Award className="w-5 h-5 text-amber-500 dark:text-amber-300" />
@@ -235,7 +235,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
             </div>
           ) : questions.length === 0 && !showForm ? (
             <div className="bg-slate-50 dark:bg-white/[0.04] rounded-xl p-10 text-center border border-slate-100 dark:border-white/10">
-              <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 flex items-center justify-center">
+              <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 flex items-center justify-center">
                 <HelpCircle className="w-7 h-7 text-slate-400 dark:text-slate-500" />
               </div>
               <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">{language === "ar" ? "لا توجد أسئلة بعد" : "No Questions Yet"}</h3>
@@ -431,10 +431,10 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
                       onChange={(e) => setFormData((p) => ({ ...p, correct_option: parseInt(e.target.value) }))}
                       className={selectClass}
                     >
-                      <option value={0} className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100">A — {formData.option_a || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
-                      <option value={1} className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100">B — {formData.option_b || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
-                      <option value={2} className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100">C — {formData.option_c || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
-                      <option value={3} className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100">D — {formData.option_d || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
+                      <option value={0} className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100">A — {formData.option_a || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
+                      <option value={1} className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100">B — {formData.option_b || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
+                      <option value={2} className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100">C — {formData.option_c || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
+                      <option value={3} className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100">D — {formData.option_d || (language === "ar" ? "(فارغ)" : "(empty)")}</option>
                     </select>
                     <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
                   </div>

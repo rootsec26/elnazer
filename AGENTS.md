@@ -19,3 +19,4 @@ npm run build         # vite build
 - لا تضف ملفات ناتجة عن أدوات محلية (`_db_snapshot/`, `_cleanup_quarantine/`, `nul`, `tsc_*.txt`).
 - كل تغيير على الداتابيز يمر كـ migration في `supabase/migrations_manual/`.
 - الخطة طويلة المدى للبيع: `docs/SALES_READINESS_PLAN.md`.
+- **الأداء**: ممنوع إضافة مكتبات 3D/حركة تقيلة (three, @react-three, framer-motion, gsap, lottie...). كل motion imports بتيجي من `@/lib/motion` (بديل داخلي خفيف مبني على WAAPI) — يدعم `motion.*`, `AnimatePresence`, `useReducedMotion`, `useInView` فقط.

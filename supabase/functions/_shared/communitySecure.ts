@@ -268,7 +268,7 @@ async function handleAdminList(ctx: CommunityHandlerContext, body: Row): Promise
       const item = asRow(row) ?? {};
       return {
         ...item,
-        content: item.is_deleted ? '' : await reveal(ctx, item.content, item.group_id),
+        content: await reveal(ctx, item.content, item.group_id),
       };
     }),
   );

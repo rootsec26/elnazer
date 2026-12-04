@@ -135,7 +135,7 @@ export function NewsTab({
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
+      <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
         <div className="flex flex-col sm:flex-row gap-4">
           {/* Search */}
           <div className="flex-1">
@@ -146,7 +146,7 @@ export function NewsTab({
                 placeholder="Search by title, content, or type..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
               />
             </div>
           </div>
@@ -156,7 +156,7 @@ export function NewsTab({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
+              className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 transition cursor-pointer"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
@@ -184,7 +184,7 @@ export function NewsTab({
           currentNews.map((item) => (
             <div
               key={item.id}
-              className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-200 group"
+              className="bg-white dark:bg-[#131c2e] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-200 group"
             >
               <div className="flex flex-col gap-2 md:flex-row md:justify-between items-start mb-3">
                 <div className="flex-1">
@@ -246,7 +246,7 @@ export function NewsTab({
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="bg-white dark:bg-[#0B1530] rounded-xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
+          <div className="bg-white dark:bg-[#131c2e] rounded-xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
             <div className="flex items-center justify-between">
               <div className="text-sm text-slate-500 dark:text-slate-400">
                 Showing {startIndex + 1}-{Math.min(endIndex, filteredNews.length)}{" "}

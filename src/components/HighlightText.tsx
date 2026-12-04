@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { Sparkles, Volume2, BookOpen } from 'lucide-react';
 import { useGlossaryContext } from '../contexts/GlossaryContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -117,7 +117,7 @@ const GlossaryTooltip: React.FC<{
             filter: 'drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5))',
           }}
         >
-          <div className="bg-gradient-to-br from-gray-900 to-gray-800 border border-amber-500/30 rounded-xl p-4 backdrop-blur-xl">
+          <div className="bg-gradient-to-br from-gray-900 to-gray-800 border border-amber-500/30 rounded-xl p-4 backdrop-blur">
             {/* Glow header */}
             <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-amber-500/10 via-transparent to-amber-500/10 pointer-events-none" />
             

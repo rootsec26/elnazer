@@ -588,7 +588,7 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
       {/* ========== BATCH GENERATION MODAL ========== */}
       {showGenerateModal && generateCourse && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-[#0B1530] rounded-2xl shadow-2xl dark:shadow-none max-w-lg w-full border border-slate-200 dark:border-white/10">
+          <div className="bg-white dark:bg-[#131c2e] rounded-2xl shadow-2xl dark:shadow-none max-w-lg w-full border border-slate-200 dark:border-white/10">
             <div className="p-6">
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
@@ -713,7 +713,7 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
                       {generatedCodes.map((c, i) => (
                         <div
                           key={c.id}
-                          className="flex items-center justify-between bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 rounded-lg px-3 py-2"
+                          className="flex items-center justify-between bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 rounded-lg px-3 py-2"
                         >
                           <code className="text-sm font-mono font-bold text-slate-900 dark:text-slate-100 tracking-wider">{c.code}</code>
                           <button
@@ -752,7 +752,7 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
       {/* ========== CODES MANAGEMENT MODAL ========== */}
       {showManageModal && manageCourse && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-[#0B1530] rounded-2xl shadow-2xl dark:shadow-none max-w-3xl w-full border border-slate-200 dark:border-white/10 max-h-[85vh] flex flex-col">
+          <div className="bg-white dark:bg-[#131c2e] rounded-2xl shadow-2xl dark:shadow-none max-w-3xl w-full border border-slate-200 dark:border-white/10 max-h-[85vh] flex flex-col">
             <div className="p-6 pb-0">
               {/* Header */}
               <div className="flex items-center justify-between mb-4">

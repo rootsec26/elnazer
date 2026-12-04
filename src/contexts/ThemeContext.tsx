@@ -41,7 +41,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.classList.toggle('dark', resolvedTheme === 'dark');
     root.style.colorScheme = resolvedTheme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', resolvedTheme === 'dark' ? '#050B1A' : '#FAF8F5');
+    if (meta) meta.setAttribute('content', resolvedTheme === 'dark' ? '#090d16' : '#FAF8F5');
   }, [resolvedTheme]);
 
   // Follow OS changes while "system" is selected.

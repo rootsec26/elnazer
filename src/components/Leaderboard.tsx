@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { useLeaderboard } from '../hooks/useGamification';
 import { useLanguage } from '../contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Tabs, TabsContent, TabsList, TabsTrigger, Badge, Avatar, AvatarFallback, AvatarImage } from './ui';
@@ -235,7 +235,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ studentId, onClose }) 
       exit={{ opacity: 0, scale: 0.95 }}
       className="w-full max-w-4xl mx-auto"
     >
-      <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/90 border-gray-700/50 backdrop-blur-xl overflow-hidden">
+      <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/90 border-gray-700/50 backdrop-blur overflow-hidden">
         {/* Header */}
         <CardHeader className="relative">
           <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 via-transparent to-blue-500/10 opacity-50" />
@@ -338,7 +338,7 @@ export const LeaderboardWidget: React.FC = () => {
   const { leaderboard } = useLeaderboard('weekly', 5);
 
   return (
-    <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden group">
+    <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur overflow-hidden group">
       <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       
       <CardHeader className="relative z-10">

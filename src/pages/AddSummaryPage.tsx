@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, CheckCircle } from "lucide-react";
+import { Send, CheckCircle, Upload, FileText, Image as ImageIcon } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useNotifications as useBrowserNotifications } from "../components/NotificationManager";
@@ -11,6 +11,7 @@ import { getSystemLabels, getSystemDef } from "../constants/systems";
 import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { ENGLISH_SUBJECTS } from "../constants/subjects";
 import { useLanguage } from "../contexts/LanguageContext";
+import { FileDropzone } from "../components/FileDropzone";
 
 interface AddSummaryPageProps {
   onNavigate: (page: string) => void;
@@ -33,6 +34,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
 
   const [pdfUrl, setPdfUrl] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -71,6 +73,21 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
         }
       }
 
+      // Uploaded file wins over the manual link when both are provided.
+      let finalPdfUrl = pdfUrl.trim() || null;
+      if (attachmentFile) {
+        const safeName = attachmentFile.name.replace(/[^a-zA-Z0-9.-]/g, "_");
+        const filePath = `summaries/${Date.now()}_${safeName}`;
+        const { error: uploadError } = await supabase.storage
+          .from("summaries-pdfs")
+          .upload(filePath, attachmentFile);
+        if (uploadError) throw uploadError;
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from("summaries-pdfs").getPublicUrl(filePath);
+        finalPdfUrl = publicUrl;
+      }
+
       // Create summary record in database
       // Dynamic stages: the stage slug IS the academic level.
       const isDynamicStage = !!getSystemDef(formData.system)?.isDynamic;
@@ -82,7 +99,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
         system: formData.system,
         content: formData.content,
         contributor_name: displayName || null,
-        pdf_url: pdfUrl.trim() || null,
+        pdf_url: finalPdfUrl,
         status: "pending",
         user_id: user?.id || "",
       };
@@ -136,6 +153,7 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
       });
       setPdfUrl("");
       setImageUrl("");
+      setAttachmentFile(null);
 
       setTimeout(() => {
         onNavigate("summaries");
@@ -373,6 +391,67 @@ function AddSummaryPage({ onNavigate }: AddSummaryPageProps) {
                 {language === "ar" ? "(اختياري)" : "(Optional)"}
               </span>
             </label>
+
+            {/* Direct file upload: PDF or image */}
+            <div>
+              <p className="text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">
+                {language === "ar" ? "رفع ملف (PDF أو صورة)" : "Upload file (PDF or image)"}
+                <span className="text-gray-400 dark:text-zinc-500 font-normal mr-1">
+                  {language === "ar" ? "(حتى 10 ميجابايت)" : "(up to 10MB)"}
+                </span>
+              </p>
+              <FileDropzone
+                onFileSelect={(files) => {
+                  const file = files[0];
+                  if (!file) return;
+                  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+                  const isImage = file.type.startsWith("image/");
+                  if (!isPdf && !isImage) {
+                    setError(
+                      language === "ar"
+                        ? "اختار ملف PDF أو صورة فقط"
+                        : "Please choose a PDF or image file only"
+                    );
+                    setAttachmentFile(null);
+                    return;
+                  }
+                  if (file.size > 10 * 1024 * 1024) {
+                    setError(
+                      language === "ar"
+                        ? "حجم الملف أكبر من 10 ميجابايت"
+                        : "File is larger than 10MB"
+                    );
+                    setAttachmentFile(null);
+                    return;
+                  }
+                  setAttachmentFile(file);
+                  setError("");
+                }}
+                accept=".pdf,image/png,image/jpeg,image/webp,image/gif"
+                className="w-full"
+              >
+                <div className="flex flex-col items-center justify-center w-full min-h-[110px] border-2 border-dashed border-gray-300 dark:border-zinc-700 rounded-xl bg-gray-50 dark:bg-white/[0.03] hover:border-blue-400 dark:hover:border-blue-500/50 transition-colors cursor-pointer px-4 py-4 text-center">
+                  {attachmentFile ? (
+                    <div className="flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-300">
+                      {attachmentFile.type === "application/pdf" || /\.pdf$/i.test(attachmentFile.name) ? (
+                        <FileText className="w-5 h-5 shrink-0" />
+                      ) : (
+                        <ImageIcon className="w-5 h-5 shrink-0" />
+                      )}
+                      <span className="truncate max-w-[260px]">{attachmentFile.name}</span>
+                    </div>
+                  ) : (
+                    <>
+                      <Upload className="w-7 h-7 text-gray-400 dark:text-zinc-500 mb-1.5" />
+                      <p className="text-sm text-gray-600 dark:text-zinc-300">
+                        {language === "ar" ? "اسحب الملف هنا أو اضغط للاختيار" : "Drag & drop or click to choose"}
+                      </p>
+                      <p className="text-xs text-gray-400 dark:text-zinc-500 mt-0.5">PDF, PNG, JPG, WebP, GIF</p>
+                    </>
+                  )}
+                </div>
+              </FileDropzone>
+            </div>
 
             {/* PDF / Document Link */}
             <div>

@@ -80,7 +80,7 @@ export function AdminBannerTab() {
 
       {/* Preview */}
       {isActive && message.trim() && (
-        <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
+        <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-4 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
           <div className="text-xs text-slate-400 dark:text-slate-500 mb-2 font-medium uppercase tracking-wider">
             Live Preview
           </div>
@@ -101,7 +101,7 @@ export function AdminBannerTab() {
       )}
 
       {/* Controls */}
-      <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-6 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none space-y-5">
+      <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-6 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none space-y-5">
         {/* Message Input */}
         <div>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-2">
@@ -110,7 +110,7 @@ export function AdminBannerTab() {
           <textarea
             value={message}
             onChange={(e) => handleMessageChange(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl text-sm min-h-[80px] resize-none border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
+            className="w-full px-4 py-2.5 rounded-xl text-sm min-h-[80px] resize-none border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition"
             placeholder="Enter announcement message (e.g. Exam schedule updated - check details NOW)"
           />
           <p className="text-xs text-slate-400 dark:text-slate-500 mt-1.5">

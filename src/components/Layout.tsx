@@ -1,5 +1,5 @@
 import { ReactNode, useMemo } from "react";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import { AppSidebar } from "./sidebar/AppSidebar";
 import { Footer } from "./Footer";
 import { PWAInstallPrompt } from "./PWAInstallPrompt";
@@ -27,7 +27,7 @@ export function Layout({ children }: LayoutProps) {
   const isHomePage = location.pathname === "/";
 
   const homeBackground = useMemo(() => {
-    if (isHomePage) return "bg-[#FAF8F5] dark:bg-[#050B1A]";
+    if (isHomePage) return "bg-[#FAF8F5] dark:bg-[#090d16]";
     return "bg-[#fffdf7] dark:bg-background";
   }, [isHomePage]);
 

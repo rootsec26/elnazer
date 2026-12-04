@@ -131,7 +131,7 @@ export default function DownloadPage() {
   const isAndroid = detectedOS === "android";
 
   return (
-    <div dir="rtl" lang="ar" className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#F5F8FF] to-white text-[#0B1F4B] dark:from-[#0B1530] dark:to-[#050B1A] dark:text-[#F1F5FF]">
+    <div dir="rtl" lang="ar" className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#F5F8FF] to-white text-[#0B1F4B] dark:from-[#131c2e] dark:to-[#090d16] dark:text-[#F1F5FF]">
       <HeroBackdrop />
       <div className="relative z-10">
         <header className="border-b border-blue-100/60 bg-white/70 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04]">
@@ -167,7 +167,7 @@ export default function DownloadPage() {
                 <>حمّل تطبيق الناظر على <span className="text-[#2563EB] dark:text-[#60A5FA]">موبايلك أو ويندوز</span></>
               )}
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-[#6B7A99] dark:text-[#9AA8C7]">
+            <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-[#94a3b8] dark:text-[#cbd5e1]">
               {isWindows
                 ? "تطبيق Electron أصلي يفتح نفس المنصة داخل ويندوز، وتسجيل الدخول بحساب Google يتم في المتصفح ويرجع لك تلقائياً بعد الانتهاء."
                 : isAndroid
@@ -185,7 +185,7 @@ export default function DownloadPage() {
                 </span>
                 <div>
                   <h2 className="text-xl font-black text-[#0B1F4B] dark:text-[#F1F5FF]">ويندوز</h2>
-                  <p className="text-sm text-[#6B7A99] dark:text-[#9AA8C7]">تطبيق Electron أصلي لجهاز الكمبيوتر</p>
+                  <p className="text-sm text-[#94a3b8] dark:text-[#cbd5e1]">تطبيق Electron أصلي لجهاز الكمبيوتر</p>
                 </div>
                 {isWindows && (
                   <span className="mr-auto rounded-full bg-blue-500 px-3 py-1 text-xs font-black text-white">مناسب لجهازك</span>
@@ -195,7 +195,7 @@ export default function DownloadPage() {
                 <img
                   src="/images/al-nazir-logo.png"
                   alt="Al-Nazir"
-                  className="h-16 w-16 rounded-2xl bg-white dark:bg-[#0B1530] object-contain p-2 shadow-[0_8px_18px_rgba(37,99,235,0.15)] ring-1 ring-blue-100 dark:ring-blue-400/25"
+                  className="h-16 w-16 rounded-2xl bg-white dark:bg-[#131c2e] object-contain p-2 shadow-[0_8px_18px_rgba(37,99,235,0.15)] ring-1 ring-blue-100 dark:ring-blue-400/25"
                 />
                 <div>
                   <h3 className="text-lg font-black text-[#0B1F4B] dark:text-[#F1F5FF]">Al-Nazir | منصة الناظر</h3>
@@ -220,12 +220,12 @@ export default function DownloadPage() {
                 onClick={(event) => handleDownloadClick(event, exeStatus, setExeStatus)}
                 className="group/btn mt-4 inline-flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-6 py-4 text-lg font-black text-white shadow-[0_12px_28px_rgba(37,99,235,0.45)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_38px_rgba(37,99,235,0.55)] dark:shadow-[0_12px_28px_rgba(37,99,235,0.25)] dark:hover:shadow-[0_18px_38px_rgba(37,99,235,0.35)] active:scale-95"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white dark:bg-[#0B1530] shadow-inner">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white dark:bg-[#131c2e] shadow-inner">
                   <Download className="h-5 w-5 text-[#2563EB] dark:text-[#60A5FA] transition-transform duration-300 group-hover/btn:-translate-y-0.5" />
                 </span>
                 {exeStatus === "starting" ? "جاري بدء التحميل..." : "حمّل التطبيق لويندوز"}
               </a>
-              <p className="mt-3 text-center text-xs text-[#6B7A99] dark:text-[#9AA8C7]">
+              <p className="mt-3 text-center text-xs text-[#94a3b8] dark:text-[#cbd5e1]">
                 {exeStatus === "error"
                   ? "تعذّر الوصول إلى ملف التحميل حالياً. حاول مرة أخرى لاحقاً أو حدّث الصفحة."
                   : "سيتم تنزيل al-nazir-setup.exe مباشرة من الموقع."}
@@ -258,7 +258,7 @@ export default function DownloadPage() {
                 </span>
                 <div>
                   <h2 className="text-xl font-black text-[#0B1F4B] dark:text-[#F1F5FF]">أندرويد</h2>
-                  <p className="text-sm text-[#6B7A99] dark:text-[#9AA8C7]">تطبيق TWA خفيف للموبايل</p>
+                  <p className="text-sm text-[#94a3b8] dark:text-[#cbd5e1]">تطبيق TWA خفيف للموبايل</p>
                 </div>
                 {isAndroid && (
                   <span className="mr-auto rounded-full bg-blue-500 px-3 py-1 text-xs font-black text-white">مناسب لجهازك</span>
@@ -268,7 +268,7 @@ export default function DownloadPage() {
                 <img
                   src="/images/al-nazir-logo.png"
                   alt="Al-Nazir"
-                  className="h-16 w-16 rounded-2xl bg-white dark:bg-[#0B1530] object-contain p-2 shadow-[0_8px_18px_rgba(37,99,235,0.15)] ring-1 ring-blue-100 dark:ring-blue-400/25"
+                  className="h-16 w-16 rounded-2xl bg-white dark:bg-[#131c2e] object-contain p-2 shadow-[0_8px_18px_rgba(37,99,235,0.15)] ring-1 ring-blue-100 dark:ring-blue-400/25"
                 />
                 <div>
                   <h3 className="text-lg font-black text-[#0B1F4B] dark:text-[#F1F5FF]">Al-Nazir | منصة الناظر</h3>
@@ -293,12 +293,12 @@ export default function DownloadPage() {
                 onClick={(event) => handleDownloadClick(event, apkStatus, setApkStatus)}
                 className="group/btn mt-4 inline-flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-6 py-4 text-lg font-black text-white shadow-[0_12px_28px_rgba(37,99,235,0.45)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_38px_rgba(37,99,235,0.55)] dark:shadow-[0_12px_28px_rgba(37,99,235,0.25)] dark:hover:shadow-[0_18px_38px_rgba(37,99,235,0.35)] active:scale-95"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white dark:bg-[#0B1530] shadow-inner">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white dark:bg-[#131c2e] shadow-inner">
                   <Download className="h-5 w-5 text-[#2563EB] dark:text-[#60A5FA] transition-transform duration-300 group-hover/btn:-translate-y-0.5" />
                 </span>
                 {apkStatus === "starting" ? "جاري بدء التحميل..." : "حمّل التطبيق للأندرويد"}
               </a>
-              <p className="mt-3 text-center text-xs text-[#6B7A99] dark:text-[#9AA8C7]">
+              <p className="mt-3 text-center text-xs text-[#94a3b8] dark:text-[#cbd5e1]">
                 {apkStatus === "error"
                   ? "تعذّر الوصول إلى ملف التحميل حالياً. حاول مرة أخرى لاحقاً أو حدّث الصفحة."
                   : isPlaceholder
@@ -335,7 +335,7 @@ export default function DownloadPage() {
                 </span>
                 <div>
                   <h2 className="text-xl font-black text-[#0B1F4B] dark:text-[#F1F5FF]">للآيفون / iPhone</h2>
-                  <p className="text-sm text-[#6B7A99] dark:text-[#9AA8C7]">من خلال Safari وإضافة الموقع للشاشة الرئيسية</p>
+                  <p className="text-sm text-[#94a3b8] dark:text-[#cbd5e1]">من خلال Safari وإضافة الموقع للشاشة الرئيسية</p>
                 </div>
               </div>
               <ol className="space-y-3">
@@ -361,7 +361,7 @@ export default function DownloadPage() {
                 </span>
                 <div>
                   <h2 className="text-xl font-black text-[#0B1F4B] dark:text-[#F1F5FF]">تثبيت كـ PWA</h2>
-                  <p className="text-sm text-[#6B7A99] dark:text-[#9AA8C7]">لو متصفحك يدعم التثبيت، استخدم الزر ده</p>
+                  <p className="text-sm text-[#94a3b8] dark:text-[#cbd5e1]">لو متصفحك يدعم التثبيت، استخدم الزر ده</p>
                 </div>
               </div>
               <PwaInstallButton />

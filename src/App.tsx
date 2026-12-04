@@ -106,12 +106,18 @@ const VerificationPage = lazy(() => import("./pages/VerificationPage"));
 function ProtectedRoute({
   children,
   adminOnly = false,
+  allowStudentModerator = false,
 }: {
   children: JSX.Element;
   adminOnly?: boolean;
+  allowStudentModerator?: boolean;
 }) {
   return (
-    <AuthGuard requireAuth={true} requireAdmin={adminOnly}>
+    <AuthGuard
+      requireAuth={true}
+      requireAdmin={adminOnly}
+      allowStudentModerator={allowStudentModerator}
+    >
       {children}
     </AuthGuard>
   );
@@ -524,7 +530,7 @@ function AppContent() {
             <Route
               path="/add"
               element={
-                <ProtectedRoute adminOnly>
+                <ProtectedRoute adminOnly allowStudentModerator>
                   <AddSummaryPage
                     onNavigate={(page: string, id?: string) => {
                       navigate(id ? `/${page}/${id}` : `/${page}`);

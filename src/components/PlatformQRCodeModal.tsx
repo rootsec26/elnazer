@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { X, QrCode, Link2, Check } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import { useLanguage } from "../contexts/LanguageContext";
 
 const PLATFORM_URL = window.location.origin;

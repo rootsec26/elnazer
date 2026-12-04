@@ -104,7 +104,7 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:shadow-none dark:border-white/10 dark:bg-white/5 print:break-inside-avoid print:border-slate-300 dark:print:border-white/15 print:bg-white dark:print:bg-[#0B1530] print:shadow-none">
+    <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:shadow-none dark:border-white/10 dark:bg-white/5 print:break-inside-avoid print:border-slate-300 dark:print:border-white/15 print:bg-white dark:print:bg-[#131c2e] print:shadow-none">
       <div className="mb-4 flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
           {icon}
@@ -291,7 +291,7 @@ export default function ParentReportPage() {
     metric(m, "aura_sessions") + metric(m, "aura_sessions_prev") > 0;
 
   return (
-    <div className="parent-report-root min-h-screen bg-[#F8FAFC] dark:bg-[#0b1220] print:bg-white dark:print:bg-[#0B1530]">
+    <div className="parent-report-root min-h-screen bg-[#F8FAFC] dark:bg-[#0b1220] print:bg-white dark:print:bg-[#131c2e]">
       <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 print:max-w-none print:px-0 print:py-0">
         {/* Header */}
         <header className="mb-6 flex items-center gap-4 print:mb-4">
@@ -491,7 +491,7 @@ export default function ParentReportPage() {
             )}
 
             {/* Cumulative strip — always shown */}
-            <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:shadow-none dark:border-white/10 dark:bg-white/5 print:break-inside-avoid print:border-slate-300 dark:print:border-white/15 print:bg-white dark:print:bg-[#0B1530] print:shadow-none">
+            <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:shadow-none dark:border-white/10 dark:bg-white/5 print:break-inside-avoid print:border-slate-300 dark:print:border-white/15 print:bg-white dark:print:bg-[#131c2e] print:shadow-none">
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div>
                   <GraduationCap className="mx-auto mb-1 h-5 w-5 text-indigo-500" />

@@ -97,7 +97,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   return (
     <div
       id={`summary-card-${id}`}
-      className={`rounded-2xl border-2 border-brand-gold/40 bg-gradient-to-br from-[#0A0F1C] to-[#050505] backdrop-blur-xl p-6 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.6)] hover:border-brand-gold/70 hover:shadow-[0_0_50px_rgba(251,191,36,0.3)] transition-all duration-500 group relative overflow-hidden ${className}`}
+      className={`rounded-2xl border-2 border-brand-gold/40 bg-gradient-to-br from-[#0b101b] to-[#050505] backdrop-blur p-6 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.6)] hover:border-brand-gold/70 hover:shadow-[0_0_50px_rgba(251,191,36,0.3)] transition-all duration-500 group relative overflow-hidden ${className}`}
     >
       {/* Golden shimmer effect */}
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-brand-gold/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out" />

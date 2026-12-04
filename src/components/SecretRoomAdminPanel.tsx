@@ -32,7 +32,7 @@ export function SecretRoomAdminPanel() {
   }
 
   return (
-    <div className="bg-white dark:bg-[#0B1530] border border-amber-100/60 shadow-sm dark:shadow-none rounded-lg p-6 mb-6">
+    <div className="bg-white dark:bg-[#131c2e] border border-amber-100/60 shadow-sm dark:shadow-none rounded-lg p-6 mb-6">
       <div className="flex items-center gap-3 mb-4">
         <Shield className="text-amber-500 dark:text-amber-300 w-6 h-6" />
         <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100">

@@ -34,6 +34,10 @@ export interface CommunityMembership {
   banned_until: string | null;
   banned_reason: string | null;
   is_admin: boolean;
+  // Student Moderator flag (profiles.is_moderator) + effective power to
+  // pin/delete messages in this group (member + not banned + flag).
+  is_moderator?: boolean;
+  can_moderate_messages?: boolean;
   can_send: boolean;
   send_block_reason: "none" | "banned" | "muted" | "announcement";
 }
@@ -79,6 +83,7 @@ export interface CommunityMessage {
   sender_username: string | null;
   sender_avatar_url: string | null;
   sender_is_admin: boolean;
+  sender_is_moderator?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -89,6 +94,7 @@ export interface CommunityMemberRow {
   display_name: string | null;
   username: string | null;
   avatar_url: string | null;
+  is_moderator?: boolean;
   muted_until: string | null;
   banned_at: string | null;
   banned_until: string | null;

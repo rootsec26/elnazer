@@ -516,7 +516,7 @@ export const StudentBansTab: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={t.searchPlaceholder}
-                className="w-full ps-10 pe-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition"
+                className="w-full ps-10 pe-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition"
               />
             </div>
             <div className="flex gap-2">
@@ -524,7 +524,7 @@ export const StudentBansTab: React.FC = () => {
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
-                  className="appearance-none ps-3 pe-9 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-400/40 transition cursor-pointer"
+                  className="appearance-none ps-3 pe-9 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-400/40 transition cursor-pointer"
                 >
                   <option value="all">{t.allTypes}</option>
                   <option value="account_switching">{banTypeLabel('account_switching')}</option>
@@ -539,7 +539,7 @@ export const StudentBansTab: React.FC = () => {
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="appearance-none ps-3 pe-9 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-400/40 transition cursor-pointer"
+                  className="appearance-none ps-3 pe-9 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:border-amber-300 dark:hover:border-amber-500/40 focus:outline-none focus:ring-2 focus:ring-amber-400/40 transition cursor-pointer"
                 >
                   <option value="all">{t.allStatus}</option>
                   <option value="active">{t.statusActive}</option>
@@ -738,11 +738,11 @@ export const StudentBansTab: React.FC = () => {
                         onChange={(e) => { setStudentSearch(e.target.value); setStudentDropdownOpen(true); }}
                         onFocus={() => setStudentDropdownOpen(true)}
                         placeholder={t.searchStudent}
-                        className="w-full ps-10 pe-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition"
+                        className="w-full ps-10 pe-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition"
                       />
                     </div>
                     {studentDropdownOpen && (
-                      <div className="absolute z-20 top-full mt-1 inset-x-0 max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] shadow-xl dark:shadow-none">
+                      <div className="absolute z-20 top-full mt-1 inset-x-0 max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] shadow-xl dark:shadow-none">
                         {loadingStudents ? (
                           <div className="p-4 text-center text-sm text-slate-400 dark:text-slate-500 flex items-center justify-center gap-2">
                             <RefreshCw className="w-4 h-4 animate-spin" />{t.loading}
@@ -791,14 +791,14 @@ export const StudentBansTab: React.FC = () => {
                   onChange={(e) => setBanReason(e.target.value)}
                   placeholder={t.reasonPlaceholder}
                   rows={3}
-                  className="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition resize-none"
                 />
               </div>
 
               {/* Duration */}
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-2">{t.durationLabel}</label>
-                <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] cursor-pointer hover:border-amber-300 dark:hover:border-amber-500/40 transition">
+                <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] cursor-pointer hover:border-amber-300 dark:hover:border-amber-500/40 transition">
                   <input
                     type="checkbox"
                     checked={isPermanent}
@@ -821,7 +821,7 @@ export const StudentBansTab: React.FC = () => {
                         onChange={(e) => setBanDuration(e.target.value === '' ? '' : Math.max(1, parseInt(e.target.value, 10) || 0))}
                         min={1}
                         placeholder={t.daysPlaceholder}
-                        className="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1530] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition"
+                        className="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition"
                       />
                       <span className="text-sm text-slate-500 dark:text-slate-400 whitespace-nowrap">{t.daysUnit}</span>
                     </div>

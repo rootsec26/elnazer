@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { GraduationCap, School, BookOpen, ArrowRight, ArrowLeft } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import { getContentLevel, isDynamicSystemId, type SystemId, type GradeId } from "../constants/systems";
 import { useAcademicSystems } from "../hooks/useAcademicSystems";
 

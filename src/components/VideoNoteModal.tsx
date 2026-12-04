@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { 
   X, Clock, Save, BookOpen, Tag, Pin, Star, 
   Globe, Palette, Type, Sparkles, Check,

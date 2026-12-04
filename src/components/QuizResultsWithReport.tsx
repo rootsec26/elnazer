@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { useNavigate } from 'react-router-dom';
 import { QuizPerformanceReport } from './QuizPerformanceReport';
 import { useQuizAnalytics } from '../hooks/useQuizAnalytics';

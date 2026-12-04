@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { useGamification } from '../hooks/useGamification';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Badge, Progress } from './ui';
 import { Award, Lock, Unlock, Sparkles, Star, Target, Zap, Flame, BookOpen, Trophy, Crown, Medal, Gem, ChevronRight, X } from 'lucide-react';
@@ -231,7 +231,7 @@ export const BadgeNotification: React.FC<{
         <Card className={`
           bg-gradient-to-br ${colors.bg} 
           ${colors.border} 
-          backdrop-blur-xl border-2 
+          backdrop-blur border-2 
           shadow-2xl ${colors.glow}
           max-w-sm
         `}>
@@ -354,7 +354,7 @@ export const DigitalBadges: React.FC<{
 
       {/* Stats Header */}
       {showTitle && (
-        <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden">
+        <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-blue-500/5" />
           <CardHeader className="relative z-10">
             <div className="flex items-center justify-between">
@@ -486,7 +486,7 @@ export const BadgesWidget: React.FC = () => {
   const recentBadges = studentBadges.slice(0, 4);
 
   return (
-    <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur-xl overflow-hidden group">
+    <Card className="bg-gradient-to-br from-gray-900/80 to-gray-800/50 border-gray-700/50 backdrop-blur overflow-hidden group">
       <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       
       <CardHeader className="relative z-10">

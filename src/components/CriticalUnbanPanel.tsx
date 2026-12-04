@@ -892,7 +892,7 @@ export function CriticalUnbanPanel() {
       {showBanConfirm && (
         <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !actionLoading && setShowBanConfirm(false)} />
-          <div className="relative bg-[#0A0D12] rounded-2xl shadow-2xl dark:shadow-none border border-white/[0.06] w-full max-w-md overflow-hidden">
+          <div className="relative bg-[#0b101b] rounded-2xl shadow-2xl dark:shadow-none border border-white/[0.06] w-full max-w-md overflow-hidden">
             <div className="px-6 py-4 border-b border-red-500/30 bg-red-500/10">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">

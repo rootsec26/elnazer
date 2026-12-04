@@ -195,7 +195,7 @@ export default function BookStorePage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
-      <div className="rounded-3xl border border-amber-200/70 dark:border-amber-500/30 bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-amber-500/10 dark:via-[#0B1530] dark:to-orange-500/10 p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5">
+      <div className="rounded-3xl border border-amber-200/70 dark:border-amber-500/30 bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-amber-500/10 dark:via-[#131c2e] dark:to-orange-500/10 p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5">
         <div className="w-14 h-14 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-lg shrink-0">
           <Store className="w-7 h-7" />
         </div>
@@ -293,7 +293,7 @@ export default function BookStorePage() {
 
       {selectedBook && !requestBook && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" onClick={() => setSelectedBook(null)}>
-          <div className="bg-white dark:bg-[#0B1530] rounded-3xl border border-slate-200 dark:border-white/10 max-w-3xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white dark:bg-[#131c2e] rounded-3xl border border-slate-200 dark:border-white/10 max-w-3xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="relative">
               {selectedBook.cover_image_url ? (
                 <img src={selectedBook.cover_image_url} alt={selectedBook.title} className="w-full h-72 object-cover" />

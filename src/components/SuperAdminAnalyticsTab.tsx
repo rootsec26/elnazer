@@ -321,7 +321,7 @@ export function SuperAdminAnalyticsTab() {
             <select
               value={selectedCourse}
               onChange={(e) => setSelectedCourse(e.target.value)}
-              className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-lg px-4 py-2 font-medium shadow-sm dark:shadow-none"
+              className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-lg px-4 py-2 font-medium shadow-sm dark:shadow-none"
             >
               <option value="">Select a Course</option>
               {courses.map((course) => (
@@ -395,7 +395,7 @@ export function SuperAdminAnalyticsTab() {
             <select
               value={selectedQuiz}
               onChange={(e) => setSelectedQuiz(e.target.value)}
-              className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-lg px-4 py-2 font-medium shadow-sm dark:shadow-none"
+              className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-lg px-4 py-2 font-medium shadow-sm dark:shadow-none"
             >
               <option value="">Select a Quiz</option>
               {quizzes.map((quiz) => (

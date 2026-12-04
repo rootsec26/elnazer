@@ -127,7 +127,7 @@ export function SecretRoomDailySecretsTab() {
   return (
     <div>
       {/* ── Form ── */}
-      <form onSubmit={handleSave} className="bg-white dark:bg-[#0B1530] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none mb-6">
+      <form onSubmit={handleSave} className="bg-white dark:bg-[#131c2e] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none mb-6">
         <h4 className="text-amber-900 dark:text-amber-100 font-semibold flex items-center gap-2 mb-4">
           <Plus className="w-4 h-4 text-amber-400" />
           {editingId
@@ -197,7 +197,7 @@ export function SecretRoomDailySecretsTab() {
       </form>
 
       {/* ── Table ── */}
-      <div className="bg-white dark:bg-[#0B1530] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none">
+      <div className="bg-white dark:bg-[#131c2e] border border-amber-100/60 rounded-lg p-5 shadow-sm dark:shadow-none">
         <h4 className="text-amber-900 dark:text-amber-100 font-semibold mb-4 flex items-center gap-2">
           <CalendarClock className="w-4 h-4 text-amber-400" />
           {isAr ? 'أسرار اليوم' : 'Daily Secrets'}
@@ -222,7 +222,7 @@ export function SecretRoomDailySecretsTab() {
                   <th className="p-3 font-medium text-center">{isAr ? 'إجراءات' : 'Actions'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-amber-200/50 bg-white dark:bg-[#0B1530]">
+              <tbody className="divide-y divide-amber-200/50 bg-white dark:bg-[#131c2e]">
                 {secrets.map(secret => {
                   const period = periodLabel(secret);
                   return (

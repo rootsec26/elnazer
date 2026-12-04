@@ -76,8 +76,7 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'supabase-vendor': ['@supabase/supabase-js'],
-          'ui-vendor': ['lucide-react'],
-          'three-vendor': ['three', '@react-three/fiber', '@react-three/drei']
+          'ui-vendor': ['lucide-react']
         }
       }
     },
@@ -123,6 +122,9 @@ export default defineConfig({
     ]
   },
   resolve: {
+    alias: {
+      '@': '/src',
+    },
     // Deduplicate React packages to prevent multiple instances
     dedupe: [
       'react',

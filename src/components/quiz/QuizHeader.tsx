@@ -11,7 +11,7 @@ export function QuizHeader({ onReviewSubmit, onExit, isSubmitting = false }: Qui
   const { quizTitle } = useQuizContext();
 
   return (
-    <div className="bg-card dark:bg-[#070A0F] border-b border-gray-200 dark:border-border dark:border-white/[0.06] px-3 sm:px-4 py-2.5 sm:py-3">
+    <div className="bg-card dark:bg-[#090d16] border-b border-gray-200 dark:border-border dark:border-white/[0.06] px-3 sm:px-4 py-2.5 sm:py-3">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
         {/* Left: Quiz Title */}
         <div className="flex items-center gap-3 min-w-0 flex-1">

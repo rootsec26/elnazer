@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
+import { useInView } from "@/lib/motion";
 
 interface AnimatedCounterProps {
   value: number;

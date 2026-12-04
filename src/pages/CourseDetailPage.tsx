@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import YouTubeThumbnailPlayer from "../components/YouTubeThumbnailPlayer";
 import PdfPreviewModal from "../components/PdfPreviewModal";
 import {
@@ -341,7 +341,7 @@ export default function CourseDetailPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-2xl border border-zinc-800/50 bg-zinc-900/40 backdrop-blur-xl"
+          className="relative overflow-hidden rounded-2xl border border-zinc-800/50 bg-zinc-900/40 backdrop-blur"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black" />
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600" />
@@ -377,7 +377,7 @@ export default function CourseDetailPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.2 }}
-        className="flex gap-1 bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-xl p-1"
+        className="flex gap-1 bg-zinc-900/40 backdrop-blur border border-zinc-800/50 rounded-xl p-1"
       >
         {tabConfig.map((tab) => (
           <button
@@ -431,7 +431,7 @@ export default function CourseDetailPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     whileHover={{ scale: 1.02, transition: { type: "spring", stiffness: 400, damping: 25 } }}
-                    className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(59,130,246,0.15)] transition-all duration-300"
+                    className="bg-zinc-900/40 backdrop-blur border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(59,130,246,0.15)] transition-all duration-300"
                   >
                   {renderVideo(v)}
                   <div className="p-6">
@@ -454,7 +454,7 @@ export default function CourseDetailPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 border-dashed">
+              <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur border border-zinc-800/50 border-dashed">
                 <div className="w-20 h-20 rounded-2xl bg-blue-500/5 border border-blue-500/10 flex items-center justify-center mb-4">
                   <Video className="w-10 h-10 text-blue-500/30 dark:text-blue-400/30" />
                 </div>
@@ -481,7 +481,7 @@ export default function CourseDetailPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     whileHover={{ scale: 1.02, transition: { type: "spring", stiffness: 400, damping: 25 } }}
-                    className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-emerald-500/50 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] transition-all duration-300"
+                    className="bg-zinc-900/40 backdrop-blur border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-emerald-500/50 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] transition-all duration-300"
                   >
                   <div className="h-56 w-full bg-gradient-to-br from-zinc-900 to-zinc-800 relative flex items-center justify-center">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.08)_0%,transparent_70%)]" />
@@ -532,7 +532,7 @@ export default function CourseDetailPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 border-dashed">
+              <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur border border-zinc-800/50 border-dashed">
                 <div className="w-20 h-20 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 flex items-center justify-center mb-4">
                   <FileText className="w-10 h-10 text-emerald-500/30 dark:text-emerald-400/30" />
                 </div>
@@ -559,7 +559,7 @@ export default function CourseDetailPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     whileHover={{ scale: 1.02, transition: { type: "spring", stiffness: 400, damping: 25 } }}
-                    className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] transition-all duration-300"
+                    className="bg-zinc-900/40 backdrop-blur border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] transition-all duration-300"
                   >
                   <div className="h-40 w-full bg-gradient-to-br from-amber-500/10 to-transparent relative flex items-center justify-center">
                     <div className="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg dark:shadow-none shadow-amber-500/10">
@@ -597,7 +597,7 @@ export default function CourseDetailPage() {
                 </CursorSpotlight>
               ))
             ) : (
-              <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 border-dashed">
+              <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl bg-zinc-900/40 backdrop-blur border border-zinc-800/50 border-dashed">
                 <div className="w-20 h-20 rounded-2xl bg-amber-500/5 border border-amber-500/10 flex items-center justify-center mb-4">
                   <Award className="w-10 h-10 text-amber-500/30 dark:text-amber-400/30" />
                 </div>

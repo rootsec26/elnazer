@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import {
   Users,
   FileText,
@@ -88,7 +88,7 @@ export const FeatureCards = () => {
             <h3 className="fc-title text-[12px] sm:text-[15px] font-extrabold leading-tight truncate text-[#0B1F4B] dark:text-[#F1F5FF] transition-colors duration-300">
               {card.title}
             </h3>
-            <p className="fc-sub text-[10px] sm:text-[11px] font-semibold mt-0.5 truncate text-[#6B7A99] dark:text-[#9AA8C7] transition-colors duration-300">
+            <p className="fc-sub text-[10px] sm:text-[11px] font-semibold mt-0.5 truncate text-[#94a3b8] dark:text-[#cbd5e1] transition-colors duration-300">
               {card.subtitle}
             </p>
           </div>

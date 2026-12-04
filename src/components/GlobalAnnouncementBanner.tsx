@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import { Megaphone, X } from "lucide-react";
 import { useGlobalBanner } from "../hooks/useGlobalBanner";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -42,7 +42,7 @@ export function GlobalAnnouncementBanner() {
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: -60, opacity: 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="w-full bg-gradient-to-r from-blue-50 via-indigo-50 to-amber-50 dark:from-[#0B1530] dark:via-[#0D1B3D] dark:to-[#0B1530] border-b border-blue-100 dark:border-white/10 relative z-[60]"
+        className="w-full bg-gradient-to-r from-blue-50 via-indigo-50 to-amber-50 dark:from-[#131c2e] dark:via-[#0D1B3D] dark:to-[#131c2e] border-b border-blue-100 dark:border-white/10 relative z-[60]"
       >
         <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
           <span className="font-['foda'] font-black italic tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-600 animate-pulse shrink-0">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from '@/lib/motion';
 import { Quote } from 'lucide-react';
 import { pick, type LocalizedText } from '../../lib/teacherContent';
 

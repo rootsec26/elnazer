@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "@/lib/motion";
 
 const PHRASE = "مع ابن عبدالنبي ماتخفش من الأجنبي";
 const WORDS = PHRASE.split(" ");

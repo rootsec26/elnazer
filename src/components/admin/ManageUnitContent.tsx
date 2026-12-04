@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { BookOpen, Layers, ChevronRight, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import { Link } from "react-router-dom";
 
 interface ManageUnitContentProps {
@@ -28,7 +28,7 @@ export default function ManageUnitContent({ levelId }: ManageUnitContentProps) {
 
   if (loading) {
     return (
-      <div className="mt-6 bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl p-8">
+      <div className="mt-6 bg-zinc-900/40 backdrop-blur border border-zinc-800/50 rounded-2xl p-8">
         <div className="flex items-center gap-3 mb-4">
           <Layers className="w-5 h-5 text-amber-500" />
           <h3 className="text-base font-semibold text-zinc-100">Manage Units</h3>
@@ -49,7 +49,7 @@ export default function ManageUnitContent({ levelId }: ManageUnitContentProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.4 }}
-      className="mt-6 bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl p-8"
+      className="mt-6 bg-zinc-900/40 backdrop-blur border border-zinc-800/50 rounded-2xl p-8"
     >
       {/* Section Header */}
       <div className="flex items-center justify-between mb-4">

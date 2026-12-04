@@ -1,4 +1,4 @@
-import type { Variants, Transition } from "framer-motion";
+import type { Variants, Transition } from "./motion";
 
 /* ── Shared easing curves ── */
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;

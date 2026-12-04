@@ -45,7 +45,7 @@ export function Footer() {
   return (
     <footer
       id="footer"
-      className="relative bg-[#FAF7F2] dark:bg-[#0B1530] text-slate-800 dark:text-foreground pb-16 sm:pb-20"
+      className="relative bg-[#FAF7F2] dark:bg-[#131c2e] text-slate-800 dark:text-foreground pb-16 sm:pb-20"
     >
       {/* Thin amber gradient hairline at the top */}
       <div className="h-px w-full bg-gradient-to-r from-transparent via-blue-400/70 to-transparent dark:via-blue-500/40" aria-hidden="true" />
@@ -151,7 +151,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Ashraf Omar – Portfolio (opens in a new tab)"
-                    className="portfolio-btn inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400 px-5 text-sm font-semibold text-white shadow-[0_16px_36px_-12px_rgba(37,99,235,0.55)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.04] hover:shadow-[0_22px_44px_-12px_rgba(37,99,235,0.7)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] dark:focus-visible:ring-blue-300 dark:focus-visible:ring-offset-[#0B1530]"
+                    className="portfolio-btn inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400 px-5 text-sm font-semibold text-white shadow-[0_16px_36px_-12px_rgba(37,99,235,0.55)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.04] hover:shadow-[0_22px_44px_-12px_rgba(37,99,235,0.7)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] dark:focus-visible:ring-blue-300 dark:focus-visible:ring-offset-[#131c2e]"
                   >
                     <Briefcase
                       aria-hidden="true"
@@ -166,14 +166,14 @@ export function Footer() {
                   {/* hover preview card — desktop/hover devices only */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-56 -translate-x-1/2 translate-y-1 rounded-xl border border-white/10 bg-[#0B1530]/95 px-4 py-3 text-left shadow-2xl backdrop-blur-md opacity-0 transition-all duration-200 group-hover/portfolio:translate-y-0 group-hover/portfolio:opacity-100 group-focus-within/portfolio:translate-y-0 group-focus-within/portfolio:opacity-100 md:block [@media(hover:none)]:hidden dark:bg-[#0d1b3d]/95"
+                    className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-56 -translate-x-1/2 translate-y-1 rounded-xl border border-white/10 bg-[#131c2e]/95 px-4 py-3 text-left shadow-2xl backdrop-blur-md opacity-0 transition-all duration-200 group-hover/portfolio:translate-y-0 group-hover/portfolio:opacity-100 group-focus-within/portfolio:translate-y-0 group-focus-within/portfolio:opacity-100 md:block [@media(hover:none)]:hidden dark:bg-[#0d1b3d]/95"
                   >
                     <p className="text-sm font-bold text-white">Ashraf Omar</p>
                     <p className="text-xs text-blue-200/80">AI Student &amp; Full-Stack Developer</p>
                     <p className="mt-1 text-[11px] text-slate-400">rootsec26.vercel.app</p>
                     <span
                       aria-hidden="true"
-                      className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-[#0B1530]/95 dark:border-t-[#0d1b3d]/95"
+                      className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-[#131c2e]/95 dark:border-t-[#0d1b3d]/95"
                     />
                   </div>
                 </div>

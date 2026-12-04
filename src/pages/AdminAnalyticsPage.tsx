@@ -118,14 +118,14 @@ const LoadingSkeleton = () => (
     </div>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 space-y-3">
+        <div key={i} className="bg-white dark:bg-[#131c2e] rounded-2xl p-5 border border-slate-100 dark:border-white/10 space-y-3">
           <div className="h-3 w-20 bg-slate-200 dark:bg-white/[0.10] rounded" />
           <div className="h-8 w-16 bg-slate-200 dark:bg-white/[0.10] rounded" />
           <div className="h-2 w-28 bg-slate-200 dark:bg-white/[0.10] rounded" />
         </div>
       ))}
     </div>
-    <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 space-y-3">
+    <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-5 border border-slate-100 dark:border-white/10 space-y-3">
       <div className="h-4 w-40 bg-slate-200 dark:bg-white/[0.10] rounded" />
       <div className="h-8 w-full bg-slate-200 dark:bg-white/[0.10] rounded" />
       <div className="h-8 w-full bg-slate-200 dark:bg-white/[0.10] rounded" />
@@ -152,7 +152,7 @@ const MetricCard = ({ label, value, icon: Icon, iconBg, iconColor, desc }: {
   label: string; value: number; icon: React.ComponentType<{ className?: string }>;
   iconBg: string; iconColor: string; desc: string;
 }) => (
-  <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
+  <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
     <div className="flex items-center justify-between mb-3">
       <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{label}</span>
       <div className={`p-2 rounded-lg ${iconBg}`}>
@@ -165,7 +165,7 @@ const MetricCard = ({ label, value, icon: Icon, iconBg, iconColor, desc }: {
 );
 
 const LevelDistribution = ({ levels }: { levels: { label: string; count: number; pct: number }[] }) => (
-  <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
+  <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
     <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
       <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
       Academic Level Distribution
@@ -194,7 +194,7 @@ const LevelDistribution = ({ levels }: { levels: { label: string; count: number;
 );
 
 const StreakLeadersWidget = ({ leaders }: { leaders: UserView[] }) => (
-  <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
+  <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
     <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
       <Trophy className="w-4 h-4 text-amber-500 dark:text-amber-300" />
       Streak Leaders
@@ -238,7 +238,7 @@ const StreakLeadersWidget = ({ leaders }: { leaders: UserView[] }) => (
 );
 
 const CheatingReportWidget = ({ report }: { report: { user_name: string; quiz_title: string; violations: number }[] }) => (
-  <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
+  <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
     <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-4">
       <Activity className="w-4 h-4 text-red-500" />
       Cheating Report
@@ -280,7 +280,7 @@ const UserDirectoryTable = ({ users, userTab, onTabChange }: {
   userTab: "all" | "new";
   onTabChange: (tab: "all" | "new") => void;
 }) => (
-  <div className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
+  <div className="bg-white dark:bg-[#131c2e] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
         <Users className="w-4 h-4 text-blue-500" />
@@ -369,7 +369,7 @@ const ActiveUsersModal = ({ isOpen, onClose, users }: {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm" onClick={onClose}>
-      <div className="bg-white dark:bg-[#0B1530] rounded-2xl border border-slate-200 dark:border-white/10 w-full max-w-2xl max-h-[80vh] flex flex-col shadow-xl dark:shadow-none" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white dark:bg-[#131c2e] rounded-2xl border border-slate-200 dark:border-white/10 w-full max-w-2xl max-h-[80vh] flex flex-col shadow-xl dark:shadow-none" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-white/10 shrink-0">
           <div className="flex items-center gap-2">
             <Activity className="w-5 h-5 text-emerald-500" />
@@ -584,7 +584,7 @@ export const AdminAnalyticsPage = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <button
           onClick={() => setActiveDetailsOpen(true)}
-          className="bg-white dark:bg-[#0B1530] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none cursor-pointer hover:shadow-md dark:hover:shadow-none transition-all duration-200 active:scale-[98%] text-left w-full"
+          className="bg-white dark:bg-[#131c2e] rounded-2xl p-5 border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none cursor-pointer hover:shadow-md dark:hover:shadow-none transition-all duration-200 active:scale-[98%] text-left w-full"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Active Users (24h)</span>

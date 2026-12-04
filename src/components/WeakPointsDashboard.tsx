@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { useNavigate } from 'react-router-dom';
 import { useQuizAnalytics, StudentWeakPoint } from '../hooks/useQuizAnalytics';
 import {
@@ -74,7 +74,7 @@ const WeakPointCard: React.FC<WeakPointCardProps> = ({ weakPoint, onResolve, onR
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
-      className={`relative rounded-2xl bg-gradient-to-br ${config.bgColor} border ${config.borderColor} backdrop-blur-xl overflow-hidden transition-all duration-300 hover:shadow-lg ${config.glowColor}`}
+      className={`relative rounded-2xl bg-gradient-to-br ${config.bgColor} border ${config.borderColor} backdrop-blur overflow-hidden transition-all duration-300 hover:shadow-lg ${config.glowColor}`}
     >
       {/* Neon glow effect */}
       <motion.div

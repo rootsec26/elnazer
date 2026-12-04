@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from '@/lib/motion';
 import { StickyNote, Plus, Clock, Sparkles, BookOpen } from 'lucide-react';
 import { VideoNoteModal } from './VideoNoteModal';
 import { useVideoNotes } from '../hooks/useVideoNotes';

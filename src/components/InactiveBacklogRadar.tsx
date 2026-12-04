@@ -370,15 +370,15 @@ export function InactiveBacklogRadar() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-xl p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Inactive Students</p>
           <p className="text-2xl font-bold text-red-500">{stats.totalInactive}</p>
         </div>
-        <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-xl p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Unwatched Course Videos</p>
           <p className="text-2xl font-bold text-amber-500 dark:text-amber-300">{stats.totalBacklogVideos}</p>
         </div>
-        <div className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-xl p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Untouched Free Content</p>
           <p className="text-2xl font-bold text-blue-500">{stats.totalBacklogFree}</p>
         </div>
@@ -392,13 +392,13 @@ export function InactiveBacklogRadar() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name or email..."
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-colors"
+            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-[#131c2e] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-colors"
           />
         </div>
         <select
           value={gradeFilter}
           onChange={(e) => setGradeFilter(e.target.value as GradeFilter)}
-          className="px-3 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-colors"
+          className="px-3 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-[#131c2e] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-colors"
         >
           <option value="">All Grades</option>
           {levelOptions.map((level) => (
@@ -408,7 +408,7 @@ export function InactiveBacklogRadar() {
         <select
           value={sortKey}
           onChange={(e) => setSortKey(e.target.value as SortKey)}
-          className="px-3 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-colors"
+          className="px-3 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-[#131c2e] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-colors"
         >
           <option value="inactivity">Most Inactive First</option>
           <option value="backlog">Highest Backlog First</option>
@@ -416,7 +416,7 @@ export function InactiveBacklogRadar() {
         <button
           onClick={() => { fetchStudents(); }}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-600 dark:text-slate-400 bg-white dark:bg-[#0B1530] hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-all disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm text-slate-600 dark:text-slate-400 bg-white dark:bg-[#131c2e] hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-all disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -453,7 +453,7 @@ export function InactiveBacklogRadar() {
             return (
               <div
                 key={s.user_id}
-                className="bg-white dark:bg-[#0B1530] border border-slate-100 dark:border-white/10 rounded-xl overflow-hidden hover:border-slate-200 dark:hover:border-white/10 transition-all"
+                className="bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 rounded-xl overflow-hidden hover:border-slate-200 dark:hover:border-white/10 transition-all"
               >
                 <div
                   className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 cursor-pointer"

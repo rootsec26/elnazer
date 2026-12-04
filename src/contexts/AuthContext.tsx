@@ -42,6 +42,9 @@ interface AuthContextType {
   isAdmin: boolean;
   isAdminLoading: boolean;
   adminRole: "super_admin" | "admin" | "doctor" | "viewer" | null;
+  // Student Moderator (student_mod): profiles.is_moderator — community
+  // chat moderation + summary uploads only, never admin powers.
+  isStudentModerator: boolean;
   isRoot: boolean;
   displayName: string | null;
   avatarUrl: string | null;
@@ -88,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isAdminLoading, setIsAdminLoading] = useState(false);
   const [adminRole, setAdminRole] = useState<"super_admin" | "admin" | "doctor" | "viewer" | null>(null);
+  const [isStudentModerator, setIsStudentModerator] = useState(false);
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   // Server-verified academic level from profiles (source of truth for onboarding)
@@ -166,6 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!u) {
         setIsAdmin(false);
         setIsAdminLoading(false);
+        setIsStudentModerator(false);
         setAcademicLevelVerified(null);
         setUsername(null);
         setUsernameLoaded(false);
@@ -195,6 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             // On RPC failure, deny admin access — never fall back to client metadata
             setIsAdmin(false);
             setAdminRole(null);
+            setIsStudentModerator(false);
             // Fail closed on onboarding too — without DB verification we can't trust the client
             setAcademicLevelVerified(null);
             setUsername(null);
@@ -237,6 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           );
           setUsername((profile?.username as string) || null);
           setUsernameLoaded(true);
+          setIsStudentModerator(profile?.is_moderator === true);
 
           // Cache the result
           setAdminCache((prev) => ({ ...prev, [u.id]: { isAdmin: isDbAdmin, role } }));
@@ -246,6 +253,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // On exception, deny admin access — never fall back to client metadata
           setIsAdmin(false);
           setAdminRole(null);
+          setIsStudentModerator(false);
           // Fail closed on onboarding too
           setAcademicLevelVerified(null);
           setUsername(null);
@@ -452,6 +460,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setIsAdmin(false);
           setIsAdminLoading(false);
           setAdminRole(null);
+          setIsStudentModerator(false);
           setUsername(null);
           setUsernameLoaded(false);
           setAcademicLevelVerified(null);
@@ -515,6 +524,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsAdmin(false);
         setIsAdminLoading(false);
         setAdminRole(null);
+        setIsStudentModerator(false);
         setBanStatus(null);
         setShowSessionWarning(false);
         clearCurrentUserCache();
@@ -966,6 +976,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           : adminRole
     : adminRole;
 
+  const effectiveIsStudentModerator = import.meta.env.DEV
+    ? devRoleOverride === "student" || impersonatedUser
+      ? false
+      : isStudentModerator
+    : isStudentModerator;
   const effectiveIsRoot = (effectiveUser?.id === ROOT_OWNER_ID) || isDeveloperEmail(effectiveUser?.email);
   const effectiveDisplayName = import.meta.env.DEV && impersonatedUser
     ? (impersonatedUser.user_metadata?.full_name as string) || impersonatedUser.email?.split('@')[0] || 'Impersonated User'
@@ -982,6 +997,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAdmin: effectiveIsAdmin,
       isAdminLoading,
       adminRole: effectiveAdminRole,
+      isStudentModerator: effectiveIsStudentModerator,
       isRoot: effectiveIsRoot,
       displayName: effectiveDisplayName,
       avatarUrl,
@@ -1013,7 +1029,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }),
     [
       effectiveUser, session, impersonatedUser, loading, effectiveIsAdmin,
-      isAdminLoading, effectiveAdminRole, effectiveIsRoot, effectiveDisplayName,
+      isAdminLoading, effectiveAdminRole, effectiveIsStudentModerator, effectiveIsRoot, effectiveDisplayName,
       avatarUrl, academicLevelVerified, effectiveUsername, usernameLoaded,
       updateUsername, banStatus, checkBanStatus, updateDisplayName, updateAvatar,
       refreshAdminStatus, signIn, signUp, signInWithGoogle, signOut,

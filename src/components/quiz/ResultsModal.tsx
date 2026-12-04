@@ -65,7 +65,7 @@ export function ResultsModal({
   if (!canShowResults) {
     return (
       <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-        <div className="bg-card dark:bg-[#070A0F] rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.4)] max-w-md w-full border border-gray-200 dark:border-border dark:border-white/[0.08] p-8 text-center">
+        <div className="bg-card dark:bg-[#090d16] rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.4)] max-w-md w-full border border-gray-200 dark:border-border dark:border-white/[0.08] p-8 text-center">
           <div className="w-20 h-20 bg-amber-100 dark:bg-amber-500/15 dark:bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
             <Clock className="w-10 h-10 text-amber-500 dark:text-amber-400 dark:text-amber-400" />
           </div>
@@ -105,7 +105,7 @@ export function ResultsModal({
 
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-card dark:bg-[#070A0F] rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.4)] max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200 dark:border-border dark:border-white/[0.08]">
+      <div className="bg-card dark:bg-[#090d16] rounded-2xl shadow-[0_32px_64px_rgba(0,0,0,0.4)] max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200 dark:border-border dark:border-white/[0.08]">
         {/* Header */}
         <div className="p-6 border-b border-gray-200 dark:border-border dark:border-white/[0.06]">
           <div className="flex items-center justify-between">

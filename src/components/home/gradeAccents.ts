@@ -24,7 +24,7 @@ export const GRADE_ACCENTS: GradeAccent[] = [
   {
     // 01 — Cyan / Blue
     hex: "#22D3EE",
-    cardBg: "from-[#0A2532] via-[#0A1428] to-[#0B1530]",
+    cardBg: "from-[#0A2532] via-[#0b101b] to-[#131c2e]",
     chip: "border-cyan-300/30 bg-cyan-400/10 text-cyan-200",
     iconChip: "border-cyan-300/30 bg-cyan-400/10 text-cyan-200",
     bar: "bg-gradient-to-r from-cyan-300/70 via-cyan-400/30 to-transparent",
@@ -35,7 +35,7 @@ export const GRADE_ACCENTS: GradeAccent[] = [
   {
     // 02 — Indigo / Violet
     hex: "#A78BFA",
-    cardBg: "from-[#1E1440] via-[#0A1428] to-[#0B1530]",
+    cardBg: "from-[#1E1440] via-[#0b101b] to-[#131c2e]",
     chip: "border-violet-300/30 bg-violet-400/10 text-violet-200",
     iconChip: "border-violet-300/30 bg-violet-400/10 text-violet-200",
     bar: "bg-gradient-to-r from-violet-300/70 via-violet-400/30 to-transparent",
@@ -46,7 +46,7 @@ export const GRADE_ACCENTS: GradeAccent[] = [
   {
     // 03 — Emerald
     hex: "#34D399",
-    cardBg: "from-[#0A2E24] via-[#0A1428] to-[#0B1530]",
+    cardBg: "from-[#0A2E24] via-[#0b101b] to-[#131c2e]",
     chip: "border-emerald-300/30 bg-emerald-400/10 text-emerald-200",
     iconChip: "border-emerald-300/30 bg-emerald-400/10 text-emerald-200",
     bar: "bg-gradient-to-r from-emerald-300/70 via-emerald-400/30 to-transparent",
@@ -57,7 +57,7 @@ export const GRADE_ACCENTS: GradeAccent[] = [
   {
     // fallback — Royal Blue (أنظمة بصف واحد زي البكالوريا)
     hex: "#60A5FA",
-    cardBg: "from-[#0B1B3F] via-[#0A1428] to-[#0B1530]",
+    cardBg: "from-[#0B1B3F] via-[#0b101b] to-[#131c2e]",
     chip: "border-blue-300/30 bg-blue-400/10 text-blue-200",
     iconChip: "border-blue-300/30 bg-blue-400/10 text-blue-200",
     bar: "bg-gradient-to-r from-blue-300/70 via-blue-400/30 to-transparent",

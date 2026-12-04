@@ -14,6 +14,7 @@ import { useStudent360, type StudentSearchRow } from "../hooks/useStudent360";
 import { StudentProfileDrawer } from "./admin/students/StudentProfileDrawer";
 import { StudentOverrideHub } from "./StudentOverrideHub";
 import { isDeveloperEmail, DEVELOPER_EMAIL } from "../constants/developer";
+import { dismissModeratorRequest } from "../lib/studentModerator";
 import toast from "react-hot-toast";
 import type {
   StudentDetailedAnalytics,
@@ -31,6 +32,8 @@ interface StudentProfile {
   parent_phone: string | null;
   academic_level: string | null;
   secondary_level: string | null;
+  is_moderator?: boolean;
+  moderator_request_at?: string | null;
 }
 
 interface StudentRowData {
@@ -137,7 +140,7 @@ const ExpandedAnalyticsPanel = memo(function ExpandedAnalyticsPanel({
         <div className="flex justify-end">
           <button
             onClick={onClose}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-blue-600 bg-white dark:bg-[#0B1530] hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg border border-slate-200 dark:border-white/10 hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-300"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-blue-600 bg-white dark:bg-[#131c2e] hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg border border-slate-200 dark:border-white/10 hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-300"
           >
             <X className="w-3.5 h-3.5" />
             Close Details
@@ -146,7 +149,7 @@ const ExpandedAnalyticsPanel = memo(function ExpandedAnalyticsPanel({
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* QUIZZES SECTION */}
-          <div className="bg-white dark:bg-[#0B1530] rounded-xl overflow-hidden border border-slate-100 dark:border-white/10">
+          <div className="bg-white dark:bg-[#131c2e] rounded-xl overflow-hidden border border-slate-100 dark:border-white/10">
             <div className="p-4 border-b border-slate-100 dark:border-white/10">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -361,6 +364,7 @@ const SortableTh = ({ label, k, sortKey, sortDir, onSort, center }: {
 
 const S360Row = memo(function S360Row({
   row, isSuperAdmin, isAdmin, expandedStudentId, handleAnalyze, handleOverride, onOpen360, profiles,
+  onToggleModerator, onDismissModeratorRequest, moderatorBusy,
 }: {
   row: StudentSearchRow;
   isSuperAdmin: boolean;
@@ -370,6 +374,9 @@ const S360Row = memo(function S360Row({
   handleOverride: (profile: StudentProfile) => void;
   onOpen360: (userId: string) => void;
   profiles: StudentProfile[];
+  onToggleModerator?: (userId: string, enable: boolean) => void;
+  onDismissModeratorRequest?: (userId: string) => void;
+  moderatorBusy?: boolean;
 }) {
   const name = `${row.first_name} ${row.last_name}`.trim() || row.email || "Unnamed";
   const status = row.is_banned ? "banned" : row.active_enrollments > 0 ? "active" : row.expired_enrollments > 0 ? "expired" : "inactive";
@@ -387,7 +394,19 @@ const S360Row = memo(function S360Row({
             {(row.first_name?.[0] || row.last_name?.[0] || "?").toUpperCase()}
           </div>
           <div className="min-w-0">
-            <div className="font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[180px]">{name}</div>
+            <div className="font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[180px] flex items-center gap-1.5">
+              {name}
+              {profile?.is_moderator && (
+                <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-px text-[9px] font-black uppercase tracking-wide text-emerald-500" title="Student moderator">
+                  Mod
+                </span>
+              )}
+              {profile?.moderator_request_at && !profile?.is_moderator && (
+                <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-px text-[9px] font-black uppercase tracking-wide text-amber-500" title="Pending moderator upgrade request">
+                  طلب ترقية
+                </span>
+              )}
+            </div>
             <div className="text-[10px] text-slate-400 dark:text-slate-500">{row.academic_level || "—"}</div>
           </div>
         </button>
@@ -440,6 +459,30 @@ const S360Row = memo(function S360Row({
               <Smartphone className="h-3.5 w-3.5" />
             </button>
           )}
+          {isAdmin && profile && !isDeveloperEmail(profile.email) && onToggleModerator && (
+            <button
+              onClick={() => onToggleModerator(row.user_id, !profile.is_moderator)}
+              disabled={moderatorBusy}
+              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition disabled:opacity-50 ${
+                profile.is_moderator
+                  ? "bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30"
+                  : "bg-white/[0.04] text-slate-400 hover:text-emerald-400"
+              }`}
+              title={profile.is_moderator ? "Remove student moderator (student_mod)" : "Promote to student moderator (student_mod)"}
+            >
+              {moderatorBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Shield className="h-3.5 w-3.5" />}
+            </button>
+          )}
+          {isAdmin && profile && !isDeveloperEmail(profile.email) && profile.moderator_request_at && !profile.is_moderator && onDismissModeratorRequest && (
+            <button
+              onClick={() => onDismissModeratorRequest(row.user_id)}
+              disabled={moderatorBusy}
+              className="rounded-lg bg-white/[0.04] px-2 py-1.5 text-[11px] font-bold text-slate-400 transition hover:bg-red-500/15 hover:text-red-400 disabled:opacity-50"
+              title="Dismiss moderator upgrade request"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
       </td>
     </tr>
@@ -489,6 +532,7 @@ export function StudentsManagementTab() {
   const [sortKey, setSortKey] = useState<"registered_at" | "name" | "email" | "last_sign_in" | "avg_score" | "quizzes" | "courses">("registered_at");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [drawerStudentId, setDrawerStudentId] = useState<string | null>(null);
+  const [moderatorBusy, setModeratorBusy] = useState<string | null>(null);
   const [courseOptions, setCourseOptions] = useState<{ id: string; title: string }[]>([]);
   const PAGE_SIZE = 25;
 
@@ -598,7 +642,7 @@ export function StudentsManagementTab() {
       ] = await Promise.all([
         supabase
           .from("profiles")
-          .select("id, full_name, display_name, academic_level, avatar_url, updated_at")
+          .select("id, full_name, display_name, academic_level, avatar_url, updated_at, is_moderator, moderator_request_at")
           .order("updated_at", { ascending: false }),
         supabase
           .from("all_users_view")
@@ -632,6 +676,8 @@ export function StudentsManagementTab() {
           parent_phone: null,
           academic_level: p.academic_level || null,
           secondary_level: null,
+          is_moderator: !!(p as { is_moderator?: boolean }).is_moderator,
+          moderator_request_at: (p as { moderator_request_at?: string | null }).moderator_request_at ?? null,
         };
       });
 
@@ -684,6 +730,47 @@ export function StudentsManagementTab() {
       return;
     }
     setOverrideTarget(profile);
+  }, []);
+
+  const handleToggleModerator = useCallback(async (userId: string, enable: boolean) => {
+    setModeratorBusy(userId);
+    try {
+      const { data, error } = await supabase.rpc("admin_set_student_moderator", {
+        p_user_id: userId,
+        p_enabled: enable,
+      });
+      if (error) throw error;
+      if (data && typeof data === "object" && (data as { success?: boolean }).success === false) {
+        throw new Error((data as { error?: string }).error || "Failed to update moderator role");
+      }
+      setStudents(prev => prev.map(s =>
+        s.profile.user_id === userId
+          ? { ...s, profile: { ...s.profile, is_moderator: enable, moderator_request_at: null } }
+          : s
+      ));
+      toast.success(enable ? "Student moderator enabled" : "Student moderator removed");
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to update moderator role");
+    } finally {
+      setModeratorBusy(null);
+    }
+  }, []);
+
+  const handleDismissModeratorRequest = useCallback(async (userId: string) => {
+    setModeratorBusy(userId);
+    try {
+      await dismissModeratorRequest(userId);
+      setStudents(prev => prev.map(s =>
+        s.profile.user_id === userId
+          ? { ...s, profile: { ...s.profile, moderator_request_at: null } }
+          : s
+      ));
+      toast.success("Moderator request dismissed");
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to dismiss request");
+    } finally {
+      setModeratorBusy(null);
+    }
   }, []);
 
   const handleAnalyze = useCallback(async (studentId: string) => {
@@ -770,7 +857,7 @@ export function StudentsManagementTab() {
         </div>
         <button
           onClick={fetchStudents}
-          className="flex items-center gap-2 px-4 py-2 text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 bg-white dark:bg-[#0B1530] hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg border border-slate-200 dark:border-white/10 hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-300"
+          className="flex items-center gap-2 px-4 py-2 text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 bg-white dark:bg-[#131c2e] hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg border border-slate-200 dark:border-white/10 hover:border-blue-200 dark:hover:border-blue-400/30 transition-all duration-300"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -779,7 +866,7 @@ export function StudentsManagementTab() {
 
       {/* Overview Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-[#0B1530] rounded-xl p-4 border border-slate-100 dark:border-white/10">
+        <div className="bg-white dark:bg-[#131c2e] rounded-xl p-4 border border-slate-100 dark:border-white/10">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Students</span>
             <div className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-500/10">
@@ -790,7 +877,7 @@ export function StudentsManagementTab() {
           <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">Registered on platform</div>
         </div>
 
-        <div className="bg-white dark:bg-[#0B1530] rounded-xl p-4 border border-slate-100 dark:border-white/10">
+        <div className="bg-white dark:bg-[#131c2e] rounded-xl p-4 border border-slate-100 dark:border-white/10">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Avg Quiz Score</span>
             <div className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/10">
@@ -806,7 +893,7 @@ export function StudentsManagementTab() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#0B1530] rounded-xl p-4 border border-slate-100 dark:border-white/10">
+        <div className="bg-white dark:bg-[#131c2e] rounded-xl p-4 border border-slate-100 dark:border-white/10">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Avg Video Watch Rate</span>
             <div className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/10">
@@ -817,7 +904,7 @@ export function StudentsManagementTab() {
           <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">Of total {totalCounts.totalVideos} videos</div>
         </div>
 
-        <div className="bg-white dark:bg-[#0B1530] rounded-xl p-4 border border-slate-100 dark:border-white/10">
+        <div className="bg-white dark:bg-[#131c2e] rounded-xl p-4 border border-slate-100 dark:border-white/10">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Avg File Open Rate</span>
             <div className="p-1.5 rounded-lg bg-emerald-50">
@@ -838,13 +925,13 @@ export function StudentsManagementTab() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={isSuperAdmin ? "Search name, email, or phone..." : "Search by student name..."}
-            className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pl-10 font-medium shadow-sm dark:shadow-none w-full text-sm"
+            className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pl-10 font-medium shadow-sm dark:shadow-none w-full text-sm"
           />
         </div>
         <select
           value={filterLevel}
           onChange={(e) => setFilterLevel(e.target.value)}
-          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
+          className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
         >
           <option value="">All Levels</option>
           {academicLevels.map((level) => (
@@ -854,7 +941,7 @@ export function StudentsManagementTab() {
         <select
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
-          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
+          className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
         >
           <option value="">All Courses</option>
           {courseOptions.map((c) => (
@@ -864,7 +951,7 @@ export function StudentsManagementTab() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
+          className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
         >
           <option value="">All Statuses</option>
           <option value="active">Active enrollment</option>
@@ -875,7 +962,7 @@ export function StudentsManagementTab() {
         <select
           value={inactiveDays ?? ""}
           onChange={(e) => setInactiveDays(e.target.value ? parseInt(e.target.value, 10) : null)}
-          className="bg-white dark:bg-[#0B1530] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
+          className="bg-white dark:bg-[#131c2e] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm"
         >
           <option value="">Any last login</option>
           <option value="7">No login 7d+</option>
@@ -885,7 +972,7 @@ export function StudentsManagementTab() {
         </select>
         <button
           onClick={exportS360Csv}
-          className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:border-amber-400 hover:text-amber-600 dark:border-white/10 dark:bg-[#0B1530] dark:text-slate-300"
+          className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:border-amber-400 hover:text-amber-600 dark:border-white/10 dark:bg-[#131c2e] dark:text-slate-300"
           title="Export filtered list as CSV"
         >
           <Download className="w-4 h-4" /> CSV
@@ -940,6 +1027,9 @@ export function StudentsManagementTab() {
                   handleOverride={handleOverride}
                   onOpen360={setDrawerStudentId}
                   profiles={students.map(s => s.profile)}
+                  onToggleModerator={handleToggleModerator}
+                  onDismissModeratorRequest={handleDismissModeratorRequest}
+                  moderatorBusy={moderatorBusy === r.user_id}
                 />
               ))}
             </tbody>

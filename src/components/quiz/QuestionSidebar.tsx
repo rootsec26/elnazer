@@ -7,7 +7,7 @@ interface QuestionSidebarProps {
 // Status color mapping (matching the platform theme)
 const statusColors: Record<QuestionStatus, string> = {
   unvisited: "bg-gray-200 dark:bg-white/10 dark:bg-card/[0.06] text-gray-600 dark:text-muted-foreground dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-white/15 dark:hover:bg-card/[0.1]",
-  visited: "bg-card dark:bg-[#070A0F] text-gray-700 dark:text-muted-foreground dark:text-gray-300 border border-gray-300 dark:border-white/15 dark:border-white/[0.08] hover:bg-gray-50 dark:hover:bg-muted dark:hover:bg-card/[0.03]",
+  visited: "bg-card dark:bg-[#090d16] text-gray-700 dark:text-muted-foreground dark:text-gray-300 border border-gray-300 dark:border-white/15 dark:border-white/[0.08] hover:bg-gray-50 dark:hover:bg-muted dark:hover:bg-card/[0.03]",
   answered: "bg-green-500 dark:bg-emerald-500 text-white hover:bg-green-600 dark:hover:bg-emerald-600",
   marked: "bg-orange-500 dark:bg-amber-500 text-white hover:bg-orange-600 dark:hover:bg-amber-600",
 };
@@ -16,7 +16,7 @@ export function QuestionSidebar({ onQuestionSelect }: QuestionSidebarProps) {
   const { state, questions, getQuestionStatus } = useQuizContext();
 
   return (
-    <div className="bg-card dark:bg-[#070A0F] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06] p-3 sm:p-4">
+    <div className="bg-card dark:bg-[#090d16] rounded-xl border border-gray-200 dark:border-border dark:border-white/[0.06] p-3 sm:p-4">
       <h3 className="text-xs sm:text-sm font-semibold text-gray-700 dark:text-muted-foreground dark:text-gray-300 mb-3 sm:mb-4">Question Palette</h3>
 
       {/* Question Grid - Responsive columns */}
@@ -34,7 +34,7 @@ export function QuestionSidebar({ onQuestionSelect }: QuestionSidebarProps) {
                 flex items-center justify-center
                 transition-all duration-150
                 ${statusColors[status]}
-                ${isCurrent ? "ring-2 ring-gold dark:ring-gold ring-offset-1 dark:ring-offset-[#070A0F]" : ""}
+                ${isCurrent ? "ring-2 ring-gold dark:ring-gold ring-offset-1 dark:ring-offset-[#090d16]" : ""}
               `}
             >
               {index + 1}
@@ -50,7 +50,7 @@ export function QuestionSidebar({ onQuestionSelect }: QuestionSidebarProps) {
           <span className="text-gray-600 dark:text-muted-foreground dark:text-gray-400">Not Visited</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded bg-card dark:bg-[#070A0F] border border-gray-300 dark:border-white/15 dark:border-white/[0.08]" />
+          <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded bg-card dark:bg-[#090d16] border border-gray-300 dark:border-white/15 dark:border-white/[0.08]" />
           <span className="text-gray-600 dark:text-muted-foreground dark:text-gray-400">Visited but not answered</span>
         </div>
         <div className="flex items-center gap-2">

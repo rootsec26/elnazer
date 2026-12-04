@@ -1,153 +1,70 @@
-import { useRef, useEffect, useState, Suspense } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import * as THREE from 'three';
-
-function WebGLGuard() {
-  const { gl, scene } = useThree();
-
-  useEffect(() => {
-    const canvas = gl.domElement;
-
-    const handleContextLost = (e: Event) => {
-      e.preventDefault();
-    };
-
-    const handleContextRestored = () => {
-      gl.setAnimationLoop(null);
-    };
-
-    canvas.addEventListener('webglcontextlost', handleContextLost);
-    canvas.addEventListener('webglcontextrestored', handleContextRestored);
-
-    return () => {
-      canvas.removeEventListener('webglcontextlost', handleContextLost);
-      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
-      scene.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          obj.geometry?.dispose();
-          if (Array.isArray(obj.material)) {
-            obj.material.forEach((m) => m.dispose());
-          } else {
-            obj.material?.dispose();
-          }
-        }
-      });
-      gl.dispose();
-    };
-  }, [gl, scene]);
-
-  return null;
-}
-
-function TrophyMesh() {
-  const groupRef = useRef<THREE.Group>(null);
-  const { pointer } = useThree();
-  const targetRot = useRef({ x: 0, y: 0 });
-
-  useFrame((state) => {
-    if (!groupRef.current) return;
-
-    const t = state.clock.getElapsedTime();
-
-    groupRef.current.position.y = Math.sin(t * 0.8) * 0.15;
-
-    groupRef.current.rotation.y += 0.008;
-
-    targetRot.current.x = pointer.y * 0.3;
-    targetRot.current.y = pointer.x * 0.3;
-
-    groupRef.current.rotation.x = THREE.MathUtils.lerp(
-      groupRef.current.rotation.x,
-      targetRot.current.x,
-      0.04
-    );
-  });
-
-  const cupMat = (
-    <meshStandardMaterial
-      color="#F59E0B"
-      metalness={0.9}
-      roughness={0.1}
-      emissive="#FCD34D"
-      emissiveIntensity={0.2}
-    />
-  );
-
-  return (
-    <group ref={groupRef}>
-      <mesh position={[0, -0.8, 0]}>
-        <cylinderGeometry args={[0.5, 0.6, 0.15, 28]} />
-        {cupMat}
-      </mesh>
-
-      <mesh position={[0, -0.3, 0]}>
-        <cylinderGeometry args={[0.08, 0.12, 0.8, 12]} />
-        {cupMat}
-      </mesh>
-
-      <mesh position={[0, 0.35, 0]}>
-        <cylinderGeometry args={[0.25, 0.5, 0.55, 28, 1, true]} />
-        {cupMat}
-      </mesh>
-
-      <mesh position={[0, 0.1, 0]}>
-        <cylinderGeometry args={[0.5, 0.5, 0.05, 28]} />
-        {cupMat}
-      </mesh>
-
-      <mesh position={[-0.38, 0.2, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <torusGeometry args={[0.15, 0.04, 8, 14, Math.PI]} />
-        {cupMat}
-      </mesh>
-
-      <mesh position={[0.38, 0.2, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <torusGeometry args={[0.15, 0.04, 8, 14, Math.PI]} />
-        {cupMat}
-      </mesh>
-    </group>
-  );
-}
-
-function supportsWebGL(): boolean {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl') || c.getContext('webgl2'));
-  } catch {
-    return false;
-  }
-}
-
+/**
+ * Lightweight SVG trophy for the monthly leaderboard.
+ * Replaces the old three.js canvas — same gold trophy look, zero WebGL.
+ */
 export function Leaderboard3DTrophy() {
-  const [isMounted, setIsMounted] = useState(false);
-  const [webglSupported, setWebglSupported] = useState(true);
-
-  useEffect(() => {
-    setIsMounted(true);
-    setWebglSupported(supportsWebGL());
-  }, []);
-
-  if (!isMounted) {
-    return <div className="w-full h-full bg-transparent" />;
-  }
-
-  if (!webglSupported) {
-    return (
-      <div className="w-full h-full rounded-full bg-gradient-to-br from-amber-500/20 via-yellow-500/10 to-amber-500/5" />
-    );
-  }
-
   return (
-    <div className="relative w-full h-full">
-      <Canvas camera={{ position: [0, 0, 3], fov: 38 }}>
-        <Suspense fallback={null}>
-          <ambientLight intensity={0.7} />
-          <directionalLight position={[5, 5, 5]} intensity={1.5} />
-          <pointLight position={[-3, 3, 3]} intensity={0.6} color="#fbbf24" />
-          <WebGLGuard />
-          <TrophyMesh />
-        </Suspense>
-      </Canvas>
-    </div>
+    <svg
+      viewBox="0 0 120 120"
+      className="h-full w-full"
+      role="img"
+      aria-label="Leaderboard trophy"
+    >
+      <defs>
+        <linearGradient id="trophyGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fde68a" />
+          <stop offset="45%" stopColor="#f59e0b" />
+          <stop offset="100%" stopColor="#b45309" />
+        </linearGradient>
+        <linearGradient id="trophyShine" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      {/* glow */}
+      <circle cx="60" cy="56" r="46" fill="#f59e0b" opacity="0.14" />
+
+      {/* handles */}
+      <path
+        d="M34 34c-9 2-14 10-12 20 1.4 7.5 6 12 12 13"
+        fill="none"
+        stroke="url(#trophyGold)"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M86 34c9 2 14 10 12 20-1.4 7.5-6 12-12 13"
+        fill="none"
+        stroke="url(#trophyGold)"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+
+      {/* cup body */}
+      <path
+        d="M38 30h44v14c0 16-9 26-22 26S38 60 38 44V30z"
+        fill="url(#trophyGold)"
+      />
+      {/* shine */}
+      <path
+        d="M44 34h10v20c-6-1.5-9-7-10-14V34z"
+        fill="url(#trophyShine)"
+        opacity="0.5"
+      />
+
+      {/* stem + base */}
+      <rect x="55" y="70" width="10" height="12" rx="2" fill="#b45309" />
+      <rect x="44" y="82" width="32" height="8" rx="3" fill="#92400e" />
+      <rect x="38" y="92" width="44" height="9" rx="4.5" fill="#78350f" />
+
+      {/* star on cup */}
+      <path
+        d="M60 40l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"
+        fill="#fff7ed"
+        opacity="0.9"
+      />
+    </svg>
   );
 }
 

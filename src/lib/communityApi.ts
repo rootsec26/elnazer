@@ -203,6 +203,18 @@ export interface CommunityAdminMessageRow {
   media_url: string | null;
   file_name: string | null;
   is_deleted: boolean;
+  deleted_at: string | null;
+  deleted_by: string | null;
+  deleted_by_display_name: string | null;
+  deleted_by_username: string | null;
+  sender_role: CommunityRole | null;
+  sender_is_platform_admin: boolean;
+  sender_is_moderator?: boolean;
+  deleted_by_is_moderator?: boolean;
+  sender_muted_until: string | null;
+  sender_banned_at: string | null;
+  sender_banned_until: string | null;
+  sender_banned_reason: string | null;
   created_at: string;
   sender_display_name: string | null;
   sender_username: string | null;
@@ -324,6 +336,22 @@ export async function sendCommunityMessage(input: SendCommunityMessageInput): Pr
 
 export async function deleteCommunityMessage(messageId: string): Promise<void> {
   const { data, error } = await supabase.rpc("delete_community_message", { p_message_id: messageId });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+}
+
+export async function restoreCommunityMessage(messageId: string): Promise<void> {
+  const { data, error } = await supabase.rpc("admin_restore_community_message", {
+    p_message_id: messageId,
+  });
+  if (error) unwrapRpcError(error);
+  assertRpcSuccess(data);
+}
+
+export async function permanentlyDeleteCommunityMessage(messageId: string): Promise<void> {
+  const { data, error } = await supabase.rpc("admin_permanently_delete_community_message", {
+    p_message_id: messageId,
+  });
   if (error) unwrapRpcError(error);
   assertRpcSuccess(data);
 }

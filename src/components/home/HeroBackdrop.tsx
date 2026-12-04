@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 
 // Decorative layer for the homepage hero: soft swooshes, dotted edge
 // patterns and glossy 3D-looking blue spheres. Purely visual (aria-hidden).

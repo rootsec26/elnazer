@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "../lib/supabase";
 import { getUnitsByGrade } from "../lib/supabase/queries";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { parseRouteId, buildRouteId, getSystemLabels, getGradeLabels, getContentLevel } from "../constants/systems";
@@ -202,7 +202,7 @@ export default function LevelPage() {
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="rounded-3xl border border-slate-200/80 bg-white dark:border-white/10 dark:bg-[#0B1530] overflow-hidden animate-pulse">
+            <div key={i} className="rounded-3xl border border-slate-200/80 bg-white dark:border-white/10 dark:bg-[#131c2e] overflow-hidden animate-pulse">
               <div className="aspect-[16/10] bg-slate-200 dark:bg-white/[0.06]" />
               <div className="p-5 space-y-3">
                 <div className="h-4 w-2/3 rounded bg-slate-200 dark:bg-white/[0.08]" />

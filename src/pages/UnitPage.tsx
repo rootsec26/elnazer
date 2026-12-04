@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import YouTubeThumbnailPlayer from "../components/YouTubeThumbnailPlayer";
 import {
   X,
@@ -173,7 +173,7 @@ function QuizCard({
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className="group flex flex-col overflow-hidden rounded-3xl border border-zinc-800/50 bg-zinc-900/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)]"
+        className="group flex flex-col overflow-hidden rounded-3xl border border-zinc-800/50 bg-zinc-900/40 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)]"
       >
         {/* Cover */}
         <div className="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-amber-500/20 via-orange-500/10 to-transparent">
@@ -586,7 +586,7 @@ export default function UnitPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     whileHover={{ scale: 1.02, transition: { type: "spring", stiffness: 400, damping: 25 } }}
-                    className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(59,130,246,0.15)] transition-all duration-300"
+                    className="bg-zinc-900/40 backdrop-blur border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(59,130,246,0.15)] transition-all duration-300"
                   >
                   {renderVideo(v)}
                   {/* Card Info */}
@@ -653,7 +653,7 @@ export default function UnitPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     whileHover={{ scale: 1.02, transition: { type: "spring", stiffness: 400, damping: 25 } }}
-                    className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-emerald-500/50 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] transition-all duration-300"
+                    className="bg-zinc-900/40 backdrop-blur border border-zinc-800/50 rounded-2xl overflow-hidden group hover:border-emerald-500/50 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] transition-all duration-300"
                   >
                   {/* Icon Container */}
                   <div className="h-56 w-full bg-gradient-to-br from-zinc-900 to-zinc-800 relative flex items-center justify-center">

@@ -72,7 +72,7 @@ function LoginPage({ onNavigate }: LoginPageProps) {
       {/* Glass card */}
       <div className="bg-card/95 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-2xl dark:shadow-none rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300 hover:shadow-amber-500/10">
         {/* Logo badge */}
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-none shadow-blue-500/10 flex items-center justify-center">
+        <div className="mx-auto w-16 h-16 rounded-2xl bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-none shadow-blue-500/10 flex items-center justify-center">
           <Logo size={44} alt="Al-Nazir" />
         </div>
 

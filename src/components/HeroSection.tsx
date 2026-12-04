@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import { useLanguage } from "../contexts/LanguageContext";
 
 export function HeroSection() {
@@ -159,18 +159,17 @@ export function HeroSection() {
         {/* Left Side - Portrait Tablet/Screen Frame with Float Animation */}
         <motion.div
           initial={{ opacity: 0, x: -50 }}
-          animate={{
-            opacity: 1,
-            x: 0,
-            y: [0, -8, 0],
-          }}
+          animate={{ opacity: 1, x: 0 }}
           transition={{
             opacity: { duration: 0.8, ease: "easeOut" },
             x: { duration: 0.8, ease: "easeOut" },
-            y: { duration: 4, repeat: Infinity, ease: "easeInOut" },
           }}
           className="flex justify-center lg:justify-end"
         >
+          <motion.div
+            animate={{ y: [0, -8, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          >
           <div className="relative">
             {/* Glow Effect Behind Tablet - Cyan/Blue */}
             <motion.div
@@ -219,6 +218,7 @@ export function HeroSection() {
               <div className="absolute -bottom-2 left-6 w-4 h-4 bg-white/10 dark:bg-white/[0.06] backdrop-blur-md transform rotate-45 border-r border-b border-white/20" />
             </motion.div>
           </div>
+          </motion.div>
         </motion.div>
 
         {/* Right Side - Text Content */}

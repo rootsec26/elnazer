@@ -22,7 +22,7 @@ function NoInternetPage({ onNavigate }: NoInternetPageProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white/10 dark:bg-white/[0.06] backdrop-blur-lg rounded-3xl shadow-2xl dark:shadow-none p-8 text-center border border-white/20">
+      <div className="max-w-md w-full bg-white/10 dark:bg-white/[0.06] backdrop-blur rounded-3xl shadow-2xl dark:shadow-none p-8 text-center border border-white/20">
         {/* No Internet Icon */}
         <div className="mx-auto w-24 h-24 bg-red-500/20 rounded-full flex items-center justify-center mb-6 animate-pulse">
           <WifiOff className="w-12 h-12 text-red-600 dark:text-red-400" />

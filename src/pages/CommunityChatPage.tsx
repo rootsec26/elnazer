@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   BadgeCheck,
@@ -12,6 +12,7 @@ import {
   Info,
   Loader2,
   Megaphone,
+  MessageCircle,
   MessageCircleReply,
   Paperclip,
   Pin,
@@ -66,6 +67,7 @@ import {
   uploadCommunityFile,
   type CommunityModerationAction,
 } from "../lib/communityApi";
+import { DmPanel, type DmPeer } from "../components/DmPanel";
 
 const EMOJIS = ["😀", "😂", "😍", "🔥", "👍", "🙏", "💪", "📚", "✍️", "🎯", "❤️", "😅", "🤔", "👏", "🎉"];
 const ACCEPTED_FILES = "image/png,image/jpeg,image/webp,image/gif,application/pdf";
@@ -90,6 +92,11 @@ function SenderName({ message, language }: { message: CommunityMessage; language
         {message.sender_username ? ` · @${message.sender_username}` : ""}
       </span>
       {message.sender_is_admin && <VerifiedBadge className="h-3.5 w-3.5" />}
+      {message.sender_is_moderator && (
+        <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-px text-[9px] font-black uppercase tracking-wide text-emerald-300">
+          {language === "ar" ? "مشرف طلابي" : "Student Mod"}
+        </span>
+      )}
     </span>
   );
 }
@@ -102,6 +109,7 @@ function MessageStatus({ status }: { status: CommunityMessage["status"] }) {
 
 export default function CommunityChatPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const { language, t, dir } = useLanguage();
   const { levelOptions } = useAcademicSystems();
@@ -137,6 +145,8 @@ export default function CommunityChatPage() {
   const [hasMore, setHasMore] = useState(true);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [composerError, setComposerError] = useState<string | null>(null);
+  const [dmOpen, setDmOpen] = useState(false);
+  const [dmPeer, setDmPeer] = useState<DmPeer | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messagesScrollRef = useRef<HTMLDivElement | null>(null);
@@ -153,6 +163,8 @@ export default function CommunityChatPage() {
 
   const groupId = group?.id ?? null;
   const isAdminMember = !!membership?.is_admin;
+  // student_mod: pin/unpin + soft-delete only — never mute/ban/settings.
+  const canModerateMessages = isAdminMember || !!membership?.can_moderate_messages;
   const canSend = !!membership?.can_send;
 
   const levelLabel = useCallback(
@@ -194,6 +206,16 @@ export default function CommunityChatPage() {
       markCommunityMessagesRead(groupId).catch(() => {});
     }, 600);
   }, [groupId]);
+
+  // Deep link: /community?dm=1 (or ?dm=requests) opens the DM panel —
+  // used by dm_request/dm_respond notifications.
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("dm")) {
+      setDmPeer(null);
+      setDmOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search]);
 
   // Load the groups this student can see (platform + own batch)
   useEffect(() => {
@@ -682,6 +704,23 @@ export default function CommunityChatPage() {
           <Flag className="h-3 w-3" />
           {t("community.report")}
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMembersOpen(false);
+            setDmPeer({
+              userId: member.user_id,
+              name: memberName,
+              username: member.username,
+              avatarUrl: member.avatar_url,
+            });
+            setDmOpen(true);
+          }}
+          className="flex items-center gap-1 rounded-lg bg-sky-500/10 px-2.5 py-1 text-[11px] font-bold text-sky-600 hover:bg-sky-500/20 dark:text-sky-300"
+        >
+          <MessageCircle className="h-3 w-3" />
+          {language === "ar" ? "رسالة خاصة" : "Private chat"}
+        </button>
         {isAdminMember && (
           <>
             {banned ? (
@@ -800,7 +839,7 @@ export default function CommunityChatPage() {
           </div>
         )}
 
-        <div className="flex flex-1 flex-col items-center justify-center rounded-[28px] border border-sky-100/70 bg-[#F5F8FF]/80 p-8 text-center shadow-[0_20px_60px_rgba(37,99,235,0.10)] backdrop-blur dark:border-white/10 dark:bg-[#0B1530]/80 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+        <div className="flex flex-1 flex-col items-center justify-center rounded-[28px] border border-sky-100/70 bg-[#F5F8FF]/80 p-8 text-center shadow-[0_20px_60px_rgba(37,99,235,0.10)] backdrop-blur dark:border-white/10 dark:bg-[#131c2e]/80 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
           <div className="relative mb-5 h-20 w-20 overflow-hidden rounded-[26px] bg-sky-100 ring-2 ring-sky-200/70 dark:bg-sky-500/15 dark:ring-sky-400/30">
             {entryGroup.avatar_url ? (
               <img src={entryGroup.avatar_url} alt={groupTitle} className="h-full w-full object-cover" />
@@ -810,7 +849,7 @@ export default function CommunityChatPage() {
               </div>
             )}
             {entryGroup.is_verified && (
-              <span className="absolute -bottom-1 -end-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#0B1530] ring-2 ring-white dark:ring-[#0B1530]">
+              <span className="absolute -bottom-1 -end-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#131c2e] ring-2 ring-white dark:ring-[#131c2e]">
                 <VerifiedBadge className="h-4 w-4" />
               </span>
             )}
@@ -905,10 +944,10 @@ export default function CommunityChatPage() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-8rem)] min-h-[560px] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] border border-sky-100/70 bg-[#F5F8FF]/80 shadow-[0_20px_60px_rgba(37,99,235,0.10)] backdrop-blur dark:border-white/10 dark:bg-[#0B1530]/80 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+    <div className="mx-auto flex h-[calc(100vh-8rem)] min-h-[560px] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] border border-sky-100/70 bg-[#F5F8FF]/80 shadow-[0_20px_60px_rgba(37,99,235,0.10)] backdrop-blur dark:border-white/10 dark:bg-[#131c2e]/80 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
       {/* Group switcher tabs */}
       {entries.length > 1 && (
-        <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-sky-100/80 bg-gradient-to-b from-white/70 to-white/30 px-3 py-2.5 backdrop-blur dark:border-white/10 dark:from-[#0B1530]/70 dark:to-[#0B1530]/30">
+        <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-sky-100/80 bg-gradient-to-b from-white/70 to-white/30 px-3 py-2.5 backdrop-blur dark:border-white/10 dark:from-[#131c2e]/70 dark:to-[#131c2e]/30">
           {entries.map((e) => {
             const active = e.group.slug === activeEntry.group.slug;
             return (
@@ -949,7 +988,7 @@ export default function CommunityChatPage() {
       )}
 
       {/* Header */}
-      <header className="flex shrink-0 items-center gap-3 border-b border-sky-100/80 bg-white/70 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-[#0B1530]/70">
+      <header className="flex shrink-0 items-center gap-3 border-b border-sky-100/80 bg-white/70 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-[#131c2e]/70">
         <button
           type="button"
           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
@@ -967,7 +1006,7 @@ export default function CommunityChatPage() {
             )}
           </div>
           {group.is_verified && (
-            <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#0B1530] ring-2 ring-white dark:ring-[#0B1530]">
+            <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#131c2e] ring-2 ring-white dark:ring-[#131c2e]">
               <VerifiedBadge className="h-3 w-3" />
             </span>
           )}
@@ -990,6 +1029,18 @@ export default function CommunityChatPage() {
             {group.member_count} {t("community.members")}
           </p>
         </div>
+        <button
+          type="button"
+          onClick={() => {
+            setDmPeer(null);
+            setDmOpen(true);
+          }}
+          className="flex h-9 w-9 items-center justify-center rounded-xl text-sky-500 transition-colors hover:bg-sky-50 hover:text-sky-600 dark:text-sky-300 dark:hover:bg-sky-500/10"
+          aria-label={language === "ar" ? "الرسائل الخاصة" : "Private messages"}
+          title={language === "ar" ? "الرسائل الخاصة" : "Private messages"}
+        >
+          <MessageCircle className="h-5 w-5" />
+        </button>
         <button
           type="button"
           onClick={openMembers}
@@ -1023,7 +1074,7 @@ export default function CommunityChatPage() {
               {pinned.sender_username ? ` — @${pinned.sender_username}` : ""}
             </p>
           </div>
-          {isAdminMember && (
+          {canModerateMessages && (
             <button
               type="button"
               onClick={() => handleModeration(pinned.id, "pin")}
@@ -1169,6 +1220,16 @@ export default function CommunityChatPage() {
                     >
                       <MessageCircleReply className="h-3.5 w-3.5" />
                     </button>
+                    {isOwn && (
+                      <button
+                        type="button"
+                        onClick={() => handleModeration(message.id, "delete")}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+                        aria-label={t("community.deleteMessage")}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                     {!isOwn && (
                       <button
                         type="button"
@@ -1186,7 +1247,7 @@ export default function CommunityChatPage() {
                         <Flag className="h-3.5 w-3.5" />
                       </button>
                     )}
-                    {isAdminMember && (
+                    {canModerateMessages && (
                       <>
                         <button
                           type="button"
@@ -1217,7 +1278,7 @@ export default function CommunityChatPage() {
 
       {/* Composer */}
       {canSend ? (
-        <div className="shrink-0 border-t border-sky-100/80 bg-white/80 p-3 backdrop-blur dark:border-white/10 dark:bg-[#0B1530]/80">
+        <div className="shrink-0 border-t border-sky-100/80 bg-white/80 p-3 backdrop-blur dark:border-white/10 dark:bg-[#131c2e]/80">
           {composerError && (
             <div className="mb-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
               {composerError}
@@ -1266,7 +1327,7 @@ export default function CommunityChatPage() {
                 className="max-h-32 min-h-[44px] w-full resize-none rounded-2xl border border-sky-100 bg-white/90 px-4 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-300 focus:ring-2 focus:ring-sky-200/60 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400/60 dark:focus:ring-sky-400/20"
               />
               {emojiOpen && (
-                <div className="absolute bottom-full start-0 z-20 mb-2 grid grid-cols-5 gap-1 rounded-2xl border border-sky-100 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#0B1530]">
+                <div className="absolute bottom-full start-0 z-20 mb-2 grid grid-cols-5 gap-1 rounded-2xl border border-sky-100 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#131c2e]">
                   {EMOJIS.map((emoji) => (
                     <button
                       key={emoji}
@@ -1303,7 +1364,7 @@ export default function CommunityChatPage() {
           </div>
         </div>
       ) : (
-        <div className="shrink-0 border-t border-sky-100/80 bg-white/60 px-4 py-3 text-center text-xs font-bold text-slate-500 dark:border-white/10 dark:bg-[#0B1530]/60 dark:text-slate-400">
+        <div className="shrink-0 border-t border-sky-100/80 bg-white/60 px-4 py-3 text-center text-xs font-bold text-slate-500 dark:border-white/10 dark:bg-[#131c2e]/60 dark:text-slate-400">
           {blockReason === "banned"
             ? t("community.bannedBanner")
             : blockReason === "muted"
@@ -1316,7 +1377,7 @@ export default function CommunityChatPage() {
       {membersOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" onClick={() => setMembersOpen(false)}>
           <div
-            className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0B1530]"
+            className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-2xl dark:border-white/10 dark:bg-[#131c2e]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -1408,7 +1469,24 @@ export default function CommunityChatPage() {
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="relative shrink-0">
+                          <button
+                            type="button"
+                            disabled={isSelf}
+                            onClick={() => {
+                              if (isSelf) return;
+                              setMembersOpen(false);
+                              setDmPeer({
+                                userId: member.user_id,
+                                name: member.display_name || (member.username ? `@${member.username}` : "Student"),
+                                username: member.username,
+                                avatarUrl: member.avatar_url,
+                              });
+                              setDmOpen(true);
+                            }}
+                            className={`relative shrink-0 rounded-full transition ${isSelf ? "cursor-default" : "cursor-pointer hover:ring-2 hover:ring-sky-300/70 dark:hover:ring-sky-400/40"}`}
+                            title={isSelf ? undefined : (language === "ar" ? "محادثة خاصة" : "Private chat")}
+                            aria-label={language === "ar" ? "محادثة خاصة" : "Private chat"}
+                          >
                             <div
                               className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-full text-sm font-black ${
                                 isStaff
@@ -1423,17 +1501,22 @@ export default function CommunityChatPage() {
                               )}
                             </div>
                             {isStaff && (
-                              <span className="absolute -bottom-0.5 -end-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-white ring-2 ring-white dark:ring-[#0B1530]">
+                              <span className="absolute -bottom-0.5 -end-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-white ring-2 ring-white dark:ring-[#131c2e]">
                                 <Shield className="h-2.5 w-2.5" />
                               </span>
                             )}
-                          </div>
+                          </button>
                           <div className="min-w-0 flex-1">
                             <p className="flex items-center gap-1.5 truncate text-sm font-bold text-slate-800 dark:text-slate-100" dir="auto">
                               <span className="truncate">{member.display_name || member.username || "Student"}</span>
                               {isStaff && (
                                 <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-px text-[9px] font-black uppercase tracking-wide text-amber-600 dark:text-amber-300">
                                   {role === "owner" ? "Owner" : "Admin"}
+                                </span>
+                              )}
+                              {member.is_moderator && (
+                                <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-px text-[9px] font-black uppercase tracking-wide text-emerald-600 dark:text-emerald-300">
+                                  {language === "ar" ? "مشرف طلابي" : "Student Mod"}
                                 </span>
                               )}
                               {isSelf && (
@@ -1468,7 +1551,7 @@ export default function CommunityChatPage() {
       {reportTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" onClick={closeReport}>
           <div
-            className="w-full max-w-md overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0B1530]"
+            className="w-full max-w-md overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-2xl dark:border-white/10 dark:bg-[#131c2e]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -1559,6 +1642,16 @@ export default function CommunityChatPage() {
           </div>
         </div>
       )}
+
+      {/* Private DM panel */}
+      <DmPanel
+        open={dmOpen}
+        peer={dmPeer}
+        onClose={() => {
+          setDmOpen(false);
+          setDmPeer(null);
+        }}
+      />
     </div>
   );
 }

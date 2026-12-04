@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import { SubjectsGrid } from "../components/SubjectsGrid";
 import { useLanguage } from "../contexts/LanguageContext";
 import {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from '@/lib/motion';
 import SecretRoomAccessGate from './SecretRoomAccessGate';
 import SecretRoomBackdrop from './SecretRoomBackdrop';
 import './secretRoom.css';

@@ -158,7 +158,7 @@ export function AppealsTab() {
         </div>
         <button
           onClick={fetchAppeals}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/10 rounded-xl hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 rounded-xl hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -172,7 +172,7 @@ export function AppealsTab() {
           placeholder="Search by student name, email, or appeal reason..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-11 pr-4 py-3 border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-[#0B1530] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-all"
+          className="w-full pl-11 pr-4 py-3 border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-[#131c2e] hover:border-blue-300 dark:hover:border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/30 focus:border-blue-400 transition-all"
         />
       </div>
 
@@ -193,7 +193,7 @@ export function AppealsTab() {
             return (
               <div
                 key={appeal.id}
-                className="rounded-2xl border border-slate-100 dark:border-white/10 overflow-hidden bg-white dark:bg-[#0B1530]"
+                className="rounded-2xl border border-slate-100 dark:border-white/10 overflow-hidden bg-white dark:bg-[#131c2e]"
               >
                 <div className="p-6">
                   <div className="flex flex-col lg:flex-row lg:items-start gap-6">

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import {
   ArrowLeft,
   Award,
@@ -65,7 +65,7 @@ export function GradeCard({
       aria-label={title}
       onClick={onSelect}
       onKeyDown={handleKeyDown}
-      className={`group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-br ${accent.cardBg} p-6 shadow-[0_10px_36px_-14px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-1 ${accent.hoverBorder} ${accent.hoverShadow} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050B1A]`}
+      className={`group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-br ${accent.cardBg} p-6 shadow-[0_10px_36px_-14px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-1 ${accent.hoverBorder} ${accent.hoverShadow} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090d16]`}
     >
       {/* شريط الـ accent الرفيع العلوي */}
       <div className={`absolute inset-x-0 top-0 h-[3px] ${accent.bar}`} aria-hidden />
