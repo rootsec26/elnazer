@@ -60,7 +60,7 @@ export function HeroBackdrop() {
         className="absolute inset-y-0 left-0 w-16 sm:w-24 opacity-70 [mask-image:linear-gradient(to_right,black,transparent)]"
         style={{
           backgroundImage:
-            "radial-gradient(circle, rgba(59,130,246,0.35) 1.6px, transparent 1.7px)",
+            "radial-gradient(circle, rgba(37,99,235,0.35) 1.6px, transparent 1.7px)",
           backgroundSize: "18px 18px",
         }}
       />
@@ -68,7 +68,7 @@ export function HeroBackdrop() {
         className="absolute inset-y-0 right-0 w-16 sm:w-24 opacity-70 [mask-image:linear-gradient(to_left,black,transparent)]"
         style={{
           backgroundImage:
-            "radial-gradient(circle, rgba(59,130,246,0.35) 1.6px, transparent 1.7px)",
+            "radial-gradient(circle, rgba(37,99,235,0.35) 1.6px, transparent 1.7px)",
           backgroundSize: "18px 18px",
         }}
       />

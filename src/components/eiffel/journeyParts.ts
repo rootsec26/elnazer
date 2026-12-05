@@ -1,39 +1,44 @@
 /**
- * Content for each part of the interactive tower.
- * `id` matches the hotspot markers inside TowerSkyScene.
- * The tower is a visual metaphor for the student's English journey.
+ * Content for each stage of the interactive journey section.
+ * The journey orb is a visual metaphor for the student's English progress.
  */
 
-export interface TowerPartText {
+/**
+ * Unified accent for every journey stage — matches the platform primary
+ * (#60A5FA, the .dark value of --primary; the scene is always dark).
+ */
+export const JOURNEY_ACCENT = "#60A5FA";
+
+export interface JourneyPartText {
   ar: string;
   en: string;
 }
 
-export interface TowerPartHighlight {
+export interface JourneyPartHighlight {
   ar: string;
   en: string;
 }
 
-export interface TowerPartWord {
+export interface JourneyPartWord {
   word: string;
   ar: string;
   example: string;
 }
 
-export interface TowerPart {
+export interface JourneyPart {
   id: string;
   order: number;
   /** accent color used for UI highlights of this part */
   accent: string;
-  title: TowerPartText;
-  tagline: TowerPartText;
-  description: TowerPartText;
+  title: JourneyPartText;
+  tagline: JourneyPartText;
+  description: JourneyPartText;
   /** what the student will learn */
-  highlights: TowerPartHighlight[];
-  words: TowerPartWord[];
+  highlights: JourneyPartHighlight[];
+  words: JourneyPartWord[];
   /** tip from the teacher */
-  tip: TowerPartText;
-  cta: { label: TowerPartText; href: string };
+  tip: JourneyPartText;
+  cta: { label: JourneyPartText; href: string };
   /** rough camera defaults — tuned later in the camera step */
   camera: {
     position: [number, number, number];
@@ -41,11 +46,11 @@ export interface TowerPart {
   };
 }
 
-export const towerParts: TowerPart[] = [
+export const journeyParts: JourneyPart[] = [
   {
     id: "legs",
     order: 0,
-    accent: "#d4a24e",
+    accent: JOURNEY_ACCENT,
     title: { ar: "الأساسات", en: "Foundations" },
     tagline: { ar: "ابني إنجليزيتك على أرض ثابتة", en: "Build your English on solid ground" },
     description: {
@@ -72,7 +77,7 @@ export const towerParts: TowerPart[] = [
   {
     id: "arches",
     order: 1,
-    accent: "#7fb4ff",
+    accent: JOURNEY_ACCENT,
     title: { ar: "بوابة البداية", en: "The Gateway" },
     tagline: { ar: "من هنا تبدأ رحلتك", en: "Your journey starts here" },
     description: {
@@ -99,7 +104,7 @@ export const towerParts: TowerPart[] = [
   {
     id: "floor1",
     order: 2,
-    accent: "#6ee7b7",
+    accent: JOURNEY_ACCENT,
     title: { ar: "المستوى الأول: مبتدئ", en: "Level 1: Beginner" },
     tagline: { ar: "أول جمل وأول محادثات", en: "First sentences, first conversations" },
     description: {
@@ -126,7 +131,7 @@ export const towerParts: TowerPart[] = [
   {
     id: "floor2",
     order: 3,
-    accent: "#f0abfc",
+    accent: JOURNEY_ACCENT,
     title: { ar: "المستوى الثاني: متوسط", en: "Level 2: Intermediate" },
     tagline: { ar: "كوّن أفكارك وعبّر عنها", en: "Form your ideas and express them" },
     description: {
@@ -153,7 +158,7 @@ export const towerParts: TowerPart[] = [
   {
     id: "upperShaft",
     order: 4,
-    accent: "#fbbf24",
+    accent: JOURNEY_ACCENT,
     title: { ar: "رحلة التقدّم", en: "The Climb" },
     tagline: { ar: "التدريب هو سر الوصول", en: "Practice is the secret to reaching the top" },
     description: {
@@ -180,7 +185,7 @@ export const towerParts: TowerPart[] = [
   {
     id: "floor3",
     order: 5,
-    accent: "#60a5fa",
+    accent: JOURNEY_ACCENT,
     title: { ar: "المستوى الثالث: متقدم", en: "Level 3: Advanced" },
     tagline: { ar: "طلاقة وثقة", en: "Fluency and confidence" },
     description: {
@@ -207,7 +212,7 @@ export const towerParts: TowerPart[] = [
   {
     id: "antenna",
     order: 6,
-    accent: "#f87171",
+    accent: JOURNEY_ACCENT,
     title: { ar: "القمة: الشهادات والتميّز", en: "The Summit: Certificates and Beyond" },
     tagline: { ar: "ثمرة تعبك", en: "The reward for your effort" },
     description: {
@@ -233,13 +238,3 @@ export const towerParts: TowerPart[] = [
   },
 ];
 
-/** World-space anchor points for the hover label of each part. */
-export const PART_ANCHORS: Record<string, [number, number, number]> = {
-  legs: [0, 2.6, 0],
-  arches: [0, 3.4, 0],
-  floor1: [0, 6.8, 0],
-  floor2: [0, 11.8, 0],
-  upperShaft: [0, 19.5, 0],
-  floor3: [0, 28, 0],
-  antenna: [0, 31.5, 0],
-};

@@ -12,12 +12,12 @@ export const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
 
     const variantClasses = {
       default:
-        "border-transparent bg-indigo-500 text-white hover:bg-indigo-600 shadow-sm",
+        "border-transparent bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm",
       secondary:
         "border-transparent bg-muted text-muted-foreground",
       destructive:
-        "border-transparent bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/15 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20",
-      outline: "border-purple-200 dark:border-purple-500/30 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-500/10 dark:border-primary/40 dark:text-primary dark:hover:bg-primary/10",
+        "border-transparent bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/15",
+      outline: "border-primary/30 text-primary hover:bg-primary-soft dark:hover:bg-primary/10",
       gold: "border-transparent bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 dark:bg-amber-500/10 dark:text-amber-400",
       superadmin: "border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400",
     };

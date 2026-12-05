@@ -21,10 +21,10 @@ const WhatsAppGlyph = () => (
 
 const ColumnHeading = ({ children }: { children: ReactNode }) => (
   <div className="mb-4">
-    <h3 className="text-sm font-bold tracking-wide text-blue-900 dark:text-blue-200">
+    <h3 className="text-sm font-bold tracking-wide text-ink-navy dark:text-primary">
       {children}
     </h3>
-    <span className="mt-2 block h-px w-8 bg-gradient-to-l from-blue-500 to-transparent dark:from-blue-400/70" aria-hidden="true" />
+    <span className="mt-2 block h-px w-8 bg-gradient-to-l from-primary to-transparent" aria-hidden="true" />
   </div>
 );
 
@@ -45,10 +45,10 @@ export function Footer() {
   return (
     <footer
       id="footer"
-      className="relative bg-[#FAF7F2] dark:bg-[#131c2e] text-slate-800 dark:text-foreground pb-16 sm:pb-20"
+      className="relative bg-canvas dark:bg-surface-2 text-foreground pb-16 sm:pb-20"
     >
-      {/* Thin amber gradient hairline at the top */}
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-blue-400/70 to-transparent dark:via-blue-500/40" aria-hidden="true" />
+      {/* Thin gradient hairline at the top */}
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/50 to-transparent" aria-hidden="true" />
 
       {/* Subtle waterline decoration pinned to the bottom edge */}
       <Suspense fallback={null}>
@@ -64,9 +64,9 @@ export function Footer() {
               <span className="w-11 h-11 rounded-xl bg-white dark:bg-white shadow-sm dark:shadow-none flex items-center justify-center" aria-hidden="true">
                 <Logo size={34} alt={t("brandName")} />
               </span>
-              <span className="text-xl font-serif font-bold text-blue-900 dark:text-blue-200">{t("brandName")}</span>
+              <span className="text-xl font-serif font-bold text-ink-navy dark:text-primary">{t("brandName")}</span>
             </div>
-            <p className="text-sm text-slate-600 dark:text-muted-foreground leading-relaxed max-w-xs mx-auto md:mx-0">
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto md:mx-0">
               {t("footer.brandDesc")}
             </p>
           </div>
@@ -79,10 +79,10 @@ export function Footer() {
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="group inline-flex items-center justify-center md:justify-start gap-2 text-sm text-slate-600 dark:text-slate-300 font-medium transition-all duration-200 hover:text-blue-700 dark:hover:text-blue-300"
+                    className="group inline-flex items-center justify-center md:justify-start gap-2 text-sm text-muted-foreground font-medium transition-all duration-200 hover:text-primary"
                   >
                     <ChevronRight
-                      className="w-3.5 h-3.5 text-blue-500/70 dark:text-blue-400/70 rtl:rotate-180 transition-transform duration-200 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
+                      className="w-3.5 h-3.5 text-primary/60 rtl:rotate-180 transition-transform duration-200 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
                     <span>{link.label}</span>
@@ -95,7 +95,7 @@ export function Footer() {
           {/* Column 3: Support & Help */}
           <div>
             <ColumnHeading>{t("footer.supportHeading")}</ColumnHeading>
-            <p className="text-sm text-slate-600 dark:text-muted-foreground mb-5">{t("footer.supportDesc")}</p>
+            <p className="text-sm text-muted-foreground mb-5">{t("footer.supportDesc")}</p>
             <div className="flex flex-col items-center md:items-start gap-3">
               <a
                 href={whatsappMido}
@@ -120,21 +120,21 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 md:mt-14 border-t border-blue-200/50 dark:border-white/10 pt-6">
+        <div className="mt-12 md:mt-14 border-t border-border pt-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-center sm:text-start">
-            <p className="text-sm text-slate-500 dark:text-muted-foreground font-medium order-1 sm:order-1">
+            <p className="text-sm text-muted-foreground font-medium order-1 sm:order-1">
               © 2026 {t("brandName")} — {t("footer.copyright")}
             </p>
             {/* سطر الـ credit: عمود رأسي — الاسم (فيسبوك) + أيقونة الـ portfolio تحتها */}
             <div className="flex flex-col items-center gap-2 order-2 sm:order-2 sm:items-start">
-              <p className="text-sm text-slate-500 dark:text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 تم تطوير المنصة بواسطة{" "}
                 <span dir="ltr" className="inline">
                   <a
                     href="https://www.facebook.com/rootsec26/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-blue-800 dark:text-blue-300 no-underline transition-colors hover:text-blue-600 dark:hover:text-blue-200 hover:underline decoration-blue-500/60 underline-offset-4"
+                    className="font-semibold text-primary no-underline transition-colors hover:text-primary-hover hover:underline decoration-primary/60 underline-offset-4"
                   >
                     Ashraf Omar
                   </a>
@@ -142,7 +142,7 @@ export function Footer() {
               </p>
               {/* Portfolio button — gradient pill مع hover preview card */}
               <div dir="ltr" className="flex flex-col items-center gap-2 sm:items-start">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-600/80 dark:text-blue-300/70">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-primary/70">
                   Developer Portfolio
                 </span>
                 <div className="group/portfolio relative">
@@ -151,7 +151,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Ashraf Omar – Portfolio (opens in a new tab)"
-                    className="portfolio-btn inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400 px-5 text-sm font-semibold text-white shadow-[0_16px_36px_-12px_rgba(37,99,235,0.55)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.04] hover:shadow-[0_22px_44px_-12px_rgba(37,99,235,0.7)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] dark:focus-visible:ring-blue-300 dark:focus-visible:ring-offset-[#131c2e]"
+                    className="portfolio-btn inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#22D3EE] px-5 text-sm font-semibold text-white shadow-[0_16px_36px_-12px_rgba(37,99,235,0.55)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.04] hover:shadow-[0_22px_44px_-12px_rgba(37,99,235,0.7)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:focus-visible:ring-primary dark:focus-visible:ring-offset-surface-2"
                   >
                     <Briefcase
                       aria-hidden="true"
@@ -166,14 +166,14 @@ export function Footer() {
                   {/* hover preview card — desktop/hover devices only */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-56 -translate-x-1/2 translate-y-1 rounded-xl border border-white/10 bg-[#131c2e]/95 px-4 py-3 text-left shadow-2xl backdrop-blur-md opacity-0 transition-all duration-200 group-hover/portfolio:translate-y-0 group-hover/portfolio:opacity-100 group-focus-within/portfolio:translate-y-0 group-focus-within/portfolio:opacity-100 md:block [@media(hover:none)]:hidden dark:bg-[#0d1b3d]/95"
+                    className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-56 -translate-x-1/2 translate-y-1 rounded-xl border border-white/10 bg-ink-navy/95 px-4 py-3 text-left shadow-2xl backdrop-blur-md opacity-0 transition-all duration-200 group-hover/portfolio:translate-y-0 group-hover/portfolio:opacity-100 group-focus-within/portfolio:translate-y-0 group-focus-within/portfolio:opacity-100 md:block [@media(hover:none)]:hidden"
                   >
                     <p className="text-sm font-bold text-white">Ashraf Omar</p>
-                    <p className="text-xs text-blue-200/80">AI Student &amp; Full-Stack Developer</p>
+                    <p className="text-xs text-[#93C5FD]/80">AI Student &amp; Full-Stack Developer</p>
                     <p className="mt-1 text-[11px] text-slate-400">rootsec26.vercel.app</p>
                     <span
                       aria-hidden="true"
-                      className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-[#131c2e]/95 dark:border-t-[#0d1b3d]/95"
+                      className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-ink-navy/95"
                     />
                   </div>
                 </div>

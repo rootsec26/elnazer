@@ -80,6 +80,24 @@
 
   --radius: 0.5rem;
 
+  /* ── Unified platform tokens ──
+     Single source of truth for surfaces, text, accents.
+     Primary = #2563EB (light) / #60A5FA (dark).
+     accent-gold is reserved for badges & limited highlights only. */
+  --canvas: 40 25% 97%;            /* warm off-white page background */
+  --canvas-glass: 0 0% 100%;       /* glass card surface (use with /alpha) */
+  --surface-2: 220 30% 96%;        /* secondary surface / hover fills */
+  --ink-navy: 221 74% 17%;         /* #0B1F4B — deep navy for banners & edge fades */
+  --text-secondary: 215 20% 34%;   /* ~#475569 — AA-safe secondary text */
+  --primary-hover: 224 76% 48%;    /* #1D4ED8 */
+  --primary-soft: 214 95% 93%;     /* #DBEAFE tinted primary surfaces */
+  --accent-gold: 38 92% 50%;       /* #F59E0B — badges/highlights only */
+  --accent-gold-soft: 45 93% 94%;  /* pale gold surface */
+  --success: 160 84% 32%;
+  --warning: 32 95% 38%;
+  --danger: 0 72% 51%;
+  --info: 199 89% 48%;
+
   /* Brand Colors - Light Mode */
   --brand-black: 5, 5, 5;
   --brand-dark: 2, 2, 2;
@@ -118,7 +136,7 @@
     rgba(37, 99, 235, 0.4) 0%,
     rgba(59, 130, 246, 0.2) 100%
   );
-  --gold-glow: linear-gradient(
+  --primary-glow: linear-gradient(
     135deg,
     rgba(37, 99, 235, 0.35) 0%,
     rgba(96, 165, 250, 0.18) 100%
@@ -141,11 +159,26 @@
   --background: 222 42% 6%;        /* #090D16 obsidian canvas */
   --foreground: 210 40% 98%;       /* #F8FAFC crisp white */
 
-  --card: 220 42% 13%;             /* #131C2E slate navy surface */
+  --card: 220 42% 13%;             /* #16233B slate navy surface */
   --card-foreground: 210 40% 98%;
 
-  --primary: 221 83% 53%;          /* #2563EB electric blue */
-  --primary-foreground: 0 0% 100%;
+  --primary: 217 91% 60%;          /* #60A5FA bright blue — unified dark primary */
+  --primary-foreground: 222 60% 10%;
+
+  /* ── Unified platform tokens (dark) ── */
+  --canvas: 222 42% 6%;            /* #090D16 obsidian canvas */
+  --canvas-glass: 220 42% 13%;     /* glass card surface (use with /alpha) */
+  --surface-2: 220 38% 17%;
+  --ink-navy: 221 74% 17%;         /* #0B1F4B — kept for always-dark banners */
+  --text-secondary: 215 25% 82%;
+  --primary-hover: 213 94% 68%;    /* #93C5FD */
+  --primary-soft: 217 91% 60%;
+  --accent-gold: 45 93% 58%;       /* #FACC15 — badges/highlights only */
+  --accent-gold-soft: 38 92% 50%;
+  --success: 160 84% 45%;
+  --warning: 38 92% 55%;
+  --danger: 0 72% 60%;
+  --info: 199 89% 60%;
 
   --secondary: 220 40% 10%;        /* #0F172A-ish */
   --secondary-foreground: 220 40% 92%;
@@ -204,7 +237,7 @@
     rgba(59, 130, 246, 0.5) 0%,
     rgba(96, 165, 250, 0.3) 100%
   );
-  --gold-glow: linear-gradient(
+  --primary-glow: linear-gradient(
     135deg,
     rgba(37, 99, 235, 0.5) 0%,
     rgba(96, 165, 250, 0.3) 100%
@@ -1316,7 +1349,7 @@ html[dir="rtl"] body
 }
 .feature-card:hover .fc-sub,
 .feature-card:active .fc-sub {
-  color: #3B4A63;
+  color: var(--text-secondary);
 }
 .feature-card:hover .fc-arrow,
 .feature-card:active .fc-arrow {
@@ -1335,7 +1368,7 @@ html[dir="rtl"] body
 }
 .dark .feature-card:hover .fc-sub,
 .dark .feature-card:active .fc-sub {
-  color: #E2E8F0;
+  color: var(--text-secondary);
 }
 
 /* ===== Footer Portfolio Button ===== */

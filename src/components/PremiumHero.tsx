@@ -105,7 +105,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         className="relative w-full px-3 sm:px-6 lg:px-12 pt-2 pb-4"
       >
         {/* ══ HERO — full-width cinematic image with overlaid content ══ */}
-        <div className="relative flex min-h-[70svh] w-full flex-col overflow-hidden rounded-[28px] border border-blue-100 bg-[#131c2e] shadow-[0_24px_60px_rgba(15,23,42,0.14)] sm:min-h-[76svh] lg:h-[90vh] lg:min-h-[640px] dark:border-white/10 dark:shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
+        <div className="relative flex min-h-[70svh] w-full flex-col overflow-hidden rounded-[28px] border border-border bg-ink-navy shadow-[0_24px_60px_rgba(15,23,42,0.14)] sm:min-h-[76svh] lg:h-[90vh] lg:min-h-[640px] dark:shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
           {/* Hero image — 16:9 cover, face kept clear via object-position */}
           <img
             src="/images/confident-scholar-modern-study.webp"
@@ -123,17 +123,17 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
             decoding="async"
             className="relative block h-[320px] w-full object-cover object-[center_top] sm:hidden"
           />
-          <div className="absolute inset-x-0 top-[288px] h-32 bg-gradient-to-b from-transparent to-[#131c2e] sm:hidden" aria-hidden="true" />
+          <div className="absolute inset-x-0 top-[288px] h-32 bg-gradient-to-b from-transparent to-ink-navy sm:hidden" aria-hidden="true" />
 
           {/* Readability gradients — dark on the text side (start edge) + bottom fade */}
           <div className="hero-edge-fade absolute inset-0 hidden sm:block" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F4B]/45 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-navy/60 via-transparent to-transparent" />
 
           {/* Floating chips — kept off the center of the frame */}
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
             transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute end-[4%] top-[6%] flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#131c2e]/90 dark:text-blue-300"
+            className="absolute end-[4%] top-[6%] flex items-center gap-1.5 rounded-full border border-primary/25 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-primary shadow-lg shadow-primary/20 backdrop-blur dark:bg-ink-navy/90"
           >
             <Award className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-500" aria-hidden="true" />
             A+
@@ -141,7 +141,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, 6, 0] }}
             transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-            className="absolute end-[16%] top-[5%] hidden items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur sm:flex dark:border-blue-400/30 dark:bg-[#131c2e]/90 dark:text-blue-300"
+            className="absolute end-[16%] top-[5%] hidden items-center gap-1.5 rounded-full border border-primary/25 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-primary shadow-lg shadow-primary/20 backdrop-blur sm:flex dark:bg-ink-navy/90"
           >
             <FileText className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-red-500" aria-hidden="true" />
             PDF
@@ -149,7 +149,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
             transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
-            className="absolute end-[6%] top-[42%] hidden items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur sm:flex dark:border-blue-400/30 dark:bg-[#131c2e]/90 dark:text-blue-300"
+            className="absolute end-[6%] top-[42%] hidden items-center gap-1.5 rounded-full border border-primary/25 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-primary shadow-lg shadow-primary/20 backdrop-blur sm:flex dark:bg-ink-navy/90"
           >
             <CaseSensitive className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-emerald-500" aria-hidden="true" />
             ABC
@@ -157,15 +157,15 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, 6, 0] }}
             transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-            className="absolute end-[4%] top-[270px] flex items-center gap-1.5 sm:top-auto sm:end-[33%] sm:bottom-[7%] rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#131c2e]/90 dark:text-blue-300"
+            className="absolute end-[4%] top-[270px] flex items-center gap-1.5 sm:top-auto sm:end-[33%] sm:bottom-[7%] rounded-full border border-primary/25 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-primary shadow-lg shadow-primary/20 backdrop-blur dark:bg-ink-navy/90"
           >
-            <Play className="h-3 w-3 sm:h-3.5 sm:w-3.5 fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" aria-hidden="true" />
+            <Play className="h-3 w-3 sm:h-3.5 sm:w-3.5 fill-primary text-primary" aria-hidden="true" />
             {isAr ? 'فيديو' : 'Video'}
           </motion.div>
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
             transition={{ duration: 3.9, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
-            className="absolute end-[5%] bottom-[25%] hidden items-center gap-1.5 sm:flex rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-blue-700 shadow-lg shadow-blue-600/15 backdrop-blur dark:border-blue-400/30 dark:bg-[#131c2e]/90 dark:text-blue-300"
+            className="absolute end-[5%] bottom-[25%] hidden items-center gap-1.5 sm:flex rounded-full border border-primary/25 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold sm:px-3 sm:py-1.5 sm:text-[11px] text-primary shadow-lg shadow-primary/20 backdrop-blur dark:bg-ink-navy/90"
           >
             <Headphones className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-violet-500" aria-hidden="true" />
             {isAr ? 'صوت' : 'Audio'}
@@ -181,15 +181,15 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
             <div className="flex w-full flex-col items-center text-center lg:items-start lg:text-start">
               {/* Logo row: brand mark + divider + Al-Nazir */}
               <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-[0_8px_18px_rgba(37,99,235,0.25)] backdrop-blur-md dark:bg-[#131c2e]/60">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-[0_8px_18px_rgba(37,99,235,0.25)] backdrop-blur-md dark:bg-ink-navy/60">
                   <Logo size={34} alt="Al-Nazir" />
                 </span>
-                <span className="hidden h-9 w-px bg-gradient-to-b from-transparent via-blue-200 to-transparent sm:block" />
+                <span className="hidden h-9 w-px bg-gradient-to-b from-transparent via-[#60A5FA]/60 to-transparent sm:block" />
                 <div className="text-start">
                   <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
                     Al-Nazir
                   </h1>
-                  <p className="-mt-0.5 text-xs font-bold text-sky-300 sm:text-[#60A5FA] sm:text-sm">
+                  <p className="-mt-0.5 text-xs font-bold text-[#60A5FA] sm:text-sm">
                     {isAr ? 'منصة تعلم متميزة' : 'Premium Learning Platform'}
                   </p>
                 </div>
@@ -202,7 +202,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                 </span>
                 <span className="block text-[clamp(1.7rem,8.5vw,2.1rem)] font-black tracking-tight text-white sm:text-5xl md:text-6xl lg:text-[3.4rem]">
                   {isAr ? 'للتعليم' : 'Platform for'}{' '}
-                  <span className="relative inline-block text-sky-300 sm:text-[#60A5FA]">
+                  <span className="relative inline-block text-[#60A5FA]">
                     {isAr ? 'والإبداع' : 'Learning & Creativity'}
                     <svg
                       className="absolute -bottom-2.5 left-0 w-full text-[#60A5FA]"
@@ -229,11 +229,11 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                   {isAr ? 'تعلم .. طور مهاراتك .. وحقق أهدافك' : 'Learn .. Develop your skills .. Achieve your goals'}
                 </p>
                 <div className="flex items-center gap-3" dir="ltr">
-                  <span className="h-px w-10 bg-gradient-to-r from-transparent to-blue-300 sm:w-14 dark:to-blue-500/60" />
+                  <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#60A5FA]/60 sm:w-14" />
                   <span className="text-sm font-extrabold text-white sm:text-base">
                     {isAr ? 'في مكان واحد' : 'in one place'}
                   </span>
-                  <span className="h-px w-10 bg-gradient-to-l from-transparent to-blue-300 sm:w-14 dark:to-blue-500/60" />
+                  <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#60A5FA]/60 sm:w-14" />
                 </div>
               </div>
 
@@ -248,7 +248,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
                   <span className="text-sm font-extrabold tracking-wide">
                     {isAr ? 'ابدأ الآن' : 'Start Now'}
                   </span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-inner dark:bg-[#131c2e]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-inner dark:bg-ink-navy">
                     <ArrowLeft className="h-4 w-4 text-[#2563EB] transition-transform duration-300 group-hover/btn:-translate-x-0.5 dark:text-[#60A5FA]" />
                   </span>
                 </button>
@@ -257,7 +257,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
                 {/* Feature 1 */}
                 <div className="flex items-center justify-center gap-2 px-1 sm:justify-start sm:gap-2.5 sm:px-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-[#93C5FD] sm:h-9 sm:w-9 sm:rounded-xl">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-[#93C5FD] sm:h-9 sm:w-9 sm:rounded-xl">
                     <Rocket className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
                   </span>
                   <span className="text-end leading-tight">
@@ -274,7 +274,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
                 {/* Feature 2 */}
                 <div className="flex items-center justify-center gap-2 px-1 sm:justify-start sm:gap-2.5 sm:px-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-[#93C5FD] sm:h-9 sm:w-9 sm:rounded-xl">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-[#93C5FD] sm:h-9 sm:w-9 sm:rounded-xl">
                     <ShieldCheck className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
                   </span>
                   <span className="text-end leading-tight">
@@ -298,21 +298,21 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
           transition={{ delay: 1, duration: 0.8 }}
           className="mt-4 sm:mt-6 flex items-center justify-center gap-4"
         >
-          <span className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-blue-300 dark:to-blue-500/60" />
-          <span className="flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white/70 px-3 py-1.5 shadow-sm dark:shadow-none dark:border-blue-400/25 dark:bg-white/[0.06]">
+          <span className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-[#60A5FA]/60" />
+          <span className="flex items-center gap-1.5 rounded-full border border-border bg-canvas-glass/70 px-3 py-1.5 shadow-sm">
             <motion.span
               animate={{ y: [0, 4, 0], opacity: [0.9, 0.4, 0.9] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-              className="block h-4 w-2.5 rounded-full border-2 border-blue-500 dark:border-blue-400"
+              className="block h-4 w-2.5 rounded-full border-2 border-primary"
             >
               <motion.span
                 animate={{ y: [0, 6, 0], opacity: [1, 0, 1] }}
                 transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                className="mx-auto mt-0.5 block h-1 w-0.5 rounded-full bg-blue-500 dark:bg-blue-400"
+                className="mx-auto mt-0.5 block h-1 w-0.5 rounded-full bg-primary"
               />
             </motion.span>
           </span>
-          <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-blue-300 dark:to-blue-500/60" />
+          <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-[#60A5FA]/60" />
         </motion.div>
 
         {/* ══ SECRET ROOM — separate section below the hero, same blue theme ══ */}
@@ -325,10 +325,10 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
         >
           <div
             onClick={handleCardClick}
-            className="group relative cursor-pointer rounded-[24px] border border-blue-100 bg-white/75 backdrop-blur-md p-4 sm:p-5 flex items-center gap-4 sm:gap-6 shadow-[0_10px_30px_rgba(37,99,235,0.10)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(37,99,235,0.18)] hover:border-blue-200 dark:border-white/10 dark:bg-white/[0.05] dark:hover:border-blue-400/40 dark:shadow-[0_10px_30px_rgba(0,0,0,0.35)] dark:hover:shadow-[0_18px_40px_rgba(37,99,235,0.2)]"
+            className="group relative cursor-pointer rounded-[24px] border border-border bg-canvas-glass/75 backdrop-blur-md p-4 sm:p-5 flex items-center gap-4 sm:gap-6 shadow-[0_10px_30px_rgba(37,99,235,0.10)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(37,99,235,0.18)] hover:border-primary/40 dark:bg-canvas-glass/50 dark:shadow-[0_10px_30px_rgba(0,0,0,0.35)] dark:hover:shadow-[0_18px_40px_rgba(37,99,235,0.2)]"
           >
             {/* 3D lock visual */}
-            <div className="shrink-0 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 dark:from-blue-500/15 dark:to-indigo-500/10 dark:border-blue-400/25">
+            <div className="shrink-0 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl bg-primary-soft border border-primary/20 dark:bg-primary/10 dark:border-primary/25">
               <div className="h-16 w-16 sm:h-20 sm:w-20 drop-shadow-[0_8px_16px_rgba(37,99,235,0.25)] transition-transform duration-300 group-hover:scale-105">
                 <SecretRoom3DLock isUnlocked={!locked} />
               </div>
@@ -336,10 +336,10 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
             {/* Texts + badge */}
             <div className="min-w-0 flex-1">
-              <h3 className="text-lg sm:text-2xl font-black tracking-tight text-[#0B1F4B] dark:text-[#F1F5FF]">
+              <h3 className="text-lg sm:text-2xl font-black tracking-tight text-foreground">
                 {isAr ? 'الغرفة السرية' : 'Secret Room'}
               </h3>
-              <p className="mt-1 text-[11px] sm:text-xs font-medium leading-relaxed text-[#94a3b8] dark:text-[#cbd5e1]">
+              <p className="mt-1 text-[11px] sm:text-xs font-medium leading-relaxed text-muted-foreground">
                 {isAr
                   ? 'محتوى حصري — أدخل رمز الدخول وكلمة المرور للدخول'
                   : 'Exclusive Content — Enter access code and password to enter'}

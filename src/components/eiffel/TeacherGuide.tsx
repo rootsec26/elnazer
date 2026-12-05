@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "@/lib/motion";
-import { useTowerStore } from "./towerStore";
-import { towerParts } from "./towerParts";
+import { useJourneyStore } from "./journeyStore";
+import { journeyParts } from "./journeyParts";
 
 /**
- * The teacher's cutout photo as a DOM "guide" standing IN the space scene —
- * zero WebGL cost, pointer-events:none so it never blocks tower hover/click.
+ * The teacher's cutout photo as a DOM "guide" standing IN the scene —
+ * zero WebGL cost, pointer-events:none so it never blocks chip hover/click.
  * Physical positioning (left:0) so RTL never flips him. Hidden below 1200px,
  * where <TeacherAvatar> next to the badge takes over instead.
  */
@@ -20,7 +20,7 @@ const BOTTOM_FADE: React.CSSProperties = {
 };
 
 const PORTRAIT_FILTER =
-  "drop-shadow(0 0 2px rgba(167,139,250,0.65)) drop-shadow(0 0 22px rgba(124,58,237,0.35)) brightness(0.95) contrast(1.05) saturate(1.05)";
+  "drop-shadow(0 0 2px rgba(96,165,250,0.65)) drop-shadow(0 0 22px rgba(37,99,235,0.35)) brightness(0.95) contrast(1.05) saturate(1.05)";
 
 /* tiny sparkle dots around him — CSS only, disabled on reduced motion */
 const SPARKLES = Array.from({ length: 12 }, (_, i) => ({
@@ -39,8 +39,8 @@ export function TeacherAvatar({ size = 56 }: { size?: number }) {
       style={{
         width: size + 4,
         height: size + 4,
-        background: "linear-gradient(135deg, #7c3aed, #d4a24e)",
-        boxShadow: "0 0 14px rgba(124,58,237,0.55), 0 0 6px rgba(212,162,78,0.35)",
+        background: "linear-gradient(135deg, #60A5FA, #2563EB)",
+        boxShadow: "0 0 14px rgba(96,165,250,0.5), 0 0 6px rgba(37,99,235,0.35)",
       }}
     >
       <img
@@ -62,9 +62,9 @@ export default function TeacherGuide() {
   const ref = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
 
-  const hoveredPartId = useTowerStore((s) => s.hoveredPartId);
-  const selectedPartId = useTowerStore((s) => s.selectedPartId);
-  const hoveredPart = towerParts.find((p) => p.id === hoveredPartId) ?? null;
+  const hoveredPartId = useJourneyStore((s) => s.hoveredPartId);
+  const selectedPartId = useJourneyStore((s) => s.selectedPartId);
+  const hoveredPart = journeyParts.find((p) => p.id === hoveredPartId) ?? null;
   const inFocus = selectedPartId !== null;
 
   // entrance: fade + slide in when the section scrolls into view
@@ -88,15 +88,15 @@ export default function TeacherGuide() {
   const bubble = hoveredPart
     ? { ar: hoveredPart.tagline.ar, en: hoveredPart.tagline.en, accent: hoveredPart.accent }
     : {
-        ar: "اضغط على أي جزء من البرج وأنا هشرحلك",
+        ar: "اختار أي مرحلة وأنا هشرحلك",
         en: "Tap any part and I'll guide you",
-        accent: "#d4a24e",
+        accent: "#60A5FA",
       };
 
   return (
     <div
       ref={ref}
-      data-eiffel-teacher
+      data-journey-teacher
       className="pointer-events-none absolute bottom-0 left-0 top-0 z-[6] hidden w-[30%] min-w-[300px] max-w-[480px] min-[1200px]:block"
       aria-hidden={inFocus}
     >
@@ -116,7 +116,7 @@ export default function TeacherGuide() {
         {/* soft elliptical glow behind his torso only — never wider than ~his silhouette +25% */}
         <div
           className="absolute left-[12%] right-[12%] top-[18%] h-[62%] rounded-[50%] blur-2xl"
-          style={{ background: "radial-gradient(ellipse, rgba(124,58,237,0.16), transparent 68%)" }}
+          style={{ background: "radial-gradient(ellipse, rgba(59,130,246,0.16), transparent 68%)" }}
         />
 
         {/* floating cutout portrait — rim light + color grade + bottom fade */}
@@ -144,7 +144,7 @@ export default function TeacherGuide() {
           </picture>
 
           {/* speech bubble beside him at chest height — never over face/head/hair.
-              Starts ~62% across the image (right of his head), extends toward the tower. */}
+              Starts ~62% across the image (right of his head), extends toward the orb. */}
           <AnimatePresence>
             {!inFocus && (
               <motion.div
@@ -173,7 +173,7 @@ export default function TeacherGuide() {
                 <p className="line-clamp-3 text-sm font-bold leading-snug text-white">
                   {bubble.ar}
                 </p>
-                <p className="mt-0.5 line-clamp-2 text-xs font-medium leading-snug text-slate-300/75">
+                <p className="mt-0.5 line-clamp-2 text-xs font-medium leading-snug text-slate-200">
                   {bubble.en}
                 </p>
               </motion.div>
@@ -181,10 +181,10 @@ export default function TeacherGuide() {
           </AnimatePresence>
         </motion.div>
 
-        {/* violet-blue mist strip along the bottom edge — he fades into space */}
+        {/* blue mist strip along the bottom edge — he fades into space */}
         <div
           className="absolute inset-x-[-10%] bottom-0 h-[16%] blur-md"
-          style={{ background: "linear-gradient(to top, rgba(109,88,246,0.22), transparent)" }}
+          style={{ background: "linear-gradient(to top, rgba(59,130,246,0.2), transparent)" }}
         />
 
         {/* slow sparkles around him */}
@@ -198,8 +198,8 @@ export default function TeacherGuide() {
                 top: s.top,
                 width: s.size,
                 height: s.size,
-                background: "rgba(196,181,253,0.9)",
-                boxShadow: "0 0 6px rgba(167,139,250,0.8)",
+                background: "rgba(191,219,254,0.9)",
+                boxShadow: "0 0 6px rgba(96,165,250,0.8)",
                 animation: `tg-twinkle ${s.duration} ease-in-out ${s.delay} infinite`,
               }}
             />

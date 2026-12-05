@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#050B1A" />
+    <meta name="theme-color" content="#F9F8F5" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -20,7 +20,7 @@
       (function () {
         try {
           var stored = localStorage.getItem("platform_theme");
-          var choice = stored === "light" || stored === "dark" || stored === "system" ? stored : "dark";
+          var choice = stored === "light" || stored === "dark" || stored === "system" ? stored : "light";
           var isDark =
             choice === "dark" ||
             (choice === "system" &&
@@ -29,10 +29,9 @@
             document.documentElement.classList.add("dark");
           }
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", isDark ? "#050B1A" : "#FAF8F5");
+          if (meta) meta.setAttribute("content", isDark ? "#090D16" : "#F9F8F5");
         } catch (e) {
-          /* localStorage unavailable — dark is already the default */
-          document.documentElement.classList.add("dark");
+          /* localStorage unavailable — light is already the default */
         }
       })();
     </script>

@@ -18,7 +18,7 @@ export function TeacherBookingBanner({ onNavigate }: TeacherBookingBannerProps) 
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -4 }}
-      className="relative overflow-hidden rounded-[28px] border border-blue-100/80 bg-gradient-to-b from-[#F5F8FF] to-white p-6 md:p-10 shadow-[0_16px_48px_rgba(37,99,235,0.10)] dark:border-white/10 dark:from-[#131c2e] dark:to-[#0b101b] dark:shadow-[0_16px_48px_rgba(0,0,0,0.4)]"
+      className="relative overflow-hidden rounded-[28px] border border-border bg-gradient-to-b from-primary-soft to-canvas-glass p-6 md:p-10 shadow-[0_16px_48px_rgba(37,99,235,0.10)] dark:from-card dark:to-canvas dark:shadow-[0_16px_48px_rgba(0,0,0,0.4)]"
     >
       {/* Ambient blue swooshes */}
       <div className="absolute -top-28 -left-20 w-80 h-80 rounded-full bg-blue-200/40 blur-3xl pointer-events-none dark:bg-blue-500/15" />
@@ -40,18 +40,18 @@ export function TeacherBookingBanner({ onNavigate }: TeacherBookingBannerProps) 
 
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="flex items-start gap-4 max-w-xl">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 dark:bg-blue-500/15 dark:border-blue-400/25">
-            <GraduationCap className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+          <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary/20 flex items-center justify-center shrink-0 dark:bg-primary/10 dark:border-primary/25">
+            <GraduationCap className="w-6 h-6 text-primary" />
           </div>
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-blue-600 bg-[#E8F0FF] border border-blue-200/70 px-3 py-1 rounded-full uppercase tracking-wider dark:text-blue-300 dark:bg-blue-500/10 dark:border-blue-400/25">
-              <Sparkles className="w-3 h-3 text-blue-500 dark:text-blue-400" />
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-primary bg-primary-soft border border-primary/20 px-3 py-1 rounded-full uppercase tracking-wider dark:bg-primary/10 dark:border-primary/25">
+              <Sparkles className="w-3 h-3 text-primary" />
               {ar ? "فرصة للمدرسين" : "For Teachers"}
             </span>
-            <h2 className="text-xl md:text-2xl font-extrabold text-[#0B1F4B] leading-snug dark:text-[#F1F5FF]">
+            <h2 className="text-xl md:text-2xl font-extrabold text-foreground leading-snug">
               {ar ? "إنت مدرس؟ ضيف محتواك في الأحياء أو العربي!" : "Are you a teacher? Add your Biology or Arabic content"}
             </h2>
-            <p className="text-sm text-[#94a3b8] leading-relaxed dark:text-[#cbd5e1]">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               {ar
                 ? "المواد الجديدة (الأحياء والعربي) لسه تحت التطوير، قدّم محتواك واحجز مكانك على المنصة."
                 : "New subjects (Biology & Arabic) are under development — submit your content and reserve your spot."}
@@ -69,9 +69,9 @@ export function TeacherBookingBanner({ onNavigate }: TeacherBookingBannerProps) 
           </button>
           <button
             onClick={() => onNavigate("booking")}
-            className="inline-flex items-center justify-center gap-2 bg-white text-blue-600 hover:bg-blue-50 font-bold text-sm px-6 py-3 rounded-full border border-blue-200 hover:border-blue-300 shadow-sm dark:shadow-none transition-all dark:bg-transparent dark:text-blue-300 dark:border-blue-400/40 dark:hover:bg-blue-500/10 dark:hover:border-blue-400/60"
+            className="inline-flex items-center justify-center gap-2 bg-canvas-glass text-primary hover:bg-primary-soft font-bold text-sm px-6 py-3 rounded-full border border-border hover:border-primary/40 shadow-sm transition-all dark:bg-transparent dark:hover:bg-primary/10"
           >
-            <CalendarClock className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <CalendarClock className="w-4 h-4 text-primary" />
             {ar ? "احجز مكانك" : "Book your spot"}
           </button>
         </motion.div>

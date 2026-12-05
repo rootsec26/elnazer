@@ -1,10 +1,10 @@
 import { create } from "zustand";
 
 /**
- * Shared hover/selection state for the interactive tower section.
+ * Shared hover/selection state for the interactive journey section.
  * `sceneInView` pauses decorative animation when scrolled away.
  */
-interface TowerState {
+interface JourneyState {
   hoveredPartId: string | null;
   selectedPartId: string | null;
   /** false when the section is scrolled out of view */
@@ -14,7 +14,7 @@ interface TowerState {
   setSceneInView: (v: boolean) => void;
 }
 
-export const useTowerStore = create<TowerState>((set) => ({
+export const useJourneyStore = create<JourneyState>((set) => ({
   hoveredPartId: null,
   selectedPartId: null,
   sceneInView: true,

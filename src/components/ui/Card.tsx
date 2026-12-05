@@ -9,11 +9,11 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     return (
       <div
         ref={ref}
-        className={`rounded-2xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:border-purple-200 dark:hover:border-purple-500/30 hover:shadow-md dark:hover:border-primary/30 relative overflow-hidden group ${className}`}
+        className={`rounded-2xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md relative overflow-hidden group ${className}`}
         {...props}
       >
         {/* Subtle gradient overlay on hover */}
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-50/30 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out dark:via-primary/10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary-soft/60 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out dark:via-primary/10" />
         {/* Content */}
         <div className="relative z-10">
           {children}

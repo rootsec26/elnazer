@@ -73,18 +73,18 @@ export function ModeratorRequestCard() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ type: "spring", stiffness: 220, damping: 20 }}
-      className="relative overflow-hidden rounded-[28px] border border-emerald-200/70 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/60 p-5 shadow-sm dark:border-emerald-400/20 dark:from-emerald-500/[0.08] dark:via-[#131c2e] dark:to-teal-500/[0.05] dark:shadow-none sm:p-6"
+      className="relative overflow-hidden rounded-[28px] border border-border bg-canvas-glass/70 p-5 shadow-sm dark:bg-canvas-glass/50 dark:shadow-none sm:p-6"
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-emerald-400/10 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-primary/10 to-transparent" />
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/30">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/30">
           <ShieldCheck className="h-6 w-6" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+          <h3 className="text-base font-extrabold text-foreground">
             {ar ? "بقى مشرف طلابي" : "Become a Student Moderator"}
           </h3>
-          <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-500 dark:text-slate-400 sm:text-sm">
+          <p className="mt-1 text-xs font-semibold leading-relaxed text-muted-foreground sm:text-sm">
             {pending
               ? ar
                 ? "طلبك قيد المراجعة — هيظهر جنب اسمك في تاب الطلاب عند الأدمن"
@@ -116,7 +116,7 @@ export function ModeratorRequestCard() {
             type="button"
             onClick={handleRequest}
             disabled={busy || status === null}
-            className="flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-extrabold text-primary-foreground shadow-lg shadow-primary/30 transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
             {ar ? "اطلب الترقية" : "Request Upgrade"}
