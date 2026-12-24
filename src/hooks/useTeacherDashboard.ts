@@ -526,24 +526,20 @@ export function useVideoRecommendations(studentId?: string) {
     try {
       setLoading(true);
 
-      let query = supabase
-        .from('student_recommendations_enriched')
-        .select('*')
-        .eq('is_viewed', false)
-        .gt('expires_at', new Date().toISOString())
-        .order('priority', { ascending: false })
-        .order('match_score', { ascending: false });
-
-      if (studentId) {
-        query = query.eq('student_id', studentId);
-      } else {
-        // Fetch recommendations for all teacher's students
-        query = query.eq('teacher_id', user.id);
-      }
-
-      const { data, error: queryError } = await query;
+      const { data: recRows, error: queryError } = await supabase.rpc(
+        'get_student_recommendations'
+      );
 
       if (queryError) throw queryError;
+
+      const now = new Date().toISOString();
+      const data = (recRows || [])
+        .filter((item: any) => item.is_viewed === false)
+        .filter((item: any) => !item.expires_at || item.expires_at > now)
+        .filter((item: any) =>
+          studentId ? item.student_id === studentId : item.teacher_id === user.id
+        )
+        .sort((a: any, b: any) => (b.match_score ?? 0) - (a.match_score ?? 0));
 
       const formattedRecommendations: VideoRecommendation[] = (data || []).map((item: any) => ({
         id: item.id,

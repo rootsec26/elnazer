@@ -175,18 +175,17 @@ export default function AuthCallbackPage() {
 
     // Does this email already belong to a DIFFERENT auth account that has a
     // profile? profiles.email is client-editable, so we must NOT use it for
-    // this gate. Instead resolve auth.users by email via all_users_view
-    // (auth-side data), then check whether any OTHER auth user id has a
+    // this gate. Instead resolve auth.users by email via the
+    // find_user_ids_by_email RPC (self-email or admin only), then check whether any OTHER auth user id has a
     // profiles row. The on_auth_user_created trigger auto-creates a profiles
     // row for the user who just signed in, so we MUST exclude session.user.id
     // — otherwise every brand-new sign-up looks "already registered".
     const emailHasOtherProfile = async (user: User): Promise<boolean> => {
       if (!user.email) return false;
-      const { data: authRows, error: authError } = await supabase
-        .from("all_users_view")
-        .select("user_id")
-        .eq("email", user.email)
-        .limit(10);
+      const { data: authRows, error: authError } = await supabase.rpc(
+        "find_user_ids_by_email",
+        { p_email: user.email }
+      );
       if (authError) throw authError;
       const otherIds = Array.from(
         new Set(

@@ -107,16 +107,24 @@ export function InactiveBacklogRadar() {
     try {
       const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
-      const { data: authData, error: authError } = await supabase
-        .from("all_users_view")
-        .select("user_id, email, first_name, last_name, last_sign_in_at, phone, academic_level")
-        .eq("user_role", "student")
-        .lt("last_sign_in_at", sevenDaysAgo)
-        .order("last_sign_in_at", { ascending: true });
+      const { data: authRows, error: authError } = await supabase
+        .rpc("admin_all_users");
 
       if (authError) throw authError;
 
-      setStudents(authData || []);
+      const authData = (authRows || [])
+        .filter(
+          (r: any) =>
+            r.user_role === "student" &&
+            r.last_sign_in_at &&
+            new Date(r.last_sign_in_at).getTime() < new Date(sevenDaysAgo).getTime()
+        )
+        .sort(
+          (a: any, b: any) =>
+            new Date(a.last_sign_in_at).getTime() - new Date(b.last_sign_in_at).getTime()
+        );
+
+      setStudents(authData);
     } catch (err: any) {
       console.error("[InactiveBacklogRadar] Failed to fetch students:", err);
       setError(err.message || "Failed to load student data");

@@ -448,11 +448,7 @@ export const AdminAnalyticsPage = ({
       }
       const [statsResult, usersResult, profilesResult] = await Promise.all([
         supabase.rpc("get_platform_analytics"),
-        supabase
-          .from("all_users_view")
-          .select("*")
-          .order("registered_at", { ascending: false })
-          .limit(200),
+        supabase.rpc("admin_all_users"),
         supabase
           .from("profiles")
           .select("id, academic_level, points, streak_days"),
@@ -473,7 +469,9 @@ export const AdminAnalyticsPage = ({
         });
       }
 
-      const rawUsers = (usersResult.data || []) as Record<string, unknown>[];
+      const rawUsers = ((usersResult.data || []) as Record<string, unknown>[])
+        .sort((a, b) => String(b.registered_at ?? b.created_at ?? "").localeCompare(String(a.registered_at ?? a.created_at ?? "")))
+        .slice(0, 200);
       const processedUsers = rawUsers.map((u) => {
         const first = u.first_name != null ? String(u.first_name) : "";
         const last = u.last_name != null ? String(u.last_name) : "";

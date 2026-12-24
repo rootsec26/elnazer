@@ -65,6 +65,8 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
   const finishingRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [correctAnswers, setCorrectAnswers] = useState<Record<string, number> | null>(null);
+  const [attemptId, setAttemptId] = useState<string | null>(null);
+  const attemptInitRef = useRef(false);
   const draftRestoredRef = useRef(false);
   const { saveStatus, isRetrying, submit: persistSubmission, retryPending } =
     useQuizSubmission({ userId: user?.id, quizId });
@@ -74,6 +76,99 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     const m = Math.floor(s / 60);
     const r = s % 60;
     return `${m}:${String(r).padStart(2, "0")}`;
+  };
+
+  // Create or resume the server-side quiz_attempts row when the exam
+  // starts. The attempt clock is quiz_attempts.started_at (server time) —
+  // the on-screen timer is display-only and submit_quiz_attempt rejects
+  // submissions past duration + 60s grace measured from that timestamp.
+  const initServerAttempt = async (questionCount: number, quizData: any) => {
+    if (!user || attemptInitRef.current) return;
+    attemptInitRef.current = true;
+    try {
+      const { data: open } = await supabase
+        .from("quiz_attempts")
+        .select("id, started_at")
+        .eq("quiz_id", quizId)
+        .eq("user_id", user.id)
+        .is("finished_at", null)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const durationSec =
+        typeof quizData?.duration_seconds === "number" && quizData.duration_seconds > 0
+          ? quizData.duration_seconds
+          : typeof quizData?.duration_minutes === "number" && quizData.duration_minutes > 0
+            ? quizData.duration_minutes * 60
+            : null;
+
+      if (open) {
+        setAttemptId(open.id);
+        if (durationSec && durationSec > 0 && open.started_at) {
+          const elapsedSec = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(open.started_at).getTime()) / 1000)
+          );
+          const remainingSec = durationSec - elapsedSec;
+          if (remainingSec <= 0) {
+            // Stale open attempt — auto-close it with the saved draft,
+            // then fall through and open a fresh attempt below.
+            const draft = readQuizDraft(user.id, quizId);
+            const staleSubmission: QuizSubmission = {
+              quizId,
+              userId: user.id,
+              answers: draft
+                ? Object.entries(draft.answers).map(([question_id, selected_option]) => ({
+                    question_id,
+                    selected_option,
+                  }))
+                : [],
+              startedAt: open.started_at,
+              finishedAt: new Date().toISOString(),
+              timeTakenSeconds: durationSec,
+              cheatViolations: 0,
+              attemptId: open.id,
+              savedAt: Date.now(),
+            };
+            await persistSubmission(staleSubmission);
+          } else {
+            // Resume on the SAME attempt with the real remaining time.
+            endTimeMsRef.current = Date.now() + remainingSec * 1000;
+            setTimeLeftSeconds(remainingSec);
+            setStartTime(new Date(open.started_at).getTime());
+            return;
+          }
+        } else {
+          // Open attempt without usable timing info — resume as-is.
+          return;
+        }
+      }
+
+      // No usable open attempt — create a fresh server-side row so the
+      // grading RPC can measure real elapsed time.
+      try {
+        const { data: ins, error } = await supabase
+          .from("quiz_attempts")
+          .insert({
+            quiz_id: quizId,
+            user_id: user.id,
+            score: 0,
+            total_questions: questionCount,
+            started_at: new Date().toISOString(),
+            cheat_violations: 0,
+          })
+          .select("id")
+          .single();
+        if (!error && ins) {
+          setAttemptId(ins.id);
+        }
+      } catch (err) {
+        logSupabaseError("QuizPlayer create attempt", err);
+      }
+    } catch (err) {
+      logSupabaseError("QuizPlayer init attempt", err);
+    }
   };
 
   const loadQuiz = async () => {
@@ -145,6 +240,10 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
         });
       }
 
+      // Open (or resume) the server-side attempt before the student can
+      // answer — the RPC grades against this row's started_at.
+      await initServerAttempt(questions.length, quiz);
+
       trackEvent("quiz_started", { quiz_id: quizId, title: quiz.title });
     } catch (error: any) {
       const errorMsg = error?.message || 'Unknown error';
@@ -155,6 +254,8 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
   };
 
   useEffect(() => {
+    attemptInitRef.current = false;
+    setAttemptId(null);
     loadQuiz();
   }, [quizId]);
 
@@ -311,21 +412,24 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     // fallback, pending-retry in localStorage on failure.
     if (user) {
       // Find the open attempt so the RPC can finish THAT row
-      // (idempotent p_attempt_id path) instead of guessing.
-      let openAttemptId: string | null = null;
-      try {
-        const { data: open } = await supabase
-          .from("quiz_attempts")
-          .select("id")
-          .eq("quiz_id", quizId)
-          .eq("user_id", user.id)
-          .is("finished_at", null)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        openAttemptId = open?.id ?? null;
-      } catch {
-        // non-fatal — falls back to the legacy find-open-attempt path
+      // (idempotent p_attempt_id path) instead of guessing. Prefer the
+      // attempt created/resumed at exam start; fall back to a lookup.
+      let openAttemptId: string | null = attemptId;
+      if (!openAttemptId) {
+        try {
+          const { data: open } = await supabase
+            .from("quiz_attempts")
+            .select("id")
+            .eq("quiz_id", quizId)
+            .eq("user_id", user.id)
+            .is("finished_at", null)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          openAttemptId = open?.id ?? null;
+        } catch {
+          // non-fatal — falls back to the legacy find-open-attempt path
+        }
       }
       const submission: QuizSubmission = {
         quizId,
@@ -355,9 +459,7 @@ export function QuizPlayer({ quizId, onComplete, onClose }: QuizPlayerProps) {
     const correctMap: Record<string, number> = {};
     try {
       const { data: cq, error: cqe } = await supabase
-        .from("quiz_questions")
-        .select("id, correct_option")
-        .eq("quiz_id", quizId);
+        .rpc("get_quiz_questions_with_answers", { p_quiz_id: quizId });
       if (!cqe && cq) {
         cq.forEach((c: any) => {
           correctMap[c.id] = c.correct_option;

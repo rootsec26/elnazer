@@ -91,15 +91,16 @@ export function StaffHub() {
   const loadStaff = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("admin_list_view")
-        .select("*")
-        .order("role", { ascending: true })
-        .order("admin_since", { ascending: false });
+      const { data, error } = await supabase.rpc("admin_list_staff");
 
       if (error) throw error;
 
-      const rows: StaffMember[] = data || [];
+      const rows: StaffMember[] = ((data || []) as any[])
+        .sort((a, b) => {
+          const roleCmp = String(a.role ?? "").localeCompare(String(b.role ?? ""));
+          if (roleCmp !== 0) return roleCmp;
+          return String(b.admin_since ?? "").localeCompare(String(a.admin_since ?? ""));
+        });
 
       // Supplement names from profiles table (admins rarely have student_profiles rows)
       const userIds = rows.map((r: any) => r.user_id).filter(Boolean);

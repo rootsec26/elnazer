@@ -62,10 +62,7 @@ export function QuizQuestionBuilder({ quizId, quizTitle, onClose }: QuizQuestion
     setError(null);
     try {
       const { data, error: fetchError } = await supabase
-        .from("quiz_questions")
-        .select("*")
-        .eq("quiz_id", quizId)
-        .order("order_index", { ascending: true });
+        .rpc("get_quiz_questions_editor", { p_quiz_id: quizId });
 
       if (fetchError) throw fetchError;
       setQuestions(data || []);

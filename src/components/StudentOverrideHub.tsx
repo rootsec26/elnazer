@@ -66,11 +66,9 @@ export function StudentOverrideHub({ initialStudentId, initialStudentEmail }: St
     if (initialStudentId) {
       const autoSelect = async () => {
         try {
-          const { data, error } = await supabase
-            .from("all_users_view")
-            .select("user_id, email, first_name, last_name, academic_level")
-            .eq("user_id", initialStudentId)
-            .single();
+          const { data: authRows, error } = await supabase
+            .rpc("admin_all_users");
+          const data = (authRows || []).find((r: any) => r.user_id === initialStudentId) || null;
           if (!error && data) {
             setSelectedStudent({
               user_id: data.user_id,

@@ -188,12 +188,9 @@ export default function QuizResultPage() {
           attemptsCount: attempts.length,
         });
 
-        // 5. Fetch questions for detailed breakdown
+        // 5. Fetch questions for detailed breakdown (answer keys gated server-side)
         const { data: questionsData, error: questionsError } = await supabase
-          .from("quiz_questions")
-          .select("id, question_text, options, correct_option, explanation, image_url, points")
-          .eq("quiz_id", quizId)
-          .order("order_index", { ascending: true });
+          .rpc("get_quiz_questions_with_answers", { p_quiz_id: quizId });
 
         if (questionsError) throw questionsError;
         setQuestions(questionsData || []);

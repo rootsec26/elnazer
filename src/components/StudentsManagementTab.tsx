@@ -644,10 +644,7 @@ export function StudentsManagementTab() {
           .from("profiles")
           .select("id, full_name, display_name, academic_level, avatar_url, updated_at, is_moderator, moderator_request_at")
           .order("updated_at", { ascending: false }),
-        supabase
-          .from("all_users_view")
-          .select("user_id, email, first_name, last_name, last_sign_in_at, registered_at")
-          .eq("user_role", "student"),
+        supabase.rpc("admin_all_users"),
         Promise.all([
           fetchTotalCounts(),
           fetchAllStudentsAggregateStats(),
@@ -659,7 +656,7 @@ export function StudentsManagementTab() {
       // If all_users_view fails, try to get auth data differently
       let authUsers: any[] = [];
       if (!authError && authData) {
-        authUsers = authData;
+        authUsers = (authData as any[]).filter((a) => a.user_role === "student");
       }
 
       // Combine profiles with auth data

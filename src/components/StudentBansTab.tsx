@@ -205,7 +205,10 @@ export const StudentBansTab: React.FC = () => {
           ? supabase.from('profiles').select('id, full_name, display_name').in('id', idArr)
           : Promise.resolve({ data: [] as any[] }),
         idArr.length
-          ? supabase.from('all_users_view').select('user_id, email, first_name, last_name').in('user_id', idArr)
+          ? supabase.rpc('admin_all_users').then((r) => ({
+              data: ((r.data || []) as any[]).filter((a) => idArr.includes(a.user_id)),
+              error: r.error,
+            }))
           : Promise.resolve({ data: [] as any[] }),
       ]);
 
@@ -244,7 +247,12 @@ export const StudentBansTab: React.FC = () => {
     try {
       const [{ data: profiles, error: pErr }, { data: authView }] = await Promise.all([
         supabase.from('profiles').select('id, full_name, display_name').order('created_at', { ascending: false }).limit(2000),
-        supabase.from('all_users_view').select('user_id, email, first_name, last_name').eq('user_role', 'student').limit(2000),
+        supabase.rpc('admin_all_users').then((r) => ({
+          data: ((r.data || []) as any[])
+            .filter((a) => a.user_role === 'student')
+            .slice(0, 2000),
+          error: r.error,
+        })),
       ]);
       if (pErr) throw pErr;
       const authMap = new Map(((authView || []) as any[]).map(a => [a.user_id, a]));

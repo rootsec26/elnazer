@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
     // Fetch quiz basic info (include access-control columns)
     const { data: quiz, error: quizError } = await supabase
       .from('quizzes')
-      .select('id, title, results_visibility_mode, is_published, status, course_id, max_attempts, attempts_allowed')
+      .select('id, title, results_visibility_mode, is_published, status, course_id, unit_id, user_id, created_by, max_attempts, attempts_allowed, duration_seconds, duration_minutes')
       .eq('id', quizId)
       .single();
 
@@ -160,45 +160,84 @@ Deno.serve(async (req) => {
       );
     }
 
-    // KNOWN GAP: quizzes may link via unit_id (level-scoped units, no
-    // course_id) — those skip the course-access check below because the
-    // platform has no unit-level enrollment model yet. Documented for
-    // follow-up; course-bound quizzes are enforced.
-    // If the quiz belongs to a course, the student must have access.
-    if (quiz.course_id) {
-      // has_course_access() resolves auth.uid() from the JWT — under the
-      // service_role client that is NULL, so evaluate access directly for
-      // the verified user (enrollment / admin / instructor / free course).
-      const { data: accessRow } = await supabase
-        .from('enrollments')
-        .select('id')
-        .eq('student_id', user.id)
-        .eq('course_id', quiz.course_id)
-        .eq('status', 'active')
-        .limit(1)
-        .maybeSingle();
-      const { data: isAdminRow } = await supabase
-        .from('admins')
-        .select('user_id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .maybeSingle();
-      // courses columns (verified): instructor_id, price, is_published —
-      // there is NO is_free/status column.
-      const { data: courseRow } = await supabase
-        .from('courses')
-        .select('instructor_id, price, is_published')
-        .eq('id', quiz.course_id)
-        .maybeSingle();
-      const allowed =
-        !!accessRow || !!isAdminRow ||
-        (courseRow && (courseRow.instructor_id === user.id ||
-          (courseRow.is_published === true && (courseRow.price === 0 || courseRow.price == null))));
-      if (!allowed) {
-        return new Response(
-          JSON.stringify({ error: 'You do not have access to this quiz' }),
-          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+    // Access control mirrors submit_quiz_attempt (the primary grading RPC).
+    // has_course_access() resolves auth.uid() from the JWT — under the
+    // service_role client that is NULL, so access is evaluated directly
+    // for the verified user (enrollment / admin / instructor / free course).
+    const isQuizOwner = quiz.user_id === user.id || quiz.created_by === user.id;
+    const { data: isAdminRow } = await supabase
+      .from('admins')
+      .select('user_id')
+      .eq('user_id', user.id)
+      .limit(1)
+      .maybeSingle();
+    const isAdmin = !!isAdminRow;
+
+    if (!isAdmin && !isQuizOwner) {
+      // Course-bound quiz: the student must have access
+      // (enrollment / course access code / free published course).
+      if (quiz.course_id) {
+        const { data: accessRow } = await supabase
+          .from('enrollments')
+          .select('id')
+          .eq('student_id', user.id)
+          .eq('course_id', quiz.course_id)
+          .eq('status', 'active')
+          .limit(1)
+          .maybeSingle();
+        // courses columns (verified): instructor_id, price, is_published —
+        // there is NO is_free/status column.
+        const { data: courseRow } = await supabase
+          .from('courses')
+          .select('instructor_id, price, is_published')
+          .eq('id', quiz.course_id)
+          .maybeSingle();
+        const { data: redeemedCode } = await supabase
+          .from('course_access_codes')
+          .select('id')
+          .eq('course_id', quiz.course_id)
+          .eq('is_used', true)
+          .eq('used_by', user.id)
+          .limit(1)
+          .maybeSingle();
+        const allowed =
+          !!accessRow || !!redeemedCode ||
+          (courseRow && (courseRow.instructor_id === user.id ||
+            (courseRow.is_published === true && (courseRow.price === 0 || courseRow.price == null))));
+        if (!allowed) {
+          return new Response(
+            JSON.stringify({ error: 'You do not have access to this quiz' }),
+            { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+      } else {
+        // Unit-scoped / standalone quizzes have no course enrollment model.
+        // If the content is code-gated, require a successful
+        // verify_access_code redemption recorded for this student.
+        const { data: gate } = await supabase
+          .from('content_access_settings')
+          .select('requires_code')
+          .eq('content_type', 'quiz')
+          .eq('content_id', quizId)
+          .maybeSingle();
+        if (gate?.requires_code === true) {
+          const { data: verification } = await supabase
+            .from('access_code_verifications')
+            .select('id, access_codes!inner(is_active)')
+            .eq('was_successful', true)
+            .eq('attempted_by_id', user.id)
+            .eq('content_type', 'quiz')
+            .eq('content_id', quizId)
+            .eq('access_codes.is_active', true)
+            .limit(1)
+            .maybeSingle();
+          if (!verification) {
+            return new Response(
+              JSON.stringify({ error: 'Access code required for this quiz' }),
+              { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            );
+          }
+        }
       }
     }
 
@@ -234,6 +273,18 @@ Deno.serve(async (req) => {
     const serverTimeTaken = serverStartedAt
       ? Math.max(0, Math.floor((Date.now() - new Date(serverStartedAt).getTime()) / 1000))
       : null;
+
+    // Server-side time enforcement: reject submissions past the quiz
+    // duration + 60s grace, measured from the attempt row's started_at.
+    const durationSec = (quiz.duration_seconds as number | null)
+      ?? ((quiz.duration_minutes as number | null) ? (quiz.duration_minutes as number) * 60 : null);
+    if (durationSec && durationSec > 0 && serverStartedAt
+        && serverTimeTaken !== null && serverTimeTaken > durationSec + 60) {
+      return new Response(
+        JSON.stringify({ error: 'Time limit exceeded for this quiz' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Fetch display settings from quiz_display_settings (bypassing bugged quizzes cache)
     const { data: displaySettings } = await supabase

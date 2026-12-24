@@ -22,14 +22,15 @@ export function useSuperAdminAdmins() {
     setError(null);
 
     try {
-      const { data, error: fetchError } = await supabase
-        .from("admin_list_view")
-        .select("*")
-        .order("role", { ascending: true });
+      const { data, error: fetchError } = await supabase.rpc("admin_list_staff");
 
       if (fetchError) throw fetchError;
 
-      setAdmins(data || []);
+      const sorted = ((data || []) as AdminUser[]).sort((a, b) =>
+        String(a.role ?? "").localeCompare(String(b.role ?? ""))
+      );
+
+      setAdmins(sorted);
     } catch (err: any) {
       setError(err.message || "Failed to fetch admins");
     } finally {

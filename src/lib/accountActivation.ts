@@ -105,15 +105,30 @@ export function buildWhatsAppUrl(phoneNumber: string, message: string): string {
   return `https://wa.me/${withCountry}?text=${encodeURIComponent(message)}`;
 }
 
-export function verificationWhatsAppMessage(code: string): string {
-  return `كود التفعيل: ${code}`;
+export function verificationWhatsAppMessage(
+  code: string,
+  studentName?: string | null,
+  parentPhone?: string | null
+): string {
+  const lines = [`كود التفعيل: ${code}`];
+  if (studentName) lines.push(`الاسم: ${studentName}`);
+  if (parentPhone) lines.push(`رقم ولي الأمر: ${parentPhone}`);
+  return lines.join("\n");
 }
 
-export function parentWhatsAppMessage(code: string, verificationUrl: string): string {
-  return [
-    `كود التفعيل: ${code}`,
+export function parentWhatsAppMessage(
+  code: string,
+  verificationUrl: string,
+  studentName?: string | null,
+  parentPhone?: string | null
+): string {
+  const lines = [`كود التفعيل: ${code}`];
+  if (studentName) lines.push(`الاسم: ${studentName}`);
+  if (parentPhone) lines.push(`رقم ولي الأمر: ${parentPhone}`);
+  lines.push(
     "ابعت الكود ده على واتساب من رقمك لأي رقم من الأرقام دي:",
     ...SUPPORT_CONTACT_LIST.map((c) => `- ${c.nameAr}: ${c.phone}`),
-    `لينك صفحة التحقق: ${verificationUrl}`,
-  ].join("\n");
+    `لينك صفحة التحقق: ${verificationUrl}`
+  );
+  return lines.join("\n");
 }

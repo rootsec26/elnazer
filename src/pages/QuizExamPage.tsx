@@ -505,9 +505,7 @@ function QuizExamContent() {
     const correctMap: Record<string, number> = {};
     try {
       const { data: cq, error: cqe } = await supabase
-        .from("quiz_questions")
-        .select("id, correct_option")
-        .eq("quiz_id", quizId);
+        .rpc("get_quiz_questions_with_answers", { p_quiz_id: quizId });
       if (!cqe && cq) {
         cq.forEach((c: any) => {
           correctMap[c.id] = c.correct_option;

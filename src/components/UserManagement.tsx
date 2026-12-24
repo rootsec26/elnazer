@@ -190,13 +190,12 @@ export function UserManagement() {
       // Parent report link statuses for this page of students (one query)
       await loadReportLinks(userIds);
 
-      // 1b. Fetch auth user data (roles, sign-in metadata via all_users_view)
-      const { data: authUsersData, error: authUsersError } = await supabase
-        .from('all_users_view')
-        .select(
-          'user_id, email, first_name, last_name, academic_level, user_role, registered_at, last_sign_in_at, is_email_confirmed, is_protected_super_admin, phone'
-        )
-        .in('user_id', userIds);
+      // 1b. Fetch auth user data (roles, sign-in metadata via admin_all_users RPC)
+      const { data: authUsersAll, error: authUsersError } = await supabase
+        .rpc('admin_all_users');
+
+      const idSet = new Set(userIds);
+      const authUsersData = (authUsersAll || []).filter((u: any) => idSet.has(u.user_id));
 
       const authUsersMap: Record<string, any> = {};
       if (!authUsersError && authUsersData) {

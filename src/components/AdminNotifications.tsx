@@ -164,21 +164,22 @@ export function AdminNotifications() {
           }
 
           if (!targetId) {
-            console.log('Not found in profiles, trying all_users_view fallback...');
-            const { data: viewResult, error: viewError } = await supabase
-              .from('all_users_view')
-              .select('user_id, email')
-              .eq('email', input.toLowerCase())
-              .maybeSingle();
+            console.log('Not found in profiles, trying admin_all_users fallback...');
+            const { data: viewRows, error: viewError } = await supabase
+              .rpc('admin_all_users');
 
             if (viewError) {
               console.error('Supabase Error Context (view lookup):', viewError);
             }
 
+            const viewResult = (viewRows || []).find(
+              (r: any) => r.email === input.toLowerCase()
+            );
+
             if (viewResult) {
               targetId = viewResult.user_id;
               targetEmail = viewResult.email;
-              console.log('Resolved via all_users_view:', { userId: targetId, email: targetEmail });
+              console.log('Resolved via admin_all_users:', { userId: targetId, email: targetEmail });
             }
           }
         }

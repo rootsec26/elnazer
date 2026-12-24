@@ -1,18 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import { getCurrentUser } from '../lib/currentUser';
-import { queryCache, cacheKeys, cacheTTL } from '../lib/queryCache';
-import { useAuth } from '../contexts/AuthContext';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const KNOWN_PLACEHOLDER_IDS = new Set(["temp_id", "temp-id", "placeholder", "new"]);
-
-function isValidRelatedId(value: unknown): value is string {
-  if (typeof value !== "string" || value.length === 0) return false;
-  if (KNOWN_PLACEHOLDER_IDS.has(value.toLowerCase())) return false;
-  // Accept either a valid UUID or any non-empty string (since column is now TEXT)
-  return UUID_RE.test(value) || value.length >= 8;
-}
+import { useAuthUser } from './useAuthUser';
 
 /**
  * Resolves the admin/staff user ids WITHOUT selecting from `admins` directly.
@@ -44,8 +33,8 @@ export interface Notification {
   user_email: string;
   title: string;
   message: string;
-  type: 'new_summary' | 'new_news' | 'new_quiz' | 'appeal_update' | 'secret_room_code' | 
-        'course_enrollment' | 'system_update' | 'quiz_reminder' | 'achievement' | 
+  type: 'new_summary' | 'new_news' | 'new_quiz' | 'appeal_update' | 'secret_room_code' |
+        'course_enrollment' | 'system_update' | 'quiz_reminder' | 'achievement' |
         'security_alert' | 'welcome' | 'custom';
   priority: 'low' | 'normal' | 'high' | 'urgent';
   is_read: boolean;
@@ -58,8 +47,7 @@ export interface Notification {
   sender_id: string | null;
   sender_name: string | null;
   sender_role: string | null;
-  icon_type: 'default' | 'summary' | 'news' | 'quiz' | 'appeal' | 'secret_room' | 
-             'course' | 'system' | 'reminder' | 'achievement' | 'security' | 'welcome';
+  icon_type: string;
   image_url: string | null;
   expires_at: string | null;
   created_at: string;
@@ -94,126 +82,161 @@ export interface NotificationPreferences {
   updated_at: string;
 }
 
-// Keep track of inflight requests per user to deduplicate simultaneous calls
-const inflightRequests = new Map<string, Promise<Notification[]>>();
+export interface CreateNotificationInput {
+  user_id: string;
+  title: string;
+  message: string;
+  type: Notification['type'];
+  priority?: Notification['priority'];
+  action_url?: string;
+  action_type?: Notification['action_type'];
+  related_content_type?: string;
+  related_content_id?: string;
+  related_content_title?: string;
+  sender_id?: string;
+  sender_name?: string;
+  icon_type?: string;
+  image_url?: string;
+  expires_at?: string;
+}
 
 export function useNotifications() {
-  const { session } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [preferences, setPreferences] = useState<NotificationPreferences | null>(null);
   const [realtimeEnabled, setRealtimeEnabled] = useState(false);
   const subscriptionRef = useRef<any>(null);
+  const userIdRef = useRef<string | null>(null);
+  const { user: authUser } = useAuthUser();
 
-  // Fetch notifications with caching
-  const fetchNotifications = async (skipCache = false) => {
+  // Fetch notifications
+  const fetchNotifications = useCallback(async (limit = 50) => {
     try {
-      const { getCurrentUser } = await import('./useCurrentUser');
-      const user = await getCurrentUser();
-      if (!user) return;
-
-      const cacheKey = cacheKeys.notifications(user.id);
-
-      // Check cache first (unless skipping)
-      if (!skipCache) {
-        const cached = queryCache.get<Notification[]>(cacheKey);
-        if (cached) {
-          setNotifications(cached);
-          setUnreadCount(cached.filter((n: Notification) => !n.is_read).length);
-          setLoading(false);
-          return;
-        }
-      }
-
-      // If there's an inflight request for this user, wait for it
-      if (inflightRequests.has(user.id)) {
-        const data = await inflightRequests.get(user.id)!;
-        setNotifications(data);
-        setUnreadCount(data.filter((n: Notification) => !n.is_read).length);
+      if (!authUser) {
+        setNotifications([]);
+        setUnreadCount(0);
         setLoading(false);
         return;
       }
 
-      // Start a new request
-      const request = (async () => {
-        const { data, error } = await supabase
-          .from('notifications')
-          .select('id, user_id, title, message, type, priority, read, is_read, read_at, action_url, action_type, related_content_type, related_content_id, related_content_title, sender_id, sender_name, sender_role, icon_type, image_url, expires_at, created_at, updated_at')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-          .limit(20);
+      userIdRef.current = authUser.id;
 
-        if (error) throw error;
-        const mapped = (data || []).map((n: any) => ({
-          ...n,
-          is_read: n.read !== undefined ? n.read : n.is_read
-        }));
-        return mapped;
-      })();
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('user_id', authUser.id)
+        .order('created_at', { ascending: false })
+        .limit(limit);
 
-      inflightRequests.set(user.id, request);
-      const notificationData = await request;
+      if (error) throw error;
 
-      setNotifications(notificationData);
-      setUnreadCount(notificationData.filter((n: Notification) => !n.is_read).length);
-
-      // Cache the result
-      queryCache.set(cacheKey, notificationData, cacheTTL.notifications);
+      const notifs = data || [];
+      setNotifications(notifs);
+      setUnreadCount(notifs.filter((n: Notification) => !n.is_read).length);
     } catch (error) {
       console.error('Error fetching notifications:', error);
     } finally {
-      // Clear inflight request when done
-      const user = await getCurrentUser();
-      if (user) inflightRequests.delete(user.id);
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Update read status
-  const markAsRead = async (notificationId: string) => {
+  // Fetch unread count only (lighter)
+  const fetchUnreadCount = useCallback(async () => {
     try {
-      const { error } = await supabase
-        .from('notifications')
-        .update({ read: true })
-        .eq('id', notificationId);
+      if (!authUser) return;
+
+      const { data, error } = await supabase.rpc('get_unread_notification_count');
+
+      if (error) throw error;
+
+      setUnreadCount(data || 0);
+    } catch (error) {
+      console.error('Error fetching unread count:', error);
+    }
+  }, [authUser]);
+
+  // Fetch user preferences
+  const fetchPreferences = useCallback(async () => {
+    try {
+      if (!authUser) return;
+
+      const { data, error } = await supabase
+        .from('notification_preferences')
+        .select('*')
+        .eq('user_id', authUser.id)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      setPreferences(data || null);
+    } catch (error) {
+      console.error('Error fetching preferences:', error);
+    }
+  }, [authUser]);
+
+  // Update preferences
+  const updatePreferences = useCallback(async (updates: Partial<NotificationPreferences>) => {
+    try {
+      if (!authUser) return;
+
+      const { data, error } = await supabase
+        .from('notification_preferences')
+        .upsert({
+          user_id: authUser.id,
+          ...preferences,
+          ...updates,
+          updated_at: new Date().toISOString()
+        })
+        .select()
+        .maybeSingle();
+
+      if (error) throw error;
+
+      setPreferences(data);
+      return data;
+    } catch (error) {
+      console.error('Error updating preferences:', error);
+      throw error;
+    }
+  }, [authUser, preferences]);
+
+  // Mark single notification as read
+  const markAsRead = useCallback(async (notificationId: string) => {
+    try {
+      const { error } = await supabase.rpc('mark_notification_read', {
+        notification_id: notificationId
+      });
 
       if (error) throw error;
 
       setNotifications(prev =>
         prev.map(n =>
-          n.id === notificationId ? { ...n, is_read: true } : n
+          n.id === notificationId ? { ...n, is_read: true, read_at: new Date().toISOString() } : n
         )
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
     } catch (error) {
       console.error('Error marking notification as read:', error);
     }
-  };
+  }, []);
 
   // Mark all notifications as read
-  const markAllAsRead = async () => {
+  const markAllAsRead = useCallback(async () => {
     try {
-      const { getCurrentUser } = await import('./useCurrentUser');
-      const user = await getCurrentUser();
-      if (!user) return;
-
-      const { error } = await supabase
-        .from('notifications')
-        .update({ read: true })
-        .eq('user_id', user.id);
+      const { error } = await supabase.rpc('mark_all_notifications_read');
 
       if (error) throw error;
 
-      setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+      setNotifications(prev => prev.map(n => ({ ...n, is_read: true, read_at: new Date().toISOString() })));
       setUnreadCount(0);
     } catch (error) {
       console.error('Error marking all notifications as read:', error);
     }
-  };
+  }, []);
 
   // Delete notification
-  const deleteNotification = async (notificationId: string) => {
+  const deleteNotification = useCallback(async (notificationId: string) => {
     try {
       const { error } = await supabase
         .from('notifications')
@@ -222,66 +245,104 @@ export function useNotifications() {
 
       if (error) throw error;
 
-      const deletedNotification = notifications.find(n => n.id === notificationId);
+      const deleted = notifications.find(n => n.id === notificationId);
       setNotifications(prev => prev.filter(n => n.id !== notificationId));
 
-      if (deletedNotification && !deletedNotification.is_read) {
+      if (deleted && !deleted.is_read) {
         setUnreadCount(prev => Math.max(0, prev - 1));
       }
     } catch (error) {
       console.error('Error deleting notification:', error);
     }
-  };
+  }, [notifications]);
 
-  // Create new notification
-  const createNotification = useCallback(async (notification: any) => {
+  // Create notification (admin function)
+  const createNotification = useCallback(async (input: CreateNotificationInput) => {
     try {
-      const relatedId = notification.related_id !== undefined ? notification.related_id : null;
-      if (relatedId !== null && !isValidRelatedId(relatedId)) {
-        console.warn(`Blocked notification with invalid related_id: "${relatedId}"`);
-        return null;
-      }
-
-      const dbNotification = {
-        user_id: notification.user_id,
-        title: notification.title,
-        message: notification.message,
-        type: notification.type,
-        read: notification.read !== undefined ? notification.read : (notification.is_read !== undefined ? notification.is_read : false),
-        related_id: relatedId,
-        related_type: notification.related_type !== undefined ? notification.related_type : null
-      };
-
-      const { data, error } = await supabase
-        .from('notifications')
-        .insert([dbNotification])
-        .select()
-        .single();
+      const { data, error } = await supabase.rpc('create_notification', {
+        p_user_id: input.user_id,
+        p_title: input.title,
+        p_message: input.message,
+        p_type: input.type,
+        p_priority: input.priority || 'normal',
+        p_action_url: input.action_url || null,
+        p_action_type: input.action_type || 'navigate',
+        p_related_content_type: input.related_content_type || null,
+        p_related_content_id: input.related_content_id || null,
+        p_related_content_title: input.related_content_title || null,
+        p_sender_id: input.sender_id || null,
+        p_sender_name: input.sender_name || null,
+        p_icon_type: input.icon_type || 'default',
+        p_image_url: input.image_url || null
+      });
 
       if (error) throw error;
 
-      const mapped = {
-        ...data,
-        is_read: data.read !== undefined ? data.read : data.is_read
-      };
-
-      const { getCurrentUser } = await import('./useCurrentUser');
-      const user = await getCurrentUser();
-      if (user && mapped.user_id === user.id) {
-        setNotifications(prev => [mapped, ...prev]);
-        if (!mapped.is_read) {
-          setUnreadCount(prev => prev + 1);
-        }
-      }
-
-      return mapped;
+      return data;
     } catch (error) {
       console.error('Error creating notification:', error);
       throw error;
     }
   }, []);
 
-  // Send notification to a specific user
+  // Send bulk notifications (admin function)
+  const sendBulkNotifications = useCallback(async (
+    userIds: string[],
+    title: string,
+    message: string,
+    type: Notification['type'],
+    priority?: Notification['priority'],
+    actionUrl?: string
+  ) => {
+    try {
+      const { data, error } = await supabase.rpc('send_bulk_notification', {
+        p_user_ids: userIds,
+        p_title: title,
+        p_message: message,
+        p_type: type,
+        p_priority: priority || 'normal',
+        p_action_url: actionUrl || null
+      });
+
+      if (error) throw error;
+
+      return data;
+    } catch (error) {
+      console.error('Error sending bulk notifications:', error);
+      throw error;
+    }
+  }, []);
+
+  // Notify all active students (admin function)
+  const notifyAllStudents = useCallback(async (
+    title: string,
+    message: string,
+    type: Notification['type'],
+    priority?: Notification['priority'],
+    actionUrl?: string,
+    senderName?: string
+  ) => {
+    try {
+      const { data, error } = await supabase.rpc('notify_all_active_students', {
+        p_title: title,
+        p_message: message,
+        p_type: type,
+        p_priority: priority || 'normal',
+        p_action_url: actionUrl || null,
+        p_sender_name: senderName || null
+      });
+
+      if (error) throw error;
+
+      return data;
+    } catch (error) {
+      console.error('Error notifying all students:', error);
+      throw error;
+    }
+  }, []);
+
+  // Send notification to a specific user (admin actors only — the
+  // create_notification RPC enforces this server-side).
   const notifyUser = useCallback(async (
     userId: string,
     title: string,
@@ -291,102 +352,235 @@ export function useNotifications() {
     relatedType?: string
   ) => {
     try {
-      const notification: any = {
-        user_id: userId,
-        title,
-        message,
-        type,
-        related_id: relatedId,
-        related_type: relatedType,
-        is_read: false,
-      };
-      await createNotification(notification);
+      const { error } = await supabase.rpc('create_notification', {
+        p_user_id: userId,
+        p_title: title,
+        p_message: message,
+        p_type: type,
+        p_related_content_type: relatedType || null,
+        p_related_content_id: relatedId || null,
+        p_sender_id: authUser?.id || null,
+      });
+
+      if (error) throw error;
     } catch (error) {
       console.error('Error notifying user:', error);
     }
-  }, [createNotification]);
+  }, [authUser?.id]);
 
-  // Send notification to admins
+  // Send notification to all admins (any authenticated user — recipients
+  // are fixed server-side to the admins table).
   const notifyAdmins = useCallback(async (
     title: string,
     message: string,
-    type: 'admin_submission' | 'content_published' | 'system',
+    type: string,
     relatedId?: string,
-    relatedType?: 'summary' | 'news' | 'appeal'
+    relatedType?: string
   ) => {
     try {
-      // Admin ids come from a SECURITY DEFINER RPC - never read `admins`
-      // directly from the client (avoids RLS infinite recursion).
-      const adminIds = await fetchAdminUserIds();
+      const { error } = await supabase.rpc('notify_admins', {
+        p_title: title,
+        p_message: message,
+        p_type: type,
+        p_related_content_type: relatedType || null,
+        p_related_content_id: relatedId || null,
+        p_sender_id: authUser?.id || null,
+      });
 
-      if (adminIds.length === 0) {
-        console.warn('No admins found to notify');
-        return;
-      }
-
-      // Validate related_id before dispatching
-      const safeRelatedId = (relatedId !== undefined && isValidRelatedId(relatedId))
-        ? relatedId
-        : null;
-
-      const notifications = adminIds.map((adminId: string) => ({
-        user_id: adminId,
-        title,
-        message,
-        type,
-        related_id: safeRelatedId,
-        related_type: relatedType,
-        read: false
-      }));
-
-      const { error: insertError } = await supabase
-        .from('notifications')
-        .insert(notifications);
-
-      if (insertError) throw insertError;
-
-      console.log(`Notifications sent to ${adminIds.length} admins`);
+      if (error) throw error;
     } catch (error) {
       console.error('Error notifying admins:', error);
     }
-  }, []);
+  }, [authUser?.id]);
 
-  // Send notification to all users (temporarily: send to admins only)
+  // Broadcast to all active students (admin function). Previously this
+  // only reached admins as a stopgap; the dedicated RPC now exists.
   const notifyAllUsers = useCallback(async (
     title: string,
     message: string,
-    type: 'content_published' | 'system',
+    type: string,
     relatedId?: string,
-    relatedType?: 'summary' | 'news'
+    relatedType?: string
   ) => {
     try {
-      // Temporarily: send notification to admins only (until we add users table)
-      await notifyAdmins(title, message, type as any, relatedId, relatedType);
-      console.log('Notification sent to admins (all users notification temporarily disabled)');
+      const { error } = await supabase.rpc('notify_all_active_students', {
+        p_title: title,
+        p_message: message,
+        p_type: type,
+        p_priority: 'normal',
+        p_action_url: null,
+        p_sender_name: authUser?.email || null,
+      });
+
+      if (error) throw error;
     } catch (error) {
       console.error('Error notifying all users:', error);
     }
-  }, [notifyAdmins]);
+  }, [authUser?.email]);
 
-  // Fetch notifications on mount only (no realtime subscription)
-  useEffect(() => {
-    // Only fetch when session is established (not null)
-    if (session !== null) {
-      fetchNotifications();
+  // Play notification sound
+  const playNotificationSound = () => {
+    try {
+      const audio = new Audio('/notification-sound.mp3');
+      audio.volume = 0.5;
+      audio.play().catch(() => {
+        // Ignore autoplay errors
+      });
+    } catch {
+      // Ignore errors
     }
-  }, [session]);
+  };
+
+  // Keep refs for values used inside subscription callbacks so they never
+  // cause the effect to re-run (which would tear down and recreate the channel).
+  const preferencesRef = useRef(preferences);
+  preferencesRef.current = preferences;
+  const fetchUnreadCountRef = useRef(fetchUnreadCount);
+  fetchUnreadCountRef.current = fetchUnreadCount;
+  const fetchNotificationsRef = useRef(fetchNotifications);
+  fetchNotificationsRef.current = fetchNotifications;
+
+  // Initial fetch
+  useEffect(() => {
+    fetchNotifications();
+    fetchPreferences();
+  }, [fetchNotifications, fetchPreferences]);
+
+  // Realtime subscription — managed by effect so the lifecycle stays in sync
+  // with the user session.  Exported enableRealtime / disableRealtime callbacks
+  // are kept for backward compatibility but delegate to this effect via a ref flag.
+  const realtimeEnabledRef = useRef(false);
+
+  useEffect(() => {
+    const userId = authUser?.id;
+    if (!userId) return;
+
+    let channel: RealtimeChannel | null = null;
+    let pollingInterval: ReturnType<typeof setInterval> | null = null;
+
+    try {
+      // Unique name per effect run: supabase.channel() REUSES an existing
+      // channel with the same topic, and Date.now() can collide when StrictMode
+      // double-mounts or two hook instances mount in the same millisecond.
+      const channelId = `notifications-${userId}-${crypto.randomUUID()}`;
+
+      channel = supabase
+      .channel(channelId)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${userId}`
+        },
+        (payload) => {
+          const newNotification = payload.new as Notification;
+          setNotifications(prev => [newNotification, ...prev]);
+          setUnreadCount(prev => prev + 1);
+
+          if (preferencesRef.current?.sound_enabled) {
+            playNotificationSound();
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${userId}`
+        },
+        (payload) => {
+          const updated = payload.new as Notification;
+          setNotifications(prev =>
+            prev.map(n => (n.id === updated.id ? updated : n))
+          );
+          if (payload.old && (payload.old as Notification).is_read !== updated.is_read) {
+            fetchUnreadCountRef.current();
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${userId}`
+        },
+        (payload) => {
+          const deleted = payload.old as Notification;
+          setNotifications(prev => prev.filter(n => n.id !== deleted.id));
+          if (!deleted.is_read) {
+            setUnreadCount(prev => Math.max(0, prev - 1));
+          }
+        }
+      )
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          setRealtimeEnabled(true);
+          realtimeEnabledRef.current = true;
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          setRealtimeEnabled(false);
+          realtimeEnabledRef.current = false;
+          pollingInterval = setInterval(() => {
+            fetchNotificationsRef.current();
+          }, 30000);
+        }
+      });
+    } catch (error) {
+      // A realtime failure must never crash the UI — fall back to polling.
+      console.error('Failed to set up notifications realtime subscription:', error);
+      pollingInterval = setInterval(() => {
+        fetchNotificationsRef.current();
+      }, 30000);
+    }
+
+    return () => {
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+      }
+    };
+  }, [authUser?.id]);
+
+  // Backward-compatible helpers — consumers call enableRealtime() in their own
+  // useEffect.  The real work is done by the effect above so these are no-ops.
+  const enableRealtime = useCallback(() => {
+    if (!realtimeEnabledRef.current && authUser) {
+      // The effect above already handles subscription lifecycle;
+      // this triggers a re-run by updating a dummy state if needed.
+    }
+  }, [authUser]);
+
+  const disableRealtime = useCallback(() => {
+    // Cleanup is handled by the effect's return; this is a no-op for compat.
+  }, []);
 
   return {
     notifications,
-    loading,
     unreadCount,
+    loading,
+    preferences,
+    realtimeEnabled,
     fetchNotifications,
+    fetchUnreadCount,
+    fetchPreferences,
+    updatePreferences,
     markAsRead,
     markAllAsRead,
     deleteNotification,
     createNotification,
+    sendBulkNotifications,
+    notifyAllStudents,
+    notifyUser,
     notifyAdmins,
     notifyAllUsers,
-    notifyUser
+    enableRealtime,
+    disableRealtime
   };
 }

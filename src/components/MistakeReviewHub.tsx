@@ -40,14 +40,12 @@ export function MistakeReviewHub() {
 
       const questionIds = mistakesData.map((m) => m.question_id);
       const { data: questionsData, error: questionsError } = await supabase
-        .from("quiz_questions")
-        .select("id, question_text, options, correct_option, explanation")
-        .in("id", questionIds);
+        .rpc("get_mistake_review_questions", { p_question_ids: questionIds });
 
       if (questionsError) throw questionsError;
 
-      const questionMap = new Map(
-        (questionsData || []).map((q) => [q.id, q])
+      const questionMap = new Map<string, any>(
+        ((questionsData || []) as any[]).map((q: any) => [q.id, q])
       );
 
       const merged: MistakeWithQuestion[] = mistakesData.map((m) => {

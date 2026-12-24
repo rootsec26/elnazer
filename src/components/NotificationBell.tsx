@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Bell, X, Check, Trash2, Settings, FileText, Newspaper, HelpCircle, Lock, Gift, BookOpen, AlertTriangle, Trophy, Clock, Sparkles, ExternalLink, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from '@/lib/motion';
-import { useNotifications, Notification } from '../hooks/useNotificationsNew';
+import { useNotifications, Notification } from '../hooks/useNotifications';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface NotificationBellProps {

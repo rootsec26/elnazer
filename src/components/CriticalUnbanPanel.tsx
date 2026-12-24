@@ -170,12 +170,11 @@ export function CriticalUnbanPanel() {
 
       const userIds = profiles.map((p: any) => p.id);
 
-      const { data: authData } = await supabase
-        .from("all_users_view")
-        .select("user_id, email, last_sign_in_at, phone")
-        .in("user_id", userIds);
+      const { data: authRows } = await supabase.rpc("admin_all_users");
+      const idSet = new Set(userIds);
+      const authData = ((authRows || []) as any[]).filter((a: any) => idSet.has(a.user_id));
 
-      const authMap = new Map((authData || []).map((a: any) => [a.user_id, a]));
+      const authMap = new Map<string, any>((authData || []).map((a: any) => [a.user_id, a]));
 
       const merged: StudentProfile[] = profiles.map((p: any) => {
         const auth = authMap.get(p.id);

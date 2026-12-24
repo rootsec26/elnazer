@@ -87,10 +87,7 @@ function QuizPlayPage() {
     try {
       setQuestionsLoading(true);
       const { data, error } = await supabase
-        .from("quiz_questions")
-        .select("id, question_text, options, image_url, points, order_index")
-        .eq("quiz_id", quizId)
-        .order("order_index", { ascending: true });
+        .rpc("get_quiz_questions_editor", { p_quiz_id: quizId });
 
       if (error) throw error;
       setQuestions(data || []);
@@ -166,7 +163,7 @@ function QuizPlayPage() {
       const { data, error } = await supabase
         .from("quiz_questions")
         .insert([payload])
-        .select();
+        .select("id");
 
       if (error) throw error;
 

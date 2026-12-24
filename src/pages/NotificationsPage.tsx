@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Bell, Check, CheckCheck, Trash2, Filter, ArrowLeft, Settings, X, FileText, Newspaper, HelpCircle, Lock, Gift, BookOpen, AlertTriangle, Trophy, Clock, Sparkles, Search } from 'lucide-react';
 import { motion, AnimatePresence } from '@/lib/motion';
-import { useNotifications, Notification } from '../hooks/useNotificationsNew';
+import { useNotifications, Notification } from '../hooks/useNotifications';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface NotificationsPageProps {

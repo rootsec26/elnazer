@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import {
   CheckCircle2,
   Clock3,
   Copy,
   Loader2,
   MessageCircle,
+  RefreshCw,
   ShieldAlert,
   Smartphone,
   User,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import {
@@ -94,6 +97,35 @@ export default function VerificationPage() {
     load();
   }, [load]);
 
+  // Realtime: the moment an admin approves/rejects, refresh status so an
+  // approved student is released into the platform automatically.
+  useEffect(() => {
+    if (!user?.id) return;
+    let channel: RealtimeChannel | null = null;
+    try {
+      channel = supabase
+        .channel(`activation-status-${user.id}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "student_activation_profiles",
+            filter: `user_id=eq.${user.id}`,
+          },
+          () => {
+            load();
+          }
+        )
+        .subscribe();
+    } catch {
+      // Realtime is best-effort — the manual refresh button covers failures.
+    }
+    return () => {
+      if (channel) supabase.removeChannel(channel);
+    };
+  }, [user?.id, load]);
+
   const copy = async (text: string, successMessage: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -147,19 +179,45 @@ export default function VerificationPage() {
 
   const verificationUrl = useMemo(() => `${window.location.origin}/verify-account`, []);
 
+  const studentName = useMemo(() => {
+    const meta = (user?.user_metadata || {}) as Record<string, unknown>;
+    const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+    return (
+      str(meta.full_name) ||
+      str(meta.name) ||
+      [str(meta.first_name), str(meta.last_name)].filter(Boolean).join(" ") ||
+      user?.email?.split("@")[0] ||
+      null
+    );
+  }, [user]);
+
+  const parentPhoneDisplay = useMemo(
+    () => (status?.parent_phone ? formatEgyptianPhoneForDisplay(status.parent_phone) : null),
+    [status?.parent_phone]
+  );
+
   const waUrls = useMemo(() => {
     if (!status?.verification_code) return [];
-    const message = verificationWhatsAppMessage(status.verification_code);
+    const message = verificationWhatsAppMessage(
+      status.verification_code,
+      studentName,
+      parentPhoneDisplay
+    );
     return SUPPORT_CONTACT_LIST.map((contact) => ({
       contact,
       url: buildWhatsAppUrl(contact.phone, message),
     }));
-  }, [status?.verification_code]);
+  }, [status?.verification_code, studentName, parentPhoneDisplay]);
 
   const parentMessage = useMemo(() => {
     if (!status?.verification_code) return "";
-    return parentWhatsAppMessage(status.verification_code, verificationUrl);
-  }, [status?.verification_code, verificationUrl]);
+    return parentWhatsAppMessage(
+      status.verification_code,
+      verificationUrl,
+      studentName,
+      parentPhoneDisplay
+    );
+  }, [status?.verification_code, verificationUrl, studentName, parentPhoneDisplay]);
 
   if (authLoading || loading) {
     return (
@@ -221,7 +279,7 @@ export default function VerificationPage() {
           </div>
         )}
 
-        {isPending && needsSetup && (
+        {((isPending && needsSetup) || isRejected) && (
           <form onSubmit={handleSubmitPhones} className="mt-6 space-y-4">
             <div>
               <label className="mb-1 block text-sm font-bold text-slate-700 dark:text-slate-200">
@@ -319,6 +377,16 @@ export default function VerificationPage() {
                 ? "بعد ما ولي الأمر يبعت الكود من رقمه، هتظهر الحالة ✅ وهنا هتقدر تتابع التفعيل."
                 : "After your parent sends the code from their number, the status will show ✅ and you can follow activation here."}
             </p>
+
+            <button
+              type="button"
+              onClick={load}
+              disabled={loading}
+              className="mx-auto flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-5 py-2.5 text-sm font-bold text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-white/[0.07] disabled:opacity-60"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              {ar ? "إعادة فحص الحالة" : "Re-check status"}
+            </button>
           </div>
         )}
       </div>

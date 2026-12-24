@@ -757,32 +757,19 @@ export default function StudentDashboard() {
     checkAndAwardBadges();
   }, [checkAndAwardBadges]);
 
-  // Fetch certificates from issued_certificates + profiles fallback + localStorage
+  // Fetch certificates from issued_certificates only — client-side
+  // localStorage is never trusted for credential display.
   useEffect(() => {
     if (!user?.id) return;
     (async () => {
       try {
-        const all: any[] = [];
-
-        // Try issued_certificates table
         const { data: issued } = await supabase
           .from("issued_certificates")
           .select("*")
           .eq("student_id", user.id)
           .order("issued_at", { ascending: false });
-        if (issued) all.push(...issued);
 
-        // profiles.certificates does not exist in the live schema — the
-        // normalized issued_certificates table + localStorage are the only
-        // certificate sources now.
-
-        // localStorage fallback
-        try {
-          const local = JSON.parse(localStorage.getItem("honor_certificates_" + user.id) || "[]");
-          all.push(...local);
-        } catch { /* noop */ }
-
-        setCertificates(all);
+        setCertificates(issued ?? []);
       } catch { /* noop */ }
     })();
   }, [user?.id]);

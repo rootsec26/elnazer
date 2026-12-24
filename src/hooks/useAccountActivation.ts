@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { fetchMyActivationStatus } from "../lib/accountActivation";
 import type { MyActivationStatus } from "../lib/accountActivation";
@@ -77,6 +79,33 @@ export function useAccountActivation() {
       window.clearInterval(interval);
     };
   }, [refresh]);
+
+  // Realtime: admin approve/reject releases or re-gates the student instantly
+  // instead of waiting for the next 30s poll.
+  useEffect(() => {
+    if (!user?.id || isAdmin) return;
+    let channel: RealtimeChannel | null = null;
+    try {
+      channel = supabase
+        .channel(`account-activation-${user.id}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "student_activation_profiles",
+            filter: `user_id=eq.${user.id}`,
+          },
+          () => refresh()
+        )
+        .subscribe();
+    } catch {
+      // best-effort — polling above remains the fallback
+    }
+    return () => {
+      if (channel) supabase.removeChannel(channel);
+    };
+  }, [user?.id, isAdmin, refresh]);
 
   return { status, loading, refresh };
 }
