@@ -1,7 +1,7 @@
 export type Lang = "ar" | "en";
 
 const ar = {
-  appName: "الناظر شات",
+  appName: "Vertex",
   appTagline: "مجتمع الناظر — تواصل آمن وموثّق",
 
   loginTitle: "سجّل دخولك للمتابعة",
@@ -172,7 +172,7 @@ const ar = {
 };
 
 const en: typeof ar = {
-  appName: "Al-Nazir Chat",
+  appName: "Vertex",
   appTagline: "Al-Nazir community — secure verified chat",
 
   loginTitle: "Sign in to continue",

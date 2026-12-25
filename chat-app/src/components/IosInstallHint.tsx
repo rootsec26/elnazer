@@ -42,7 +42,7 @@ export default function IosInstallHint() {
       <button className="ios-hint-close" onClick={dismiss} aria-label="Close">
         <X size={16} />
       </button>
-      <div className="ios-hint-title">ثبّت الناظر شات على الآيفون</div>
+      <div className="ios-hint-title">ثبّت Vertex على الآيفون</div>
       <div className="ios-hint-steps">
         <span className="ios-hint-step">
           <Share size={15} /> اضغط زر المشاركة

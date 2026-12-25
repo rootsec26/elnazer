@@ -19,7 +19,7 @@ import { Logo } from "../components/Logo";
 import { HeroBackdrop } from "../components/home/HeroBackdrop";
 
 const CHAT_APK_URL = "/downloads/al-nazir-chat.apk";
-const CHAT_EXE_URL = "/downloads/al-nazir-chat-setup.exe";
+const CHAT_EXE_URL = "/downloads/vertex-setup.exe";
 const CHAT_WEB_URL = "/chat/";
 const APP_VERSION = "1.0.0";
 
@@ -124,7 +124,7 @@ export default function ChatAppDownloadPage() {
               المجتمع والشات انتقلوا لتطبيق مستقل
             </p>
             <h1 className="text-4xl font-black leading-tight text-[#0B1F4B] dark:text-[#F1F5FF] sm:text-5xl">
-              حمّل تطبيق <span className="text-[#2563EB] dark:text-[#60A5FA]">الناظر شات</span>
+              حمّل تطبيق <span className="text-[#2563EB] dark:text-[#60A5FA]">Vertex</span>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-[#94a3b8] dark:text-[#cbd5e1]">
               عشان المنصة تفضل مركّزة على المذاكرة والدروس، فصلنا المجتمع والشات في تطبيق
@@ -163,7 +163,7 @@ export default function ChatAppDownloadPage() {
               </div>
               <a
                 href={CHAT_APK_URL}
-                download="Al-Nazir-Chat.apk"
+                download="Vertex.apk"
                 onClick={() => {
                   setApkStarting(true);
                   window.setTimeout(() => setApkStarting(false), 4000);
@@ -224,7 +224,7 @@ export default function ChatAppDownloadPage() {
                 </li>
                 <li className="flex gap-2 text-xs leading-5 text-[#3D4A6B] dark:text-[#C4CFE4]">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500 text-[10px] font-black text-white">3</span>
-                  <span className="pt-0.5">افتح «الناظر شات» من الشاشة الرئيسية</span>
+                  <span className="pt-0.5">افتح «Vertex» من الشاشة الرئيسية</span>
                 </li>
               </ol>
               <p className="mt-3 text-[11px] leading-5 text-[#94a3b8] dark:text-[#cbd5e1]">
@@ -251,7 +251,7 @@ export default function ChatAppDownloadPage() {
               </div>
               <a
                 href={CHAT_EXE_URL}
-                download="Al-Nazir-Chat-Setup.exe"
+                download="Vertex-Setup.exe"
                 onClick={() => {
                   setExeStarting(true);
                   window.setTimeout(() => setExeStarting(false), 4000);
@@ -318,7 +318,7 @@ export default function ChatAppDownloadPage() {
                 className="inline-flex items-center gap-2 rounded-full bg-gradient-to-l from-[#2563EB] to-[#1D4ED8] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(37,99,235,0.4)]"
               >
                 <Smartphone className="h-4 w-4" />
-                حمّل الناظر شات
+                حمّل Vertex
               </Link>
               <Link
                 to="/"

@@ -76,7 +76,7 @@ function ensureWindow() {
     ...bounds,
     minWidth: 400,
     minHeight: 560,
-    title: "الناظر شات | Al-Nazir Chat",
+    title: "Vertex",
     backgroundColor: "#0B1F4B",
     show: false,
     autoHideMenuBar: true,

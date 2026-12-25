@@ -1,4 +1,4 @@
-// Al-Nazir Chat service worker — notification foundation.
+// Vertex service worker — notification foundation.
 //
 // Phase 1 scope: receive Web Push payloads (when the backend starts sending
 // them) and route notification clicks back into the right conversation.
@@ -15,13 +15,13 @@ function noticeData(event) {
   try {
     return event.data ? event.data.json() : {};
   } catch {
-    return { title: "الناظر شات", body: event.data ? event.data.text() : "" };
+    return { title: "Vertex", body: event.data ? event.data.text() : "" };
   }
 }
 
 self.addEventListener("push", (event) => {
   const data = noticeData(event);
-  const title = data.title || "الناظر شات";
+  const title = data.title || "Vertex";
   const options = {
     body: data.body || "",
     icon: data.icon || ICON,

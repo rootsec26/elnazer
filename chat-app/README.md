@@ -1,4 +1,4 @@
-# الناظر شات — Al-Nazir Chat (standalone chat app)
+# Vertex — standalone chat app
 
 A mobile-first chat app that reuses the platform's chat stack **unchanged**:
 

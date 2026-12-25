@@ -249,7 +249,7 @@ export const en: Record<TranslationKey, string> = {
     "username.tooDifferent": "The new username is too different from your current one — keep it recognizably similar so people know it's you",
     "username.reserved": "This username is reserved and can't be used",
     // ── Community ──
-    "nav.community": "Al-Nazir Chat",
+    "nav.community": "Vertex",
     "community.homeTitle": "Platform Group",
     "community.homeDesc": "Join the official group for all batches — study discussions, questions, and real-time chat with classmates.",
     "community.yourHandle": "Your handle",

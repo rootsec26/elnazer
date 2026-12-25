@@ -1,8 +1,8 @@
 {
-  "name": "al-nazir-chat",
+  "name": "vertex-chat",
   "private": true,
   "version": "1.0.0",
-  "description": "Al-Nazir Chat — standalone community chat app (TWA) sharing the main Supabase backend",
+  "description": "Vertex — standalone community chat app (TWA) sharing the main Supabase backend",
   "type": "module",
   "scripts": {
     "dev": "vite --config ../chat-app/vite.config.ts",

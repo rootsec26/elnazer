@@ -1,7 +1,7 @@
 {
-  "name": "al-nazir-chat-desktop",
+  "name": "vertex-desktop",
   "version": "1.0.0",
-  "description": "Al-Nazir Chat Windows desktop app",
+  "description": "Vertex Windows desktop app",
   "private": true,
   "main": "main.cjs",
   "scripts": {
@@ -15,7 +15,7 @@
   },
   "build": {
     "appId": "com.alnazir.chat.desktop",
-    "productName": "Al-Nazir Chat",
+    "productName": "Vertex",
     "directories": {
       "output": "release"
     },
@@ -36,7 +36,7 @@
         }
       ],
       "icon": "assets/icon.png",
-      "artifactName": "al-nazir-chat-setup.exe",
+      "artifactName": "vertex-setup.exe",
       "requestedExecutionLevel": "asInvoker"
     },
     "nsis": {
@@ -45,7 +45,7 @@
       "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Al-Nazir Chat"
+      "shortcutName": "Vertex"
     }
   },
   "author": "Al-Nazir"

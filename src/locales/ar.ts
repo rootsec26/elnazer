@@ -249,7 +249,7 @@ export const ar: Record<TranslationKey, string> = {
     "username.tooDifferent": "الاسم الجديد مختلف أوي عن اسمك الحالي — لازم يفضل قريب منه عشان الناس تعرف إنك إنت",
     "username.reserved": "الاسم ده محجوز ومش ممكن يتستخدم",
     // ── Community ──
-    "nav.community": "الناظر شات",
+    "nav.community": "Vertex",
     "community.homeTitle": "جروب المنصة",
     "community.homeDesc": "انضم للجروب الرسمي لكل الدفعات — نقاشات دراسية وأسئلة وشات مع زمايلك في الوقت الفعلي.",
     "community.yourHandle": "الـ @ بتاعك",
