@@ -138,10 +138,26 @@ function parseDeepLink(raw) {
 }
 
 async function exchangeCode(code) {
+  // The reCAPTCHA proof (captcha_ok cookie) lives in THIS session partition —
+  // the system browser that ran the OAuth callback can't see it. Forward it so
+  // /api/auth/desktop/exchange can enforce the captcha gate for fresh sign-ups.
+  let captchaCookie = "";
+  try {
+    const cookies = await session
+      .fromPartition(SESSION_PARTITION)
+      .cookies.get({ url: siteOrigin });
+    const captcha = cookies.find((c) => c.name === "captcha_ok");
+    if (captcha?.value) captchaCookie = captcha.value;
+  } catch {}
+
   const response = await fetch(`${siteOrigin}/api/auth/desktop/exchange`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code, code_verifier: authVerifier }),
+    body: JSON.stringify({
+      code,
+      code_verifier: authVerifier,
+      captcha_cookie: captchaCookie,
+    }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data?.ok || !data?.session) {
@@ -253,7 +269,9 @@ async function handleDeepLink(raw) {
     const message =
       error?.status === 401
         ? "انتهت صلاحية رابط الدخول أو تم استخدامه من قبل. ارجع للتطبيق وجرّب تسجيل الدخول مرة أخرى."
-        : "تعذر إكمال تسجيل الدخول. تأكد من اتصالك بالإنترنت ثم أعد المحاولة من التطبيق.";
+        : error?.message === "captcha_required"
+          ? "مطلوب إكمال التحقق الأمني (Captcha) قبل إنشاء الحساب. ارجع لصفحة إنشاء حساب في التطبيق وحل التحقق ثم حاول مرة أخرى."
+          : "تعذر إكمال تسجيل الدخول. تأكد من اتصالك بالإنترنت ثم أعد المحاولة من التطبيق.";
     pendingExchange = { error: message };
     win.webContents.executeJavaScript(
       `document.getElementById('al-nazir-auth-status')?.remove(); document.body && document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(11,31,75,.72);color:#fff;font:800 18px Tahoma,Arial;padding:24px;text-align:center">${message}</div>')`,

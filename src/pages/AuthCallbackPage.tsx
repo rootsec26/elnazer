@@ -246,6 +246,10 @@ export default function AuthCallbackPage() {
       const mode = resolveAuthMode();
       let postSignupVerification = false;
       const freshAuthUser = isFreshAuthUser(session.user);
+      // Read once up-front: for the Windows desktop handoff the captcha_ok
+      // cookie lives in the app's session, not this browser — the captcha
+      // gate is enforced server-side at /api/auth/desktop/exchange instead.
+      const desktopPending = readDesktopAuthPending();
 
       // A just-created auth user is ALWAYS a new account, no matter which page
       // started the OAuth round-trip — the auth_mode flag can be lost across
@@ -314,31 +318,36 @@ export default function AuthCallbackPage() {
       // failure the endpoint also best-effort deletes the orphaned auth user,
       // then we sign out and send them back to /signup.
       if (freshAuthUser && !preExistingAccount) {
-        let captchaOk = false;
-        try {
-          const res = await fetch("/api/captcha/check", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${session.access_token}`,
-            },
-            body: JSON.stringify({ userId: session.user.id }),
-          });
-          const data = await res.json().catch(() => ({}));
-          captchaOk = res.ok && data?.ok === true;
-        } catch {
-          captchaOk = false;
-        }
-
-        if (!captchaOk) {
+        // Desktop handoff skips the cookie-based check here — the app forwards
+        // its own captcha_ok cookie to /api/auth/desktop/exchange, which
+        // validates it server-side before installing the session.
+        if (!desktopPending) {
+          let captchaOk = false;
           try {
-            await supabase.auth.signOut();
+            const res = await fetch("/api/captcha/check", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${session.access_token}`,
+              },
+              body: JSON.stringify({ userId: session.user.id }),
+            });
+            const data = await res.json().catch(() => ({}));
+            captchaOk = res.ok && data?.ok === true;
           } catch {
-            // Best-effort revoke
+            captchaOk = false;
           }
-          clearAuthMode();
-          window.location.replace("/signup?error=captcha");
-          return;
+
+          if (!captchaOk) {
+            try {
+              await supabase.auth.signOut();
+            } catch {
+              // Best-effort revoke
+            }
+            clearAuthMode();
+            window.location.replace("/signup?error=captcha");
+            return;
+          }
         }
 
         try {
@@ -402,7 +411,6 @@ export default function AuthCallbackPage() {
 
       // Windows desktop handoff: if /auth/desktop stashed a pending PKCE
       // challenge, hand the verified session to the app instead of going home.
-      const desktopPending = readDesktopAuthPending();
       clearAuthMode();
       if (desktopPending) {
         await completeDesktopSignIn(session, desktopPending);
