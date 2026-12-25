@@ -269,7 +269,8 @@ export function CommunityAdminTab() {
       setMessages(msgs);
       setReports(reps);
       setError(false);
-    } catch {
+    } catch (err) {
+      console.error("[CommunityAdminTab] failed to load community data:", err);
       setError(true);
     } finally {
       setLoading(false);
