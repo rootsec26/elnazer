@@ -53,6 +53,12 @@ const KNOWN_ERROR_CODES = new Set([
   'already_reviewed',
   'already_reported',
   'invalid_request',
+  'forum_use_threads',
+  'bio_too_long',
+  'bio_links_not_allowed',
+  'bio_phone_not_allowed',
+  'invalid_preset',
+  'invalid_chip',
 ]);
 
 class CommunityHandlerError extends Error {
@@ -195,6 +201,7 @@ async function handleSend(ctx: CommunityHandlerContext, body: Row): Promise<Comm
   const mimeType = nullableString(body.p_mime_type);
   const fileSize = nullableInt(body.p_file_size);
   const replyToId = body.p_reply_to_id == null ? null : body.p_reply_to_id;
+  const threadId = body.p_thread_id == null ? null : body.p_thread_id;
   const mentionUsernames = Array.isArray(body.p_mention_usernames)
     ? body.p_mention_usernames
         .filter((x): x is string => typeof x === 'string')
@@ -208,7 +215,8 @@ async function handleSend(ctx: CommunityHandlerContext, body: Row): Promise<Comm
     fileName === undefined ||
     mimeType === undefined ||
     fileSize === undefined ||
-    (replyToId !== null && !isUuid(replyToId))
+    (replyToId !== null && !isUuid(replyToId)) ||
+    (threadId !== null && !isUuid(threadId))
   ) {
     return fail('invalid_request');
   }
@@ -249,6 +257,7 @@ async function handleSend(ctx: CommunityHandlerContext, body: Row): Promise<Comm
       p_reply_to_content: replyToContent,
       p_mention_usernames: mentionUsernames,
       p_mention_all: mentionAll,
+      p_thread_id: threadId,
     }),
   );
   if (!data || data.success === false || typeof data.error === 'string') {
@@ -307,6 +316,84 @@ async function handleAdminReports(ctx: CommunityHandlerContext, body: Row): Prom
   return data;
 }
 
+// Forum (Q&A) actions — thread titles are encrypted like message content.
+async function handleThreads(ctx: CommunityHandlerContext, body: Row): Promise<CommunityHandlerResult> {
+  const groupId = body.p_group_id;
+  if (!isUuid(groupId)) return fail('invalid_request');
+
+  const data = asRow(
+    await callRpc(ctx, 'community_list_threads', {
+      p_group_id: groupId,
+      p_limit: clampInt(body.p_limit, 50, 1, 100),
+      p_before: typeof body.p_before === 'string' && body.p_before ? body.p_before : null,
+    }),
+  );
+  if (!data || data.success === false) return fail(safeCode(data?.error));
+
+  const threads = Array.isArray(data.threads) ? data.threads : [];
+  data.threads = await Promise.all(
+    threads.map(async (row) => {
+      const thread = asRow(row) ?? {};
+      return { ...thread, title: await reveal(ctx, thread.title, groupId) };
+    }),
+  );
+  return data;
+}
+
+async function handleThreadCreate(ctx: CommunityHandlerContext, body: Row): Promise<CommunityHandlerResult> {
+  const groupId = body.p_group_id;
+  if (!isUuid(groupId)) return fail('invalid_request');
+  const rawTitle = typeof body.p_title === 'string' ? body.p_title.trim() : '';
+  if (rawTitle.length < 3 || rawTitle.length > 140) return fail('invalid_message');
+
+  const sealed = await ctx.cipher.encrypt(rawTitle, chatContentContext(groupId));
+  const data = asRow(
+    await callRpc(ctx, 'community_create_thread', { p_group_id: groupId, p_title: sealed }),
+  );
+  if (!data || data.success === false) return fail(safeCode(data?.error));
+
+  const thread = asRow(data.thread);
+  if (thread) thread.title = rawTitle;
+  return data;
+}
+
+async function handleThreadMessages(ctx: CommunityHandlerContext, body: Row): Promise<CommunityHandlerResult> {
+  const threadId = body.p_thread_id;
+  if (!isUuid(threadId)) return fail('invalid_request');
+  const before = typeof body.p_before === 'string' && body.p_before ? body.p_before : null;
+  if (before !== null && Number.isNaN(Date.parse(before))) return fail('invalid_request');
+
+  // Resolve the thread's group for the decryption context (member-gated RPC).
+  const threadData = asRow(await callRpc(ctx, 'community_get_thread', { p_thread_id: threadId }));
+  const groupId = asRow(threadData?.thread)?.group_id;
+  if (typeof groupId !== 'string') {
+    const code = safeCode(asRow(threadData)?.error);
+    return fail(code === 'unknown' ? 'not_found' : code);
+  }
+
+  const rows = await callRpc(ctx, 'community_get_thread_messages', {
+    p_thread_id: threadId,
+    p_limit: clampInt(body.p_limit, 80, 1, 200),
+    p_before: before,
+  });
+  const messages = await decryptMessageRows(ctx, rows);
+  messages.reverse();
+  return ok({ messages });
+}
+
+async function handleThreadSolve(ctx: CommunityHandlerContext, body: Row): Promise<CommunityHandlerResult> {
+  const threadId = body.p_thread_id;
+  if (!isUuid(threadId)) return fail('invalid_request');
+  const data = asRow(
+    await callRpc(ctx, 'community_solve_thread', {
+      p_thread_id: threadId,
+      p_solved: body.p_solved !== false,
+    }),
+  );
+  if (!data || data.success === false) return fail(safeCode(data?.error));
+  return data;
+}
+
 export async function handleCommunityAction(
   ctx: CommunityHandlerContext,
   action: string,
@@ -326,6 +413,14 @@ export async function handleCommunityAction(
         return await handleAdminList(ctx, body);
       case 'admin-reports':
         return await handleAdminReports(ctx, body);
+      case 'threads':
+        return await handleThreads(ctx, body);
+      case 'thread-create':
+        return await handleThreadCreate(ctx, body);
+      case 'thread-messages':
+        return await handleThreadMessages(ctx, body);
+      case 'thread-solve':
+        return await handleThreadSolve(ctx, body);
       default:
         return fail('invalid_request');
     }

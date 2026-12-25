@@ -311,6 +311,8 @@ export interface SendCommunityMessageInput {
   // restricted to platform admins server-side.
   mentionUsernames?: string[];
   mentionAll?: boolean;
+  // Forum replies: set to post inside a Q&A thread instead of the group feed.
+  threadId?: string | null;
 }
 
 export async function sendCommunityMessage(input: SendCommunityMessageInput): Promise<CommunityMessage> {
@@ -337,6 +339,7 @@ export async function sendCommunityMessage(input: SendCommunityMessageInput): Pr
     p_reply_to_id: input.replyToId ?? null,
     p_mention_usernames: input.mentionUsernames ?? null,
     p_mention_all: input.mentionAll ?? false,
+    p_thread_id: input.threadId ?? null,
   });
   const message = data.message;
   if (!message?.id) throw new CommunityApiError("unknown", "Message was not created");
@@ -613,4 +616,78 @@ export async function toggleCommunityReaction(
   if (error) throw error;
   if (!data?.success) throw new CommunityApiError(toCommunityErrorCode(data?.error), String(data?.error ?? "unknown"));
   return { reacted: !!data.reacted, reactions: (data.reactions as CommunityReactionSummary[]) ?? [] };
+}
+
+// ------------------------------------------------------------
+// Forum (Q&A threads) — community kind='forum'
+// ------------------------------------------------------------
+
+export interface CommunityThread {
+  id: string;
+  group_id: string;
+  author_id: string;
+  title: string;
+  is_solved: boolean;
+  solved_by: string | null;
+  solved_at: string | null;
+  created_at: string;
+  updated_at: string;
+  author_name: string | null;
+  author_username: string | null;
+  reply_count: number;
+  last_reply_at: string | null;
+}
+
+export async function listCommunityThreads(
+  groupId: string,
+  limit = 50,
+  before?: string | null
+): Promise<CommunityThread[]> {
+  const data = await invokeCommunityGateway<{ threads?: CommunityThread[] }>({
+    action: "threads",
+    p_group_id: groupId,
+    p_limit: limit,
+    p_before: before ?? null,
+  });
+  return data.threads ?? [];
+}
+
+export async function createCommunityThread(groupId: string, title: string): Promise<CommunityThread> {
+  const trimmed = title.trim();
+  if (trimmed.length < 3 || trimmed.length > 140) {
+    throw new CommunityApiError("invalid_message");
+  }
+  const data = await invokeCommunityGateway<{ thread?: CommunityThread }>({
+    action: "thread-create",
+    p_group_id: groupId,
+    p_title: trimmed,
+  });
+  if (!data.thread?.id) throw new CommunityApiError("unknown", "Thread was not created");
+  return data.thread;
+}
+
+export async function getCommunityThreadMessages(
+  threadId: string,
+  limit = 80,
+  before?: string | null
+): Promise<CommunityMessage[]> {
+  const data = await invokeCommunityGateway<{ messages?: CommunityMessage[] }>({
+    action: "thread-messages",
+    p_thread_id: threadId,
+    p_limit: limit,
+    p_before: before ?? null,
+  });
+  return data.messages ?? [];
+}
+
+export async function solveCommunityThread(
+  threadId: string,
+  solved = true
+): Promise<CommunityThread | null> {
+  const data = await invokeCommunityGateway<{ thread?: CommunityThread }>({
+    action: "thread-solve",
+    p_thread_id: threadId,
+    p_solved: solved,
+  });
+  return data.thread ?? null;
 }

@@ -81,4 +81,24 @@ export type {
   MyActivationStatus,
 } from "../../src/lib/accountActivation";
 
+export {
+  createCommunityThread,
+  getCommunityThreadMessages,
+  listCommunityThreads,
+  solveCommunityThread,
+} from "../../src/lib/communityApi";
+export type { CommunityThread } from "../../src/lib/communityApi";
+
+export {
+  AVATAR_PRESETS,
+  STATUS_CHIPS,
+  getChatProfileCard,
+  updateMyChatProfile,
+} from "../../src/lib/chatIdentity";
+export type {
+  AvatarPreset,
+  ChatProfileCard,
+  StatusChip,
+} from "../../src/lib/chatIdentity";
+
 export { useAcademicSystems } from "../../src/hooks/useAcademicSystems";

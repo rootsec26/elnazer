@@ -12,6 +12,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  User as UserIcon,
   Users,
   X,
 } from "lucide-react";
@@ -33,6 +34,7 @@ import {
 import type { DmPeer } from "./DmChat";
 import NotificationPrompt from "../components/NotificationPrompt";
 import NotificationSettingsSheet from "../components/NotificationSettingsSheet";
+import ProfileSheet from "../components/ProfileSheet";
 
 function VerifiedBadge({ className = "h-4 w-4" }: { className?: string }) {
   return <BadgeCheck className={`${className} shrink-0`} style={{ color: "#7dd3fc" }} aria-label="verified" />;
@@ -62,6 +64,7 @@ export default function ChatsHome({
   const [error, setError] = useState(false);
   const [newChatOpen, setNewChatOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -112,6 +115,27 @@ export default function ChatsHome({
     return [...entries].sort((a, b) => rank(a.status) - rank(b.status));
   }, [entries]);
 
+  // Sections: official channels -> batch -> forum -> staff (server already
+  // orders similarly, but we bucket explicitly for the section headers).
+  const groupSections = useMemo(() => {
+    const bucket = (k?: string) =>
+      k === "announcements" || k === "platform" ? "official"
+      : k === "batch" ? "batch"
+      : k === "forum" ? "forum"
+      : "staff";
+    const map: Record<string, CommunityGroupEntry[]> = { official: [], batch: [], forum: [], staff: [] };
+    for (const e of sortedEntries) map[bucket(e.group.kind)].push(e);
+    return (["official", "batch", "forum", "staff"] as const)
+      .map((key) => ({ key, items: map[key] }))
+      .filter((s) => s.items.length > 0);
+  }, [sortedEntries]);
+
+  const sectionTitle = (key: string) =>
+    key === "official" ? t("sectionOfficial")
+    : key === "batch" ? t("sectionBatch")
+    : key === "forum" ? t("sectionForum")
+    : t("sectionStaff");
+
   const chatDms = useMemo(() => dms.filter((c) => c.status === "active" || c.status === "approved_waiting_code"), [dms]);
   const pendingDms = useMemo(() => dms.filter((c) => !c.i_am_requester && c.status === "pending"), [dms]);
   const totalUnread = useMemo(() => dms.reduce((n, c) => n + (c.unread_count || 0), 0), [dms]);
@@ -133,6 +157,9 @@ export default function ChatsHome({
           </div>
         </div>
         {totalUnread > 0 && <span className="unread-dot">{totalUnread > 99 ? "99+" : totalUnread}</span>}
+        <button className="icon-btn" onClick={() => setProfileOpen(true)} title={t("myProfile")}>
+          <UserIcon size={19} />
+        </button>
         <button className="icon-btn" onClick={() => setSettingsOpen(true)} title={t("notifSettings")}>
           <Settings size={19} />
         </button>
@@ -222,14 +249,16 @@ export default function ChatsHome({
               </button>
             ))}
 
-            {/* Groups */}
-            <div className="section-title" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <Users size={13} /> {t("sectionGroups")}
-            </div>
+            {/* Groups — sectioned: official / batch / forum / staff */}
             {sortedEntries.length === 0 && (
               <div className="empty-state">{t("noGroups")}</div>
             )}
-            {sortedEntries.map((e) => (
+            {groupSections.map((section) => (
+              <div key={section.key}>
+                <div className="section-title" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <Users size={13} /> {sectionTitle(section.key)}
+                </div>
+                {section.items.map((e) => (
               <button
                 key={e.group.id}
                 className="row-item"
@@ -265,6 +294,8 @@ export default function ChatsHome({
                 {statusBadge(e.status, t)}
                 <ChevronLeft size={16} className="muted" />
               </button>
+                ))}
+              </div>
             ))}
           </>
         )}
@@ -286,6 +317,7 @@ export default function ChatsHome({
         entries={entries ?? []}
         groupName={entryName}
       />
+      <ProfileSheet open={profileOpen} onClose={() => setProfileOpen(false)} />
     </div>
   );
 }

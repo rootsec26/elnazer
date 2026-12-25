@@ -65,6 +65,7 @@ import {
 } from "../shared";
 import type { DmPeer } from "./DmChat";
 import { Avatar } from "./ChatsHome";
+import ProfileCardModal from "../components/ProfileCard";
 
 const REACTION_EMOJIS = ["👍", "❤️", "✅", "💡"];
 const EMOJIS = ["😀", "😂", "😍", "🔥", "👍", "🙏", "💪", "📚", "✍️", "🎯", "❤️", "😅", "🤔", "👏", "🎉"];
@@ -120,6 +121,7 @@ export default function GroupChat({ entry, user, onBack, onOpenDm }: Props) {
   const [reportBusy, setReportBusy] = useState(false);
   const [reportSent, setReportSent] = useState(false);
   const [flashId, setFlashId] = useState<string | null>(null);
+  const [profileUser, setProfileUser] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -805,13 +807,17 @@ export default function GroupChat({ entry, user, onBack, onOpenDm }: Props) {
                   <div className={`msg ${isOwn ? "own" : "other"} ${flashId === m.id ? "flash" : ""}`} data-msg={m.id}>
                     <div className="bubble-wrap">
                       {!isOwn && (
-                        <div className="sender-line">
+                        <button
+                          className="sender-line"
+                          style={{ background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "start", width: "100%" }}
+                          onClick={() => setProfileUser(m.sender_id)}
+                        >
                           <span className={`sender-name ${m.sender_is_admin ? "admin" : ""}`}>
                             {m.sender_display_name || (m.sender_username ? `@${m.sender_username}` : ar ? "طالب" : "Student")}
                           </span>
                           {m.sender_is_admin && <BadgeCheck size={12} style={{ color: "#fcd34d" }} />}
                           {m.sender_is_moderator && <span className="mini-badge badge-green">{t("studentMod")}</span>}
-                        </div>
+                        </button>
                       )}
                       {isOwn && m.is_pinned && (
                         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 2 }}>
@@ -1068,6 +1074,8 @@ export default function GroupChat({ entry, user, onBack, onOpenDm }: Props) {
           onClose={() => setSheet({ kind: "none" })}
         />
       )}
+
+      <ProfileCardModal userId={profileUser} onClose={() => setProfileUser(null)} />
     </div>
   );
 }

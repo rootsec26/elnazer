@@ -5,6 +5,7 @@ import LoginScreen from "./screens/LoginScreen";
 import ActivationScreen from "./screens/ActivationScreen";
 import ChatsHome from "./screens/ChatsHome";
 import GroupChat from "./screens/GroupChat";
+import ForumChat from "./screens/ForumChat";
 import DmChat, { type DmPeer } from "./screens/DmChat";
 import IosInstallHint from "./components/IosInstallHint";
 import NotificationCenter, { type ActiveChatRef } from "./notifications/NotificationCenter";
@@ -122,7 +123,10 @@ function Shell() {
       <NotificationCenter user={user} activeChat={activeChat} />
       <div className="app-shell">
         {route.name === "home" && <ChatsHome user={user} onNavigate={setRoute} />}
-        {route.name === "group" && (
+        {route.name === "group" && route.entry.group.kind === "forum" && (
+          <ForumChat entry={route.entry} user={user} onBack={() => setRoute({ name: "home" })} />
+        )}
+        {route.name === "group" && route.entry.group.kind !== "forum" && (
           <GroupChat entry={route.entry} user={user} onBack={() => setRoute({ name: "home" })} />
         )}
         {route.name === "dm" && (
