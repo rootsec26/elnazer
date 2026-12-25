@@ -111,11 +111,11 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
     setSelectedSystem(systemId);
     setSelectedGrade(null);
     if (isDynamicSystemId(systemId)) {
-      // Dynamic stages have a single implicit grade — skip the grade step.
+      // Dynamic stages have a single implicit grade — preselect it, then
+      // advance to the grade step which renders a single confirm card.
       setSelectedGrade("1");
-    } else {
-      setStep("grade");
     }
+    setStep("grade");
   };
 
   const handleGradeSelect = (gradeId: GradeId) => {
@@ -144,13 +144,20 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
         ? getContentLevel(selectedSystem, selectedGrade)
         : (academicLevelMap[selectedGrade] || "1st Secondary");
 
-      const { error: metadataError } = await supabase.auth.updateUser({
+      // Timeout guard: a hung request must surface an error, not freeze the UI.
+      const withTimeout = <T,>(p: PromiseLike<T>, ms = 20000): Promise<T> =>
+        Promise.race([
+          Promise.resolve(p),
+          new Promise<T>((_, rej) => window.setTimeout(() => rej(new Error("timeout")), ms)),
+        ]);
+
+      const { error: metadataError } = await withTimeout(supabase.auth.updateUser({
         data: { academic_level: academicLevel, academic_system: selectedSystem },
-      });
+      }));
 
       if (metadataError) throw metadataError;
 
-      const { error: profileError } = await supabase.from("profiles").upsert(
+      const { error: profileError } = await withTimeout(supabase.from("profiles").upsert(
         {
           id: user.id,
           academic_level: academicLevel,
@@ -158,7 +165,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
           full_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0],
         },
         { onConflict: "id" }
-      );
+      ));
 
       if (profileError) throw profileError;
 
@@ -174,7 +181,12 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
 
   if (!isOpen) return null;
 
-  const gradesForSystem = selectedSystem ? (GRADE_OPTIONS[selectedSystem as keyof typeof GRADE_OPTIONS] ?? []) : [];
+  // Dynamic stages: single synthetic grade card (the stage itself).
+  const gradesForSystem = selectedSystem
+    ? isDynamicSystemId(selectedSystem)
+      ? [{ id: "1" as GradeId, icon: BookOpen, color: "", border: "", iconColor: "", iconBg: "" }]
+      : (GRADE_OPTIONS[selectedSystem as keyof typeof GRADE_OPTIONS] ?? [])
+    : [];
 
   // Student-facing: only active dynamic stages, styled like the core options.
   const dynamicSystemOptions = dynamicSystems
@@ -325,7 +337,9 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                           </div>
                           <div className="flex-1 text-right">
                             <p className={`font-bold text-sm ${isSelected ? "text-slate-900 dark:text-foreground" : "text-slate-600 dark:text-muted-foreground"}`}>
-                              {GRADE_LABELS[grade.id][language]}
+                              {isDynamicSystemId(selectedSystem ?? "")
+                                ? labelFor(selectedSystem as SystemId)[language]
+                                : GRADE_LABELS[grade.id][language]}
                             </p>
                           </div>
                           <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${

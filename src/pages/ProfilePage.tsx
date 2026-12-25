@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { User, Mail, Edit3, Save, X, RefreshCw, Calendar, Clock, Award, Settings, Bell, ArrowLeft, Crown, Star, Zap, AtSign, KeyRound, Copy, Check } from "lucide-react";
+import { User, Mail, Edit3, Save, X, RefreshCw, Calendar, Clock, Award, Settings, Bell, ArrowLeft, Crown, Star, Zap, AtSign, KeyRound, Copy, Check, GraduationCap } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { getDateLocale } from "../lib/formatDate";
@@ -7,6 +7,9 @@ import { NotificationSettings } from "../components/NotificationManager";
 import { AdminProfileImage } from "../components/AdminProfileImage";
 import { checkUsernameAvailability } from "../lib/usernameApi";
 import { getMyDmCode } from "../lib/dmApi";
+import { supabase } from "../lib/supabase";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
+import { getContentLevelDisplay } from "../constants/systems";
 import {
   isUsernameInputValid,
   isValidUsernameFormat,
@@ -20,8 +23,13 @@ interface ProfilePageProps {
 }
 
 function ProfilePage({ onNavigate }: ProfilePageProps) {
-  const { user, displayName, isAdmin, isAdminLoading, adminRole, username, updateDisplayName, updateUsername, refreshAdminStatus } = useAuth();
+  const { user, displayName, isAdmin, isAdminLoading, adminRole, username, academicLevelVerified, updateDisplayName, updateUsername, refreshAdminStatus } = useAuth();
   const { language, t } = useLanguage();
+  const { levelOptions } = useAcademicSystems();
+  const [gradeModalOpen, setGradeModalOpen] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState("");
+  const [gradeSaving, setGradeSaving] = useState(false);
+  const [gradeFeedback, setGradeFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [newDisplayName, setNewDisplayName] = useState(displayName || "");
   const [isSaving, setIsSaving] = useState(false);
@@ -131,6 +139,42 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
       }
     } finally {
       setUsernameSaving(false);
+    }
+  };
+
+  const handleSaveGrade = async () => {
+    if (!selectedLevel || gradeSaving) return;
+    setGradeSaving(true);
+    setGradeFeedback(null);
+    try {
+      const { data, error } = await supabase.rpc("change_my_academic_level", {
+        p_level: selectedLevel,
+      });
+      if (error) throw error;
+      const obj = data as { success?: boolean; error?: string; days_remaining?: number } | null;
+      if (obj && obj.success === false) {
+        if (obj.error === "grade_cooldown") {
+          const days = obj.days_remaining ?? 30;
+          setGradeFeedback({
+            type: "error",
+            message: language === "ar"
+              ? `تقدر تغيّر الصف الدراسي مرة أخرى بعد ${days} يوم`
+              : `You can change your grade again in ${days} day(s)`,
+          });
+        } else {
+          setGradeFeedback({ type: "error", message: language === "ar" ? "تعذر تغيير الصف" : "Failed to change grade" });
+        }
+        return;
+      }
+      setGradeModalOpen(false);
+      setGradeFeedback({
+        type: "success",
+        message: language === "ar" ? "تم تغيير الصف الدراسي بنجاح" : "Grade updated successfully",
+      });
+    } catch {
+      setGradeFeedback({ type: "error", message: language === "ar" ? "حصل خطأ — حاول مرة أخرى" : "Something went wrong — try again" });
+    } finally {
+      setGradeSaving(false);
     }
   };
 
@@ -430,6 +474,41 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
           )}
         </div>
 
+        {/* Academic Grade Card — current level + rate-limited change */}
+        <div className="p-5 rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none transition-all duration-300">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <GraduationCap className="w-5 h-5" />
+            </div>
+            <div className="flex-1">
+              <span className="text-xs font-semibold text-slate-400 dark:text-muted-foreground tracking-wider">
+                {language === "ar" ? "الصف الدراسي" : "Academic Grade"}
+              </span>
+              <p className="text-base font-bold text-slate-800 dark:text-foreground">
+                {academicLevelVerified
+                  ? getContentLevelDisplay(academicLevelVerified, language)
+                  : t("profile.notSet")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedLevel(academicLevelVerified ?? "");
+                setGradeFeedback(null);
+                setGradeModalOpen(true);
+              }}
+              className="px-4 py-2 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-semibold rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-all text-sm"
+            >
+              {language === "ar" ? "تغيير الصف الدراسي" : "Change grade"}
+            </button>
+          </div>
+          {gradeFeedback && (
+            <p className={`text-xs font-semibold ${gradeFeedback.type === "success" ? "text-emerald-600" : "text-red-500"}`}>
+              {gradeFeedback.message}
+            </p>
+          )}
+        </div>
+
         {/* Private Chat Code Card — secret DM verification code (own only) */}
         {dmCode && (
           <div className="p-5 rounded-2xl bg-card border border-sky-100 dark:border-sky-500/20 shadow-sm dark:shadow-none">
@@ -564,6 +643,53 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
           {t("profile.editProfile")}
         </button>
       </div>
+
+      {/* Grade change modal */}
+      {gradeModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" onClick={() => !gradeSaving && setGradeModalOpen(false)}>
+          <div className="w-full max-w-sm rounded-3xl bg-card border border-slate-100 dark:border-border p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-bold text-slate-800 dark:text-foreground mb-1">
+              {language === "ar" ? "تغيير الصف الدراسي" : "Change academic grade"}
+            </h3>
+            <p className="text-xs text-muted-foreground mb-4">
+              {language === "ar"
+                ? "هل أنت متأكد من تغيير صفك؟ لن تتمكن من تغييره مرة أخرى إلا بعد 30 يوماً."
+                : "Are you sure? You won't be able to change it again for 30 days."}
+            </p>
+            <select
+              value={selectedLevel}
+              onChange={(e) => setSelectedLevel(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 mb-4"
+            >
+              <option value="">{language === "ar" ? "— اختار الصف —" : "— Select grade —"}</option>
+              {levelOptions.map((o) => (
+                <option key={o.value} value={o.value}>{language === "ar" ? o.ar : o.en}</option>
+              ))}
+            </select>
+            {gradeFeedback?.type === "error" && (
+              <p className="text-xs font-semibold text-red-500 mb-3">{gradeFeedback.message}</p>
+            )}
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setGradeModalOpen(false)}
+                disabled={gradeSaving}
+                className="flex-1 rounded-xl border border-slate-200 dark:border-white/10 py-2.5 text-sm font-bold text-slate-600 dark:text-slate-300"
+              >
+                {language === "ar" ? "إلغاء" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveGrade}
+                disabled={gradeSaving || !selectedLevel || selectedLevel === academicLevelVerified}
+                className="flex-1 rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+              >
+                {gradeSaving ? t("common.loading") : (language === "ar" ? "تأكيد" : "Confirm")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
