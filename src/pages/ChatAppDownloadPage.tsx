@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Download,
-  Globe,
   Home,
   MessageCircle,
   Monitor,
@@ -277,32 +276,6 @@ export default function ChatAppDownloadPage() {
                   SmartScreen
                 </div>
                 التطبيق مش موقّع بشهادة Code Signing — اضغط «More info» ثم «Run anyway».
-              </div>
-            </div>
-          </section>
-
-          {/* Web fallback */}
-          <section className="mt-8">
-            <div className="rounded-[24px] border border-blue-100 bg-white/75 p-6 shadow-[0_14px_34px_rgba(37,99,235,0.10)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.05] sm:p-8">
-              <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-start">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 ring-1 ring-blue-100 dark:from-blue-500/15 dark:to-indigo-500/10 dark:ring-blue-400/25">
-                  <Globe className="h-7 w-7 text-[#2563EB] dark:text-[#60A5FA]" />
-                </span>
-                <div className="flex-1">
-                  <h2 className="text-lg font-black text-[#0B1F4B] dark:text-[#F1F5FF]">نسخة الويب — جرّب فوراً</h2>
-                  <p className="mt-1 text-sm leading-6 text-[#94a3b8] dark:text-[#cbd5e1]">
-                    نفس تطبيق الشات بيشتغل في المتصفح على أي جهاز — مفيدة للتجربة السريعة.
-                  </p>
-                </div>
-                <a
-                  href={CHAT_WEB_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group/btn inline-flex shrink-0 items-center gap-2 rounded-full border border-blue-300 bg-white px-6 py-3 text-sm font-black text-[#2563EB] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(37,99,235,0.2)] dark:border-blue-400/40 dark:bg-transparent dark:text-blue-300"
-                >
-                  افتح نسخة الويب
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:-translate-x-0.5" />
-                </a>
               </div>
             </div>
           </section>
