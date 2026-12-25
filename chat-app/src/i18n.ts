@@ -117,6 +117,26 @@ const ar = {
   loading: "جاري التحميل...",
   pullToLoad: "اسحب لأعلى لتحميل رسائل أقدم",
   you: "أنت",
+
+  notifPromptText: "فعّل الإشعارات عشان مايفوتكش ملخص أو رسالة من المستر أو منشن في الجروب",
+  notifEnable: "تفعيل الإشعارات",
+  notifLater: "لاحقاً",
+  notifSettings: "إعدادات الإشعارات",
+  notifPermissionStatus: "إذن الإشعارات",
+  notifPermGranted: "مفعّل",
+  notifPermDenied: "مرفوض — فعّله من إعدادات المتصفح",
+  notifPermDefault: "لسه مش متفعّل",
+  notifPermUnsupported: "غير مدعوم على هذا المتصفح",
+  notifRetry: "حاول تاني",
+  notifSound: "صوت الإشعارات",
+  notifTestSound: "تجربة الصوت",
+  notifMutedGroups: "كتم إشعارات الجروبات",
+  notifMute: "كتم",
+  notifUnmute: "إلغاء الكتم",
+  notifMuteHint: "الإشعارات العامة (@الكل والمنشنات) بتوصلك حتى لو الجروب مكتوم",
+  notifMention: "إشارة جديدة",
+  notifNewMessage: "رسالة جديدة",
+  notifNewDmRequest: "طلب محادثة جديدة",
 };
 
 const en: typeof ar = {
@@ -236,6 +256,26 @@ const en: typeof ar = {
   loading: "Loading...",
   pullToLoad: "Scroll up to load older messages",
   you: "You",
+
+  notifPromptText: "Enable notifications so you never miss a summary, a message from the admin, or a group mention",
+  notifEnable: "Enable notifications",
+  notifLater: "Later",
+  notifSettings: "Notification settings",
+  notifPermissionStatus: "Notification permission",
+  notifPermGranted: "Enabled",
+  notifPermDenied: "Denied — enable it from browser settings",
+  notifPermDefault: "Not enabled yet",
+  notifPermUnsupported: "Not supported on this browser",
+  notifRetry: "Retry",
+  notifSound: "Notification sound",
+  notifTestSound: "Test sound",
+  notifMutedGroups: "Muted group notifications",
+  notifMute: "Mute",
+  notifUnmute: "Unmute",
+  notifMuteHint: "Broadcasts (@everyone) and mentions still reach you even when a group is muted",
+  notifMention: "New mention",
+  notifNewMessage: "New message",
+  notifNewDmRequest: "New chat request",
 };
 
 export type Dict = typeof ar;

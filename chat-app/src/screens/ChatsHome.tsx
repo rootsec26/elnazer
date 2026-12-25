@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Pencil,
   Search,
+  Settings,
   ShieldCheck,
   Users,
   X,
@@ -30,6 +31,8 @@ import {
   type DmConversationSummary,
 } from "../shared";
 import type { DmPeer } from "./DmChat";
+import NotificationPrompt from "../components/NotificationPrompt";
+import NotificationSettingsSheet from "../components/NotificationSettingsSheet";
 
 function VerifiedBadge({ className = "h-4 w-4" }: { className?: string }) {
   return <BadgeCheck className={`${className} shrink-0`} style={{ color: "#7dd3fc" }} aria-label="verified" />;
@@ -58,6 +61,7 @@ export default function ChatsHome({
   const [dmsLoaded, setDmsLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [newChatOpen, setNewChatOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -129,6 +133,9 @@ export default function ChatsHome({
           </div>
         </div>
         {totalUnread > 0 && <span className="unread-dot">{totalUnread > 99 ? "99+" : totalUnread}</span>}
+        <button className="icon-btn" onClick={() => setSettingsOpen(true)} title={t("notifSettings")}>
+          <Settings size={19} />
+        </button>
         <button className="icon-btn" onClick={toggleLang} title="Language">
           <Languages size={19} />
         </button>
@@ -149,6 +156,8 @@ export default function ChatsHome({
           </div>
         ) : (
           <>
+            <NotificationPrompt />
+
             {/* Private messages */}
             <div className="section-title" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -270,6 +279,13 @@ export default function ChatsHome({
           }}
         />
       )}
+
+      <NotificationSettingsSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        entries={entries ?? []}
+        groupName={entryName}
+      />
     </div>
   );
 }

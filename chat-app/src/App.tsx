@@ -7,8 +7,11 @@ import ChatsHome from "./screens/ChatsHome";
 import GroupChat from "./screens/GroupChat";
 import DmChat, { type DmPeer } from "./screens/DmChat";
 import IosInstallHint from "./components/IosInstallHint";
+import NotificationCenter, { type ActiveChatRef } from "./notifications/NotificationCenter";
+import { onChatOpenRequest, type ChatDeepLink } from "./notifications/deeplink";
 import {
   fetchMyActivationStatus,
+  getCommunityGroups,
   type CommunityGroupEntry,
   type MyActivationStatus,
 } from "./shared";
@@ -68,6 +71,28 @@ function Shell() {
   const { user, loading } = useChatAuth();
   const [route, setRoute] = useState<ChatRoute>({ name: "home" });
 
+  // Deep links from notifications (system notification click, SW message,
+  // in-app fallback) — resolve slugs to full group entries, then navigate.
+  useEffect(() => {
+    if (!user) return;
+    return onChatOpenRequest((link: ChatDeepLink) => {
+      if (link.type === "home") {
+        setRoute({ name: "home" });
+        return;
+      }
+      if (link.type === "dm") {
+        setRoute({ name: "dm", conversationId: link.conversationId, peer: null });
+        return;
+      }
+      getCommunityGroups()
+        .then((entries) => {
+          const entry = entries.find((e) => e.group.slug === link.slug);
+          setRoute(entry ? { name: "group", entry } : { name: "home" });
+        })
+        .catch(() => setRoute({ name: "home" }));
+    });
+  }, [user]);
+
   if (loading) {
     return (
       <div className="app-shell">
@@ -85,8 +110,16 @@ function Shell() {
     );
   }
 
+  const activeChat: ActiveChatRef | null =
+    route.name === "group"
+      ? { type: "group", id: route.entry.group.id }
+      : route.name === "dm" && route.conversationId
+        ? { type: "dm", id: route.conversationId }
+        : null;
+
   return (
     <ActivationGate>
+      <NotificationCenter user={user} activeChat={activeChat} />
       <div className="app-shell">
         {route.name === "home" && <ChatsHome user={user} onNavigate={setRoute} />}
         {route.name === "group" && (
