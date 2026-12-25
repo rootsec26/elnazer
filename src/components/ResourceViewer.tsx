@@ -1,9 +1,12 @@
+import { lazy, Suspense } from "react";
+
+const PdfPreviewModal = lazy(() => import("./PdfPreviewModal"));
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import YouTubeThumbnailPlayer from './YouTubeThumbnailPlayer';
-import PdfPreviewModal from './PdfPreviewModal';
+
 import { useLanguage } from '../contexts/LanguageContext';
 
 /**
@@ -107,6 +110,7 @@ export const ResourceViewer: React.FC<{
             {language === 'ar' ? 'تحميل الملف' : 'Download File'}
           </a>
         )}
+        <Suspense fallback={null}>
         <PdfPreviewModal
           isOpen={!!previewUrl}
           onClose={() => setPreviewUrl(null)}
@@ -114,6 +118,7 @@ export const ResourceViewer: React.FC<{
           title={item.title}
           student={studentInfo}
         />
+      </Suspense>
       </div>
     );
   }

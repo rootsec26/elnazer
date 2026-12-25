@@ -1,7 +1,8 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import viteCompression from 'vite-plugin-compression';
 import { VitePWA } from 'vite-plugin-pwa';
+import { configDefaults } from 'vitest/config';
 
 // Production-only plugin: strip data-testid and React debugging attributes from HTML
 function stripTestAttributes() {
@@ -140,6 +141,11 @@ export default defineConfig({
   // Strip dev-only globals from production builds
   define: {
     __DEV__: JSON.stringify(false),
+  },
+
+  test: {
+    // Playwright specs live in e2e/ — they must not be collected by vitest.
+    exclude: [...configDefaults.exclude, 'e2e/**', 'chat-app/**'],
   },
 
   // Development server configuration

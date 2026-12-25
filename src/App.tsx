@@ -36,9 +36,10 @@ import { getActivationRedirect } from "./lib/accountActivation";
 import { ensureStageSystemsLoaded } from "./lib/stageSystems";
 
 // Eager load critical pages, lazy load others for better performance
-import HomePage from "./pages/HomePage";
 import AddSummaryPage from "./pages/AddSummaryPage";
 import AddLessonPage from "./pages/AddLessonPage";
+const HomePage = lazy(() => import("./pages/HomePage"));
+const UnitPage = lazy(() => import("./pages/UnitPage"));
 const EditSummaryPage = lazy(() => import("./pages/EditSummaryPage"));
 
 // Lazy load less critical pages
@@ -63,7 +64,6 @@ const QuizResultPage = lazy(() => import("./pages/QuizResultPage"));
 // Secondary Education System Pages
 const LevelPage = lazy(() => import("./pages/LevelPage"));
 const StageGradesPage = lazy(() => import("./pages/StageGradesPage"));
-import UnitPage from "./pages/UnitPage";
 const UnitContentPage = lazy(() => import("./pages/UnitContentPage"));
 // Course-related pages
 const CoursesPage = lazy(() => import("./pages/CoursesPage"));
@@ -94,7 +94,7 @@ const SecretRoomEnterPage = lazy(() => import("./pages/secret-room/SecretRoomEnt
 const SecretRoomPage = lazy(() => import("./pages/secret-room/SecretRoomPage"));
 const SecretRoomVaultPage = lazy(() => import("./pages/secret-room/SecretRoomVaultPage"));
 const SecretRoomDailyPage = lazy(() => import("./pages/secret-room/SecretRoomDailyPage"));
-const CommunityChatPage = lazy(() => import("./pages/CommunityChatPage"));
+const ChatAppDownloadPage = lazy(() => import("./pages/ChatAppDownloadPage"));
 const BookStorePage = lazy(() => import("./pages/BookStorePage"));
 
 // Lazy load non-essential components (deferred to after main UI)
@@ -692,7 +692,7 @@ function AppContent() {
               path="/community"
               element={
                 <ProtectedRoute>
-                  <CommunityChatPage />
+                  <ChatAppDownloadPage />
                 </ProtectedRoute>
               }
             />

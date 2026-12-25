@@ -1,0 +1,113 @@
+import { useEffect, useState } from "react";
+import { useChatAuth } from "./auth";
+import { LangProvider } from "./lang";
+import LoginScreen from "./screens/LoginScreen";
+import ActivationScreen from "./screens/ActivationScreen";
+import ChatsHome from "./screens/ChatsHome";
+import GroupChat from "./screens/GroupChat";
+import DmChat, { type DmPeer } from "./screens/DmChat";
+import {
+  fetchMyActivationStatus,
+  type CommunityGroupEntry,
+  type MyActivationStatus,
+} from "./shared";
+
+export type ChatRoute =
+  | { name: "home" }
+  | { name: "group"; entry: CommunityGroupEntry }
+  | { name: "dm"; conversationId: string | null; peer?: DmPeer | null };
+
+function ActivationGate({ children }: { children: React.ReactNode }) {
+  const { user } = useChatAuth();
+  const [status, setStatus] = useState<MyActivationStatus | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  const load = () => {
+    setLoading(true);
+    setFailed(false);
+    fetchMyActivationStatus()
+      .then(setStatus)
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(load, [user?.id]);
+
+  if (loading) {
+    return (
+      <div className="centered">
+        <div className="spinner" />
+      </div>
+    );
+  }
+  if (failed) {
+    return (
+      <div className="centered">
+        <p className="muted">Error</p>
+        <button className="btn btn-primary btn-sm" onClick={load}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+  // Same rule as the platform: admins always pass; pending/rejected/suspended
+  // are blocked until verification completes on the main platform.
+  const blocked =
+    status &&
+    !status.is_admin &&
+    (status.account_status === "pending" ||
+      status.account_status === "rejected" ||
+      status.account_status === "suspended");
+  if (blocked) return <ActivationScreen status={status!} />;
+  return <>{children}</>;
+}
+
+function Shell() {
+  const { user, loading } = useChatAuth();
+  const [route, setRoute] = useState<ChatRoute>({ name: "home" });
+
+  if (loading) {
+    return (
+      <div className="app-shell">
+        <div className="centered">
+          <div className="spinner" />
+        </div>
+      </div>
+    );
+  }
+  if (!user) {
+    return (
+      <div className="app-shell">
+        <LoginScreen />
+      </div>
+    );
+  }
+
+  return (
+    <ActivationGate>
+      <div className="app-shell">
+        {route.name === "home" && <ChatsHome user={user} onNavigate={setRoute} />}
+        {route.name === "group" && (
+          <GroupChat entry={route.entry} user={user} onBack={() => setRoute({ name: "home" })} />
+        )}
+        {route.name === "dm" && (
+          <DmChat
+            user={user}
+            conversationId={route.conversationId}
+            peer={route.peer ?? null}
+            onBack={() => setRoute({ name: "home" })}
+          />
+        )}
+      </div>
+    </ActivationGate>
+  );
+}
+
+export default function App() {
+  return (
+    <LangProvider>
+      <Shell />
+    </LangProvider>
+  );
+}

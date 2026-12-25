@@ -7,7 +7,7 @@ export type CommunityRole = "member" | "admin" | "owner";
 export type CommunityMessageType = "text" | "image" | "file";
 export type CommunityMessageStatus = "sent" | "delivered" | "read";
 
-export type CommunityGroupKind = "platform" | "batch";
+export type CommunityGroupKind = "platform" | "batch" | "staff";
 export type CommunityJoinStatus = "member" | "pending" | "rejected" | "banned" | "none";
 
 export interface CommunityGroupInfo {

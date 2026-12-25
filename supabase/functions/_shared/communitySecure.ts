@@ -195,6 +195,14 @@ async function handleSend(ctx: CommunityHandlerContext, body: Row): Promise<Comm
   const mimeType = nullableString(body.p_mime_type);
   const fileSize = nullableInt(body.p_file_size);
   const replyToId = body.p_reply_to_id == null ? null : body.p_reply_to_id;
+  const mentionUsernames = Array.isArray(body.p_mention_usernames)
+    ? body.p_mention_usernames
+        .filter((x): x is string => typeof x === 'string')
+        .slice(0, 20)
+        .map((x) => x.trim().slice(0, 64))
+        .filter((x) => x.length > 0)
+    : null;
+  const mentionAll = body.p_mention_all === true;
   if (
     mediaUrl === undefined ||
     fileName === undefined ||
@@ -239,6 +247,8 @@ async function handleSend(ctx: CommunityHandlerContext, body: Row): Promise<Comm
       p_mime_type: mimeType,
       p_reply_to_id: replyToId,
       p_reply_to_content: replyToContent,
+      p_mention_usernames: mentionUsernames,
+      p_mention_all: mentionAll,
     }),
   );
   if (!data || data.success === false || typeof data.error === 'string') {

@@ -4,7 +4,7 @@ import { AlertTriangle, Plus, Check, X, HelpCircle, ArrowLeft, Save, ListChecks 
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { QuizPlayer } from "../components/QuizPlayer";
+import { QuizPlayer } from "../components/quiz-player/QuizPlayer";
 import { ReviewSection } from "../components/ReviewSection";
 import { toast } from "react-hot-toast";
 

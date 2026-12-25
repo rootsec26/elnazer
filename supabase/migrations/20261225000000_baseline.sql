@@ -1,0 +1,12 @@
+-- Baseline marker for CLI-managed migrations.
+--
+-- The production database (caueqeklbawrpfahhypr) was built over time via
+-- hand-run SQL scripts. Those scripts are archived under
+-- supabase/archived_sql/ (including archived_sql/migrations_manual/ which
+-- contains numbered migrations 00-135, the latest being
+-- 135_reverse_whatsapp_verification.sql).
+--
+-- This file intentionally contains no DDL: it only establishes the
+-- supabase_migrations baseline so `supabase migration new` / `db push`
+-- can be used for ALL future schema changes.
+SELECT 1;

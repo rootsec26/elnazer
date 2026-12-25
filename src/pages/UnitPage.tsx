@@ -293,7 +293,7 @@ export default function UnitPage() {
     const fetchUnit = async () => {
       const { data, error } = await supabase
         .from("units")
-        .select("*")
+        .select("id, level_id, title, unit_name, unit_number, description, order_index, image_url, secondary_level, system")
         .eq("id", unitId)
         .single();
       if (!error) {
@@ -312,7 +312,7 @@ export default function UnitPage() {
     fetchedContentRef.current = true;
     const { data, error } = await supabase
       .from("content_items")
-      .select("*")
+      .select("id, unit_id, course_id, title, type, url, description, image_url, order_index")
       .eq("unit_id", unitId);
     if (!error && data) setContentItems(data);
   }, [unitId]);

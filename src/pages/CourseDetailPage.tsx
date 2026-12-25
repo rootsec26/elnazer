@@ -1,11 +1,13 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, lazy, Suspense } from "react";
+
+const PdfPreviewModal = lazy(() => import("../components/PdfPreviewModal"));
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { motion } from "@/lib/motion";
 import YouTubeThumbnailPlayer from "../components/YouTubeThumbnailPlayer";
-import PdfPreviewModal from "../components/PdfPreviewModal";
+
 import {
   X,
   Plus,
@@ -609,7 +611,8 @@ export default function CourseDetailPage() {
         )}
       </div>
 
-      <PdfPreviewModal
+      <Suspense fallback={null}>
+        <PdfPreviewModal
         isOpen={!!previewPdfUrl}
         onClose={() => setPreviewPdfUrl(null)}
         pdfUrl={previewPdfUrl || ''}
@@ -624,6 +627,7 @@ export default function CourseDetailPage() {
             : null
         }
       />
+      </Suspense>
     </div>
   );
 }

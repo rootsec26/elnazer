@@ -29,6 +29,7 @@ export type CommunityErrorCode =
   | "not_found"
   | "already_reviewed"
   | "already_reported"
+  | "invalid_reaction"
   | "unknown";
 
 export class CommunityApiError extends Error {
@@ -53,7 +54,8 @@ function toCommunityErrorCode(value: unknown): CommunityErrorCode {
     value === "forbidden" ||
     value === "not_found" ||
     value === "already_reviewed" ||
-    value === "already_reported"
+    value === "already_reported" ||
+    value === "invalid_reaction"
     ? value
     : "unknown";
 }
@@ -304,6 +306,11 @@ export interface SendCommunityMessageInput {
   fileSize?: number | null;
   mimeType?: string | null;
   replyToId?: string | null;
+  // Client-parsed @username mentions (content is encrypted at rest, so the
+  // gateway cannot extract them). @all is sent as mentionAll and is
+  // restricted to platform admins server-side.
+  mentionUsernames?: string[];
+  mentionAll?: boolean;
 }
 
 export async function sendCommunityMessage(input: SendCommunityMessageInput): Promise<CommunityMessage> {
@@ -328,6 +335,8 @@ export async function sendCommunityMessage(input: SendCommunityMessageInput): Pr
     p_file_size: input.fileSize ?? null,
     p_mime_type: input.mimeType ?? null,
     p_reply_to_id: input.replyToId ?? null,
+    p_mention_usernames: input.mentionUsernames ?? null,
+    p_mention_all: input.mentionAll ?? false,
   });
   const message = data.message;
   if (!message?.id) throw new CommunityApiError("unknown", "Message was not created");
@@ -562,3 +571,46 @@ export type {
   CommunityPinnedMessage,
   CommunityRole,
 };
+
+// ---------------------------------------------------------------------------
+// Reactions (community_message_reactions)
+// ---------------------------------------------------------------------------
+
+export interface CommunityReactionSummary {
+  emoji: string;
+  count: number;
+  user_ids: string[];
+}
+
+export async function getCommunityReactions(groupId: string): Promise<Record<string, CommunityReactionSummary[]>> {
+  const { data, error } = await supabase
+    .from("community_message_reactions")
+    .select("message_id, emoji, user_id")
+    .eq("group_id", groupId);
+  if (error) throw error;
+  const byMessage: Record<string, CommunityReactionSummary[]> = {};
+  for (const row of data ?? []) {
+    const list = (byMessage[row.message_id] ??= []);
+    const existing = list.find((r) => r.emoji === row.emoji);
+    if (existing) {
+      existing.count += 1;
+      existing.user_ids.push(row.user_id);
+    } else {
+      list.push({ emoji: row.emoji, count: 1, user_ids: [row.user_id] });
+    }
+  }
+  return byMessage;
+}
+
+export async function toggleCommunityReaction(
+  messageId: string,
+  emoji: string
+): Promise<{ reacted: boolean; reactions: CommunityReactionSummary[] }> {
+  const { data, error } = await supabase.rpc("toggle_community_reaction", {
+    p_message_id: messageId,
+    p_emoji: emoji,
+  });
+  if (error) throw error;
+  if (!data?.success) throw new CommunityApiError(toCommunityErrorCode(data?.error), String(data?.error ?? "unknown"));
+  return { reacted: !!data.reacted, reactions: (data.reactions as CommunityReactionSummary[]) ?? [] };
+}

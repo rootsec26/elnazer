@@ -65,10 +65,14 @@ import {
   setCommunityAnnouncementMode,
   toggleCommunityMessagePin,
   uploadCommunityFile,
+  getCommunityReactions,
+  toggleCommunityReaction,
   type CommunityModerationAction,
+  type CommunityReactionSummary,
 } from "../lib/communityApi";
 import { DmPanel, type DmPeer } from "../components/DmPanel";
 
+const REACTION_EMOJIS = ["👍", "❤️", "✅", "💡"];
 const EMOJIS = ["😀", "😂", "😍", "🔥", "👍", "🙏", "💪", "📚", "✍️", "🎯", "❤️", "😅", "🤔", "👏", "🎉"];
 const ACCEPTED_FILES = "image/png,image/jpeg,image/webp,image/gif,application/pdf";
 
@@ -147,12 +151,21 @@ export default function CommunityChatPage() {
   const [composerError, setComposerError] = useState<string | null>(null);
   const [dmOpen, setDmOpen] = useState(false);
   const [dmPeer, setDmPeer] = useState<DmPeer | null>(null);
+  const [reactionsByMessage, setReactionsByMessage] = useState<Record<string, CommunityReactionSummary[]>>({});
+  const [reactionPickerFor, setReactionPickerFor] = useState<string | null>(null);
+  const [reactionBusy, setReactionBusy] = useState<string | null>(null);
+  const [typingUsers, setTypingUsers] = useState<{ id: string; name: string }[]>([]);
+  const [mentionMembers, setMentionMembers] = useState<CommunityMemberRow[] | null>(null);
+  const [mentionDismissed, setMentionDismissed] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messagesScrollRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const markReadTimer = useRef<number | null>(null);
+  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const typingTimers = useRef<Map<string, number>>(new Map());
+  const lastTypingSentAt = useRef(0);
 
   const activeEntry = useMemo(
     () => entries?.find((e) => e.group.slug === selectedSlug) ?? entries?.[0] ?? null,
@@ -359,12 +372,77 @@ export default function CommunityChatPage() {
           refreshMembershipState().catch(() => {});
         }
       )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "community_message_reactions", filter: `group_id=eq.${groupId}` },
+        (payload) => {
+          const row = (payload.new ?? payload.old) as { message_id?: string; emoji?: string; user_id?: string } | undefined;
+          if (!row?.message_id || !row.emoji || !row.user_id) return;
+          setReactionsByMessage((prev) => {
+            const list = [...(prev[row.message_id!] ?? [])];
+            const idx = list.findIndex((r) => r.emoji === row.emoji);
+            if (payload.eventType === "DELETE") {
+              if (idx === -1) return prev;
+              const next = { ...list[idx] };
+              next.user_ids = next.user_ids.filter((id) => id !== row.user_id);
+              next.count = next.user_ids.length;
+              const updated = next.count > 0 ? list.map((r, i) => (i === idx ? next : r)) : list.filter((_, i) => i !== idx);
+              return { ...prev, [row.message_id!]: updated };
+            }
+            if (idx === -1) {
+              list.push({ emoji: row.emoji!, count: 1, user_ids: [row.user_id!] });
+            } else {
+              const next = { ...list[idx] };
+              if (!next.user_ids.includes(row.user_id!)) {
+                next.user_ids = [...next.user_ids, row.user_id!];
+                next.count = next.user_ids.length;
+              }
+              list[idx] = next;
+            }
+            return { ...prev, [row.message_id!]: list };
+          });
+        }
+      )
+      .on("broadcast", { event: "typing" }, ({ payload }) => {
+        const p = payload as { user_id?: string; name?: string } | undefined;
+        if (!p?.user_id || p.user_id === user?.id) return;
+        const name = p.name || "member";
+        setTypingUsers((prev) => (prev.some((u) => u.id === p.user_id) ? prev : [...prev, { id: p.user_id!, name }]));
+        const existing = typingTimers.current.get(p.user_id!);
+        if (existing) window.clearTimeout(existing);
+        typingTimers.current.set(
+          p.user_id!,
+          window.setTimeout(() => {
+            setTypingUsers((prev) => prev.filter((u) => u.id !== p.user_id));
+            typingTimers.current.delete(p.user_id!);
+          }, 3500)
+        );
+      })
       .subscribe();
 
+    channelRef.current = channel;
     return () => {
+      channelRef.current = null;
       supabase.removeChannel(channel);
     };
   }, [groupId, fetchDecryptedMessages, refreshMembershipState, scheduleMarkRead, user?.id]);
+
+  // Initial reactions fetch for the active group.
+  useEffect(() => {
+    if (!groupId) {
+      setReactionsByMessage({});
+      return;
+    }
+    let cancelled = false;
+    getCommunityReactions(groupId)
+      .then((map) => {
+        if (!cancelled) setReactionsByMessage(map);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [groupId]);
 
   // Keep pinned banner in sync with message updates
   useEffect(() => {
@@ -418,6 +496,104 @@ export default function CommunityChatPage() {
     if (el && el.scrollTop < 80 && hasMore && !loadingOlder) loadOlder();
   }, [hasMore, loadOlder, loadingOlder]);
 
+  // Parse @username mentions from the plaintext draft. The stored content is
+  // an AES-256-GCM envelope, so mentions are extracted client-side and sent
+  // as RPC params; @all is admin-only (enforced again server-side).
+  const extractMentions = useCallback(
+    (text: string): { mentionUsernames: string[]; mentionAll: boolean } => {
+      const usernames = new Set<string>();
+      const re = /@([A-Za-z0-9_]{2,32})/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(text)) !== null) usernames.add(m[1]);
+      return {
+        mentionUsernames: [...usernames],
+        mentionAll: isAdminMember && /@الكل/.test(text),
+      };
+    },
+    [isAdminMember]
+  );
+
+  // @mention autocomplete: active when the draft ends with "@partial".
+  const mentionQuery = useMemo(() => {
+    const m = /@([A-Za-z0-9_]*)$/.exec(input);
+    return m ? m[1].toLowerCase() : null;
+  }, [input]);
+  const mentionAllQuery = useMemo(() => /@ا?$/.test(input), [input]);
+
+  const mentionSuggestions = useMemo(() => {
+    if (mentionQuery === null && !mentionAllQuery) return [];
+    const list = mentionMembers ?? [];
+    const filtered = mentionQuery
+      ? list.filter((m) => (m.username ?? "").toLowerCase().startsWith(mentionQuery))
+      : list.slice(0, 8);
+    return filtered.slice(0, 8);
+  }, [mentionQuery, mentionAllQuery, mentionMembers]);
+
+  const showMentionDropdown =
+    canSend && !mentionDismissed && (mentionQuery !== null || (isAdminMember && mentionAllQuery));
+
+  const ensureMentionMembers = useCallback(() => {
+    if (mentionMembers !== null || !groupId) return;
+    getCommunityMembers(groupId)
+      .then((res) => setMentionMembers(res.members.filter((m) => m.username)))
+      .catch(() => setMentionMembers([]));
+  }, [groupId, mentionMembers]);
+
+  const applyMention = useCallback(
+    (username: string | null) => {
+      if (username === null) {
+        setInput((prev) => prev.replace(/@[^\s]*$/, "@الكل "));
+      } else {
+        setInput((prev) => prev.replace(/@([A-Za-z0-9_]*)$/, `@${username} `));
+      }
+      setMentionDismissed(true);
+      window.setTimeout(() => setMentionDismissed(false), 400);
+      inputRef.current?.focus();
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (showMentionDropdown) ensureMentionMembers();
+  }, [showMentionDropdown, ensureMentionMembers]);
+
+  const emitTyping = useCallback(() => {
+    const now = Date.now();
+    if (now - lastTypingSentAt.current < 2000) return;
+    lastTypingSentAt.current = now;
+    const name =
+      user?.user_metadata?.display_name ||
+      user?.user_metadata?.name ||
+      user?.user_metadata?.username ||
+      user?.email?.split("@")[0] ||
+      "member";
+    channelRef.current
+      ?.send({ type: "broadcast", event: "typing", payload: { user_id: user?.id, name } })
+      .catch(() => {});
+  }, [user]);
+
+  const handleReactionToggle = useCallback(
+    async (messageId: string, emoji: string) => {
+      if (reactionBusy) return;
+      setReactionBusy(messageId);
+      setReactionPickerFor(null);
+      try {
+        const res = await toggleCommunityReaction(messageId, emoji);
+        setReactionsByMessage((prev) => ({ ...prev, [messageId]: res.reactions }));
+      } catch {
+        // ignore — reaction is best-effort
+      } finally {
+        setReactionBusy(null);
+      }
+    },
+    [reactionBusy]
+  );
+
+  const scrollToMessage = useCallback((messageId: string) => {
+    const el = document.querySelector(`[data-community-message="${messageId}"]`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
+
   const sendText = useCallback(
     async (override?: string) => {
       const text = (override ?? input).trim();
@@ -426,11 +602,14 @@ export default function CommunityChatPage() {
       setSending(true);
       setComposerError(null);
       try {
+        const { mentionUsernames, mentionAll } = extractMentions(text);
         const message = await sendCommunityMessage({
           groupId,
           content: text,
           messageType: "text",
           replyToId: replyTo?.id ?? null,
+          mentionUsernames,
+          mentionAll,
         });
         setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
         setInput("");
@@ -458,7 +637,7 @@ export default function CommunityChatPage() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [canSend, groupId, input, replyTo, scrollToBottom, sending, uploading, refreshMembershipState]
+    [canSend, groupId, input, replyTo, scrollToBottom, sending, uploading, refreshMembershipState, extractMentions]
   );
 
   const handleFileSelected = useCallback(
@@ -478,6 +657,8 @@ export default function CommunityChatPage() {
           fileSize: file.size,
           mimeType: file.type,
           replyToId: replyTo?.id ?? null,
+          mentionUsernames: extractMentions(input.trim()).mentionUsernames,
+          mentionAll: extractMentions(input.trim()).mentionAll,
         });
         setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
         setInput("");
@@ -491,7 +672,7 @@ export default function CommunityChatPage() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [canSend, groupId, input, replyTo, scrollToBottom, user?.id]
+    [canSend, groupId, input, replyTo, scrollToBottom, user?.id, extractMentions]
   );
 
   const handleJoinRequest = useCallback(async () => {
@@ -975,6 +1156,12 @@ export default function CommunityChatPage() {
                   )}
                 </span>
                 <span className="max-w-[140px] truncate">{entryName(e)}</span>
+                {e.group.kind === "staff" && (
+                  <span className={`flex items-center gap-0.5 rounded-full px-1.5 py-px text-[9px] font-black uppercase tracking-wide ${active ? "bg-white/25 text-white" : "bg-violet-500/15 text-violet-500 dark:text-violet-300"}`}>
+                    <Shield className="h-2.5 w-2.5" />
+                    {t("community.staffRoom")}
+                  </span>
+                )}
                 {e.group.kind === "batch" && (
                   <span className={`rounded-full px-1.5 py-px text-[9px] font-black uppercase tracking-wide ${active ? "bg-white/25 text-white" : "bg-violet-500/15 text-violet-500 dark:text-violet-300"}`}>
                     {language === "ar" ? "دفعة" : "B"}
@@ -1014,6 +1201,12 @@ export default function CommunityChatPage() {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h1 className="truncate text-base font-extrabold text-slate-900 dark:text-white">{groupTitle}</h1>
+            {group.kind === "staff" && (
+              <span className="flex items-center gap-1 rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-bold text-violet-600 dark:text-violet-300">
+                <Shield className="h-3 w-3" />
+                {t("community.staffRoom")}
+              </span>
+            )}
             {group.announcement_mode && (
               <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">
                 <Megaphone className="h-3 w-3" />
@@ -1151,7 +1344,7 @@ export default function CommunityChatPage() {
             const isImage = message.message_type === "image" && isSafeCommunityMediaUrl(message.media_url);
             const isFile = message.message_type === "file" && isSafeCommunityMediaUrl(message.media_url);
             return (
-              <div key={message.id} className={`group flex ${isOwn ? "justify-end" : "justify-start"}`}>
+              <div key={message.id} data-community-message={message.id} className={`group flex ${isOwn ? "justify-end" : "justify-start"}`}>
                 <div className={`relative max-w-[85%] sm:max-w-[70%] ${isOwn ? "items-end" : "items-start"} flex flex-col`}>
                   {!isOwn && (
                     <div className="mb-1 px-1">
@@ -1159,13 +1352,17 @@ export default function CommunityChatPage() {
                     </div>
                   )}
                   {message.reply_to_id && (
-                    <div className="mb-1 flex items-center gap-1.5 rounded-xl border-s-2 border-sky-400 bg-sky-50/80 px-2.5 py-1.5 text-[11px] text-slate-600 dark:border-sky-400/60 dark:bg-sky-500/10 dark:text-slate-300">
+                    <button
+                      type="button"
+                      onClick={() => scrollToMessage(message.reply_to_id!)}
+                      className="mb-1 flex w-full items-center gap-1.5 rounded-xl border-s-2 border-sky-400 bg-sky-50/80 px-2.5 py-1.5 text-start text-[11px] text-slate-600 transition hover:bg-sky-100 dark:border-sky-400/60 dark:bg-sky-500/10 dark:text-slate-300 dark:hover:bg-sky-500/20"
+                    >
                       <MessageCircleReply className="h-3 w-3 shrink-0" />
                       <span className="truncate font-semibold" dir="auto">
                         {message.reply_to_sender_username ? `@${message.reply_to_sender_username}: ` : ""}
                         {message.reply_to_content || t("community.file")}
                       </span>
-                    </div>
+                    </button>
                   )}
                   <div
                     className={`rounded-2xl px-3.5 py-2.5 shadow-sm ${
@@ -1210,8 +1407,55 @@ export default function CommunityChatPage() {
                     </div>
                   </div>
 
+                  {/* Reactions */}
+                  {(reactionsByMessage[message.id]?.length ?? 0) > 0 && (
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {reactionsByMessage[message.id].map((r) => {
+                        const mine = !!user?.id && r.user_ids.includes(user.id);
+                        return (
+                          <button
+                            key={r.emoji}
+                            type="button"
+                            onClick={() => handleReactionToggle(message.id, r.emoji)}
+                            className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold transition ${
+                              mine
+                                ? "border-sky-300 bg-sky-100 text-sky-700 dark:border-sky-400/50 dark:bg-sky-500/20 dark:text-sky-200"
+                                : "border-slate-200 bg-white/80 text-slate-500 hover:border-sky-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+                            }`}
+                          >
+                            <span>{r.emoji}</span>
+                            <span>{r.count}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   {/* Hover actions */}
-                  <div className="mt-1 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                  <div className="relative mt-1 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                    {reactionPickerFor === message.id && (
+                      <div className="absolute bottom-full start-0 z-20 mb-1 flex gap-1 rounded-2xl border border-sky-100 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#131c2e]">
+                        {REACTION_EMOJIS.map((emoji) => (
+                          <button
+                            key={emoji}
+                            type="button"
+                            disabled={reactionBusy === message.id}
+                            onClick={() => handleReactionToggle(message.id, emoji)}
+                            className="flex h-8 w-8 items-center justify-center rounded-xl text-base hover:bg-sky-50 disabled:opacity-50 dark:hover:bg-sky-500/10"
+                          >
+                            {emoji}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setReactionPickerFor((v) => (v === message.id ? null : message.id))}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-sky-50 hover:text-sky-600 dark:hover:bg-sky-500/10 dark:hover:text-sky-300"
+                      aria-label={t("community.addReaction")}
+                    >
+                      <span className="text-sm leading-none">☺</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => setReplyTo(message)}
@@ -1276,6 +1520,18 @@ export default function CommunityChatPage() {
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Typing indicator */}
+      {typingUsers.length > 0 && (
+        <div className="flex shrink-0 items-center gap-2 border-t border-sky-100/60 bg-sky-50/50 px-4 py-1.5 text-[11px] font-bold text-sky-600 dark:border-white/10 dark:bg-sky-500/5 dark:text-sky-300">
+          <span className="flex gap-0.5">
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-sky-400 [animation-delay:0ms]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-sky-400 [animation-delay:150ms]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-sky-400 [animation-delay:300ms]" />
+          </span>
+          {t("community.typingNow").replace("{name}", typingUsers.slice(0, 2).map((u) => u.name).join("، "))}
+        </div>
+      )}
+
       {/* Composer */}
       {canSend ? (
         <div className="shrink-0 border-t border-sky-100/80 bg-white/80 p-3 backdrop-blur dark:border-white/10 dark:bg-[#131c2e]/80">
@@ -1314,7 +1570,10 @@ export default function CommunityChatPage() {
               <textarea
                 ref={inputRef}
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  emitTyping();
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
@@ -1326,6 +1585,33 @@ export default function CommunityChatPage() {
                 placeholder={t("community.placeholder")}
                 className="max-h-32 min-h-[44px] w-full resize-none rounded-2xl border border-sky-100 bg-white/90 px-4 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-300 focus:ring-2 focus:ring-sky-200/60 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400/60 dark:focus:ring-sky-400/20"
               />
+              {showMentionDropdown && (mentionSuggestions.length > 0 || isAdminMember) && (
+                <div className="absolute bottom-full start-0 z-20 mb-2 w-64 overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-xl dark:border-white/10 dark:bg-[#131c2e]">
+                  {isAdminMember && (
+                    <button
+                      type="button"
+                      onClick={() => applyMention(null)}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-start text-xs font-bold text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10"
+                    >
+                      <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-black dark:bg-amber-500/20">@</span>
+                      {t("community.mentionAll")}
+                    </button>
+                  )}
+                  {mentionSuggestions.map((m) => (
+                    <button
+                      key={m.user_id}
+                      type="button"
+                      onClick={() => applyMention(m.username)}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-start text-xs font-semibold text-slate-600 hover:bg-sky-50 dark:text-slate-300 dark:hover:bg-sky-500/10"
+                    >
+                      <span className="rounded-md bg-sky-100 px-1.5 py-0.5 text-[10px] font-black text-sky-700 dark:bg-sky-500/20 dark:text-sky-200" dir="ltr">
+                        @{m.username}
+                      </span>
+                      <span className="truncate text-slate-400 dark:text-slate-500">{m.display_name ?? ""}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               {emojiOpen && (
                 <div className="absolute bottom-full start-0 z-20 mb-2 grid grid-cols-5 gap-1 rounded-2xl border border-sky-100 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#131c2e]">
                   {EMOJIS.map((emoji) => (

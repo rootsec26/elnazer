@@ -8,5 +8,15 @@
         "EA:21:1D:E2:57:B9:7B:C4:F1:74:0E:D3:AD:72:C1:C6:C0:F1:98:13:66:D4:37:49:EA:DD:00:67:42:1C:99:89"
       ]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.alnazir.chat",
+      "sha256_cert_fingerprints": [
+        "E2:5E:3E:B3:3D:69:AB:B4:1A:5F:CA:A4:B1:09:D7:6B:6B:90:B3:4B:6C:D1:5F:61:C8:73:92:F6:DD:67:00:5D"
+      ]
+    }
   }
 ]

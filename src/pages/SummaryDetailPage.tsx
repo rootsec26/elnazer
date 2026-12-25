@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
+
+const PdfPreviewModal = lazy(() => import("../components/PdfPreviewModal"));
 import {
   ArrowLeft,
   BookOpen,
@@ -17,7 +19,7 @@ import { useAnalytics } from "../hooks/useAnalytics";
 import { Summary, Quiz } from "../types/database";
 import { AppealFormModal } from "../components/AppealFormModal";
 import { ReviewSection } from "../components/ReviewSection";
-import PdfPreviewModal from "../components/PdfPreviewModal";
+
 import { SUBJECT_ICONS } from "../constants/subjects";
 import { useLanguage } from "../contexts/LanguageContext";
 import { openSecureLink } from "../utils/sanitize";
@@ -409,7 +411,8 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
         contentTitle={summary.title}
       />
 
-      <PdfPreviewModal
+      <Suspense fallback={null}>
+        <PdfPreviewModal
         isOpen={!!previewPdfUrl}
         onClose={() => setPreviewPdfUrl(null)}
         pdfUrl={previewPdfUrl || ''}
@@ -424,6 +427,7 @@ function SummaryDetailPage({ summaryId, onNavigate }: SummaryDetailPageProps) {
             : null
         }
       />
+      </Suspense>
     </div>
   );
 }

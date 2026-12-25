@@ -1,4 +1,3 @@
-import { PDFDocument, rgb, degrees } from 'pdf-lib';
 
 export interface StudentMeta {
   name: string;
@@ -10,6 +9,8 @@ export async function applyStudentWatermark(
   pdfArrayBuffer: ArrayBuffer,
   student: StudentMeta
 ): Promise<Blob> {
+  // pdf-lib is heavy (~500KB) — load it only when a watermark is actually applied.
+  const { PDFDocument, rgb, degrees } = await import('pdf-lib');
   const pdfDoc = await PDFDocument.load(pdfArrayBuffer);
   const pages = pdfDoc.getPages();
   const watermarkText = `Licensed to: ${student.name} | ${student.phone || student.email} | Do Not Distribute`;

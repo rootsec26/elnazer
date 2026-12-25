@@ -18,68 +18,16 @@ import { checkRateLimit, resetRateLimit } from "../utils/rateLimiter";
 import { isDeveloperEmail } from "../constants/developer";
 import { setMyUsername } from "../lib/usernameApi";
 
-const ADMIN_IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes for admins
-const USER_IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000; // 2 hours for regular users
-const SESSION_WARNING_BEFORE_MS = 5 * 60 * 1000; // warn 5 minutes before expiry
-const IDLE_CHECK_INTERVAL_MS = 60 * 1000; // check every 1 minute
-const ACTIVITY_EVENTS = ["mousedown", "keydown", "scroll", "touchstart"];
-
-interface BanStatus {
-  is_banned: boolean;
-  ban_type: string | null;
-  ban_reason: string | null;
-  ban_expires_at: string | null;
-  days_remaining: number | null;
-  requires_admin: boolean;
-}
-
-const ROOT_OWNER_ID = "1c87ba98-0e81-4cea-b327-d5a6ab426f54";
-
-interface AuthContextType {
-  user: User | null;
-  session: Session | null;
-  loading: boolean;
-  isAdmin: boolean;
-  isAdminLoading: boolean;
-  adminRole: "super_admin" | "admin" | "doctor" | "viewer" | null;
-  // Student Moderator (student_mod): profiles.is_moderator — community
-  // chat moderation + summary uploads only, never admin powers.
-  isStudentModerator: boolean;
-  isRoot: boolean;
-  displayName: string | null;
-  avatarUrl: string | null;
-  // Server-verified academic level (from profiles table via RPC — NOT tamperable client-side)
-  academicLevelVerified: string | null;
-  // Server-verified unique username from profiles (source of truth for onboarding)
-  username: string | null;
-  usernameLoaded: boolean;
-  updateUsername: (username: string) => Promise<string>;
-  // Ban System
-  banStatus: BanStatus | null;
-  checkBanStatus: () => Promise<BanStatus | null>;
-  updateDisplayName: (name: string) => Promise<void>;
-  updateAvatar: (file: File) => Promise<void>;
-  refreshAdminStatus: () => Promise<boolean>;
-  signIn: (email: string, password: string) => Promise<{ requires2FA: false; banStatus?: BanStatus }>;
-  signUp: (email: string, password: string, metadata?: { first_name?: string; last_name?: string; student_phone?: string; parent_phone?: string; academic_level?: string; full_name?: string; username?: string }) => Promise<any>;
-  // Google OAuth flow originator. "signin" originates from LoginPage and, after
-  // the OAuth round-trip, AuthCallbackPage enforces that a platform profile
-  // exists (blocking brand-new emails). "signup" originates from SignUpPage and
-  // allows account/profile creation for brand-new emails.
-  signInWithGoogle: (mode?: "signin" | "signup") => Promise<void>;
-  signOut: () => Promise<void>;
-  // Session security
-  showSessionWarning: boolean;
-  dismissSessionWarning: () => void;
-  // Dev-only impersonation (localhost only)
-  impersonatedUser: User | null;
-  isImpersonating: boolean;
-  impersonateUser: (target: { id: string; email?: string | null; full_name?: string | null; academic_level?: string | null }) => void;
-  stopImpersonating: () => void;
-  // Dev role override (ADMIN ↔ STUDENT toggle)
-  devRoleOverride: "admin" | "student" | null;
-  toggleDevRole: () => void;
-}
+import {
+  ADMIN_IDLE_TIMEOUT_MS,
+  USER_IDLE_TIMEOUT_MS,
+  SESSION_WARNING_BEFORE_MS,
+  IDLE_CHECK_INTERVAL_MS,
+  ACTIVITY_EVENTS,
+  ROOT_OWNER_ID,
+} from "./auth/types";
+import type { BanStatus, AuthContextType, AdminRole } from "./auth/types";
+import { getUserDisplayName, fileToBase64 } from "./auth/helpers";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -110,14 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [showSessionWarning, setShowSessionWarning] = useState(false);
 
   // Helper to extract display name from user metadata or email
-  const getDisplayName = useCallback((u: User) => {
-    return (
-      u.user_metadata?.display_name ||
-      u.user_metadata?.name ||
-      u.email?.split("@")[0] ||
-      "User"
-    );
-  }, []);
+  const getDisplayName = useCallback(getUserDisplayName, []);
 
   // Cache for admin status to avoid repeated checks
   const [adminCache, setAdminCache] = useState<{ [userId: string]: { isAdmin: boolean, role: "super_admin" | "admin" | "doctor" | "viewer" | null } }>(
@@ -592,21 +533,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .upsert({ id: user.id, display_name: sanitizedName }, { onConflict: "id" });
     setDisplayName(sanitizedName);
   }, [user]);
-
-  // Helper function to convert file to base64
-  const fileToBase64 = useCallback((file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        const base64 = reader.result as string;
-        // Remove the data URL prefix
-        const base64Data = base64.split(",")[1];
-        resolve(base64Data);
-      };
-      reader.onerror = (error) => reject(error);
-    });
-  }, []);
 
   const updateAvatar = useCallback(async (file: File) => {
     if (!user) throw new Error("No user logged in");

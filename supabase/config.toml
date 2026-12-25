@@ -1,0 +1,5 @@
+# Supabase CLI project config — project: caueqeklbawrpfahhypr
+# All schema changes MUST go through `supabase migration new <name>` files in
+# supabase/migrations/ and be applied with `supabase db push` (or `migration up`).
+# Legacy hand-run SQL lives in supabase/archived_sql/ for reference only.
+project_id = "caueqeklbawrpfahhypr"
