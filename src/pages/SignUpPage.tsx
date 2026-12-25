@@ -1,75 +1,211 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ReCAPTCHA from "react-google-recaptcha";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Loader2,
+  ShieldAlert,
+  User,
+} from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { ShieldAlert } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { checkRateLimit } from "../utils/rateLimiter";
-import { isValidEgyptianPhone, phonesAreDifferent } from "../lib/egyptianPhone";
+import {
+  formatEgyptianPhoneForDisplay,
+  isValidEgyptianPhone,
+  normalizeEgyptianPhone,
+  phonesAreDifferent,
+  validateEgyptianPhone,
+} from "../lib/egyptianPhone";
+import {
+  ensureMyActivationProfile,
+  fetchMyActivationStatus,
+  submitStudentVerification,
+} from "../lib/accountActivation";
+import { checkUsernameAvailability, setMyUsername } from "../lib/usernameApi";
+import { normalizeUsername, isUsernameInputValid } from "../lib/username";
+import { supabase } from "../lib/supabase";
+import { useAcademicSystems } from "../hooks/useAcademicSystems";
 
 interface SignUpPageProps {
   onNavigate: (page: string) => void;
 }
 
-const GoogleIcon = ({ light = false }: { light?: boolean }) => (
+const GoogleIcon = () => (
   <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-    {!light && (
-      <>
-        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.57 5.57 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
-        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24z" />
-        <path fill="#FBBC05" d="M5.27 14.28A7.19 7.19 0 0 1 4.89 12c0-.79.14-1.56.38-2.28V6.63H1.29a11.97 11.97 0 0 0 0 10.74l3.98-3.09z" />
-        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.29 6.63l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z" />
-      </>
-    )}
-    {light && (
-      <path
-        fill="currentColor"
-        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.57 5.57 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82zM12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24zM5.27 14.28A7.19 7.19 0 0 1 4.89 12c0-.79.14-1.56.38-2.28V6.63H1.29a11.97 11.97 0 0 0 0 10.74l3.98-3.09zM12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.29 6.63l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"
-      />
-    )}
+    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.57 5.57 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24z" />
+    <path fill="#FBBC05" d="M5.27 14.28A7.19 7.19 0 0 1 4.89 12c0-.79.14-1.56.38-2.28V6.63H1.29a11.97 11.97 0 0 0 0 10.74l3.98-3.09z" />
+    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.29 6.63l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z" />
   </svg>
 );
 
+// Wizard draft persisted in localStorage so a refresh / desktop handoff
+// resumes at the same step. The DB (save_signup_draft) is the real store.
+interface WizardDraft {
+  step: number;
+  fullName: string;
+  academicLevel: string;
+  username: string;
+  studentPhone: string;
+  parentPhone: string;
+}
+const DRAFT_KEY = "signup_wizard_draft";
+const TOTAL_STEPS = 4;
+
+function loadDraft(): WizardDraft {
+  const empty: WizardDraft = { step: 1, fullName: "", academicLevel: "", username: "", studentPhone: "", parentPhone: "" };
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw);
+    return { ...empty, ...(parsed as Partial<WizardDraft>), step: Math.min(Math.max(1, Number(parsed.step) || 1), TOTAL_STEPS) };
+  } catch {
+    return empty;
+  }
+}
+
+function saveDraft(d: WizardDraft) {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+  } catch { /* best-effort */ }
+}
+
+async function saveSignupDraftRpc(d: WizardDraft): Promise<{ ok: boolean; error?: string }> {
+  const { data, error } = await supabase.rpc("save_signup_draft", {
+    p_full_name: d.fullName || null,
+    p_academic_level: d.academicLevel || null,
+    p_student_phone: d.studentPhone ? normalizeEgyptianPhone(d.studentPhone) : null,
+    p_parent_phone: d.parentPhone ? normalizeEgyptianPhone(d.parentPhone) : null,
+  });
+  if (error) return { ok: false, error: error.message };
+  const obj = data as { success?: boolean; error?: string } | null;
+  if (obj && obj.success === false) return { ok: false, error: String(obj.error ?? "unknown") };
+  return { ok: true };
+}
+
+function Stepper({ step, ar }: { step: number; ar: boolean }) {
+  const labels = ar ? ["حساب جوجل", "البيانات الدراسية", "أرقام التواصل", "المراجعة"] : ["Google", "Academics", "Phones", "Review"];
+  return (
+    <div className="mb-6">
+      <div className="flex items-center">
+        {labels.map((label, i) => {
+          const n = i + 1;
+          const done = n < step;
+          const active = n === step;
+          return (
+            <div key={n} className="flex flex-1 items-center last:flex-none">
+              <div className="flex flex-col items-center">
+                <div
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-black transition-all ${
+                    done
+                      ? "bg-emerald-500 text-white"
+                      : active
+                        ? "bg-amber-500 text-white shadow-lg shadow-amber-500/30"
+                        : "bg-slate-200 dark:bg-white/10 text-slate-400"
+                  }`}
+                >
+                  {done ? <CheckCircle2 className="h-4 w-4" /> : n}
+                </div>
+                <span className={`mt-1.5 hidden text-[10px] font-bold sm:block ${active ? "text-amber-600 dark:text-amber-400" : "text-slate-400"}`}>
+                  {label}
+                </span>
+              </div>
+              {n < labels.length && (
+                <div className={`mx-1 mb-4 h-1 flex-1 rounded-full transition-all ${n < step ? "bg-emerald-400" : "bg-slate-200 dark:bg-white/10"}`} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function SignUpPage({ onNavigate }: SignUpPageProps) {
-  const { signInWithGoogle } = useAuth();
-  const { t, language } = useLanguage();
+  const { signInWithGoogle, user } = useAuth();
+  const { language } = useLanguage();
   const ar = language === "ar";
   const [searchParams] = useSearchParams();
-  const [googleLoading, setGoogleLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [studentPhone, setStudentPhone] = useState("");
-  const [parentPhone, setParentPhone] = useState("");
 
-  // Set by AuthCallbackPage when a Google sign-in attempt used an email that
-  // has no account in the platform yet (blocked before entering).
   const notRegistered = searchParams.get("notRegistered") === "1";
   const captchaFailed = searchParams.get("error") === "captcha";
 
-  const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY as
-    | string
-    | undefined;
+  const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string | undefined;
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const [captchaLoading, setCaptchaLoading] = useState(false);
   const captchaRef = useRef<ReCAPTCHA>(null);
+
+  const [draft, setDraft] = useState<WizardDraft>(loadDraft);
+  const [step, setStep] = useState(draft.step);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [usernameStatus, setUsernameStatus] = useState<"idle" | "checking" | "available" | "taken" | "invalid">("idle");
+  const { levelOptions } = useAcademicSystems();
+
+  const update = useCallback((patch: Partial<WizardDraft>) => {
+    setDraft((prev) => {
+      const next = { ...prev, ...patch };
+      saveDraft(next);
+      return next;
+    });
+  }, []);
+
+  // Resume: signed-in user -> pick up where the draft left off. If no draft
+  // but activation row already has phones, jump to review.
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      try {
+        const status = await fetchMyActivationStatus();
+        if (status.has_activation_row && status.student_phone && status.parent_phone) {
+          update({
+            studentPhone: status.student_phone,
+            parentPhone: status.parent_phone,
+          });
+          setDraft((prev) => {
+            const next = { ...prev, studentPhone: status.student_phone ?? prev.studentPhone, parentPhone: status.parent_phone ?? prev.parentPhone, step: Math.max(prev.step, 4) };
+            saveDraft(next);
+            return next;
+          });
+          setStep((s) => Math.max(s, 4));
+        }
+      } catch { /* best-effort */ }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // Username availability check (debounced)
+  useEffect(() => {
+    const normalized = normalizeUsername(draft.username);
+    if (!normalized || normalized.length < 3) {
+      setUsernameStatus(draft.username ? "invalid" : "idle");
+      return;
+    }
+    if (!isUsernameInputValid(normalized)) {
+      setUsernameStatus("invalid");
+      return;
+    }
+    setUsernameStatus("checking");
+    const timer = window.setTimeout(() => {
+      checkUsernameAvailability(normalized)
+        .then((ok) => setUsernameStatus(ok ? "available" : "taken"))
+        .catch(() => setUsernameStatus("idle"));
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [draft.username]);
 
   const resetCaptcha = () => {
     setCaptchaVerified(false);
     captchaRef.current?.reset();
   };
 
-  // Navigation after signup is handled by the auth state listener.
   const handleGoogleSignIn = async () => {
     if (!captchaVerified) {
-      setError(t("auth.captchaRequired"));
-      return;
-    }
-    if (!isValidEgyptianPhone(studentPhone) || !isValidEgyptianPhone(parentPhone)) {
-      setError(ar ? "أدخل رقم موبايل مصري صحيح للطالب وولي الأمر" : "Enter a valid Egyptian mobile number for student and parent");
-      return;
-    }
-    if (!phonesAreDifferent(studentPhone, parentPhone)) {
-      setError(ar ? "رقم الطالب لازم يكون مختلف عن رقم ولي الأمر" : "Student phone must differ from parent phone");
+      setError(ar ? "حل كابتشا التحقق الأول" : "Please complete the captcha first");
       return;
     }
     const rate = checkRateLimit("signup", 3, 5 * 60 * 1000);
@@ -78,27 +214,24 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
       return;
     }
     try {
-      sessionStorage.setItem(
-        "pending_signup_phones",
-        JSON.stringify({ student_phone: studentPhone, parent_phone: parentPhone })
-      );
-    } catch {
-      // sessionStorage unavailable — verification page can collect phones later.
-    }
+      sessionStorage.setItem("pending_signup_phones", JSON.stringify({
+        student_phone: draft.studentPhone,
+        parent_phone: draft.parentPhone,
+      }));
+      sessionStorage.setItem("pending_signup_username", draft.username);
+    } catch { /* best-effort */ }
     try {
       setError("");
       setGoogleLoading(true);
       await signInWithGoogle("signup");
     } catch (err) {
       console.error("Google sign-in failed:", err);
-      setError(t("auth.googleError"));
+      setError(ar ? "تعذر تسجيل الدخول، حاول مرة أخرى" : "Sign-in failed, please try again");
     } finally {
       setGoogleLoading(false);
     }
   };
 
-  // Widget solved → ask our server to verify the token. The button stays
-  // disabled until the server confirms (signed HttpOnly cookie is set).
   const handleCaptchaChange = async (token: string | null) => {
     setCaptchaVerified(false);
     if (!token) return;
@@ -113,146 +246,379 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
       const ok = res.ok && data?.ok === true;
       setCaptchaVerified(ok);
       if (!ok) {
-        // Tokens are single-use — always reset the widget after a failure so
-        // the user gets a fresh challenge instead of a stale green check.
         resetCaptcha();
-        const reason = typeof data?.reason === "string" ? data.reason : "";
-        setError(
-          reason === "timeout-or-duplicate" || reason === "invalid-input-response"
-            ? t("auth.captchaExpired")
-            : t("auth.captchaError")
-        );
+        setError(ar ? "انتهت صلاحية الكابتشا — حلها تاني" : "Captcha expired — please solve again");
       }
     } catch {
       resetCaptcha();
-      setError(t("auth.captchaError"));
+      setError(ar ? "تعذر التحقق من الكابتشا" : "Captcha verification failed");
     } finally {
       setCaptchaLoading(false);
     }
   };
 
+  // ---------- step validation ----------
+  const step2Valid =
+    draft.fullName.trim().length >= 3 &&
+    !!draft.academicLevel &&
+    usernameStatus === "available";
+
+  const step3Valid =
+    isValidEgyptianPhone(draft.studentPhone) &&
+    isValidEgyptianPhone(draft.parentPhone) &&
+    phonesAreDifferent(draft.studentPhone, draft.parentPhone);
+
+  const goNext = async () => {
+    setError("");
+    if (step === 1 && !user) return; // must complete Google first
+    if (step === 2) {
+      if (!step2Valid) {
+        setError(
+          !draft.fullName.trim() ? (ar ? "اكتب اسمك الكامل" : "Enter your full name")
+          : !draft.academicLevel ? (ar ? "اختار الصف الدراسي" : "Select your grade")
+          : usernameStatus === "taken" ? (ar ? "اسم المستخدم ده محجوز — جرّب غيره" : "Username is taken — try another")
+          : (ar ? "تأكد إن اسم المستخدم بالإنجليزي/أرقام ومتاح" : "Username must be english/numbers and available")
+        );
+        return;
+      }
+      setBusy(true);
+      try {
+        const res = await saveSignupDraftRpc(draft);
+        if (!res.ok) throw new Error(res.error);
+        if (draft.username) {
+          try { await setMyUsername(normalizeUsername(draft.username)); } catch (e) { console.error("username apply failed", e); }
+        }
+        update({ step: 3 });
+        setStep(3);
+      } catch (e) {
+        setError(ar ? `تعذر حفظ البيانات: ${(e as Error).message}` : `Failed to save: ${(e as Error).message}`);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    if (step === 3) {
+      if (!step3Valid) {
+        setError(ar ? "أدخل رقم موبايل مصري صحيح ومختلف للطالب وولي الأمر" : "Enter valid, different Egyptian mobile numbers");
+        return;
+      }
+      setBusy(true);
+      try {
+        await ensureMyActivationProfile();
+        const res = await saveSignupDraftRpc(draft);
+        if (!res.ok) throw new Error(res.error);
+        update({ step: 4 });
+        setStep(4);
+      } catch (e) {
+        setError(ar ? `تعذر حفظ الأرقام: ${(e as Error).message}` : `Failed to save phones: ${(e as Error).message}`);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    if (step === 4) {
+      await submitRequest();
+    }
+  };
+
+  const submitRequest = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const s = normalizeEgyptianPhone(draft.studentPhone)!;
+      const p = normalizeEgyptianPhone(draft.parentPhone)!;
+      await submitStudentVerification(s, p);
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* best-effort */ }
+      window.location.assign("/verify-account");
+    } catch (e) {
+      const msg = (e as { message?: string })?.message ?? "";
+      setError(
+        msg.includes("student_phone_taken")
+          ? (ar ? "رقم الطالب مستخدم في حساب آخر" : "Student phone already used")
+          : msg.includes("phones_must_differ")
+            ? (ar ? "رقم الطالب لازم يكون مختلف عن رقم ولي الأمر" : "Phones must differ")
+            : ar ? `فشل إرسال الطلب: ${msg || "خطأ غير معروف"}` : `Submit failed: ${msg || "unknown error"}`
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const goBack = () => {
+    if (step <= 1) return;
+    const next = step - 1;
+    update({ step: next });
+    setStep(next);
+    setError("");
+  };
+
+  const levelLabel = (key: string) => {
+    const opt = levelOptions.find((o) => o.value === key);
+    return opt ? (ar ? opt.ar : opt.en) : key;
+  };
+
+  const email = user?.email ?? "";
+
   return (
     <div className="bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 dark:from-[#1d1815] dark:via-[#171310] dark:to-[#14100c] min-h-[calc(100vh-80px)] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative background glow blobs */}
       <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 bg-amber-200/40 dark:bg-amber-500/40 blur-3xl rounded-full"></div>
       <div className="pointer-events-none absolute -bottom-32 -right-16 w-[28rem] h-[28rem] bg-orange-200/30 dark:bg-orange-500/30 blur-3xl rounded-full"></div>
-      <div className="pointer-events-none absolute top-1/3 right-1/4 w-72 h-72 bg-yellow-100/50 dark:bg-yellow-500/50 blur-3xl rounded-full hidden sm:block"></div>
 
-      {/* Glass card */}
-      <div className="bg-card/95 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-2xl dark:shadow-none rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300 hover:shadow-amber-500/10">
-        {/* Logo badge */}
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-none shadow-blue-500/10 flex items-center justify-center">
-          <Logo size={44} alt="Al-Nazir" />
+      <div className="bg-card/95 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-2xl dark:shadow-none rounded-3xl p-6 sm:p-8 max-w-md w-full relative z-10">
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 shadow-lg flex items-center justify-center">
+          <Logo size={38} alt="Al-Nazir" />
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-foreground tracking-tight text-center mt-4">
-          {t("auth.signUpTitle")}
-        </h1>
-        <p className="text-sm text-muted-foreground text-center mb-6 mt-2">
-          {t("auth.joinMessage")}
-        </p>
+        <Stepper step={step} ar={ar} />
 
-        {notRegistered && (
-          <div data-testid="not-registered-flash" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm font-medium text-amber-800 dark:text-amber-300">
+        {notRegistered && step === 1 && (
+          <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm font-medium text-amber-800 dark:text-amber-300">
             <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
-            {t("auth.notRegistered")}
+            {ar ? "الحساب ده مش مسجل في المنصة — سجّل حساب جديد" : "This account is not registered — sign up below"}
           </div>
         )}
-
-        {captchaFailed && (
-          <div className="mb-5 flex items-start gap-2 rounded-xl border border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10 p-3 text-sm font-medium text-red-700 dark:text-red-400">
+        {captchaFailed && step === 1 && (
+          <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10 p-3 text-sm font-medium text-red-700 dark:text-red-400">
             <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
-            {t("auth.captchaError")}
+            {ar ? "فشل التحقق — حاول تاني" : "Verification failed — try again"}
           </div>
         )}
-
         {error && (
-          <div className="mb-5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400 text-center whitespace-pre-line">
+          <div className="mb-4 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400 text-center whitespace-pre-line">
             {error}
           </div>
         )}
 
-        {/* Student + parent phones (required for WhatsApp activation) */}
-        <div className="mb-4 grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
-              {ar ? "رقم الطالب" : "Student phone"}
-            </label>
-            <input
-              value={studentPhone}
-              onChange={(e) => setStudentPhone(e.target.value)}
-              inputMode="tel"
-              dir="ltr"
-              placeholder="01xxxxxxxxx"
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
-              {ar ? "رقم ولي الأمر" : "Parent phone"}
-            </label>
-            <input
-              value={parentPhone}
-              onChange={(e) => setParentPhone(e.target.value)}
-              inputMode="tel"
-              dir="ltr"
-              placeholder="01xxxxxxxxx"
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100"
-            />
-          </div>
-        </div>
+        {/* STEP 1 — Google account */}
+        {step === 1 && !user && (
+          <div className="space-y-4">
+            <div className="text-center">
+              <h1 className="text-xl font-black text-slate-800 dark:text-foreground">
+                {ar ? "أنشئ حسابك" : "Create your account"}
+              </h1>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                {ar
+                  ? "سجّل بحساب جوجل حقيقي ومفعّل — ده حسابك الأساسي في المنصة"
+                  : "Sign in with a real, active Google account — it's your main platform account"}
+              </p>
+            </div>
 
-        {/* reCAPTCHA v2 — must be solved before Google sign-up is allowed */}
-        {RECAPTCHA_SITE_KEY && (
-          <div className="mb-4 flex justify-center" dir="ltr">
-            <ReCAPTCHA
-              ref={captchaRef}
-              sitekey={RECAPTCHA_SITE_KEY}
-              onChange={handleCaptchaChange}
-              onExpired={() => {
-                resetCaptcha();
-                setError(t("auth.captchaExpired"));
-              }}
-            />
+            {RECAPTCHA_SITE_KEY && (
+              <div className="flex justify-center" dir="ltr">
+                <ReCAPTCHA
+                  ref={captchaRef}
+                  sitekey={RECAPTCHA_SITE_KEY}
+                  onChange={handleCaptchaChange}
+                  onExpired={() => { resetCaptcha(); setError(ar ? "انتهت صلاحية الكابتشا" : "Captcha expired"); }}
+                />
+              </div>
+            )}
+            {captchaLoading && <p className="text-center text-xs text-muted-foreground">{ar ? "جاري التحقق..." : "Verifying..."}</p>}
+
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={googleLoading || !captchaVerified}
+              className="w-full py-4 px-6 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold rounded-2xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-3 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {googleLoading ? (
+                <span className="flex items-center gap-2">
+                  <span className="h-5 w-5 animate-spin rounded-full border-b-2 border-white" />
+                  {ar ? "جاري الاتصال..." : "Connecting..."}
+                </span>
+              ) : (
+                <>
+                  <GoogleIcon />
+                  <span>{ar ? "المتابعة بحساب Google" : "Continue with Google"}</span>
+                </>
+              )}
+            </button>
+
+            <p className="text-center text-muted-foreground text-sm">
+              {ar ? "عندك حساب بالفعل؟ " : "Already have an account? "}
+              <button type="button" onClick={() => onNavigate("login")} className="text-amber-600 dark:text-amber-400 font-bold underline underline-offset-4">
+                {ar ? "سجّل دخول" : "Sign in"}
+              </button>
+            </p>
           </div>
         )}
-        {captchaLoading && (
-          <p className="mb-3 text-center text-xs text-muted-foreground">
-            {t("auth.connecting")}
-          </p>
+
+        {/* STEP 1 done / signed in */}
+        {step === 1 && user && (
+          <div className="space-y-4 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600">
+              <CheckCircle2 className="h-7 w-7" />
+            </div>
+            <p className="text-sm font-bold text-slate-700 dark:text-slate-200" dir="ltr">{email}</p>
+            <p className="text-xs text-muted-foreground">{ar ? "تم ربط حساب جوجل بنجاح" : "Google account linked"}</p>
+            <button type="button" onClick={goNext} className="btn-primary w-full rounded-2xl bg-amber-500 py-3.5 font-black text-white">
+              {ar ? "التالي" : "Next"} <ArrowLeft className="inline h-4 w-4" />
+            </button>
+          </div>
         )}
 
-        {/* Google Sign-In */}
-        <button
-          type="button"
-          onClick={handleGoogleSignIn}
-          disabled={googleLoading || !captchaVerified}
-          className="w-full py-4 px-6 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold rounded-2xl shadow-lg dark:shadow-none shadow-amber-500/25 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
-        >
-          {googleLoading ? (
-            <span className="flex items-center gap-2">
-              <span className="h-5 w-5 animate-spin rounded-full border-b-2 border-white" />
-              {t("auth.connecting")}
-            </span>
-          ) : (
-            <>
-              <GoogleIcon light />
-              <span>{t("auth.continueGoogle")}</span>
-            </>
-          )}
-        </button>
+        {/* STEP 2 — academic data */}
+        {step === 2 && (
+          <div className="space-y-4">
+            <div>
+              <label className="mb-1 block text-sm font-bold text-slate-700 dark:text-slate-200">
+                {ar ? "الاسم الكامل" : "Full name"}
+              </label>
+              <input
+                value={draft.fullName}
+                onChange={(e) => update({ fullName: e.target.value })}
+                placeholder={ar ? "مثال: أحمد محمد علي" : "e.g. Ahmed Mohamed Ali"}
+                className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-4 py-3 text-sm text-slate-800 dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-bold text-slate-700 dark:text-slate-200">
+                {ar ? "الصف الدراسي / الدفعة" : "Grade / Batch"}
+              </label>
+              <select
+                value={draft.academicLevel}
+                onChange={(e) => update({ academicLevel: e.target.value })}
+                className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-4 py-3 text-sm text-slate-800 dark:text-slate-100"
+              >
+                <option value="">{ar ? "— اختار —" : "— Select —"}</option>
+                {levelOptions.map((o) => (
+                  <option key={o.value} value={o.value}>{ar ? o.ar : o.en}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-bold text-slate-700 dark:text-slate-200">
+                {ar ? "اسم المستخدم (@username)" : "Username (@username)"}
+              </label>
+              <div className="relative" dir="ltr">
+                <span className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm">@</span>
+                <input
+                  value={draft.username}
+                  onChange={(e) => update({ username: e.target.value.replace(/\s/g, "") })}
+                  placeholder="username_123"
+                  className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] ps-8 pe-11 py-3 text-sm text-slate-800 dark:text-slate-100"
+                />
+                <span className="absolute end-4 top-1/2 -translate-y-1/2">
+                  {usernameStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
+                  {usernameStatus === "available" && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+                  {usernameStatus === "taken" && <ShieldAlert className="h-4 w-4 text-red-500" />}
+                  {usernameStatus === "invalid" && <ShieldAlert className="h-4 w-4 text-amber-500" />}
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                {ar ? "إنجليزي/أرقام و _ بس — من غير مسافات" : "English/numbers and _ only — no spaces"}
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <button type="button" onClick={goBack} className="flex-1 rounded-2xl border border-slate-200 dark:border-white/10 py-3 text-sm font-bold text-slate-600 dark:text-slate-300">
+                {ar ? "رجوع" : "Back"}
+              </button>
+              <button type="button" onClick={goNext} disabled={busy || !step2Valid} className="flex-[2] rounded-2xl bg-amber-500 py-3 text-sm font-black text-white disabled:opacity-50">
+                {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : ar ? "حفظ ومتابعة" : "Save & continue"}
+              </button>
+            </div>
+          </div>
+        )}
 
-        {/* Footer toggle link */}
-        <p className="mt-6 text-center text-muted-foreground text-sm">
-          {t("auth.alreadyHaveAccount")}{" "}
-          <button
-            type="button"
-            onClick={() => onNavigate("login")}
-            className="text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-400 font-bold underline underline-offset-4 transition-colors"
-          >
-            {t("auth.signInLink")}
-          </button>
-        </p>
+        {/* STEP 3 — phones */}
+        {step === 3 && (
+          <div className="space-y-4">
+            <p className="text-center text-xs text-muted-foreground">
+              {ar ? "الأرقام بتتحفظ في حسابك فوراً — مش بتضيع لو قفلت الصفحة" : "Numbers are saved to your account instantly — they won't be lost if you close the page"}
+            </p>
+            <div>
+              <label className="mb-1 block text-sm font-bold text-slate-700 dark:text-slate-200">
+                {ar ? "رقم موبايل الطالب (واتساب)" : "Student phone (WhatsApp)"}
+              </label>
+              <input
+                value={draft.studentPhone}
+                onChange={(e) => update({ studentPhone: e.target.value })}
+                inputMode="tel"
+                dir="ltr"
+                placeholder="01xxxxxxxxx"
+                className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-4 py-3 text-sm text-slate-800 dark:text-slate-100"
+              />
+              {draft.studentPhone && !isValidEgyptianPhone(draft.studentPhone) && (
+                <p className="mt-1 text-[11px] text-red-500">{ar ? "رقم مصري غير صحيح" : "Invalid Egyptian number"}</p>
+              )}
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-bold text-slate-700 dark:text-slate-200">
+                {ar ? "رقم ولي الأمر" : "Parent phone"}
+              </label>
+              <input
+                value={draft.parentPhone}
+                onChange={(e) => update({ parentPhone: e.target.value })}
+                inputMode="tel"
+                dir="ltr"
+                placeholder="01xxxxxxxxx"
+                className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-4 py-3 text-sm text-slate-800 dark:text-slate-100"
+              />
+              {draft.parentPhone && !isValidEgyptianPhone(draft.parentPhone) && (
+                <p className="mt-1 text-[11px] text-red-500">{ar ? "رقم مصري غير صحيح" : "Invalid Egyptian number"}</p>
+              )}
+              {step3Valid === false && isValidEgyptianPhone(draft.studentPhone) && isValidEgyptianPhone(draft.parentPhone) && !phonesAreDifferent(draft.studentPhone, draft.parentPhone) && (
+                <p className="mt-1 text-[11px] text-red-500">{ar ? "رقم الطالب لازم يكون مختلف عن ولي الأمر" : "Student phone must differ from parent"}</p>
+              )}
+            </div>
+            <div className="flex gap-3">
+              <button type="button" onClick={goBack} className="flex-1 rounded-2xl border border-slate-200 dark:border-white/10 py-3 text-sm font-bold text-slate-600 dark:text-slate-300">
+                {ar ? "رجوع" : "Back"}
+              </button>
+              <button type="button" onClick={goNext} disabled={busy || !step3Valid} className="flex-[2] rounded-2xl bg-amber-500 py-3 text-sm font-black text-white disabled:opacity-50">
+                {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : ar ? "حفظ ومتابعة" : "Save & continue"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 4 — review & submit */}
+        {step === 4 && (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] p-4 space-y-2.5 text-sm">
+              <div className="flex justify-between gap-3">
+                <span className="text-muted-foreground">{ar ? "الإيميل" : "Email"}</span>
+                <span className="font-bold truncate" dir="ltr">{email}</span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-muted-foreground">{ar ? "الاسم" : "Name"}</span>
+                <span className="font-bold">{draft.fullName}</span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-muted-foreground">{ar ? "الصف" : "Grade"}</span>
+                <span className="font-bold">{levelLabel(draft.academicLevel)}</span>
+              </div>
+              {draft.username && (
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">{ar ? "المستخدم" : "Username"}</span>
+                  <span className="font-bold" dir="ltr">@{draft.username}</span>
+                </div>
+              )}
+              <div className="flex justify-between gap-3">
+                <span className="text-muted-foreground">{ar ? "رقم الطالب" : "Student"}</span>
+                <span className="font-bold" dir="ltr">{formatEgyptianPhoneForDisplay(draft.studentPhone)}</span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-muted-foreground">{ar ? "رقم ولي الأمر" : "Parent"}</span>
+                <span className="font-bold" dir="ltr">{formatEgyptianPhoneForDisplay(draft.parentPhone)}</span>
+              </div>
+            </div>
+
+            <p className="text-center text-xs text-muted-foreground flex items-center justify-center gap-1.5">
+              <User className="h-3.5 w-3.5" />
+              {ar ? "بعد الإرسال هتدخل على صفحة انتظار التفعيل" : "After submitting you'll see the activation waiting screen"}
+            </p>
+
+            <div className="flex gap-3">
+              <button type="button" onClick={goBack} className="flex-1 rounded-2xl border border-slate-200 dark:border-white/10 py-3 text-sm font-bold text-slate-600 dark:text-slate-300">
+                {ar ? "رجوع" : "Back"}
+              </button>
+              <button type="button" onClick={submitRequest} disabled={busy} className="flex-[2] rounded-2xl bg-emerald-500 py-3 text-sm font-black text-white hover:bg-emerald-600 disabled:opacity-50">
+                {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : ar ? "إرسال طلب التفعيل" : "Submit activation request"}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

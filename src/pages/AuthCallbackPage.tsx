@@ -417,7 +417,9 @@ export default function AuthCallbackPage() {
         return;
       }
       if (postSignupVerification) {
-        window.location.replace("/verify-account");
+        // Signup is now a wizard at /signup — it resumes at the right step
+        // for a signed-in user (draft in localStorage + activation row).
+        window.location.replace("/signup");
         return;
       }
       goHome();
