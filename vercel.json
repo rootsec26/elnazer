@@ -79,6 +79,23 @@
             ]
         },
         {
+            "source": "/downloads/al-nazir-chat-setup.exe",
+            "headers": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/octet-stream"
+                },
+                {
+                    "key": "Content-Disposition",
+                    "value": "attachment; filename=\"Al-Nazir-Chat-Setup.exe\""
+                },
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=3600"
+                }
+            ]
+        },
+        {
             "source": "/downloads/(.*\\.exe)",
             "headers": [
                 {

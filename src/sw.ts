@@ -20,6 +20,7 @@ const NAVIGATION_DENYLIST = [
   /^\/signup(?:[/?#]|$)/,
   /^\/reset-password(?:[/?#]|$)/,
   /^\/downloads\//,
+  /^\/chat\//,
   /^\/\.well-known\//,
   /^\/parent-report(?:[/?#]|$)/,
   /\.(?:apk|mp4|webm|mov|m4v|zip)$/i,
@@ -55,6 +56,7 @@ async function navigationHandler({ request }) {
 registerRoute(
   ({ url, request }) =>
     url.pathname.startsWith("/downloads/") ||
+    url.pathname.startsWith("/chat/") ||
     url.pathname.startsWith("/.well-known/") ||
     request.headers.has("range"),
   async ({ request }) => fetch(request)

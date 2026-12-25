@@ -15,6 +15,7 @@
     "build": "vite build",
     "build:chat": "vite build --config chat-app/vite.config.ts",
     "dev:chat": "vite --config chat-app/vite.config.ts",
+    "build:chat-desktop": "npm --prefix desktop-chat run dist",
     "vercel-build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",

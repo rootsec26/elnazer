@@ -27,6 +27,8 @@ export default function LoginScreen() {
       </button>
       <a
         href={PLATFORM_URL}
+        target="_blank"
+        rel="noreferrer"
         style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none", marginTop: 8 }}
       >
         {t("goToPlatform")}

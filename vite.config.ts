@@ -155,7 +155,12 @@ export default defineConfig({
     watch: {
       // Electron build output lives inside the repo — don't watch it or
       // vite crashes on transient .tmp files during electron-builder runs.
-      ignored: ['**/desktop/release/**', '**/desktop/node_modules/**'],
+      ignored: [
+        '**/desktop/release/**',
+        '**/desktop/node_modules/**',
+        '**/desktop-chat/release/**',
+        '**/desktop-chat/node_modules/**',
+      ],
     },
     proxy: {
       // Local stand-in for Vercel serverless functions (see scripts/dev-api-server.mjs)

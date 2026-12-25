@@ -6,6 +6,7 @@ import ActivationScreen from "./screens/ActivationScreen";
 import ChatsHome from "./screens/ChatsHome";
 import GroupChat from "./screens/GroupChat";
 import DmChat, { type DmPeer } from "./screens/DmChat";
+import IosInstallHint from "./components/IosInstallHint";
 import {
   fetchMyActivationStatus,
   type CommunityGroupEntry,
@@ -108,6 +109,7 @@ export default function App() {
   return (
     <LangProvider>
       <Shell />
+      <IosInstallHint />
     </LangProvider>
   );
 }

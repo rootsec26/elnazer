@@ -16,10 +16,13 @@ out/
 desktop/release/
 desktop/dist/
 desktop/node_modules/
+desktop-chat/release/
+desktop-chat/node_modules/
 
-# NOTE: public/downloads/al-nazir-setup.exe (~82MB) IS committed on purpose —
-# it is served by Vercel at /downloads/al-nazir-setup.exe. Rebuild via
-# `npm run build:desktop` and commit the new exe when releasing.
+# NOTE: public/downloads/al-nazir-setup.exe and al-nazir-chat-setup.exe
+# (~82MB each) ARE committed on purpose — they are served by Vercel at
+# /downloads/. Rebuild via `npm run build:desktop` / `pnpm run
+# build:chat-desktop` and commit the new exe when releasing.
 
 # Environment variables
 .env
