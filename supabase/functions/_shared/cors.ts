@@ -1,5 +1,6 @@
 const staticOrigins = [
   'https://elnazer.vercel.app',
+  'https://vertex26.vercel.app',
   'http://localhost:3000',
   'http://localhost:5173',  // Vite dev server
 ];
@@ -42,6 +43,7 @@ export function getCorsHeaders(origin: string | undefined): Record<string, strin
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Max-Age': '86400',
     'Access-Control-Expose-Headers': 'x-request-id, x-correlation-id',
+    'Vary': 'Origin',
   };
 }
 
@@ -49,7 +51,7 @@ export function handleCors(req: Request): Response | null {
   if (req.method === 'OPTIONS') {
     const origin = req.headers.get('origin');
     return new Response(null, {
-      status: 204,
+      status: 200,
       headers: getCorsHeaders(origin),
     });
   }
