@@ -15,6 +15,7 @@ import {
 // same rules run in the browser (instant feedback) and on the server
 // (authoritative check before anything is stored).
 import { validateCommunityMessageText } from "../../supabase/functions/_shared/communityMessageValidation";
+import { logSecurityEvent } from "./errorTelemetry";
 
 export type CommunityErrorCode =
   | "unauthorized"
@@ -315,6 +316,26 @@ export interface SendCommunityMessageInput {
   threadId?: string | null;
 }
 
+// Internal monitoring: burst detector for the community send path.
+// Counts sends per rolling minute; crossing the threshold reports a
+// 'spam_burst' security event (throttled inside errorTelemetry).
+const SEND_BURST_WINDOW_MS = 60_000;
+const SEND_BURST_THRESHOLD = 20;
+const recentSends: number[] = [];
+let lastBurstReport = 0;
+
+function noteCommunitySend(): void {
+  const now = Date.now();
+  recentSends.push(now);
+  while (recentSends.length && now - recentSends[0] > SEND_BURST_WINDOW_MS) {
+    recentSends.shift();
+  }
+  if (recentSends.length >= SEND_BURST_THRESHOLD && now - lastBurstReport > SEND_BURST_WINDOW_MS) {
+    lastBurstReport = now;
+    logSecurityEvent("spam_burst", { sends_in_window: recentSends.length, window_ms: SEND_BURST_WINDOW_MS });
+  }
+}
+
 export async function sendCommunityMessage(input: SendCommunityMessageInput): Promise<CommunityMessage> {
   const messageType = input.messageType ?? "text";
   // Same rules the gateway enforces on the server (length, empty text,
@@ -343,6 +364,7 @@ export async function sendCommunityMessage(input: SendCommunityMessageInput): Pr
   });
   const message = data.message;
   if (!message?.id) throw new CommunityApiError("unknown", "Message was not created");
+  noteCommunitySend();
   return message;
 }
 

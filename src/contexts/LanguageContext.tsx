@@ -329,6 +329,16 @@ export type TranslationKey =
   | "community.typingNow"
   | "community.mentionAll"
   | "community.addReaction"
+  // ── Vertex app entry ──
+  | "vertex.backHome"
+  | "vertex.title"
+  | "vertex.subtitle"
+  | "vertex.featureGroups"
+  | "vertex.featureChat"
+  | "vertex.featureFast"
+  | "vertex.open"
+  | "vertex.download"
+  | "vertex.note"
   // ── QuizDashboardPage ──
   | "quiz.title"
   | "quiz.desc"

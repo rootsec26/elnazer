@@ -94,8 +94,12 @@ const SecretRoomEnterPage = lazy(() => import("./pages/secret-room/SecretRoomEnt
 const SecretRoomPage = lazy(() => import("./pages/secret-room/SecretRoomPage"));
 const SecretRoomVaultPage = lazy(() => import("./pages/secret-room/SecretRoomVaultPage"));
 const SecretRoomDailyPage = lazy(() => import("./pages/secret-room/SecretRoomDailyPage"));
-const ChatAppDownloadPage = lazy(() => import("./pages/ChatAppDownloadPage"));
+const VertexPage = lazy(() => import("./pages/VertexPage"));
 const BookStorePage = lazy(() => import("./pages/BookStorePage"));
+// Dev Command Center — compiled out of production builds entirely.
+const DevMonitorPage = import.meta.env.DEV
+  ? lazy(() => import("./pages/DevMonitorPage"))
+  : null;
 
 // Lazy load non-essential components (deferred to after main UI)
 const SecurityNotifications = lazy(() => import("./components/SecurityNotifications"));
@@ -692,7 +696,7 @@ function AppContent() {
               path="/community"
               element={
                 <ProtectedRoute>
-                  <ChatAppDownloadPage />
+                  <VertexPage />
                 </ProtectedRoute>
               }
             />
@@ -786,6 +790,16 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
+            {import.meta.env.DEV && DevMonitorPage && (
+              <Route
+                path="/dev-monitor"
+                element={
+                  <Suspense fallback={null}>
+                    <DevMonitorPage />
+                  </Suspense>
+                }
+              />
+            )}
             <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </ErrorBoundary>

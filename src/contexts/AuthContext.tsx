@@ -17,6 +17,7 @@ import { getDetailedFingerprint } from "../utils/deviceFingerprint";
 import { checkRateLimit, resetRateLimit } from "../utils/rateLimiter";
 import { isDeveloperEmail } from "../constants/developer";
 import { setMyUsername } from "../lib/usernameApi";
+import { logAuditEvent } from "../lib/errorTelemetry";
 
 import {
   ADMIN_IDLE_TIMEOUT_MS,
@@ -420,6 +421,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               },
             })
             .catch(() => {});
+
+          // Internal audit log: login event (technical metadata only —
+          // no credentials, no keystrokes).
+          logAuditEvent("login", {
+            entityType: "session",
+            entityId: currentUser.id,
+            meta: {
+              provider: currentUser.app_metadata?.provider || "email",
+            },
+          });
         }
       }
     );

@@ -22,13 +22,55 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // to /banned — this is how a mid-session ban is enforced in the UI.
 export const BAN_POLICY_VIOLATION_EVENT = 'supabase:ban-policy-violation';
 
+// Dispatched for every failed Supabase HTTP call (REST/RPC/Edge Functions)
+// with timing + URL info. errorTelemetry listens and forwards to the
+// internal monitoring tables. Detail level is intentionally coarse —
+// never include request bodies (they may carry message content).
+export const SUPABASE_API_ERROR_EVENT = 'supabase:api-error';
+export interface SupabaseApiErrorDetail {
+  url: string;
+  method: string;
+  status: number;
+  durationMs: number;
+  rpc?: string;
+  functionName?: string;
+  errorMessage?: string;
+}
+
 // Re-entrancy guard: the is_user_banned() check below goes through this
 // same fetch wrapper — never recurse into the RLS-denial path twice.
 let banCheckInFlight = false;
 
 const banAwareFetch: typeof fetch = async (input, init) => {
+  const startedAt = performance.now();
   const response = await fetch(input, init);
   try {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (!response.ok && url) {
+      const rpcMatch = /\/rest\/v1\/rpc\/([^/?]+)/.exec(url);
+      const fnMatch = /\/functions\/v1\/([^/?]+)/.exec(url);
+      let errorMessage: string | undefined;
+      try {
+        const body = await response.clone().text();
+        const parsed = JSON.parse(body) as { message?: string; error?: string };
+        errorMessage = parsed?.message || parsed?.error || body.slice(0, 300);
+      } catch {
+        errorMessage = undefined;
+      }
+      window.dispatchEvent(
+        new CustomEvent<SupabaseApiErrorDetail>(SUPABASE_API_ERROR_EVENT, {
+          detail: {
+            url,
+            method: init?.method || 'GET',
+            status: response.status,
+            durationMs: Math.round(performance.now() - startedAt),
+            rpc: rpcMatch?.[1],
+            functionName: fnMatch?.[1],
+            errorMessage,
+          },
+        })
+      );
+    }
     if (response.status === 401 || response.status === 403) {
       const body = await response.clone().text();
       if (/row.level security|42501|permission denied/i.test(body) && !banCheckInFlight) {

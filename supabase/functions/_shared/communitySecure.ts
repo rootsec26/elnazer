@@ -269,6 +269,36 @@ async function handleSend(ctx: CommunityHandlerContext, body: Row): Promise<Comm
   return ok({ message: await decryptMessageRow(ctx, message) });
 }
 
+async function handleEdit(ctx: CommunityHandlerContext, body: Row): Promise<CommunityHandlerResult> {
+  const messageId = body.p_message_id;
+  if (!isUuid(messageId)) return fail('invalid_request');
+
+  const content = validateCommunityMessageText(body.p_content, { allowEmpty: false });
+  if (!content.ok) return fail('invalid_message');
+
+  // Point-read the original (member-gated) to learn its group — the
+  // encryption context is per-group, and edit rights are sender-only in SQL.
+  const originals = await callRpc(ctx, 'get_community_messages_by_ids', { p_ids: [messageId] });
+  const original = Array.isArray(originals)
+    ? originals.map((row) => asRow(row)).find((row) => row?.id === messageId)
+    : null;
+  const groupId = original?.group_id;
+  if (!original || typeof groupId !== 'string') return fail('not_found');
+
+  const sealed = await ctx.cipher.encrypt(content.text, chatContentContext(groupId));
+  const data = asRow(
+    await callRpc(ctx, 'edit_community_message', { p_message_id: messageId, p_content: sealed }),
+  );
+  if (!data || data.success === false) return fail(safeCode(data?.error));
+
+  const fresh = await callRpc(ctx, 'get_community_messages_by_ids', { p_ids: [messageId] });
+  const row = Array.isArray(fresh)
+    ? fresh.map((r) => asRow(r)).find((r) => r?.id === messageId)
+    : null;
+  if (row) return ok({ message: await decryptMessageRow(ctx, row ?? {}) });
+  return ok({});
+}
+
 async function handleAdminList(ctx: CommunityHandlerContext, body: Row): Promise<CommunityHandlerResult> {
   const groupId = body.p_group_id == null ? null : body.p_group_id;
   if (groupId !== null && !isUuid(groupId)) return fail('invalid_request');
@@ -409,6 +439,8 @@ export async function handleCommunityAction(
         return await handleGet(ctx, body);
       case 'send':
         return await handleSend(ctx, body);
+      case 'edit':
+        return await handleEdit(ctx, body);
       case 'admin-list':
         return await handleAdminList(ctx, body);
       case 'admin-reports':

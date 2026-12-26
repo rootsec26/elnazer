@@ -6,6 +6,7 @@ import { queryClient } from "./lib/queryClient";
 import "./index.css";
 import "./lib/performance";
 import { initPwaInstallPrompt } from "./lib/pwaInstall";
+import { initInternalTelemetry } from "./lib/errorTelemetry";
 
 // Global error handlers to catch all errors
 window.addEventListener('error', (event) => {
@@ -35,6 +36,7 @@ if (import.meta.env.DEV && "serviceWorker" in navigator) {
 }
 
 initPwaInstallPrompt();
+initInternalTelemetry();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

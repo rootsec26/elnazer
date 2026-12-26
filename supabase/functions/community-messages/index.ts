@@ -11,6 +11,7 @@
 //   { action: "list", p_group_id, p_limit?, p_before? }
 //   { action: "get",  p_ids: string[] }                 — realtime fetch
 //   { action: "send", p_group_id, p_content, p_message_type?, ... }
+//   { action: "edit", p_message_id, p_content }             — sender-only
 //   { action: "admin-list", p_group_id?, p_limit? }
 //   { action: "admin-reports", p_status?, p_limit? }
 //

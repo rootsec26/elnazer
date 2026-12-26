@@ -145,7 +145,7 @@ export default defineConfig({
 
   test: {
     // Playwright specs live in e2e/ — they must not be collected by vitest.
-    exclude: [...configDefaults.exclude, 'e2e/**', 'chat-app/**'],
+    exclude: [...configDefaults.exclude, 'e2e/**'],
   },
 
   // Development server configuration
@@ -158,8 +158,6 @@ export default defineConfig({
       ignored: [
         '**/desktop/release/**',
         '**/desktop/node_modules/**',
-        '**/desktop-chat/release/**',
-        '**/desktop-chat/node_modules/**',
       ],
     },
     proxy: {
