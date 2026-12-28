@@ -4,7 +4,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { GraduationCap, School, BookOpen, ArrowRight, ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "@/lib/motion";
-import { getContentLevel, isDynamicSystemId, type SystemId, type GradeId } from "../constants/systems";
+import { getContentLevel, isDynamicSystemId, resolveContentLevel, type SystemId, type GradeId } from "../constants/systems";
 import { useAcademicSystems } from "../hooks/useAcademicSystems";
 
 interface OnboardingModalProps {
@@ -97,10 +97,9 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
       const existingLevel = user.user_metadata?.academic_level;
       if (existingSystem && existingLevel) {
         setSelectedSystem(existingSystem);
-        const gradeMap: Record<string, GradeId> = { "1st Secondary": "1", "2nd Secondary": "2", "3rd Secondary": "3" };
-        const gradeId = gradeMap[existingLevel] || null;
-        if (gradeId) {
-          setSelectedGrade(gradeId);
+        const resolved = resolveContentLevel(existingLevel);
+        if (resolved && resolved.systemId === existingSystem) {
+          setSelectedGrade(resolved.gradeId);
           setStep("grade");
         }
       }
@@ -114,6 +113,11 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
       // Dynamic stages have a single implicit grade — preselect it, then
       // advance to the grade step which renders a single confirm card.
       setSelectedGrade("1");
+    } else {
+      // Systems with exactly one grade (e.g. baccalaureate) get it
+      // preselected so "Start Learning" is enabled without an extra tap.
+      const grades = GRADE_OPTIONS[systemId as keyof typeof GRADE_OPTIONS] ?? [];
+      if (grades.length === 1) setSelectedGrade(grades[0].id);
     }
     setStep("grade");
   };
@@ -269,13 +273,11 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                       const Icon = system.icon;
                       const isSelected = selectedSystem === system.id;
                       return (
-                        <motion.button
+                        <button
                           key={system.id}
                           type="button"
-                          whileHover={{ scale: 1.01 }}
-                          whileTap={{ scale: 0.99 }}
                           onClick={() => handleSystemSelect(system.id)}
-                          className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 ${
+                          className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] ${
                             isSelected
                               ? "border-blue-600 bg-blue-50/80 dark:bg-blue-500/80 shadow-sm"
                               : "border-border/80 bg-slate-50/80 dark:bg-muted/80 hover:bg-muted/80 hover:border-slate-300 dark:hover:border-white/15"
@@ -294,7 +296,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                           }`}>
                             {isSelected && <div className="w-2 h-2 rounded-full bg-card" />}
                           </div>
-                        </motion.button>
+                        </button>
                       );
                     })}
                   </motion.div>
@@ -320,13 +322,11 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                       const Icon = grade.icon;
                       const isSelected = selectedGrade === grade.id;
                       return (
-                        <motion.button
+                        <button
                           key={grade.id}
                           type="button"
-                          whileHover={{ scale: 1.01 }}
-                          whileTap={{ scale: 0.99 }}
                           onClick={() => handleGradeSelect(grade.id)}
-                          className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 ${
+                          className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] ${
                             isSelected
                               ? "border-blue-600 bg-blue-50/80 dark:bg-blue-500/80 shadow-sm"
                               : "border-border/80 bg-slate-50/80 dark:bg-muted/80 hover:bg-muted/80 hover:border-slate-300 dark:hover:border-white/15"
@@ -347,18 +347,17 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                           }`}>
                             {isSelected && <div className="w-2 h-2 rounded-full bg-card" />}
                           </div>
-                        </motion.button>
+                        </button>
                       );
                     })}
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              <motion.button
+              <button
                 type="submit"
                 disabled={loading || !selectedSystem || !selectedGrade}
-                whileTap={{ scale: 0.98 }}
-                className="mt-4 w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg dark:shadow-none shadow-blue-500/25"
+                className="mt-4 w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-white transition-all duration-200 hover:scale-[1.01] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg dark:shadow-none shadow-blue-500/25"
               >
                 {loading ? (
                   <>
@@ -375,7 +374,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     <ArrowRight className="w-5 h-5" />
                   </>
                 )}
-              </motion.button>
+              </button>
 
               <p className="text-xs text-muted-foreground text-center mt-2">
                 {language === "ar" ? "تقدر تغيير اختياراتك بعدين من إعدادات حسابك" : "You can change your selections later from your profile settings"}
