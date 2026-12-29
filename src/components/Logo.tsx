@@ -20,7 +20,7 @@ export function Logo({
 }: LogoProps) {
   const mark = (
     <img
-      src="/brand-logo.png"
+      src="/logo.png"
       alt={alt}
       width={size}
       height={size}

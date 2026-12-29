@@ -134,7 +134,7 @@ export const Sidebar = React.memo(function Sidebar() {
         >
           <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white dark:bg-[#131c2e] p-1 shadow-md dark:shadow-none">
             <img
-              src="/brand-logo.png"
+              src="/logo.png"
               alt="Al-Nazir"
               width={40}
               height={40}

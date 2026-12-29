@@ -193,7 +193,7 @@ export default function DownloadPage() {
               </div>
               <div className="flex items-center gap-4 mb-4">
                 <img
-                  src="/images/al-nazir-logo.png"
+                  src="/logo.png"
                   alt="Al-Nazir"
                   className="h-16 w-16 rounded-2xl bg-white dark:bg-[#131c2e] object-contain p-2 shadow-[0_8px_18px_rgba(37,99,235,0.15)] ring-1 ring-blue-100 dark:ring-blue-400/25"
                 />
@@ -266,7 +266,7 @@ export default function DownloadPage() {
               </div>
               <div className="flex items-center gap-4 mb-4">
                 <img
-                  src="/images/al-nazir-logo.png"
+                  src="/logo.png"
                   alt="Al-Nazir"
                   className="h-16 w-16 rounded-2xl bg-white dark:bg-[#131c2e] object-contain p-2 shadow-[0_8px_18px_rgba(37,99,235,0.15)] ring-1 ring-blue-100 dark:ring-blue-400/25"
                 />
