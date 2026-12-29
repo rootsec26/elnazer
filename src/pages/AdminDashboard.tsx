@@ -22,6 +22,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import type { SummaryWithRatings } from "../types/database";
 import { AdminNotifications } from "../components/AdminNotifications";
+import { LOCAL_MONITOR_ENABLED, isDeveloperEmail } from "../constants/developer";
 
 const DevGodModeOverlay = import.meta.env.DEV ? React.lazy(() => import("../components/DevGodModeOverlay").then(m => ({ default: m.DevGodModeOverlay }))) : () => null;
 
@@ -62,6 +63,7 @@ const BookStoreTab = lazy(() => import("../components/BookStoreTab").then(m => (
 const SupportTicketsTab = lazy(() => import("../components/SupportTicketsTab").then(m => ({ default: m.SupportTicketsTab })));
 const AdminOverviewTab = lazy(() => import("../components/AdminOverviewTab").then(m => ({ default: m.AdminOverviewTab })));
 const AmbitionsAdminTab = lazy(() => import("../components/AmbitionsAdminTab").then(m => ({ default: m.AmbitionsAdminTab })));
+const OwnerMonitorPage = lazy(() => import("../components/OwnerMonitorPage").then(m => ({ default: m.OwnerMonitorPage })));
 
 const TabFallback = () => (
   <div className="flex items-center justify-center py-12">
@@ -109,7 +111,7 @@ export function AdminDashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { adminRole, isAdmin, isRoot } = useAuth();
+  const { adminRole, isAdmin, isRoot, user } = useAuth();
   const { language, t } = useLanguage();
   
   // Handle unauthorized redirect from SuperAdminRoute
@@ -120,6 +122,10 @@ export function AdminDashboard() {
     }
   }, [location.state]);
   
+  // Local Owner Monitor gates: dev build + .env.local flag + owner email
+  // (email comes from VITE_OWNER_MONITOR_EMAIL — never hardcoded).
+  const ownerMonitorEnabled = LOCAL_MONITOR_ENABLED && isDeveloperEmail(user?.email);
+
   // Check if user can access courses (any admin role: admin, doctor, or super_admin)
   const canAccessCourses = isAdmin && (adminRole === "doctor" || adminRole === "super_admin" || adminRole === "admin");
   const [activeTab, setActiveTab] = useState(() => {
@@ -131,7 +137,7 @@ export function AdminDashboard() {
       "students", "appeals", "student_bans", "enrollments",
       "analytics", "page_management", "global_banner",
       "admin_management", "super_analytics", "security", "secret_room",
-      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog", "payment_requests", "teacher_profile", "bookings", "activation_requests", "community", "book_store", "support_tickets", "overview", "ambitions"
+      "critical_unban", "monthly_leaderboard", "manage_videos", "manage_files", "staff_management", "analytics_hub", "honor_roll", "notifications", "super_control", "inactive_backlog", "payment_requests", "teacher_profile", "bookings", "activation_requests", "community", "book_store", "support_tickets", "overview", "ambitions", "owner-monitor"
     ];
     if (tabParam && validTabs.includes(tabParam)) {
       return tabParam;
@@ -154,7 +160,7 @@ export function AdminDashboard() {
     const courseParam = searchParams.get("course");
     const lectureIdParam = searchParams.get("lectureId");
     
-    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "stages", "student_bans", "monthly_leaderboard", "global_banner", "notifications", "teacher_profile", "bookings", "activation_requests", "community", "book_store", "support_tickets", "overview", "ambitions"].includes(tabParam)) {
+    if (tabParam && ["courses", "summaries", "news", "quizzes", "students", "units", "stages", "student_bans", "monthly_leaderboard", "global_banner", "notifications", "teacher_profile", "bookings", "activation_requests", "community", "book_store", "support_tickets", "overview", "ambitions", "owner-monitor"].includes(tabParam)) {
       // Route protection: prevent admins from accessing super_admin tabs via URL
       const restrictedTabs = ["critical_unban", "admin_management", "super_analytics", "super_control"];
       if (restrictedTabs.includes(tabParam) && adminRole !== "super_admin") {
@@ -563,6 +569,14 @@ export function AdminDashboard() {
             {language === "ar" ? "هذا القسم خاص بالمالك فقط" : "This section is owner-only"}
           </div>
         );
+      case "owner-monitor":
+        return ownerMonitorEnabled ? (
+          <OwnerMonitorPage />
+        ) : (
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+            {language === "ar" ? "هذا القسم متاح فقط في بيئة التطوير المحلية" : "This section is only available in the local development environment"}
+          </div>
+        );
       case "support_tickets":
         return (adminRole === "super_admin" || adminRole === "admin") ? (
           <MemoizedSupportTicketsTab />
@@ -731,6 +745,7 @@ export function AdminDashboard() {
           adminRole={adminRole}
           canAccessCourses={canAccessCourses}
           isGhostOwner={!!isRoot}
+          showLocalMonitor={ownerMonitorEnabled}
         />
 
         <div className="flex-1 min-w-0 bg-white dark:bg-[#131c2e] border border-slate-100 dark:border-white/10 shadow-sm dark:shadow-none rounded-3xl p-4 sm:p-6 transition-colors">

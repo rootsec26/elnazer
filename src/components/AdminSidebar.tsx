@@ -35,6 +35,7 @@ import {
   MessagesSquare,
   LifeBuoy,
   LayoutDashboard,
+  Radar,
 } from "lucide-react";
 
 interface MenuItem {
@@ -45,6 +46,10 @@ interface MenuItem {
   section: string;
   /** Visible ONLY to the ghost owner account — hidden from every other admin. */
   ghostOnly?: boolean;
+  /** Visible ONLY when the local owner-monitor env gates pass (dev + .env.local). */
+  localOnly?: boolean;
+  /** Small badge rendered next to the label (e.g. "LOCAL"). */
+  badge?: string;
 }
 
 interface AdminSidebarProps {
@@ -53,6 +58,7 @@ interface AdminSidebarProps {
   adminRole: string | null;
   canAccessCourses: boolean;
   isGhostOwner?: boolean;
+  showLocalMonitor?: boolean;
 }
 
 const menuItems: MenuItem[] = [
@@ -93,6 +99,7 @@ const menuItems: MenuItem[] = [
   { key: "critical_unban", label: "Critical Unban", icon: Unlock, roles: ["super_admin"], section: "system" },
   { key: "staff_management", label: "Staff Infrastructure", icon: ShieldAlert, roles: ["super_admin"], section: "system" },
   { key: "super_control", label: "Super Control", icon: Swords, roles: ["super_admin"], section: "system" },
+  { key: "owner-monitor", label: "Owner Monitor", icon: Radar, roles: ["super_admin"], section: "local", localOnly: true, badge: "LOCAL" },
 ];
 
 const sectionLabels: Record<string, string> = {
@@ -101,6 +108,7 @@ const sectionLabels: Record<string, string> = {
   users: "Users",
   tools: "Tools",
   system: "System",
+  local: "Local",
 };
 
 const sectionIcons: Record<string, string> = {
@@ -149,6 +157,7 @@ const arabicTabLabels: Record<string, string> = {
   staff_management: "بنية الفريق",
   super_control: "التحكم الشامل",
   ambitions: "طموحات الطلاب",
+  "owner-monitor": "مراقبة المالك",
 };
 
 const arabicSectionLabels: Record<string, string> = {
@@ -157,14 +166,16 @@ const arabicSectionLabels: Record<string, string> = {
   users: "المستخدمون",
   tools: "الأدوات",
   system: "النظام",
+  local: "محلي",
 };
 
-export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCourses, isGhostOwner = false }: AdminSidebarProps) {
+export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCourses, isGhostOwner = false, showLocalMonitor = false }: AdminSidebarProps) {
   const { language, t, dir } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const ForwardIcon = dir === "rtl" ? ChevronLeft : ChevronRight;
 
   const visibleItems = menuItems.filter((item) => {
+    if (item.localOnly) return showLocalMonitor;
     if (item.ghostOnly) return isGhostOwner;
     if (item.key === "courses") return canAccessCourses;
     if (item.roles.length === 0) return true;
@@ -224,6 +235,12 @@ export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCours
                   <span className="truncate">
                     {language === "ar" ? arabicTabLabels[item.key] ?? item.label : item.label}
                   </span>
+
+                  {item.badge && (
+                    <span className="ms-auto shrink-0 text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                      {item.badge}
+                    </span>
+                  )}
 
                   {/* Active arrow indicator */}
                   {isActive && (
