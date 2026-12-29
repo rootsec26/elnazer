@@ -227,15 +227,16 @@ function AppContent() {
     // for users who have already completed onboarding.
     if (isAdminLoading) return;
 
-    // Pending/rejected/suspended students must not see onboarding — they are
-    // restricted to public pages + /verify-account by the activation guard.
+    // Rejected/suspended students must not see onboarding — the activation
+    // guard routes them to /verify-account. Pending/unverified students still
+    // complete onboarding FIRST; the gate holds them at /verify-account after.
     if (user && accountStatus === null) return;
     if (
       user &&
       accountStatus &&
       !accountStatus.is_admin &&
-      accountStatus.account_status !== "active" &&
-      accountStatus.account_status !== "unknown"
+      (accountStatus.account_status === "rejected" ||
+        accountStatus.account_status === "suspended")
     ) {
       setShowOnboarding(false);
       return;
@@ -414,6 +415,12 @@ function AppContent() {
   }
   const activationRedirect = getActivationRedirect(accountStatus, location.pathname);
   if (activationRedirect) {
+    // Unverified students who still owe onboarding steps get the modal first
+    // (it overlays the whole screen); once it saves and reloads, the gate
+    // below routes them to /verify-account — no platform access in between.
+    if (showOnboarding) {
+      return <OnboardingModal isOpen onComplete={() => setShowOnboarding(false)} />;
+    }
     return <Navigate to={activationRedirect} replace />;
   }
 

@@ -49,30 +49,47 @@ describe("isPublicActivationPath", () => {
 });
 
 describe("getActivationRedirect", () => {
-  it("redirects pending users away from protected paths", () => {
+  it("gates pending users from EVERY path except the verification allowlist", () => {
     expect(getActivationRedirect(base, "/quizzes")).toBe("/verify-account");
     expect(getActivationRedirect(base, "/courses/123")).toBe("/verify-account");
-    expect(getActivationRedirect(base, "/")).toBeNull();
+    expect(getActivationRedirect(base, "/")).toBe("/verify-account");
+    expect(getActivationRedirect(base, "/courses")).toBe("/verify-account");
+    expect(getActivationRedirect(base, "/home")).toBe("/verify-account");
     expect(getActivationRedirect(base, "/verify-account")).toBeNull();
+    expect(getActivationRedirect(base, "/banned")).toBeNull();
+    expect(getActivationRedirect(base, "/auth/callback")).toBeNull();
   });
 
-  it("redirects rejected/suspended users too", () => {
+  it("gates rejected/suspended users too", () => {
     expect(getActivationRedirect({ ...base, account_status: "rejected" }, "/profile")).toBe("/verify-account");
     expect(getActivationRedirect({ ...base, account_status: "suspended" }, "/aura")).toBe("/verify-account");
+    expect(getActivationRedirect({ ...base, account_status: "rejected" }, "/")).toBe("/verify-account");
   });
 
-  it("allows active users and admins", () => {
+  it("gates 'active' accounts that have no activation row (verification never completed)", () => {
+    const noRow: MyActivationStatus = { ...base, account_status: "active", has_activation_row: false };
+    expect(getActivationRedirect(noRow, "/")).toBe("/verify-account");
+    expect(getActivationRedirect(noRow, "/quizzes")).toBe("/verify-account");
+    expect(getActivationRedirect(noRow, "/verify-account")).toBeNull();
+  });
+
+  it("allows fully verified users, admins, and unknown status", () => {
     expect(getActivationRedirect({ ...base, account_status: "active" }, "/quizzes")).toBeNull();
     expect(getActivationRedirect({ ...base, is_admin: true }, "/admin")).toBeNull();
+    expect(getActivationRedirect({ ...base, account_status: "unknown" }, "/quizzes")).toBeNull();
     expect(getActivationRedirect(null, "/quizzes")).toBeNull();
   });
 });
 
 describe("WhatsApp helpers", () => {
-  it("builds wa.me links with encoded message", () => {
-    const url = buildWhatsAppUrl("01012345678", verificationWhatsAppMessage("123456"));
+  it("builds wa.me links with encoded student-confirmation message", () => {
+    const url = buildWhatsAppUrl("01012345678", verificationWhatsAppMessage("123456", "أحمد", "01012345678"));
     expect(url.startsWith("https://wa.me/201012345678?text=")).toBe(true);
-    expect(decodeURIComponent(url.split("text=")[1])).toBe("كود التفعيل: 123456");
+    const msg = decodeURIComponent(url.split("text=")[1]);
+    expect(msg).toContain("تأكيد رقم الطالب");
+    expect(msg).toContain("كود التفعيل: 123456");
+    expect(msg).toContain("رقم الطالب: 01012345678");
+    expect(msg).not.toContain("ولي الأمر");
   });
 
   it("builds a parent message with code, both support numbers, and verification link", () => {

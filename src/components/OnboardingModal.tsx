@@ -52,44 +52,44 @@ interface Accent {
 
 const ACCENTS: Record<string, Accent> = {
   blue: {
-    selectedCard: "border-blue-500 bg-blue-500/10 dark:bg-blue-500/15",
+    selectedCard: "border-blue-400 bg-blue-500/15",
     idleCard:
-      "border-border bg-card hover:border-blue-300 hover:bg-blue-500/5 dark:hover:border-blue-500/40",
-    iconWrap: "bg-blue-500/10",
-    iconColor: "text-blue-500 dark:text-blue-400",
-    radioOn: "border-blue-500 bg-blue-500",
+      "border-white/10 bg-white/[0.03] hover:border-blue-400/50 hover:bg-blue-500/10",
+    iconWrap: "bg-blue-500/15",
+    iconColor: "text-blue-300",
+    radioOn: "border-blue-400 bg-blue-500",
   },
   emerald: {
-    selectedCard: "border-emerald-500 bg-emerald-500/10 dark:bg-emerald-500/15",
+    selectedCard: "border-emerald-400 bg-emerald-500/15",
     idleCard:
-      "border-border bg-card hover:border-emerald-300 hover:bg-emerald-500/5 dark:hover:border-emerald-500/40",
-    iconWrap: "bg-emerald-500/10",
-    iconColor: "text-emerald-500 dark:text-emerald-400",
-    radioOn: "border-emerald-500 bg-emerald-500",
+      "border-white/10 bg-white/[0.03] hover:border-emerald-400/50 hover:bg-emerald-500/10",
+    iconWrap: "bg-emerald-500/15",
+    iconColor: "text-emerald-300",
+    radioOn: "border-emerald-400 bg-emerald-500",
   },
   amber: {
-    selectedCard: "border-amber-500 bg-amber-500/10 dark:bg-amber-500/15",
+    selectedCard: "border-amber-400 bg-amber-500/15",
     idleCard:
-      "border-border bg-card hover:border-amber-300 hover:bg-amber-500/5 dark:hover:border-amber-500/40",
-    iconWrap: "bg-amber-500/10",
-    iconColor: "text-amber-500 dark:text-amber-400",
-    radioOn: "border-amber-500 bg-amber-500",
+      "border-white/10 bg-white/[0.03] hover:border-amber-400/50 hover:bg-amber-500/10",
+    iconWrap: "bg-amber-500/15",
+    iconColor: "text-amber-300",
+    radioOn: "border-amber-400 bg-amber-500",
   },
   violet: {
-    selectedCard: "border-violet-500 bg-violet-500/10 dark:bg-violet-500/15",
+    selectedCard: "border-violet-400 bg-violet-500/15",
     idleCard:
-      "border-border bg-card hover:border-violet-300 hover:bg-violet-500/5 dark:hover:border-violet-500/40",
-    iconWrap: "bg-violet-500/10",
-    iconColor: "text-violet-500 dark:text-violet-400",
-    radioOn: "border-violet-500 bg-violet-500",
+      "border-white/10 bg-white/[0.03] hover:border-violet-400/50 hover:bg-violet-500/10",
+    iconWrap: "bg-violet-500/15",
+    iconColor: "text-violet-300",
+    radioOn: "border-violet-400 bg-violet-500",
   },
   cyan: {
-    selectedCard: "border-cyan-500 bg-cyan-500/10 dark:bg-cyan-500/15",
+    selectedCard: "border-cyan-400 bg-cyan-500/15",
     idleCard:
-      "border-border bg-card hover:border-cyan-300 hover:bg-cyan-500/5 dark:hover:border-cyan-500/40",
-    iconWrap: "bg-cyan-500/10",
-    iconColor: "text-cyan-500 dark:text-cyan-400",
-    radioOn: "border-cyan-500 bg-cyan-500",
+      "border-white/10 bg-white/[0.03] hover:border-cyan-400/50 hover:bg-cyan-500/10",
+    iconWrap: "bg-cyan-500/15",
+    iconColor: "text-cyan-300",
+    radioOn: "border-cyan-400 bg-cyan-500",
   },
 };
 
@@ -132,7 +132,7 @@ function SelectCard({ selected, accent, onClick, icon: Icon, label }: SelectCard
     >
       <span
         className={`absolute left-2 top-2 flex h-4 w-4 items-center justify-center rounded-full border-2 transition-colors ${
-          selected ? accent.radioOn : "border-slate-300 dark:border-white/20"
+          selected ? accent.radioOn : "border-white/25"
         }`}
       >
         {selected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
@@ -140,13 +140,13 @@ function SelectCard({ selected, accent, onClick, icon: Icon, label }: SelectCard
       <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${accent.iconWrap}`}>
         <Icon className={`h-5 w-5 ${accent.iconColor}`} />
       </span>
-      <span className="text-center text-xs font-bold leading-tight text-foreground">{label}</span>
+      <span className="text-center text-xs font-bold leading-tight text-slate-100">{label}</span>
     </button>
   );
 }
 
 const inputCls =
-  "w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/60 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15";
+  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/20";
 
 export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
   const { language } = useLanguage();
@@ -487,10 +487,10 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
 
   const usernameStatusClass =
     usernameStatus === "available"
-      ? "text-emerald-600 dark:text-emerald-300"
+      ? "text-emerald-300"
       : usernameStatus === "taken" || usernameStatus === "invalid" || usernameStatus === "error"
-        ? "text-red-600 dark:text-red-300"
-        : "text-muted-foreground";
+        ? "text-red-300"
+        : "text-slate-500";
 
   return (
     <AnimatePresence>
@@ -499,7 +499,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
       >
         <motion.div
           key="onboarding-card"
@@ -507,41 +507,71 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.95, opacity: 0, y: 12 }}
           transition={{ type: "spring", stiffness: 320, damping: 26 }}
-          className="pointer-events-auto relative z-10 w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-2xl"
+          className="pointer-events-auto relative z-10 w-full max-w-[440px] rounded-3xl border border-white/10 bg-[#0E1424]/95 p-6 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl"
         >
           <div className="mb-4 flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10">
-              <GraduationCap className="h-5 w-5 text-blue-500 dark:text-blue-400" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10">
+              <GraduationCap className="h-5 w-5 text-amber-300" />
             </div>
             <div className="text-right">
-              <h2 className="text-xl font-bold text-foreground">
+              <h2 className="text-xl font-bold text-white">
                 {ar ? "مرحباً بك في " : "Welcome to "}
-                <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">
                   {ar ? "الناظر" : "Al-Nazir"}
                 </span>
                 {"!"}
               </h2>
-              <p className="text-sm text-muted-foreground">{subtitle}</p>
+              <p className="text-sm text-slate-400">{subtitle}</p>
             </div>
           </div>
 
-          {/* خطوة مؤشر — ٣ خطوات إجبارية */}
-          <div className="mb-3 flex items-center gap-1.5" aria-hidden>
-            {STEP_ORDER.map((s, i) => (
-              <span
-                key={s}
-                className={`h-1 rounded-full transition-all duration-300 ${
-                  i === stepIndex ? "w-6 bg-blue-500" : i < stepIndex ? "w-3 bg-blue-500/50" : "w-3 bg-muted"
-                }`}
-              />
-            ))}
+          {/* مؤشر الخطوات — ٣ خطوات إجبارية */}
+          <div className="mb-4 flex items-center" aria-hidden>
+            {STEP_ORDER.map((s, i) => {
+              const done = i < stepIndex;
+              const active = i === stepIndex;
+              const stepLabels = ar
+                ? ["النظام", "الصف", "الملف"]
+                : ["System", "Grade", "Profile"];
+              return (
+                <div key={s} className="flex flex-1 items-center last:flex-none">
+                  <div className="flex flex-col items-center">
+                    <div
+                      className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-black transition-all ${
+                        done
+                          ? "bg-emerald-500 text-white"
+                          : active
+                            ? "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/30"
+                            : "border border-white/15 bg-white/[0.04] text-slate-500"
+                      }`}
+                    >
+                      {done ? "✓" : i + 1}
+                    </div>
+                    <span
+                      className={`mt-1 text-[10px] font-bold ${
+                        active ? "text-amber-300" : done ? "text-emerald-400/80" : "text-slate-500"
+                      }`}
+                    >
+                      {stepLabels[i]}
+                    </span>
+                  </div>
+                  {i < STEP_ORDER.length - 1 && (
+                    <div
+                      className={`mx-1.5 mb-4 h-1 flex-1 rounded-full transition-all ${
+                        i < stepIndex ? "bg-emerald-400/70" : "bg-white/10"
+                      }`}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           {error && (
             <motion.div
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-3 rounded-lg border border-red-200 bg-red-50 p-2.5 text-center text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400"
+              className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-center text-sm text-red-300"
             >
               {error}
             </motion.div>
@@ -584,7 +614,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                   <button
                     type="button"
                     onClick={handleBack}
-                    className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    className="flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-100"
                   >
                     <BackIcon className="h-4 w-4" />
                     {ar ? "رجوع" : "Back"}
@@ -622,7 +652,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                   <button
                     type="button"
                     onClick={handleBack}
-                    className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    className="flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-100"
                   >
                     <BackIcon className="h-4 w-4" />
                     {ar ? "رجوع" : "Back"}
@@ -630,11 +660,11 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
 
                   <div className="space-y-2.5">
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-muted-foreground">
+                      <label className="mb-1 block text-xs font-bold text-slate-400">
                         {ar ? "الاسم الكامل" : "Full name"}
                       </label>
                       <div className="relative">
-                        <UserRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <UserRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                         <input
                           type="text"
                           value={fullName}
@@ -647,11 +677,11 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-muted-foreground">
+                      <label className="mb-1 block text-xs font-bold text-slate-400">
                         {ar ? "اسم المستخدم" : "Username"}
                       </label>
                       <div className="relative">
-                        <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                         <input
                           type="text"
                           dir="ltr"
@@ -668,14 +698,14 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-muted-foreground">
+                      <label className="mb-1 block text-xs font-bold text-slate-400">
                         {ar ? "رقم الموبايل" : "Phone number"}
                         <span className="ms-1 font-normal opacity-70">
                           {ar ? "(اختياري)" : "(optional)"}
                         </span>
                       </label>
                       <div className="relative">
-                        <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                         <input
                           type="tel"
                           dir="ltr"
@@ -690,7 +720,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                         />
                       </div>
                       {phoneError && (
-                        <p className="mt-1 text-[11px] text-red-600 dark:text-red-400">{phoneError}</p>
+                        <p className="mt-1 text-[11px] text-red-300">{phoneError}</p>
                       )}
                     </div>
                   </div>
@@ -701,7 +731,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
             <button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition-all duration-200 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:from-blue-600 disabled:hover:to-indigo-600 dark:shadow-none"
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 py-2.5 text-sm font-black text-white shadow-lg shadow-amber-500/25 transition-all duration-200 hover:from-amber-400 hover:to-orange-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isSubmitting ? (
                 <>
@@ -720,7 +750,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               )}
             </button>
 
-            <p className="mt-1 text-center text-[11px] text-muted-foreground">
+            <p className="mt-1 text-center text-[11px] text-slate-500">
               {ar
                 ? "مفيش تخطي — لازم تكمل الخطوات عشان تدخل المنصة"
                 : "No skipping — complete all steps to enter the platform"}

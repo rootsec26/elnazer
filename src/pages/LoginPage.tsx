@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, GraduationCap, LineChart, ShieldCheck } from "lucide-react";
 import { Logo } from "../components/Logo";
+import { AUTH_SURFACE as A } from "../lib/authSurface";
 
 interface LoginPageProps {
   onNavigate: (page: string) => void;
@@ -30,7 +31,8 @@ const GoogleIcon = ({ light = false }: { light?: boolean }) => (
 
 function LoginPage({ onNavigate }: LoginPageProps) {
   const { signInWithGoogle } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const ar = language === "ar";
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -62,85 +64,123 @@ function LoginPage({ onNavigate }: LoginPageProps) {
     }
   };
 
+  const features = ar
+    ? [
+        { icon: GraduationCap, text: "مسارات دراسية تفاعلية لكل المراحل" },
+        { icon: LineChart, text: "تابع تقدمك ونتائجك لحظة بلحظة" },
+        { icon: ShieldCheck, text: "حساب آمن ومفعّل بعد التحقق" },
+      ]
+    : [
+        { icon: GraduationCap, text: "Interactive tracks for every stage" },
+        { icon: LineChart, text: "Track your progress and results live" },
+        { icon: ShieldCheck, text: "Secure account activated after verification" },
+      ];
+
   return (
-    <div className="bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-slate-50 dark:from-[#1d1815] dark:via-[#171310] dark:to-[#14100c] min-h-[calc(100vh-80px)] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative background glow blobs */}
-      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 bg-amber-200/40 dark:bg-amber-500/40 blur-3xl rounded-full"></div>
-      <div className="pointer-events-none absolute -bottom-32 -right-16 w-[28rem] h-[28rem] bg-orange-200/30 dark:bg-orange-500/30 blur-3xl rounded-full"></div>
-      <div className="pointer-events-none absolute top-1/3 right-1/4 w-72 h-72 bg-yellow-100/50 dark:bg-yellow-500/50 blur-3xl rounded-full hidden sm:block"></div>
+    <div className={A.page}>
+      <div className={A.glowAmber} />
+      <div className={A.glowAmber2} />
+      <div className={A.glowBlue} />
 
-      {/* Glass card */}
-      <div className="bg-card/95 backdrop-blur-md border border-amber-200/80 dark:border-amber-500/80 shadow-2xl dark:shadow-none rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300 hover:shadow-amber-500/10">
-        {/* Logo badge */}
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-none shadow-blue-500/10 flex items-center justify-center">
-          <Logo size={44} alt="Al-Nazir" />
-        </div>
-
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-foreground tracking-tight text-center mt-4">
-          {t("auth.signInTitle")}
-        </h1>
-        <p className="text-sm text-muted-foreground text-center mb-6 mt-2">
-          {t("auth.signInMessage")}
-        </p>
-
-        {notRegistered && (
-          <div data-testid="not-registered-flash" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm font-medium text-amber-800 dark:text-amber-300">
-            <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
-            {t("auth.notRegistered")}
+      <div className={A.splitShell}>
+        {/* Brand panel — desktop only */}
+        <aside className={A.brandPanel}>
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur">
+            <Logo size={44} alt="Al-Nazir" />
           </div>
-        )}
-
-        {alreadyRegistered && (
-          <div data-testid="already-registered-flash" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm font-medium text-amber-800 dark:text-amber-300">
-            <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
-            {t("auth.alreadyRegistered")}
+          <div>
+            <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
+              {ar ? "منصة " : ""}
+              <span className="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">
+                {ar ? "الناظر" : "Al-Nazir"}
+              </span>
+            </h1>
+            <p className="mt-3 max-w-sm text-sm leading-6 text-slate-400">
+              {ar
+                ? "رفيقك الذكي في الرحلة الدراسية — دروس، ملخصات، واختبارات في مكان واحد."
+                : "Your smart study companion — lessons, summaries and quizzes in one place."}
+            </p>
           </div>
-        )}
+          <ul className="flex flex-col gap-3">
+            {features.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-3 text-sm text-slate-300">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10">
+                  <Icon className="h-[18px] w-[18px] text-amber-300" />
+                </span>
+                {text}
+              </li>
+            ))}
+          </ul>
+        </aside>
 
-        {flashMessage && (
-          <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
-            <ShieldAlert className="h-5 w-5 flex-shrink-0 mt-0.5" />
-            {flashMessage}
+        {/* Form card */}
+        <div className={A.card}>
+          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] lg:hidden">
+            <Logo size={38} alt="Al-Nazir" />
           </div>
-        )}
 
-        {error && (
-          <div className="mb-5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400 text-center">
-            {error}
-          </div>
-        )}
+          <h2 className="text-center text-xl font-black text-white sm:text-2xl">
+            {t("auth.signInTitle")}
+          </h2>
+          <p className="mt-1.5 mb-6 text-center text-sm text-slate-400">
+            {t("auth.signInMessage")}
+          </p>
 
-        {/* Google Sign-In */}
-        <button
-          type="button"
-          onClick={handleGoogleSignIn}
-          disabled={googleLoading}
-          className="w-full py-4 px-6 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold rounded-2xl shadow-lg dark:shadow-none shadow-amber-500/25 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
-        >
-          {googleLoading ? (
-            <span className="flex items-center gap-2">
-              <span className="h-5 w-5 animate-spin rounded-full border-b-2 border-white" />
-              {t("auth.connecting")}
-            </span>
-          ) : (
-            <>
-              <GoogleIcon light />
-              <span>{t("auth.continueGoogle")}</span>
-            </>
+          {notRegistered && (
+            <div data-testid="not-registered-flash" className={A.warnBox}>
+              <ShieldAlert className="mt-0.5 h-5 w-5 flex-shrink-0" />
+              <span>{t("auth.notRegistered")}</span>
+            </div>
           )}
-        </button>
 
-        {/* Footer toggle link */}
-        <p className="mt-6 text-center text-muted-foreground text-sm">
-          {t("auth.dontHaveAccount")}{" "}
+          {alreadyRegistered && (
+            <div data-testid="already-registered-flash" className={A.warnBox}>
+              <ShieldAlert className="mt-0.5 h-5 w-5 flex-shrink-0" />
+              <span>{t("auth.alreadyRegistered")}</span>
+            </div>
+          )}
+
+          {flashMessage && (
+            <div className={`${A.warnBox} mb-5`}>
+              <ShieldAlert className="mt-0.5 h-5 w-5 flex-shrink-0" />
+              <span>{flashMessage}</span>
+            </div>
+          )}
+
+          {error && <div className={`${A.errorBox} mb-5`}>{error}</div>}
+
+          {/* Google Sign-In */}
           <button
             type="button"
-            onClick={() => onNavigate("signup")}
-            className="text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-400 font-bold underline underline-offset-4 transition-colors"
+            onClick={handleGoogleSignIn}
+            disabled={googleLoading}
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] py-3.5 text-sm font-black text-white transition hover:border-white/20 hover:bg-white/[0.1] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {t("auth.signUpLink")}
+            {googleLoading ? (
+              <span className="flex items-center gap-2">
+                <span className="h-5 w-5 animate-spin rounded-full border-b-2 border-amber-400" />
+                {t("auth.connecting")}
+              </span>
+            ) : (
+              <>
+                <GoogleIcon light />
+                <span>{t("auth.continueGoogle")}</span>
+              </>
+            )}
           </button>
-        </p>
+
+          {/* Footer toggle link */}
+          <p className="mt-6 text-center text-sm text-slate-400">
+            {t("auth.dontHaveAccount")}{" "}
+            <button
+              type="button"
+              onClick={() => onNavigate("signup")}
+              className="font-bold text-amber-300 underline underline-offset-4 transition-colors hover:text-amber-200"
+            >
+              {t("auth.signUpLink")}
+            </button>
+          </p>
+        </div>
       </div>
     </div>
   );

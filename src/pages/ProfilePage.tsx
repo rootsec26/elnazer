@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { User, Mail, Edit3, Save, X, RefreshCw, Calendar, Clock, Award, Settings, Bell, ArrowLeft, Crown, Star, Zap, AtSign, KeyRound, Copy, Check, GraduationCap } from "lucide-react";
+import { User, Mail, Edit3, Save, X, RefreshCw, Calendar, Clock, Award, Settings, Bell, ArrowLeft, Crown, Star, Zap, AtSign, KeyRound, Copy, Check, GraduationCap, Lock, ShieldCheck, Smartphone, UserRound } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { getDateLocale } from "../lib/formatDate";
@@ -8,6 +8,8 @@ import { AdminProfileImage } from "../components/AdminProfileImage";
 import { checkUsernameAvailability } from "../lib/usernameApi";
 import { getMyDmCode } from "../lib/dmApi";
 import { supabase } from "../lib/supabase";
+import { useAccountActivation } from "../hooks/useAccountActivation";
+import { formatEgyptianPhoneForDisplay } from "../lib/egyptianPhone";
 import { useAcademicSystems } from "../hooks/useAcademicSystems";
 import { getContentLevelDisplay } from "../constants/systems";
 import {
@@ -20,6 +22,62 @@ import {
 
 interface ProfilePageProps {
   onNavigate: (page: string) => void;
+}
+
+function LockedPhoneField({
+  icon: Icon,
+  label,
+  phone,
+  verified,
+  ar,
+}: {
+  icon: typeof Smartphone;
+  label: string;
+  phone: string | null;
+  verified: boolean;
+  ar: boolean;
+}) {
+  const display = phone ? formatEgyptianPhoneForDisplay(phone) : ar ? "غير مسجل" : "Not provided";
+  return (
+    <div className="rounded-2xl border border-slate-100 dark:border-border bg-slate-50/60 dark:bg-white/[0.03] p-4">
+      <div className="mb-2 flex items-center gap-2">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400">
+          <Icon className="h-4 w-4" />
+        </span>
+        <span className="text-xs font-semibold text-slate-400 dark:text-muted-foreground tracking-wider">{label}</span>
+      </div>
+      <div className="relative">
+        <input
+          type="tel"
+          readOnly
+          disabled
+          dir="ltr"
+          value={display}
+          className="w-full cursor-not-allowed rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] py-2.5 ps-4 pe-10 font-mono text-sm font-bold text-slate-700 dark:text-slate-200"
+        />
+        <Lock className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      </div>
+      <div className="mt-2 flex justify-end">
+        {phone ? (
+          verified ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-300">
+              <Check className="h-3.5 w-3.5" />
+              {ar ? "تم التأكيد" : "Verified"}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-600 dark:text-amber-300">
+              <Clock className="h-3.5 w-3.5" />
+              {ar ? "قيد الانتظار" : "Pending"}
+            </span>
+          )
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.05] px-3 py-1 text-xs font-bold text-slate-500">
+            {ar ? "غير مسجل" : "Not provided"}
+          </span>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function ProfilePage({ onNavigate }: ProfilePageProps) {
@@ -45,6 +103,7 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
   } | null>(null);
   const [dmCode, setDmCode] = useState<string | null>(null);
   const [dmCodeCopied, setDmCodeCopied] = useState(false);
+  const { status: activationStatus, loading: activationLoading } = useAccountActivation();
 
   useEffect(() => {
     let cancelled = false;
@@ -598,6 +657,57 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
           </p>
         </div>
       </div>
+
+      {/* Verification Phones — read-only, locked for security (students with an activation profile only) */}
+      {!isAdmin && activationStatus?.has_activation_row && (
+        <div className="rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-slate-800 dark:text-foreground">
+                {language === "ar" ? "أرقام التفعيل" : "Verification Numbers"}
+              </h3>
+              <p className="text-muted-foreground text-sm">
+                {language === "ar"
+                  ? "أرقام الطالب وولي الأمر المستخدمة في التحقق — للقراءة فقط"
+                  : "Student & parent numbers used for verification — read only"}
+              </p>
+            </div>
+          </div>
+
+          {activationLoading && !activationStatus ? (
+            <div className="flex justify-center py-4">
+              <RefreshCw className="h-5 w-5 animate-spin text-slate-400" />
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <LockedPhoneField
+                icon={Smartphone}
+                label={language === "ar" ? "رقم الطالب" : "Student phone"}
+                phone={activationStatus?.student_phone ?? null}
+                verified={activationStatus?.student_phone_verified ?? false}
+                ar={language === "ar"}
+              />
+              <LockedPhoneField
+                icon={UserRound}
+                label={language === "ar" ? "رقم ولي الأمر" : "Parent phone"}
+                phone={activationStatus?.parent_phone ?? null}
+                verified={activationStatus?.parent_phone_verified ?? false}
+                ar={language === "ar"}
+              />
+            </div>
+          )}
+
+          <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-slate-400 dark:text-muted-foreground">
+            <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            {language === "ar"
+              ? "الأرقام محفوظة ومقفلة لأسباب الأمان — لتغييرها تواصل مع إدارة المنصة"
+              : "Numbers are saved and locked for security — contact the platform admin to change them"}
+          </p>
+        </div>
+      )}
 
       {/* Notification Settings Card */}
       <div className="rounded-2xl bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none p-6 mb-6">

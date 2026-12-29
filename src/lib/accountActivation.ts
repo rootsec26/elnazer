@@ -47,14 +47,48 @@ export function isPublicActivationPath(pathname: string): boolean {
   return PUBLIC_PREFIX_PATHS.some((prefix) => pathname.startsWith(prefix));
 }
 
+// Paths an unverified (gated) student may still visit. Everything else —
+// including the public marketing/content pages — redirects to
+// /verify-account until the account is activated.
+const GATE_ALLOWED_EXACT_PATHS = new Set([
+  "/verify-account",
+  "/banned",
+  "/no-internet",
+  "/security-warning",
+  "/login",
+  "/signup",
+  "/reset-password",
+]);
+
+const GATE_ALLOWED_PREFIX_PATHS = ["/auth/", "/parent-report/", "/download"];
+
+export function isVerificationGateAllowedPath(pathname: string): boolean {
+  if (GATE_ALLOWED_EXACT_PATHS.has(pathname)) return true;
+  return GATE_ALLOWED_PREFIX_PATHS.some((prefix) => pathname.startsWith(prefix));
+}
+
+// A student must complete WhatsApp verification before using the platform.
+// get_my_activation_status reports 'active' when NO activation row exists
+// (legacy-account fallback), so has_activation_row is the only reliable
+// signal that verification actually happened.
+export function requiresVerification(status: MyActivationStatus | null): boolean {
+  if (!status || status.is_admin) return false;
+  if (
+    status.account_status === "pending" ||
+    status.account_status === "rejected" ||
+    status.account_status === "suspended"
+  ) {
+    return true;
+  }
+  return status.account_status === "active" && !status.has_activation_row;
+}
+
 export function getActivationRedirect(
   status: MyActivationStatus | null,
   pathname: string
 ): string | null {
-  if (!status) return null;
-  if (status.is_admin) return null;
-  if (status.account_status === "active" || status.account_status === "unknown") return null;
-  if (isPublicActivationPath(pathname)) return null;
+  if (!requiresVerification(status)) return null;
+  if (isVerificationGateAllowedPath(pathname)) return null;
   return "/verify-account";
 }
 
@@ -105,28 +139,41 @@ export function buildWhatsAppUrl(phoneNumber: string, message: string): string {
   return `https://wa.me/${withCountry}?text=${encodeURIComponent(message)}`;
 }
 
+// Message the STUDENT sends to support from their own phone — confirms the
+// student number only. Never mention the parent flow here.
 export function verificationWhatsAppMessage(
   code: string,
   studentName?: string | null,
-  parentPhone?: string | null
+  studentPhone?: string | null
 ): string {
-  const lines = [`كود التفعيل: ${code}`];
+  const lines = [
+    "السلام عليكم، أرجو تأكيد رقم الطالب الخاص بحسابي في منصة الناظر.",
+  ];
   if (studentName) lines.push(`الاسم: ${studentName}`);
-  if (parentPhone) lines.push(`رقم ولي الأمر: ${parentPhone}`);
+  if (studentPhone) lines.push(`رقم الطالب: ${studentPhone}`);
+  lines.push(`كود التفعيل: ${code}`);
   return lines.join("\n");
 }
 
+// Message the student COPIES and forwards to their parent — the parent then
+// sends it (or just the code) to support from the parent's own number.
 export function parentWhatsAppMessage(
   code: string,
   verificationUrl: string,
   studentName?: string | null,
+  studentPhone?: string | null,
   parentPhone?: string | null
 ): string {
-  const lines = [`كود التفعيل: ${code}`];
-  if (studentName) lines.push(`الاسم: ${studentName}`);
+  const lines = [
+    "السلام عليكم، هذه رسالة تأكيد من ابني/ابنتي الطالب في منصة الناظر.",
+    "الرجاء إرسال كود التفعيل التالي إلى أحد أرقام الدعم من رقمك (رقم ولي الأمر):",
+  ];
+  lines.push(`كود التفعيل: ${code}`);
+  if (studentName) lines.push(`اسم الطالب: ${studentName}`);
+  if (studentPhone) lines.push(`رقم الطالب: ${studentPhone}`);
   if (parentPhone) lines.push(`رقم ولي الأمر: ${parentPhone}`);
   lines.push(
-    "ابعت الكود ده على واتساب من رقمك لأي رقم من الأرقام دي:",
+    "أرقام الدعم على واتساب:",
     ...SUPPORT_CONTACT_LIST.map((c) => `- ${c.nameAr}: ${c.phone}`),
     `لينك صفحة التحقق: ${verificationUrl}`
   );

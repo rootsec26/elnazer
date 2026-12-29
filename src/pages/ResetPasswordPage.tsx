@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { Lock, ArrowLeft, EyeOff } from "lucide-react";
+import { Lock, ArrowLeft, EyeOff, Eye } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { checkRateLimit } from "../utils/rateLimiter";
 import { useLanguage } from "../contexts/LanguageContext";
+import { Logo } from "../components/Logo";
+import { AUTH_SURFACE as A } from "../lib/authSurface";
 
 interface ResetPasswordPageProps {
   onNavigate: (page: string) => void;
@@ -106,40 +108,41 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
     }
   };
 
+  const inputCls =
+    "w-full rounded-xl border border-white/10 bg-white/[0.04] py-3 pe-11 ps-4 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/20";
+
   return (
-    <div className="max-w-md mx-auto">
-      <div className="bg-card dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-none p-8">
-        <div className="text-center mb-8">
-          <div className="bg-blue-100 dark:bg-blue-900/50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Lock className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+    <div className={A.page}>
+      <div className={A.glowAmber} />
+      <div className={A.glowBlue} />
+
+      <div className={A.card}>
+        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
+          <Logo size={36} alt="Al-Nazir" />
+        </div>
+
+        <div className="text-center mb-6">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/20 bg-amber-400/10">
+            <Lock className="h-6 w-6 text-amber-300" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 className="text-xl font-black text-white">
             {language === "ar" ? "إعادة تعيين كلمة المرور" : "Reset Password"}
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="mt-1.5 text-sm text-slate-400">
             {language === "ar" ? "أدخل كلمة مرور جديدة" : "Enter a new password"}
           </p>
         </div>
 
         {(error || success) && (
-          <div
-            className={`mb-6 p-4 rounded-lg ${
-              error
-                ? "bg-red-50 dark:bg-red-500/10 dark:bg-red-900/30 border border-red-200 dark:border-red-500/30 dark:border-red-800 text-red-800 dark:text-red-300 dark:text-red-300"
-                : "bg-green-50 dark:bg-green-500/10 dark:bg-green-900/30 border border-green-200 dark:border-green-500/30 dark:border-green-800 text-green-800 dark:text-green-300 dark:text-green-300"
-            }`}
-          >
+          <div className={`mb-5 ${error ? A.errorBox : A.successBox}`}>
             {error || success}
           </div>
         )}
 
         {isValidSession ? (
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label
-                htmlFor="new-password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-              >
+              <label htmlFor="new-password" className={A.label}>
                 {language === "ar" ? "كلمة المرور الجديدة" : "New Password"}
               </label>
               <div className="relative">
@@ -151,29 +154,23 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
                   autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full pr-12 pl-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-card dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                  className={inputCls}
                   placeholder="••••••••"
                   minLength={6}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3.5 text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-500 transition-colors hover:text-slate-300"
+                  aria-label={language === "ar" ? "إظهار كلمة المرور" : "Toggle password visibility"}
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Lock className="w-5 h-5" />
-                  )}
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>
 
             <div>
-              <label
-                htmlFor="confirm-new-password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-              >
+              <label htmlFor="confirm-new-password" className={A.label}>
                 {language === "ar" ? "تأكيد كلمة المرور" : "Confirm New Password"}
               </label>
               <div className="relative">
@@ -185,46 +182,39 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pr-12 pl-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-card dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                  className={inputCls}
                   placeholder="••••••••"
                   minLength={6}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-3.5 text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-500 transition-colors hover:text-slate-300"
+                  aria-label={language === "ar" ? "إظهار كلمة المرور" : "Toggle password visibility"}
                 >
-                  {showConfirmPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Lock className="w-5 h-5" />
-                  )}
+                  {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white px-6 py-3 rounded-lg font-medium focus:ring-4 focus:ring-blue-200 dark:focus:ring-blue-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+            <button type="submit" disabled={loading} className={A.primaryBtn}>
               {loading ? (
                 <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                  <span className="h-5 w-5 animate-spin rounded-full border-b-2 border-white"></span>
                   <span>{language === "ar" ? "بنحدّث كلمة المرور..." : "Updating password..."}</span>
                 </>
               ) : (
                 <>
-                  <Lock className="w-5 h-5" />
+                  <Lock className="h-5 w-5" />
                   <span>{language === "ar" ? "تحديث كلمة المرور" : "Update Password"}</span>
                 </>
               )}
             </button>
           </form>
         ) : (
-          <div className="text-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600 dark:text-gray-400">
+          <div className="py-8 text-center">
+            <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-amber-400"></div>
+            <p className="text-sm text-slate-400">
               {language === "ar" ? "بنتأكد من الرابط..." : "Verifying link..."}
             </p>
           </div>
@@ -233,9 +223,9 @@ function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
         <div className="mt-6 text-center">
           <button
             onClick={() => onNavigate("login")}
-            className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mx-auto transition-colors"
+            className={A.ghostBtn}
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-4 w-4" />
             <span>{language === "ar" ? "ارجع لتسجيل الدخول" : "Back to Login"}</span>
           </button>
         </div>
