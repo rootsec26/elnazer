@@ -34,6 +34,7 @@ import { useDevToolsBlocker } from "./hooks/useDevToolsBlocker";
 import { useAccountActivation } from "./hooks/useAccountActivation";
 import { getActivationRedirect } from "./lib/accountActivation";
 import { ensureStageSystemsLoaded } from "./lib/stageSystems";
+import { recordDeviceTelemetry } from "./lib/deviceTelemetry";
 
 // Eager load critical pages, lazy load others for better performance
 import AddSummaryPage from "./pages/AddSummaryPage";
@@ -205,6 +206,13 @@ function AppContent() {
       scheduleDeferredLoad();
     }
   }, [loading, user]);
+
+  // Record device/session telemetry once per tab session (fire-and-forget)
+  useEffect(() => {
+    if (!loading && user?.id) {
+      void recordDeviceTelemetry(user.id);
+    }
+  }, [loading, user?.id]);
 
   // Defer analytics tracking to after page load (non-blocking)
   useEffect(() => {
