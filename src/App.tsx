@@ -255,9 +255,20 @@ function AppContent() {
   // Username is OPTIONAL — students set it from Profile or the community
   // page whenever they want. No forced onboarding modal.
 
-  // Scroll to top on route change
+  // Disable the browser's scroll restoration so a reload doesn't land
+  // mid-page; manual scrolling by the user is unaffected.
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
+
+  // Scroll to top on route change — unless the URL carries an explicit hash
+  // the user (or a deep link) actually asked for.
+  useEffect(() => {
+    if (!window.location.hash) {
+      window.scrollTo(0, 0);
+    }
   }, [location.pathname]);
 
   // Keyboard shortcut for glossary (Cmd/Ctrl + K)

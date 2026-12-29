@@ -340,6 +340,7 @@ const LevelsStageRail = ({
   const { language, t, dir } = useLanguage();
   const reduceMotion = useReducedMotion();
   const railRef = useRef<HTMLDivElement>(null);
+  const pillsRef = useRef<HTMLDivElement>(null);
   const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const count = levelCards.length;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -406,12 +407,20 @@ const LevelsStageRail = ({
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
-  // المشوار على حبّة الـ pill النشطة عشان تفضل ظاهرة في الشريط
+  // المشوار على حبّة الـ pill النشطة — سكرول أفقي جوه الشريط بس.
+  // scrollIntoView كان بيسكرول كل الـ ancestors بما فيهم الـ window،
+  // فبينزّل الصفحة تلقائياً لقسم المراحل عند أول تحميل.
   useEffect(() => {
-    pillRefs.current[activeIndex]?.scrollIntoView({
+    const container = pillsRef.current;
+    const pill = pillRefs.current[activeIndex];
+    if (!container || !pill) return;
+    const pillRect = pill.getBoundingClientRect();
+    const boxRect = container.getBoundingClientRect();
+    const diff =
+      pillRect.left + pillRect.width / 2 - (boxRect.left + boxRect.width / 2);
+    container.scrollTo({
+      left: container.scrollLeft + diff,
       behavior: reduceMotion ? "auto" : "smooth",
-      block: "nearest",
-      inline: "center",
     });
   }, [activeIndex, reduceMotion]);
 
@@ -454,6 +463,7 @@ const LevelsStageRail = ({
           </p>
         </div>
         <div
+          ref={pillsRef}
           className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0"
           role="group"
           aria-label={t("home.pickYear")}

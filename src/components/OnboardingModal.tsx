@@ -1,8 +1,19 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { GraduationCap, School, BookOpen, Library, ArrowRight, ArrowLeft, type LucideIcon } from "lucide-react";
+import {
+  GraduationCap,
+  School,
+  BookOpen,
+  Library,
+  ArrowRight,
+  ArrowLeft,
+  AtSign,
+  Phone,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import { motion, AnimatePresence } from "@/lib/motion";
 import {
   getContentLevel,
@@ -13,11 +24,23 @@ import {
   type GradeId,
 } from "../constants/systems";
 import { useAcademicSystems } from "../hooks/useAcademicSystems";
+import {
+  isUsernameInputValid,
+  isValidUsernameFormat,
+  isReservedUsername,
+  normalizeUsername,
+  sanitizeUsernameInput,
+} from "../lib/username";
+import { checkUsernameAvailability, UsernameApiError } from "../lib/usernameApi";
+import { isValidEgyptianPhone, validateEgyptianPhone } from "../lib/egyptianPhone";
 
 interface OnboardingModalProps {
   isOpen: boolean;
   onComplete: () => void;
 }
+
+type Step = "system" | "grade" | "profile";
+type UsernameStatus = "idle" | "checking" | "available" | "taken" | "invalid" | "error";
 
 interface Accent {
   selectedCard: string;
@@ -87,6 +110,8 @@ const SYSTEM_LABELS: Record<string, { en: string; ar: string }> = {
 const GRADE_ACCENTS: (keyof typeof ACCENTS)[] = ["blue", "emerald", "amber"];
 const GRADE_ICONS: LucideIcon[] = [School, BookOpen, GraduationCap];
 
+const STEP_ORDER: Step[] = ["system", "grade", "profile"];
+
 interface SelectCardProps {
   selected: boolean;
   accent: Accent;
@@ -120,18 +145,36 @@ function SelectCard({ selected, accent, onClick, icon: Icon, label }: SelectCard
   );
 }
 
+const inputCls =
+  "w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/60 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15";
+
 export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
   const { language } = useLanguage();
-  const { user } = useAuth();
+  const { user, username: existingUsername, displayName, updateUsername } = useAuth();
   const { dynamicSystems } = useAcademicSystems();
-  const [step, setStep] = useState<"system" | "grade">("system");
+  const [step, setStep] = useState<Step>("system");
   const [selectedSystem, setSelectedSystem] = useState<SystemId | null>(null);
   const [selectedGrade, setSelectedGrade] = useState<GradeId | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  // Step 3 — profile fields
+  const [fullName, setFullName] = useState("");
+  const [usernameInput, setUsernameInput] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
+  const [phoneError, setPhoneError] = useState("");
+  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
+
+  // Initialize once per open — never wipe an in-progress selection if the
+  // `user` object identity changes mid-session (e.g. token refresh).
+  const didInitRef = useRef(false);
   useEffect(() => {
-    if (!isOpen || !user) return;
+    if (!isOpen) {
+      didInitRef.current = false;
+      return;
+    }
+    if (didInitRef.current || !user) return;
+    didInitRef.current = true;
 
     const existingSystem = (user.user_metadata?.academic_system as SystemId) || null;
     const existingLevel = user.user_metadata?.academic_level;
@@ -140,16 +183,66 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
       const resolved = resolveContentLevel(existingLevel);
       if (resolved && resolved.systemId === existingSystem) {
         setSelectedGrade(resolved.gradeId);
-        setStep("grade");
-        return;
+        // System + grade already saved → resume straight at the profile step.
+        setStep("profile");
+      } else {
+        setStep("system");
       }
+    } else {
+      setStep("system");
+      setSelectedSystem(null);
+      setSelectedGrade(null);
+    }
+    setError("");
+
+    // Prefill profile fields from whatever the account already has.
+    setFullName(
+      (user.user_metadata?.full_name as string) ||
+        (user.user_metadata?.display_name as string) ||
+        displayName ||
+        ""
+    );
+    setUsernameInput(existingUsername || "");
+    setPhoneInput((user.user_metadata?.student_phone as string) || "");
+    setUsernameStatus("idle");
+    setPhoneError("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, user]);
+
+  // Debounced username availability check (same rules as UsernameOnboardingModal).
+  useEffect(() => {
+    if (!isOpen || step !== "profile") return;
+    const normalized = usernameInput.trim().toLowerCase();
+    if (!normalized) {
+      setUsernameStatus("idle");
+      return;
+    }
+    if (!isValidUsernameFormat(normalized) || isReservedUsername(normalized)) {
+      setUsernameStatus("invalid");
+      return;
+    }
+    // Unchanged username is already owned by this account — no need to check.
+    if (normalized === normalizeUsername(existingUsername ?? "")) {
+      setUsernameStatus("available");
+      return;
     }
 
-    setStep("system");
-    setSelectedSystem(null);
-    setSelectedGrade(null);
-    setError("");
-  }, [isOpen, user]);
+    let cancelled = false;
+    setUsernameStatus("checking");
+    const timer = window.setTimeout(async () => {
+      try {
+        const available = await checkUsernameAvailability(normalized);
+        if (!cancelled) setUsernameStatus(available ? "available" : "taken");
+      } catch {
+        if (!cancelled) setUsernameStatus("error");
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [isOpen, step, usernameInput, existingUsername]);
 
   const labelFor = (systemId: SystemId) => {
     const dynamic = dynamicSystems.find((stage) => stage.id === systemId);
@@ -184,18 +277,57 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
   };
 
   const handleBack = () => {
+    if (step === "profile") {
+      setStep("grade");
+      return;
+    }
     setStep("system");
     setSelectedGrade(null);
   };
 
-  const saveSelection = async (systemId: SystemId, gradeId: GradeId) => {
-    if (!user) return;
+  const ar = language === "ar";
+
+  const usernameReady = (() => {
+    const normalized = normalizeUsername(usernameInput);
+    if (!normalized) return false;
+    if (!isUsernameInputValid(normalized)) return false;
+    if (normalized === normalizeUsername(existingUsername ?? "")) return true;
+    return usernameStatus === "available";
+  })();
+
+  const phoneReady = (() => {
+    const trimmed = phoneInput.trim();
+    if (!trimmed) return true; // optional field
+    return isValidEgyptianPhone(trimmed);
+  })();
+
+  const profileReady = fullName.trim().length >= 2 && usernameReady && phoneReady;
+
+  const canSubmit =
+    step === "system"
+      ? !!selectedSystem
+      : step === "grade"
+        ? !!selectedSystem && !!selectedGrade
+        : profileReady;
+
+  const completeRegistration = async () => {
+    if (!user || !selectedSystem || !selectedGrade) return;
+
+    const trimmedName = fullName.trim().replace(/<[^>]*>/g, "").slice(0, 100);
+    const normalizedUsername = sanitizeUsernameInput(usernameInput);
+    const phoneTrimmed = phoneInput.trim();
+    const phoneResult = phoneTrimmed ? validateEgyptianPhone(phoneTrimmed) : null;
+    if (phoneResult && !phoneResult.ok) {
+      setPhoneError(ar ? "رقم الموبايل مش صحيح. مثال: 01012345678" : "Invalid phone number. Example: 01012345678");
+      return;
+    }
+    setPhoneError("");
 
     setIsSubmitting(true);
     setError("");
 
     try {
-      const academicLevel = getContentLevel(systemId, gradeId) || "1st Secondary";
+      const academicLevel = getContentLevel(selectedSystem, selectedGrade) || "1st Secondary";
 
       // Timeout guard: a hung request must surface an error, not freeze the UI.
       const withTimeout = <T,>(p: PromiseLike<T>, ms = 20000): Promise<T> =>
@@ -204,40 +336,72 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
           new Promise<T>((_, rej) => window.setTimeout(() => rej(new Error("timeout")), ms)),
         ]);
 
-      const { error: metadataError } = await withTimeout(
-        supabase.auth.updateUser({
-          data: { academic_level: academicLevel, academic_system: systemId },
-        })
-      );
+      const metadata: Record<string, string> = {
+        academic_level: academicLevel,
+        academic_system: selectedSystem,
+        full_name: trimmedName,
+        display_name: trimmedName,
+      };
+      if (phoneResult?.ok) metadata.student_phone = phoneResult.normalized;
 
+      const { error: metadataError } = await withTimeout(
+        supabase.auth.updateUser({ data: metadata })
+      );
       if (metadataError) throw metadataError;
 
+      // profiles.phone is NOT client-writable (column-level grants) — phone is
+      // stored in user_metadata.student_phone, same as the signup flow.
       const { error: profileError } = await withTimeout(
         supabase.from("profiles").upsert(
           {
             id: user.id,
             academic_level: academicLevel,
-            academic_system: systemId,
-            full_name:
-              user.user_metadata?.full_name ||
-              user.user_metadata?.name ||
-              user.email?.split("@")[0],
+            academic_system: selectedSystem,
+            full_name: trimmedName,
+            display_name: trimmedName,
           },
           { onConflict: "id" }
         )
       );
-
       if (profileError) throw profileError;
 
+      // username lives behind the set_my_username RPC (uniqueness + reserved
+      // checks server-side) — direct profiles.username writes are grant-blocked.
+      if (normalizedUsername !== normalizeUsername(existingUsername ?? "")) {
+        await withTimeout(updateUsername(normalizedUsername));
+      }
+
       onComplete();
+      // Full reload so every server-verified flag (academic level, username,
+      // profile) is re-fetched before the app decides onboarding is done.
       window.location.href = "/";
     } catch (err) {
       console.error("Onboarding save failed:", err);
-      setError(
-        language === "ar"
-          ? "حصلت مشكلة أثناء الحفظ. جرّب مرة أخرى."
-          : "An error occurred while saving. Please try again."
-      );
+      if (err instanceof UsernameApiError) {
+        setError(
+          err.code === "username_taken"
+            ? ar
+              ? "اسم المستخدم ده مستخدم بالفعل. جرّب اسم تاني."
+              : "That username is already taken. Try another one."
+            : err.code === "username_cooldown"
+              ? ar
+                ? `ممكن تغيّر اسم المستخدم مرة كل شوية.${err.daysRemaining ? ` فاضل ${err.daysRemaining} يوم.` : ""}`
+                : `Username changes are rate-limited.${err.daysRemaining ? ` ${err.daysRemaining} days remaining.` : ""}`
+              : err.code === "reserved_username" || err.code === "invalid_username"
+                ? ar
+                  ? "اسم المستخدم غير مسموح. اختار اسم تاني."
+                  : "That username is not allowed. Pick another one."
+                : ar
+                  ? "حصلت مشكلة أثناء حفظ اسم المستخدم. جرّب مرة أخرى."
+                  : "Couldn't save the username. Please try again."
+        );
+      } else {
+        setError(
+          ar
+            ? "حصلت مشكلة أثناء الحفظ. جرّب مرة أخرى."
+            : "An error occurred while saving. Please try again."
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -245,36 +409,88 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting || !selectedSystem) return;
+    if (isSubmitting || !canSubmit || !selectedSystem) return;
 
     if (step === "system") {
       const grades = gradesForSystem(selectedSystem);
-      // No real grade choice (dynamic stage / baccalaureate) → save & enter directly.
-      if (grades.length === 1) {
-        void saveSelection(selectedSystem, grades[0]);
-      } else if (grades.length === 0) {
-        setError(
-          language === "ar"
-            ? "النظام ده مش متاح حالياً. جرّب اختار نظام تاني."
-            : "This system is currently unavailable. Please pick another one."
-        );
-      } else {
-        setSelectedGrade(null);
-        setStep("grade");
-      }
+      // Single-grade systems (baccalaureate / dynamic stages) get their only
+      // grade preselected so "Continue" is enabled without an extra tap.
+      setSelectedGrade(grades.length === 1 ? grades[0] : null);
+      setStep("grade");
       return;
     }
 
-    if (!selectedGrade) return;
-    void saveSelection(selectedSystem, selectedGrade);
+    if (step === "grade") {
+      if (!selectedGrade) return;
+      setStep("profile");
+      return;
+    }
+
+    void completeRegistration();
   };
 
   if (!isOpen) return null;
 
   const grades = gradesForSystem(selectedSystem);
-  const canSubmit = step === "system" ? !!selectedSystem : !!selectedSystem && !!selectedGrade;
-  const ForwardIcon = language === "ar" ? ArrowLeft : ArrowRight;
-  const BackIcon = language === "ar" ? ArrowRight : ArrowLeft;
+  const ForwardIcon = ar ? ArrowLeft : ArrowRight;
+  const BackIcon = ar ? ArrowRight : ArrowLeft;
+  const stepIndex = STEP_ORDER.indexOf(step);
+
+  const submitLabel =
+    step === "profile"
+      ? isSubmitting
+        ? ar
+          ? "بن الحفظ..."
+          : "Saving..."
+        : ar
+          ? "ابدأ التعلم دلوقتي"
+          : "Start Learning Now"
+      : ar
+        ? "متابعة"
+        : "Continue";
+
+  const subtitle =
+    step === "system"
+      ? ar
+        ? "اختار النظام الدراسي الخاص بك"
+        : "Select your academic system"
+      : step === "grade"
+        ? ar
+          ? "اختار سنتك الدراسية"
+          : "Select your academic year"
+        : ar
+          ? "كمّل بيانات حسابك"
+          : "Complete your profile";
+
+  const usernameStatusText =
+    usernameStatus === "checking"
+      ? ar
+        ? "بنشيك الاسم..."
+        : "Checking username..."
+      : usernameStatus === "available"
+        ? ar
+          ? "الاسم متاح"
+          : "Username available"
+        : usernameStatus === "taken"
+          ? ar
+            ? "الاسم مستخدم بالفعل"
+            : "Username is taken"
+          : usernameStatus === "invalid"
+            ? ar
+              ? "اسم المستخدم غير صالح (3-30 حرف: a-z, 0-9, _)"
+              : "Invalid username (3-30 chars: a-z, 0-9, _)"
+            : usernameStatus === "error"
+              ? ar
+                ? "مش قادر أتأكد من الاسم دلوقتي"
+                : "Couldn't verify username right now"
+              : "";
+
+  const usernameStatusClass =
+    usernameStatus === "available"
+      ? "text-emerald-600 dark:text-emerald-300"
+      : usernameStatus === "taken" || usernameStatus === "invalid" || usernameStatus === "error"
+        ? "text-red-600 dark:text-red-300"
+        : "text-muted-foreground";
 
   return (
     <AnimatePresence>
@@ -291,7 +507,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.95, opacity: 0, y: 12 }}
           transition={{ type: "spring", stiffness: 320, damping: 26 }}
-          className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-2xl"
+          className="pointer-events-auto relative z-10 w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-2xl"
         >
           <div className="mb-4 flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10">
@@ -299,22 +515,26 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
             </div>
             <div className="text-right">
               <h2 className="text-xl font-bold text-foreground">
-                {language === "ar" ? "مرحباً بك في " : "Welcome to "}
+                {ar ? "مرحباً بك في " : "Welcome to "}
                 <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                  {language === "ar" ? "الناظر" : "Al-Nazir"}
+                  {ar ? "الناظر" : "Al-Nazir"}
                 </span>
-                {language === "ar" ? "!" : "!"}
+                {"!"}
               </h2>
-              <p className="text-sm text-muted-foreground">
-                {step === "system"
-                  ? language === "ar"
-                    ? "اختار النظام الدراسي الخاص بك"
-                    : "Select your academic system"
-                  : language === "ar"
-                    ? "اختار سنتك الدراسية"
-                    : "Select your academic year"}
-              </p>
+              <p className="text-sm text-muted-foreground">{subtitle}</p>
             </div>
+          </div>
+
+          {/* خطوة مؤشر — ٣ خطوات إجبارية */}
+          <div className="mb-3 flex items-center gap-1.5" aria-hidden>
+            {STEP_ORDER.map((s, i) => (
+              <span
+                key={s}
+                className={`h-1 rounded-full transition-all duration-300 ${
+                  i === stepIndex ? "w-6 bg-blue-500" : i < stepIndex ? "w-3 bg-blue-500/50" : "w-3 bg-muted"
+                }`}
+              />
+            ))}
           </div>
 
           {error && (
@@ -332,9 +552,9 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               {step === "system" ? (
                 <motion.div
                   key="system-step"
-                  initial={{ opacity: 0, x: language === "ar" ? 16 : -16 }}
+                  initial={{ opacity: 0, x: ar ? 16 : -16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: language === "ar" ? 16 : -16 }}
+                  exit={{ opacity: 0, x: ar ? 16 : -16 }}
                   transition={{ duration: 0.18 }}
                   className="grid grid-cols-2 gap-2"
                 >
@@ -352,12 +572,12 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     );
                   })}
                 </motion.div>
-              ) : (
+              ) : step === "grade" ? (
                 <motion.div
                   key="grade-step"
-                  initial={{ opacity: 0, x: language === "ar" ? -16 : 16 }}
+                  initial={{ opacity: 0, x: ar ? 16 : -16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: language === "ar" ? -16 : 16 }}
+                  exit={{ opacity: 0, x: ar ? 16 : -16 }}
                   transition={{ duration: 0.18 }}
                   className="space-y-3"
                 >
@@ -367,7 +587,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <BackIcon className="h-4 w-4" />
-                    {language === "ar" ? "رجوع" : "Back"}
+                    {ar ? "رجوع" : "Back"}
                   </button>
 
                   <div
@@ -390,6 +610,91 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     })}
                   </div>
                 </motion.div>
+              ) : (
+                <motion.div
+                  key="profile-step"
+                  initial={{ opacity: 0, x: ar ? 16 : -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: ar ? 16 : -16 }}
+                  transition={{ duration: 0.18 }}
+                  className="space-y-3"
+                >
+                  <button
+                    type="button"
+                    onClick={handleBack}
+                    className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    <BackIcon className="h-4 w-4" />
+                    {ar ? "رجوع" : "Back"}
+                  </button>
+
+                  <div className="space-y-2.5">
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-muted-foreground">
+                        {ar ? "الاسم الكامل" : "Full name"}
+                      </label>
+                      <div className="relative">
+                        <UserRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="text"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          placeholder={ar ? "اكتب اسمك بالكامل" : "Enter your full name"}
+                          autoComplete="name"
+                          className={`${inputCls} pl-9`}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-muted-foreground">
+                        {ar ? "اسم المستخدم" : "Username"}
+                      </label>
+                      <div className="relative">
+                        <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="text"
+                          dir="ltr"
+                          value={usernameInput}
+                          onChange={(e) => setUsernameInput(sanitizeUsernameInput(e.target.value))}
+                          placeholder="username"
+                          autoComplete="username"
+                          className={`${inputCls} pl-9 font-mono`}
+                        />
+                      </div>
+                      <p className={`mt-1 min-h-4 text-[11px] ${usernameStatusClass}`}>
+                        {usernameStatusText}
+                      </p>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-muted-foreground">
+                        {ar ? "رقم الموبايل" : "Phone number"}
+                        <span className="ms-1 font-normal opacity-70">
+                          {ar ? "(اختياري)" : "(optional)"}
+                        </span>
+                      </label>
+                      <div className="relative">
+                        <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="tel"
+                          dir="ltr"
+                          value={phoneInput}
+                          onChange={(e) => {
+                            setPhoneInput(e.target.value);
+                            setPhoneError("");
+                          }}
+                          placeholder="01xxxxxxxxx"
+                          autoComplete="tel"
+                          className={`${inputCls} pl-9`}
+                        />
+                      </div>
+                      {phoneError && (
+                        <p className="mt-1 text-[11px] text-red-600 dark:text-red-400">{phoneError}</p>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
               )}
             </AnimatePresence>
 
@@ -405,20 +710,20 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                     className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white"
                   />
-                  {language === "ar" ? "بن الحفظ..." : "Saving..."}
+                  {ar ? "بن الحفظ..." : "Saving..."}
                 </>
               ) : (
                 <>
-                  {language === "ar" ? "ابدأ التعلم دلوقتي" : "Start Learning Now"}
+                  {submitLabel}
                   <ForwardIcon className="h-4 w-4" />
                 </>
               )}
             </button>
 
             <p className="mt-1 text-center text-[11px] text-muted-foreground">
-              {language === "ar"
-                ? "تقدر تغيير اختياراتك بعدين من إعدادات حسابك"
-                : "You can change your selections later from your profile settings"}
+              {ar
+                ? "مفيش تخطي — لازم تكمل الخطوات عشان تدخل المنصة"
+                : "No skipping — complete all steps to enter the platform"}
             </p>
           </form>
         </motion.div>

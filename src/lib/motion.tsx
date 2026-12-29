@@ -1109,16 +1109,114 @@ export const motion: any = new Proxy(
 
 /* ── AnimatePresence ── */
 
-interface APEntry {
-  key: string;
-  node: ReactNode;
-  exiting: boolean;
-  skipInitial: boolean;
-}
-
 function keyOfChild(child: ReactNode, index: number): string {
   if (isValidElement(child) && child.key != null) return String(child.key);
-  return `.$${index}`;
+  return `.${index}`;
+}
+
+export function AnimatePresence({
+  children,
+  mode = "sync",
+  initial = true,
+  onExitComplete,
+}: {
+  children?: ReactNode;
+  mode?: "sync" | "wait" | "popLayout";
+  initial?: boolean;
+  onExitComplete?: () => void;
+  [key: string]: any;
+}) {
+  const arr = Children.toArray(children);
+  const keys = arr.map((c, i) => keyOfChild(c, i));
+
+  // `prev` holds the previous commit's keys + nodes so we can snapshot the
+  // nodes of removed children for their exit animation. Present children are
+  // ALWAYS rendered from the latest `arr` — caching their element would freeze
+  // the subtree (React bails out on a referentially identical element), which
+  // made state updates inside AnimatePresence invisible.
+  const prevRef = useRef<{ keys: string[]; arr: ReactNode[] }>({ keys: [], arr: [] });
+  const initialKeysRef = useRef<Set<string> | null>(null);
+  if (initialKeysRef.current === null) {
+    initialKeysRef.current = new Set(keys);
+  }
+  const [exiting, setExiting] = useState<{ key: string; node: ReactNode }[]>([]);
+  const onExitCompleteRef = useRef(onExitComplete);
+  onExitCompleteRef.current = onExitComplete;
+
+  const prev = prevRef.current;
+  const changed =
+    prev.keys.length !== keys.length || prev.keys.some((k, i) => k !== keys[i]);
+
+  if (changed) {
+    const seen = new Set(keys);
+    const removedPairs = prev.keys
+      .map((k, i) => ({ key: k, node: prev.arr[i] }))
+      .filter((p) => !seen.has(p.key));
+    prevRef.current = { keys, arr };
+    if (removedPairs.length > 0) {
+      setExiting((ex) => {
+        const have = new Set(ex.map((e) => e.key));
+        const fresh = removedPairs.filter((p) => !have.has(p.key));
+        return fresh.length ? [...ex, ...fresh] : ex;
+      });
+    }
+  } else {
+    prevRef.current = { keys, arr };
+  }
+
+  const removeExiting = useCallback((key: string) => {
+    setExiting((ex) => ex.filter((e) => e.key !== key));
+    onExitCompleteRef.current?.();
+  }, []);
+
+  const anyExiting = exiting.length > 0;
+  // skipInitial applies only to children present on the very first mount
+  // when initial={false}; anything mounted later animates normally.
+  const initialKeys = initialKeysRef.current;
+
+  const currentNodes = arr.map((node, i) => (
+    <PresenceContext.Provider
+      key={keys[i]}
+      value={{ isPresent: true, skipInitial: !initial && initialKeys.has(keys[i]) }}
+    >
+      {node}
+    </PresenceContext.Provider>
+  ));
+
+  const exitingNodes = exiting.map((e) =>
+    mode === "popLayout" ? (
+      <div
+        key={e.key}
+        style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 1 }}
+      >
+        <ExitingPresence onAllDone={() => removeExiting(e.key)}>
+          {e.node}
+        </ExitingPresence>
+      </div>
+    ) : (
+      <ExitingPresence key={e.key} onAllDone={() => removeExiting(e.key)}>
+        {e.node}
+      </ExitingPresence>
+    )
+  );
+
+  if (mode === "wait" && anyExiting) {
+    return <>{exitingNodes}</>;
+  }
+  if (mode === "popLayout" && anyExiting) {
+    return (
+      <>
+        {exitingNodes}
+        {currentNodes}
+      </>
+    );
+  }
+  return (
+    <>
+      {currentNodes}
+      {exitingNodes}
+    </>
+  );
 }
 
 function ExitingPresence({
@@ -1176,126 +1274,4 @@ function ExitingPresence({
       {children}
     </PresenceContext.Provider>
   );
-}
-
-export function AnimatePresence({
-  children,
-  mode = "sync",
-  initial = true,
-  onExitComplete,
-}: {
-  children?: ReactNode;
-  mode?: "sync" | "wait" | "popLayout";
-  initial?: boolean;
-  onExitComplete?: () => void;
-  [key: string]: any;
-}) {
-  const [entries, setEntries] = useState<APEntry[]>(() => {
-    const arr = Children.toArray(children);
-    return arr.map((node, i) => ({
-      key: keyOfChild(node, i),
-      node,
-      exiting: false,
-      skipInitial: !initial,
-    }));
-  });
-
-  const prevKeysRef = useRef<string[]>(entries.map((e) => e.key));
-  const mountedRef = useRef(false);
-  const onExitCompleteRef = useRef(onExitComplete);
-  onExitCompleteRef.current = onExitComplete;
-
-  const childArr = useMemo(() => Children.toArray(children), [children]);
-  const keys = childArr.map((c, i) => keyOfChild(c, i));
-
-  // diff during render (React-sanctioned "derive state" pattern)
-  const prevKeys = prevKeysRef.current;
-  const same =
-    prevKeys.length === keys.length && prevKeys.every((k, i) => k === keys[i]);
-  if (!same) {
-    prevKeysRef.current = keys;
-    setEntries((prev) => {
-      const next: APEntry[] = [];
-      const byKey = new Map(prev.map((e) => [e.key, e]));
-      const seen = new Set<string>();
-      childArr.forEach((node, i) => {
-        const k = keys[i];
-        seen.add(k);
-        const existing = byKey.get(k);
-        if (existing) {
-          next.push({ ...existing, node, exiting: false });
-        } else {
-          next.push({ key: k, node, exiting: false, skipInitial: !initial && !mountedRef.current });
-        }
-      });
-      for (const e of prev) {
-        if (!seen.has(e.key)) {
-          // keep old node for exit animation
-          next.push({ ...e, exiting: true });
-        }
-      }
-      return next;
-    });
-  }
-
-  useEffect(() => {
-    mountedRef.current = true;
-  }, []);
-
-  const anyExiting = entries.some((e) => e.exiting);
-
-  const removeEntry = useCallback((key: string) => {
-    setEntries((prev) => {
-      const next = prev.filter((e) => e.key !== key);
-      return next;
-    });
-    onExitCompleteRef.current?.();
-  }, []);
-
-  const rendered = entries
-    .filter((e) => {
-      if (mode === "wait" && !e.exiting && anyExiting) return false;
-      return true;
-    })
-    .map((e) => {
-      if (e.exiting) {
-        return (
-          <ExitingPresence key={e.key} onAllDone={() => removeEntry(e.key)}>
-            {e.node}
-          </ExitingPresence>
-        );
-      }
-      return (
-        <PresenceContext.Provider
-          key={e.key}
-          value={{ isPresent: true, skipInitial: e.skipInitial }}
-        >
-          {e.node}
-        </PresenceContext.Provider>
-      );
-    });
-
-  // popLayout: exiting element is pulled out of layout flow
-  if (mode === "popLayout" && anyExiting) {
-    return (
-      <>
-        {entries.map((e) =>
-          e.exiting ? (
-            <div key={e.key} style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 1 }}>
-              <ExitingPresence onAllDone={() => removeEntry(e.key)}>
-                {e.node}
-              </ExitingPresence>
-            </div>
-          ) : null
-        )}
-        <>{entries.filter((e) => !e.exiting).map((e) => (
-          <PresenceContext.Provider key={e.key} value={{ isPresent: true, skipInitial: e.skipInitial }}>
-            {e.node}
-          </PresenceContext.Provider>
-        ))}</>
-      </>
-    );
-  }
-
-  return <>{rendered}</>;
 }
