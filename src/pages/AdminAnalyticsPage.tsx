@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { isDeveloperEmail } from "../constants/developer";
+import { LocalOwnerMonitor } from "../components/LocalOwnerMonitor";
 
 interface AdminAnalyticsPageProps {
   onNavigate: (page: string) => void;
@@ -578,6 +579,8 @@ export const AdminAnalyticsPage = ({
           <p className="text-sm text-slate-400 dark:text-slate-500">Live platform metrics powered by Supabase</p>
         </div>
       </div>
+
+      <LocalOwnerMonitor />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <button
