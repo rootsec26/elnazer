@@ -24,6 +24,11 @@ import {
 import { CursorSpotlight } from "../components/CursorSpotlight";
 import { SmartInsightCard } from "../components/SmartInsightCard";
 import { PaymentRequestForm } from "../components/PaymentRequestForm";
+import {
+  isCourseDiscountActive,
+  courseDiscountPercent,
+  formatPrice,
+} from "../lib/coursePricing";
 
 // Device fingerprinting for single-device lock
 function generateDeviceFingerprint(): string {
@@ -367,6 +372,24 @@ export default function CourseDetailPage() {
                 <h1 className="text-3xl sm:text-4xl font-bold text-white">{course.title}</h1>
                 {course.description && (
                   <p className="mt-1 text-zinc-400 dark:text-muted-foreground text-sm">{course.description}</p>
+                )}
+                {isCourseDiscountActive(course) && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                      {courseDiscountPercent(course)}% OFF — {formatPrice(Number(course.discount_price))} EGP
+                    </span>
+                    {course.discount_label && (
+                      <span className="text-xs font-bold text-amber-300">{course.discount_label}</span>
+                    )}
+                    {course.discount_ends_at && (
+                      <span className="text-[11px] text-zinc-500">
+                        {language === "ar" ? "ينتهي العرض في" : "Offer ends"}{" "}
+                        {new Date(course.discount_ends_at).toLocaleString(language === "ar" ? "ar-EG" : "en-GB", {
+                          day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+                        })}
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
             </div>

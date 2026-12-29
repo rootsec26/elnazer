@@ -31,6 +31,7 @@ interface PaymentRequest {
   proof_image_path: string;
   sender_phone: string | null;
   notes: string | null;
+  discount_code: string | null;
   status: RequestStatus;
   admin_note: string | null;
   reviewed_by: string | null;
@@ -407,6 +408,12 @@ export function PaymentRequestsTab() {
                   <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">{ar ? "رقم المرسل" : "Sender phone"}</p>
                   <p className="font-bold text-slate-800 dark:text-slate-100" dir="ltr">{selected.sender_phone || "—"}</p>
                 </div>
+                {selected.discount_code && (
+                  <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-xl p-3">
+                    <p className="text-xs text-emerald-600 dark:text-emerald-300 mb-1">{ar ? "كود الخصم المستخدم" : "Discount code used"}</p>
+                    <p className="font-bold font-mono text-emerald-700 dark:text-emerald-300" dir="ltr">{selected.discount_code}</p>
+                  </div>
+                )}
                 <div className="bg-slate-50 dark:bg-white/[0.04] rounded-xl p-3">
                   <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">{ar ? "تاريخ الطلب" : "Submitted"}</p>
                   <p className="font-bold text-slate-800 dark:text-slate-100">

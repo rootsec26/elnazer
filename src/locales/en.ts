@@ -204,6 +204,7 @@ export const en: Record<TranslationKey, string> = {
     "courses.instructor": "Instructor",
     "courses.welcomeTitle": "Welcome to the course!",
     "courses.welcomeBody": "You now have full access to all lessons in this course.",
+    "courses.offerEndsAt": "Offer ends",
     // ── ProfilePage ──
     "profile.pleaseSignIn": "Please Sign In First",
     "profile.signInDesc": "Please sign in to view your profile",

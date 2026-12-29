@@ -5,6 +5,11 @@ import { toast } from "react-hot-toast";
 import { useLanguage } from "../contexts/LanguageContext";
 import { WHATSAPP_MIDO_URL } from "./Footer";
 import {
+  isCourseDiscountActive,
+  effectiveCoursePrice,
+  formatPrice,
+} from "../lib/coursePricing";
+import {
   Lock,
   Upload,
   Copy,
@@ -31,7 +36,14 @@ interface PaymentRequest {
 }
 
 interface PaymentRequestFormProps {
-  course: { id: string; title?: string; price?: number | string | null };
+  course: {
+    id: string;
+    title?: string;
+    price?: number | string | null;
+    discount_price?: number | string | null;
+    discount_label?: string | null;
+    discount_ends_at?: string | null;
+  };
   user: { id: string; email?: string | null } | null;
   language: string;
   dir: string;
@@ -62,6 +74,21 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Discount coupon state
+  const [couponInput, setCouponInput] = useState("");
+  const [couponChecking, setCouponChecking] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    final_price: number;
+  } | null>(null);
+
+  useEffect(() => {
+    setCouponInput("");
+    setCouponError(null);
+    setAppliedCoupon(null);
+  }, [course?.id]);
 
   const fetchLatestRequest = useCallback(async () => {
     if (!user?.id || !course?.id) {
@@ -206,6 +233,7 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
           proof_image_path: uploadedPath,
           sender_phone: senderPhone.trim() || null,
           notes: notes.trim() || null,
+          discount_code: appliedCoupon?.code ?? null,
         })
         .select("id")
         .single();
@@ -225,6 +253,23 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
         }
         if (insertError.code === "23505") {
           toast.error(ar ? "لديك طلب قيد المراجعة لالكورس ده بالفعل." : "You already have a pending request for this course.");
+        } else if (insertError.message?.includes("discount_code")) {
+          const dcAr: Record<string, string> = {
+            discount_code_invalid: "كود الخصم غير صحيح",
+            discount_code_expired: "انتهت صلاحية كود الخصم",
+            discount_code_exhausted: "كود الخصم استخدم أقصى عدد مرات",
+            discount_code_wrong_course: "كود الخصم مش صالح للكورس ده",
+          };
+          const dcEn: Record<string, string> = {
+            discount_code_invalid: "Invalid discount code",
+            discount_code_expired: "Discount code has expired",
+            discount_code_exhausted: "Discount code usage limit reached",
+            discount_code_wrong_course: "Discount code isn't valid for this course",
+          };
+          toast.error(
+            (ar ? dcAr : dcEn)[insertError.message] ||
+              (ar ? "كود الخصم مش صالح" : "Invalid discount code")
+          );
         } else {
           toast.error(ar ? `معرفناش نحفظ الطلب: ${insertError.message}` : `Failed to save request: ${insertError.message}`);
         }
@@ -253,8 +298,66 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
     }
   };
 
-  const price = Number(course.price) || 0;
+  const originalPrice = Number(course.price) || 0;
+  const courseDiscountActive = isCourseDiscountActive(course);
+  const basePrice = effectiveCoursePrice(course);
+  const displayPrice = appliedCoupon ? appliedCoupon.final_price : basePrice;
+  const hasDiscount = originalPrice > 0 && displayPrice < originalPrice - 0.001;
   const priceLabel = ar ? "ج.م" : "EGP";
+
+  const applyCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code) {
+      setCouponError(ar ? "اكتب الكود الأول" : "Enter a code first");
+      return;
+    }
+    setCouponChecking(true);
+    setCouponError(null);
+    try {
+      const { data, error } = await supabase.rpc("validate_discount_code", {
+        p_code: code,
+        p_course_id: course.id,
+      });
+      if (error) throw error;
+      const res = data as {
+        valid?: boolean;
+        code?: string;
+        final_price?: number;
+        reason?: string;
+      } | null;
+      if (res?.valid && res.code && res.final_price != null) {
+        setAppliedCoupon({ code: res.code, final_price: Number(res.final_price) });
+        setCouponInput("");
+      } else {
+        const msgsAr: Record<string, string> = {
+          invalid: "كود الخصم غير صحيح",
+          expired: "انتهت صلاحية كود الخصم",
+          exhausted: "كود الخصم استخدم أقصى عدد مرات",
+          wrong_course: "كود الخصم مش صالح للكورس ده",
+          empty: "اكتب الكود الأول",
+          course_not_found: "مش قادر على التحقق من الكورس",
+        };
+        const msgsEn: Record<string, string> = {
+          invalid: "Invalid discount code",
+          expired: "This discount code has expired",
+          exhausted: "This discount code reached its usage limit",
+          wrong_course: "This code isn't valid for this course",
+          empty: "Enter a code first",
+          course_not_found: "Could not verify the course",
+        };
+        setCouponError(
+          (ar ? msgsAr : msgsEn)[res?.reason || ""] ||
+            (ar ? "كود الخصم غير صالح" : "Invalid discount code")
+        );
+      }
+    } catch {
+      setCouponError(
+        ar ? "مش قادر على التحقق من الكود، حاول تاني" : "Could not validate the code, please try again"
+      );
+    } finally {
+      setCouponChecking(false);
+    }
+  };
 
   // ---- Status card for an existing request ----
   const renderStatusCard = (req: PaymentRequest) => {
@@ -317,10 +420,86 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
       {/* Price */}
       <div className="bg-card rounded-2xl border border-amber-200/70 dark:border-amber-500/70 shadow-sm dark:shadow-none px-6 py-4 text-center">
         <p className="text-sm text-muted-foreground mb-1">{ar ? "سعر الكورس" : "Course Price"}</p>
-        <p className="text-3xl font-extrabold text-amber-600 dark:text-amber-400">
-          {price} <span className="text-base font-bold text-muted-foreground">{priceLabel}</span>
-        </p>
+        {hasDiscount ? (
+          <div className="flex items-center justify-center gap-3 flex-wrap">
+            <span className="text-lg font-bold text-slate-400 dark:text-slate-500 line-through">
+              {formatPrice(originalPrice)} {priceLabel}
+            </span>
+            <span className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+              {formatPrice(displayPrice)} <span className="text-base font-bold text-muted-foreground">{priceLabel}</span>
+            </span>
+          </div>
+        ) : (
+          <p className="text-3xl font-extrabold text-amber-600 dark:text-amber-400">
+            {formatPrice(displayPrice)} <span className="text-base font-bold text-muted-foreground">{priceLabel}</span>
+          </p>
+        )}
+        {courseDiscountActive && course.discount_label && (
+          <p className="text-xs font-bold text-amber-600 dark:text-amber-400 mt-1">{course.discount_label}</p>
+        )}
+        {courseDiscountActive && course.discount_ends_at && (
+          <p className="text-[11px] text-muted-foreground mt-0.5">
+            {ar ? "ينتهي العرض في" : "Offer ends"}{" "}
+            {new Date(course.discount_ends_at).toLocaleString(ar ? "ar-EG" : "en-GB", {
+              day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+            })}
+          </p>
+        )}
       </div>
+
+      {/* Discount code */}
+      {appliedCoupon ? (
+        <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl px-5 py-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
+              {ar ? "كود الخصم:" : "Discount code:"}{" "}
+              <span dir="ltr" className="font-mono">{appliedCoupon.code}</span>
+            </p>
+            <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5">
+              {ar ? "اتطبّق بنجاح — السعر النهائي اتحدّث فوق" : "Applied — the final price above was updated"}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => { setAppliedCoupon(null); setCouponInput(""); setCouponError(null); }}
+            className="text-xs font-bold text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 shrink-0"
+          >
+            {ar ? "إزالة" : "Remove"}
+          </button>
+        </div>
+      ) : (
+        <div className="bg-card rounded-2xl border border-border shadow-sm dark:shadow-none p-4">
+          <p className="text-sm font-bold text-slate-700 dark:text-muted-foreground mb-2">
+            {ar ? "هل لديك كود خصم؟" : "Have a discount code?"}
+          </p>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              dir="ltr"
+              value={couponInput}
+              onChange={(e) => { setCouponInput(e.target.value.toUpperCase()); setCouponError(null); }}
+              onKeyDown={(e) => { if (e.key === "Enter") applyCoupon(); }}
+              placeholder="CODE"
+              maxLength={40}
+              className="flex-1 px-4 py-2.5 border border-slate-300 dark:border-white/15 rounded-xl text-slate-800 dark:text-foreground text-sm font-mono tracking-wider uppercase focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition"
+            />
+            <button
+              type="button"
+              onClick={applyCoupon}
+              disabled={couponChecking || !couponInput.trim()}
+              className="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-800 dark:bg-white/10 hover:bg-slate-900 dark:hover:bg-white/15 text-white dark:text-foreground transition-all disabled:opacity-50 flex items-center gap-2"
+            >
+              {couponChecking ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : null}
+              {ar ? "تطبيق" : "Apply"}
+            </button>
+          </div>
+          {couponError && (
+            <p className="text-xs text-red-500 dark:text-red-400 mt-2 font-semibold">{couponError}</p>
+          )}
+        </div>
+      )}
 
       {/* Instructions */}
       <div className="bg-card rounded-2xl border border-border shadow-sm dark:shadow-none p-5">

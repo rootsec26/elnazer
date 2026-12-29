@@ -16,6 +16,7 @@ import {
   X,
   Search,
   Download,
+  Tag,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -31,12 +32,22 @@ import {
 import { Badge } from "./ui/Badge";
 import { showToast } from "./ui/Toast";
 import { ConfirmModal } from "./ui/ConfirmModal";
+import { DiscountCodesManager } from "./DiscountCodesManager";
+import {
+  isCourseDiscountActive,
+  effectiveCoursePrice,
+  courseDiscountPercent,
+  formatPrice,
+} from "../lib/coursePricing";
 
 interface Course {
   id: string;
   title: string;
   description: string;
   price: number;
+  discount_price?: number | string | null;
+  discount_label?: string | null;
+  discount_ends_at?: string | null;
   is_published: boolean;
   instructor_name: string;
   created_at: string;
@@ -91,6 +102,9 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
   const [accessCodes, setAccessCodes] = useState<AccessCodeRecord[]>([]);
   const [loadingCodes, setLoadingCodes] = useState(false);
   const [codesSearch, setCodesSearch] = useState("");
+
+  // Discount codes manager
+  const [showDiscountCodes, setShowDiscountCodes] = useState(false);
 
   // Confirm Delete
   const [confirmDelete, setConfirmDelete] = useState<{ isOpen: boolean; courseId: string | null }>({
@@ -473,6 +487,15 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
             </div>
           </div>
           <div className="flex gap-2 items-center">
+            {canManageCourses && (
+              <button
+                onClick={() => setShowDiscountCodes(true)}
+                className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors"
+              >
+                <Tag className="w-4 h-4" />
+                Discount Codes
+              </button>
+            )}
             {canManageCourses && courses.length > 0 && (
               <>
                 <button
@@ -514,9 +537,20 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
               <Card key={course.id} className="group">
                 <CardHeader>
                   <div className="flex justify-between items-start mb-2">
-                    <Badge variant={course.price === 0 ? "secondary" : "default"}>
-                      {course.price === 0 ? "Free" : `${course.price} EGP`}
-                    </Badge>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant={course.price === 0 ? "secondary" : "default"}>
+                        {course.price === 0
+                          ? "Free"
+                          : isCourseDiscountActive(course)
+                            ? `${formatPrice(effectiveCoursePrice(course))} EGP`
+                            : `${course.price} EGP`}
+                      </Badge>
+                      {isCourseDiscountActive(course) && courseDiscountPercent(course) != null && (
+                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                          -{courseDiscountPercent(course)}%
+                        </span>
+                      )}
+                    </div>
                     {canManageCourses && (
                       <div className="flex items-center gap-1">
                         <button
@@ -939,6 +973,13 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({
           </div>
         </div>
       )}
+
+      {/* ========== DISCOUNT CODES MANAGER ========== */}
+      <DiscountCodesManager
+        open={showDiscountCodes}
+        onClose={() => setShowDiscountCodes(false)}
+        courses={courses.map((c) => ({ id: c.id, title: c.title }))}
+      />
 
       {/* ========== CONFIRM DELETE MODAL ========== */}
       <ConfirmModal

@@ -5,6 +5,12 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from "../contexts/LanguageContext";
 import { normalizeAcademicLevel } from '../constants/academic';
+import {
+  isCourseDiscountActive,
+  effectiveCoursePrice,
+  courseDiscountPercent,
+  formatPrice,
+} from '../lib/coursePricing';
 import { SmartSearch } from '../components/SmartSearch';
 import {
   fadeUp,
@@ -27,6 +33,9 @@ interface Course {
   total_students?: number;
   lessons_count?: number;
   is_enrolled?: boolean;
+  discount_price?: number | null;
+  discount_label?: string | null;
+  discount_ends_at?: string | null;
 }
 
 const GRADIENT_POOL = [
@@ -97,7 +106,8 @@ function SkeletonPage() {
 export default function CoursesPage() {
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const ar = language === "ar";
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -185,6 +195,10 @@ export default function CoursesPage() {
                 total_students: (c.total_students as number) || 0,
                 lessons_count: (c.lessons_count as number) || 0,
                 is_enrolled: enrolledCourseIds.includes(c.id as string),
+                discount_price:
+                  c.discount_price == null ? null : Number(c.discount_price),
+                discount_label: (c.discount_label as string) || null,
+                discount_ends_at: (c.discount_ends_at as string) || null,
               };
             }
           );
@@ -408,6 +422,9 @@ export default function CoursesPage() {
           {filteredCourses.map((course, idx) => {
             const gradient =
               GRADIENT_POOL[idx % GRADIENT_POOL.length];
+            const discountActive = isCourseDiscountActive(course);
+            const finalPrice = effectiveCoursePrice(course);
+            const discountPct = courseDiscountPercent(course);
             return (
               <motion.div
                 key={course.id}
@@ -434,14 +451,16 @@ export default function CoursesPage() {
                       </span>
                       <span
                         className={`text-[11px] font-black px-3 py-1 rounded-full shadow-sm ${
-                          course.price === 0
+                          course.price === 0 || discountActive
                             ? 'bg-emerald-400/90 text-emerald-950 dark:text-emerald-300'
                             : 'bg-amber-400/90 text-amber-950 dark:text-amber-300'
                         }`}
                       >
                         {course.price === 0
                           ? '✦ ' + t("courses.free")
-                          : `${course.price} EGP`}
+                          : discountActive
+                            ? `${formatPrice(finalPrice)} EGP${discountPct ? ` (-${discountPct}%)` : ''}`
+                            : `${formatPrice(course.price)} EGP`}
                       </span>
                     </div>
                     <div>
@@ -455,17 +474,53 @@ export default function CoursesPage() {
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span
-                        className={`text-[11px] font-black px-3 py-1 rounded-full ${
-                          course.price === 0
-                            ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
-                            : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
-                        }`}
-                      >
-                        {course.price === 0
-                          ? t("courses.free")
-                          : `${course.price} EGP`}
-                      </span>
+                      {course.price === 0 ? (
+                        <span
+                          className="text-[11px] font-black px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30"
+                        >
+                          {t("courses.free")}
+                        </span>
+                      ) : discountActive ? (
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-bold text-slate-400 dark:text-slate-500 line-through">
+                              {formatPrice(course.price)} EGP
+                            </span>
+                            <span className="text-[11px] font-black px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+                              {formatPrice(finalPrice)} EGP
+                            </span>
+                            {discountPct != null && discountPct > 0 && (
+                              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/30">
+                                -{discountPct}%
+                              </span>
+                            )}
+                          </div>
+                          {(course.discount_label || course.discount_ends_at) && (
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                              {course.discount_label && (
+                                <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                                  {course.discount_label}
+                                </span>
+                              )}
+                              {course.discount_ends_at && (
+                                <span className="text-[11px] text-muted-foreground">
+                                  {t("courses.offerEndsAt")}{' '}
+                                  {new Date(course.discount_ends_at).toLocaleDateString(
+                                    ar ? 'ar-EG' : 'en-GB',
+                                    { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
+                                  )}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <span
+                          className="text-[11px] font-black px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30"
+                        >
+                          {formatPrice(course.price)} EGP
+                        </span>
+                      )}
                     </div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-foreground line-clamp-2 leading-snug group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
                       {course.title}

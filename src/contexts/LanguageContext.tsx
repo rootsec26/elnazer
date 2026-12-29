@@ -221,6 +221,7 @@ export type TranslationKey =
   | "courses.instructor"
   | "courses.welcomeTitle"
   | "courses.welcomeBody"
+  | "courses.offerEndsAt"
   // ── ProfilePage ──
   | "profile.pleaseSignIn"
   | "profile.signInDesc"

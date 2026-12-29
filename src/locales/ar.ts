@@ -204,6 +204,7 @@ export const ar: Record<TranslationKey, string> = {
     "courses.instructor": "المدرّس",
     "courses.welcomeTitle": "أهلاً بيك في الكورس!",
     "courses.welcomeBody": "دلوقتي معاك وصول كامل لكل دروس الكورس ده.",
+    "courses.offerEndsAt": "ينتهي العرض في",
     // ── ProfilePage ──
     "profile.pleaseSignIn": "سجّل دخولك الأول",
     "profile.signInDesc": "سجّل دخولك عشان تشوف حسابك",
