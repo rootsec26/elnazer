@@ -49,6 +49,47 @@ import {
 import { SidebarGroup } from "./SidebarGroup";
 import { Logo } from "../Logo";
 
+/** Scoped styles for the premium brand wordmark in the sidebar header.
+ *  Only targets .elnazer-brand* classes — no global font impact. */
+const BRAND_CSS = `
+.elnazer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;line-height:1.2}
+.elnazer-brand-name{
+  position:relative;display:inline-block;white-space:nowrap;
+  font-family:'Lalezar','Reem Kufi',cursive;
+  font-size:32px;font-weight:400;
+  padding:4px 2px 6px;margin:-4px -2px -6px;
+  background-image:linear-gradient(115deg,#064e3b 0%,#059669 40%,#10b981 55%,#059669 70%,#064e3b 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 6px rgba(16,185,129,.35));
+}
+.elnazer-brand-name::after{
+  content:attr(data-text);position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.6) 50%,transparent 58%);
+  background-size:220% 100%;background-position:110% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:elnazer-brand-shine 4s ease-in-out infinite;
+}
+@keyframes elnazer-brand-shine{
+  0%{background-position:110% 0}
+  35%,100%{background-position:-10% 0}
+}
+.elnazer-brand-divider{
+  display:block;height:1px;width:2rem;border-radius:1px;margin-top:2px;
+  background:linear-gradient(90deg,transparent,#10b981 30%,#34d399 70%,transparent);
+}
+.elnazer-brand-tagline{
+  font-family:'Reem Kufi',sans-serif;font-weight:600;font-size:13px;line-height:1.3;
+  color:#3f6b5c;white-space:nowrap;padding-top:2px;
+}
+.dark .elnazer-brand-name{
+  background-image:linear-gradient(115deg,#047857 0%,#10b981 40%,#34d399 55%,#10b981 70%,#047857 100%);
+  filter:drop-shadow(0 2px 8px rgba(52,211,153,.4));
+}
+.dark .elnazer-brand-tagline{color:#93c2b0}
+@media (max-width:767px){.elnazer-brand-name{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.elnazer-brand-name::after{animation:none}}
+`;
+
 interface NavEntry {
   to?: string;
   onClick?: () => void;
@@ -203,7 +244,7 @@ export function AppSidebar() {
           to="/"
           onClick={onClose}
           aria-label={t("brandName")}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:bg-white"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:bg-[#0b101b] dark:shadow-none dark:ring-white/10"
         >
           <Logo size={30} alt={t("brandName")} />
         </Link>
@@ -214,9 +255,12 @@ export function AppSidebar() {
               : "opacity-100"
           }`}
         >
-          <div className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">{t("brandName")}</div>
-          <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            {t("brandTagline")}
+          <div className="elnazer-brand">
+            <span className="elnazer-brand-name" data-text={t("brandName")}>
+              {t("brandName")}
+            </span>
+            <span className="elnazer-brand-divider" aria-hidden="true" />
+            <span className="elnazer-brand-tagline">{t("brandTagline")}</span>
           </div>
         </div>
         {onClose && (
@@ -334,6 +378,7 @@ export function AppSidebar() {
 
   return (
     <>
+      <style>{BRAND_CSS}</style>
       {/* ── Mobile bottom navigation (< md) — primary items + "More" drawer ── */}
       <nav
         dir={dir}

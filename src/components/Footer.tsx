@@ -61,7 +61,7 @@ export function Footer() {
           {/* Column 1: Brand */}
           <div className="space-y-4">
             <div className="flex items-center justify-center md:justify-start gap-3">
-              <span className="w-11 h-11 rounded-xl bg-white dark:bg-white shadow-sm dark:shadow-none flex items-center justify-center" aria-hidden="true">
+              <span className="w-11 h-11 rounded-xl bg-white shadow-sm ring-1 ring-slate-200/70 dark:bg-surface-2 dark:shadow-none dark:ring-white/10 flex items-center justify-center" aria-hidden="true">
                 <Logo size={34} alt={t("brandName")} />
               </span>
               <span className="text-xl font-serif font-bold text-ink-navy dark:text-primary">{t("brandName")}</span>

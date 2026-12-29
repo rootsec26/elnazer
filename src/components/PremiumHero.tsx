@@ -10,7 +10,53 @@ import {
   Award, FileText, CaseSensitive, Play, Headphones,
 } from 'lucide-react';
 import { SecretRoom3DLock } from './ui/3d/SecretRoom3DLock';
-import { Logo } from './Logo';
+
+/** Scoped styles for the hero brand lockup — only targets .elnazer-hero-* classes. */
+const HERO_BRAND_CSS = `
+.elnazer-hero-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.elnazer-hero-icon{
+  flex:none;width:110px;height:110px;border-radius:24px;overflow:hidden;
+  background:#000;
+  box-shadow:0 0 0 1px rgba(52,211,153,.45),0 0 26px rgba(16,185,129,.35),0 14px 34px rgba(0,0,0,.35);
+}
+.elnazer-hero-icon img{display:block;width:100%;height:100%;object-fit:contain}
+.elnazer-hero-text{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.elnazer-hero-name{
+  position:relative;display:inline-block;white-space:nowrap;
+  font-family:'Lalezar','Reem Kufi',cursive;font-size:64px;font-weight:400;line-height:1.15;
+  padding:6px 4px 8px;margin:-6px -4px -8px;
+  background-image:linear-gradient(115deg,#6ee7b7 0%,#34d399 40%,#a7f3d0 55%,#34d399 70%,#6ee7b7 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 12px rgba(52,211,153,.35));
+}
+.elnazer-hero-name::after{
+  content:attr(data-text);position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);
+  background-size:220% 100%;background-position:110% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:elnazer-hero-shine 4s ease-in-out infinite;
+}
+@keyframes elnazer-hero-shine{
+  0%{background-position:110% 0}
+  35%,100%{background-position:-10% 0}
+}
+.elnazer-hero-divider{
+  display:block;height:1px;width:3rem;border-radius:1px;margin-top:3px;
+  background:linear-gradient(90deg,transparent,#34d399 30%,#a7f3d0 70%,transparent);
+}
+.elnazer-hero-tagline{
+  font-family:'Reem Kufi',sans-serif;font-weight:600;font-size:22px;line-height:1.3;
+  color:#d1fae5;white-space:nowrap;padding-top:3px;
+}
+@media (max-width:767px){
+  .elnazer-hero-brand{gap:10px}
+  .elnazer-hero-icon{width:72px;height:72px;border-radius:20px}
+  .elnazer-hero-name{font-size:40px}
+  .elnazer-hero-divider{width:2.25rem}
+  .elnazer-hero-tagline{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.elnazer-hero-name::after{animation:none}}
+`;
 import {
   getGradeId,
   getGradeLabel,
@@ -97,6 +143,7 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
 
   return (
     <>
+      <style>{HERO_BRAND_CSS}</style>
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -179,24 +226,24 @@ export function PremiumHero({ onNavigate: _onNavigate }: PremiumHeroProps) {
             className="relative z-10 flex w-full flex-1 flex-col justify-center px-4 pb-8 pt-1 sm:px-8 sm:py-8 lg:absolute lg:inset-y-0 lg:start-0 lg:w-[58%] lg:px-14 lg:py-0"
           >
             <div className="flex w-full flex-col items-center text-center lg:items-start lg:text-start">
-              {/* Logo row: brand mark + divider + Al-Nazir */}
-              <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-[0_8px_18px_rgba(37,99,235,0.25)] backdrop-blur-md dark:bg-ink-navy/60">
-                  <Logo size={34} alt="Al-Nazir" />
+              {/* Brand lockup: emblem + wordmark */}
+              <div className="elnazer-hero-brand">
+                <span className="elnazer-hero-icon">
+                  <img src="/logo.png" alt="Al-Nazir" draggable={false} />
                 </span>
-                <span className="hidden h-9 w-px bg-gradient-to-b from-transparent via-[#60A5FA]/60 to-transparent sm:block" />
-                <div className="text-start">
-                  <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
-                    Al-Nazir
-                  </h1>
-                  <p className="-mt-0.5 text-xs font-bold text-[#60A5FA] sm:text-sm">
-                    {isAr ? 'منصة تعلم متميزة' : 'Premium Learning Platform'}
-                  </p>
+                <div className="elnazer-hero-text">
+                  <span className="elnazer-hero-name" data-text={isAr ? 'الناظر' : 'Al-Nazir'}>
+                    {isAr ? 'الناظر' : 'Al-Nazir'}
+                  </span>
+                  <span className="elnazer-hero-divider" aria-hidden="true" />
+                  <span className="elnazer-hero-tagline">
+                    {isAr ? 'منصة الإنجليزي' : 'English Platform'}
+                  </span>
                 </div>
               </div>
 
               {/* Big headline */}
-              <h2 className="mt-5 leading-[1.15] sm:mt-6">
+              <h2 className="mt-6 leading-[1.15] sm:mt-8">
                 <span className="block text-[clamp(1.7rem,8.5vw,2.1rem)] font-black tracking-tight text-white sm:text-5xl md:text-6xl lg:text-[3.4rem]">
                   {isAr ? 'المنصة الشاملة' : 'The All-in-One'}
                 </span>
