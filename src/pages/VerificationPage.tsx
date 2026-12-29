@@ -45,18 +45,18 @@ function PhoneBadge({
   ar: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/[0.04]">
       <div className="min-w-0">
-        <div className="text-xs font-semibold text-slate-400">{label}</div>
-        <div className="mt-1 font-mono text-sm text-slate-100" dir="ltr">
+        <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</div>
+        <div className="mt-1 font-mono text-sm text-slate-800 dark:text-slate-100" dir="ltr">
           {phone ? formatEgyptianPhoneForDisplay(phone) : ar ? "غير مسجل" : "Not provided"}
         </div>
       </div>
       <div
         className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
           verified
-            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-            : "border-amber-400/30 bg-amber-400/10 text-amber-300"
+            ? "border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+            : "border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300"
         }`}
       >
         {verified ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock3 className="h-3.5 w-3.5" />}
@@ -233,8 +233,8 @@ export default function VerificationPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-[#070B16]">
-        <Loader2 className="h-10 w-10 animate-spin text-amber-400" />
+      <div className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-slate-50 dark:bg-[#070B16]">
+        <Loader2 className="h-10 w-10 animate-spin text-amber-500 dark:text-amber-400" />
       </div>
     );
   }
@@ -243,10 +243,10 @@ export default function VerificationPage() {
 
   if (!status) {
     return (
-      <div className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-[#070B16] p-4">
-        <div className="w-full max-w-md rounded-3xl border border-red-500/30 bg-[#0E1424]/95 p-6 text-center">
-          <ShieldAlert className="mx-auto h-10 w-10 text-red-400" />
-          <p className="mt-3 text-sm text-slate-300">{error || (ar ? "تعذر التحميل" : "Failed to load")}</p>
+      <div className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-slate-50 p-4 dark:bg-[#070B16]">
+        <div className="w-full max-w-md rounded-3xl border border-red-200 bg-white p-6 text-center dark:border-red-500/30 dark:bg-[#0E1424]/95">
+          <ShieldAlert className="mx-auto h-10 w-10 text-red-500 dark:text-red-400" />
+          <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{error || (ar ? "تعذر التحميل" : "Failed to load")}</p>
           <button onClick={load} className={`${A.primaryBtnSm} mx-auto mt-4 w-auto px-6`}>
             {ar ? "إعادة المحاولة" : "Retry"}
           </button>
@@ -274,15 +274,15 @@ export default function VerificationPage() {
       <div className={A.glowAmber2} />
       <div className={A.glowBlue} />
 
-      <div className="relative z-10 mx-auto w-full max-w-[560px] rounded-3xl border border-white/10 bg-[#0E1424]/95 p-6 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-8">
+      <div className="relative z-10 mx-auto w-full max-w-[560px] rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_24px_80px_-24px_rgba(15,23,42,0.25)] backdrop-blur-xl transition-colors sm:p-8 dark:border-white/10 dark:bg-[#0E1424]/95 dark:shadow-[0_24px_80px_-24px_rgba(0,0,0,0.85)]">
         <div className="text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/20 bg-amber-400/10">
-            <Smartphone className="h-7 w-7 text-amber-300" />
+            <Smartphone className="h-7 w-7 text-amber-500 dark:text-amber-300" />
           </div>
-          <h1 className="mt-4 text-2xl font-black text-white">
+          <h1 className="mt-4 text-2xl font-black text-slate-900 dark:text-white">
             {ar ? "خطوة التحقق" : "Verification Step"}
           </h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             {missingPhones
               ? ar
                 ? "مطلوب إدخال رقم الطالب ورقم ولي الأمر لإكمال تفعيل حسابك — بعد الحفظ هيوصلك كود التفعيل على واتساب."
@@ -294,7 +294,7 @@ export default function VerificationPage() {
         </div>
 
         {(isRejected || isSuspended) && (
-          <div className="mt-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+          <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
             <div className="flex items-center gap-2 font-bold">
               <ShieldAlert className="h-4 w-4" />
               {isRejected ? (ar ? "تم رفض الحساب" : "Account rejected") : (ar ? "الحساب موقوف" : "Account suspended")}
@@ -340,11 +340,11 @@ export default function VerificationPage() {
 
         {isPending && !needsSetup && status.verification_code && (
           <div className="mt-6 space-y-5">
-            <div className="rounded-2xl border border-amber-400/30 bg-amber-400/[0.08] p-5 text-center">
-              <div className="text-xs font-bold text-amber-300">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center dark:border-amber-400/30 dark:bg-amber-400/[0.08]">
+              <div className="text-xs font-bold text-amber-600 dark:text-amber-300">
                 {ar ? "كود التفعيل" : "Activation code"}
               </div>
-              <div className="mt-2 font-mono text-4xl font-black tabular-nums tracking-[0.3em] text-white" dir="ltr">
+              <div className="mt-2 font-mono text-4xl font-black tabular-nums tracking-[0.3em] text-slate-900 dark:text-white" dir="ltr">
                 {status.verification_code}
               </div>
               <button
@@ -352,8 +352,8 @@ export default function VerificationPage() {
                 onClick={() => copy(status.verification_code || "", "code", ar ? "تم نسخ الكود" : "Code copied")}
                 className={`mt-3 inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-bold transition ${
                   copiedKey === "code"
-                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                    : "border-amber-400/30 bg-white/[0.05] text-amber-300 hover:bg-white/[0.09]"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300"
+                    : "border-amber-200 bg-white text-amber-600 hover:bg-amber-50 dark:border-amber-400/30 dark:bg-white/[0.05] dark:text-amber-300 dark:hover:bg-white/[0.09]"
                 }`}
               >
                 {copiedKey === "code" ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -375,15 +375,15 @@ export default function VerificationPage() {
                     : "border-amber-400/40 bg-amber-400/[0.08]"
                 }`}
               >
-                <div className="flex items-center gap-2 text-sm font-black text-slate-100">
+                <div className="flex items-center gap-2 text-sm font-black text-slate-800 dark:text-slate-100">
                   {status.student_phone_verified ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500 dark:text-emerald-300" />
                   ) : (
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-[11px] font-black text-white">1</span>
                   )}
                   {ar ? "رقم الطالب (أنت)" : "Student number (you)"}
                 </div>
-                <p className="mt-1.5 text-xs leading-5 text-slate-400">
+                <p className="mt-1.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
                   {status.student_phone_verified
                     ? ar ? "تم تأكيد رقمك ✅" : "Your number is verified ✅"
                     : ar
@@ -398,15 +398,15 @@ export default function VerificationPage() {
                     : "border-amber-400/40 bg-amber-400/[0.08]"
                 }`}
               >
-                <div className="flex items-center gap-2 text-sm font-black text-slate-100">
+                <div className="flex items-center gap-2 text-sm font-black text-slate-800 dark:text-slate-100">
                   {status.parent_phone_verified ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500 dark:text-emerald-300" />
                   ) : (
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-[11px] font-black text-white">2</span>
                   )}
                   {ar ? "رقم ولي الأمر" : "Parent number"}
                 </div>
-                <p className="mt-1.5 text-xs leading-5 text-slate-400">
+                <p className="mt-1.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
                   {status.parent_phone_verified
                     ? ar ? "تم تأكيد رقم ولي الأمر ✅" : "Parent number is verified ✅"
                     : ar
@@ -441,8 +441,8 @@ export default function VerificationPage() {
                 onClick={() => copy(parentMessage, "parent", ar ? "تم نسخ الرسالة" : "Message copied")}
                 className={`flex w-full items-center justify-center gap-2 rounded-2xl border px-5 py-3 text-sm font-black transition ${
                   copiedKey === "parent"
-                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                    : "border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08]"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.08]"
                 }`}
               >
                 {copiedKey === "parent" ? <CheckCircle2 className="h-4 w-4" /> : <User className="h-4 w-4" />}
@@ -460,7 +460,7 @@ export default function VerificationPage() {
               type="button"
               onClick={load}
               disabled={loading}
-              className="mx-auto flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-2.5 text-sm font-bold text-slate-300 transition hover:bg-white/[0.08] disabled:opacity-60"
+              className="mx-auto flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               {ar ? "إعادة فحص الحالة" : "Re-check status"}

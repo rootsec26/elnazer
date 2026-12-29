@@ -107,17 +107,17 @@ function Stepper({ step, ar }: { step: number; ar: boolean }) {
                       ? "bg-emerald-500 text-white"
                       : active
                         ? "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-500/30"
-                        : "border border-white/15 bg-white/[0.04] text-slate-500"
+                        : "border border-slate-200 bg-slate-50 text-slate-400 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-500"
                   }`}
                 >
                   {done ? <CheckCircle2 className="h-4 w-4" /> : n}
                 </div>
-                <span className={`mt-1.5 hidden text-[10px] font-bold sm:block ${active ? "text-amber-300" : "text-slate-500"}`}>
+                <span className={`mt-1.5 hidden text-[10px] font-bold sm:block ${active ? "text-amber-600 dark:text-amber-300" : "text-slate-400 dark:text-slate-500"}`}>
                   {label}
                 </span>
               </div>
               {n < labels.length && (
-                <div className={`mx-1 mb-4 h-1 flex-1 rounded-full transition-all ${n < step ? "bg-emerald-400/70" : "bg-white/10"}`} />
+                <div className={`mx-1 mb-4 h-1 flex-1 rounded-full transition-all ${n < step ? "bg-emerald-400/70" : "bg-slate-200 dark:bg-white/10"}`} />
               )}
             </div>
           );
@@ -375,7 +375,7 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
       ];
 
   const backBtn =
-    "flex-1 rounded-xl border border-white/10 bg-white/[0.04] py-3 text-sm font-bold text-slate-200 transition hover:bg-white/[0.08] active:scale-[0.99]";
+    "flex-1 rounded-xl border border-slate-200 bg-white py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.08]";
   const nextBtn = `${A.primaryBtnSm} flex-[2]`;
 
   return (
@@ -387,17 +387,17 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
       <div className={A.splitShell}>
         {/* Brand panel — desktop only */}
         <aside className={A.brandPanel}>
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-200 bg-white/70 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
             <Logo size={44} alt="Al-Nazir" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
+            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
               {ar ? "ابدأ رحلتك في " : "Start your journey on "}
-              <span className="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-amber-500 to-orange-600 bg-clip-text text-transparent dark:from-amber-300 dark:to-orange-400">
                 {ar ? "الناظر" : "Al-Nazir"}
               </span>
             </h1>
-            <p className="mt-3 max-w-sm text-sm leading-6 text-slate-400">
+            <p className="mt-3 max-w-sm text-sm leading-6 text-slate-500 dark:text-slate-400">
               {ar
                 ? "سجّل حسابك في دقائق — وكمّل تفعيلك بواتساب عشان تفتح كل مميزات المنصة."
                 : "Create your account in minutes — then verify via WhatsApp to unlock everything."}
@@ -405,9 +405,9 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
           </div>
           <ul className="flex flex-col gap-3">
             {features.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-sm text-slate-300">
+              <li key={text} className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10">
-                  <Icon className="h-[18px] w-[18px] text-amber-300" />
+                  <Icon className="h-[18px] w-[18px] text-amber-500 dark:text-amber-300" />
                 </span>
                 {text}
               </li>
@@ -417,7 +417,7 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
 
         {/* Wizard card */}
         <div className={A.card}>
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] lg:hidden">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-white/70 lg:hidden dark:border-white/10 dark:bg-white/[0.04]">
             <Logo size={38} alt="Al-Nazir" />
           </div>
 
@@ -441,10 +441,10 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
           {step === 1 && !user && (
             <div className="space-y-4">
               <div className="text-center">
-                <h2 className="text-lg font-black text-white">
+                <h2 className="text-lg font-black text-slate-900 dark:text-white">
                   {ar ? "أنشئ حسابك" : "Create your account"}
                 </h2>
-                <p className="mt-1.5 text-sm text-slate-400">
+                <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
                   {ar
                     ? "سجّل بحساب جوجل حقيقي ومفعّل — ده حسابك الأساسي في المنصة"
                     : "Sign in with a real, active Google account — it's your main platform account"}
@@ -461,13 +461,13 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
                   />
                 </div>
               )}
-              {captchaLoading && <p className="text-center text-xs text-slate-500">{ar ? "جاري التحقق..." : "Verifying..."}</p>}
+              {captchaLoading && <p className="text-center text-xs text-slate-500 dark:text-slate-400">{ar ? "جاري التحقق..." : "Verifying..."}</p>}
 
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={googleLoading || !captchaVerified}
-                className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] py-3.5 text-sm font-black text-white transition hover:border-white/20 hover:bg-white/[0.1] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-3.5 text-sm font-black text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:border-white/20 dark:hover:bg-white/[0.1]"
               >
                 {googleLoading ? (
                   <span className="flex items-center gap-2">
@@ -482,9 +482,9 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
                 )}
               </button>
 
-              <p className="text-center text-sm text-slate-400">
+              <p className="text-center text-sm text-slate-500 dark:text-slate-400">
                 {ar ? "عندك حساب بالفعل؟ " : "Already have an account? "}
-                <button type="button" onClick={() => onNavigate("login")} className="font-bold text-amber-300 underline underline-offset-4 transition-colors hover:text-amber-200">
+                <button type="button" onClick={() => onNavigate("login")} className="font-bold text-amber-600 underline underline-offset-4 transition-colors hover:text-amber-500 dark:text-amber-300 dark:hover:text-amber-200">
                   {ar ? "سجّل دخول" : "Sign in"}
                 </button>
               </p>
@@ -494,11 +494,11 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
           {/* STEP 1 done / signed in */}
           {step === 1 && user && (
             <div className="space-y-4 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
                 <CheckCircle2 className="h-7 w-7" />
               </div>
-              <p className="text-sm font-bold text-slate-200" dir="ltr">{email}</p>
-              <p className="text-xs text-slate-500">{ar ? "تم ربط حساب جوجل بنجاح" : "Google account linked"}</p>
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-200" dir="ltr">{email}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{ar ? "تم ربط حساب جوجل بنجاح" : "Google account linked"}</p>
               <button type="button" onClick={goNext} className={A.primaryBtn}>
                 {ar ? "التالي" : "Next"} <ArrowLeft className="inline h-4 w-4" />
               </button>
@@ -544,16 +544,16 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
                     value={draft.username}
                     onChange={(e) => update({ username: e.target.value.replace(/\s/g, "") })}
                     placeholder="username_123"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-3 ps-8 pe-11 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/20"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-3 ps-8 pe-11 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-amber-400/60 dark:focus:ring-amber-400/20"
                   />
                   <span className="absolute end-4 top-1/2 -translate-y-1/2">
-                    {usernameStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-slate-500" />}
-                    {usernameStatus === "available" && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
-                    {usernameStatus === "taken" && <ShieldAlert className="h-4 w-4 text-red-400" />}
-                    {usernameStatus === "invalid" && <ShieldAlert className="h-4 w-4 text-amber-400" />}
+                    {usernameStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-slate-400 dark:text-slate-500" />}
+                    {usernameStatus === "available" && <CheckCircle2 className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />}
+                    {usernameStatus === "taken" && <ShieldAlert className="h-4 w-4 text-red-500 dark:text-red-400" />}
+                    {usernameStatus === "invalid" && <ShieldAlert className="h-4 w-4 text-amber-500 dark:text-amber-400" />}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                   {ar ? "إنجليزي/أرقام و _ بس — من غير مسافات" : "English/numbers and _ only — no spaces"}
                 </p>
               </div>
@@ -571,7 +571,7 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
           {/* STEP 3 — phones */}
           {step === 3 && (
             <div className="space-y-4">
-              <p className="text-center text-xs text-slate-500">
+              <p className="text-center text-xs text-slate-500 dark:text-slate-400">
                 {ar ? "الأرقام بتتحفظ في حسابك فوراً — مش بتضيع لو قفلت الصفحة" : "Numbers are saved to your account instantly — they won't be lost if you close the page"}
               </p>
               <div>
@@ -587,7 +587,7 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
                   className={`${A.input} font-mono`}
                 />
                 {draft.studentPhone && !isValidEgyptianPhone(draft.studentPhone) && (
-                  <p className="mt-1 text-[11px] text-red-400">{ar ? "رقم مصري غير صحيح" : "Invalid Egyptian number"}</p>
+                  <p className="mt-1 text-[11px] text-red-500 dark:text-red-400">{ar ? "رقم مصري غير صحيح" : "Invalid Egyptian number"}</p>
                 )}
               </div>
               <div>
@@ -603,10 +603,10 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
                   className={`${A.input} font-mono`}
                 />
                 {draft.parentPhone && !isValidEgyptianPhone(draft.parentPhone) && (
-                  <p className="mt-1 text-[11px] text-red-400">{ar ? "رقم مصري غير صحيح" : "Invalid Egyptian number"}</p>
+                  <p className="mt-1 text-[11px] text-red-500 dark:text-red-400">{ar ? "رقم مصري غير صحيح" : "Invalid Egyptian number"}</p>
                 )}
                 {step3Valid === false && isValidEgyptianPhone(draft.studentPhone) && isValidEgyptianPhone(draft.parentPhone) && !phonesAreDifferent(draft.studentPhone, draft.parentPhone) && (
-                  <p className="mt-1 text-[11px] text-red-400">{ar ? "رقم الطالب لازم يكون مختلف عن ولي الأمر" : "Student phone must differ from parent"}</p>
+                  <p className="mt-1 text-[11px] text-red-500 dark:text-red-400">{ar ? "رقم الطالب لازم يكون مختلف عن ولي الأمر" : "Student phone must differ from parent"}</p>
                 )}
               </div>
               <div className="flex gap-3">
@@ -623,36 +623,36 @@ function SignUpPage({ onNavigate }: SignUpPageProps) {
           {/* STEP 4 — review & submit */}
           {step === 4 && (
             <div className="space-y-4">
-              <div className="space-y-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm">
+              <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-white/10 dark:bg-white/[0.03]">
                 <div className="flex justify-between gap-3">
                   <span className="text-slate-500">{ar ? "الإيميل" : "Email"}</span>
-                  <span className="truncate font-bold text-slate-100" dir="ltr">{email}</span>
+                  <span className="truncate font-bold text-slate-800 dark:text-slate-100" dir="ltr">{email}</span>
                 </div>
                 <div className="flex justify-between gap-3">
                   <span className="text-slate-500">{ar ? "الاسم" : "Name"}</span>
-                  <span className="font-bold text-slate-100">{draft.fullName}</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-100">{draft.fullName}</span>
                 </div>
                 <div className="flex justify-between gap-3">
                   <span className="text-slate-500">{ar ? "الصف" : "Grade"}</span>
-                  <span className="font-bold text-slate-100">{levelLabel(draft.academicLevel)}</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-100">{levelLabel(draft.academicLevel)}</span>
                 </div>
                 {draft.username && (
                   <div className="flex justify-between gap-3">
                     <span className="text-slate-500">{ar ? "المستخدم" : "Username"}</span>
-                    <span className="font-bold text-slate-100" dir="ltr">@{draft.username}</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-100" dir="ltr">@{draft.username}</span>
                   </div>
                 )}
                 <div className="flex justify-between gap-3">
                   <span className="text-slate-500">{ar ? "رقم الطالب" : "Student"}</span>
-                  <span className="font-bold text-slate-100" dir="ltr">{formatEgyptianPhoneForDisplay(draft.studentPhone)}</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-100" dir="ltr">{formatEgyptianPhoneForDisplay(draft.studentPhone)}</span>
                 </div>
                 <div className="flex justify-between gap-3">
                   <span className="text-slate-500">{ar ? "رقم ولي الأمر" : "Parent"}</span>
-                  <span className="font-bold text-slate-100" dir="ltr">{formatEgyptianPhoneForDisplay(draft.parentPhone)}</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-100" dir="ltr">{formatEgyptianPhoneForDisplay(draft.parentPhone)}</span>
                 </div>
               </div>
 
-              <p className="flex items-center justify-center gap-1.5 text-center text-xs text-slate-500">
+              <p className="flex items-center justify-center gap-1.5 text-center text-xs text-slate-500 dark:text-slate-400">
                 <User className="h-3.5 w-3.5" />
                 {ar ? "بعد الإرسال هتدخل على صفحة انتظار التفعيل" : "After submitting you'll see the activation waiting screen"}
               </p>

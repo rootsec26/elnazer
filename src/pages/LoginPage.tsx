@@ -85,17 +85,17 @@ function LoginPage({ onNavigate }: LoginPageProps) {
       <div className={A.splitShell}>
         {/* Brand panel — desktop only */}
         <aside className={A.brandPanel}>
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-200 bg-white/70 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
             <Logo size={44} alt="Al-Nazir" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
+            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
               {ar ? "منصة " : ""}
-              <span className="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-amber-500 to-orange-600 bg-clip-text text-transparent dark:from-amber-300 dark:to-orange-400">
                 {ar ? "الناظر" : "Al-Nazir"}
               </span>
             </h1>
-            <p className="mt-3 max-w-sm text-sm leading-6 text-slate-400">
+            <p className="mt-3 max-w-sm text-sm leading-6 text-slate-500 dark:text-slate-400">
               {ar
                 ? "رفيقك الذكي في الرحلة الدراسية — دروس، ملخصات، واختبارات في مكان واحد."
                 : "Your smart study companion — lessons, summaries and quizzes in one place."}
@@ -103,9 +103,9 @@ function LoginPage({ onNavigate }: LoginPageProps) {
           </div>
           <ul className="flex flex-col gap-3">
             {features.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-sm text-slate-300">
+              <li key={text} className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10">
-                  <Icon className="h-[18px] w-[18px] text-amber-300" />
+                  <Icon className="h-[18px] w-[18px] text-amber-500 dark:text-amber-300" />
                 </span>
                 {text}
               </li>
@@ -115,14 +115,14 @@ function LoginPage({ onNavigate }: LoginPageProps) {
 
         {/* Form card */}
         <div className={A.card}>
-          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] lg:hidden">
+          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-white/70 lg:hidden dark:border-white/10 dark:bg-white/[0.04]">
             <Logo size={38} alt="Al-Nazir" />
           </div>
 
-          <h2 className="text-center text-xl font-black text-white sm:text-2xl">
+          <h2 className="text-center text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
             {t("auth.signInTitle")}
           </h2>
-          <p className="mt-1.5 mb-6 text-center text-sm text-slate-400">
+          <p className="mt-1.5 mb-6 text-center text-sm text-slate-500 dark:text-slate-400">
             {t("auth.signInMessage")}
           </p>
 
@@ -154,7 +154,7 @@ function LoginPage({ onNavigate }: LoginPageProps) {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={googleLoading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] py-3.5 text-sm font-black text-white transition hover:border-white/20 hover:bg-white/[0.1] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-3.5 text-sm font-black text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:border-white/20 dark:hover:bg-white/[0.1]"
           >
             {googleLoading ? (
               <span className="flex items-center gap-2">
@@ -170,12 +170,12 @@ function LoginPage({ onNavigate }: LoginPageProps) {
           </button>
 
           {/* Footer toggle link */}
-          <p className="mt-6 text-center text-sm text-slate-400">
+          <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
             {t("auth.dontHaveAccount")}{" "}
             <button
               type="button"
               onClick={() => onNavigate("signup")}
-              className="font-bold text-amber-300 underline underline-offset-4 transition-colors hover:text-amber-200"
+              className="font-bold text-amber-600 underline underline-offset-4 transition-colors hover:text-amber-500 dark:text-amber-300 dark:hover:text-amber-200"
             >
               {t("auth.signUpLink")}
             </button>
