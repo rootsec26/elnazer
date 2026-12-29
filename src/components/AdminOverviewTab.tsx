@@ -4,6 +4,7 @@ import { useLanguage } from "../contexts/LanguageContext";
 import { ConfirmModal } from "./ui/ConfirmModal";
 import { fetchAdminSupportTickets, categoryLabel, type AdminSupportTicket } from "../lib/supportTickets";
 import { formatEgyptianPhoneForDisplay, normalizeEgyptianPhone } from "../lib/egyptianPhone";
+import { isDeveloperEmail } from "../constants/developer";
 import {
   Users,
   UserCheck,
@@ -77,7 +78,7 @@ export function AdminOverviewTab({ onNavigateTab }: Props) {
           .from("payment_requests")
           .select("id", { count: "exact", head: true })
           .eq("status", "pending"),
-        supabase.rpc("admin_all_users").select("user_id,user_role"),
+        supabase.rpc("admin_all_users").select("user_id,user_role,email"),
         supabase.from("profiles").select("id, academic_level"),
       ]);
 
@@ -102,8 +103,8 @@ export function AdminOverviewTab({ onNavigateTab }: Props) {
       }
 
       if (usersRes.status === "fulfilled" && !usersRes.value.error && profilesRes.status === "fulfilled" && !profilesRes.value.error) {
-        const students = ((usersRes.value.data ?? []) as { user_id: string; user_role: string | null }[])
-          .filter((u) => u.user_role === "student")
+        const students = ((usersRes.value.data ?? []) as { user_id: string; user_role: string | null; email?: string | null }[])
+          .filter((u) => u.user_role === "student" && !isDeveloperEmail(u.email))
           .map((u) => u.user_id);
         setTotalStudents(students.length);
         const studentIds = new Set(students);

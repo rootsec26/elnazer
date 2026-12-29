@@ -43,6 +43,8 @@ interface MenuItem {
   icon: React.ElementType;
   roles: string[];
   section: string;
+  /** Visible ONLY to the ghost owner account — hidden from every other admin. */
+  ghostOnly?: boolean;
 }
 
 interface AdminSidebarProps {
@@ -50,6 +52,7 @@ interface AdminSidebarProps {
   onTabChange: (tab: string) => void;
   adminRole: string | null;
   canAccessCourses: boolean;
+  isGhostOwner?: boolean;
 }
 
 const menuItems: MenuItem[] = [
@@ -68,6 +71,7 @@ const menuItems: MenuItem[] = [
   { key: "payment_requests", label: "Payment Requests", icon: CreditCard, roles: ["doctor", "super_admin", "admin"], section: "users" },
   { key: "bookings", label: "Booking Requests", icon: CalendarClock, roles: ["doctor", "super_admin", "admin"], section: "users" },
   { key: "support_tickets", label: "Support Tickets", icon: LifeBuoy, roles: ["super_admin", "admin"], section: "users" },
+  { key: "ambitions", label: "Student Ambitions", icon: Sparkles, roles: ["super_admin"], section: "users", ghostOnly: true },
   { key: "appeals", label: "Appeals", icon: Flag, roles: [], section: "users" },
   { key: "student_bans", label: "Student Bans", icon: Ban, roles: ["super_admin"], section: "users" },
   { key: "inactive_backlog", label: "Inactive & Backlog Radar", icon: Clock, roles: ["super_admin"], section: "users" },
@@ -144,6 +148,7 @@ const arabicTabLabels: Record<string, string> = {
   critical_unban: "إلغاء حظر حرج",
   staff_management: "بنية الفريق",
   super_control: "التحكم الشامل",
+  ambitions: "طموحات الطلاب",
 };
 
 const arabicSectionLabels: Record<string, string> = {
@@ -154,12 +159,13 @@ const arabicSectionLabels: Record<string, string> = {
   system: "النظام",
 };
 
-export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCourses }: AdminSidebarProps) {
+export function AdminSidebar({ activeTab, onTabChange, adminRole, canAccessCourses, isGhostOwner = false }: AdminSidebarProps) {
   const { language, t, dir } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const ForwardIcon = dir === "rtl" ? ChevronLeft : ChevronRight;
 
   const visibleItems = menuItems.filter((item) => {
+    if (item.ghostOnly) return isGhostOwner;
     if (item.key === "courses") return canAccessCourses;
     if (item.roles.length === 0) return true;
     return item.roles.includes(adminRole || "");

@@ -413,7 +413,8 @@ export function HonorRoll() {
         };
       });
 
-      setStudents(entries);
+      // Ghost owner / developer is never shown on the honor roll.
+      setStudents(entries.filter((e) => !isDeveloperEmail(e.email)));
     } catch {
       setStudents([]);
     } finally {

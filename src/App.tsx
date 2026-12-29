@@ -148,7 +148,7 @@ function InstructorRoleGate({ children }: { children: JSX.Element }) {
 function AppContent() {
   // 1. ALL HOOKS MUST BE DECLARED FIRST AT THE VERY TOP
   useSessionTracker();
-  const { user, loading, academicLevelVerified, isAdminLoading } = useAuth();
+  const { user, loading, academicLevelVerified, isAdminLoading, isRoot } = useAuth();
   const { status: accountStatus } = useAccountActivation();
   const location = useLocation();
   const navigate = useNavigate();
@@ -223,6 +223,12 @@ function AppContent() {
       return;
     }
 
+    // Ghost owner / root account skips onboarding entirely.
+    if (isRoot) {
+      setShowOnboarding(false);
+      return;
+    }
+
     // Wait for the server-side verification (get_user_initial_data RPC) to finish.
     // Without it, academicLevelVerified is still null and we'd flash the modal
     // for users who have already completed onboarding.
@@ -252,7 +258,7 @@ function AppContent() {
       // Fail closed: no verified academic level on the server → force onboarding
       setShowOnboarding(true);
     }
-  }, [user, loading, isAdminLoading, academicLevelVerified, accountStatus]);
+  }, [user, loading, isAdminLoading, isRoot, academicLevelVerified, accountStatus]);
 
   // Username is OPTIONAL — students set it from Profile or the community
   // page whenever they want. No forced onboarding modal.

@@ -659,7 +659,8 @@ export function StudentsManagementTab() {
         authUsers = (authData as any[]).filter((a) => a.user_role === "student");
       }
 
-      // Combine profiles with auth data
+      // Combine profiles with auth data — ghost owner is hidden from
+      // every student list/count for all admins (including himself).
       const profiles = (profilesData || []).map(p => {
         const authUser = authUsers.find((a: any) => a.user_id === p.id);
         return {
@@ -676,7 +677,7 @@ export function StudentsManagementTab() {
           is_moderator: !!(p as { is_moderator?: boolean }).is_moderator,
           moderator_request_at: (p as { moderator_request_at?: string | null }).moderator_request_at ?? null,
         };
-      });
+      }).filter(p => !isDeveloperEmail(p.email));
 
       setTotalCounts(counts);
 
