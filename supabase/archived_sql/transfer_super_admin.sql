@@ -1,5 +1,5 @@
 -- ============================================================
--- TRANSFER SUPER ADMIN: sherifomar20077@gmail.com -> rootsec68@gmail.com
+-- TRANSFER SUPER ADMIN: sherifomar20077@gmail.com -> <owner-email>
 -- Run this ONE file in Supabase SQL Editor
 -- ============================================================
 
@@ -12,21 +12,21 @@ BEGIN
     -- STEP 1: Find both users
     -- =========================================================
     SELECT id INTO v_old_user_id FROM auth.users WHERE email = 'sherifomar20077@gmail.com';
-    SELECT id INTO v_new_user_id FROM auth.users WHERE email = 'rootsec68@gmail.com';
+    SELECT id INTO v_new_user_id FROM auth.users WHERE email = '<owner-email>';
 
     IF v_old_user_id IS NULL THEN
         RAISE EXCEPTION 'Old admin user not found: sherifomar20077@gmail.com';
     END IF;
 
     IF v_new_user_id IS NULL THEN
-        RAISE EXCEPTION 'New admin user not found: rootsec68@gmail.com';
+        RAISE EXCEPTION 'New admin user not found: <owner-email>';
     END IF;
 
     RAISE NOTICE 'Old user ID: %', v_old_user_id;
     RAISE NOTICE 'New user ID: %', v_new_user_id;
 
     -- =========================================================
-    -- STEP 2: Promote rootsec68@gmail.com to super_admin
+    -- STEP 2: Promote <owner-email> to super_admin
     -- =========================================================
     INSERT INTO public.admins (user_id, role, created_at, updated_at)
     VALUES (v_new_user_id, 'super_admin', NOW(), NOW())
@@ -40,7 +40,7 @@ BEGIN
         jsonb_build_object('is_admin', true, 'admin_role', 'super_admin', 'protected', true)
     WHERE id = v_new_user_id;
 
-    RAISE NOTICE '✅ Promoted rootsec68@gmail.com to super_admin';
+    RAISE NOTICE '✅ Promoted <owner-email> to super_admin';
 
     -- =========================================================
     -- STEP 3: Demote sherifomar20077@gmail.com to student
@@ -68,8 +68,8 @@ BEGIN
     SET raw_user_meta_data = raw_user_meta_data - 'is_admin' - 'admin_role' - 'protected'
     WHERE id = '1c87ba98-0e81-4cea-b327-d5a6ab426f54'::UUID;
 
-    -- Assign new protected UUID to rootsec68@gmail.com
-    -- (only if rootsec68 has a different UUID)
+    -- Assign new protected UUID to <owner-email>
+    -- (only if <owner> has a different UUID)
     UPDATE public.admins SET user_id = v_new_user_id WHERE user_id = '1c87ba98-0e81-4cea-b327-d5a6ab426f54'::UUID;
     */
 
@@ -86,7 +86,7 @@ SELECT
     u.raw_user_meta_data->>'protected' as protected_meta
 FROM public.admins a
 JOIN auth.users u ON a.user_id = u.id
-WHERE u.email IN ('sherifomar20077@gmail.com', 'rootsec68@gmail.com')
+WHERE u.email IN ('sherifomar20077@gmail.com', '<owner-email>')
 ORDER BY a.role;
 
 -- Check that old user has NO admin entry
@@ -97,10 +97,10 @@ FROM auth.users u
 LEFT JOIN public.admins a ON u.id = a.user_id
 WHERE u.email = 'sherifomar20077@gmail.com';
 
--- IMPORTANT: After running this, check the UUID of rootsec68@gmail.com
+-- IMPORTANT: After running this, check the UUID of <owner-email>
 -- You may need to update ROOT_OWNER_ID in src/contexts/AuthContext.tsx
 SELECT
     u.email,
     u.id as user_id
 FROM auth.users u
-WHERE u.email IN ('sherifomar20077@gmail.com', 'rootsec68@gmail.com');
+WHERE u.email IN ('sherifomar20077@gmail.com', '<owner-email>');

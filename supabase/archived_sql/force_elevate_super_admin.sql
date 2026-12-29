@@ -1,5 +1,5 @@
 -- ============================================================
--- FORCE ELEVATE rootsec68@gmail.com TO SUPER ADMIN
+-- FORCE ELEVATE <owner-email> TO SUPER ADMIN
 -- Run this ONE file in Supabase SQL Editor
 -- ============================================================
 
@@ -11,11 +11,11 @@ BEGIN
     -- =========================================================
     -- STEP 1: Find users
     -- =========================================================
-    SELECT id INTO v_new_user_id FROM auth.users WHERE email = 'rootsec68@gmail.com';
+    SELECT id INTO v_new_user_id FROM auth.users WHERE email = '<owner-email>';
     SELECT id INTO v_old_user_id FROM auth.users WHERE email = 'sherifomar20077@gmail.com';
 
     IF v_new_user_id IS NULL THEN
-        RAISE EXCEPTION 'User not found: rootsec68@gmail.com — they must sign up first';
+        RAISE EXCEPTION 'User not found: <owner-email> — they must sign up first';
     END IF;
 
     RAISE NOTICE 'Target user ID: %', v_new_user_id;
@@ -110,7 +110,7 @@ FROM auth.users u
 LEFT JOIN public.admins a ON u.id = a.user_id
 LEFT JOIN public.user_roles ur ON u.id = ur.user_id
 LEFT JOIN public.profiles p ON u.id = p.id
-WHERE u.email = 'rootsec68@gmail.com';
+WHERE u.email = '<owner-email>';
 
 -- Show user UUID (needed for ROOT_OWNER_ID update in code)
-SELECT id as user_uuid, email FROM auth.users WHERE email = 'rootsec68@gmail.com';
+SELECT id as user_uuid, email FROM auth.users WHERE email = '<owner-email>';

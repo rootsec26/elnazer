@@ -10,7 +10,6 @@ import { isDeveloperEmail } from "../constants/developer";
 import { ConfirmActionModal, CRITICAL_ACTIONS } from "./ui/ConfirmActionModal";
 import toast from "react-hot-toast";
 
-const DEVELOPER_EMAIL = "rootsec68@gmail.com";
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -150,8 +149,7 @@ export function CriticalUnbanPanel() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const isDeveloperSelected =
-    selectedStudent?.email?.toLowerCase() === DEVELOPER_EMAIL;
+  const isDeveloperSelected = isDeveloperEmail(selectedStudent?.email);
 
   const loadAllStudents = useCallback(async () => {
     setLoadingStudents(true);
