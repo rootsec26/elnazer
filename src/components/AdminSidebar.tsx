@@ -34,6 +34,7 @@ import {
   School,
   MessagesSquare,
   LifeBuoy,
+  LayoutDashboard,
 } from "lucide-react";
 
 interface MenuItem {
@@ -52,6 +53,7 @@ interface AdminSidebarProps {
 }
 
 const menuItems: MenuItem[] = [
+  { key: "overview", label: "Overview", icon: LayoutDashboard, roles: ["super_admin", "admin"], section: "main" },
   { key: "courses", label: "Courses", icon: GraduationCap, roles: ["doctor", "super_admin", "admin"], section: "content" },
   { key: "book_store", label: "Book Store", icon: BookOpen, roles: ["doctor", "super_admin", "admin"], section: "content" },
   { key: "units", label: "Units", icon: Layers, roles: [], section: "content" },
@@ -90,6 +92,7 @@ const menuItems: MenuItem[] = [
 ];
 
 const sectionLabels: Record<string, string> = {
+  main: "Main",
   content: "Content",
   users: "Users",
   tools: "Tools",
@@ -97,6 +100,7 @@ const sectionLabels: Record<string, string> = {
 };
 
 const sectionIcons: Record<string, string> = {
+  main: "●",
   content: "●",
   users: "●",
   tools: "●",
@@ -104,6 +108,7 @@ const sectionIcons: Record<string, string> = {
 };
 
 const arabicTabLabels: Record<string, string> = {
+  overview: "نظرة عامة",
   courses: "الكورسات",
   book_store: "متجر الكتب",
   units: "الوحدات",
@@ -142,6 +147,7 @@ const arabicTabLabels: Record<string, string> = {
 };
 
 const arabicSectionLabels: Record<string, string> = {
+  main: "رئيسية",
   content: "المحتوى",
   users: "المستخدمون",
   tools: "الأدوات",
