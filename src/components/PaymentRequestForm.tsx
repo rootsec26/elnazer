@@ -142,7 +142,6 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
   };
 
   const handleSubmit = async () => {
-    console.log("[PaymentRequestForm] handleSubmit called", { hasUser: !!user, hasCourse: !!course, hasFile: !!file, fileName: file?.name, userId: user?.id, courseId: course?.id });
     if (!user) {
       console.warn("[PaymentRequestForm] early return: no user");
       toast.error(ar ? "لازم تسجيل الدخول لإرسال طلب الدفع." : "You must be logged in to submit a payment request.");
@@ -180,7 +179,6 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
         .slice(0, 60) || "receipt";
       const safeName = `${baseName}${safeExt}`;
       const path = `${user.id}/${Date.now()}-${safeName}`;
-      console.log("[PaymentRequestForm] uploading to storage path:", path);
 
       const uploadExt = safeName.split(".").pop()?.toLowerCase() || "jpg";
       const inferredType =
@@ -199,9 +197,7 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
         throw uploadError;
       }
       uploadedPath = uploadData?.path || path;
-      console.log("[PaymentRequestForm] upload succeeded:", uploadedPath);
 
-      console.log("[PaymentRequestForm] inserting payment_requests row");
       const { data: insertData, error: insertError } = await supabase
         .from("payment_requests")
         .insert({
@@ -224,7 +220,6 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
         // Clean up the uploaded file if the row insert failed
         try {
           await supabase.storage.from("payment-proofs").remove([uploadedPath]);
-          console.log("[PaymentRequestForm] cleaned up orphaned upload:", uploadedPath);
         } catch (cleanupErr) {
           console.error("[PaymentRequestForm] cleanup of uploaded file failed:", cleanupErr);
         }
@@ -235,7 +230,6 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
         }
         return;
       }
-      console.log("[PaymentRequestForm] insert succeeded, request id:", insertData?.id);
 
       toast.success(ar ? "اتبعت طلب الدفع بنجاح!" : "Payment request submitted successfully!");
       setFile(null);
@@ -256,7 +250,6 @@ export function PaymentRequestForm({ course, user, language, dir, onAccessGrante
     } finally {
       setUploading(false);
       setSubmitting(false);
-      console.log("[PaymentRequestForm] submit finished, uploading reset");
     }
   };
 

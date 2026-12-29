@@ -114,9 +114,6 @@ export function AdminNotifications() {
           p_related_content_title: 'all_students'
         };
 
-        console.log('===[NOTIFICATION DISPATCH DEBUG]===');
-        console.log('Audience: All Students');
-        console.log('Payload sent:', payload);
 
         const { data, error } = await supabase.rpc('notify_all_active_students', payload);
 
@@ -126,16 +123,11 @@ export function AdminNotifications() {
         }
 
         successCount = data || 0;
-        console.log('Result:', { recipientsNotified: successCount });
 
       } else if (audience === 'specific') {
         const input = specificInput.trim();
         const isEmail = input.includes('@');
 
-        console.log('===[NOTIFICATION DISPATCH DEBUG]===');
-        console.log('Audience: Specific Student');
-        console.log('Lookup input:', input);
-        console.log('Lookup by:', isEmail ? 'email' : 'id');
 
         let targetId: string | null = null;
         let targetEmail: string | null = null;
@@ -160,11 +152,9 @@ export function AdminNotifications() {
           if (profile) {
             targetId = profile.id;
             targetEmail = profile.email;
-            console.log('Resolved via profiles:', { userId: targetId, email: targetEmail });
           }
 
           if (!targetId) {
-            console.log('Not found in profiles, trying admin_all_users fallback...');
             const { data: viewRows, error: viewError } = await supabase
               .rpc('admin_all_users');
 
@@ -179,7 +169,6 @@ export function AdminNotifications() {
             if (viewResult) {
               targetId = viewResult.user_id;
               targetEmail = viewResult.email;
-              console.log('Resolved via admin_all_users:', { userId: targetId, email: targetEmail });
             }
           }
         }
@@ -188,7 +177,6 @@ export function AdminNotifications() {
           const msg = isEmail
             ? 'Student email not found.'
             : 'Student ID not found.';
-          console.log('Student lookup returned no match for:', input);
           setSubmitError(msg);
           toast.error(msg);
           setIsSubmitting(false);
@@ -212,7 +200,6 @@ export function AdminNotifications() {
           p_image_url: null
         };
 
-        console.log('Payload sent:', payload);
 
         const { data, error } = await supabase.rpc('create_notification', payload);
 
@@ -222,20 +209,15 @@ export function AdminNotifications() {
         }
 
         successCount = data ? 1 : 0;
-        console.log('Result:', { notificationId: data });
 
       } else if (audience === 'all_staff') {
-        console.log('===[NOTIFICATION DISPATCH DEBUG]===');
-        console.log('Audience: All Staff');
 
         // SECURITY DEFINER RPC instead of `from('admins')` (RLS recursion guard)
         const userIds = await fetchAdminUserIds();
 
-        console.log('Staff users found:', userIds.length || 0);
 
         if (!userIds || userIds.length === 0) {
           const msg = 'No staff members found';
-          console.log('No admin records exist in the admins table.');
           setSubmitError(msg);
           toast.error(msg);
           setIsSubmitting(false);
@@ -254,7 +236,6 @@ export function AdminNotifications() {
           p_related_content_title: 'all_staff'
         };
 
-        console.log('Payload sent:', payload);
 
         const { data, error } = await supabase.rpc('send_bulk_notification', payload);
 
@@ -264,7 +245,6 @@ export function AdminNotifications() {
         }
 
         successCount = data || 0;
-        console.log('Result:', { recipientsNotified: successCount });
       }
 
       setSubmitSuccess(true);
@@ -277,7 +257,6 @@ export function AdminNotifications() {
       fetchHistory();
 
     } catch (error: any) {
-      console.log('===[NOTIFICATION DISPATCH DEBUG]===');
       console.error('Supabase Error Context:', error);
       const msg = error?.message || 'Failed to send notification. Check console for details.';
       setSubmitError(msg);

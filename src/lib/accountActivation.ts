@@ -68,11 +68,11 @@ export function isVerificationGateAllowedPath(pathname: string): boolean {
 }
 
 // A student must complete WhatsApp verification before using the platform.
-// get_my_activation_status reports 'active' when NO activation row exists
-// (legacy-account fallback), and an 'active' row with a missing
-// student_phone/parent_phone still counts as unverified — the global phone
-// gate forces those students to /verify-account until both numbers are
-// saved and the account is re-activated.
+// The DB now reports non-staff accounts WITHOUT an activation row as
+// 'pending' (no more legacy 'active' fallback), and an 'active' row with a
+// missing student_phone/parent_phone still counts as unverified — the
+// global phone gate forces those students to /verify-account until both
+// numbers are saved and the account is re-activated.
 export function requiresVerification(status: MyActivationStatus | null): boolean {
   if (!status || status.is_admin) return false;
   if (

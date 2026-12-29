@@ -262,9 +262,8 @@ export default function VerificationPage() {
   const isRejected = status.account_status === "rejected";
   const isSuspended = status.account_status === "suspended";
 
-  // get_my_activation_status reports 'active' when no activation row exists
-  // (legacy fallback), and an 'active' row with missing phones is still
-  // gated — only a row-backed 'active' with both phones lets the student in.
+  // Only a row-backed 'active' with both phones lets the student in —
+  // 'pending' (including the no-row case) and missing phones stay gated.
   if (status.account_status === "active" && status.has_activation_row && !missingPhones) {
     return <Navigate to="/" replace />;
   }

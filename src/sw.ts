@@ -146,10 +146,6 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-self.addEventListener("notificationclose", (event) => {
-  console.log("Notification closed.", event);
-});
-
 self.addEventListener("push", (event) => {
   if (event.data) {
     const data = event.data.json();
@@ -180,9 +176,5 @@ self.addEventListener("sync", (event) => {
 });
 
 async function sendBackgroundNotification() {
-  try {
-    console.log("Background notification sent");
-  } catch (error) {
-    console.error("Background notification failed:", error);
-  }
+  // Placeholder for future background-sync notification delivery.
 }

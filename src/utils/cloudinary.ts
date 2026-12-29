@@ -5,15 +5,6 @@ function uploadToCloudinary(file: File, resourceType: "video" | "raw" | "image",
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     const uploadUrl = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
-    
-    console.log(`[Cloudinary] Starting upload:`, {
-      cloudName: CLOUDINARY_CLOUD_NAME,
-      uploadPreset: CLOUDINARY_UPLOAD_PRESET,
-      resourceType,
-      fileName: file.name,
-      fileSize: file.size,
-      fileType: file.type
-    });
 
     xhr.open("POST", uploadUrl);
 
@@ -28,7 +19,6 @@ function uploadToCloudinary(file: File, resourceType: "video" | "raw" | "image",
       if (xhr.status === 200) {
         try {
           const response = JSON.parse(xhr.responseText);
-          console.log(`[Cloudinary] Upload successful:`, response.secure_url);
           resolve(response.secure_url);
         } catch (parseError) {
           console.error(`[Cloudinary] Failed to parse response:`, xhr.responseText);

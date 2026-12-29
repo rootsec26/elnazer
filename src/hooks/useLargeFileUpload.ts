@@ -126,7 +126,6 @@ export function useLargeFileUpload() {
     } catch (error) {
       if (retryCount < maxRetries) {
         const delay = retryDelays[Math.min(retryCount, retryDelays.length - 1)];
-        console.log(`Retrying chunk ${chunkIndex} after ${delay}ms (attempt ${retryCount + 1})`);
         
         await new Promise(resolve => setTimeout(resolve, delay));
         return uploadChunkWithRetry(chunk, chunkIndex, totalChunks, uploadId, options, retryCount + 1);

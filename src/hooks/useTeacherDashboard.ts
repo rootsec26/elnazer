@@ -257,9 +257,7 @@ export function useTeacherStudents(
         }
       )
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          console.log('Realtime student analytics connected successfully');
-        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+        if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
           console.warn('Realtime student analytics connection failed, falling back to polling');
           // Fallback to polling every 30 seconds
           pollingInterval = setInterval(() => {
@@ -416,9 +414,7 @@ export function useTeacherAlerts(filters?: AlertFilter) {
         }
       )
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          console.log('Realtime teacher alerts connected successfully');
-        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+        if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
           console.warn('Realtime teacher alerts connection failed, falling back to polling');
           // Fallback to polling every 30 seconds
           pollingInterval = setInterval(() => {

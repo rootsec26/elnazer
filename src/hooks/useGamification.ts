@@ -265,9 +265,7 @@ export function useGamification() {
         }
       )
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          console.log('Leaderboard realtime connected successfully');
-        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+        if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
           console.warn('Leaderboard realtime connection failed, falling back to polling');
           // Fallback to polling every 30 seconds
           pollingInterval = setInterval(() => {

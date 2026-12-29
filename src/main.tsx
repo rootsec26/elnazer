@@ -28,9 +28,6 @@ if (import.meta.env.DEV && "serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then((registrations) => {
     for (const registration of registrations) {
       registration.unregister();
-      if (import.meta.env.DEV) {
-        console.log("Unregistered service worker:", registration);
-      }
     }
   });
 }

@@ -199,7 +199,6 @@ export function useSecurityAlerts(): UseSecurityAlertsReturn {
           label: "View Details",
           onClick: () => {
             // Navigate to security alert details or open modal
-            console.log("View alert details:", alert.id);
           },
           variant: "primary",
         },
