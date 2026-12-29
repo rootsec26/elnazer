@@ -73,6 +73,15 @@ describe("getActivationRedirect", () => {
     expect(getActivationRedirect(noRow, "/verify-account")).toBeNull();
   });
 
+  it("gates 'active' accounts missing student or parent phone (global phone gate)", () => {
+    const noStudent: MyActivationStatus = { ...base, account_status: "active", student_phone: null };
+    const noParent: MyActivationStatus = { ...base, account_status: "active", parent_phone: "  " };
+    expect(getActivationRedirect(noStudent, "/")).toBe("/verify-account");
+    expect(getActivationRedirect(noStudent, "/quizzes")).toBe("/verify-account");
+    expect(getActivationRedirect(noParent, "/profile")).toBe("/verify-account");
+    expect(getActivationRedirect(noStudent, "/verify-account")).toBeNull();
+  });
+
   it("allows fully verified users, admins, and unknown status", () => {
     expect(getActivationRedirect({ ...base, account_status: "active" }, "/quizzes")).toBeNull();
     expect(getActivationRedirect({ ...base, is_admin: true }, "/admin")).toBeNull();

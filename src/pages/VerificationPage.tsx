@@ -255,17 +255,19 @@ export default function VerificationPage() {
     );
   }
 
-  // get_my_activation_status reports 'active' when no activation row exists
-  // (legacy fallback). Only a row-backed 'active' means verification is done —
-  // otherwise keep the student on this page so the gate doesn't loop.
-  if (status.account_status === "active" && status.has_activation_row) {
-    return <Navigate to="/" replace />;
-  }
-
   const needsSetup = status.needs_setup || !status.has_activation_row;
+  const missingPhones =
+    !status.student_phone?.trim() || !status.parent_phone?.trim();
   const isPending = status.account_status === "pending" || !status.has_activation_row;
   const isRejected = status.account_status === "rejected";
   const isSuspended = status.account_status === "suspended";
+
+  // get_my_activation_status reports 'active' when no activation row exists
+  // (legacy fallback), and an 'active' row with missing phones is still
+  // gated — only a row-backed 'active' with both phones lets the student in.
+  if (status.account_status === "active" && status.has_activation_row && !missingPhones) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className={A.page}>
@@ -282,9 +284,13 @@ export default function VerificationPage() {
             {ar ? "خطوة التحقق" : "Verification Step"}
           </h1>
           <p className="mt-2 text-sm text-slate-400">
-            {ar
-              ? "حسابك قيد المراجعة، هيتم تفعيله بعد مراجعة المستر. ابعت الكود من رقمك ومن رقم ولي الأمر."
-              : "Your account is under review and will be activated after the admin reviews it. Send the code from your number and your parent's number."}
+            {missingPhones
+              ? ar
+                ? "مطلوب إدخال رقم الطالب ورقم ولي الأمر لإكمال تفعيل حسابك — بعد الحفظ هيوصلك كود التفعيل على واتساب."
+                : "Enter your student and parent numbers to complete activation — you'll get a verification code on WhatsApp."
+              : ar
+                ? "حسابك قيد المراجعة، هيتم تفعيله بعد مراجعة المستر. ابعت الكود من رقمك ومن رقم ولي الأمر."
+                : "Your account is under review and will be activated after the admin reviews it. Send the code from your number and your parent's number."}
           </p>
         </div>
 
@@ -298,7 +304,7 @@ export default function VerificationPage() {
           </div>
         )}
 
-        {((isPending && needsSetup) || isRejected) && (
+        {(missingPhones || isRejected) && (
           <form onSubmit={handleSubmitPhones} className="mt-6 space-y-4">
             <div>
               <label className={A.label}>

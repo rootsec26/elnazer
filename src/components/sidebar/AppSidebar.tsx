@@ -26,6 +26,7 @@ import {
   Download,
   MessagesSquare,
   Store,
+  LifeBuoy,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAuth } from "../../contexts/AuthContext";
@@ -34,6 +35,7 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { useBanRestriction } from "../BanAllowlistGuard";
 import { NotificationBell } from "../NotificationBell";
 import PlatformQRCodeModal from "../PlatformQRCodeModal";
+import { SupportTicketModal } from "../SupportTicketModal";
 import AuraMark from "../AuraMark";
 import { TeacherAvatar, useTeacherHeaderData, type TeacherHeaderData } from "../TeacherHeaderWidget";
 import { VerifiedSeal } from "../TeacherIdentity";
@@ -96,6 +98,7 @@ export function AppSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [teacherOpen, setTeacherOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const { data: teacher, loading: teacherLoading } = useTeacherHeaderData();
 
@@ -155,6 +158,7 @@ export function AppSidebar() {
         { to: "/summaries", icon: <FileText className="h-5 w-5" />, label: t("nav.summaries") },
         { to: "/mistakes", icon: <ShieldAlert className="h-5 w-5" />, label: t("nav.mistakes") },
         { to: "/profile", icon: <User className="h-5 w-5" />, label: t("nav.profile") },
+        { onClick: () => setSupportOpen(true), icon: <LifeBuoy className="h-5 w-5" />, label: language === "ar" ? "الدعم الفني" : "Support" },
         ...(canSeeAdmin
           ? [{ to: "/admin", icon: <LayoutDashboard className="h-5 w-5" />, label: language === "ar" ? "لوحة التحكم" : "Dashboard" }]
           : []),
@@ -407,6 +411,11 @@ export function AppSidebar() {
 
       {/* Portaled modals (escape the clipped sidebar strip) */}
       {qrOpen && createPortal(<PlatformQRCodeModal isOpen={qrOpen} onClose={() => setQrOpen(false)} />, document.body)}
+      {supportOpen &&
+        createPortal(
+          <SupportTicketModal isOpen={supportOpen} onClose={() => setSupportOpen(false)} />,
+          document.body
+        )}
       {teacherOpen &&
         createPortal(
           <TeacherProfileModal

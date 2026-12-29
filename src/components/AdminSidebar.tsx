@@ -33,6 +33,7 @@ import {
   UserCheck,
   School,
   MessagesSquare,
+  LifeBuoy,
 } from "lucide-react";
 
 interface MenuItem {
@@ -64,6 +65,7 @@ const menuItems: MenuItem[] = [
   { key: "enrollments", label: "Payments", icon: CreditCard, roles: ["doctor", "super_admin", "admin"], section: "users" },
   { key: "payment_requests", label: "Payment Requests", icon: CreditCard, roles: ["doctor", "super_admin", "admin"], section: "users" },
   { key: "bookings", label: "Booking Requests", icon: CalendarClock, roles: ["doctor", "super_admin", "admin"], section: "users" },
+  { key: "support_tickets", label: "Support Tickets", icon: LifeBuoy, roles: ["super_admin", "admin"], section: "users" },
   { key: "appeals", label: "Appeals", icon: Flag, roles: [], section: "users" },
   { key: "student_bans", label: "Student Bans", icon: Ban, roles: ["super_admin"], section: "users" },
   { key: "inactive_backlog", label: "Inactive & Backlog Radar", icon: Clock, roles: ["super_admin"], section: "users" },
@@ -115,6 +117,7 @@ const arabicTabLabels: Record<string, string> = {
   enrollments: "المدفوعات",
   payment_requests: "طلبات الدفع",
   bookings: "طلبات الحجز",
+  support_tickets: "البلاغات والدعم الفني",
   appeals: "الاستئنافات",
   student_bans: "حظر الطلاب",
   inactive_backlog: "رادار غير النشطين والتراكمات",
