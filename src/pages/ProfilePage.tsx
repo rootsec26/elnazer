@@ -11,6 +11,7 @@ import { supabase } from "../lib/supabase";
 import { useAccountActivation } from "../hooks/useAccountActivation";
 import { formatEgyptianPhoneForDisplay } from "../lib/egyptianPhone";
 import { useAcademicSystems } from "../hooks/useAcademicSystems";
+import { AmbitionBanner } from "../components/AmbitionBanner";
 import { getContentLevelDisplay } from "../constants/systems";
 import {
   isUsernameInputValid,
@@ -330,6 +331,9 @@ function ProfilePage({ onNavigate }: ProfilePageProps) {
           <p className="text-muted-foreground text-sm">{t("profile.manageAccount")}</p>
         </div>
       </div>
+
+      {/* Dream banner — only renders when the student wrote their ambition */}
+      <AmbitionBanner />
 
       {/* Main Profile Card */}
       <div className="relative rounded-2xl overflow-hidden bg-card border border-slate-100 dark:border-border shadow-sm dark:shadow-none">

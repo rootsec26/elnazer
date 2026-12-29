@@ -27,6 +27,7 @@ import {
   MessagesSquare,
   Store,
   LifeBuoy,
+  Sparkles,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAuth } from "../../contexts/AuthContext";
@@ -199,6 +200,7 @@ export function AppSidebar() {
         { to: "/summaries", icon: <FileText className="h-5 w-5" />, label: t("nav.summaries") },
         { to: "/mistakes", icon: <ShieldAlert className="h-5 w-5" />, label: t("nav.mistakes") },
         { to: "/profile", icon: <User className="h-5 w-5" />, label: t("nav.profile") },
+        { to: "/my-space", icon: <Sparkles className="h-5 w-5" />, label: language === "ar" ? "مساحتي" : "My Space" },
         { onClick: () => setSupportOpen(true), icon: <LifeBuoy className="h-5 w-5" />, label: language === "ar" ? "الدعم الفني" : "Support" },
         ...(canSeeAdmin
           ? [{ to: "/admin", icon: <LayoutDashboard className="h-5 w-5" />, label: language === "ar" ? "لوحة التحكم" : "Dashboard" }]

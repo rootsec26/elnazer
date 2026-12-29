@@ -72,6 +72,7 @@ const InstructorDashboard = lazy(() => import("./pages/InstructorDashboard"));
 const AdminCoursePage = lazy(() => import("./pages/AdminCoursePage"));
 
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const MySpacePage = lazy(() => import("./pages/MySpacePage"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
 const PrivacyDetailsPage = lazy(() => import("./pages/PrivacyDetailsPage"));
 const SecurityWarningPage = lazy(() => import("./pages/SecurityWarningPage"));
@@ -731,6 +732,14 @@ function AppContent() {
                       navigate(id ? `/${page}/${id}` : `/${page}`);
                     }}
                   />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-space"
+              element={
+                <ProtectedRoute>
+                  <MySpacePage />
                 </ProtectedRoute>
               }
             />
