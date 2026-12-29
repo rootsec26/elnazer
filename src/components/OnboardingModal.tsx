@@ -2,9 +2,16 @@ import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { GraduationCap, School, BookOpen, ArrowRight, ArrowLeft } from "lucide-react";
+import { GraduationCap, School, BookOpen, Library, ArrowRight, ArrowLeft, type LucideIcon } from "lucide-react";
 import { motion, AnimatePresence } from "@/lib/motion";
-import { getContentLevel, isDynamicSystemId, resolveContentLevel, type SystemId, type GradeId } from "../constants/systems";
+import {
+  getContentLevel,
+  getGradeLabels,
+  getSystemDef,
+  resolveContentLevel,
+  type SystemId,
+  type GradeId,
+} from "../constants/systems";
 import { useAcademicSystems } from "../hooks/useAcademicSystems";
 
 interface OnboardingModalProps {
@@ -12,61 +19,63 @@ interface OnboardingModalProps {
   onComplete: () => void;
 }
 
-const SYSTEM_OPTIONS: { id: SystemId; icon: typeof School; color: string; border: string; iconColor: string; iconBg: string }[] = [
-  {
-    id: "general",
-    icon: School,
-    color: "from-blue-600/20 to-blue-800/10",
-    border: "border-blue-500/30 hover:border-blue-400",
-    iconColor: "text-blue-400 dark:text-blue-300",
-    iconBg: "bg-blue-500/10",
-  },
-  {
-    id: "azhari",
-    icon: BookOpen,
-    color: "from-emerald-600/20 to-emerald-800/10",
-    border: "border-emerald-500/30 hover:border-emerald-400",
-    iconColor: "text-emerald-400 dark:text-emerald-300",
-    iconBg: "bg-emerald-500/10",
-  },
-  {
-    id: "baccalaureate",
-    icon: GraduationCap,
-    color: "from-amber-600/20 to-amber-800/10",
-    border: "border-amber-500/30 hover:border-amber-400",
-    iconColor: "text-amber-400 dark:text-amber-300",
-    iconBg: "bg-amber-500/10",
-  },
-  {
-    id: "preparatory",
-    icon: School,
-    color: "from-violet-600/20 to-violet-800/10",
-    border: "border-violet-500/30 hover:border-violet-400",
-    iconColor: "text-violet-400 dark:text-violet-300",
-    iconBg: "bg-violet-500/10",
-  },
-];
+interface Accent {
+  selectedCard: string;
+  idleCard: string;
+  iconWrap: string;
+  iconColor: string;
+  radioOn: string;
+}
 
-const GRADE_OPTIONS: Record<SystemId, { id: GradeId; icon: typeof School; color: string; border: string; iconColor: string; iconBg: string }[]> = {
-  general: [
-    { id: "1", icon: School, color: "from-blue-600/20 to-blue-800/10", border: "border-blue-500/30 hover:border-blue-400", iconColor: "text-blue-400 dark:text-blue-300", iconBg: "bg-blue-500/10" },
-    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400 dark:text-emerald-300", iconBg: "bg-emerald-500/10" },
-    { id: "3", icon: GraduationCap, color: "from-amber-600/20 to-amber-800/10", border: "border-amber-500/30 hover:border-amber-400", iconColor: "text-amber-400 dark:text-amber-300", iconBg: "bg-amber-500/10" },
-  ],
-  azhari: [
-    { id: "1", icon: School, color: "from-blue-600/20 to-blue-800/10", border: "border-blue-500/30 hover:border-blue-400", iconColor: "text-blue-400 dark:text-blue-300", iconBg: "bg-blue-500/10" },
-    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400 dark:text-emerald-300", iconBg: "bg-emerald-500/10" },
-    { id: "3", icon: GraduationCap, color: "from-amber-600/20 to-amber-800/10", border: "border-amber-500/30 hover:border-amber-400", iconColor: "text-amber-400 dark:text-amber-300", iconBg: "bg-amber-500/10" },
-  ],
-  baccalaureate: [
-    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400 dark:text-emerald-300", iconBg: "bg-emerald-500/10" },
-  ],
-  preparatory: [
-    { id: "1", icon: School, color: "from-blue-600/20 to-blue-800/10", border: "border-blue-500/30 hover:border-blue-400", iconColor: "text-blue-400 dark:text-blue-300", iconBg: "bg-blue-500/10" },
-    { id: "2", icon: BookOpen, color: "from-emerald-600/20 to-emerald-800/10", border: "border-emerald-500/30 hover:border-emerald-400", iconColor: "text-emerald-400 dark:text-emerald-300", iconBg: "bg-emerald-500/10" },
-    { id: "3", icon: GraduationCap, color: "from-amber-600/20 to-amber-800/10", border: "border-amber-500/30 hover:border-amber-400", iconColor: "text-amber-400 dark:text-amber-300", iconBg: "bg-amber-500/10" },
-  ],
+const ACCENTS: Record<string, Accent> = {
+  blue: {
+    selectedCard: "border-blue-500 bg-blue-500/10 dark:bg-blue-500/15",
+    idleCard:
+      "border-border bg-card hover:border-blue-300 hover:bg-blue-500/5 dark:hover:border-blue-500/40",
+    iconWrap: "bg-blue-500/10",
+    iconColor: "text-blue-500 dark:text-blue-400",
+    radioOn: "border-blue-500 bg-blue-500",
+  },
+  emerald: {
+    selectedCard: "border-emerald-500 bg-emerald-500/10 dark:bg-emerald-500/15",
+    idleCard:
+      "border-border bg-card hover:border-emerald-300 hover:bg-emerald-500/5 dark:hover:border-emerald-500/40",
+    iconWrap: "bg-emerald-500/10",
+    iconColor: "text-emerald-500 dark:text-emerald-400",
+    radioOn: "border-emerald-500 bg-emerald-500",
+  },
+  amber: {
+    selectedCard: "border-amber-500 bg-amber-500/10 dark:bg-amber-500/15",
+    idleCard:
+      "border-border bg-card hover:border-amber-300 hover:bg-amber-500/5 dark:hover:border-amber-500/40",
+    iconWrap: "bg-amber-500/10",
+    iconColor: "text-amber-500 dark:text-amber-400",
+    radioOn: "border-amber-500 bg-amber-500",
+  },
+  violet: {
+    selectedCard: "border-violet-500 bg-violet-500/10 dark:bg-violet-500/15",
+    idleCard:
+      "border-border bg-card hover:border-violet-300 hover:bg-violet-500/5 dark:hover:border-violet-500/40",
+    iconWrap: "bg-violet-500/10",
+    iconColor: "text-violet-500 dark:text-violet-400",
+    radioOn: "border-violet-500 bg-violet-500",
+  },
+  cyan: {
+    selectedCard: "border-cyan-500 bg-cyan-500/10 dark:bg-cyan-500/15",
+    idleCard:
+      "border-border bg-card hover:border-cyan-300 hover:bg-cyan-500/5 dark:hover:border-cyan-500/40",
+    iconWrap: "bg-cyan-500/10",
+    iconColor: "text-cyan-500 dark:text-cyan-400",
+    radioOn: "border-cyan-500 bg-cyan-500",
+  },
 };
+
+const SYSTEM_OPTIONS: { id: SystemId; accent: keyof typeof ACCENTS; icon: LucideIcon }[] = [
+  { id: "general", accent: "blue", icon: School },
+  { id: "azhari", accent: "emerald", icon: BookOpen },
+  { id: "baccalaureate", accent: "amber", icon: GraduationCap },
+  { id: "preparatory", accent: "violet", icon: Library },
+];
 
 const SYSTEM_LABELS: Record<string, { en: string; ar: string }> = {
   general: { en: "General Secondary", ar: "الثانوية العامة" },
@@ -75,51 +84,99 @@ const SYSTEM_LABELS: Record<string, { en: string; ar: string }> = {
   preparatory: { en: "Preparatory", ar: "الإعدادية" },
 };
 
-const GRADE_LABELS: Record<string, { en: string; ar: string }> = {
-  "1": { en: "First Year", ar: "السنة الأولى" },
-  "2": { en: "Second Year", ar: "السنة الثانية" },
-  "3": { en: "Third Year", ar: "السنة الثالثة" },
-};
+const GRADE_ACCENTS: (keyof typeof ACCENTS)[] = ["blue", "emerald", "amber"];
+const GRADE_ICONS: LucideIcon[] = [School, BookOpen, GraduationCap];
+
+interface SelectCardProps {
+  selected: boolean;
+  accent: Accent;
+  onClick: () => void;
+  icon: LucideIcon;
+  label: string;
+}
+
+function SelectCard({ selected, accent, onClick, icon: Icon, label }: SelectCardProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`relative flex flex-col items-center gap-1.5 rounded-xl border p-3 transition-all duration-150 active:scale-[0.98] ${
+        selected ? accent.selectedCard : accent.idleCard
+      }`}
+    >
+      <span
+        className={`absolute left-2 top-2 flex h-4 w-4 items-center justify-center rounded-full border-2 transition-colors ${
+          selected ? accent.radioOn : "border-slate-300 dark:border-white/20"
+        }`}
+      >
+        {selected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+      </span>
+      <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${accent.iconWrap}`}>
+        <Icon className={`h-5 w-5 ${accent.iconColor}`} />
+      </span>
+      <span className="text-center text-xs font-bold leading-tight text-foreground">{label}</span>
+    </button>
+  );
+}
 
 export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
-  const { language, t, dir } = useLanguage();
+  const { language } = useLanguage();
   const { user } = useAuth();
   const { dynamicSystems } = useAcademicSystems();
   const [step, setStep] = useState<"system" | "grade">("system");
   const [selectedSystem, setSelectedSystem] = useState<SystemId | null>(null);
   const [selectedGrade, setSelectedGrade] = useState<GradeId | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (isOpen && user) {
-      const existingSystem = (user.user_metadata?.academic_system as SystemId) || null;
-      const existingLevel = user.user_metadata?.academic_level;
-      if (existingSystem && existingLevel) {
-        setSelectedSystem(existingSystem);
-        const resolved = resolveContentLevel(existingLevel);
-        if (resolved && resolved.systemId === existingSystem) {
-          setSelectedGrade(resolved.gradeId);
-          setStep("grade");
-        }
+    if (!isOpen || !user) return;
+
+    const existingSystem = (user.user_metadata?.academic_system as SystemId) || null;
+    const existingLevel = user.user_metadata?.academic_level;
+    if (existingSystem && existingLevel) {
+      setSelectedSystem(existingSystem);
+      const resolved = resolveContentLevel(existingLevel);
+      if (resolved && resolved.systemId === existingSystem) {
+        setSelectedGrade(resolved.gradeId);
+        setStep("grade");
+        return;
       }
     }
+
+    setStep("system");
+    setSelectedSystem(null);
+    setSelectedGrade(null);
+    setError("");
   }, [isOpen, user]);
+
+  const labelFor = (systemId: SystemId) => {
+    const dynamic = dynamicSystems.find((stage) => stage.id === systemId);
+    if (dynamic) {
+      return { en: dynamic.nameEn || dynamic.id, ar: dynamic.nameAr || dynamic.nameEn || dynamic.id };
+    }
+    return SYSTEM_LABELS[systemId] ?? { en: systemId, ar: systemId };
+  };
+
+  // Dynamic stages have a single implicit grade ("1"); core systems expose
+  // their real grade list via getSystemDef (e.g. baccalaureate → ["2"]).
+  const gradesForSystem = (systemId: SystemId | null): GradeId[] =>
+    systemId ? [...(getSystemDef(systemId)?.grades ?? [])] : [];
+
+  const dynamicSystemOptions = dynamicSystems
+    .filter((stage) => stage.isActive)
+    .map((stage) => ({
+      id: stage.id as SystemId,
+      accent: "cyan" as const,
+      icon: BookOpen,
+    }));
+  const allSystemOptions = [...SYSTEM_OPTIONS, ...dynamicSystemOptions];
 
   const handleSystemSelect = (systemId: SystemId) => {
     setSelectedSystem(systemId);
     setSelectedGrade(null);
-    if (isDynamicSystemId(systemId)) {
-      // Dynamic stages have a single implicit grade — preselect it, then
-      // advance to the grade step which renders a single confirm card.
-      setSelectedGrade("1");
-    } else {
-      // Systems with exactly one grade (e.g. baccalaureate) get it
-      // preselected so "Start Learning" is enabled without an extra tap.
-      const grades = GRADE_OPTIONS[systemId as keyof typeof GRADE_OPTIONS] ?? [];
-      if (grades.length === 1) setSelectedGrade(grades[0].id);
-    }
-    setStep("grade");
+    setError("");
   };
 
   const handleGradeSelect = (gradeId: GradeId) => {
@@ -131,22 +188,14 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
     setSelectedGrade(null);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !selectedSystem || !selectedGrade) return;
+  const saveSelection = async (systemId: SystemId, gradeId: GradeId) => {
+    if (!user) return;
 
-    setLoading(true);
+    setIsSubmitting(true);
     setError("");
 
     try {
-      const academicLevelMap: Record<string, string> = {
-        "1": selectedSystem === "azhari" ? "Azhari 1st Secondary" : selectedSystem === "preparatory" ? "1st Preparatory" : "1st Secondary",
-        "2": selectedSystem === "azhari" ? "Azhari 2nd Secondary" : selectedSystem === "preparatory" ? "2nd Preparatory" : selectedSystem === "baccalaureate" ? "Baccalaureate 2nd Secondary" : "2nd Secondary",
-        "3": selectedSystem === "azhari" ? "Azhari 3rd Secondary" : selectedSystem === "preparatory" ? "3rd Preparatory" : "3rd Secondary",
-      };
-      const academicLevel = selectedSystem && isDynamicSystemId(selectedSystem)
-        ? getContentLevel(selectedSystem, selectedGrade)
-        : (academicLevelMap[selectedGrade] || "1st Secondary");
+      const academicLevel = getContentLevel(systemId, gradeId) || "1st Secondary";
 
       // Timeout guard: a hung request must surface an error, not freeze the UI.
       const withTimeout = <T,>(p: PromiseLike<T>, ms = 20000): Promise<T> =>
@@ -155,61 +204,77 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
           new Promise<T>((_, rej) => window.setTimeout(() => rej(new Error("timeout")), ms)),
         ]);
 
-      const { error: metadataError } = await withTimeout(supabase.auth.updateUser({
-        data: { academic_level: academicLevel, academic_system: selectedSystem },
-      }));
+      const { error: metadataError } = await withTimeout(
+        supabase.auth.updateUser({
+          data: { academic_level: academicLevel, academic_system: systemId },
+        })
+      );
 
       if (metadataError) throw metadataError;
 
-      const { error: profileError } = await withTimeout(supabase.from("profiles").upsert(
-        {
-          id: user.id,
-          academic_level: academicLevel,
-          academic_system: selectedSystem,
-          full_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0],
-        },
-        { onConflict: "id" }
-      ));
+      const { error: profileError } = await withTimeout(
+        supabase.from("profiles").upsert(
+          {
+            id: user.id,
+            academic_level: academicLevel,
+            academic_system: systemId,
+            full_name:
+              user.user_metadata?.full_name ||
+              user.user_metadata?.name ||
+              user.email?.split("@")[0],
+          },
+          { onConflict: "id" }
+        )
+      );
 
       if (profileError) throw profileError;
 
       onComplete();
       window.location.href = "/";
     } catch (err) {
-      console.error("Error updating profile:", err);
-      setError(language === "ar" ? "حصلت مشكلة أثناء الحفظ. جرّب مرة أخرى." : "An error occurred while saving. Please try again.");
+      console.error("Onboarding save failed:", err);
+      setError(
+        language === "ar"
+          ? "حصلت مشكلة أثناء الحفظ. جرّب مرة أخرى."
+          : "An error occurred while saving. Please try again."
+      );
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting || !selectedSystem) return;
+
+    if (step === "system") {
+      const grades = gradesForSystem(selectedSystem);
+      // No real grade choice (dynamic stage / baccalaureate) → save & enter directly.
+      if (grades.length === 1) {
+        void saveSelection(selectedSystem, grades[0]);
+      } else if (grades.length === 0) {
+        setError(
+          language === "ar"
+            ? "النظام ده مش متاح حالياً. جرّب اختار نظام تاني."
+            : "This system is currently unavailable. Please pick another one."
+        );
+      } else {
+        setSelectedGrade(null);
+        setStep("grade");
+      }
+      return;
+    }
+
+    if (!selectedGrade) return;
+    void saveSelection(selectedSystem, selectedGrade);
   };
 
   if (!isOpen) return null;
 
-  // Dynamic stages: single synthetic grade card (the stage itself).
-  const gradesForSystem = selectedSystem
-    ? isDynamicSystemId(selectedSystem)
-      ? [{ id: "1" as GradeId, icon: BookOpen, color: "", border: "", iconColor: "", iconBg: "" }]
-      : (GRADE_OPTIONS[selectedSystem as keyof typeof GRADE_OPTIONS] ?? [])
-    : [];
-
-  // Student-facing: only active dynamic stages, styled like the core options.
-  const dynamicSystemOptions = dynamicSystems
-    .filter((stage) => stage.isActive)
-    .map((stage) => ({
-      id: stage.id as SystemId,
-      icon: BookOpen,
-      color: "from-cyan-600/20 to-cyan-800/10",
-      border: "border-cyan-500/30 hover:border-cyan-400",
-      iconColor: "text-cyan-400 dark:text-cyan-300",
-      iconBg: "bg-cyan-500/10",
-      label: { en: stage.nameEn || stage.id, ar: stage.nameAr || stage.nameEn || stage.id },
-    }));
-  const allSystemOptions = [...SYSTEM_OPTIONS, ...dynamicSystemOptions];
-  const labelFor = (systemId: SystemId) => {
-    const dynamic = dynamicSystems.find((stage) => stage.id === systemId);
-    if (dynamic) return { en: dynamic.nameEn || dynamic.id, ar: dynamic.nameAr || dynamic.nameEn || dynamic.id };
-    return SYSTEM_LABELS[systemId] ?? { en: systemId, ar: systemId };
-  };
+  const grades = gradesForSystem(selectedSystem);
+  const canSubmit = step === "system" ? !!selectedSystem : !!selectedSystem && !!selectedGrade;
+  const ForwardIcon = language === "ar" ? ArrowLeft : ArrowRight;
+  const BackIcon = language === "ar" ? ArrowRight : ArrowLeft;
 
   return (
     <AnimatePresence>
@@ -218,169 +283,144 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/20 backdrop-blur-md"
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
       >
         <motion.div
           key="onboarding-card"
-          initial={{ scale: 0.9, opacity: 0, y: 20 }}
+          initial={{ scale: 0.95, opacity: 0, y: 12 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.9, opacity: 0, y: 20 }}
-          transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          className="w-full max-w-lg overflow-hidden rounded-3xl bg-card shadow-2xl dark:shadow-none border border-border/60"
+          exit={{ scale: 0.95, opacity: 0, y: 12 }}
+          transition={{ type: "spring", stiffness: 320, damping: 26 }}
+          className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-2xl"
         >
-          <div className="p-6 text-center border-b border-slate-100 dark:border-border bg-slate-50/50 dark:bg-muted/50">
-            <motion.div
-              animate={{ rotate: [0, -5, 5, 0] }}
-              transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-              className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200/60 dark:border-blue-500/60 flex items-center justify-center"
-            >
-              <span className="text-3xl">🎓</span>
-            </motion.div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-foreground mb-2">
-              {language === "ar" ? "مرحباً بك في " : "Welcome to "}
-              <span className="font-extrabold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">{language === "ar" ? "الناظر" : "Al-Nazir"}</span>!
-            </h2>
-            <p className="text-slate-600 dark:text-muted-foreground text-sm leading-relaxed">
-              {step === "system"
-                ? (language === "ar" ? "اختار النظام الدراسي الخاص بك" : "Select your academic system")
-                : (language === "ar" ? "اختار سنتك الدراسية" : "Select your academic year")}
-            </p>
-          </div>
-
-          <div className="p-6">
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mb-4 p-3 rounded-lg text-sm text-red-600 dark:text-red-400 text-center bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30"
-              >
-                {error}
-              </motion.div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-3">
-              <AnimatePresence mode="wait">
-                {step === "system" ? (
-                  <motion.div
-                    key="system-step"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-3"
-                  >
-                    {allSystemOptions.map((system) => {
-                      const Icon = system.icon;
-                      const isSelected = selectedSystem === system.id;
-                      return (
-                        <button
-                          key={system.id}
-                          type="button"
-                          onClick={() => handleSystemSelect(system.id)}
-                          className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] ${
-                            isSelected
-                              ? "border-blue-600 bg-blue-50/80 dark:bg-blue-500/80 shadow-sm"
-                              : "border-border/80 bg-slate-50/80 dark:bg-muted/80 hover:bg-muted/80 hover:border-slate-300 dark:hover:border-white/15"
-                          }`}
-                        >
-                          <div className={`w-12 h-12 rounded-xl ${isSelected ? system.iconBg : "bg-muted"} flex items-center justify-center shrink-0 transition-colors`}>
-                            <Icon className={`w-6 h-6 ${isSelected ? system.iconColor : "text-slate-400 dark:text-muted-foreground"}`} />
-                          </div>
-                          <div className="flex-1 text-right">
-                            <p className={`font-bold text-sm ${isSelected ? "text-slate-900 dark:text-foreground" : "text-slate-600 dark:text-muted-foreground"}`}>
-                              {labelFor(system.id)[language]}
-                            </p>
-                          </div>
-                          <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                            isSelected ? "border-blue-600 bg-blue-600" : "border-slate-300 dark:border-white/15"
-                          }`}>
-                            {isSelected && <div className="w-2 h-2 rounded-full bg-card" />}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="grade-step"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 20 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-3"
-                  >
-                    <button
-                      type="button"
-                      onClick={handleBack}
-                      className="flex items-center gap-2 text-sm text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-foreground transition-colors"
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                      {language === "ar" ? "رجوع" : "Back"}
-                    </button>
-
-                    {gradesForSystem.map((grade) => {
-                      const Icon = grade.icon;
-                      const isSelected = selectedGrade === grade.id;
-                      return (
-                        <button
-                          key={grade.id}
-                          type="button"
-                          onClick={() => handleGradeSelect(grade.id)}
-                          className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] ${
-                            isSelected
-                              ? "border-blue-600 bg-blue-50/80 dark:bg-blue-500/80 shadow-sm"
-                              : "border-border/80 bg-slate-50/80 dark:bg-muted/80 hover:bg-muted/80 hover:border-slate-300 dark:hover:border-white/15"
-                          }`}
-                        >
-                          <div className={`w-12 h-12 rounded-xl ${isSelected ? grade.iconBg : "bg-muted"} flex items-center justify-center shrink-0 transition-colors`}>
-                            <Icon className={`w-6 h-6 ${isSelected ? grade.iconColor : "text-slate-400 dark:text-muted-foreground"}`} />
-                          </div>
-                          <div className="flex-1 text-right">
-                            <p className={`font-bold text-sm ${isSelected ? "text-slate-900 dark:text-foreground" : "text-slate-600 dark:text-muted-foreground"}`}>
-                              {isDynamicSystemId(selectedSystem ?? "")
-                                ? labelFor(selectedSystem as SystemId)[language]
-                                : GRADE_LABELS[grade.id][language]}
-                            </p>
-                          </div>
-                          <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                            isSelected ? "border-blue-600 bg-blue-600" : "border-slate-300 dark:border-white/15"
-                          }`}>
-                            {isSelected && <div className="w-2 h-2 rounded-full bg-card" />}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <button
-                type="submit"
-                disabled={loading || !selectedSystem || !selectedGrade}
-                className="mt-4 w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-white transition-all duration-200 hover:scale-[1.01] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg dark:shadow-none shadow-blue-500/25"
-              >
-                {loading ? (
-                  <>
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                      className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
-                    />
-                    {language === "ar" ? "بن الحفظ..." : "Saving..."}
-                  </>
-                ) : (
-                  <>
-                    {language === "ar" ? "ابدأ التعلم دلوقتي" : "Start Learning Now"}
-                    <ArrowRight className="w-5 h-5" />
-                  </>
-                )}
-              </button>
-
-              <p className="text-xs text-muted-foreground text-center mt-2">
-                {language === "ar" ? "تقدر تغيير اختياراتك بعدين من إعدادات حسابك" : "You can change your selections later from your profile settings"}
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10">
+              <GraduationCap className="h-5 w-5 text-blue-500 dark:text-blue-400" />
+            </div>
+            <div className="text-right">
+              <h2 className="text-xl font-bold text-foreground">
+                {language === "ar" ? "مرحباً بك في " : "Welcome to "}
+                <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                  {language === "ar" ? "الناظر" : "Al-Nazir"}
+                </span>
+                {language === "ar" ? "!" : "!"}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {step === "system"
+                  ? language === "ar"
+                    ? "اختار النظام الدراسي الخاص بك"
+                    : "Select your academic system"
+                  : language === "ar"
+                    ? "اختار سنتك الدراسية"
+                    : "Select your academic year"}
               </p>
-            </form>
+            </div>
           </div>
+
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-3 rounded-lg border border-red-200 bg-red-50 p-2.5 text-center text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400"
+            >
+              {error}
+            </motion.div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <AnimatePresence mode="wait" initial={false}>
+              {step === "system" ? (
+                <motion.div
+                  key="system-step"
+                  initial={{ opacity: 0, x: language === "ar" ? 16 : -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: language === "ar" ? 16 : -16 }}
+                  transition={{ duration: 0.18 }}
+                  className="grid grid-cols-2 gap-2"
+                >
+                  {allSystemOptions.map((system) => {
+                    const accent = ACCENTS[system.accent];
+                    return (
+                      <SelectCard
+                        key={system.id}
+                        selected={selectedSystem === system.id}
+                        accent={accent}
+                        onClick={() => handleSystemSelect(system.id)}
+                        icon={system.icon}
+                        label={labelFor(system.id)[language]}
+                      />
+                    );
+                  })}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="grade-step"
+                  initial={{ opacity: 0, x: language === "ar" ? -16 : 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: language === "ar" ? -16 : 16 }}
+                  transition={{ duration: 0.18 }}
+                  className="space-y-3"
+                >
+                  <button
+                    type="button"
+                    onClick={handleBack}
+                    className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    <BackIcon className="h-4 w-4" />
+                    {language === "ar" ? "رجوع" : "Back"}
+                  </button>
+
+                  <div
+                    className="grid gap-2"
+                    style={{ gridTemplateColumns: `repeat(${Math.max(grades.length, 1)}, minmax(0, 1fr))` }}
+                  >
+                    {grades.map((gradeId, index) => {
+                      const accent = ACCENTS[GRADE_ACCENTS[index % GRADE_ACCENTS.length]];
+                      const gradeLabels = getGradeLabels(gradeId, selectedSystem ?? "", language);
+                      return (
+                        <SelectCard
+                          key={gradeId}
+                          selected={selectedGrade === gradeId}
+                          accent={accent}
+                          onClick={() => handleGradeSelect(gradeId)}
+                          icon={GRADE_ICONS[index % GRADE_ICONS.length]}
+                          label={gradeLabels.title || gradeId}
+                        />
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <button
+              type="submit"
+              disabled={!canSubmit || isSubmitting}
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition-all duration-200 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:from-blue-600 disabled:hover:to-indigo-600 dark:shadow-none"
+            >
+              {isSubmitting ? (
+                <>
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white"
+                  />
+                  {language === "ar" ? "بن الحفظ..." : "Saving..."}
+                </>
+              ) : (
+                <>
+                  {language === "ar" ? "ابدأ التعلم دلوقتي" : "Start Learning Now"}
+                  <ForwardIcon className="h-4 w-4" />
+                </>
+              )}
+            </button>
+
+            <p className="mt-1 text-center text-[11px] text-muted-foreground">
+              {language === "ar"
+                ? "تقدر تغيير اختياراتك بعدين من إعدادات حسابك"
+                : "You can change your selections later from your profile settings"}
+            </p>
+          </form>
         </motion.div>
       </motion.div>
     </AnimatePresence>
